@@ -16,6 +16,9 @@ vi.mock("../../../../lib/go-auth-provider", () => ({
 vi.mock("../../../../lib/learner-api", () => ({ learnerApiFetch: state.fetch }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: state.push }) }));
 
+import enMessages from "../../../../messages/en.json";
+import jaMessages from "../../../../messages/ja.json";
+import viMessages from "../../../../messages/vi.json";
 import { ScenarioListClient } from "./scenario-list-client";
 
 const scenarios = [{
@@ -169,5 +172,51 @@ describe("scenario list", () => {
     expect(readingTab!.textContent?.trim()).toBe("Đọc NHK");
 
     act(() => root.unmount());
+  });
+
+  it("pluralizes step and play counts accurately for 1 vs many across en, vi, and ja", async () => {
+    const pair = [
+      { ...scenarios[0], id: "one-step", _count: { steps: 1, attempts: 1 } },
+      { ...scenarios[0], id: "many-steps", _count: { steps: 3, attempts: 2 } }
+    ];
+
+    const locales = [
+      {
+        locale: "en",
+        copy: enMessages.scenarios.list,
+        mustContain: ["📋 1 step", "🎮 1 play", "📋 3 steps", "🎮 2 plays"],
+        mustNotContain: ["1 steps", "1 plays"]
+      },
+      {
+        locale: "vi",
+        copy: viMessages.scenarios.list,
+        mustContain: ["📋 1 bước", "🎮 1 lượt chơi", "📋 3 bước", "🎮 2 lượt chơi"],
+        mustNotContain: []
+      },
+      {
+        locale: "ja",
+        copy: jaMessages.scenarios.list,
+        mustContain: ["📋 1ステップ", "🎮 1回プレイ", "📋 3ステップ", "🎮 2回プレイ"],
+        mustNotContain: []
+      }
+    ] as const;
+
+    for (const item of locales) {
+      state.fetch.mockResolvedValueOnce(new Response(JSON.stringify(pair), { status: 200 }));
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const root = createRoot(container);
+      await act(async () => {
+        root.render(<ScenarioListClient locale={item.locale} copy={item.copy} />);
+      });
+      for (const expected of item.mustContain) {
+        expect(container.textContent, `${item.locale} should render "${expected}"`).toContain(expected);
+      }
+      for (const forbidden of item.mustNotContain) {
+        expect(container.textContent, `${item.locale} must not render "${forbidden}"`).not.toContain(forbidden);
+      }
+      act(() => root.unmount());
+      container.remove();
+    }
   });
 });

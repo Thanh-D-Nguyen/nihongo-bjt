@@ -487,7 +487,7 @@
       "recommendedBadge": "Đề xuất",
       "back": "← Quay lại",
       "next": "Tiếp theo →",
-      "finishStartReview": "Bắt đầu ôn tập ngay →",
+      "finishStartReview": "Đến mục Thẻ ghi nhớ →",
       "saving": "Đang lưu...",
       "skip": "Bỏ qua — tôi sẽ thiết lập sau",
       "saveError": "Không thể lưu lựa chọn. Vui lòng thử lại.",
@@ -499,7 +499,7 @@
         "diagnosticTitle": "Kiểm tra nhanh trình độ",
         "diagnosticSubtitle": "5 câu hỏi nhanh để gợi ý trình độ phù hợp",
         "timeTitle": "Mỗi ngày bạn muốn học bao lâu?",
-        "timeSubtitle": "Sau bước này bạn sẽ vào thẳng phiên ôn tập đầu tiên"
+        "timeSubtitle": "Sau bước này bạn sẽ tới Thẻ ghi nhớ để ôn tập hoặc chọn bộ thẻ đầu tiên"
       },
       "goals": {
         "pass_bjt": {
@@ -1509,6 +1509,10 @@
     "resumingSession": "Đang khôi phục bài thi...",
     "timerWarning": "Thời gian còn lại",
     "questionTitle": "Câu {n}",
+    "genericPracticeTitle": "Đề luyện BJT — {level}",
+    "genericPracticeTitleNoLevel": "Đề luyện BJT",
+    "genericOfficialTitle": "Đề thi thử BJT chính thức — {level}",
+    "genericOfficialTitleNoLevel": "Đề thi thử BJT chính thức",
     "estimatedScoreCaveat": "Điểm ước lượng chỉ dùng để theo dõi tiến bộ luyện tập, không phải kết quả thi chính thức.",
     "bandLabel": "Cấp độ ước lượng",
     "totalScore": "/ 800",
@@ -2633,6 +2637,10 @@
     "exitSession": "Thoát phiên",
     "noCards": "Tuyệt vời!",
     "noCardsDesc": "Bạn đã ôn hết rồi. Quay lại sau hoặc thêm từ mới nhé.",
+    "emptyDueTitle": "Chưa có thẻ cần ôn lúc này",
+    "emptyDueDesc": "Hãy thêm từ từ mục Tra cứu hoặc duyệt các bộ thẻ để bắt đầu hàng đợi ôn tập.",
+    "emptyDueCtaSearch": "Thêm thẻ từ Tra cứu",
+    "emptyDueCtaDecks": "Xem các bộ thẻ",
     "flipPrompt": "Chạm để lật thẻ",
     "typePrompt": "Gõ nghĩa hoặc đọc",
     "typePlaceholder": "Nhập câu trả lời…",
@@ -3044,7 +3052,9 @@
       },
       "duration": "⏱️ ~{count} phút",
       "steps": "📋 {count} bước",
+      "stepsOne": "📋 {count} bước",
       "attempts": "🎮 {count} lượt chơi",
+      "attemptsOne": "🎮 {count} lượt chơi",
       "empty": "Chưa có tình huống nào.",
       "loadError": "Chưa tải được danh sách tình huống.",
       "retry": "Thử lại"

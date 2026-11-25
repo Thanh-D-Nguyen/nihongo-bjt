@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type viMessages from "../../../../../../messages/vi.json";
+import { resolveQuizTestTitle } from "../../../_components/quiz-title";
 
 interface PrintableOption {
   key: string;
@@ -135,6 +136,14 @@ export function PrintExamClient({
   }
 
   const totalMinutes = exam.timeLimitSeconds ? Math.ceil(exam.timeLimitSeconds / 60) : 105;
+  const resolvedExamTitle = resolveQuizTestTitle({
+    labels,
+    level: exam.level,
+    locale,
+    titleJa: exam.titleJa,
+    titleVi: exam.titleVi,
+    type: exam.type
+  });
   const questions = exam.sections.flatMap((section) => section.questions);
   const groupedParts = BJT_PARTS.map((part) => ({
     ...part,
@@ -168,8 +177,10 @@ export function PrintExamClient({
             <h1 className="mb-2 text-2xl font-bold sm:text-3xl">{copy.examTitle}</h1>
             <h2 className="mb-1 text-lg text-muted">{copy.practiceTitle}</h2>
             <p className="mb-6 text-lg font-semibold">
-              {isJa ? exam.titleJa || exam.titleVi : exam.titleVi}
-              {!isJa && exam.titleJa ? <span className="mt-1 block text-base font-normal text-muted">{exam.titleJa}</span> : null}
+              {resolvedExamTitle}
+              {!isJa && exam.titleJa && exam.titleJa.trim() !== resolvedExamTitle.trim() ? (
+                <span className="mt-1 block text-base font-normal text-muted">{exam.titleJa}</span>
+              ) : null}
             </p>
 
             <dl className="space-y-2 border-t border-ink/15 pt-5 text-left text-sm">

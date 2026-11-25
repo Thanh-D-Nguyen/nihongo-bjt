@@ -2,6 +2,9 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
+import enMessages from "../../../../messages/en.json";
+import jaMessages from "../../../../messages/ja.json";
+import viMessages from "../../../../messages/vi.json";
 import {
   ExamCard,
   OfficialAvailabilityPanel,
@@ -232,5 +235,92 @@ describe("published template API contract", () => {
 
     expect(html).toContain("Đề luyện BJT J2");
     expect(html).toContain("9 phần");
+  });
+});
+
+describe("mock-test title localization on /en (WEB-452 item 4)", () => {
+  it("renders localized generic titles on /en when no English title exists while preserving vi and ja", () => {
+    const practiceTemplate: Template = {
+      createdAt: "2026-10-10T00:00:00Z",
+      id: "practice-j3",
+      level: "BJT-J3",
+      sectionCount: 3,
+      sessionCount: 0,
+      timeLimitSeconds: 1800,
+      title: "Đề luyện BJT chuẩn BJT-J3",
+      titleJa: "BJT模擬テスト J3",
+      titleVi: "Đề luyện BJT chuẩn BJT-J3",
+      type: "practice"
+    };
+    const officialTemplate: Template = {
+      createdAt: "2026-10-10T00:00:00Z",
+      id: "official-full",
+      level: null,
+      sectionCount: 9,
+      sessionCount: 0,
+      timeLimitSeconds: 6300,
+      title: "Đề thi thử BJT chính thức",
+      titleJa: "BJT公式形式模擬試験",
+      titleVi: "Đề thi thử BJT chính thức",
+      type: "official"
+    };
+
+    const enPracticeHtml = renderToStaticMarkup(
+      <ExamCard
+        labels={enMessages.quiz}
+        locale="en"
+        onStart={() => undefined}
+        submitting={false}
+        template={practiceTemplate}
+        userId="user-1"
+      />
+    );
+    expect(enPracticeHtml, "en practice card must render generic English title with level").toContain(
+      "BJT Practice Test — J3"
+    );
+    expect(enPracticeHtml, "en practice card must not leak Vietnamese titleVi").not.toContain(
+      "Đề luyện BJT"
+    );
+
+    const enOfficialHtml = renderToStaticMarkup(
+      <ExamCard
+        labels={enMessages.quiz}
+        locale="en"
+        onStart={() => undefined}
+        submitting={false}
+        template={officialTemplate}
+        userId="user-1"
+      />
+    );
+    expect(enOfficialHtml, "en official card must render generic English official title").toContain(
+      "BJT Official Simulation"
+    );
+    expect(enOfficialHtml, "en official card must not leak Vietnamese official titleVi").not.toContain(
+      "Đề thi thử"
+    );
+
+    const viHtml = renderToStaticMarkup(
+      <ExamCard
+        labels={viMessages.quiz}
+        locale="vi"
+        onStart={() => undefined}
+        submitting={false}
+        template={practiceTemplate}
+        userId="user-1"
+      />
+    );
+    expect(viHtml).toContain("Đề luyện BJT chuẩn BJT-J3");
+
+    const jaHtml = renderToStaticMarkup(
+      <ExamCard
+        labels={jaMessages.quiz}
+        locale="ja"
+        onStart={() => undefined}
+        submitting={false}
+        template={practiceTemplate}
+        userId="user-1"
+      />
+    );
+    expect(jaHtml).toContain("BJT模擬テスト J3");
   });
 });

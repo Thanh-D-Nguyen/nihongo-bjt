@@ -259,7 +259,7 @@ describe("FlashcardsPageClient review-first default & revenge widget embed (WEB-
     await renderPage({ initialMain: "review", locale: "en" });
 
     expect(host?.querySelector('[data-testid="deck-browser-mock"]')).toBeNull();
-    expect(host?.textContent).toContain(enMessages.reviewSession.entryTitle);
+    expect(host?.textContent).toContain(enMessages.reviewSession.emptyDueTitle);
     expect(host?.textContent).toContain("Review Missed Questions");
     expect(host?.textContent).not.toContain("Revenge Mode");
 
@@ -274,7 +274,7 @@ describe("FlashcardsPageClient review-first default & revenge widget embed (WEB-
     mockFlashcardsApis(0);
     const deckContainer = await renderPage({ initialMain: "review", locale: "vi" });
     expect(deckContainer.querySelector('[data-testid="deck-browser-mock"]')).toBeNull();
-    expect(deckContainer.textContent).toContain(viMessages.reviewSession.entryTitle);
+    expect(deckContainer.textContent).toContain(viMessages.reviewSession.emptyDueTitle);
   });
 
   it("does not override a manual Library tab click made while the due fetch is still pending", async () => {
@@ -356,5 +356,54 @@ describe("FlashcardsPageClient review-first default & revenge widget embed (WEB-
 
     expect(host?.querySelector('[data-testid="deck-browser-mock"]')).not.toBeNull();
     expect(replaceMock).toHaveBeenCalledWith("/vi/flashcards?tab=library", { scroll: false });
+  });
+
+  it("shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy", async () => {
+    searchParamsRef.value = "tab=review";
+    mockFlashcardsApis(0);
+
+    const container = await renderPage({ initialMain: "review", locale: "en" });
+    const tabpanel = container.querySelector('[role="tabpanel"]');
+
+    expect(
+      tabpanel?.textContent,
+      "zero-due review tab must not offer Start session into a fake completion screen"
+    ).not.toContain(enMessages.reviewSession.startSession);
+    expect(
+      tabpanel?.textContent,
+      "zero-due review tab must not render fake Awesome completion copy"
+    ).not.toContain(enMessages.reviewSession.noCards);
+
+    const searchCta = tabpanel?.querySelector<HTMLAnchorElement>('a[href="/en/search"]');
+    expect(searchCta, "zero-due empty state must offer a link to Search to add cards").not.toBeNull();
+
+    // Clicking the hero Review button at 0 due must not launch ReviewSession into fake completion
+    const heroReviewBtn = Array.from(container.querySelectorAll<HTMLButtonElement>("section button")).find(
+      (btn) => btn.textContent?.includes(enMessages.flashcards.libraryNavReview)
+    );
+    expect(heroReviewBtn).toBeTruthy();
+    await act(async () => {
+      heroReviewBtn!.click();
+    });
+    expect(
+      container.querySelector('[data-testid="review-session-mock"]'),
+      "hero Review button must not open ReviewSession when due === 0"
+    ).toBeNull();
+
+    // Secondary CTA switches learner to Browse decks (Library)
+    const browseDecksBtn = tabpanel?.querySelector<HTMLButtonElement>("button[data-empty-cta='decks']");
+    expect(browseDecksBtn, "zero-due empty state must offer a Browse decks button").not.toBeNull();
+    await act(async () => {
+      browseDecksBtn!.click();
+    });
+    expect(container.querySelector('[data-testid="deck-browser-mock"]')).not.toBeNull();
+
+    // Onboarding step-3 copy must not promise jumping straight into a review session for card-less users
+    expect(enMessages.homepage.onboardingFlow.steps.timeSubtitle.toLowerCase()).not.toContain(
+      "jump straight into your first review session"
+    );
+    expect(viMessages.homepage.onboardingFlow.steps.timeSubtitle).not.toContain(
+      "vào thẳng phiên ôn tập đầu tiên"
+    );
   });
 });

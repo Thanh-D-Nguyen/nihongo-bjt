@@ -52,3 +52,29 @@ func diff(a, b float64) float64 {
 	}
 	return b - a
 }
+
+func TestComputeSRSNextEaseCeiling(t *testing.T) {
+	_, easeFromNearCap, _, _, _ := computeSRSNext("review", 2.75, 10, 5, 0, "easy")
+	if diff(easeFromNearCap, 2.8) > 1e-9 {
+		t.Fatalf("easy from 2.75: got ease %.4f, want 2.8", easeFromNearCap)
+	}
+
+	_, easeAtCap, _, _, _ := computeSRSNext("review", 2.8, 10, 5, 0, "easy")
+	if diff(easeAtCap, 2.8) > 1e-9 {
+		t.Fatalf("easy from 2.8: got ease %.4f, want 2.8", easeAtCap)
+	}
+
+	state, ease, interval, reps, lapses := "new", 2.5, 0, 0, 0
+	for i := 0; i < 20; i++ {
+		state, ease, interval, reps, lapses = computeSRSNext(state, ease, interval, reps, lapses, "easy")
+		if ease > 2.8+1e-9 {
+			t.Fatalf("step %d: ease %.4f exceeded ceiling 2.8", i+1, ease)
+		}
+		if ease < 1.3-1e-9 {
+			t.Fatalf("step %d: ease %.4f dropped below floor 1.3", i+1, ease)
+		}
+	}
+	if diff(ease, 2.8) > 1e-9 {
+		t.Fatalf("after 20 easy ratings: got ease %.4f, want 2.8", ease)
+	}
+}

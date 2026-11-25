@@ -27,10 +27,17 @@ interface ScenarioListCopy {
   categories: Record<string, string>;
   duration: string;
   steps: string;
+  stepsOne?: string;
   attempts: string;
+  attemptsOne?: string;
   empty: string;
   loadError: string;
   retry: string;
+}
+
+function formatCountLabel(count: number, plural: string, singular?: string): string {
+  const template = count === 1 && singular ? singular : plural;
+  return template.replace("{count}", String(count));
 }
 
 const DIFFICULTY_COLORS: Record<string, string> = {
@@ -135,8 +142,8 @@ export function ScenarioListClient({
                       )}
                       <div className="mt-2 flex gap-3 text-[10px] text-muted">
                         <span>{copy.duration.replace("{count}", String(s.estimatedMin))}</span>
-                        <span>{copy.steps.replace("{count}", String(s._count.steps))}</span>
-                        <span>{copy.attempts.replace("{count}", String(s._count.attempts))}</span>
+                        <span>{formatCountLabel(s._count.steps, copy.steps, copy.stepsOne)}</span>
+                        <span>{formatCountLabel(s._count.attempts, copy.attempts, copy.attemptsOne)}</span>
                       </div>
                     </div>
                     <span className="text-muted text-sm">→</span>

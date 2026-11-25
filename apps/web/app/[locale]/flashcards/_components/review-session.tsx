@@ -1,6 +1,7 @@
 "use client";
 
 import type { FlashcardThemeConfig } from "@nihongo-bjt/shared";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { useGoAuth } from "../../../../lib/go-auth-provider";
@@ -53,6 +54,10 @@ export interface ReviewSessionLabels {
   exitSession: string;
   noCards: string;
   noCardsDesc: string;
+  emptyDueTitle?: string;
+  emptyDueDesc?: string;
+  emptyDueCtaSearch?: string;
+  emptyDueCtaDecks?: string;
   flipPrompt: string;
   typePrompt: string;
   typePlaceholder: string;
@@ -190,12 +195,26 @@ function gradeToRating(g: Grade): Rating {
   return "again";
 }
 
-/** Build option array (correct + fetched distractors), pad with "—" if backend returned too few. */
-function buildOptions(correct: string, distractors: string[]): string[] {
-  const filtered = distractors.filter((d) => d && d !== correct).slice(0, 3);
-  const padded = [...filtered];
-  while (padded.length < 3) padded.push("—");
-  return shuffle([correct, ...padded]);
+/**
+ * Build multiple-choice options from real distractors only.
+ * Deduplicates by normalized text against both the correct answer and other
+ * distractors, never padding missing options with synthetic placeholders.
+ */
+export function buildOptions(correct: string, distractors: string[]): string[] {
+  const trimmedCorrect = correct.trim();
+  const normalizedCorrect = normalizeAnswer(trimmedCorrect);
+  if (!normalizedCorrect) return [];
+  const seen = new Set<string>([normalizedCorrect]);
+  const uniqueDistractors: string[] = [];
+  for (const raw of distractors) {
+    const trimmed = typeof raw === "string" ? raw.trim() : "";
+    const normalized = normalizeAnswer(trimmed);
+    if (!normalized || seen.has(normalized)) continue;
+    seen.add(normalized);
+    uniqueDistractors.push(trimmed);
+    if (uniqueDistractors.length >= 3) break;
+  }
+  return shuffle([trimmedCorrect, ...uniqueDistractors]);
 }
 
 function formatTime(ms: number): string {
@@ -729,7 +748,7 @@ function MatchReview({
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const startRef = useRef<number>(Date.now());
-  const correct = card.card.backText;
+  const correct = card.card.backText.trim();
   const isCorrect = selected === correct;
 
   const handleSelect = (opt: string) => {
@@ -763,30 +782,34 @@ function MatchReview({
           <AudioButton audioUrl={audioUrl} ttsText={ttsText} label={labels.playAudio} />
         </div>
 
-        <div className="mt-6 grid w-full max-w-sm grid-cols-1 gap-2.5 sm:grid-cols-2">
-          {options.map((opt, i) => {
-            let stateClass = "flashcard-theme-control hover:opacity-90";
-            if (selected) {
-              if (opt === correct) stateClass = "border-success bg-success-soft text-success";
-              else if (opt === selected) stateClass = "border-danger bg-danger-soft text-danger";
-              else stateClass = "flashcard-theme-control opacity-45";
-            }
-            const stateIcon =
-              selected && opt === correct ? "✓ " : selected && opt === selected ? "× " : "";
-            return (
-              <button
-                key={`${opt}-${i}`}
-                className={`flashcard-theme-focus min-h-11 rounded-xl border px-4 py-3 text-sm font-semibold outline-none transition-all ${stateClass}`}
-                onClick={() => handleSelect(opt)}
-                disabled={selected !== null || opt === "—"}
-                type="button"
-              >
-                <span aria-hidden>{stateIcon}</span>
-                {opt}
-              </button>
-            );
-          })}
-        </div>
+        {options.length === 0 ? (
+          <p className="mt-6 text-sm font-medium text-white/50">{labels.loadingCards}</p>
+        ) : (
+          <div className="mt-6 grid w-full max-w-sm grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {options.map((opt, i) => {
+              let stateClass = "flashcard-theme-control hover:opacity-90";
+              if (selected) {
+                if (opt === correct) stateClass = "border-success bg-success-soft text-success";
+                else if (opt === selected) stateClass = "border-danger bg-danger-soft text-danger";
+                else stateClass = "flashcard-theme-control opacity-45";
+              }
+              const stateIcon =
+                selected && opt === correct ? "✓ " : selected && opt === selected ? "× " : "";
+              return (
+                <button
+                  key={`${opt}-${i}`}
+                  className={`flashcard-theme-focus min-h-11 rounded-xl border px-4 py-3 text-sm font-semibold outline-none transition-all ${stateClass}`}
+                  onClick={() => handleSelect(opt)}
+                  disabled={selected !== null}
+                  type="button"
+                >
+                  <span aria-hidden>{stateIcon}</span>
+                  {opt}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {selected ? (
           <>
@@ -864,11 +887,13 @@ function RatingButtons({
 function EntryScreen({
   dueCount,
   labels,
+  locale,
   onStart,
   onExit
 }: {
   dueCount: number;
   labels: ReviewSessionLabels;
+  locale: string;
   onStart: () => void;
   onExit: () => void;
 }) {
@@ -876,20 +901,26 @@ function EntryScreen({
   return (
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 text-center">
       <div
-        className="flex h-28 w-28 items-center justify-center rounded-full bg-emerald-500/15 shadow-lg shadow-emerald-500/10"
-        style={{ animation: "rs-glow-pulse 3s ease-in-out infinite" }}
+        className={`flex h-28 w-28 items-center justify-center rounded-full ${
+          hasCards
+            ? "bg-emerald-500/15 shadow-lg shadow-emerald-500/10"
+            : "bg-white/10"
+        }`}
+        style={hasCards ? { animation: "rs-glow-pulse 3s ease-in-out infinite" } : undefined}
       >
         <span className="text-6xl" aria-hidden>
-          {hasCards ? "🧠" : "🎉"}
+          {hasCards ? "🧠" : "📚"}
         </span>
       </div>
 
-      <div>
+      <div className="max-w-md">
         <h2 className="text-3xl font-black text-white sm:text-4xl">
-          {hasCards ? labels.entryTitle : labels.noCards}
+          {hasCards ? labels.entryTitle : (labels.emptyDueTitle ?? "No cards due right now")}
         </h2>
         <p className="mt-3 text-lg text-white/60">
-          {hasCards ? labels.entrySubtitle.replace("{n}", String(dueCount)) : labels.noCardsDesc}
+          {hasCards
+            ? labels.entrySubtitle.replace("{n}", String(dueCount))
+            : (labels.emptyDueDesc ?? labels.noCardsDesc)}
         </p>
       </div>
 
@@ -901,15 +932,33 @@ function EntryScreen({
         >
           {labels.startSession} →
         </button>
-      ) : null}
+      ) : (
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link
+            className="inline-flex min-h-12 items-center justify-center rounded-2xl bg-white px-7 py-3 text-sm font-black text-slate-900 transition hover:bg-white/90"
+            href={`/${locale}/search`}
+          >
+            {labels.emptyDueCtaSearch ?? "Add cards from Search"}
+          </Link>
+          <button
+            className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-white/20 bg-white/10 px-7 py-3 text-sm font-bold text-white transition hover:bg-white/15"
+            onClick={onExit}
+            type="button"
+          >
+            {labels.emptyDueCtaDecks ?? labels.backToLibrary}
+          </button>
+        </div>
+      )}
 
-      <button
-        className="text-sm font-semibold text-white/40 underline-offset-4 transition hover:text-white/60 hover:underline"
-        onClick={onExit}
-        type="button"
-      >
-        {labels.exitSession}
-      </button>
+      {hasCards ? (
+        <button
+          className="text-sm font-semibold text-white/40 underline-offset-4 transition hover:text-white/60 hover:underline"
+          onClick={onExit}
+          type="button"
+        >
+          {labels.exitSession}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -1023,7 +1072,7 @@ function SummaryScreen({
 
 export function ReviewSession({
   labels,
-  locale: _locale,
+  locale,
   scopeDeckId,
   styleConfig,
   onExit
@@ -1102,8 +1151,10 @@ export function ReviewSession({
   );
 
   /* ── Setup a card slot: reset per-card state, fetch options if match mode ── */
+  const setupEpochRef = useRef(0);
   const setupCard = useCallback(
     async (card: DueCard, m: Mode) => {
+      const epoch = ++setupEpochRef.current;
       setMode(m);
       setFlipped(false);
       setTypeRevealed(false);
@@ -1113,7 +1164,14 @@ export function ReviewSession({
       cardStartRef.current = Date.now();
       if (m === "match") {
         const distractors = await fetchDistractors(card);
-        setMatchOptions(buildOptions(card.card.backText, distractors));
+        if (setupEpochRef.current !== epoch) return;
+        const opts = buildOptions(card.card.backText, distractors);
+        if (opts.length < 2) {
+          setMode("flip");
+          setMatchOptions([]);
+          return;
+        }
+        setMatchOptions(opts);
       }
     },
     [fetchDistractors]
@@ -1373,7 +1431,13 @@ export function ReviewSession({
 
       {/* Entry */}
       {phase === "entry" && !error ? (
-        <EntryScreen dueCount={totalDue} labels={labels} onStart={startSession} onExit={onExit} />
+        <EntryScreen
+          dueCount={totalDue}
+          labels={labels}
+          locale={locale}
+          onStart={startSession}
+          onExit={onExit}
+        />
       ) : null}
 
       {/* Review */}

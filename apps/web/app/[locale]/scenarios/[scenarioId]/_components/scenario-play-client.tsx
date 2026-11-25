@@ -183,6 +183,10 @@ export function ScenarioPlayClient({
     );
   }
 
+  const scenarioTitle =
+    locale === "vi" ? scenario.titleVi : scenario.titleJa || scenario.titleVi;
+  const normalizeDisplayText = (value: string) => value.trim().replace(/\s+/g, " ");
+
   // Finished — show summary
   if (finished) {
     const totalPoints = attempt?.totalPoints ?? 0;
@@ -199,7 +203,7 @@ export function ScenarioPlayClient({
             </p>
           )}
           <h2 className="mt-3 text-lg font-black text-ink">
-            {locale === "ja" ? scenario.titleJa || scenario.titleVi : scenario.titleVi}
+            {scenarioTitle}
           </h2>
           <p className="mt-2 text-2xl font-black text-matcha-strong dark:text-matcha">
             {copy.score.replace("{total}", String(totalPoints)).replace("{max}", String(maxPossible))}
@@ -255,12 +259,18 @@ export function ScenarioPlayClient({
   }
 
   const step = scenario.steps[currentStep];
+  const primarySituationText =
+    locale === "ja" ? step.situationJa || step.situationVi : step.situationVi;
+  const showSituationSubline =
+    Boolean(step.situationJa) &&
+    locale !== "ja" &&
+    normalizeDisplayText(step.situationJa!) !== normalizeDisplayText(primarySituationText);
 
   return (
     <div className="mx-auto max-w-2xl p-4">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
-        <h2 className="text-sm font-bold text-ink">{locale === "ja" ? scenario.titleJa || scenario.titleVi : scenario.titleVi}</h2>
+        <h2 className="text-sm font-bold text-ink">{scenarioTitle}</h2>
         <div className="flex items-center gap-2">
           <span className="text-xs text-muted">
             {copy.step.replace("{current}", String(currentStep + 1)).replace("{total}", String(scenario.steps.length))}
@@ -310,8 +320,8 @@ export function ScenarioPlayClient({
           </div>
         )}
 
-        <p className="text-sm text-ink leading-[1.8]">{locale === "ja" ? step.situationJa || step.situationVi : step.situationVi}</p>
-        {step.situationJa && locale !== "ja" && (
+        <p className="text-sm text-ink leading-[1.8]">{primarySituationText}</p>
+        {showSituationSubline && (
           <p className="mt-2 text-xs text-muted leading-[1.8] italic">
             {step.situationJa}
           </p>
@@ -332,6 +342,11 @@ export function ScenarioPlayClient({
             choiceStyle = "border-accent bg-surface cursor-wait";
           }
           const displayLabel = idx < 26 ? String.fromCharCode(65 + idx) : String(idx + 1);
+          const primaryChoiceText = locale === "ja" ? c.textJa || c.textVi : c.textVi;
+          const showChoiceSubline =
+            Boolean(c.textJa) &&
+            locale !== "ja" &&
+            normalizeDisplayText(c.textJa!) !== normalizeDisplayText(primaryChoiceText);
 
           return (
             <button
@@ -349,8 +364,8 @@ export function ScenarioPlayClient({
               <span className="font-bold text-ink/70 mr-2">
                 {displayLabel}.
               </span>
-              <span className="text-ink">{locale === "ja" ? c.textJa || c.textVi : c.textVi}</span>
-              {c.textJa && locale !== "ja" && (
+              <span className="text-ink">{primaryChoiceText}</span>
+              {showChoiceSubline && (
                 <p className="mt-1 text-xs text-muted">{c.textJa}</p>
               )}
             </button>

@@ -221,20 +221,29 @@ func (s *Store) GetDistractors(ctx context.Context, userID, userFlashcardID stri
 		return nil, fmt.Errorf("flashcardreview: verify ownership: %w", err)
 	}
 	// Use canonical flashcard variants; custom cards are limited to their visible deck.
-	const q = `SELECT candidate.id, candidate.back_text, candidate.source_type
-		FROM learning.flashcard_variant current
-		JOIN learning.flashcard_variant candidate
-		  ON candidate.status = 'active'
-		 AND candidate.source_type = current.source_type
-		 AND candidate.id <> current.id
-		 AND (
-			(current.source_type = 'custom' AND candidate.source_id = current.source_id
-			 AND EXISTS (SELECT 1 FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
-				WHERE d.id = current.source_id AND dc.card_id = candidate.id AND d.status = 'active'
-				AND (d.owner_user_id = $3 OR d.visibility = 'public')))
-			OR (current.source_type <> 'custom' AND candidate.source_id <> current.source_id)
-		 )
-		WHERE current.id = $1
+	// Exclude blank or identical back_text to the current card, and deduplicate candidates
+	// by normalized back_text before sampling.
+	const q = `SELECT id, back_text, source_type
+		FROM (
+			SELECT DISTINCT ON (lower(btrim(candidate.back_text)))
+				candidate.id, candidate.back_text, candidate.source_type
+			FROM learning.flashcard_variant current
+			JOIN learning.flashcard_variant candidate
+			  ON candidate.status = 'active'
+			 AND candidate.source_type = current.source_type
+			 AND candidate.id <> current.id
+			 AND btrim(candidate.back_text) <> ''
+			 AND lower(btrim(candidate.back_text)) <> lower(btrim(current.back_text))
+			 AND (
+				(current.source_type = 'custom' AND candidate.source_id = current.source_id
+				 AND EXISTS (SELECT 1 FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
+					WHERE d.id = current.source_id AND dc.card_id = candidate.id AND d.status = 'active'
+					AND (d.owner_user_id = $3 OR d.visibility = 'public')))
+				OR (current.source_type <> 'custom' AND candidate.source_id <> current.source_id)
+			 )
+			WHERE current.id = $1
+			ORDER BY lower(btrim(candidate.back_text)), RANDOM()
+		) deduped
 		ORDER BY RANDOM() LIMIT $2`
 	rows, err := s.db.Query(ctx, q, cardID, limit, userID)
 	if err != nil {
@@ -271,11 +280,17 @@ func (s *Store) GetComebackSummary(ctx context.Context, userID string) (*Comebac
 	return &summary, nil
 }
 
-// computeSRSNext applies SM-2 spaced repetition algorithm.
+const (
+	minEaseFactor = 1.3
+	maxEaseFactor = 2.8
+)
+
+// computeSRSNext applies SM-2 spaced repetition algorithm with ease bounded to [1.3, 2.8].
 func computeSRSNext(state string, ease float64, interval, reps, lapses int, rating string) (string, float64, int, int, int) {
+	effectiveEase := clampEase(ease)
 	switch rating {
 	case "again":
-		return "learning", maxFloat(1.3, ease-0.2), 0, 0, lapses + 1
+		return "learning", clampEase(effectiveEase - 0.2), 0, 0, lapses + 1
 	case "hard":
 		newInterval := maxInt(1, int(float64(interval)*1.2))
 		newReps := reps + 1
@@ -283,38 +298,41 @@ func computeSRSNext(state string, ease float64, interval, reps, lapses int, rati
 		if newReps >= 3 {
 			newState = "review"
 		}
-		return newState, maxFloat(1.3, ease-0.15), newInterval, newReps, lapses
+		return newState, clampEase(effectiveEase - 0.15), newInterval, newReps, lapses
 	case "good":
 		newInterval := interval
 		if interval == 0 {
 			newInterval = 1
 		} else {
-			newInterval = int(float64(interval) * ease)
+			newInterval = int(float64(interval) * effectiveEase)
 		}
 		newReps := reps + 1
 		newState := state
 		if newReps >= 3 {
 			newState = "review"
 		}
-		return newState, ease, newInterval, newReps, lapses
+		return newState, effectiveEase, newInterval, newReps, lapses
 	case "easy":
 		newInterval := interval
 		if interval == 0 {
 			newInterval = 4
 		} else {
-			newInterval = int(float64(interval) * ease * 1.3)
+			newInterval = int(float64(interval) * effectiveEase * 1.3)
 		}
-		return "review", ease + 0.15, newInterval, reps + 1, lapses
+		return "review", clampEase(effectiveEase + 0.15), newInterval, reps + 1, lapses
 	default:
 		return state, ease, interval, reps, lapses
 	}
 }
 
-func maxFloat(a, b float64) float64 {
-	if a > b {
-		return a
+func clampEase(ease float64) float64 {
+	if ease < minEaseFactor {
+		return minEaseFactor
 	}
-	return b
+	if ease > maxEaseFactor {
+		return maxEaseFactor
+	}
+	return ease
 }
 
 func maxInt(a, b int) int {

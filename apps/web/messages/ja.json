@@ -487,7 +487,7 @@
       "recommendedBadge": "おすすめ",
       "back": "← 戻る",
       "next": "次へ →",
-      "finishStartReview": "最初の復習を始める →",
+      "finishStartReview": "フラッシュカードへ進む →",
       "saving": "保存中...",
       "skip": "スキップ — あとで設定する",
       "saveError": "設定を保存できませんでした。もう一度お試しください。",
@@ -499,7 +499,7 @@
         "diagnosticTitle": "クイックレベル診断",
         "diagnosticSubtitle": "5問の短い質問でおすすめのレベルを提案します",
         "timeTitle": "1日の学習時間はどれくらい？",
-        "timeSubtitle": "完了するとそのまま最初の復習セッションへ進みます"
+        "timeSubtitle": "完了後はフラッシュカード画面へ進み、復習や最初のデッキ選びを始められます"
       },
       "goals": {
         "pass_bjt": {
@@ -1509,6 +1509,10 @@
     "resumingSession": "試験を復元中...",
     "timerWarning": "残り時間",
     "questionTitle": "問{n}",
+    "genericPracticeTitle": "BJT模擬テスト — {level}",
+    "genericPracticeTitleNoLevel": "BJT模擬テスト",
+    "genericOfficialTitle": "BJT公式形式模擬試験 — {level}",
+    "genericOfficialTitleNoLevel": "BJT公式形式模擬試験",
     "estimatedScoreCaveat": "推定スコアは練習の進捗把握用であり、公式試験の結果ではありません。",
     "bandLabel": "推定バンド",
     "totalScore": "/ 800",
@@ -2633,6 +2637,10 @@
     "exitSession": "セッションを終了",
     "noCards": "素晴らしい！",
     "noCardsDesc": "全て復習済みです。後で戻るか、新しい単語を追加してください。",
+    "emptyDueTitle": "今復習するカードはありません",
+    "emptyDueDesc": "検索から単語を追加するか、デッキ一覧から学習したいカードを選んで始めましょう。",
+    "emptyDueCtaSearch": "検索からカードを追加",
+    "emptyDueCtaDecks": "デッキを見る",
     "flipPrompt": "タップしてカードを裏返す",
     "typePrompt": "意味または読みを入力",
     "typePlaceholder": "回答を入力…",
@@ -3044,7 +3052,9 @@
       },
       "duration": "⏱️ 約{count}分",
       "steps": "📋 {count}ステップ",
+      "stepsOne": "📋 {count}ステップ",
       "attempts": "🎮 {count}回プレイ",
+      "attemptsOne": "🎮 {count}回プレイ",
       "empty": "シナリオはまだありません。",
       "loadError": "シナリオを読み込めませんでした。",
       "retry": "再試行"

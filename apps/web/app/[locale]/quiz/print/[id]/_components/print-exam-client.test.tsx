@@ -3,6 +3,7 @@
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import enMessages from "../../../../../../messages/en.json";
 import viMessages from "../../../../../../messages/vi.json";
 import { PrintExamClient } from "./print-exam-client";
 
@@ -144,5 +145,59 @@ describe("PrintExamClient", () => {
       el.textContent?.trim()
     );
     expect(highlightedBubbles).toEqual(["D"]);
+  });
+
+  it("renders localized generic exam title on /en instead of leaking Vietnamese titleVi", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          id: "exam-en-j2",
+          level: "BJT-J2",
+          sections: [
+            {
+              code: "RC1",
+              displayOrder: 1,
+              id: "section-1",
+              questions: [
+                {
+                  correctKey: "A",
+                  explanationVi: "Đáp án A",
+                  id: "q-1",
+                  number: 1,
+                  options: [{ key: "A", text: "選択肢A" }],
+                  prompt: "設問"
+                }
+              ],
+              titleJa: "読解",
+              titleVi: "Đọc hiểu"
+            }
+          ],
+          slug: "practice-j2",
+          timeLimitSeconds: 2700,
+          titleJa: "BJT模擬テスト J2",
+          titleVi: "Đề luyện BJT chuẩn BJT-J2",
+          totalQuestions: 1,
+          type: "practice"
+        }),
+        { status: 200 }
+      )
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+
+    await act(async () => {
+      root?.render(
+        createElement(PrintExamClient, {
+          examId: "exam-en-j2",
+          labels: enMessages.quiz,
+          locale: "en"
+        })
+      );
+    });
+
+    expect(host.textContent).toContain("BJT Practice Test — J2");
+    expect(host.textContent).not.toContain("Đề luyện BJT");
   });
 });

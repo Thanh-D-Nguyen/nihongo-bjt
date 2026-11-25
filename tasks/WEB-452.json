@@ -1,0 +1,676 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-452",
+  "title": "Authenticated-flow defects: i18n, scenarios, quiz titles, 0-due review, distractors, SRS ease ceiling",
+  "start_head": "66be798234a27832ad2c980fc0c7483206a8d035",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "1. [DONE] Fix en.json quiz.questionTitle to 'Question {n}' and scan all 3 locale files for missing-space placeholder labels (ja '問{n}' unchanged)."
+      },
+      {
+        "id": "AC2",
+        "text": "2. [DONE] Deduplicate ScenarioPlayClient choice (and situation) sub-lines when normalized textJa equals displayed primary text, tested for equal and differing pairs."
+      },
+      {
+        "id": "AC3",
+        "text": "3. [DONE] Align ScenarioPlayClient detail header and summary title locale selection with ScenarioListClient (locale==='vi' ? titleVi : titleJa || titleVi)."
+      },
+      {
+        "id": "AC4",
+        "text": "4. [DONE] Render localized generic mock-test titles on /en (from new quiz messages keys) across ExamCard, SessionHistoryTimeline, and PrintExamClient without leaking Vietnamese; vi/ja unchanged."
+      },
+      {
+        "id": "AC5",
+        "text": "5. [DONE] Fix '1 steps' / '1 plays' singular/plural rendering on scenario list cards across en/vi/ja via count-aware keys, tested for 1 vs many."
+      },
+      {
+        "id": "AC6",
+        "text": "6. [DONE] Replace 0-due review start-into-fake-completion dead end with truthful empty state and next actions (Add cards from Search, Browse decks), guard hero button and EntryScreen, and align onboarding step-3 copy in en/vi/ja."
+      },
+      {
+        "id": "AC7",
+        "text": "7. [DONE] Remove literal '—' padding in ReviewSession buildOptions, dedupe distractors by normalized text, fall back to flip mode when <2 real options exist, and update Go GetDistractors to exclude current card back_text and deduplicate back_text."
+      },
+      {
+        "id": "AC8",
+        "text": "8. [DONE] Cap SRS ease factor at 2.8 in Go computeSRSNext (floor 1.3, ceiling 2.8) and extend srs_test.go."
+      },
+      {
+        "id": "AC9",
+        "text": "9. [SKIPPED - documented-no-change] Practice-mode answer feedback investigated first: questions have explanation_vi (schema.prisma:902) and results breakdown shows per-question correctness/explanations (handler_quiz_session.go:551-644, quiz-results-breakdown.tsx:140-195), while mid-session feedback is intentionally omitted across all quiz session types to mirror BJT exam conditions (handler_quiz_session.go:240-275,389-394, handler_quiz_test.go:105, EXAM_PRACTICE_WEB_PARITY_AUDIT.md:13,35, EXAM_PRACTICE_UX_DECISION.md:33-37, quiz-client.tsx:1670-1679,1793,1831; brief scopes api-go to items 7-8 only). No behavior change made."
+      }
+    ],
+    "expected_behavior": "(1) en.json quiz.questionTitle is 'Question {n}' with zero missing-space placeholder defects across en/vi locale files (ja '問{n}' unchanged); (2) ScenarioPlayClient omits duplicate sub-line whenever normalized textJa matches displayed main text while keeping distinct pairs; (3) ScenarioPlayClient active header and summary title use the same locale==='vi' ? titleVi : titleJa || titleVi rule as ScenarioListClient; (4) On /en without a distinct English title, Quiz ExamCard, SessionHistoryTimeline, and PrintExamClient render localized generic titles from messages keys (e.g. 'BJT Practice Test — {level}') with vi/ja unchanged; (5) ScenarioListClient renders singular/plural step and play counts cleanly across en/vi/ja; (6) At 0 due cards, Flashcards Review tab and hero button never launch into fake completion, instead showing a truthful empty state with CTAs to Search and Browse decks, ReviewSession EntryScreen avoids fake celebration at 0 due, and onboarding step-3 copy matches the landing; (7) ReviewSession buildOptions uses normalized dedupe with zero '—' padding and falls back to non-MC flip presentation when <2 real options exist, while Go GetDistractors excludes blank/matching back_text and deduplicates candidate back_text; (8) Go computeSRSNext caps ease factor at 2.8 (with floor 1.3); (9) Item 9 documented-no-change (SKIPPED) with cited evidence.",
+    "observed_behavior": "Authenticated-flow QA walk found 8 verified defects across apps/web and apps/api-go: (1) en.json quiz.questionTitle is 'Question{n}' rendering 'Question1'; (2) ScenarioPlayClient duplicates identical textVi/textJa choice lines; (3) ScenarioPlayClient picks detail title by locale==='ja' while ScenarioListClient picks by locale==='vi', mismatching titles on /en; (4) Quiz ExamCard, SessionHistoryTimeline, and PrintExamClient leak Vietnamese mock-test titles on /en; (5) ScenarioListClient renders '1 steps' and '1 plays' in English; (6) Flashcards Review tab at 0 due still offers 'Start session' leading to a fake 'Awesome! All have been reviewed' completion screen while onboarding step 3 promises jumping straight into a review session; (7) ReviewSession buildOptions pads missing distractors with literal '—' and only filters exact match to correct without normalized dedupe, while Go GetDistractors does not exclude candidates matching current card back_text or deduplicate back_text; (8) Go computeSRSNext increments ease by +0.15 on easy with no upper ceiling. Item 9 (practice-mode answer feedback) was investigated first and confirmed deliberately designed to mirror exam conditions (deferring feedback to post-session breakdown) per handler_quiz_session.go:240-275,389-394,551-644, handler_quiz_test.go:105, EXAM_PRACTICE_WEB_PARITY_AUDIT.md:13,35, EXAM_PRACTICE_UX_DECISION.md:33-37, and quiz-client.tsx:1670-1679,1793,1831.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/flashcardreview",
+      "test": "TestGetDistractorsExcludesCurrentBackTextAndDeduplicates",
+      "expect": "GetDistractors returned"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/flashcardreview",
+      "test": "TestComputeSRSNextEaseCeiling",
+      "expect": "want 2.8"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts",
+      "test": "quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja",
+      "expect": "Question {n}"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx",
+      "test": "scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs",
+      "expect": "duplicate"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx",
+      "test": "scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi",
+      "expect": "en detail header"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx",
+      "test": "mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+      "expect": "BJT Practice Test — J3"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx",
+      "test": "QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi",
+      "expect": "BJT Practice Test — J3"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx",
+      "test": "PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi",
+      "expect": "BJT Practice Test — J2"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx",
+      "test": "scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja",
+      "expect": "1 step"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx",
+      "test": "FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy",
+      "expect": "Start session"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx",
+      "test": "ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash",
+      "expect": "match options"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx",
+      "test": "ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist",
+      "expect": "em-dash"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-11-25T03:53:21.848Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-11-25T03:53:22.191Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-11-25T03:53:22.530Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-11-25T03:57:29.436Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-11-25T04:05:54.414Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-11-25T04:17:31.928Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-11-25T04:25:07.561Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-11-25T03:57:29.085Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates|TestComputeSRSNextEaseCeiling)$ ./internal/flashcardreview",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcardreview:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetDistractorsExcludesCurrentBackTextAndDeduplicates distractors_integration_test.go:85: GetDistractors returned candidate matching current card back_text: \" WORK \" --- FAIL: TestGetDistractorsExcludesCurrentBackTextAndDeduplicates (0.05s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestComputeSRSNextEaseCeiling",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestComputeSRSNextEaseCeiling srs_test.go:59: easy from 2.75: got ease 2.9000, want 2.8 --- FAIL: TestComputeSRSNextEaseCeiling (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts::quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Question{n}' to be 'Question {n}' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs",
+          "outcome": "FAIL",
+          "excerpt": "equal situationVi/situationJa must not render a duplicate italic sub-line: expected [ <p …(1)></p>, <p …(1)></p> ] to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi",
+          "outcome": "FAIL",
+          "excerpt": "en detail header must match list rule (titleJa || titleVi): expected 'Email xin lỗi' to be 'お詫びメール' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "FAIL",
+          "excerpt": "en practice card must render generic English title with level: expected '<form class=\"\\n group relative…' to contain 'BJT Practice Test — J3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx::QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi",
+          "outcome": "FAIL",
+          "excerpt": "expected 'BJT Mock & PracticeQuick Skill Drills…' to contain 'BJT Practice Test — J3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx::PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Go backShow answersPrint examKiokot…' to contain 'BJT Practice Test — J2'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja",
+          "outcome": "FAIL",
+          "excerpt": "en must not render \"1 steps\": expected 'BJT RoadmapWorkplace ScenariosNHK Rea…' not to contain '1 steps'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx::FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy",
+          "outcome": "FAIL",
+          "excerpt": "zero-due review tab must not offer Start session into a fake completion screen: expected '⚔️Review Missed Questions22 missed qu…' not to contain 'Start session'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash",
+          "outcome": "FAIL",
+          "excerpt": "match options must contain only deduplicated real options: expected [ 'Schedule', 'WORK', 'Work', 'work' ] to deeply equal [ 'Schedule', 'Work' ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist",
+          "outcome": "FAIL",
+          "excerpt": "fallback card must not invent em-dash options: expected [ '', 'focusMode', '', '—', …(3) ] to not include '—'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/flashcardreview:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates": "GetDistractors returned",
+        "go:./internal/flashcardreview:TestComputeSRSNextEaseCeiling": "want 2.8",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts::quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja": "Question {n}",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs": "duplicate",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi": "en detail header",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja": "BJT Practice Test — J3",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx::QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi": "BJT Practice Test — J3",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx::PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi": "BJT Practice Test — J2",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja": "1 step",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx::FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy": "Start session",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash": "match options",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist": "em-dash"
+      },
+      "fingerprint": "47f5bdc2267d336ae75bcf5dd20b814ae3d1e1792eaa4c3b6fb62ce6e6f43af7"
+    },
+    {
+      "seq": 2,
+      "at": "2026-11-25T04:03:05.265Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates|TestComputeSRSNextEaseCeiling)$ ./internal/flashcardreview",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcardreview:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestComputeSRSNextEaseCeiling",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts::quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "BUILD_FAIL",
+          "valid": false,
+          "excerpt": "Invalid regular expression: /^[—-\\s]+|[—-\\s]+$/gu: Invalid character class"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx::QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi",
+          "outcome": "BUILD_FAIL",
+          "valid": false,
+          "excerpt": "Invalid regular expression: /^[—-\\s]+|[—-\\s]+$/gu: Invalid character class"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx::PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx::FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "locale is not defined"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "locale is not defined"
+        }
+      ],
+      "fingerprint": "403f647136f400a14b82cc8d0d649f2c52ad05587f809b7768b91c07a0591af2"
+    },
+    {
+      "seq": 3,
+      "at": "2026-11-25T04:04:39.828Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates|TestComputeSRSNextEaseCeiling)$ ./internal/flashcardreview",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcardreview:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestComputeSRSNextEaseCeiling",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts::quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx::QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx::PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx::FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "expected '3sessionOf3🔥x2focusMode仕事しごとtapToRev…' to contain 'flipPrompt'"
+        }
+      ],
+      "fingerprint": "294e4e3850a696b5ddff9ec8354e6ba5da8ab41fcca7d8cf34eaf57cff80e016"
+    },
+    {
+      "seq": 4,
+      "at": "2026-11-25T04:05:53.775Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates|TestComputeSRSNextEaseCeiling)$ ./internal/flashcardreview",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcardreview:TestGetDistractorsExcludesCurrentBackTextAndDeduplicates",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestComputeSRSNextEaseCeiling",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts::quiz and locale placeholder spacing (WEB-452 item 1) > separates label text from placeholders in en and vi messages without adding spaces in ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx::scenario play API contract > aligns detail header and summary title locale selection with scenario list under en and vi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx::QuizClient session history title localization (WEB-452 item 4) > renders localized generic title in session history on /en instead of leaking Vietnamese testTitleVi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx::PrintExamClient > renders localized generic exam title on /en instead of leaking Vietnamese titleVi",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > pluralizes step and play counts accurately for 1 vs many across en, vi, and ja",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx::FlashcardsPageClient review-first default & revenge widget embed (WEB-445) > shows a truthful zero-due empty state without start-into-completion and aligns onboarding step-3 copy",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > dedupes distractors by normalized text and never pads missing options with em-dash",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx::ReviewSession match distractors and fallback (WEB-452 item 7) > falls back to non-MC flip mode when fewer than two real options exist",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29"
+    },
+    {
+      "seq": 5,
+      "at": "2026-11-25T04:11:04.409Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1858,
+        "executed": 1858,
+        "passed": 1858,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29"
+    },
+    {
+      "seq": 6,
+      "at": "2026-11-25T04:16:07.823Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1858,
+        "executed": 1858,
+        "passed": 1858,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1858 passed, 0 allowed skip(s)",
+      "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29"
+    },
+    {
+      "seq": 7,
+      "at": "2026-11-25T04:17:31.316Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 794,
+        "executed": 794,
+        "passed": 794,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 938,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29"
+    },
+    {
+      "seq": 8,
+      "at": "2026-11-25T04:25:06.129Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent Reviewer WEB-452 (research subagent cb499796)",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "APPROVE (0 blockers/0 majors). Items 1-8 DONE & verified: (1) en questionTitle spacing + 3-locale scan; (2) scenario choice/situation dedupe; (3) scenario detail/summary locale parity; (4) en generic mock-test titles; (5) 1-vs-many scenario counts; (6) 0-due review empty state + onboarding copy; (7) match distractor dedupe, flip fallback, Go GetDistractors filter; (8) SRS ease cap 2.8. Item 9 SKIPPED (documented-no-change per handler_quiz_session.go, handler_quiz_test.go, EXAM_PRACTICE_* docs).",
+      "output_sha256": "67f9e167a9ccbb4b8c72e83ff9c103d57a061b3817749b93a78d14f7f22c25e0",
+      "attested": true,
+      "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29"
+    }
+  ],
+  "closed": {
+    "at": "2026-11-25T04:25:07.554Z",
+    "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+    "fingerprint": "5895509718eab79d98567fb2261fa2b2029ff56a2dbc72f98cef9876eb95ce29",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcardreview/distractors_integration_test.go": "c6baa945b2b39bae08638142deb5356779a7178c",
+      "apps/api-go/internal/flashcardreview/srs_test.go": "566cd3063b269dfa95c0a356dbb993f005080936",
+      "apps/api-go/internal/flashcardreview/store.go": "f2139bcd00ca7f63060797596ddd0d5bf0dbbb1b",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.test.tsx": "2040f138c284e70f9b79941ed55cb3cbecd23c1f",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.tsx": "33481b04643214c9129849787a0c2a5dcb9d3709",
+      "apps/web/app/[locale]/flashcards/_components/review-session.build-options.test.ts": "dbdf7fd838dddc538cda3cd03cbfaaa784e634f7",
+      "apps/web/app/[locale]/flashcards/_components/review-session.distractors.test.tsx": "b8b8dc4117a551f93e10c76e5be8c3bc8ae387cb",
+      "apps/web/app/[locale]/flashcards/_components/review-session.empty-due.test.tsx": "194ce659751cf9e8994a34cde3da377d8eda7549",
+      "apps/web/app/[locale]/flashcards/_components/review-session.tsx": "10cdaaba4c29995a027aa7e73107e6d2e2d9a297",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "4bae2fe4e7510814abf38321f1e1bc3dd27c3a41",
+      "apps/web/app/[locale]/quiz/_components/quiz-history-title.test.tsx": "45fdb22b8d1dee4e51d9827d3f61db0406a270ce",
+      "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx": "a8949b5dc6294b3e62a9f1bb87153408c7c5b816",
+      "apps/web/app/[locale]/quiz/_components/quiz-messages.i18n.test.ts": "759bb3933c20c610dc5492433e743350cb295788",
+      "apps/web/app/[locale]/quiz/_components/quiz-title.ts": "165ee2c2f99262ec78954c3d41c9fd6c344ebcca",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx": "99a32d1386bac73903abacf57c145e00f5635a26",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.tsx": "761bf0d9ac44cf11deafb4b567dfe6153361be00",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx": "bc636e2a9c5906d87065b37ed0b62d47f3c07c61",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tsx": "9f5a739e104b59c0616744561dc3f8087bbab2fc",
+      "apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx": "03b450cd7664f58a3661b264734268c71806fa6b",
+      "apps/web/app/[locale]/scenarios/_components/scenario-list-client.tsx": "7cbdaa9643e6a1740746c49fba3a5e8c640ff04a",
+      "apps/web/messages/en.json": "cc50f8f2d0654497976c00c64ee16b9c500fc33f",
+      "apps/web/messages/ja.json": "7234126ca61658e1fb90ed830d4176e45ed43e69",
+      "apps/web/messages/vi.json": "8cdb218014771960eba3e2c89024b0e7e3d7fd81"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

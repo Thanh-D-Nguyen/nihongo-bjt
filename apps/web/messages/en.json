@@ -559,7 +559,7 @@
       "recommendedBadge": "Recommended",
       "back": "← Back",
       "next": "Next →",
-      "finishStartReview": "Start first review →",
+      "finishStartReview": "Go to Flashcards →",
       "saving": "Saving...",
       "skip": "Skip — I will set this up later",
       "saveError": "Could not save your preferences. Please try again.",
@@ -571,7 +571,7 @@
         "diagnosticTitle": "Quick level check",
         "diagnosticSubtitle": "5 short questions to suggest a starting level",
         "timeTitle": "How many minutes a day?",
-        "timeSubtitle": "Next up, jump straight into your first review session"
+        "timeSubtitle": "Next up, open Flashcards to review due cards or add your first deck"
       },
       "goals": {
         "pass_bjt": {
@@ -1580,7 +1580,11 @@
     "resumeSession": "resume exam",
     "resumingSession": "Restoring exam...",
     "timerWarning": "remaining time",
-    "questionTitle": "Question{n}",
+    "questionTitle": "Question {n}",
+    "genericPracticeTitle": "BJT Practice Test — {level}",
+    "genericPracticeTitleNoLevel": "BJT Practice Test",
+    "genericOfficialTitle": "BJT Official Simulation — {level}",
+    "genericOfficialTitleNoLevel": "BJT Official Simulation",
     "estimatedScoreCaveat": "Estimated scores are for tracking your practice progress and are not official test results.",
     "bandLabel": "estimated band",
     "totalScore": "/ 800",
@@ -2705,6 +2709,10 @@
     "exitSession": "end session",
     "noCards": "Awesome!",
     "noCardsDesc": "All have been reviewed. Please come back later or add new words.",
+    "emptyDueTitle": "No cards due right now",
+    "emptyDueDesc": "Add words from Search or browse decks to build your first review queue.",
+    "emptyDueCtaSearch": "Add cards from Search",
+    "emptyDueCtaDecks": "Browse decks",
     "flipPrompt": "Tap to flip the card",
     "typePrompt": "Enter meaning or reading",
     "typePlaceholder": "Enter your answer…",
@@ -3116,7 +3124,9 @@
       },
       "duration": "⏱️ ~{count} min",
       "steps": "📋 {count} steps",
+      "stepsOne": "📋 {count} step",
       "attempts": "🎮 {count} plays",
+      "attemptsOne": "🎮 {count} play",
       "empty": "No scenarios yet.",
       "loadError": "Couldn't load scenarios.",
       "retry": "Retry"

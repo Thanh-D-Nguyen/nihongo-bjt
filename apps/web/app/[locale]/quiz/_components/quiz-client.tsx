@@ -25,6 +25,7 @@ import { BjtAudioPlayer, isAudioSection } from "./bjt-audio-player";
 import { BjtFormatGuidePanel } from "./bjt-format-guide";
 import { PracticeModeTabs, type PracticeModeTabsLabels } from "./practice-mode-tabs";
 import { QuizResultsBreakdown } from "./quiz-results-breakdown";
+import { resolveQuizTestTitle } from "./quiz-title";
 
 /** Animated number hook for count-up effects */
 function useAnimatedNumber(target: number, duration = 1200) {
@@ -213,6 +214,10 @@ export interface QuizLabels {
   practiceModeBadge: string;
   printExam: string;
   questionTitle?: string;
+  genericPracticeTitle?: string;
+  genericPracticeTitleNoLevel?: string;
+  genericOfficialTitle?: string;
+  genericOfficialTitleNoLevel?: string;
   officialPartListening?: string;
   officialPartListeningReading?: string;
   officialPartReading?: string;
@@ -934,7 +939,7 @@ export function QuizClient({
 
           {/* Session history timeline */}
           {sessionHistory.length > 0 && (
-            <SessionHistoryTimeline history={sessionHistory} labels={labels} />
+            <SessionHistoryTimeline history={sessionHistory} labels={labels} locale={locale} />
           )}
 
           <QuizModeSelector
@@ -1458,8 +1463,15 @@ export function ExamCard({
   template: Template;
   userId: string | null;
 }) {
-  const title =
-    locale === "ja" && template.titleJa ? template.titleJa : (template.titleVi ?? template.title ?? "");
+  const title = resolveQuizTestTitle({
+    labels,
+    level: template.level,
+    locale,
+    title: template.title,
+    titleJa: template.titleJa,
+    titleVi: template.titleVi,
+    type: template.type
+  });
   const level = template.level?.replace("BJT-", "") ?? "";
   const levelColor = BAND_COLORS[level] ?? "text-muted";
   const sections = template.sectionCount;
@@ -1487,8 +1499,9 @@ export function ExamCard({
   const cardTitle =
     isOfficial && level
       ? title
-          .replace(new RegExp(`\\s*${escapeRegExp(level)}\\s*[—-]?\\s*`, "iu"), " ")
+          .replace(new RegExp(`\\s*[—-]?\\s*${escapeRegExp(level)}\\s*[—-]?\\s*`, "iu"), " ")
           .replace(/\s{2,}/gu, " ")
+          .replace(/^[—\s-]+|[—\s-]+$/gu, "")
           .trim()
       : title;
   const targetLabel =
@@ -2310,10 +2323,12 @@ function RecommendedNext({
 
 function SessionHistoryTimeline({
   history,
-  labels
+  labels,
+  locale
 }: {
   history: SessionHistoryItem[];
   labels: QuizLabels;
+  locale: string;
 }) {
   if (history.length === 0) return null;
 
@@ -2327,6 +2342,14 @@ function SessionHistoryTimeline({
           const accuracy = s.totalQuestions > 0 ? Math.round((s.correctCount / s.totalQuestions) * 100) : 0;
           const bandColor = BAND_COLORS[s.estimatedBjtBand ?? ""] ?? "text-ink";
           const date = s.completedAt ? new Date(s.completedAt) : null;
+          const historyTitle = resolveQuizTestTitle({
+            labels,
+            level: s.testLevel,
+            locale,
+            titleJa: s.testTitleJa,
+            titleVi: s.testTitleVi,
+            type: s.testType
+          });
           return (
             <div key={s.id} className="flex items-center gap-3 px-4 py-2.5">
               {/* Score dot */}
@@ -2335,7 +2358,7 @@ function SessionHistoryTimeline({
               }`} />
               {/* Info */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-xs font-semibold text-ink">{s.testTitleVi}</p>
+                <p className="truncate text-xs font-semibold text-ink">{historyTitle}</p>
                 <p className="text-[10px] text-muted">
                   {date ? date.toLocaleDateString() : "—"}
                   {" · "}

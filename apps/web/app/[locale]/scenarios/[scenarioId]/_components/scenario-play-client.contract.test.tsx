@@ -47,12 +47,12 @@ const scenario = {
   ]
 };
 
-async function mount() {
+async function mount(locale = "vi") {
   const container = document.createElement("div");
   document.body.appendChild(container);
   const root = createRoot(container);
   await act(async () => {
-    root.render(<ScenarioPlayClient locale="vi" scenarioId={scenario.id} copy={{ loadError: "load error", answerError: "answer error", completeError: "complete error", notFound: "not found", score: "{total}/{max} điểm", replay: "replay", back: "back", step: "step {current}/{total}", stepLabel: "Bước {step}:", optimal: "optimal", optimalAnswer: "optimal", suboptimalAnswer: "suboptimal", points: "points", showResult: "show result", continue: "continue", retry: "retry" }} />);
+    root.render(<ScenarioPlayClient locale={locale} scenarioId={scenario.id} copy={{ loadError: "load error", answerError: "answer error", completeError: "complete error", notFound: "not found", score: "{total}/{max} điểm", replay: "replay", back: "back", step: "step {current}/{total}", stepLabel: "Bước {step}:", optimal: "optimal", optimalAnswer: "optimal", suboptimalAnswer: "suboptimal", points: "points", showResult: "show result", continue: "continue", retry: "retry" }} />);
   });
   return { container, root };
 }
@@ -289,5 +289,102 @@ describe("scenario play API contract", () => {
 
     act(() => root.unmount());
     container.remove();
+  });
+
+  it("omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs", async () => {
+    const dedupeScenario = {
+      ...scenario,
+      steps: [
+        {
+          ...scenario.steps[0],
+          situationVi: "件名を選んでください。",
+          situationJa: "  件名を選んでください。 ",
+          choices: [
+            {
+              id: "44444444-4444-4444-8444-444444444444",
+              choiceKey: "A",
+              textVi: "お詫びとご報告 ",
+              textJa: "  お詫びとご報告"
+            },
+            {
+              id: "55555555-5555-4555-8555-555555555555",
+              choiceKey: "B",
+              textVi: "Tiêu đề chung chung",
+              textJa: "一般的な件名"
+            }
+          ]
+        }
+      ]
+    };
+    api.fetch.mockResolvedValueOnce(new Response(JSON.stringify(dedupeScenario), { status: 200 }));
+    const { container, root } = await mount("en");
+
+    const situationParagraphs = [...container.querySelectorAll("div.rounded-2xl p")];
+    expect(situationParagraphs, "equal situationVi/situationJa must not render a duplicate italic sub-line").toHaveLength(1);
+    expect(situationParagraphs[0]?.textContent?.trim()).toBe("件名を選んでください。");
+
+    const choiceButtons = [...container.querySelectorAll<HTMLButtonElement>("button[data-choice-key]")];
+    expect(choiceButtons).toHaveLength(2);
+    expect(
+      choiceButtons[0]?.querySelectorAll("p"),
+      "choice with identical normalized textVi and textJa must not render a duplicate sub-line"
+    ).toHaveLength(0);
+    expect(choiceButtons[0]?.textContent).toContain("お詫びとご報告");
+
+    expect(
+      choiceButtons[1]?.querySelectorAll("p"),
+      "choice with distinct textVi and textJa must keep its Japanese sub-line"
+    ).toHaveLength(1);
+    expect(choiceButtons[1]?.textContent).toContain("Tiêu đề chung chung");
+    expect(choiceButtons[1]?.querySelector("p")?.textContent).toBe("一般的な件名");
+
+    act(() => root.unmount());
+    container.remove();
+  });
+
+  it("aligns detail header and summary title locale selection with scenario list under en and vi", async () => {
+    api.fetch
+      .mockResolvedValueOnce(new Response(JSON.stringify(scenario), { status: 200 }))
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({ choiceKey: "A", isOptimal: true, pointsAwarded: 15, feedbackVi: "Tốt" }),
+          { status: 200 }
+        )
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify({ id: "attempt-en-1", totalPoints: 15, maxPoints: 15 }), {
+          status: 200
+        })
+      );
+
+    const { container, root } = await mount("en");
+    const activeHeading = container.querySelector("h2");
+    expect(activeHeading?.textContent?.trim(), "en detail header must match list rule (titleJa || titleVi)").toBe(
+      "お詫びメール"
+    );
+    expect(activeHeading?.textContent).not.toContain("Email xin lỗi");
+
+    await act(async () => {
+      container.querySelectorAll<HTMLButtonElement>("button[data-choice-key]")[0]?.click();
+    });
+    await act(async () => {
+      container.querySelector<HTMLButtonElement>("button.mt-4")?.click();
+    });
+
+    const summaryHeading = container.querySelector("h2");
+    expect(summaryHeading?.textContent?.trim(), "en summary heading must match list rule (titleJa || titleVi)").toBe(
+      "お詫びメール"
+    );
+    expect(summaryHeading?.textContent).not.toContain("Email xin lỗi");
+
+    act(() => root.unmount());
+    container.remove();
+
+    // vi continues showing titleVi
+    api.fetch.mockResolvedValueOnce(new Response(JSON.stringify(scenario), { status: 200 }));
+    const viMount = await mount("vi");
+    expect(viMount.container.querySelector("h2")?.textContent?.trim()).toBe("Email xin lỗi");
+    act(() => viMount.root.unmount());
+    viMount.container.remove();
   });
 });

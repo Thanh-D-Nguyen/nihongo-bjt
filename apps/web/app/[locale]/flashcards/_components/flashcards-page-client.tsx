@@ -16,6 +16,7 @@ import {
   TabButton,
   TabsList
 } from "@nihongo-bjt/ui";
+import Link from "next/link";
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
@@ -296,7 +297,9 @@ export function FlashcardsPageClient({
               disabled={!styleReady}
               onClick={() => {
                 selectRail("review");
-                setSessionActive(true);
+                if (heroDue !== null && heroDue > 0) {
+                  setSessionActive(true);
+                }
               }}
               type="button"
             >
@@ -496,32 +499,77 @@ export function FlashcardsPageClient({
             ) : main === "review" ? (
               <div className="space-y-4">
                 <RevengeModeWidget labels={revengeLabels} locale={locale} />
-                <div className="mx-auto flex max-w-lg flex-col items-center gap-5 px-3 py-10 text-center sm:py-14">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-leaf/20 bg-leaf-soft text-leaf-strong">
-                    <IconReview aria-hidden size={30} />
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-bold tracking-tight text-ink">
-                      {reviewSessionLabels.entryTitle}
-                    </h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">
-                      {heroDue !== null
-                        ? reviewSessionLabels.entrySubtitle.replace("{n}", String(heroDue))
-                        : reviewSessionLabels.loadingCards}
+                {heroDue === null ? (
+                  <div
+                    aria-busy="true"
+                    className="mx-auto flex max-w-lg flex-col items-center gap-4 px-3 py-10 text-center sm:py-14"
+                  >
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-ink/10 bg-paper text-muted">
+                      <IconReview aria-hidden size={30} />
+                    </div>
+                    <p className="text-sm font-medium text-muted">
+                      {reviewSessionLabels.loadingCards}
                     </p>
                   </div>
-                  <button
-                    className="inline-flex min-h-12 items-center justify-center rounded-xl bg-ink px-7 text-sm font-bold text-surface outline-none ring-offset-2 transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait disabled:opacity-55"
-                    disabled={!styleReady}
-                    onClick={() => setSessionActive(true)}
-                    type="button"
-                  >
-                    {reviewSessionLabels.startSession}
-                    <span aria-hidden className="ml-2">
-                      →
-                    </span>
-                  </button>
-                </div>
+                ) : heroDue === 0 ? (
+                  <div className="mx-auto flex max-w-lg flex-col items-center gap-5 px-3 py-10 text-center sm:py-14">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-ink/12 bg-paper text-ink">
+                      <IconDeck aria-hidden size={30} />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold tracking-tight text-ink">
+                        {reviewSessionLabels.emptyDueTitle ?? "No cards due right now"}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {reviewSessionLabels.emptyDueDesc ??
+                          "Add words from Search or browse decks to build your first review queue."}
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center justify-center gap-3">
+                      <Link
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-ink px-6 text-sm font-bold text-surface outline-none ring-offset-2 transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-accent"
+                        href={`/${locale}/search`}
+                      >
+                        <IconSearch aria-hidden size={16} />
+                        {reviewSessionLabels.emptyDueCtaSearch ?? "Add cards from Search"}
+                      </Link>
+                      <button
+                        className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-ink/15 bg-paper px-6 text-sm font-bold text-ink outline-none ring-offset-2 transition-colors hover:border-ink/25 hover:bg-surface focus-visible:ring-2 focus-visible:ring-accent"
+                        data-empty-cta="decks"
+                        onClick={() => selectRail("my")}
+                        type="button"
+                      >
+                        <IconDeck aria-hidden size={16} />
+                        {reviewSessionLabels.emptyDueCtaDecks ?? deckLabels.title}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mx-auto flex max-w-lg flex-col items-center gap-5 px-3 py-10 text-center sm:py-14">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-leaf/20 bg-leaf-soft text-leaf-strong">
+                      <IconReview aria-hidden size={30} />
+                    </div>
+                    <div>
+                      <h3 className="text-xl font-bold tracking-tight text-ink">
+                        {reviewSessionLabels.entryTitle}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-muted">
+                        {reviewSessionLabels.entrySubtitle.replace("{n}", String(heroDue))}
+                      </p>
+                    </div>
+                    <button
+                      className="inline-flex min-h-12 items-center justify-center rounded-xl bg-ink px-7 text-sm font-bold text-surface outline-none ring-offset-2 transition-colors hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait disabled:opacity-55"
+                      disabled={!styleReady}
+                      onClick={() => setSessionActive(true)}
+                      type="button"
+                    >
+                      {reviewSessionLabels.startSession}
+                      <span aria-hidden className="ml-2">
+                        →
+                      </span>
+                    </button>
+                  </div>
+                )}
               </div>
             ) : (
               <DeckBrowser
