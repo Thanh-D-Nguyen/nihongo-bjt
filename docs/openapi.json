@@ -17170,6 +17170,31 @@
         }
       }
     },
+    "/api/content/kanji/groups": {
+      "get": {
+        "operationId": "getApiContentKanjiGroups",
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by listKanjiGroupsHandler(deps.DBPool, deps.Logger)",
+        "tags": [
+          "Content"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "listKanjiGroupsHandler(deps.DBPool, deps.Logger)",
+          "runtimeConditions": [
+            "deps.DBPool != nil"
+          ]
+        }
+      }
+    },
     "/api/content/kanji/{id}": {
       "get": {
         "operationId": "getApiContentKanjibyId",

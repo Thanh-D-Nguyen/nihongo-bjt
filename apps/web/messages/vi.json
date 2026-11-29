@@ -2470,6 +2470,20 @@
     "onyomi": "Âm On",
     "kunyomi": "Âm Kun"
   },
+  "kanjiGroups": {
+    "title": "Kanji theo chủ đề",
+    "subtitle": "Mỗi ngày một nhóm — học nhẹ nhàng, dễ nhớ.",
+    "day": "Ngày",
+    "characters": "chữ",
+    "learnGroup": "Học nhóm này",
+    "kana": "Kana",
+    "romaji": "Romaji",
+    "illustrationPending": "Minh hoạ đang cập nhật",
+    "progress": "{done}/{total} chữ đã học",
+    "loading": "Đang tải...",
+    "error": "Không thể tải dữ liệu.",
+    "empty": "Chưa có nhóm kanji nào."
+  },
   "kanjiDetail": {
     "title": "Chi tiết Kanji",
     "back": "Kanji",

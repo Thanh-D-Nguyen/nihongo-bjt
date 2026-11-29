@@ -3478,3 +3478,30 @@ rt {
   line-height: 1.2;
   color: var(--color-muted);
 }
+
+/* Kanji illustrated card grid (Phase 1, SPEC 2.1/2.3): the card face keeps
+   its light "poster" surface in both themes — dark mode only re-themes the
+   page around it. These classes are intentionally not theme tokens, and no
+   dark-mode override below targets them. Gloss red #b91c1c matches
+   --color-sakura-strong and holds 5.9:1 contrast on the white face. */
+.kanji-card {
+  background-color: #ffffff;
+  border: 1.5px solid #bfdbfe;
+  color: #1e293b;
+}
+.kanji-card-reading {
+  color: #475569;
+}
+.kanji-card-gloss {
+  color: #b91c1c;
+}
+.kanji-card-sub {
+  color: #64748b;
+}
+.kanji-card-illus {
+  background-color: #eff6ff;
+  color: rgba(37, 99, 235, 0.3);
+}
+.kanji-card-illus-label {
+  color: #64748b;
+}

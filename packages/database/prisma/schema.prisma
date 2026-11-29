@@ -178,6 +178,7 @@ model Kanji {
   updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
   examples        KanjiExample[]
   components      KanjiComponent[]
+  groupMemberships KanjiGroupMember[]
 
   @@unique([character], map: "uq_kanji_character")
   @@index([character], map: "idx_kanji_character")
@@ -3805,4 +3806,45 @@ model LifeLesson {
   @@index([status, rightsStatus, topic, sourceExpiresAt], map: "idx_life_lesson_unexpired")
   @@schema("daily")
   @@map("life_lesson")
+}
+
+// Kanji illustrated thematic card grid (Phase 1, see kanji-card-style SPEC 4.2).
+// Membership lives in its own table so groups can be restructured without
+// touching content.kanji; glossVi/cardReading are per-card editorial data and
+// deliberately do NOT reuse Kanji.meaningVi (which carries Han-Viet readings).
+model KanjiThemeGroup {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String             @unique @db.VarChar(64)
+  titleVi   String             @map("title_vi")
+  titleJa   String?            @map("title_ja")
+  dayIndex  Int                @map("day_index")
+  sortOrder Int                @map("sort_order")
+  status    String             @default("active") @db.VarChar(32)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  members   KanjiGroupMember[]
+
+  @@index([dayIndex], map: "idx_kanji_theme_group_day")
+  @@map("kanji_theme_group")
+  @@schema("content")
+}
+
+model KanjiGroupMember {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId             String          @map("group_id") @db.Uuid
+  kanjiId             String          @map("kanji_id") @db.Uuid
+  position            Int
+  cardReading         String?         @map("card_reading")
+  glossVi             String?         @map("gloss_vi")
+  illustrationAssetId String?         @map("illustration_asset_id")
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  group               KanjiThemeGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  kanji               Kanji           @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, kanjiId], map: "uq_kanji_group_member_group_kanji")
+  @@unique([kanjiId], map: "uq_kanji_group_member_kanji")
+  @@index([groupId], map: "idx_kanji_group_member_group")
+  @@map("kanji_group_member")
+  @@schema("content")
 }

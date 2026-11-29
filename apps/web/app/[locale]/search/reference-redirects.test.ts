@@ -20,22 +20,17 @@ import KanjiDetailPage from "../kanji/[id]/page";
 import SavedPage from "../saved/page";
 import SearchHistoryPage from "./history/page";
 
-describe("Reference list-page redirects and detail-page preservation (WEB-446)", () => {
+describe("Reference list-page redirects and detail-page preservation (WEB-446; /kanji list superseded by the Phase 1 thematic card grid)", () => {
   beforeEach(() => {
     redirectMock.mockClear();
   });
 
-  it("redirects /dictionary, /kanji, /grammar, /saved, and /search/history list pages to /{locale}/search across vi, ja, and en", async () => {
+  it("redirects /dictionary, /grammar, /saved, and /search/history list pages to /{locale}/search across vi, ja, and en", async () => {
     for (const locale of ["vi", "ja", "en"] as const) {
       await expect(
         DictionaryPage({ params: Promise.resolve({ locale }) })
       ).rejects.toThrow(`NEXT_REDIRECT:/${locale}/search?scope=lexeme`);
       expect(redirectMock).toHaveBeenLastCalledWith(`/${locale}/search?scope=lexeme`);
-
-      await expect(
-        KanjiPage({ params: Promise.resolve({ locale }) })
-      ).rejects.toThrow(`NEXT_REDIRECT:/${locale}/search?scope=kanji`);
-      expect(redirectMock).toHaveBeenLastCalledWith(`/${locale}/search?scope=kanji`);
 
       await expect(
         GrammarPage({ params: Promise.resolve({ locale }) })
@@ -53,7 +48,7 @@ describe("Reference list-page redirects and detail-page preservation (WEB-446)",
       expect(redirectMock).toHaveBeenLastCalledWith(`/${locale}/search`);
     }
 
-    expect(redirectMock).toHaveBeenCalledTimes(15);
+    expect(redirectMock).toHaveBeenCalledTimes(12);
   });
 
   it("keeps /dictionary/[id], /kanji/[id], /grammar/[id] detail pages and /exercises rendering without redirecting", async () => {
@@ -70,8 +65,11 @@ describe("Reference list-page redirects and detail-page preservation (WEB-446)",
       params: Promise.resolve({ locale: "vi" })
     });
 
+    const kanjiList = await KanjiPage({ params: Promise.resolve({ locale: "vi" }) });
+
     expect(lexeme).toBeTruthy();
     expect(kanji).toBeTruthy();
+    expect(kanjiList).toBeTruthy();
     expect(grammar).toBeTruthy();
     expect(exercises).toBeTruthy();
     expect(redirectMock).not.toHaveBeenCalled();

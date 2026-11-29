@@ -389,6 +389,13 @@ exports.Prisma.KanjiComponentScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ImageSearchCacheScalarFieldEnum = {
+  namespace: 'namespace',
+  cacheKey: 'cacheKey',
+  images: 'images',
+  expiresAt: 'expiresAt'
+};
+
 exports.Prisma.MediaAssetScalarFieldEnum = {
   id: 'id',
   ownerUserId: 'ownerUserId',
@@ -421,6 +428,24 @@ exports.Prisma.DeckScalarFieldEnum = {
   cloneCount: 'cloneCount',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
+};
+
+exports.Prisma.DeckReportScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  deckId: 'deckId',
+  reason: 'reason',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote'
+};
+
+exports.Prisma.DeckAuthorBlockScalarFieldEnum = {
+  blockerUserId: 'blockerUserId',
+  blockedUserId: 'blockedUserId',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.FlashcardVariantScalarFieldEnum = {
@@ -2473,6 +2498,30 @@ exports.Prisma.LifeLessonScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.KanjiThemeGroupScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  titleVi: 'titleVi',
+  titleJa: 'titleJa',
+  dayIndex: 'dayIndex',
+  sortOrder: 'sortOrder',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.KanjiGroupMemberScalarFieldEnum = {
+  id: 'id',
+  groupId: 'groupId',
+  kanjiId: 'kanjiId',
+  position: 'position',
+  cardReading: 'cardReading',
+  glossVi: 'glossVi',
+  illustrationAssetId: 'illustrationAssetId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2527,8 +2576,11 @@ exports.Prisma.ModelName = {
   GrammarPointDetailExample: 'GrammarPointDetailExample',
   KanjiExample: 'KanjiExample',
   KanjiComponent: 'KanjiComponent',
+  ImageSearchCache: 'ImageSearchCache',
   MediaAsset: 'MediaAsset',
   Deck: 'Deck',
+  DeckReport: 'DeckReport',
+  DeckAuthorBlock: 'DeckAuthorBlock',
   FlashcardVariant: 'FlashcardVariant',
   DeckCard: 'DeckCard',
   UserFlashcard: 'UserFlashcard',
@@ -2691,7 +2743,9 @@ exports.Prisma.ModelName = {
   AdminPasswordCredential: 'AdminPasswordCredential',
   Session: 'Session',
   AdminSession: 'AdminSession',
-  LifeLesson: 'LifeLesson'
+  LifeLesson: 'LifeLesson',
+  KanjiThemeGroup: 'KanjiThemeGroup',
+  KanjiGroupMember: 'KanjiGroupMember'
 };
 
 /**

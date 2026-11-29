@@ -1768,6 +1768,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Get("/api/kanji/words/{id}", getKanjiWordsHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/kanji/by-word/{wordId}", getKanjiByWordHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/content/kanji", listContentKanjiHandler(deps.DBPool, deps.Logger))
+		r.Get("/api/content/kanji/groups", listKanjiGroupsHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/content/kanji/{id}", getContentKanjiDetailHandler(deps.DBPool, deps.Logger))
 	}
 

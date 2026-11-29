@@ -133,6 +133,11 @@ export type KanjiExample = $Result.DefaultSelection<Prisma.$KanjiExamplePayload>
  */
 export type KanjiComponent = $Result.DefaultSelection<Prisma.$KanjiComponentPayload>
 /**
+ * Model ImageSearchCache
+ * 
+ */
+export type ImageSearchCache = $Result.DefaultSelection<Prisma.$ImageSearchCachePayload>
+/**
  * Model MediaAsset
  * 
  */
@@ -142,6 +147,16 @@ export type MediaAsset = $Result.DefaultSelection<Prisma.$MediaAssetPayload>
  * 
  */
 export type Deck = $Result.DefaultSelection<Prisma.$DeckPayload>
+/**
+ * Model DeckReport
+ * 
+ */
+export type DeckReport = $Result.DefaultSelection<Prisma.$DeckReportPayload>
+/**
+ * Model DeckAuthorBlock
+ * 
+ */
+export type DeckAuthorBlock = $Result.DefaultSelection<Prisma.$DeckAuthorBlockPayload>
 /**
  * Model FlashcardVariant
  * 
@@ -983,6 +998,16 @@ export type AdminSession = $Result.DefaultSelection<Prisma.$AdminSessionPayload>
  * Reviewed, rights-cleared editorial lessons published to iOS Today Life Hub.
  */
 export type LifeLesson = $Result.DefaultSelection<Prisma.$LifeLessonPayload>
+/**
+ * Model KanjiThemeGroup
+ * 
+ */
+export type KanjiThemeGroup = $Result.DefaultSelection<Prisma.$KanjiThemeGroupPayload>
+/**
+ * Model KanjiGroupMember
+ * 
+ */
+export type KanjiGroupMember = $Result.DefaultSelection<Prisma.$KanjiGroupMemberPayload>
 
 /**
  * ##  Prisma Client ʲˢ
@@ -1326,6 +1351,16 @@ export class PrismaClient<
   get kanjiComponent(): Prisma.KanjiComponentDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.imageSearchCache`: Exposes CRUD operations for the **ImageSearchCache** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ImageSearchCaches
+    * const imageSearchCaches = await prisma.imageSearchCache.findMany()
+    * ```
+    */
+  get imageSearchCache(): Prisma.ImageSearchCacheDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.mediaAsset`: Exposes CRUD operations for the **MediaAsset** model.
     * Example usage:
     * ```ts
@@ -1344,6 +1379,26 @@ export class PrismaClient<
     * ```
     */
   get deck(): Prisma.DeckDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deckReport`: Exposes CRUD operations for the **DeckReport** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeckReports
+    * const deckReports = await prisma.deckReport.findMany()
+    * ```
+    */
+  get deckReport(): Prisma.DeckReportDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deckAuthorBlock`: Exposes CRUD operations for the **DeckAuthorBlock** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeckAuthorBlocks
+    * const deckAuthorBlocks = await prisma.deckAuthorBlock.findMany()
+    * ```
+    */
+  get deckAuthorBlock(): Prisma.DeckAuthorBlockDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.flashcardVariant`: Exposes CRUD operations for the **FlashcardVariant** model.
@@ -2974,6 +3029,26 @@ export class PrismaClient<
     * ```
     */
   get lifeLesson(): Prisma.LifeLessonDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.kanjiThemeGroup`: Exposes CRUD operations for the **KanjiThemeGroup** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more KanjiThemeGroups
+    * const kanjiThemeGroups = await prisma.kanjiThemeGroup.findMany()
+    * ```
+    */
+  get kanjiThemeGroup(): Prisma.KanjiThemeGroupDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.kanjiGroupMember`: Exposes CRUD operations for the **KanjiGroupMember** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more KanjiGroupMembers
+    * const kanjiGroupMembers = await prisma.kanjiGroupMember.findMany()
+    * ```
+    */
+  get kanjiGroupMember(): Prisma.KanjiGroupMemberDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3430,8 +3505,11 @@ export namespace Prisma {
     GrammarPointDetailExample: 'GrammarPointDetailExample',
     KanjiExample: 'KanjiExample',
     KanjiComponent: 'KanjiComponent',
+    ImageSearchCache: 'ImageSearchCache',
     MediaAsset: 'MediaAsset',
     Deck: 'Deck',
+    DeckReport: 'DeckReport',
+    DeckAuthorBlock: 'DeckAuthorBlock',
     FlashcardVariant: 'FlashcardVariant',
     DeckCard: 'DeckCard',
     UserFlashcard: 'UserFlashcard',
@@ -3594,7 +3672,9 @@ export namespace Prisma {
     AdminPasswordCredential: 'AdminPasswordCredential',
     Session: 'Session',
     AdminSession: 'AdminSession',
-    LifeLesson: 'LifeLesson'
+    LifeLesson: 'LifeLesson',
+    KanjiThemeGroup: 'KanjiThemeGroup',
+    KanjiGroupMember: 'KanjiGroupMember'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3610,7 +3690,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "mediaAsset" | "deck" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson"
+      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "imageSearchCache" | "mediaAsset" | "deck" | "deckReport" | "deckAuthorBlock" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson" | "kanjiThemeGroup" | "kanjiGroupMember"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5242,6 +5322,80 @@ export namespace Prisma {
           }
         }
       }
+      ImageSearchCache: {
+        payload: Prisma.$ImageSearchCachePayload<ExtArgs>
+        fields: Prisma.ImageSearchCacheFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ImageSearchCacheFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ImageSearchCacheFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          findFirst: {
+            args: Prisma.ImageSearchCacheFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ImageSearchCacheFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          findMany: {
+            args: Prisma.ImageSearchCacheFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>[]
+          }
+          create: {
+            args: Prisma.ImageSearchCacheCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          createMany: {
+            args: Prisma.ImageSearchCacheCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ImageSearchCacheCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>[]
+          }
+          delete: {
+            args: Prisma.ImageSearchCacheDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          update: {
+            args: Prisma.ImageSearchCacheUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          deleteMany: {
+            args: Prisma.ImageSearchCacheDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ImageSearchCacheUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ImageSearchCacheUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>[]
+          }
+          upsert: {
+            args: Prisma.ImageSearchCacheUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ImageSearchCachePayload>
+          }
+          aggregate: {
+            args: Prisma.ImageSearchCacheAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateImageSearchCache>
+          }
+          groupBy: {
+            args: Prisma.ImageSearchCacheGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ImageSearchCacheGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ImageSearchCacheCountArgs<ExtArgs>
+            result: $Utils.Optional<ImageSearchCacheCountAggregateOutputType> | number
+          }
+        }
+      }
       MediaAsset: {
         payload: Prisma.$MediaAssetPayload<ExtArgs>
         fields: Prisma.MediaAssetFieldRefs
@@ -5387,6 +5541,154 @@ export namespace Prisma {
           count: {
             args: Prisma.DeckCountArgs<ExtArgs>
             result: $Utils.Optional<DeckCountAggregateOutputType> | number
+          }
+        }
+      }
+      DeckReport: {
+        payload: Prisma.$DeckReportPayload<ExtArgs>
+        fields: Prisma.DeckReportFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeckReportFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeckReportFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          findFirst: {
+            args: Prisma.DeckReportFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeckReportFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          findMany: {
+            args: Prisma.DeckReportFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>[]
+          }
+          create: {
+            args: Prisma.DeckReportCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          createMany: {
+            args: Prisma.DeckReportCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeckReportCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>[]
+          }
+          delete: {
+            args: Prisma.DeckReportDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          update: {
+            args: Prisma.DeckReportUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeckReportDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeckReportUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeckReportUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeckReportUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckReportPayload>
+          }
+          aggregate: {
+            args: Prisma.DeckReportAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeckReport>
+          }
+          groupBy: {
+            args: Prisma.DeckReportGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeckReportGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeckReportCountArgs<ExtArgs>
+            result: $Utils.Optional<DeckReportCountAggregateOutputType> | number
+          }
+        }
+      }
+      DeckAuthorBlock: {
+        payload: Prisma.$DeckAuthorBlockPayload<ExtArgs>
+        fields: Prisma.DeckAuthorBlockFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeckAuthorBlockFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeckAuthorBlockFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          findFirst: {
+            args: Prisma.DeckAuthorBlockFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeckAuthorBlockFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          findMany: {
+            args: Prisma.DeckAuthorBlockFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>[]
+          }
+          create: {
+            args: Prisma.DeckAuthorBlockCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          createMany: {
+            args: Prisma.DeckAuthorBlockCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeckAuthorBlockCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>[]
+          }
+          delete: {
+            args: Prisma.DeckAuthorBlockDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          update: {
+            args: Prisma.DeckAuthorBlockUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeckAuthorBlockDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeckAuthorBlockUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeckAuthorBlockUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeckAuthorBlockUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckAuthorBlockPayload>
+          }
+          aggregate: {
+            args: Prisma.DeckAuthorBlockAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeckAuthorBlock>
+          }
+          groupBy: {
+            args: Prisma.DeckAuthorBlockGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeckAuthorBlockGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeckAuthorBlockCountArgs<ExtArgs>
+            result: $Utils.Optional<DeckAuthorBlockCountAggregateOutputType> | number
           }
         }
       }
@@ -17452,6 +17754,154 @@ export namespace Prisma {
           }
         }
       }
+      KanjiThemeGroup: {
+        payload: Prisma.$KanjiThemeGroupPayload<ExtArgs>
+        fields: Prisma.KanjiThemeGroupFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.KanjiThemeGroupFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.KanjiThemeGroupFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          findFirst: {
+            args: Prisma.KanjiThemeGroupFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.KanjiThemeGroupFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          findMany: {
+            args: Prisma.KanjiThemeGroupFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>[]
+          }
+          create: {
+            args: Prisma.KanjiThemeGroupCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          createMany: {
+            args: Prisma.KanjiThemeGroupCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.KanjiThemeGroupCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>[]
+          }
+          delete: {
+            args: Prisma.KanjiThemeGroupDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          update: {
+            args: Prisma.KanjiThemeGroupUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          deleteMany: {
+            args: Prisma.KanjiThemeGroupDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.KanjiThemeGroupUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.KanjiThemeGroupUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>[]
+          }
+          upsert: {
+            args: Prisma.KanjiThemeGroupUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiThemeGroupPayload>
+          }
+          aggregate: {
+            args: Prisma.KanjiThemeGroupAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateKanjiThemeGroup>
+          }
+          groupBy: {
+            args: Prisma.KanjiThemeGroupGroupByArgs<ExtArgs>
+            result: $Utils.Optional<KanjiThemeGroupGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.KanjiThemeGroupCountArgs<ExtArgs>
+            result: $Utils.Optional<KanjiThemeGroupCountAggregateOutputType> | number
+          }
+        }
+      }
+      KanjiGroupMember: {
+        payload: Prisma.$KanjiGroupMemberPayload<ExtArgs>
+        fields: Prisma.KanjiGroupMemberFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.KanjiGroupMemberFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.KanjiGroupMemberFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          findFirst: {
+            args: Prisma.KanjiGroupMemberFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.KanjiGroupMemberFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          findMany: {
+            args: Prisma.KanjiGroupMemberFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>[]
+          }
+          create: {
+            args: Prisma.KanjiGroupMemberCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          createMany: {
+            args: Prisma.KanjiGroupMemberCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.KanjiGroupMemberCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>[]
+          }
+          delete: {
+            args: Prisma.KanjiGroupMemberDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          update: {
+            args: Prisma.KanjiGroupMemberUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          deleteMany: {
+            args: Prisma.KanjiGroupMemberDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.KanjiGroupMemberUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.KanjiGroupMemberUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>[]
+          }
+          upsert: {
+            args: Prisma.KanjiGroupMemberUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$KanjiGroupMemberPayload>
+          }
+          aggregate: {
+            args: Prisma.KanjiGroupMemberAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateKanjiGroupMember>
+          }
+          groupBy: {
+            args: Prisma.KanjiGroupMemberGroupByArgs<ExtArgs>
+            result: $Utils.Optional<KanjiGroupMemberGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.KanjiGroupMemberCountArgs<ExtArgs>
+            result: $Utils.Optional<KanjiGroupMemberCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -17582,8 +18032,11 @@ export namespace Prisma {
     grammarPointDetailExample?: GrammarPointDetailExampleOmit
     kanjiExample?: KanjiExampleOmit
     kanjiComponent?: KanjiComponentOmit
+    imageSearchCache?: ImageSearchCacheOmit
     mediaAsset?: MediaAssetOmit
     deck?: DeckOmit
+    deckReport?: DeckReportOmit
+    deckAuthorBlock?: DeckAuthorBlockOmit
     flashcardVariant?: FlashcardVariantOmit
     deckCard?: DeckCardOmit
     userFlashcard?: UserFlashcardOmit
@@ -17747,6 +18200,8 @@ export namespace Prisma {
     session?: SessionOmit
     adminSession?: AdminSessionOmit
     lifeLesson?: LifeLessonOmit
+    kanjiThemeGroup?: KanjiThemeGroupOmit
+    kanjiGroupMember?: KanjiGroupMemberOmit
   }
 
   /* Types for Logging */
@@ -18042,11 +18497,13 @@ export namespace Prisma {
   export type KanjiCountOutputType = {
     examples: number
     components: number
+    groupMemberships: number
   }
 
   export type KanjiCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     examples?: boolean | KanjiCountOutputTypeCountExamplesArgs
     components?: boolean | KanjiCountOutputTypeCountComponentsArgs
+    groupMemberships?: boolean | KanjiCountOutputTypeCountGroupMembershipsArgs
   }
 
   // Custom InputTypes
@@ -18072,6 +18529,13 @@ export namespace Prisma {
    */
   export type KanjiCountOutputTypeCountComponentsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: KanjiComponentWhereInput
+  }
+
+  /**
+   * KanjiCountOutputType without action
+   */
+  export type KanjiCountOutputTypeCountGroupMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KanjiGroupMemberWhereInput
   }
 
 
@@ -18312,10 +18776,12 @@ export namespace Prisma {
 
   export type DeckCountOutputType = {
     cards: number
+    reports: number
   }
 
   export type DeckCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cards?: boolean | DeckCountOutputTypeCountCardsArgs
+    reports?: boolean | DeckCountOutputTypeCountReportsArgs
   }
 
   // Custom InputTypes
@@ -18334,6 +18800,13 @@ export namespace Prisma {
    */
   export type DeckCountOutputTypeCountCardsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: DeckCardWhereInput
+  }
+
+  /**
+   * DeckCountOutputType without action
+   */
+  export type DeckCountOutputTypeCountReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckReportWhereInput
   }
 
 
@@ -18660,6 +19133,7 @@ export namespace Prisma {
     adminPasswordCredentials: number
     adminSessions: number
     contentImportOperationRequests: number
+    reviewedDeckReports: number
   }
 
   export type AdminActorCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18670,6 +19144,7 @@ export namespace Prisma {
     adminPasswordCredentials?: boolean | AdminActorCountOutputTypeCountAdminPasswordCredentialsArgs
     adminSessions?: boolean | AdminActorCountOutputTypeCountAdminSessionsArgs
     contentImportOperationRequests?: boolean | AdminActorCountOutputTypeCountContentImportOperationRequestsArgs
+    reviewedDeckReports?: boolean | AdminActorCountOutputTypeCountReviewedDeckReportsArgs
   }
 
   // Custom InputTypes
@@ -18730,6 +19205,13 @@ export namespace Prisma {
    */
   export type AdminActorCountOutputTypeCountContentImportOperationRequestsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ContentImportOperationRequestWhereInput
+  }
+
+  /**
+   * AdminActorCountOutputType without action
+   */
+  export type AdminActorCountOutputTypeCountReviewedDeckReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckReportWhereInput
   }
 
 
@@ -18837,6 +19319,9 @@ export namespace Prisma {
     receivedSocialConnections: number
     userReviewDecks: number
     exerciseReviewQueue: number
+    deckReports: number
+    blockedDeckAuthors: number
+    deckAuthorBlockedBy: number
   }
 
   export type UserProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18868,6 +19353,9 @@ export namespace Prisma {
     receivedSocialConnections?: boolean | UserProfileCountOutputTypeCountReceivedSocialConnectionsArgs
     userReviewDecks?: boolean | UserProfileCountOutputTypeCountUserReviewDecksArgs
     exerciseReviewQueue?: boolean | UserProfileCountOutputTypeCountExerciseReviewQueueArgs
+    deckReports?: boolean | UserProfileCountOutputTypeCountDeckReportsArgs
+    blockedDeckAuthors?: boolean | UserProfileCountOutputTypeCountBlockedDeckAuthorsArgs
+    deckAuthorBlockedBy?: boolean | UserProfileCountOutputTypeCountDeckAuthorBlockedByArgs
   }
 
   // Custom InputTypes
@@ -19075,6 +19563,27 @@ export namespace Prisma {
    */
   export type UserProfileCountOutputTypeCountExerciseReviewQueueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: ExerciseReviewQueueWhereInput
+  }
+
+  /**
+   * UserProfileCountOutputType without action
+   */
+  export type UserProfileCountOutputTypeCountDeckReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckReportWhereInput
+  }
+
+  /**
+   * UserProfileCountOutputType without action
+   */
+  export type UserProfileCountOutputTypeCountBlockedDeckAuthorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckAuthorBlockWhereInput
+  }
+
+  /**
+   * UserProfileCountOutputType without action
+   */
+  export type UserProfileCountOutputTypeCountDeckAuthorBlockedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckAuthorBlockWhereInput
   }
 
 
@@ -20312,6 +20821,37 @@ export namespace Prisma {
    */
   export type StudyGroupCountOutputTypeCountChallengesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: StudyGroupChallengeWhereInput
+  }
+
+
+  /**
+   * Count Type KanjiThemeGroupCountOutputType
+   */
+
+  export type KanjiThemeGroupCountOutputType = {
+    members: number
+  }
+
+  export type KanjiThemeGroupCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | KanjiThemeGroupCountOutputTypeCountMembersArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * KanjiThemeGroupCountOutputType without action
+   */
+  export type KanjiThemeGroupCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroupCountOutputType
+     */
+    select?: KanjiThemeGroupCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * KanjiThemeGroupCountOutputType without action
+   */
+  export type KanjiThemeGroupCountOutputTypeCountMembersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KanjiGroupMemberWhereInput
   }
 
 
@@ -28954,6 +29494,7 @@ export namespace Prisma {
     updatedAt?: boolean
     examples?: boolean | Kanji$examplesArgs<ExtArgs>
     components?: boolean | Kanji$componentsArgs<ExtArgs>
+    groupMemberships?: boolean | Kanji$groupMembershipsArgs<ExtArgs>
     _count?: boolean | KanjiCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["kanji"]>
 
@@ -29024,6 +29565,7 @@ export namespace Prisma {
   export type KanjiInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     examples?: boolean | Kanji$examplesArgs<ExtArgs>
     components?: boolean | Kanji$componentsArgs<ExtArgs>
+    groupMemberships?: boolean | Kanji$groupMembershipsArgs<ExtArgs>
     _count?: boolean | KanjiCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type KanjiIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -29034,6 +29576,7 @@ export namespace Prisma {
     objects: {
       examples: Prisma.$KanjiExamplePayload<ExtArgs>[]
       components: Prisma.$KanjiComponentPayload<ExtArgs>[]
+      groupMemberships: Prisma.$KanjiGroupMemberPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -29450,6 +29993,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     examples<T extends Kanji$examplesArgs<ExtArgs> = {}>(args?: Subset<T, Kanji$examplesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiExamplePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     components<T extends Kanji$componentsArgs<ExtArgs> = {}>(args?: Subset<T, Kanji$componentsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiComponentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    groupMemberships<T extends Kanji$groupMembershipsArgs<ExtArgs> = {}>(args?: Subset<T, Kanji$groupMembershipsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -29935,6 +30479,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: KanjiComponentScalarFieldEnum | KanjiComponentScalarFieldEnum[]
+  }
+
+  /**
+   * Kanji.groupMemberships
+   */
+  export type Kanji$groupMembershipsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    where?: KanjiGroupMemberWhereInput
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: KanjiGroupMemberScalarFieldEnum | KanjiGroupMemberScalarFieldEnum[]
   }
 
   /**
@@ -45836,6 +46404,989 @@ export namespace Prisma {
 
 
   /**
+   * Model ImageSearchCache
+   */
+
+  export type AggregateImageSearchCache = {
+    _count: ImageSearchCacheCountAggregateOutputType | null
+    _min: ImageSearchCacheMinAggregateOutputType | null
+    _max: ImageSearchCacheMaxAggregateOutputType | null
+  }
+
+  export type ImageSearchCacheMinAggregateOutputType = {
+    namespace: string | null
+    cacheKey: string | null
+    expiresAt: Date | null
+  }
+
+  export type ImageSearchCacheMaxAggregateOutputType = {
+    namespace: string | null
+    cacheKey: string | null
+    expiresAt: Date | null
+  }
+
+  export type ImageSearchCacheCountAggregateOutputType = {
+    namespace: number
+    cacheKey: number
+    images: number
+    expiresAt: number
+    _all: number
+  }
+
+
+  export type ImageSearchCacheMinAggregateInputType = {
+    namespace?: true
+    cacheKey?: true
+    expiresAt?: true
+  }
+
+  export type ImageSearchCacheMaxAggregateInputType = {
+    namespace?: true
+    cacheKey?: true
+    expiresAt?: true
+  }
+
+  export type ImageSearchCacheCountAggregateInputType = {
+    namespace?: true
+    cacheKey?: true
+    images?: true
+    expiresAt?: true
+    _all?: true
+  }
+
+  export type ImageSearchCacheAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ImageSearchCache to aggregate.
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImageSearchCaches to fetch.
+     */
+    orderBy?: ImageSearchCacheOrderByWithRelationInput | ImageSearchCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ImageSearchCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImageSearchCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImageSearchCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ImageSearchCaches
+    **/
+    _count?: true | ImageSearchCacheCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ImageSearchCacheMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ImageSearchCacheMaxAggregateInputType
+  }
+
+  export type GetImageSearchCacheAggregateType<T extends ImageSearchCacheAggregateArgs> = {
+        [P in keyof T & keyof AggregateImageSearchCache]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateImageSearchCache[P]>
+      : GetScalarType<T[P], AggregateImageSearchCache[P]>
+  }
+
+
+
+
+  export type ImageSearchCacheGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ImageSearchCacheWhereInput
+    orderBy?: ImageSearchCacheOrderByWithAggregationInput | ImageSearchCacheOrderByWithAggregationInput[]
+    by: ImageSearchCacheScalarFieldEnum[] | ImageSearchCacheScalarFieldEnum
+    having?: ImageSearchCacheScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ImageSearchCacheCountAggregateInputType | true
+    _min?: ImageSearchCacheMinAggregateInputType
+    _max?: ImageSearchCacheMaxAggregateInputType
+  }
+
+  export type ImageSearchCacheGroupByOutputType = {
+    namespace: string
+    cacheKey: string
+    images: JsonValue
+    expiresAt: Date
+    _count: ImageSearchCacheCountAggregateOutputType | null
+    _min: ImageSearchCacheMinAggregateOutputType | null
+    _max: ImageSearchCacheMaxAggregateOutputType | null
+  }
+
+  type GetImageSearchCacheGroupByPayload<T extends ImageSearchCacheGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ImageSearchCacheGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ImageSearchCacheGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ImageSearchCacheGroupByOutputType[P]>
+            : GetScalarType<T[P], ImageSearchCacheGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ImageSearchCacheSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    namespace?: boolean
+    cacheKey?: boolean
+    images?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["imageSearchCache"]>
+
+  export type ImageSearchCacheSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    namespace?: boolean
+    cacheKey?: boolean
+    images?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["imageSearchCache"]>
+
+  export type ImageSearchCacheSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    namespace?: boolean
+    cacheKey?: boolean
+    images?: boolean
+    expiresAt?: boolean
+  }, ExtArgs["result"]["imageSearchCache"]>
+
+  export type ImageSearchCacheSelectScalar = {
+    namespace?: boolean
+    cacheKey?: boolean
+    images?: boolean
+    expiresAt?: boolean
+  }
+
+  export type ImageSearchCacheOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"namespace" | "cacheKey" | "images" | "expiresAt", ExtArgs["result"]["imageSearchCache"]>
+
+  export type $ImageSearchCachePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ImageSearchCache"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      namespace: string
+      cacheKey: string
+      images: Prisma.JsonValue
+      expiresAt: Date
+    }, ExtArgs["result"]["imageSearchCache"]>
+    composites: {}
+  }
+
+  type ImageSearchCacheGetPayload<S extends boolean | null | undefined | ImageSearchCacheDefaultArgs> = $Result.GetResult<Prisma.$ImageSearchCachePayload, S>
+
+  type ImageSearchCacheCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ImageSearchCacheFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ImageSearchCacheCountAggregateInputType | true
+    }
+
+  export interface ImageSearchCacheDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ImageSearchCache'], meta: { name: 'ImageSearchCache' } }
+    /**
+     * Find zero or one ImageSearchCache that matches the filter.
+     * @param {ImageSearchCacheFindUniqueArgs} args - Arguments to find a ImageSearchCache
+     * @example
+     * // Get one ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ImageSearchCacheFindUniqueArgs>(args: SelectSubset<T, ImageSearchCacheFindUniqueArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ImageSearchCache that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ImageSearchCacheFindUniqueOrThrowArgs} args - Arguments to find a ImageSearchCache
+     * @example
+     * // Get one ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ImageSearchCacheFindUniqueOrThrowArgs>(args: SelectSubset<T, ImageSearchCacheFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ImageSearchCache that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheFindFirstArgs} args - Arguments to find a ImageSearchCache
+     * @example
+     * // Get one ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ImageSearchCacheFindFirstArgs>(args?: SelectSubset<T, ImageSearchCacheFindFirstArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ImageSearchCache that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheFindFirstOrThrowArgs} args - Arguments to find a ImageSearchCache
+     * @example
+     * // Get one ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ImageSearchCacheFindFirstOrThrowArgs>(args?: SelectSubset<T, ImageSearchCacheFindFirstOrThrowArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ImageSearchCaches that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ImageSearchCaches
+     * const imageSearchCaches = await prisma.imageSearchCache.findMany()
+     * 
+     * // Get first 10 ImageSearchCaches
+     * const imageSearchCaches = await prisma.imageSearchCache.findMany({ take: 10 })
+     * 
+     * // Only select the `namespace`
+     * const imageSearchCacheWithNamespaceOnly = await prisma.imageSearchCache.findMany({ select: { namespace: true } })
+     * 
+     */
+    findMany<T extends ImageSearchCacheFindManyArgs>(args?: SelectSubset<T, ImageSearchCacheFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ImageSearchCache.
+     * @param {ImageSearchCacheCreateArgs} args - Arguments to create a ImageSearchCache.
+     * @example
+     * // Create one ImageSearchCache
+     * const ImageSearchCache = await prisma.imageSearchCache.create({
+     *   data: {
+     *     // ... data to create a ImageSearchCache
+     *   }
+     * })
+     * 
+     */
+    create<T extends ImageSearchCacheCreateArgs>(args: SelectSubset<T, ImageSearchCacheCreateArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ImageSearchCaches.
+     * @param {ImageSearchCacheCreateManyArgs} args - Arguments to create many ImageSearchCaches.
+     * @example
+     * // Create many ImageSearchCaches
+     * const imageSearchCache = await prisma.imageSearchCache.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ImageSearchCacheCreateManyArgs>(args?: SelectSubset<T, ImageSearchCacheCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ImageSearchCaches and returns the data saved in the database.
+     * @param {ImageSearchCacheCreateManyAndReturnArgs} args - Arguments to create many ImageSearchCaches.
+     * @example
+     * // Create many ImageSearchCaches
+     * const imageSearchCache = await prisma.imageSearchCache.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ImageSearchCaches and only return the `namespace`
+     * const imageSearchCacheWithNamespaceOnly = await prisma.imageSearchCache.createManyAndReturn({
+     *   select: { namespace: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ImageSearchCacheCreateManyAndReturnArgs>(args?: SelectSubset<T, ImageSearchCacheCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ImageSearchCache.
+     * @param {ImageSearchCacheDeleteArgs} args - Arguments to delete one ImageSearchCache.
+     * @example
+     * // Delete one ImageSearchCache
+     * const ImageSearchCache = await prisma.imageSearchCache.delete({
+     *   where: {
+     *     // ... filter to delete one ImageSearchCache
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ImageSearchCacheDeleteArgs>(args: SelectSubset<T, ImageSearchCacheDeleteArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ImageSearchCache.
+     * @param {ImageSearchCacheUpdateArgs} args - Arguments to update one ImageSearchCache.
+     * @example
+     * // Update one ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ImageSearchCacheUpdateArgs>(args: SelectSubset<T, ImageSearchCacheUpdateArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ImageSearchCaches.
+     * @param {ImageSearchCacheDeleteManyArgs} args - Arguments to filter ImageSearchCaches to delete.
+     * @example
+     * // Delete a few ImageSearchCaches
+     * const { count } = await prisma.imageSearchCache.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ImageSearchCacheDeleteManyArgs>(args?: SelectSubset<T, ImageSearchCacheDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ImageSearchCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ImageSearchCaches
+     * const imageSearchCache = await prisma.imageSearchCache.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ImageSearchCacheUpdateManyArgs>(args: SelectSubset<T, ImageSearchCacheUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ImageSearchCaches and returns the data updated in the database.
+     * @param {ImageSearchCacheUpdateManyAndReturnArgs} args - Arguments to update many ImageSearchCaches.
+     * @example
+     * // Update many ImageSearchCaches
+     * const imageSearchCache = await prisma.imageSearchCache.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ImageSearchCaches and only return the `namespace`
+     * const imageSearchCacheWithNamespaceOnly = await prisma.imageSearchCache.updateManyAndReturn({
+     *   select: { namespace: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ImageSearchCacheUpdateManyAndReturnArgs>(args: SelectSubset<T, ImageSearchCacheUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ImageSearchCache.
+     * @param {ImageSearchCacheUpsertArgs} args - Arguments to update or create a ImageSearchCache.
+     * @example
+     * // Update or create a ImageSearchCache
+     * const imageSearchCache = await prisma.imageSearchCache.upsert({
+     *   create: {
+     *     // ... data to create a ImageSearchCache
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ImageSearchCache we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ImageSearchCacheUpsertArgs>(args: SelectSubset<T, ImageSearchCacheUpsertArgs<ExtArgs>>): Prisma__ImageSearchCacheClient<$Result.GetResult<Prisma.$ImageSearchCachePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ImageSearchCaches.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheCountArgs} args - Arguments to filter ImageSearchCaches to count.
+     * @example
+     * // Count the number of ImageSearchCaches
+     * const count = await prisma.imageSearchCache.count({
+     *   where: {
+     *     // ... the filter for the ImageSearchCaches we want to count
+     *   }
+     * })
+    **/
+    count<T extends ImageSearchCacheCountArgs>(
+      args?: Subset<T, ImageSearchCacheCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ImageSearchCacheCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ImageSearchCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ImageSearchCacheAggregateArgs>(args: Subset<T, ImageSearchCacheAggregateArgs>): Prisma.PrismaPromise<GetImageSearchCacheAggregateType<T>>
+
+    /**
+     * Group by ImageSearchCache.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ImageSearchCacheGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ImageSearchCacheGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ImageSearchCacheGroupByArgs['orderBy'] }
+        : { orderBy?: ImageSearchCacheGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ImageSearchCacheGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetImageSearchCacheGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ImageSearchCache model
+   */
+  readonly fields: ImageSearchCacheFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ImageSearchCache.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ImageSearchCacheClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ImageSearchCache model
+   */
+  interface ImageSearchCacheFieldRefs {
+    readonly namespace: FieldRef<"ImageSearchCache", 'String'>
+    readonly cacheKey: FieldRef<"ImageSearchCache", 'String'>
+    readonly images: FieldRef<"ImageSearchCache", 'Json'>
+    readonly expiresAt: FieldRef<"ImageSearchCache", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ImageSearchCache findUnique
+   */
+  export type ImageSearchCacheFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which ImageSearchCache to fetch.
+     */
+    where: ImageSearchCacheWhereUniqueInput
+  }
+
+  /**
+   * ImageSearchCache findUniqueOrThrow
+   */
+  export type ImageSearchCacheFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which ImageSearchCache to fetch.
+     */
+    where: ImageSearchCacheWhereUniqueInput
+  }
+
+  /**
+   * ImageSearchCache findFirst
+   */
+  export type ImageSearchCacheFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which ImageSearchCache to fetch.
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImageSearchCaches to fetch.
+     */
+    orderBy?: ImageSearchCacheOrderByWithRelationInput | ImageSearchCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ImageSearchCaches.
+     */
+    cursor?: ImageSearchCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImageSearchCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImageSearchCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ImageSearchCaches.
+     */
+    distinct?: ImageSearchCacheScalarFieldEnum | ImageSearchCacheScalarFieldEnum[]
+  }
+
+  /**
+   * ImageSearchCache findFirstOrThrow
+   */
+  export type ImageSearchCacheFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which ImageSearchCache to fetch.
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImageSearchCaches to fetch.
+     */
+    orderBy?: ImageSearchCacheOrderByWithRelationInput | ImageSearchCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ImageSearchCaches.
+     */
+    cursor?: ImageSearchCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImageSearchCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImageSearchCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ImageSearchCaches.
+     */
+    distinct?: ImageSearchCacheScalarFieldEnum | ImageSearchCacheScalarFieldEnum[]
+  }
+
+  /**
+   * ImageSearchCache findMany
+   */
+  export type ImageSearchCacheFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter, which ImageSearchCaches to fetch.
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ImageSearchCaches to fetch.
+     */
+    orderBy?: ImageSearchCacheOrderByWithRelationInput | ImageSearchCacheOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ImageSearchCaches.
+     */
+    cursor?: ImageSearchCacheWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ImageSearchCaches from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ImageSearchCaches.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ImageSearchCaches.
+     */
+    distinct?: ImageSearchCacheScalarFieldEnum | ImageSearchCacheScalarFieldEnum[]
+  }
+
+  /**
+   * ImageSearchCache create
+   */
+  export type ImageSearchCacheCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ImageSearchCache.
+     */
+    data: XOR<ImageSearchCacheCreateInput, ImageSearchCacheUncheckedCreateInput>
+  }
+
+  /**
+   * ImageSearchCache createMany
+   */
+  export type ImageSearchCacheCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ImageSearchCaches.
+     */
+    data: ImageSearchCacheCreateManyInput | ImageSearchCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ImageSearchCache createManyAndReturn
+   */
+  export type ImageSearchCacheCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * The data used to create many ImageSearchCaches.
+     */
+    data: ImageSearchCacheCreateManyInput | ImageSearchCacheCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ImageSearchCache update
+   */
+  export type ImageSearchCacheUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ImageSearchCache.
+     */
+    data: XOR<ImageSearchCacheUpdateInput, ImageSearchCacheUncheckedUpdateInput>
+    /**
+     * Choose, which ImageSearchCache to update.
+     */
+    where: ImageSearchCacheWhereUniqueInput
+  }
+
+  /**
+   * ImageSearchCache updateMany
+   */
+  export type ImageSearchCacheUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ImageSearchCaches.
+     */
+    data: XOR<ImageSearchCacheUpdateManyMutationInput, ImageSearchCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which ImageSearchCaches to update
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * Limit how many ImageSearchCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImageSearchCache updateManyAndReturn
+   */
+  export type ImageSearchCacheUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * The data used to update ImageSearchCaches.
+     */
+    data: XOR<ImageSearchCacheUpdateManyMutationInput, ImageSearchCacheUncheckedUpdateManyInput>
+    /**
+     * Filter which ImageSearchCaches to update
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * Limit how many ImageSearchCaches to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImageSearchCache upsert
+   */
+  export type ImageSearchCacheUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ImageSearchCache to update in case it exists.
+     */
+    where: ImageSearchCacheWhereUniqueInput
+    /**
+     * In case the ImageSearchCache found by the `where` argument doesn't exist, create a new ImageSearchCache with this data.
+     */
+    create: XOR<ImageSearchCacheCreateInput, ImageSearchCacheUncheckedCreateInput>
+    /**
+     * In case the ImageSearchCache was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ImageSearchCacheUpdateInput, ImageSearchCacheUncheckedUpdateInput>
+  }
+
+  /**
+   * ImageSearchCache delete
+   */
+  export type ImageSearchCacheDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+    /**
+     * Filter which ImageSearchCache to delete.
+     */
+    where: ImageSearchCacheWhereUniqueInput
+  }
+
+  /**
+   * ImageSearchCache deleteMany
+   */
+  export type ImageSearchCacheDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ImageSearchCaches to delete
+     */
+    where?: ImageSearchCacheWhereInput
+    /**
+     * Limit how many ImageSearchCaches to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ImageSearchCache without action
+   */
+  export type ImageSearchCacheDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ImageSearchCache
+     */
+    select?: ImageSearchCacheSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ImageSearchCache
+     */
+    omit?: ImageSearchCacheOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Model MediaAsset
    */
 
@@ -47385,6 +48936,7 @@ export namespace Prisma {
     createdAt?: boolean
     updatedAt?: boolean
     cards?: boolean | Deck$cardsArgs<ExtArgs>
+    reports?: boolean | Deck$reportsArgs<ExtArgs>
     _count?: boolean | DeckCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deck"]>
 
@@ -47439,6 +48991,7 @@ export namespace Prisma {
   export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
   export type DeckInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cards?: boolean | Deck$cardsArgs<ExtArgs>
+    reports?: boolean | Deck$reportsArgs<ExtArgs>
     _count?: boolean | DeckCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type DeckIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -47448,6 +49001,7 @@ export namespace Prisma {
     name: "Deck"
     objects: {
       cards: Prisma.$DeckCardPayload<ExtArgs>[]
+      reports: Prisma.$DeckReportPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -47858,6 +49412,7 @@ export namespace Prisma {
   export interface Prisma__DeckClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     cards<T extends Deck$cardsArgs<ExtArgs> = {}>(args?: Subset<T, Deck$cardsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckCardPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    reports<T extends Deck$reportsArgs<ExtArgs> = {}>(args?: Subset<T, Deck$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -48317,6 +49872,30 @@ export namespace Prisma {
   }
 
   /**
+   * Deck.reports
+   */
+  export type Deck$reportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    where?: DeckReportWhereInput
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    cursor?: DeckReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
+  }
+
+  /**
    * Deck without action
    */
   export type DeckDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -48332,6 +49911,2201 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: DeckInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DeckReport
+   */
+
+  export type AggregateDeckReport = {
+    _count: DeckReportCountAggregateOutputType | null
+    _min: DeckReportMinAggregateOutputType | null
+    _max: DeckReportMaxAggregateOutputType | null
+  }
+
+  export type DeckReportMinAggregateOutputType = {
+    id: string | null
+    reporterUserId: string | null
+    deckId: string | null
+    reason: string | null
+    status: string | null
+    createdAt: Date | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewNote: string | null
+  }
+
+  export type DeckReportMaxAggregateOutputType = {
+    id: string | null
+    reporterUserId: string | null
+    deckId: string | null
+    reason: string | null
+    status: string | null
+    createdAt: Date | null
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewNote: string | null
+  }
+
+  export type DeckReportCountAggregateOutputType = {
+    id: number
+    reporterUserId: number
+    deckId: number
+    reason: number
+    status: number
+    createdAt: number
+    reviewedBy: number
+    reviewedAt: number
+    reviewNote: number
+    _all: number
+  }
+
+
+  export type DeckReportMinAggregateInputType = {
+    id?: true
+    reporterUserId?: true
+    deckId?: true
+    reason?: true
+    status?: true
+    createdAt?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewNote?: true
+  }
+
+  export type DeckReportMaxAggregateInputType = {
+    id?: true
+    reporterUserId?: true
+    deckId?: true
+    reason?: true
+    status?: true
+    createdAt?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewNote?: true
+  }
+
+  export type DeckReportCountAggregateInputType = {
+    id?: true
+    reporterUserId?: true
+    deckId?: true
+    reason?: true
+    status?: true
+    createdAt?: true
+    reviewedBy?: true
+    reviewedAt?: true
+    reviewNote?: true
+    _all?: true
+  }
+
+  export type DeckReportAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckReport to aggregate.
+     */
+    where?: DeckReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckReports to fetch.
+     */
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeckReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeckReports
+    **/
+    _count?: true | DeckReportCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeckReportMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeckReportMaxAggregateInputType
+  }
+
+  export type GetDeckReportAggregateType<T extends DeckReportAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeckReport]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeckReport[P]>
+      : GetScalarType<T[P], AggregateDeckReport[P]>
+  }
+
+
+
+
+  export type DeckReportGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckReportWhereInput
+    orderBy?: DeckReportOrderByWithAggregationInput | DeckReportOrderByWithAggregationInput[]
+    by: DeckReportScalarFieldEnum[] | DeckReportScalarFieldEnum
+    having?: DeckReportScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeckReportCountAggregateInputType | true
+    _min?: DeckReportMinAggregateInputType
+    _max?: DeckReportMaxAggregateInputType
+  }
+
+  export type DeckReportGroupByOutputType = {
+    id: string
+    reporterUserId: string
+    deckId: string
+    reason: string
+    status: string
+    createdAt: Date
+    reviewedBy: string | null
+    reviewedAt: Date | null
+    reviewNote: string | null
+    _count: DeckReportCountAggregateOutputType | null
+    _min: DeckReportMinAggregateOutputType | null
+    _max: DeckReportMaxAggregateOutputType | null
+  }
+
+  type GetDeckReportGroupByPayload<T extends DeckReportGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeckReportGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeckReportGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeckReportGroupByOutputType[P]>
+            : GetScalarType<T[P], DeckReportGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeckReportSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reporterUserId?: boolean
+    deckId?: boolean
+    reason?: boolean
+    status?: boolean
+    createdAt?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewNote?: boolean
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }, ExtArgs["result"]["deckReport"]>
+
+  export type DeckReportSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reporterUserId?: boolean
+    deckId?: boolean
+    reason?: boolean
+    status?: boolean
+    createdAt?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewNote?: boolean
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }, ExtArgs["result"]["deckReport"]>
+
+  export type DeckReportSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reporterUserId?: boolean
+    deckId?: boolean
+    reason?: boolean
+    status?: boolean
+    createdAt?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewNote?: boolean
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }, ExtArgs["result"]["deckReport"]>
+
+  export type DeckReportSelectScalar = {
+    id?: boolean
+    reporterUserId?: boolean
+    deckId?: boolean
+    reason?: boolean
+    status?: boolean
+    createdAt?: boolean
+    reviewedBy?: boolean
+    reviewedAt?: boolean
+    reviewNote?: boolean
+  }
+
+  export type DeckReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "reporterUserId" | "deckId" | "reason" | "status" | "createdAt" | "reviewedBy" | "reviewedAt" | "reviewNote", ExtArgs["result"]["deckReport"]>
+  export type DeckReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }
+  export type DeckReportIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }
+  export type DeckReportIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    reporter?: boolean | UserProfileDefaultArgs<ExtArgs>
+    deck?: boolean | DeckDefaultArgs<ExtArgs>
+    reviewer?: boolean | DeckReport$reviewerArgs<ExtArgs>
+  }
+
+  export type $DeckReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeckReport"
+    objects: {
+      reporter: Prisma.$UserProfilePayload<ExtArgs>
+      deck: Prisma.$DeckPayload<ExtArgs>
+      reviewer: Prisma.$AdminActorPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      reporterUserId: string
+      deckId: string
+      reason: string
+      status: string
+      createdAt: Date
+      reviewedBy: string | null
+      reviewedAt: Date | null
+      reviewNote: string | null
+    }, ExtArgs["result"]["deckReport"]>
+    composites: {}
+  }
+
+  type DeckReportGetPayload<S extends boolean | null | undefined | DeckReportDefaultArgs> = $Result.GetResult<Prisma.$DeckReportPayload, S>
+
+  type DeckReportCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeckReportFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeckReportCountAggregateInputType | true
+    }
+
+  export interface DeckReportDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeckReport'], meta: { name: 'DeckReport' } }
+    /**
+     * Find zero or one DeckReport that matches the filter.
+     * @param {DeckReportFindUniqueArgs} args - Arguments to find a DeckReport
+     * @example
+     * // Get one DeckReport
+     * const deckReport = await prisma.deckReport.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeckReportFindUniqueArgs>(args: SelectSubset<T, DeckReportFindUniqueArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeckReport that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeckReportFindUniqueOrThrowArgs} args - Arguments to find a DeckReport
+     * @example
+     * // Get one DeckReport
+     * const deckReport = await prisma.deckReport.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeckReportFindUniqueOrThrowArgs>(args: SelectSubset<T, DeckReportFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckReport that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportFindFirstArgs} args - Arguments to find a DeckReport
+     * @example
+     * // Get one DeckReport
+     * const deckReport = await prisma.deckReport.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeckReportFindFirstArgs>(args?: SelectSubset<T, DeckReportFindFirstArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckReport that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportFindFirstOrThrowArgs} args - Arguments to find a DeckReport
+     * @example
+     * // Get one DeckReport
+     * const deckReport = await prisma.deckReport.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeckReportFindFirstOrThrowArgs>(args?: SelectSubset<T, DeckReportFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeckReports that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeckReports
+     * const deckReports = await prisma.deckReport.findMany()
+     * 
+     * // Get first 10 DeckReports
+     * const deckReports = await prisma.deckReport.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const deckReportWithIdOnly = await prisma.deckReport.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends DeckReportFindManyArgs>(args?: SelectSubset<T, DeckReportFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeckReport.
+     * @param {DeckReportCreateArgs} args - Arguments to create a DeckReport.
+     * @example
+     * // Create one DeckReport
+     * const DeckReport = await prisma.deckReport.create({
+     *   data: {
+     *     // ... data to create a DeckReport
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeckReportCreateArgs>(args: SelectSubset<T, DeckReportCreateArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeckReports.
+     * @param {DeckReportCreateManyArgs} args - Arguments to create many DeckReports.
+     * @example
+     * // Create many DeckReports
+     * const deckReport = await prisma.deckReport.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeckReportCreateManyArgs>(args?: SelectSubset<T, DeckReportCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeckReports and returns the data saved in the database.
+     * @param {DeckReportCreateManyAndReturnArgs} args - Arguments to create many DeckReports.
+     * @example
+     * // Create many DeckReports
+     * const deckReport = await prisma.deckReport.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeckReports and only return the `id`
+     * const deckReportWithIdOnly = await prisma.deckReport.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeckReportCreateManyAndReturnArgs>(args?: SelectSubset<T, DeckReportCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeckReport.
+     * @param {DeckReportDeleteArgs} args - Arguments to delete one DeckReport.
+     * @example
+     * // Delete one DeckReport
+     * const DeckReport = await prisma.deckReport.delete({
+     *   where: {
+     *     // ... filter to delete one DeckReport
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeckReportDeleteArgs>(args: SelectSubset<T, DeckReportDeleteArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeckReport.
+     * @param {DeckReportUpdateArgs} args - Arguments to update one DeckReport.
+     * @example
+     * // Update one DeckReport
+     * const deckReport = await prisma.deckReport.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeckReportUpdateArgs>(args: SelectSubset<T, DeckReportUpdateArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeckReports.
+     * @param {DeckReportDeleteManyArgs} args - Arguments to filter DeckReports to delete.
+     * @example
+     * // Delete a few DeckReports
+     * const { count } = await prisma.deckReport.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeckReportDeleteManyArgs>(args?: SelectSubset<T, DeckReportDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeckReports
+     * const deckReport = await prisma.deckReport.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeckReportUpdateManyArgs>(args: SelectSubset<T, DeckReportUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckReports and returns the data updated in the database.
+     * @param {DeckReportUpdateManyAndReturnArgs} args - Arguments to update many DeckReports.
+     * @example
+     * // Update many DeckReports
+     * const deckReport = await prisma.deckReport.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeckReports and only return the `id`
+     * const deckReportWithIdOnly = await prisma.deckReport.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeckReportUpdateManyAndReturnArgs>(args: SelectSubset<T, DeckReportUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeckReport.
+     * @param {DeckReportUpsertArgs} args - Arguments to update or create a DeckReport.
+     * @example
+     * // Update or create a DeckReport
+     * const deckReport = await prisma.deckReport.upsert({
+     *   create: {
+     *     // ... data to create a DeckReport
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeckReport we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeckReportUpsertArgs>(args: SelectSubset<T, DeckReportUpsertArgs<ExtArgs>>): Prisma__DeckReportClient<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeckReports.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportCountArgs} args - Arguments to filter DeckReports to count.
+     * @example
+     * // Count the number of DeckReports
+     * const count = await prisma.deckReport.count({
+     *   where: {
+     *     // ... the filter for the DeckReports we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeckReportCountArgs>(
+      args?: Subset<T, DeckReportCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeckReportCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeckReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeckReportAggregateArgs>(args: Subset<T, DeckReportAggregateArgs>): Prisma.PrismaPromise<GetDeckReportAggregateType<T>>
+
+    /**
+     * Group by DeckReport.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckReportGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeckReportGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeckReportGroupByArgs['orderBy'] }
+        : { orderBy?: DeckReportGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeckReportGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeckReportGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeckReport model
+   */
+  readonly fields: DeckReportFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeckReport.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeckReportClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    reporter<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    deck<T extends DeckDefaultArgs<ExtArgs> = {}>(args?: Subset<T, DeckDefaultArgs<ExtArgs>>): Prisma__DeckClient<$Result.GetResult<Prisma.$DeckPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    reviewer<T extends DeckReport$reviewerArgs<ExtArgs> = {}>(args?: Subset<T, DeckReport$reviewerArgs<ExtArgs>>): Prisma__AdminActorClient<$Result.GetResult<Prisma.$AdminActorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeckReport model
+   */
+  interface DeckReportFieldRefs {
+    readonly id: FieldRef<"DeckReport", 'String'>
+    readonly reporterUserId: FieldRef<"DeckReport", 'String'>
+    readonly deckId: FieldRef<"DeckReport", 'String'>
+    readonly reason: FieldRef<"DeckReport", 'String'>
+    readonly status: FieldRef<"DeckReport", 'String'>
+    readonly createdAt: FieldRef<"DeckReport", 'DateTime'>
+    readonly reviewedBy: FieldRef<"DeckReport", 'String'>
+    readonly reviewedAt: FieldRef<"DeckReport", 'DateTime'>
+    readonly reviewNote: FieldRef<"DeckReport", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeckReport findUnique
+   */
+  export type DeckReportFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckReport to fetch.
+     */
+    where: DeckReportWhereUniqueInput
+  }
+
+  /**
+   * DeckReport findUniqueOrThrow
+   */
+  export type DeckReportFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckReport to fetch.
+     */
+    where: DeckReportWhereUniqueInput
+  }
+
+  /**
+   * DeckReport findFirst
+   */
+  export type DeckReportFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckReport to fetch.
+     */
+    where?: DeckReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckReports to fetch.
+     */
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckReports.
+     */
+    cursor?: DeckReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckReports.
+     */
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
+  }
+
+  /**
+   * DeckReport findFirstOrThrow
+   */
+  export type DeckReportFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckReport to fetch.
+     */
+    where?: DeckReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckReports to fetch.
+     */
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckReports.
+     */
+    cursor?: DeckReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckReports.
+     */
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
+  }
+
+  /**
+   * DeckReport findMany
+   */
+  export type DeckReportFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckReports to fetch.
+     */
+    where?: DeckReportWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckReports to fetch.
+     */
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeckReports.
+     */
+    cursor?: DeckReportWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckReports from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckReports.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckReports.
+     */
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
+  }
+
+  /**
+   * DeckReport create
+   */
+  export type DeckReportCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DeckReport.
+     */
+    data: XOR<DeckReportCreateInput, DeckReportUncheckedCreateInput>
+  }
+
+  /**
+   * DeckReport createMany
+   */
+  export type DeckReportCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeckReports.
+     */
+    data: DeckReportCreateManyInput | DeckReportCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeckReport createManyAndReturn
+   */
+  export type DeckReportCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeckReports.
+     */
+    data: DeckReportCreateManyInput | DeckReportCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckReport update
+   */
+  export type DeckReportUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DeckReport.
+     */
+    data: XOR<DeckReportUpdateInput, DeckReportUncheckedUpdateInput>
+    /**
+     * Choose, which DeckReport to update.
+     */
+    where: DeckReportWhereUniqueInput
+  }
+
+  /**
+   * DeckReport updateMany
+   */
+  export type DeckReportUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeckReports.
+     */
+    data: XOR<DeckReportUpdateManyMutationInput, DeckReportUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckReports to update
+     */
+    where?: DeckReportWhereInput
+    /**
+     * Limit how many DeckReports to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckReport updateManyAndReturn
+   */
+  export type DeckReportUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * The data used to update DeckReports.
+     */
+    data: XOR<DeckReportUpdateManyMutationInput, DeckReportUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckReports to update
+     */
+    where?: DeckReportWhereInput
+    /**
+     * Limit how many DeckReports to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckReport upsert
+   */
+  export type DeckReportUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DeckReport to update in case it exists.
+     */
+    where: DeckReportWhereUniqueInput
+    /**
+     * In case the DeckReport found by the `where` argument doesn't exist, create a new DeckReport with this data.
+     */
+    create: XOR<DeckReportCreateInput, DeckReportUncheckedCreateInput>
+    /**
+     * In case the DeckReport was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeckReportUpdateInput, DeckReportUncheckedUpdateInput>
+  }
+
+  /**
+   * DeckReport delete
+   */
+  export type DeckReportDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    /**
+     * Filter which DeckReport to delete.
+     */
+    where: DeckReportWhereUniqueInput
+  }
+
+  /**
+   * DeckReport deleteMany
+   */
+  export type DeckReportDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckReports to delete
+     */
+    where?: DeckReportWhereInput
+    /**
+     * Limit how many DeckReports to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckReport.reviewer
+   */
+  export type DeckReport$reviewerArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the AdminActor
+     */
+    select?: AdminActorSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the AdminActor
+     */
+    omit?: AdminActorOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: AdminActorInclude<ExtArgs> | null
+    where?: AdminActorWhereInput
+  }
+
+  /**
+   * DeckReport without action
+   */
+  export type DeckReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DeckAuthorBlock
+   */
+
+  export type AggregateDeckAuthorBlock = {
+    _count: DeckAuthorBlockCountAggregateOutputType | null
+    _min: DeckAuthorBlockMinAggregateOutputType | null
+    _max: DeckAuthorBlockMaxAggregateOutputType | null
+  }
+
+  export type DeckAuthorBlockMinAggregateOutputType = {
+    blockerUserId: string | null
+    blockedUserId: string | null
+    createdAt: Date | null
+  }
+
+  export type DeckAuthorBlockMaxAggregateOutputType = {
+    blockerUserId: string | null
+    blockedUserId: string | null
+    createdAt: Date | null
+  }
+
+  export type DeckAuthorBlockCountAggregateOutputType = {
+    blockerUserId: number
+    blockedUserId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type DeckAuthorBlockMinAggregateInputType = {
+    blockerUserId?: true
+    blockedUserId?: true
+    createdAt?: true
+  }
+
+  export type DeckAuthorBlockMaxAggregateInputType = {
+    blockerUserId?: true
+    blockedUserId?: true
+    createdAt?: true
+  }
+
+  export type DeckAuthorBlockCountAggregateInputType = {
+    blockerUserId?: true
+    blockedUserId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type DeckAuthorBlockAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckAuthorBlock to aggregate.
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckAuthorBlocks to fetch.
+     */
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckAuthorBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckAuthorBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeckAuthorBlocks
+    **/
+    _count?: true | DeckAuthorBlockCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeckAuthorBlockMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeckAuthorBlockMaxAggregateInputType
+  }
+
+  export type GetDeckAuthorBlockAggregateType<T extends DeckAuthorBlockAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeckAuthorBlock]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeckAuthorBlock[P]>
+      : GetScalarType<T[P], AggregateDeckAuthorBlock[P]>
+  }
+
+
+
+
+  export type DeckAuthorBlockGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckAuthorBlockWhereInput
+    orderBy?: DeckAuthorBlockOrderByWithAggregationInput | DeckAuthorBlockOrderByWithAggregationInput[]
+    by: DeckAuthorBlockScalarFieldEnum[] | DeckAuthorBlockScalarFieldEnum
+    having?: DeckAuthorBlockScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeckAuthorBlockCountAggregateInputType | true
+    _min?: DeckAuthorBlockMinAggregateInputType
+    _max?: DeckAuthorBlockMaxAggregateInputType
+  }
+
+  export type DeckAuthorBlockGroupByOutputType = {
+    blockerUserId: string
+    blockedUserId: string
+    createdAt: Date
+    _count: DeckAuthorBlockCountAggregateOutputType | null
+    _min: DeckAuthorBlockMinAggregateOutputType | null
+    _max: DeckAuthorBlockMaxAggregateOutputType | null
+  }
+
+  type GetDeckAuthorBlockGroupByPayload<T extends DeckAuthorBlockGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeckAuthorBlockGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeckAuthorBlockGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeckAuthorBlockGroupByOutputType[P]>
+            : GetScalarType<T[P], DeckAuthorBlockGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeckAuthorBlockSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    blockerUserId?: boolean
+    blockedUserId?: boolean
+    createdAt?: boolean
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckAuthorBlock"]>
+
+  export type DeckAuthorBlockSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    blockerUserId?: boolean
+    blockedUserId?: boolean
+    createdAt?: boolean
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckAuthorBlock"]>
+
+  export type DeckAuthorBlockSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    blockerUserId?: boolean
+    blockedUserId?: boolean
+    createdAt?: boolean
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckAuthorBlock"]>
+
+  export type DeckAuthorBlockSelectScalar = {
+    blockerUserId?: boolean
+    blockedUserId?: boolean
+    createdAt?: boolean
+  }
+
+  export type DeckAuthorBlockOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"blockerUserId" | "blockedUserId" | "createdAt", ExtArgs["result"]["deckAuthorBlock"]>
+  export type DeckAuthorBlockInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+  export type DeckAuthorBlockIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+  export type DeckAuthorBlockIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    blocker?: boolean | UserProfileDefaultArgs<ExtArgs>
+    blocked?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $DeckAuthorBlockPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeckAuthorBlock"
+    objects: {
+      blocker: Prisma.$UserProfilePayload<ExtArgs>
+      blocked: Prisma.$UserProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      blockerUserId: string
+      blockedUserId: string
+      createdAt: Date
+    }, ExtArgs["result"]["deckAuthorBlock"]>
+    composites: {}
+  }
+
+  type DeckAuthorBlockGetPayload<S extends boolean | null | undefined | DeckAuthorBlockDefaultArgs> = $Result.GetResult<Prisma.$DeckAuthorBlockPayload, S>
+
+  type DeckAuthorBlockCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeckAuthorBlockFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeckAuthorBlockCountAggregateInputType | true
+    }
+
+  export interface DeckAuthorBlockDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeckAuthorBlock'], meta: { name: 'DeckAuthorBlock' } }
+    /**
+     * Find zero or one DeckAuthorBlock that matches the filter.
+     * @param {DeckAuthorBlockFindUniqueArgs} args - Arguments to find a DeckAuthorBlock
+     * @example
+     * // Get one DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeckAuthorBlockFindUniqueArgs>(args: SelectSubset<T, DeckAuthorBlockFindUniqueArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeckAuthorBlock that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeckAuthorBlockFindUniqueOrThrowArgs} args - Arguments to find a DeckAuthorBlock
+     * @example
+     * // Get one DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeckAuthorBlockFindUniqueOrThrowArgs>(args: SelectSubset<T, DeckAuthorBlockFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckAuthorBlock that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockFindFirstArgs} args - Arguments to find a DeckAuthorBlock
+     * @example
+     * // Get one DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeckAuthorBlockFindFirstArgs>(args?: SelectSubset<T, DeckAuthorBlockFindFirstArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckAuthorBlock that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockFindFirstOrThrowArgs} args - Arguments to find a DeckAuthorBlock
+     * @example
+     * // Get one DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeckAuthorBlockFindFirstOrThrowArgs>(args?: SelectSubset<T, DeckAuthorBlockFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeckAuthorBlocks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeckAuthorBlocks
+     * const deckAuthorBlocks = await prisma.deckAuthorBlock.findMany()
+     * 
+     * // Get first 10 DeckAuthorBlocks
+     * const deckAuthorBlocks = await prisma.deckAuthorBlock.findMany({ take: 10 })
+     * 
+     * // Only select the `blockerUserId`
+     * const deckAuthorBlockWithBlockerUserIdOnly = await prisma.deckAuthorBlock.findMany({ select: { blockerUserId: true } })
+     * 
+     */
+    findMany<T extends DeckAuthorBlockFindManyArgs>(args?: SelectSubset<T, DeckAuthorBlockFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeckAuthorBlock.
+     * @param {DeckAuthorBlockCreateArgs} args - Arguments to create a DeckAuthorBlock.
+     * @example
+     * // Create one DeckAuthorBlock
+     * const DeckAuthorBlock = await prisma.deckAuthorBlock.create({
+     *   data: {
+     *     // ... data to create a DeckAuthorBlock
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeckAuthorBlockCreateArgs>(args: SelectSubset<T, DeckAuthorBlockCreateArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeckAuthorBlocks.
+     * @param {DeckAuthorBlockCreateManyArgs} args - Arguments to create many DeckAuthorBlocks.
+     * @example
+     * // Create many DeckAuthorBlocks
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeckAuthorBlockCreateManyArgs>(args?: SelectSubset<T, DeckAuthorBlockCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeckAuthorBlocks and returns the data saved in the database.
+     * @param {DeckAuthorBlockCreateManyAndReturnArgs} args - Arguments to create many DeckAuthorBlocks.
+     * @example
+     * // Create many DeckAuthorBlocks
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeckAuthorBlocks and only return the `blockerUserId`
+     * const deckAuthorBlockWithBlockerUserIdOnly = await prisma.deckAuthorBlock.createManyAndReturn({
+     *   select: { blockerUserId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeckAuthorBlockCreateManyAndReturnArgs>(args?: SelectSubset<T, DeckAuthorBlockCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeckAuthorBlock.
+     * @param {DeckAuthorBlockDeleteArgs} args - Arguments to delete one DeckAuthorBlock.
+     * @example
+     * // Delete one DeckAuthorBlock
+     * const DeckAuthorBlock = await prisma.deckAuthorBlock.delete({
+     *   where: {
+     *     // ... filter to delete one DeckAuthorBlock
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeckAuthorBlockDeleteArgs>(args: SelectSubset<T, DeckAuthorBlockDeleteArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeckAuthorBlock.
+     * @param {DeckAuthorBlockUpdateArgs} args - Arguments to update one DeckAuthorBlock.
+     * @example
+     * // Update one DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeckAuthorBlockUpdateArgs>(args: SelectSubset<T, DeckAuthorBlockUpdateArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeckAuthorBlocks.
+     * @param {DeckAuthorBlockDeleteManyArgs} args - Arguments to filter DeckAuthorBlocks to delete.
+     * @example
+     * // Delete a few DeckAuthorBlocks
+     * const { count } = await prisma.deckAuthorBlock.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeckAuthorBlockDeleteManyArgs>(args?: SelectSubset<T, DeckAuthorBlockDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckAuthorBlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeckAuthorBlocks
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeckAuthorBlockUpdateManyArgs>(args: SelectSubset<T, DeckAuthorBlockUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckAuthorBlocks and returns the data updated in the database.
+     * @param {DeckAuthorBlockUpdateManyAndReturnArgs} args - Arguments to update many DeckAuthorBlocks.
+     * @example
+     * // Update many DeckAuthorBlocks
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeckAuthorBlocks and only return the `blockerUserId`
+     * const deckAuthorBlockWithBlockerUserIdOnly = await prisma.deckAuthorBlock.updateManyAndReturn({
+     *   select: { blockerUserId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeckAuthorBlockUpdateManyAndReturnArgs>(args: SelectSubset<T, DeckAuthorBlockUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeckAuthorBlock.
+     * @param {DeckAuthorBlockUpsertArgs} args - Arguments to update or create a DeckAuthorBlock.
+     * @example
+     * // Update or create a DeckAuthorBlock
+     * const deckAuthorBlock = await prisma.deckAuthorBlock.upsert({
+     *   create: {
+     *     // ... data to create a DeckAuthorBlock
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeckAuthorBlock we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeckAuthorBlockUpsertArgs>(args: SelectSubset<T, DeckAuthorBlockUpsertArgs<ExtArgs>>): Prisma__DeckAuthorBlockClient<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeckAuthorBlocks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockCountArgs} args - Arguments to filter DeckAuthorBlocks to count.
+     * @example
+     * // Count the number of DeckAuthorBlocks
+     * const count = await prisma.deckAuthorBlock.count({
+     *   where: {
+     *     // ... the filter for the DeckAuthorBlocks we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeckAuthorBlockCountArgs>(
+      args?: Subset<T, DeckAuthorBlockCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeckAuthorBlockCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeckAuthorBlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeckAuthorBlockAggregateArgs>(args: Subset<T, DeckAuthorBlockAggregateArgs>): Prisma.PrismaPromise<GetDeckAuthorBlockAggregateType<T>>
+
+    /**
+     * Group by DeckAuthorBlock.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckAuthorBlockGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeckAuthorBlockGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeckAuthorBlockGroupByArgs['orderBy'] }
+        : { orderBy?: DeckAuthorBlockGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeckAuthorBlockGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeckAuthorBlockGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeckAuthorBlock model
+   */
+  readonly fields: DeckAuthorBlockFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeckAuthorBlock.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeckAuthorBlockClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    blocker<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    blocked<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeckAuthorBlock model
+   */
+  interface DeckAuthorBlockFieldRefs {
+    readonly blockerUserId: FieldRef<"DeckAuthorBlock", 'String'>
+    readonly blockedUserId: FieldRef<"DeckAuthorBlock", 'String'>
+    readonly createdAt: FieldRef<"DeckAuthorBlock", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeckAuthorBlock findUnique
+   */
+  export type DeckAuthorBlockFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckAuthorBlock to fetch.
+     */
+    where: DeckAuthorBlockWhereUniqueInput
+  }
+
+  /**
+   * DeckAuthorBlock findUniqueOrThrow
+   */
+  export type DeckAuthorBlockFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckAuthorBlock to fetch.
+     */
+    where: DeckAuthorBlockWhereUniqueInput
+  }
+
+  /**
+   * DeckAuthorBlock findFirst
+   */
+  export type DeckAuthorBlockFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckAuthorBlock to fetch.
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckAuthorBlocks to fetch.
+     */
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckAuthorBlocks.
+     */
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckAuthorBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckAuthorBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckAuthorBlocks.
+     */
+    distinct?: DeckAuthorBlockScalarFieldEnum | DeckAuthorBlockScalarFieldEnum[]
+  }
+
+  /**
+   * DeckAuthorBlock findFirstOrThrow
+   */
+  export type DeckAuthorBlockFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckAuthorBlock to fetch.
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckAuthorBlocks to fetch.
+     */
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckAuthorBlocks.
+     */
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckAuthorBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckAuthorBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckAuthorBlocks.
+     */
+    distinct?: DeckAuthorBlockScalarFieldEnum | DeckAuthorBlockScalarFieldEnum[]
+  }
+
+  /**
+   * DeckAuthorBlock findMany
+   */
+  export type DeckAuthorBlockFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckAuthorBlocks to fetch.
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckAuthorBlocks to fetch.
+     */
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeckAuthorBlocks.
+     */
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckAuthorBlocks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckAuthorBlocks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckAuthorBlocks.
+     */
+    distinct?: DeckAuthorBlockScalarFieldEnum | DeckAuthorBlockScalarFieldEnum[]
+  }
+
+  /**
+   * DeckAuthorBlock create
+   */
+  export type DeckAuthorBlockCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DeckAuthorBlock.
+     */
+    data: XOR<DeckAuthorBlockCreateInput, DeckAuthorBlockUncheckedCreateInput>
+  }
+
+  /**
+   * DeckAuthorBlock createMany
+   */
+  export type DeckAuthorBlockCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeckAuthorBlocks.
+     */
+    data: DeckAuthorBlockCreateManyInput | DeckAuthorBlockCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeckAuthorBlock createManyAndReturn
+   */
+  export type DeckAuthorBlockCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeckAuthorBlocks.
+     */
+    data: DeckAuthorBlockCreateManyInput | DeckAuthorBlockCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckAuthorBlock update
+   */
+  export type DeckAuthorBlockUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DeckAuthorBlock.
+     */
+    data: XOR<DeckAuthorBlockUpdateInput, DeckAuthorBlockUncheckedUpdateInput>
+    /**
+     * Choose, which DeckAuthorBlock to update.
+     */
+    where: DeckAuthorBlockWhereUniqueInput
+  }
+
+  /**
+   * DeckAuthorBlock updateMany
+   */
+  export type DeckAuthorBlockUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeckAuthorBlocks.
+     */
+    data: XOR<DeckAuthorBlockUpdateManyMutationInput, DeckAuthorBlockUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckAuthorBlocks to update
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * Limit how many DeckAuthorBlocks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckAuthorBlock updateManyAndReturn
+   */
+  export type DeckAuthorBlockUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * The data used to update DeckAuthorBlocks.
+     */
+    data: XOR<DeckAuthorBlockUpdateManyMutationInput, DeckAuthorBlockUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckAuthorBlocks to update
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * Limit how many DeckAuthorBlocks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckAuthorBlock upsert
+   */
+  export type DeckAuthorBlockUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DeckAuthorBlock to update in case it exists.
+     */
+    where: DeckAuthorBlockWhereUniqueInput
+    /**
+     * In case the DeckAuthorBlock found by the `where` argument doesn't exist, create a new DeckAuthorBlock with this data.
+     */
+    create: XOR<DeckAuthorBlockCreateInput, DeckAuthorBlockUncheckedCreateInput>
+    /**
+     * In case the DeckAuthorBlock was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeckAuthorBlockUpdateInput, DeckAuthorBlockUncheckedUpdateInput>
+  }
+
+  /**
+   * DeckAuthorBlock delete
+   */
+  export type DeckAuthorBlockDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    /**
+     * Filter which DeckAuthorBlock to delete.
+     */
+    where: DeckAuthorBlockWhereUniqueInput
+  }
+
+  /**
+   * DeckAuthorBlock deleteMany
+   */
+  export type DeckAuthorBlockDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckAuthorBlocks to delete
+     */
+    where?: DeckAuthorBlockWhereInput
+    /**
+     * Limit how many DeckAuthorBlocks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckAuthorBlock without action
+   */
+  export type DeckAuthorBlockDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
   }
 
 
@@ -78460,6 +82234,7 @@ export namespace Prisma {
     adminPasswordCredentials?: boolean | AdminActor$adminPasswordCredentialsArgs<ExtArgs>
     adminSessions?: boolean | AdminActor$adminSessionsArgs<ExtArgs>
     contentImportOperationRequests?: boolean | AdminActor$contentImportOperationRequestsArgs<ExtArgs>
+    reviewedDeckReports?: boolean | AdminActor$reviewedDeckReportsArgs<ExtArgs>
     _count?: boolean | AdminActorCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["adminActor"]>
 
@@ -78502,6 +82277,7 @@ export namespace Prisma {
     adminPasswordCredentials?: boolean | AdminActor$adminPasswordCredentialsArgs<ExtArgs>
     adminSessions?: boolean | AdminActor$adminSessionsArgs<ExtArgs>
     contentImportOperationRequests?: boolean | AdminActor$contentImportOperationRequestsArgs<ExtArgs>
+    reviewedDeckReports?: boolean | AdminActor$reviewedDeckReportsArgs<ExtArgs>
     _count?: boolean | AdminActorCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type AdminActorIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -78517,6 +82293,7 @@ export namespace Prisma {
       adminPasswordCredentials: Prisma.$AdminPasswordCredentialPayload<ExtArgs>[]
       adminSessions: Prisma.$AdminSessionPayload<ExtArgs>[]
       contentImportOperationRequests: Prisma.$ContentImportOperationRequestPayload<ExtArgs>[]
+      reviewedDeckReports: Prisma.$DeckReportPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -78927,6 +82704,7 @@ export namespace Prisma {
     adminPasswordCredentials<T extends AdminActor$adminPasswordCredentialsArgs<ExtArgs> = {}>(args?: Subset<T, AdminActor$adminPasswordCredentialsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminPasswordCredentialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     adminSessions<T extends AdminActor$adminSessionsArgs<ExtArgs> = {}>(args?: Subset<T, AdminActor$adminSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AdminSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     contentImportOperationRequests<T extends AdminActor$contentImportOperationRequestsArgs<ExtArgs> = {}>(args?: Subset<T, AdminActor$contentImportOperationRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ContentImportOperationRequestPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    reviewedDeckReports<T extends AdminActor$reviewedDeckReportsArgs<ExtArgs> = {}>(args?: Subset<T, AdminActor$reviewedDeckReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -79521,6 +83299,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ContentImportOperationRequestScalarFieldEnum | ContentImportOperationRequestScalarFieldEnum[]
+  }
+
+  /**
+   * AdminActor.reviewedDeckReports
+   */
+  export type AdminActor$reviewedDeckReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    where?: DeckReportWhereInput
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    cursor?: DeckReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
   }
 
   /**
@@ -86489,6 +90291,9 @@ export namespace Prisma {
     receivedSocialConnections?: boolean | UserProfile$receivedSocialConnectionsArgs<ExtArgs>
     userReviewDecks?: boolean | UserProfile$userReviewDecksArgs<ExtArgs>
     exerciseReviewQueue?: boolean | UserProfile$exerciseReviewQueueArgs<ExtArgs>
+    deckReports?: boolean | UserProfile$deckReportsArgs<ExtArgs>
+    blockedDeckAuthors?: boolean | UserProfile$blockedDeckAuthorsArgs<ExtArgs>
+    deckAuthorBlockedBy?: boolean | UserProfile$deckAuthorBlockedByArgs<ExtArgs>
     _count?: boolean | UserProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userProfile"]>
 
@@ -86630,6 +90435,9 @@ export namespace Prisma {
     receivedSocialConnections?: boolean | UserProfile$receivedSocialConnectionsArgs<ExtArgs>
     userReviewDecks?: boolean | UserProfile$userReviewDecksArgs<ExtArgs>
     exerciseReviewQueue?: boolean | UserProfile$exerciseReviewQueueArgs<ExtArgs>
+    deckReports?: boolean | UserProfile$deckReportsArgs<ExtArgs>
+    blockedDeckAuthors?: boolean | UserProfile$blockedDeckAuthorsArgs<ExtArgs>
+    deckAuthorBlockedBy?: boolean | UserProfile$deckAuthorBlockedByArgs<ExtArgs>
     _count?: boolean | UserProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -86677,6 +90485,9 @@ export namespace Prisma {
       receivedSocialConnections: Prisma.$UserSocialConnectionPayload<ExtArgs>[]
       userReviewDecks: Prisma.$UserReviewDeckPayload<ExtArgs>[]
       exerciseReviewQueue: Prisma.$ExerciseReviewQueuePayload<ExtArgs>[]
+      deckReports: Prisma.$DeckReportPayload<ExtArgs>[]
+      blockedDeckAuthors: Prisma.$DeckAuthorBlockPayload<ExtArgs>[]
+      deckAuthorBlockedBy: Prisma.$DeckAuthorBlockPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -87163,6 +90974,9 @@ export namespace Prisma {
     receivedSocialConnections<T extends UserProfile$receivedSocialConnectionsArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$receivedSocialConnectionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserSocialConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     userReviewDecks<T extends UserProfile$userReviewDecksArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$userReviewDecksArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserReviewDeckPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     exerciseReviewQueue<T extends UserProfile$exerciseReviewQueueArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$exerciseReviewQueueArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ExerciseReviewQueuePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    deckReports<T extends UserProfile$deckReportsArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$deckReportsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    blockedDeckAuthors<T extends UserProfile$blockedDeckAuthorsArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$blockedDeckAuthorsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    deckAuthorBlockedBy<T extends UserProfile$deckAuthorBlockedByArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$deckAuthorBlockedByArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckAuthorBlockPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -88387,6 +92201,78 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: ExerciseReviewQueueScalarFieldEnum | ExerciseReviewQueueScalarFieldEnum[]
+  }
+
+  /**
+   * UserProfile.deckReports
+   */
+  export type UserProfile$deckReportsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckReport
+     */
+    select?: DeckReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckReport
+     */
+    omit?: DeckReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckReportInclude<ExtArgs> | null
+    where?: DeckReportWhereInput
+    orderBy?: DeckReportOrderByWithRelationInput | DeckReportOrderByWithRelationInput[]
+    cursor?: DeckReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckReportScalarFieldEnum | DeckReportScalarFieldEnum[]
+  }
+
+  /**
+   * UserProfile.blockedDeckAuthors
+   */
+  export type UserProfile$blockedDeckAuthorsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    where?: DeckAuthorBlockWhereInput
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckAuthorBlockScalarFieldEnum | DeckAuthorBlockScalarFieldEnum[]
+  }
+
+  /**
+   * UserProfile.deckAuthorBlockedBy
+   */
+  export type UserProfile$deckAuthorBlockedByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckAuthorBlock
+     */
+    select?: DeckAuthorBlockSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckAuthorBlock
+     */
+    omit?: DeckAuthorBlockOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckAuthorBlockInclude<ExtArgs> | null
+    where?: DeckAuthorBlockWhereInput
+    orderBy?: DeckAuthorBlockOrderByWithRelationInput | DeckAuthorBlockOrderByWithRelationInput[]
+    cursor?: DeckAuthorBlockWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckAuthorBlockScalarFieldEnum | DeckAuthorBlockScalarFieldEnum[]
   }
 
   /**
@@ -233075,7 +236961,7 @@ export namespace Prisma {
     readonly userAgent: FieldRef<"AdminSession", 'String'>
     readonly ipAddress: FieldRef<"AdminSession", 'String'>
   }
-
+    
 
   // Custom InputTypes
   /**
@@ -233144,31 +237030,31 @@ export namespace Prisma {
     where?: AdminSessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminSessions to fetch.
      */
     orderBy?: AdminSessionOrderByWithRelationInput | AdminSessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminSessions.
      */
     cursor?: AdminSessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminSessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminSessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminSessions.
      */
     distinct?: AdminSessionScalarFieldEnum | AdminSessionScalarFieldEnum[]
@@ -233196,31 +237082,31 @@ export namespace Prisma {
     where?: AdminSessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminSessions to fetch.
      */
     orderBy?: AdminSessionOrderByWithRelationInput | AdminSessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for searching for AdminSessions.
      */
     cursor?: AdminSessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminSessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminSessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminSessions.
      */
     distinct?: AdminSessionScalarFieldEnum | AdminSessionScalarFieldEnum[]
@@ -233248,31 +237134,31 @@ export namespace Prisma {
     where?: AdminSessionWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of AdminSessions to fetch.
      */
     orderBy?: AdminSessionOrderByWithRelationInput | AdminSessionOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the position for listing AdminSessions.
      */
     cursor?: AdminSessionWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` AdminSessions from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` AdminSessions.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
-     *
+     * 
      * Filter by unique combinations of AdminSessions.
      */
     distinct?: AdminSessionScalarFieldEnum | AdminSessionScalarFieldEnum[]
@@ -233617,43 +237503,43 @@ export namespace Prisma {
     where?: LifeLessonWhereInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
-     *
+     * 
      * Determine the order of LifeLessons to fetch.
      */
     orderBy?: LifeLessonOrderByWithRelationInput | LifeLessonOrderByWithRelationInput[]
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
-     *
+     * 
      * Sets the start position
      */
     cursor?: LifeLessonWhereUniqueInput
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Take `±n` LifeLessons from the position of the cursor.
      */
     take?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
-     *
+     * 
      * Skip the first `n` LifeLessons.
      */
     skip?: number
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Count returned LifeLessons
     **/
     _count?: true | LifeLessonCountAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: LifeLessonMinAggregateInputType
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
-     *
+     * 
      * Select which fields to find the maximum value
     **/
     _max?: LifeLessonMaxAggregateInputType
@@ -233889,13 +237775,13 @@ export namespace Prisma {
      * @example
      * // Get all LifeLessons
      * const lifeLessons = await prisma.lifeLesson.findMany()
-     *
+     * 
      * // Get first 10 LifeLessons
      * const lifeLessons = await prisma.lifeLesson.findMany({ take: 10 })
-     *
+     * 
      * // Only select the `id`
      * const lifeLessonWithIdOnly = await prisma.lifeLesson.findMany({ select: { id: true } })
-     *
+     * 
      */
     findMany<T extends LifeLessonFindManyArgs>(args?: SelectSubset<T, LifeLessonFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
 
@@ -233909,7 +237795,7 @@ export namespace Prisma {
      *     // ... data to create a LifeLesson
      *   }
      * })
-     *
+     * 
      */
     create<T extends LifeLessonCreateArgs>(args: SelectSubset<T, LifeLessonCreateArgs<ExtArgs>>): Prisma__LifeLessonClient<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -233923,7 +237809,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     *     
      */
     createMany<T extends LifeLessonCreateManyArgs>(args?: SelectSubset<T, LifeLessonCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -233937,7 +237823,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Create many LifeLessons and only return the `id`
      * const lifeLessonWithIdOnly = await prisma.lifeLesson.createManyAndReturn({
      *   select: { id: true },
@@ -233947,7 +237833,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     createManyAndReturn<T extends LifeLessonCreateManyAndReturnArgs>(args?: SelectSubset<T, LifeLessonCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
 
@@ -233961,7 +237847,7 @@ export namespace Prisma {
      *     // ... filter to delete one LifeLesson
      *   }
      * })
-     *
+     * 
      */
     delete<T extends LifeLessonDeleteArgs>(args: SelectSubset<T, LifeLessonDeleteArgs<ExtArgs>>): Prisma__LifeLessonClient<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -233978,7 +237864,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     update<T extends LifeLessonUpdateArgs>(args: SelectSubset<T, LifeLessonUpdateArgs<ExtArgs>>): Prisma__LifeLessonClient<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
 
@@ -233992,7 +237878,7 @@ export namespace Prisma {
      *     // ... provide filter here
      *   }
      * })
-     *
+     * 
      */
     deleteMany<T extends LifeLessonDeleteManyArgs>(args?: SelectSubset<T, LifeLessonDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -234011,7 +237897,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   }
      * })
-     *
+     * 
      */
     updateMany<T extends LifeLessonUpdateManyArgs>(args: SelectSubset<T, LifeLessonUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
 
@@ -234028,7 +237914,7 @@ export namespace Prisma {
      *     // ... provide data here
      *   ]
      * })
-     *
+     * 
      * // Update zero or more LifeLessons and only return the `id`
      * const lifeLessonWithIdOnly = await prisma.lifeLesson.updateManyAndReturn({
      *   select: { id: true },
@@ -234041,7 +237927,7 @@ export namespace Prisma {
      * })
      * Note, that providing `undefined` is treated as the value not being there.
      * Read more here: https://pris.ly/d/null-undefined
-     *
+     * 
      */
     updateManyAndReturn<T extends LifeLessonUpdateManyAndReturnArgs>(args: SelectSubset<T, LifeLessonUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$LifeLessonPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
 
@@ -234130,7 +238016,7 @@ export namespace Prisma {
      *     _all: true
      *   },
      * })
-     *
+     * 
     **/
     groupBy<
       T extends LifeLessonGroupByArgs,
@@ -234620,6 +238506,2328 @@ export namespace Prisma {
 
 
   /**
+   * Model KanjiThemeGroup
+   */
+
+  export type AggregateKanjiThemeGroup = {
+    _count: KanjiThemeGroupCountAggregateOutputType | null
+    _avg: KanjiThemeGroupAvgAggregateOutputType | null
+    _sum: KanjiThemeGroupSumAggregateOutputType | null
+    _min: KanjiThemeGroupMinAggregateOutputType | null
+    _max: KanjiThemeGroupMaxAggregateOutputType | null
+  }
+
+  export type KanjiThemeGroupAvgAggregateOutputType = {
+    dayIndex: number | null
+    sortOrder: number | null
+  }
+
+  export type KanjiThemeGroupSumAggregateOutputType = {
+    dayIndex: number | null
+    sortOrder: number | null
+  }
+
+  export type KanjiThemeGroupMinAggregateOutputType = {
+    id: string | null
+    slug: string | null
+    titleVi: string | null
+    titleJa: string | null
+    dayIndex: number | null
+    sortOrder: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type KanjiThemeGroupMaxAggregateOutputType = {
+    id: string | null
+    slug: string | null
+    titleVi: string | null
+    titleJa: string | null
+    dayIndex: number | null
+    sortOrder: number | null
+    status: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type KanjiThemeGroupCountAggregateOutputType = {
+    id: number
+    slug: number
+    titleVi: number
+    titleJa: number
+    dayIndex: number
+    sortOrder: number
+    status: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type KanjiThemeGroupAvgAggregateInputType = {
+    dayIndex?: true
+    sortOrder?: true
+  }
+
+  export type KanjiThemeGroupSumAggregateInputType = {
+    dayIndex?: true
+    sortOrder?: true
+  }
+
+  export type KanjiThemeGroupMinAggregateInputType = {
+    id?: true
+    slug?: true
+    titleVi?: true
+    titleJa?: true
+    dayIndex?: true
+    sortOrder?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type KanjiThemeGroupMaxAggregateInputType = {
+    id?: true
+    slug?: true
+    titleVi?: true
+    titleJa?: true
+    dayIndex?: true
+    sortOrder?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type KanjiThemeGroupCountAggregateInputType = {
+    id?: true
+    slug?: true
+    titleVi?: true
+    titleJa?: true
+    dayIndex?: true
+    sortOrder?: true
+    status?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type KanjiThemeGroupAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which KanjiThemeGroup to aggregate.
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiThemeGroups to fetch.
+     */
+    orderBy?: KanjiThemeGroupOrderByWithRelationInput | KanjiThemeGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: KanjiThemeGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiThemeGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiThemeGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned KanjiThemeGroups
+    **/
+    _count?: true | KanjiThemeGroupCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: KanjiThemeGroupAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: KanjiThemeGroupSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: KanjiThemeGroupMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: KanjiThemeGroupMaxAggregateInputType
+  }
+
+  export type GetKanjiThemeGroupAggregateType<T extends KanjiThemeGroupAggregateArgs> = {
+        [P in keyof T & keyof AggregateKanjiThemeGroup]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateKanjiThemeGroup[P]>
+      : GetScalarType<T[P], AggregateKanjiThemeGroup[P]>
+  }
+
+
+
+
+  export type KanjiThemeGroupGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KanjiThemeGroupWhereInput
+    orderBy?: KanjiThemeGroupOrderByWithAggregationInput | KanjiThemeGroupOrderByWithAggregationInput[]
+    by: KanjiThemeGroupScalarFieldEnum[] | KanjiThemeGroupScalarFieldEnum
+    having?: KanjiThemeGroupScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: KanjiThemeGroupCountAggregateInputType | true
+    _avg?: KanjiThemeGroupAvgAggregateInputType
+    _sum?: KanjiThemeGroupSumAggregateInputType
+    _min?: KanjiThemeGroupMinAggregateInputType
+    _max?: KanjiThemeGroupMaxAggregateInputType
+  }
+
+  export type KanjiThemeGroupGroupByOutputType = {
+    id: string
+    slug: string
+    titleVi: string
+    titleJa: string | null
+    dayIndex: number
+    sortOrder: number
+    status: string
+    createdAt: Date
+    updatedAt: Date
+    _count: KanjiThemeGroupCountAggregateOutputType | null
+    _avg: KanjiThemeGroupAvgAggregateOutputType | null
+    _sum: KanjiThemeGroupSumAggregateOutputType | null
+    _min: KanjiThemeGroupMinAggregateOutputType | null
+    _max: KanjiThemeGroupMaxAggregateOutputType | null
+  }
+
+  type GetKanjiThemeGroupGroupByPayload<T extends KanjiThemeGroupGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<KanjiThemeGroupGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof KanjiThemeGroupGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], KanjiThemeGroupGroupByOutputType[P]>
+            : GetScalarType<T[P], KanjiThemeGroupGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type KanjiThemeGroupSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    titleVi?: boolean
+    titleJa?: boolean
+    dayIndex?: boolean
+    sortOrder?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    members?: boolean | KanjiThemeGroup$membersArgs<ExtArgs>
+    _count?: boolean | KanjiThemeGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kanjiThemeGroup"]>
+
+  export type KanjiThemeGroupSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    titleVi?: boolean
+    titleJa?: boolean
+    dayIndex?: boolean
+    sortOrder?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["kanjiThemeGroup"]>
+
+  export type KanjiThemeGroupSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    slug?: boolean
+    titleVi?: boolean
+    titleJa?: boolean
+    dayIndex?: boolean
+    sortOrder?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["kanjiThemeGroup"]>
+
+  export type KanjiThemeGroupSelectScalar = {
+    id?: boolean
+    slug?: boolean
+    titleVi?: boolean
+    titleJa?: boolean
+    dayIndex?: boolean
+    sortOrder?: boolean
+    status?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type KanjiThemeGroupOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "slug" | "titleVi" | "titleJa" | "dayIndex" | "sortOrder" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["kanjiThemeGroup"]>
+  export type KanjiThemeGroupInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    members?: boolean | KanjiThemeGroup$membersArgs<ExtArgs>
+    _count?: boolean | KanjiThemeGroupCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type KanjiThemeGroupIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type KanjiThemeGroupIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $KanjiThemeGroupPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "KanjiThemeGroup"
+    objects: {
+      members: Prisma.$KanjiGroupMemberPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      slug: string
+      titleVi: string
+      titleJa: string | null
+      dayIndex: number
+      sortOrder: number
+      status: string
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["kanjiThemeGroup"]>
+    composites: {}
+  }
+
+  type KanjiThemeGroupGetPayload<S extends boolean | null | undefined | KanjiThemeGroupDefaultArgs> = $Result.GetResult<Prisma.$KanjiThemeGroupPayload, S>
+
+  type KanjiThemeGroupCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<KanjiThemeGroupFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: KanjiThemeGroupCountAggregateInputType | true
+    }
+
+  export interface KanjiThemeGroupDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['KanjiThemeGroup'], meta: { name: 'KanjiThemeGroup' } }
+    /**
+     * Find zero or one KanjiThemeGroup that matches the filter.
+     * @param {KanjiThemeGroupFindUniqueArgs} args - Arguments to find a KanjiThemeGroup
+     * @example
+     * // Get one KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends KanjiThemeGroupFindUniqueArgs>(args: SelectSubset<T, KanjiThemeGroupFindUniqueArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one KanjiThemeGroup that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {KanjiThemeGroupFindUniqueOrThrowArgs} args - Arguments to find a KanjiThemeGroup
+     * @example
+     * // Get one KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends KanjiThemeGroupFindUniqueOrThrowArgs>(args: SelectSubset<T, KanjiThemeGroupFindUniqueOrThrowArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first KanjiThemeGroup that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupFindFirstArgs} args - Arguments to find a KanjiThemeGroup
+     * @example
+     * // Get one KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends KanjiThemeGroupFindFirstArgs>(args?: SelectSubset<T, KanjiThemeGroupFindFirstArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first KanjiThemeGroup that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupFindFirstOrThrowArgs} args - Arguments to find a KanjiThemeGroup
+     * @example
+     * // Get one KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends KanjiThemeGroupFindFirstOrThrowArgs>(args?: SelectSubset<T, KanjiThemeGroupFindFirstOrThrowArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more KanjiThemeGroups that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all KanjiThemeGroups
+     * const kanjiThemeGroups = await prisma.kanjiThemeGroup.findMany()
+     * 
+     * // Get first 10 KanjiThemeGroups
+     * const kanjiThemeGroups = await prisma.kanjiThemeGroup.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const kanjiThemeGroupWithIdOnly = await prisma.kanjiThemeGroup.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends KanjiThemeGroupFindManyArgs>(args?: SelectSubset<T, KanjiThemeGroupFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a KanjiThemeGroup.
+     * @param {KanjiThemeGroupCreateArgs} args - Arguments to create a KanjiThemeGroup.
+     * @example
+     * // Create one KanjiThemeGroup
+     * const KanjiThemeGroup = await prisma.kanjiThemeGroup.create({
+     *   data: {
+     *     // ... data to create a KanjiThemeGroup
+     *   }
+     * })
+     * 
+     */
+    create<T extends KanjiThemeGroupCreateArgs>(args: SelectSubset<T, KanjiThemeGroupCreateArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many KanjiThemeGroups.
+     * @param {KanjiThemeGroupCreateManyArgs} args - Arguments to create many KanjiThemeGroups.
+     * @example
+     * // Create many KanjiThemeGroups
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends KanjiThemeGroupCreateManyArgs>(args?: SelectSubset<T, KanjiThemeGroupCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many KanjiThemeGroups and returns the data saved in the database.
+     * @param {KanjiThemeGroupCreateManyAndReturnArgs} args - Arguments to create many KanjiThemeGroups.
+     * @example
+     * // Create many KanjiThemeGroups
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many KanjiThemeGroups and only return the `id`
+     * const kanjiThemeGroupWithIdOnly = await prisma.kanjiThemeGroup.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends KanjiThemeGroupCreateManyAndReturnArgs>(args?: SelectSubset<T, KanjiThemeGroupCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a KanjiThemeGroup.
+     * @param {KanjiThemeGroupDeleteArgs} args - Arguments to delete one KanjiThemeGroup.
+     * @example
+     * // Delete one KanjiThemeGroup
+     * const KanjiThemeGroup = await prisma.kanjiThemeGroup.delete({
+     *   where: {
+     *     // ... filter to delete one KanjiThemeGroup
+     *   }
+     * })
+     * 
+     */
+    delete<T extends KanjiThemeGroupDeleteArgs>(args: SelectSubset<T, KanjiThemeGroupDeleteArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one KanjiThemeGroup.
+     * @param {KanjiThemeGroupUpdateArgs} args - Arguments to update one KanjiThemeGroup.
+     * @example
+     * // Update one KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends KanjiThemeGroupUpdateArgs>(args: SelectSubset<T, KanjiThemeGroupUpdateArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more KanjiThemeGroups.
+     * @param {KanjiThemeGroupDeleteManyArgs} args - Arguments to filter KanjiThemeGroups to delete.
+     * @example
+     * // Delete a few KanjiThemeGroups
+     * const { count } = await prisma.kanjiThemeGroup.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends KanjiThemeGroupDeleteManyArgs>(args?: SelectSubset<T, KanjiThemeGroupDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more KanjiThemeGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many KanjiThemeGroups
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends KanjiThemeGroupUpdateManyArgs>(args: SelectSubset<T, KanjiThemeGroupUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more KanjiThemeGroups and returns the data updated in the database.
+     * @param {KanjiThemeGroupUpdateManyAndReturnArgs} args - Arguments to update many KanjiThemeGroups.
+     * @example
+     * // Update many KanjiThemeGroups
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more KanjiThemeGroups and only return the `id`
+     * const kanjiThemeGroupWithIdOnly = await prisma.kanjiThemeGroup.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends KanjiThemeGroupUpdateManyAndReturnArgs>(args: SelectSubset<T, KanjiThemeGroupUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one KanjiThemeGroup.
+     * @param {KanjiThemeGroupUpsertArgs} args - Arguments to update or create a KanjiThemeGroup.
+     * @example
+     * // Update or create a KanjiThemeGroup
+     * const kanjiThemeGroup = await prisma.kanjiThemeGroup.upsert({
+     *   create: {
+     *     // ... data to create a KanjiThemeGroup
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the KanjiThemeGroup we want to update
+     *   }
+     * })
+     */
+    upsert<T extends KanjiThemeGroupUpsertArgs>(args: SelectSubset<T, KanjiThemeGroupUpsertArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of KanjiThemeGroups.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupCountArgs} args - Arguments to filter KanjiThemeGroups to count.
+     * @example
+     * // Count the number of KanjiThemeGroups
+     * const count = await prisma.kanjiThemeGroup.count({
+     *   where: {
+     *     // ... the filter for the KanjiThemeGroups we want to count
+     *   }
+     * })
+    **/
+    count<T extends KanjiThemeGroupCountArgs>(
+      args?: Subset<T, KanjiThemeGroupCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], KanjiThemeGroupCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a KanjiThemeGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends KanjiThemeGroupAggregateArgs>(args: Subset<T, KanjiThemeGroupAggregateArgs>): Prisma.PrismaPromise<GetKanjiThemeGroupAggregateType<T>>
+
+    /**
+     * Group by KanjiThemeGroup.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiThemeGroupGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends KanjiThemeGroupGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: KanjiThemeGroupGroupByArgs['orderBy'] }
+        : { orderBy?: KanjiThemeGroupGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, KanjiThemeGroupGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetKanjiThemeGroupGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the KanjiThemeGroup model
+   */
+  readonly fields: KanjiThemeGroupFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for KanjiThemeGroup.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__KanjiThemeGroupClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    members<T extends KanjiThemeGroup$membersArgs<ExtArgs> = {}>(args?: Subset<T, KanjiThemeGroup$membersArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the KanjiThemeGroup model
+   */
+  interface KanjiThemeGroupFieldRefs {
+    readonly id: FieldRef<"KanjiThemeGroup", 'String'>
+    readonly slug: FieldRef<"KanjiThemeGroup", 'String'>
+    readonly titleVi: FieldRef<"KanjiThemeGroup", 'String'>
+    readonly titleJa: FieldRef<"KanjiThemeGroup", 'String'>
+    readonly dayIndex: FieldRef<"KanjiThemeGroup", 'Int'>
+    readonly sortOrder: FieldRef<"KanjiThemeGroup", 'Int'>
+    readonly status: FieldRef<"KanjiThemeGroup", 'String'>
+    readonly createdAt: FieldRef<"KanjiThemeGroup", 'DateTime'>
+    readonly updatedAt: FieldRef<"KanjiThemeGroup", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * KanjiThemeGroup findUnique
+   */
+  export type KanjiThemeGroupFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiThemeGroup to fetch.
+     */
+    where: KanjiThemeGroupWhereUniqueInput
+  }
+
+  /**
+   * KanjiThemeGroup findUniqueOrThrow
+   */
+  export type KanjiThemeGroupFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiThemeGroup to fetch.
+     */
+    where: KanjiThemeGroupWhereUniqueInput
+  }
+
+  /**
+   * KanjiThemeGroup findFirst
+   */
+  export type KanjiThemeGroupFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiThemeGroup to fetch.
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiThemeGroups to fetch.
+     */
+    orderBy?: KanjiThemeGroupOrderByWithRelationInput | KanjiThemeGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for KanjiThemeGroups.
+     */
+    cursor?: KanjiThemeGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiThemeGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiThemeGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiThemeGroups.
+     */
+    distinct?: KanjiThemeGroupScalarFieldEnum | KanjiThemeGroupScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiThemeGroup findFirstOrThrow
+   */
+  export type KanjiThemeGroupFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiThemeGroup to fetch.
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiThemeGroups to fetch.
+     */
+    orderBy?: KanjiThemeGroupOrderByWithRelationInput | KanjiThemeGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for KanjiThemeGroups.
+     */
+    cursor?: KanjiThemeGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiThemeGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiThemeGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiThemeGroups.
+     */
+    distinct?: KanjiThemeGroupScalarFieldEnum | KanjiThemeGroupScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiThemeGroup findMany
+   */
+  export type KanjiThemeGroupFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiThemeGroups to fetch.
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiThemeGroups to fetch.
+     */
+    orderBy?: KanjiThemeGroupOrderByWithRelationInput | KanjiThemeGroupOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing KanjiThemeGroups.
+     */
+    cursor?: KanjiThemeGroupWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiThemeGroups from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiThemeGroups.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiThemeGroups.
+     */
+    distinct?: KanjiThemeGroupScalarFieldEnum | KanjiThemeGroupScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiThemeGroup create
+   */
+  export type KanjiThemeGroupCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to create a KanjiThemeGroup.
+     */
+    data: XOR<KanjiThemeGroupCreateInput, KanjiThemeGroupUncheckedCreateInput>
+  }
+
+  /**
+   * KanjiThemeGroup createMany
+   */
+  export type KanjiThemeGroupCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many KanjiThemeGroups.
+     */
+    data: KanjiThemeGroupCreateManyInput | KanjiThemeGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * KanjiThemeGroup createManyAndReturn
+   */
+  export type KanjiThemeGroupCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * The data used to create many KanjiThemeGroups.
+     */
+    data: KanjiThemeGroupCreateManyInput | KanjiThemeGroupCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * KanjiThemeGroup update
+   */
+  export type KanjiThemeGroupUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * The data needed to update a KanjiThemeGroup.
+     */
+    data: XOR<KanjiThemeGroupUpdateInput, KanjiThemeGroupUncheckedUpdateInput>
+    /**
+     * Choose, which KanjiThemeGroup to update.
+     */
+    where: KanjiThemeGroupWhereUniqueInput
+  }
+
+  /**
+   * KanjiThemeGroup updateMany
+   */
+  export type KanjiThemeGroupUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update KanjiThemeGroups.
+     */
+    data: XOR<KanjiThemeGroupUpdateManyMutationInput, KanjiThemeGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which KanjiThemeGroups to update
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * Limit how many KanjiThemeGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * KanjiThemeGroup updateManyAndReturn
+   */
+  export type KanjiThemeGroupUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * The data used to update KanjiThemeGroups.
+     */
+    data: XOR<KanjiThemeGroupUpdateManyMutationInput, KanjiThemeGroupUncheckedUpdateManyInput>
+    /**
+     * Filter which KanjiThemeGroups to update
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * Limit how many KanjiThemeGroups to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * KanjiThemeGroup upsert
+   */
+  export type KanjiThemeGroupUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * The filter to search for the KanjiThemeGroup to update in case it exists.
+     */
+    where: KanjiThemeGroupWhereUniqueInput
+    /**
+     * In case the KanjiThemeGroup found by the `where` argument doesn't exist, create a new KanjiThemeGroup with this data.
+     */
+    create: XOR<KanjiThemeGroupCreateInput, KanjiThemeGroupUncheckedCreateInput>
+    /**
+     * In case the KanjiThemeGroup was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<KanjiThemeGroupUpdateInput, KanjiThemeGroupUncheckedUpdateInput>
+  }
+
+  /**
+   * KanjiThemeGroup delete
+   */
+  export type KanjiThemeGroupDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+    /**
+     * Filter which KanjiThemeGroup to delete.
+     */
+    where: KanjiThemeGroupWhereUniqueInput
+  }
+
+  /**
+   * KanjiThemeGroup deleteMany
+   */
+  export type KanjiThemeGroupDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which KanjiThemeGroups to delete
+     */
+    where?: KanjiThemeGroupWhereInput
+    /**
+     * Limit how many KanjiThemeGroups to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * KanjiThemeGroup.members
+   */
+  export type KanjiThemeGroup$membersArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    where?: KanjiGroupMemberWhereInput
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: KanjiGroupMemberScalarFieldEnum | KanjiGroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiThemeGroup without action
+   */
+  export type KanjiThemeGroupDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiThemeGroup
+     */
+    select?: KanjiThemeGroupSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiThemeGroup
+     */
+    omit?: KanjiThemeGroupOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiThemeGroupInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model KanjiGroupMember
+   */
+
+  export type AggregateKanjiGroupMember = {
+    _count: KanjiGroupMemberCountAggregateOutputType | null
+    _avg: KanjiGroupMemberAvgAggregateOutputType | null
+    _sum: KanjiGroupMemberSumAggregateOutputType | null
+    _min: KanjiGroupMemberMinAggregateOutputType | null
+    _max: KanjiGroupMemberMaxAggregateOutputType | null
+  }
+
+  export type KanjiGroupMemberAvgAggregateOutputType = {
+    position: number | null
+  }
+
+  export type KanjiGroupMemberSumAggregateOutputType = {
+    position: number | null
+  }
+
+  export type KanjiGroupMemberMinAggregateOutputType = {
+    id: string | null
+    groupId: string | null
+    kanjiId: string | null
+    position: number | null
+    cardReading: string | null
+    glossVi: string | null
+    illustrationAssetId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type KanjiGroupMemberMaxAggregateOutputType = {
+    id: string | null
+    groupId: string | null
+    kanjiId: string | null
+    position: number | null
+    cardReading: string | null
+    glossVi: string | null
+    illustrationAssetId: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type KanjiGroupMemberCountAggregateOutputType = {
+    id: number
+    groupId: number
+    kanjiId: number
+    position: number
+    cardReading: number
+    glossVi: number
+    illustrationAssetId: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type KanjiGroupMemberAvgAggregateInputType = {
+    position?: true
+  }
+
+  export type KanjiGroupMemberSumAggregateInputType = {
+    position?: true
+  }
+
+  export type KanjiGroupMemberMinAggregateInputType = {
+    id?: true
+    groupId?: true
+    kanjiId?: true
+    position?: true
+    cardReading?: true
+    glossVi?: true
+    illustrationAssetId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type KanjiGroupMemberMaxAggregateInputType = {
+    id?: true
+    groupId?: true
+    kanjiId?: true
+    position?: true
+    cardReading?: true
+    glossVi?: true
+    illustrationAssetId?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type KanjiGroupMemberCountAggregateInputType = {
+    id?: true
+    groupId?: true
+    kanjiId?: true
+    position?: true
+    cardReading?: true
+    glossVi?: true
+    illustrationAssetId?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type KanjiGroupMemberAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which KanjiGroupMember to aggregate.
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiGroupMembers to fetch.
+     */
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiGroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiGroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned KanjiGroupMembers
+    **/
+    _count?: true | KanjiGroupMemberCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: KanjiGroupMemberAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: KanjiGroupMemberSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: KanjiGroupMemberMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: KanjiGroupMemberMaxAggregateInputType
+  }
+
+  export type GetKanjiGroupMemberAggregateType<T extends KanjiGroupMemberAggregateArgs> = {
+        [P in keyof T & keyof AggregateKanjiGroupMember]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateKanjiGroupMember[P]>
+      : GetScalarType<T[P], AggregateKanjiGroupMember[P]>
+  }
+
+
+
+
+  export type KanjiGroupMemberGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: KanjiGroupMemberWhereInput
+    orderBy?: KanjiGroupMemberOrderByWithAggregationInput | KanjiGroupMemberOrderByWithAggregationInput[]
+    by: KanjiGroupMemberScalarFieldEnum[] | KanjiGroupMemberScalarFieldEnum
+    having?: KanjiGroupMemberScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: KanjiGroupMemberCountAggregateInputType | true
+    _avg?: KanjiGroupMemberAvgAggregateInputType
+    _sum?: KanjiGroupMemberSumAggregateInputType
+    _min?: KanjiGroupMemberMinAggregateInputType
+    _max?: KanjiGroupMemberMaxAggregateInputType
+  }
+
+  export type KanjiGroupMemberGroupByOutputType = {
+    id: string
+    groupId: string
+    kanjiId: string
+    position: number
+    cardReading: string | null
+    glossVi: string | null
+    illustrationAssetId: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: KanjiGroupMemberCountAggregateOutputType | null
+    _avg: KanjiGroupMemberAvgAggregateOutputType | null
+    _sum: KanjiGroupMemberSumAggregateOutputType | null
+    _min: KanjiGroupMemberMinAggregateOutputType | null
+    _max: KanjiGroupMemberMaxAggregateOutputType | null
+  }
+
+  type GetKanjiGroupMemberGroupByPayload<T extends KanjiGroupMemberGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<KanjiGroupMemberGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof KanjiGroupMemberGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], KanjiGroupMemberGroupByOutputType[P]>
+            : GetScalarType<T[P], KanjiGroupMemberGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type KanjiGroupMemberSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    groupId?: boolean
+    kanjiId?: boolean
+    position?: boolean
+    cardReading?: boolean
+    glossVi?: boolean
+    illustrationAssetId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kanjiGroupMember"]>
+
+  export type KanjiGroupMemberSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    groupId?: boolean
+    kanjiId?: boolean
+    position?: boolean
+    cardReading?: boolean
+    glossVi?: boolean
+    illustrationAssetId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kanjiGroupMember"]>
+
+  export type KanjiGroupMemberSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    groupId?: boolean
+    kanjiId?: boolean
+    position?: boolean
+    cardReading?: boolean
+    glossVi?: boolean
+    illustrationAssetId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["kanjiGroupMember"]>
+
+  export type KanjiGroupMemberSelectScalar = {
+    id?: boolean
+    groupId?: boolean
+    kanjiId?: boolean
+    position?: boolean
+    cardReading?: boolean
+    glossVi?: boolean
+    illustrationAssetId?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type KanjiGroupMemberOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "groupId" | "kanjiId" | "position" | "cardReading" | "glossVi" | "illustrationAssetId" | "createdAt" | "updatedAt", ExtArgs["result"]["kanjiGroupMember"]>
+  export type KanjiGroupMemberInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }
+  export type KanjiGroupMemberIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }
+  export type KanjiGroupMemberIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    group?: boolean | KanjiThemeGroupDefaultArgs<ExtArgs>
+    kanji?: boolean | KanjiDefaultArgs<ExtArgs>
+  }
+
+  export type $KanjiGroupMemberPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "KanjiGroupMember"
+    objects: {
+      group: Prisma.$KanjiThemeGroupPayload<ExtArgs>
+      kanji: Prisma.$KanjiPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      groupId: string
+      kanjiId: string
+      position: number
+      cardReading: string | null
+      glossVi: string | null
+      illustrationAssetId: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["kanjiGroupMember"]>
+    composites: {}
+  }
+
+  type KanjiGroupMemberGetPayload<S extends boolean | null | undefined | KanjiGroupMemberDefaultArgs> = $Result.GetResult<Prisma.$KanjiGroupMemberPayload, S>
+
+  type KanjiGroupMemberCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<KanjiGroupMemberFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: KanjiGroupMemberCountAggregateInputType | true
+    }
+
+  export interface KanjiGroupMemberDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['KanjiGroupMember'], meta: { name: 'KanjiGroupMember' } }
+    /**
+     * Find zero or one KanjiGroupMember that matches the filter.
+     * @param {KanjiGroupMemberFindUniqueArgs} args - Arguments to find a KanjiGroupMember
+     * @example
+     * // Get one KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends KanjiGroupMemberFindUniqueArgs>(args: SelectSubset<T, KanjiGroupMemberFindUniqueArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one KanjiGroupMember that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {KanjiGroupMemberFindUniqueOrThrowArgs} args - Arguments to find a KanjiGroupMember
+     * @example
+     * // Get one KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends KanjiGroupMemberFindUniqueOrThrowArgs>(args: SelectSubset<T, KanjiGroupMemberFindUniqueOrThrowArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first KanjiGroupMember that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberFindFirstArgs} args - Arguments to find a KanjiGroupMember
+     * @example
+     * // Get one KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends KanjiGroupMemberFindFirstArgs>(args?: SelectSubset<T, KanjiGroupMemberFindFirstArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first KanjiGroupMember that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberFindFirstOrThrowArgs} args - Arguments to find a KanjiGroupMember
+     * @example
+     * // Get one KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends KanjiGroupMemberFindFirstOrThrowArgs>(args?: SelectSubset<T, KanjiGroupMemberFindFirstOrThrowArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more KanjiGroupMembers that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all KanjiGroupMembers
+     * const kanjiGroupMembers = await prisma.kanjiGroupMember.findMany()
+     * 
+     * // Get first 10 KanjiGroupMembers
+     * const kanjiGroupMembers = await prisma.kanjiGroupMember.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const kanjiGroupMemberWithIdOnly = await prisma.kanjiGroupMember.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends KanjiGroupMemberFindManyArgs>(args?: SelectSubset<T, KanjiGroupMemberFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a KanjiGroupMember.
+     * @param {KanjiGroupMemberCreateArgs} args - Arguments to create a KanjiGroupMember.
+     * @example
+     * // Create one KanjiGroupMember
+     * const KanjiGroupMember = await prisma.kanjiGroupMember.create({
+     *   data: {
+     *     // ... data to create a KanjiGroupMember
+     *   }
+     * })
+     * 
+     */
+    create<T extends KanjiGroupMemberCreateArgs>(args: SelectSubset<T, KanjiGroupMemberCreateArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many KanjiGroupMembers.
+     * @param {KanjiGroupMemberCreateManyArgs} args - Arguments to create many KanjiGroupMembers.
+     * @example
+     * // Create many KanjiGroupMembers
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends KanjiGroupMemberCreateManyArgs>(args?: SelectSubset<T, KanjiGroupMemberCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many KanjiGroupMembers and returns the data saved in the database.
+     * @param {KanjiGroupMemberCreateManyAndReturnArgs} args - Arguments to create many KanjiGroupMembers.
+     * @example
+     * // Create many KanjiGroupMembers
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many KanjiGroupMembers and only return the `id`
+     * const kanjiGroupMemberWithIdOnly = await prisma.kanjiGroupMember.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends KanjiGroupMemberCreateManyAndReturnArgs>(args?: SelectSubset<T, KanjiGroupMemberCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a KanjiGroupMember.
+     * @param {KanjiGroupMemberDeleteArgs} args - Arguments to delete one KanjiGroupMember.
+     * @example
+     * // Delete one KanjiGroupMember
+     * const KanjiGroupMember = await prisma.kanjiGroupMember.delete({
+     *   where: {
+     *     // ... filter to delete one KanjiGroupMember
+     *   }
+     * })
+     * 
+     */
+    delete<T extends KanjiGroupMemberDeleteArgs>(args: SelectSubset<T, KanjiGroupMemberDeleteArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one KanjiGroupMember.
+     * @param {KanjiGroupMemberUpdateArgs} args - Arguments to update one KanjiGroupMember.
+     * @example
+     * // Update one KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends KanjiGroupMemberUpdateArgs>(args: SelectSubset<T, KanjiGroupMemberUpdateArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more KanjiGroupMembers.
+     * @param {KanjiGroupMemberDeleteManyArgs} args - Arguments to filter KanjiGroupMembers to delete.
+     * @example
+     * // Delete a few KanjiGroupMembers
+     * const { count } = await prisma.kanjiGroupMember.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends KanjiGroupMemberDeleteManyArgs>(args?: SelectSubset<T, KanjiGroupMemberDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more KanjiGroupMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many KanjiGroupMembers
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends KanjiGroupMemberUpdateManyArgs>(args: SelectSubset<T, KanjiGroupMemberUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more KanjiGroupMembers and returns the data updated in the database.
+     * @param {KanjiGroupMemberUpdateManyAndReturnArgs} args - Arguments to update many KanjiGroupMembers.
+     * @example
+     * // Update many KanjiGroupMembers
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more KanjiGroupMembers and only return the `id`
+     * const kanjiGroupMemberWithIdOnly = await prisma.kanjiGroupMember.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends KanjiGroupMemberUpdateManyAndReturnArgs>(args: SelectSubset<T, KanjiGroupMemberUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one KanjiGroupMember.
+     * @param {KanjiGroupMemberUpsertArgs} args - Arguments to update or create a KanjiGroupMember.
+     * @example
+     * // Update or create a KanjiGroupMember
+     * const kanjiGroupMember = await prisma.kanjiGroupMember.upsert({
+     *   create: {
+     *     // ... data to create a KanjiGroupMember
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the KanjiGroupMember we want to update
+     *   }
+     * })
+     */
+    upsert<T extends KanjiGroupMemberUpsertArgs>(args: SelectSubset<T, KanjiGroupMemberUpsertArgs<ExtArgs>>): Prisma__KanjiGroupMemberClient<$Result.GetResult<Prisma.$KanjiGroupMemberPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of KanjiGroupMembers.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberCountArgs} args - Arguments to filter KanjiGroupMembers to count.
+     * @example
+     * // Count the number of KanjiGroupMembers
+     * const count = await prisma.kanjiGroupMember.count({
+     *   where: {
+     *     // ... the filter for the KanjiGroupMembers we want to count
+     *   }
+     * })
+    **/
+    count<T extends KanjiGroupMemberCountArgs>(
+      args?: Subset<T, KanjiGroupMemberCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], KanjiGroupMemberCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a KanjiGroupMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends KanjiGroupMemberAggregateArgs>(args: Subset<T, KanjiGroupMemberAggregateArgs>): Prisma.PrismaPromise<GetKanjiGroupMemberAggregateType<T>>
+
+    /**
+     * Group by KanjiGroupMember.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {KanjiGroupMemberGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends KanjiGroupMemberGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: KanjiGroupMemberGroupByArgs['orderBy'] }
+        : { orderBy?: KanjiGroupMemberGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, KanjiGroupMemberGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetKanjiGroupMemberGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the KanjiGroupMember model
+   */
+  readonly fields: KanjiGroupMemberFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for KanjiGroupMember.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__KanjiGroupMemberClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    group<T extends KanjiThemeGroupDefaultArgs<ExtArgs> = {}>(args?: Subset<T, KanjiThemeGroupDefaultArgs<ExtArgs>>): Prisma__KanjiThemeGroupClient<$Result.GetResult<Prisma.$KanjiThemeGroupPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    kanji<T extends KanjiDefaultArgs<ExtArgs> = {}>(args?: Subset<T, KanjiDefaultArgs<ExtArgs>>): Prisma__KanjiClient<$Result.GetResult<Prisma.$KanjiPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the KanjiGroupMember model
+   */
+  interface KanjiGroupMemberFieldRefs {
+    readonly id: FieldRef<"KanjiGroupMember", 'String'>
+    readonly groupId: FieldRef<"KanjiGroupMember", 'String'>
+    readonly kanjiId: FieldRef<"KanjiGroupMember", 'String'>
+    readonly position: FieldRef<"KanjiGroupMember", 'Int'>
+    readonly cardReading: FieldRef<"KanjiGroupMember", 'String'>
+    readonly glossVi: FieldRef<"KanjiGroupMember", 'String'>
+    readonly illustrationAssetId: FieldRef<"KanjiGroupMember", 'String'>
+    readonly createdAt: FieldRef<"KanjiGroupMember", 'DateTime'>
+    readonly updatedAt: FieldRef<"KanjiGroupMember", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * KanjiGroupMember findUnique
+   */
+  export type KanjiGroupMemberFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiGroupMember to fetch.
+     */
+    where: KanjiGroupMemberWhereUniqueInput
+  }
+
+  /**
+   * KanjiGroupMember findUniqueOrThrow
+   */
+  export type KanjiGroupMemberFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiGroupMember to fetch.
+     */
+    where: KanjiGroupMemberWhereUniqueInput
+  }
+
+  /**
+   * KanjiGroupMember findFirst
+   */
+  export type KanjiGroupMemberFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiGroupMember to fetch.
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiGroupMembers to fetch.
+     */
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for KanjiGroupMembers.
+     */
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiGroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiGroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiGroupMembers.
+     */
+    distinct?: KanjiGroupMemberScalarFieldEnum | KanjiGroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiGroupMember findFirstOrThrow
+   */
+  export type KanjiGroupMemberFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiGroupMember to fetch.
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiGroupMembers to fetch.
+     */
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for KanjiGroupMembers.
+     */
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiGroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiGroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiGroupMembers.
+     */
+    distinct?: KanjiGroupMemberScalarFieldEnum | KanjiGroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiGroupMember findMany
+   */
+  export type KanjiGroupMemberFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter, which KanjiGroupMembers to fetch.
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of KanjiGroupMembers to fetch.
+     */
+    orderBy?: KanjiGroupMemberOrderByWithRelationInput | KanjiGroupMemberOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing KanjiGroupMembers.
+     */
+    cursor?: KanjiGroupMemberWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` KanjiGroupMembers from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` KanjiGroupMembers.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of KanjiGroupMembers.
+     */
+    distinct?: KanjiGroupMemberScalarFieldEnum | KanjiGroupMemberScalarFieldEnum[]
+  }
+
+  /**
+   * KanjiGroupMember create
+   */
+  export type KanjiGroupMemberCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to create a KanjiGroupMember.
+     */
+    data: XOR<KanjiGroupMemberCreateInput, KanjiGroupMemberUncheckedCreateInput>
+  }
+
+  /**
+   * KanjiGroupMember createMany
+   */
+  export type KanjiGroupMemberCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many KanjiGroupMembers.
+     */
+    data: KanjiGroupMemberCreateManyInput | KanjiGroupMemberCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * KanjiGroupMember createManyAndReturn
+   */
+  export type KanjiGroupMemberCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * The data used to create many KanjiGroupMembers.
+     */
+    data: KanjiGroupMemberCreateManyInput | KanjiGroupMemberCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * KanjiGroupMember update
+   */
+  export type KanjiGroupMemberUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * The data needed to update a KanjiGroupMember.
+     */
+    data: XOR<KanjiGroupMemberUpdateInput, KanjiGroupMemberUncheckedUpdateInput>
+    /**
+     * Choose, which KanjiGroupMember to update.
+     */
+    where: KanjiGroupMemberWhereUniqueInput
+  }
+
+  /**
+   * KanjiGroupMember updateMany
+   */
+  export type KanjiGroupMemberUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update KanjiGroupMembers.
+     */
+    data: XOR<KanjiGroupMemberUpdateManyMutationInput, KanjiGroupMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which KanjiGroupMembers to update
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * Limit how many KanjiGroupMembers to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * KanjiGroupMember updateManyAndReturn
+   */
+  export type KanjiGroupMemberUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * The data used to update KanjiGroupMembers.
+     */
+    data: XOR<KanjiGroupMemberUpdateManyMutationInput, KanjiGroupMemberUncheckedUpdateManyInput>
+    /**
+     * Filter which KanjiGroupMembers to update
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * Limit how many KanjiGroupMembers to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * KanjiGroupMember upsert
+   */
+  export type KanjiGroupMemberUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * The filter to search for the KanjiGroupMember to update in case it exists.
+     */
+    where: KanjiGroupMemberWhereUniqueInput
+    /**
+     * In case the KanjiGroupMember found by the `where` argument doesn't exist, create a new KanjiGroupMember with this data.
+     */
+    create: XOR<KanjiGroupMemberCreateInput, KanjiGroupMemberUncheckedCreateInput>
+    /**
+     * In case the KanjiGroupMember was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<KanjiGroupMemberUpdateInput, KanjiGroupMemberUncheckedUpdateInput>
+  }
+
+  /**
+   * KanjiGroupMember delete
+   */
+  export type KanjiGroupMemberDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+    /**
+     * Filter which KanjiGroupMember to delete.
+     */
+    where: KanjiGroupMemberWhereUniqueInput
+  }
+
+  /**
+   * KanjiGroupMember deleteMany
+   */
+  export type KanjiGroupMemberDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which KanjiGroupMembers to delete
+     */
+    where?: KanjiGroupMemberWhereInput
+    /**
+     * Limit how many KanjiGroupMembers to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * KanjiGroupMember without action
+   */
+  export type KanjiGroupMemberDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the KanjiGroupMember
+     */
+    select?: KanjiGroupMemberSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the KanjiGroupMember
+     */
+    omit?: KanjiGroupMemberOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: KanjiGroupMemberInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -234968,6 +241176,16 @@ export namespace Prisma {
   export type KanjiComponentScalarFieldEnum = (typeof KanjiComponentScalarFieldEnum)[keyof typeof KanjiComponentScalarFieldEnum]
 
 
+  export const ImageSearchCacheScalarFieldEnum: {
+    namespace: 'namespace',
+    cacheKey: 'cacheKey',
+    images: 'images',
+    expiresAt: 'expiresAt'
+  };
+
+  export type ImageSearchCacheScalarFieldEnum = (typeof ImageSearchCacheScalarFieldEnum)[keyof typeof ImageSearchCacheScalarFieldEnum]
+
+
   export const MediaAssetScalarFieldEnum: {
     id: 'id',
     ownerUserId: 'ownerUserId',
@@ -235006,6 +241224,30 @@ export namespace Prisma {
   };
 
   export type DeckScalarFieldEnum = (typeof DeckScalarFieldEnum)[keyof typeof DeckScalarFieldEnum]
+
+
+  export const DeckReportScalarFieldEnum: {
+    id: 'id',
+    reporterUserId: 'reporterUserId',
+    deckId: 'deckId',
+    reason: 'reason',
+    status: 'status',
+    createdAt: 'createdAt',
+    reviewedBy: 'reviewedBy',
+    reviewedAt: 'reviewedAt',
+    reviewNote: 'reviewNote'
+  };
+
+  export type DeckReportScalarFieldEnum = (typeof DeckReportScalarFieldEnum)[keyof typeof DeckReportScalarFieldEnum]
+
+
+  export const DeckAuthorBlockScalarFieldEnum: {
+    blockerUserId: 'blockerUserId',
+    blockedUserId: 'blockedUserId',
+    createdAt: 'createdAt'
+  };
+
+  export type DeckAuthorBlockScalarFieldEnum = (typeof DeckAuthorBlockScalarFieldEnum)[keyof typeof DeckAuthorBlockScalarFieldEnum]
 
 
   export const FlashcardVariantScalarFieldEnum: {
@@ -237547,6 +243789,36 @@ export namespace Prisma {
   export type LifeLessonScalarFieldEnum = (typeof LifeLessonScalarFieldEnum)[keyof typeof LifeLessonScalarFieldEnum]
 
 
+  export const KanjiThemeGroupScalarFieldEnum: {
+    id: 'id',
+    slug: 'slug',
+    titleVi: 'titleVi',
+    titleJa: 'titleJa',
+    dayIndex: 'dayIndex',
+    sortOrder: 'sortOrder',
+    status: 'status',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type KanjiThemeGroupScalarFieldEnum = (typeof KanjiThemeGroupScalarFieldEnum)[keyof typeof KanjiThemeGroupScalarFieldEnum]
+
+
+  export const KanjiGroupMemberScalarFieldEnum: {
+    id: 'id',
+    groupId: 'groupId',
+    kanjiId: 'kanjiId',
+    position: 'position',
+    cardReading: 'cardReading',
+    glossVi: 'glossVi',
+    illustrationAssetId: 'illustrationAssetId',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type KanjiGroupMemberScalarFieldEnum = (typeof KanjiGroupMemberScalarFieldEnum)[keyof typeof KanjiGroupMemberScalarFieldEnum]
+
+
   export const SortOrder: {
     asc: 'asc',
     desc: 'desc'
@@ -238348,6 +244620,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Kanji"> | Date | string
     examples?: KanjiExampleListRelationFilter
     components?: KanjiComponentListRelationFilter
+    groupMemberships?: KanjiGroupMemberListRelationFilter
   }
 
   export type KanjiOrderByWithRelationInput = {
@@ -238371,6 +244644,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     examples?: KanjiExampleOrderByRelationAggregateInput
     components?: KanjiComponentOrderByRelationAggregateInput
+    groupMemberships?: KanjiGroupMemberOrderByRelationAggregateInput
   }
 
   export type KanjiWhereUniqueInput = Prisma.AtLeast<{
@@ -238397,6 +244671,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"Kanji"> | Date | string
     examples?: KanjiExampleListRelationFilter
     components?: KanjiComponentListRelationFilter
+    groupMemberships?: KanjiGroupMemberListRelationFilter
   }, "id" | "character">
 
   export type KanjiOrderByWithAggregationInput = {
@@ -239476,6 +245751,54 @@ export namespace Prisma {
     createdAt?: DateTimeWithAggregatesFilter<"KanjiComponent"> | Date | string
   }
 
+  export type ImageSearchCacheWhereInput = {
+    AND?: ImageSearchCacheWhereInput | ImageSearchCacheWhereInput[]
+    OR?: ImageSearchCacheWhereInput[]
+    NOT?: ImageSearchCacheWhereInput | ImageSearchCacheWhereInput[]
+    namespace?: StringFilter<"ImageSearchCache"> | string
+    cacheKey?: StringFilter<"ImageSearchCache"> | string
+    images?: JsonFilter<"ImageSearchCache">
+    expiresAt?: DateTimeFilter<"ImageSearchCache"> | Date | string
+  }
+
+  export type ImageSearchCacheOrderByWithRelationInput = {
+    namespace?: SortOrder
+    cacheKey?: SortOrder
+    images?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type ImageSearchCacheWhereUniqueInput = Prisma.AtLeast<{
+    namespace_cacheKey?: ImageSearchCacheNamespaceCacheKeyCompoundUniqueInput
+    AND?: ImageSearchCacheWhereInput | ImageSearchCacheWhereInput[]
+    OR?: ImageSearchCacheWhereInput[]
+    NOT?: ImageSearchCacheWhereInput | ImageSearchCacheWhereInput[]
+    namespace?: StringFilter<"ImageSearchCache"> | string
+    cacheKey?: StringFilter<"ImageSearchCache"> | string
+    images?: JsonFilter<"ImageSearchCache">
+    expiresAt?: DateTimeFilter<"ImageSearchCache"> | Date | string
+  }, "namespace_cacheKey">
+
+  export type ImageSearchCacheOrderByWithAggregationInput = {
+    namespace?: SortOrder
+    cacheKey?: SortOrder
+    images?: SortOrder
+    expiresAt?: SortOrder
+    _count?: ImageSearchCacheCountOrderByAggregateInput
+    _max?: ImageSearchCacheMaxOrderByAggregateInput
+    _min?: ImageSearchCacheMinOrderByAggregateInput
+  }
+
+  export type ImageSearchCacheScalarWhereWithAggregatesInput = {
+    AND?: ImageSearchCacheScalarWhereWithAggregatesInput | ImageSearchCacheScalarWhereWithAggregatesInput[]
+    OR?: ImageSearchCacheScalarWhereWithAggregatesInput[]
+    NOT?: ImageSearchCacheScalarWhereWithAggregatesInput | ImageSearchCacheScalarWhereWithAggregatesInput[]
+    namespace?: StringWithAggregatesFilter<"ImageSearchCache"> | string
+    cacheKey?: StringWithAggregatesFilter<"ImageSearchCache"> | string
+    images?: JsonWithAggregatesFilter<"ImageSearchCache">
+    expiresAt?: DateTimeWithAggregatesFilter<"ImageSearchCache"> | Date | string
+  }
+
   export type MediaAssetWhereInput = {
     AND?: MediaAssetWhereInput | MediaAssetWhereInput[]
     OR?: MediaAssetWhereInput[]
@@ -239607,6 +245930,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Deck"> | Date | string
     updatedAt?: DateTimeFilter<"Deck"> | Date | string
     cards?: DeckCardListRelationFilter
+    reports?: DeckReportListRelationFilter
   }
 
   export type DeckOrderByWithRelationInput = {
@@ -239624,6 +245948,7 @@ export namespace Prisma {
     createdAt?: SortOrder
     updatedAt?: SortOrder
     cards?: DeckCardOrderByRelationAggregateInput
+    reports?: DeckReportOrderByRelationAggregateInput
   }
 
   export type DeckWhereUniqueInput = Prisma.AtLeast<{
@@ -239644,6 +245969,7 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"Deck"> | Date | string
     updatedAt?: DateTimeFilter<"Deck"> | Date | string
     cards?: DeckCardListRelationFilter
+    reports?: DeckReportListRelationFilter
   }, "id" | "shareToken">
 
   export type DeckOrderByWithAggregationInput = {
@@ -239684,6 +246010,137 @@ export namespace Prisma {
     cloneCount?: IntWithAggregatesFilter<"Deck"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Deck"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Deck"> | Date | string
+  }
+
+  export type DeckReportWhereInput = {
+    AND?: DeckReportWhereInput | DeckReportWhereInput[]
+    OR?: DeckReportWhereInput[]
+    NOT?: DeckReportWhereInput | DeckReportWhereInput[]
+    id?: UuidFilter<"DeckReport"> | string
+    reporterUserId?: UuidFilter<"DeckReport"> | string
+    deckId?: UuidFilter<"DeckReport"> | string
+    reason?: StringFilter<"DeckReport"> | string
+    status?: StringFilter<"DeckReport"> | string
+    createdAt?: DateTimeFilter<"DeckReport"> | Date | string
+    reviewedBy?: UuidNullableFilter<"DeckReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DeckReport"> | Date | string | null
+    reviewNote?: StringNullableFilter<"DeckReport"> | string | null
+    reporter?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
+    reviewer?: XOR<AdminActorNullableScalarRelationFilter, AdminActorWhereInput> | null
+  }
+
+  export type DeckReportOrderByWithRelationInput = {
+    id?: SortOrder
+    reporterUserId?: SortOrder
+    deckId?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    reviewedBy?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewNote?: SortOrderInput | SortOrder
+    reporter?: UserProfileOrderByWithRelationInput
+    deck?: DeckOrderByWithRelationInput
+    reviewer?: AdminActorOrderByWithRelationInput
+  }
+
+  export type DeckReportWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    reporterUserId_deckId_reason?: DeckReportReporterUserIdDeckIdReasonCompoundUniqueInput
+    AND?: DeckReportWhereInput | DeckReportWhereInput[]
+    OR?: DeckReportWhereInput[]
+    NOT?: DeckReportWhereInput | DeckReportWhereInput[]
+    reporterUserId?: UuidFilter<"DeckReport"> | string
+    deckId?: UuidFilter<"DeckReport"> | string
+    reason?: StringFilter<"DeckReport"> | string
+    status?: StringFilter<"DeckReport"> | string
+    createdAt?: DateTimeFilter<"DeckReport"> | Date | string
+    reviewedBy?: UuidNullableFilter<"DeckReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DeckReport"> | Date | string | null
+    reviewNote?: StringNullableFilter<"DeckReport"> | string | null
+    reporter?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
+    reviewer?: XOR<AdminActorNullableScalarRelationFilter, AdminActorWhereInput> | null
+  }, "id" | "reporterUserId_deckId_reason">
+
+  export type DeckReportOrderByWithAggregationInput = {
+    id?: SortOrder
+    reporterUserId?: SortOrder
+    deckId?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    reviewedBy?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    reviewNote?: SortOrderInput | SortOrder
+    _count?: DeckReportCountOrderByAggregateInput
+    _max?: DeckReportMaxOrderByAggregateInput
+    _min?: DeckReportMinOrderByAggregateInput
+  }
+
+  export type DeckReportScalarWhereWithAggregatesInput = {
+    AND?: DeckReportScalarWhereWithAggregatesInput | DeckReportScalarWhereWithAggregatesInput[]
+    OR?: DeckReportScalarWhereWithAggregatesInput[]
+    NOT?: DeckReportScalarWhereWithAggregatesInput | DeckReportScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"DeckReport"> | string
+    reporterUserId?: UuidWithAggregatesFilter<"DeckReport"> | string
+    deckId?: UuidWithAggregatesFilter<"DeckReport"> | string
+    reason?: StringWithAggregatesFilter<"DeckReport"> | string
+    status?: StringWithAggregatesFilter<"DeckReport"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"DeckReport"> | Date | string
+    reviewedBy?: UuidNullableWithAggregatesFilter<"DeckReport"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"DeckReport"> | Date | string | null
+    reviewNote?: StringNullableWithAggregatesFilter<"DeckReport"> | string | null
+  }
+
+  export type DeckAuthorBlockWhereInput = {
+    AND?: DeckAuthorBlockWhereInput | DeckAuthorBlockWhereInput[]
+    OR?: DeckAuthorBlockWhereInput[]
+    NOT?: DeckAuthorBlockWhereInput | DeckAuthorBlockWhereInput[]
+    blockerUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    blockedUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    createdAt?: DateTimeFilter<"DeckAuthorBlock"> | Date | string
+    blocker?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    blocked?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+  }
+
+  export type DeckAuthorBlockOrderByWithRelationInput = {
+    blockerUserId?: SortOrder
+    blockedUserId?: SortOrder
+    createdAt?: SortOrder
+    blocker?: UserProfileOrderByWithRelationInput
+    blocked?: UserProfileOrderByWithRelationInput
+  }
+
+  export type DeckAuthorBlockWhereUniqueInput = Prisma.AtLeast<{
+    blockerUserId_blockedUserId?: DeckAuthorBlockBlockerUserIdBlockedUserIdCompoundUniqueInput
+    AND?: DeckAuthorBlockWhereInput | DeckAuthorBlockWhereInput[]
+    OR?: DeckAuthorBlockWhereInput[]
+    NOT?: DeckAuthorBlockWhereInput | DeckAuthorBlockWhereInput[]
+    blockerUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    blockedUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    createdAt?: DateTimeFilter<"DeckAuthorBlock"> | Date | string
+    blocker?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+    blocked?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+  }, "blockerUserId_blockedUserId">
+
+  export type DeckAuthorBlockOrderByWithAggregationInput = {
+    blockerUserId?: SortOrder
+    blockedUserId?: SortOrder
+    createdAt?: SortOrder
+    _count?: DeckAuthorBlockCountOrderByAggregateInput
+    _max?: DeckAuthorBlockMaxOrderByAggregateInput
+    _min?: DeckAuthorBlockMinOrderByAggregateInput
+  }
+
+  export type DeckAuthorBlockScalarWhereWithAggregatesInput = {
+    AND?: DeckAuthorBlockScalarWhereWithAggregatesInput | DeckAuthorBlockScalarWhereWithAggregatesInput[]
+    OR?: DeckAuthorBlockScalarWhereWithAggregatesInput[]
+    NOT?: DeckAuthorBlockScalarWhereWithAggregatesInput | DeckAuthorBlockScalarWhereWithAggregatesInput[]
+    blockerUserId?: UuidWithAggregatesFilter<"DeckAuthorBlock"> | string
+    blockedUserId?: UuidWithAggregatesFilter<"DeckAuthorBlock"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"DeckAuthorBlock"> | Date | string
   }
 
   export type FlashcardVariantWhereInput = {
@@ -241924,6 +248381,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialListRelationFilter
     adminSessions?: AdminSessionListRelationFilter
     contentImportOperationRequests?: ContentImportOperationRequestListRelationFilter
+    reviewedDeckReports?: DeckReportListRelationFilter
   }
 
   export type AdminActorOrderByWithRelationInput = {
@@ -241941,6 +248399,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialOrderByRelationAggregateInput
     adminSessions?: AdminSessionOrderByRelationAggregateInput
     contentImportOperationRequests?: ContentImportOperationRequestOrderByRelationAggregateInput
+    reviewedDeckReports?: DeckReportOrderByRelationAggregateInput
   }
 
   export type AdminActorWhereUniqueInput = Prisma.AtLeast<{
@@ -241961,6 +248420,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialListRelationFilter
     adminSessions?: AdminSessionListRelationFilter
     contentImportOperationRequests?: ContentImportOperationRequestListRelationFilter
+    reviewedDeckReports?: DeckReportListRelationFilter
   }, "id" | "keycloakSubject" | "email">
 
   export type AdminActorOrderByWithAggregationInput = {
@@ -242427,6 +248887,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionListRelationFilter
     userReviewDecks?: UserReviewDeckListRelationFilter
     exerciseReviewQueue?: ExerciseReviewQueueListRelationFilter
+    deckReports?: DeckReportListRelationFilter
+    blockedDeckAuthors?: DeckAuthorBlockListRelationFilter
+    deckAuthorBlockedBy?: DeckAuthorBlockListRelationFilter
   }
 
   export type UserProfileOrderByWithRelationInput = {
@@ -242493,6 +248956,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionOrderByRelationAggregateInput
     userReviewDecks?: UserReviewDeckOrderByRelationAggregateInput
     exerciseReviewQueue?: ExerciseReviewQueueOrderByRelationAggregateInput
+    deckReports?: DeckReportOrderByRelationAggregateInput
+    blockedDeckAuthors?: DeckAuthorBlockOrderByRelationAggregateInput
+    deckAuthorBlockedBy?: DeckAuthorBlockOrderByRelationAggregateInput
   }
 
   export type UserProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -242562,6 +249028,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionListRelationFilter
     userReviewDecks?: UserReviewDeckListRelationFilter
     exerciseReviewQueue?: ExerciseReviewQueueListRelationFilter
+    deckReports?: DeckReportListRelationFilter
+    blockedDeckAuthors?: DeckAuthorBlockListRelationFilter
+    deckAuthorBlockedBy?: DeckAuthorBlockListRelationFilter
   }, "id" | "keycloakSubject" | "email">
 
   export type UserProfileOrderByWithAggregationInput = {
@@ -252767,6 +259236,164 @@ export namespace Prisma {
     updatedAt?: DateTimeWithAggregatesFilter<"LifeLesson"> | Date | string
   }
 
+  export type KanjiThemeGroupWhereInput = {
+    AND?: KanjiThemeGroupWhereInput | KanjiThemeGroupWhereInput[]
+    OR?: KanjiThemeGroupWhereInput[]
+    NOT?: KanjiThemeGroupWhereInput | KanjiThemeGroupWhereInput[]
+    id?: UuidFilter<"KanjiThemeGroup"> | string
+    slug?: StringFilter<"KanjiThemeGroup"> | string
+    titleVi?: StringFilter<"KanjiThemeGroup"> | string
+    titleJa?: StringNullableFilter<"KanjiThemeGroup"> | string | null
+    dayIndex?: IntFilter<"KanjiThemeGroup"> | number
+    sortOrder?: IntFilter<"KanjiThemeGroup"> | number
+    status?: StringFilter<"KanjiThemeGroup"> | string
+    createdAt?: DateTimeFilter<"KanjiThemeGroup"> | Date | string
+    updatedAt?: DateTimeFilter<"KanjiThemeGroup"> | Date | string
+    members?: KanjiGroupMemberListRelationFilter
+  }
+
+  export type KanjiThemeGroupOrderByWithRelationInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    titleVi?: SortOrder
+    titleJa?: SortOrderInput | SortOrder
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    members?: KanjiGroupMemberOrderByRelationAggregateInput
+  }
+
+  export type KanjiThemeGroupWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    slug?: string
+    AND?: KanjiThemeGroupWhereInput | KanjiThemeGroupWhereInput[]
+    OR?: KanjiThemeGroupWhereInput[]
+    NOT?: KanjiThemeGroupWhereInput | KanjiThemeGroupWhereInput[]
+    titleVi?: StringFilter<"KanjiThemeGroup"> | string
+    titleJa?: StringNullableFilter<"KanjiThemeGroup"> | string | null
+    dayIndex?: IntFilter<"KanjiThemeGroup"> | number
+    sortOrder?: IntFilter<"KanjiThemeGroup"> | number
+    status?: StringFilter<"KanjiThemeGroup"> | string
+    createdAt?: DateTimeFilter<"KanjiThemeGroup"> | Date | string
+    updatedAt?: DateTimeFilter<"KanjiThemeGroup"> | Date | string
+    members?: KanjiGroupMemberListRelationFilter
+  }, "id" | "slug">
+
+  export type KanjiThemeGroupOrderByWithAggregationInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    titleVi?: SortOrder
+    titleJa?: SortOrderInput | SortOrder
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: KanjiThemeGroupCountOrderByAggregateInput
+    _avg?: KanjiThemeGroupAvgOrderByAggregateInput
+    _max?: KanjiThemeGroupMaxOrderByAggregateInput
+    _min?: KanjiThemeGroupMinOrderByAggregateInput
+    _sum?: KanjiThemeGroupSumOrderByAggregateInput
+  }
+
+  export type KanjiThemeGroupScalarWhereWithAggregatesInput = {
+    AND?: KanjiThemeGroupScalarWhereWithAggregatesInput | KanjiThemeGroupScalarWhereWithAggregatesInput[]
+    OR?: KanjiThemeGroupScalarWhereWithAggregatesInput[]
+    NOT?: KanjiThemeGroupScalarWhereWithAggregatesInput | KanjiThemeGroupScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"KanjiThemeGroup"> | string
+    slug?: StringWithAggregatesFilter<"KanjiThemeGroup"> | string
+    titleVi?: StringWithAggregatesFilter<"KanjiThemeGroup"> | string
+    titleJa?: StringNullableWithAggregatesFilter<"KanjiThemeGroup"> | string | null
+    dayIndex?: IntWithAggregatesFilter<"KanjiThemeGroup"> | number
+    sortOrder?: IntWithAggregatesFilter<"KanjiThemeGroup"> | number
+    status?: StringWithAggregatesFilter<"KanjiThemeGroup"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"KanjiThemeGroup"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"KanjiThemeGroup"> | Date | string
+  }
+
+  export type KanjiGroupMemberWhereInput = {
+    AND?: KanjiGroupMemberWhereInput | KanjiGroupMemberWhereInput[]
+    OR?: KanjiGroupMemberWhereInput[]
+    NOT?: KanjiGroupMemberWhereInput | KanjiGroupMemberWhereInput[]
+    id?: UuidFilter<"KanjiGroupMember"> | string
+    groupId?: UuidFilter<"KanjiGroupMember"> | string
+    kanjiId?: UuidFilter<"KanjiGroupMember"> | string
+    position?: IntFilter<"KanjiGroupMember"> | number
+    cardReading?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    glossVi?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    illustrationAssetId?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    createdAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
+    updatedAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
+    group?: XOR<KanjiThemeGroupScalarRelationFilter, KanjiThemeGroupWhereInput>
+    kanji?: XOR<KanjiScalarRelationFilter, KanjiWhereInput>
+  }
+
+  export type KanjiGroupMemberOrderByWithRelationInput = {
+    id?: SortOrder
+    groupId?: SortOrder
+    kanjiId?: SortOrder
+    position?: SortOrder
+    cardReading?: SortOrderInput | SortOrder
+    glossVi?: SortOrderInput | SortOrder
+    illustrationAssetId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    group?: KanjiThemeGroupOrderByWithRelationInput
+    kanji?: KanjiOrderByWithRelationInput
+  }
+
+  export type KanjiGroupMemberWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    kanjiId?: string
+    groupId_kanjiId?: KanjiGroupMemberGroupIdKanjiIdCompoundUniqueInput
+    AND?: KanjiGroupMemberWhereInput | KanjiGroupMemberWhereInput[]
+    OR?: KanjiGroupMemberWhereInput[]
+    NOT?: KanjiGroupMemberWhereInput | KanjiGroupMemberWhereInput[]
+    groupId?: UuidFilter<"KanjiGroupMember"> | string
+    position?: IntFilter<"KanjiGroupMember"> | number
+    cardReading?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    glossVi?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    illustrationAssetId?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    createdAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
+    updatedAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
+    group?: XOR<KanjiThemeGroupScalarRelationFilter, KanjiThemeGroupWhereInput>
+    kanji?: XOR<KanjiScalarRelationFilter, KanjiWhereInput>
+  }, "id" | "groupId_kanjiId" | "kanjiId">
+
+  export type KanjiGroupMemberOrderByWithAggregationInput = {
+    id?: SortOrder
+    groupId?: SortOrder
+    kanjiId?: SortOrder
+    position?: SortOrder
+    cardReading?: SortOrderInput | SortOrder
+    glossVi?: SortOrderInput | SortOrder
+    illustrationAssetId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: KanjiGroupMemberCountOrderByAggregateInput
+    _avg?: KanjiGroupMemberAvgOrderByAggregateInput
+    _max?: KanjiGroupMemberMaxOrderByAggregateInput
+    _min?: KanjiGroupMemberMinOrderByAggregateInput
+    _sum?: KanjiGroupMemberSumOrderByAggregateInput
+  }
+
+  export type KanjiGroupMemberScalarWhereWithAggregatesInput = {
+    AND?: KanjiGroupMemberScalarWhereWithAggregatesInput | KanjiGroupMemberScalarWhereWithAggregatesInput[]
+    OR?: KanjiGroupMemberScalarWhereWithAggregatesInput[]
+    NOT?: KanjiGroupMemberScalarWhereWithAggregatesInput | KanjiGroupMemberScalarWhereWithAggregatesInput[]
+    id?: UuidWithAggregatesFilter<"KanjiGroupMember"> | string
+    groupId?: UuidWithAggregatesFilter<"KanjiGroupMember"> | string
+    kanjiId?: UuidWithAggregatesFilter<"KanjiGroupMember"> | string
+    position?: IntWithAggregatesFilter<"KanjiGroupMember"> | number
+    cardReading?: StringNullableWithAggregatesFilter<"KanjiGroupMember"> | string | null
+    glossVi?: StringNullableWithAggregatesFilter<"KanjiGroupMember"> | string | null
+    illustrationAssetId?: StringNullableWithAggregatesFilter<"KanjiGroupMember"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"KanjiGroupMember"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"KanjiGroupMember"> | Date | string
+  }
+
   export type ContentImportBatchCreateInput = {
     id?: string
     sourceType: string
@@ -253482,6 +260109,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     examples?: KanjiExampleCreateNestedManyWithoutKanjiInput
     components?: KanjiComponentCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiUncheckedCreateInput = {
@@ -253505,6 +260133,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     examples?: KanjiExampleUncheckedCreateNestedManyWithoutKanjiInput
     components?: KanjiComponentUncheckedCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberUncheckedCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiUpdateInput = {
@@ -253528,6 +260157,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     examples?: KanjiExampleUpdateManyWithoutKanjiNestedInput
     components?: KanjiComponentUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUpdateManyWithoutKanjiNestedInput
   }
 
   export type KanjiUncheckedUpdateInput = {
@@ -253551,6 +260181,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     examples?: KanjiExampleUncheckedUpdateManyWithoutKanjiNestedInput
     components?: KanjiComponentUncheckedUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUncheckedUpdateManyWithoutKanjiNestedInput
   }
 
   export type KanjiCreateManyInput = {
@@ -254706,6 +261337,55 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type ImageSearchCacheCreateInput = {
+    namespace: string
+    cacheKey: string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt: Date | string
+  }
+
+  export type ImageSearchCacheUncheckedCreateInput = {
+    namespace: string
+    cacheKey: string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt: Date | string
+  }
+
+  export type ImageSearchCacheUpdateInput = {
+    namespace?: StringFieldUpdateOperationsInput | string
+    cacheKey?: StringFieldUpdateOperationsInput | string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ImageSearchCacheUncheckedUpdateInput = {
+    namespace?: StringFieldUpdateOperationsInput | string
+    cacheKey?: StringFieldUpdateOperationsInput | string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ImageSearchCacheCreateManyInput = {
+    namespace: string
+    cacheKey: string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt: Date | string
+  }
+
+  export type ImageSearchCacheUpdateManyMutationInput = {
+    namespace?: StringFieldUpdateOperationsInput | string
+    cacheKey?: StringFieldUpdateOperationsInput | string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ImageSearchCacheUncheckedUpdateManyInput = {
+    namespace?: StringFieldUpdateOperationsInput | string
+    cacheKey?: StringFieldUpdateOperationsInput | string
+    images?: JsonNullValueInput | InputJsonValue
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type MediaAssetCreateInput = {
     id?: string
     ownerUserId?: string | null
@@ -254859,6 +261539,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     cards?: DeckCardCreateNestedManyWithoutDeckInput
+    reports?: DeckReportCreateNestedManyWithoutDeckInput
   }
 
   export type DeckUncheckedCreateInput = {
@@ -254876,6 +261557,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     cards?: DeckCardUncheckedCreateNestedManyWithoutDeckInput
+    reports?: DeckReportUncheckedCreateNestedManyWithoutDeckInput
   }
 
   export type DeckUpdateInput = {
@@ -254893,6 +261575,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     cards?: DeckCardUpdateManyWithoutDeckNestedInput
+    reports?: DeckReportUpdateManyWithoutDeckNestedInput
   }
 
   export type DeckUncheckedUpdateInput = {
@@ -254910,6 +261593,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     cards?: DeckCardUncheckedUpdateManyWithoutDeckNestedInput
+    reports?: DeckReportUncheckedUpdateManyWithoutDeckNestedInput
   }
 
   export type DeckCreateManyInput = {
@@ -254958,6 +261642,127 @@ export namespace Prisma {
     cloneCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckReportCreateInput = {
+    id?: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+    reporter: UserProfileCreateNestedOneWithoutDeckReportsInput
+    deck: DeckCreateNestedOneWithoutReportsInput
+    reviewer?: AdminActorCreateNestedOneWithoutReviewedDeckReportsInput
+  }
+
+  export type DeckReportUncheckedCreateInput = {
+    id?: string
+    reporterUserId: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckReportUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reporter?: UserProfileUpdateOneRequiredWithoutDeckReportsNestedInput
+    deck?: DeckUpdateOneRequiredWithoutReportsNestedInput
+    reviewer?: AdminActorUpdateOneWithoutReviewedDeckReportsNestedInput
+  }
+
+  export type DeckReportUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckReportCreateManyInput = {
+    id?: string
+    reporterUserId: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckReportUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckReportUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckAuthorBlockCreateInput = {
+    createdAt?: Date | string
+    blocker: UserProfileCreateNestedOneWithoutBlockedDeckAuthorsInput
+    blocked: UserProfileCreateNestedOneWithoutDeckAuthorBlockedByInput
+  }
+
+  export type DeckAuthorBlockUncheckedCreateInput = {
+    blockerUserId: string
+    blockedUserId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckAuthorBlockUpdateInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    blocker?: UserProfileUpdateOneRequiredWithoutBlockedDeckAuthorsNestedInput
+    blocked?: UserProfileUpdateOneRequiredWithoutDeckAuthorBlockedByNestedInput
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateInput = {
+    blockerUserId?: StringFieldUpdateOperationsInput | string
+    blockedUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckAuthorBlockCreateManyInput = {
+    blockerUserId: string
+    blockedUserId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckAuthorBlockUpdateManyMutationInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateManyInput = {
+    blockerUserId?: StringFieldUpdateOperationsInput | string
+    blockedUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FlashcardVariantCreateInput = {
@@ -257495,6 +264300,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateInput = {
@@ -257512,6 +264318,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUpdateInput = {
@@ -257529,6 +264336,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateInput = {
@@ -257546,6 +264354,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorCreateManyInput = {
@@ -258024,6 +264833,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateInput = {
@@ -258088,6 +264900,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUpdateInput = {
@@ -258152,6 +264967,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateInput = {
@@ -258216,6 +265034,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateManyInput = {
@@ -269623,6 +276444,176 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type KanjiThemeGroupCreateInput = {
+    id?: string
+    slug: string
+    titleVi: string
+    titleJa?: string | null
+    dayIndex: number
+    sortOrder: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: KanjiGroupMemberCreateNestedManyWithoutGroupInput
+  }
+
+  export type KanjiThemeGroupUncheckedCreateInput = {
+    id?: string
+    slug: string
+    titleVi: string
+    titleJa?: string | null
+    dayIndex: number
+    sortOrder: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    members?: KanjiGroupMemberUncheckedCreateNestedManyWithoutGroupInput
+  }
+
+  export type KanjiThemeGroupUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: KanjiGroupMemberUpdateManyWithoutGroupNestedInput
+  }
+
+  export type KanjiThemeGroupUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    members?: KanjiGroupMemberUncheckedUpdateManyWithoutGroupNestedInput
+  }
+
+  export type KanjiThemeGroupCreateManyInput = {
+    id?: string
+    slug: string
+    titleVi: string
+    titleJa?: string | null
+    dayIndex: number
+    sortOrder: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiThemeGroupUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiThemeGroupUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberCreateInput = {
+    id?: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    group: KanjiThemeGroupCreateNestedOneWithoutMembersInput
+    kanji: KanjiCreateNestedOneWithoutGroupMembershipsInput
+  }
+
+  export type KanjiGroupMemberUncheckedCreateInput = {
+    id?: string
+    groupId: string
+    kanjiId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiGroupMemberUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: KanjiThemeGroupUpdateOneRequiredWithoutMembersNestedInput
+    kanji?: KanjiUpdateOneRequiredWithoutGroupMembershipsNestedInput
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    groupId?: StringFieldUpdateOperationsInput | string
+    kanjiId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberCreateManyInput = {
+    id?: string
+    groupId: string
+    kanjiId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiGroupMemberUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    groupId?: StringFieldUpdateOperationsInput | string
+    kanjiId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type UuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -270355,11 +277346,21 @@ export namespace Prisma {
     none?: KanjiComponentWhereInput
   }
 
+  export type KanjiGroupMemberListRelationFilter = {
+    every?: KanjiGroupMemberWhereInput
+    some?: KanjiGroupMemberWhereInput
+    none?: KanjiGroupMemberWhereInput
+  }
+
   export type KanjiExampleOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type KanjiComponentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type KanjiGroupMemberOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -271190,6 +278191,30 @@ export namespace Prisma {
     position?: SortOrder
   }
 
+  export type ImageSearchCacheNamespaceCacheKeyCompoundUniqueInput = {
+    namespace: string
+    cacheKey: string
+  }
+
+  export type ImageSearchCacheCountOrderByAggregateInput = {
+    namespace?: SortOrder
+    cacheKey?: SortOrder
+    images?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type ImageSearchCacheMaxOrderByAggregateInput = {
+    namespace?: SortOrder
+    cacheKey?: SortOrder
+    expiresAt?: SortOrder
+  }
+
+  export type ImageSearchCacheMinOrderByAggregateInput = {
+    namespace?: SortOrder
+    cacheKey?: SortOrder
+    expiresAt?: SortOrder
+  }
+
   export type CardMediaLinkListRelationFilter = {
     every?: CardMediaLinkWhereInput
     some?: CardMediaLinkWhereInput
@@ -271274,7 +278299,17 @@ export namespace Prisma {
     none?: DeckCardWhereInput
   }
 
+  export type DeckReportListRelationFilter = {
+    every?: DeckReportWhereInput
+    some?: DeckReportWhereInput
+    none?: DeckReportWhereInput
+  }
+
   export type DeckCardOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DeckReportOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -271334,6 +278369,86 @@ export namespace Prisma {
     cloneCount?: SortOrder
   }
 
+  export type UserProfileScalarRelationFilter = {
+    is?: UserProfileWhereInput
+    isNot?: UserProfileWhereInput
+  }
+
+  export type DeckScalarRelationFilter = {
+    is?: DeckWhereInput
+    isNot?: DeckWhereInput
+  }
+
+  export type AdminActorNullableScalarRelationFilter = {
+    is?: AdminActorWhereInput | null
+    isNot?: AdminActorWhereInput | null
+  }
+
+  export type DeckReportReporterUserIdDeckIdReasonCompoundUniqueInput = {
+    reporterUserId: string
+    deckId: string
+    reason: string
+  }
+
+  export type DeckReportCountOrderByAggregateInput = {
+    id?: SortOrder
+    reporterUserId?: SortOrder
+    deckId?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewNote?: SortOrder
+  }
+
+  export type DeckReportMaxOrderByAggregateInput = {
+    id?: SortOrder
+    reporterUserId?: SortOrder
+    deckId?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewNote?: SortOrder
+  }
+
+  export type DeckReportMinOrderByAggregateInput = {
+    id?: SortOrder
+    reporterUserId?: SortOrder
+    deckId?: SortOrder
+    reason?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    reviewedBy?: SortOrder
+    reviewedAt?: SortOrder
+    reviewNote?: SortOrder
+  }
+
+  export type DeckAuthorBlockBlockerUserIdBlockedUserIdCompoundUniqueInput = {
+    blockerUserId: string
+    blockedUserId: string
+  }
+
+  export type DeckAuthorBlockCountOrderByAggregateInput = {
+    blockerUserId?: SortOrder
+    blockedUserId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DeckAuthorBlockMaxOrderByAggregateInput = {
+    blockerUserId?: SortOrder
+    blockedUserId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DeckAuthorBlockMinOrderByAggregateInput = {
+    blockerUserId?: SortOrder
+    blockedUserId?: SortOrder
+    createdAt?: SortOrder
+  }
+
   export type BjtQuestionListRelationFilter = {
     every?: BjtQuestionWhereInput
     some?: BjtQuestionWhereInput
@@ -271388,11 +278503,6 @@ export namespace Prisma {
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
-  }
-
-  export type DeckScalarRelationFilter = {
-    is?: DeckWhereInput
-    isNot?: DeckWhereInput
   }
 
   export type FlashcardVariantScalarRelationFilter = {
@@ -273226,6 +280336,12 @@ export namespace Prisma {
     none?: ExerciseReviewQueueWhereInput
   }
 
+  export type DeckAuthorBlockListRelationFilter = {
+    every?: DeckAuthorBlockWhereInput
+    some?: DeckAuthorBlockWhereInput
+    none?: DeckAuthorBlockWhereInput
+  }
+
   export type AuthLinkCodeOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -273323,6 +280439,10 @@ export namespace Prisma {
   }
 
   export type ExerciseReviewQueueOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type DeckAuthorBlockOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -273503,11 +280623,6 @@ export namespace Prisma {
     requiredArcCount?: SortOrder
     xpToNext?: SortOrder
     displayOrder?: SortOrder
-  }
-
-  export type UserProfileScalarRelationFilter = {
-    is?: UserProfileWhereInput
-    isNot?: UserProfileWhereInput
   }
 
   export type UserCareerStateCountOrderByAggregateInput = {
@@ -279619,6 +286734,106 @@ export namespace Prisma {
     updatedAt?: SortOrder
   }
 
+  export type KanjiThemeGroupCountOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    titleVi?: SortOrder
+    titleJa?: SortOrder
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiThemeGroupAvgOrderByAggregateInput = {
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type KanjiThemeGroupMaxOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    titleVi?: SortOrder
+    titleJa?: SortOrder
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiThemeGroupMinOrderByAggregateInput = {
+    id?: SortOrder
+    slug?: SortOrder
+    titleVi?: SortOrder
+    titleJa?: SortOrder
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+    status?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiThemeGroupSumOrderByAggregateInput = {
+    dayIndex?: SortOrder
+    sortOrder?: SortOrder
+  }
+
+  export type KanjiThemeGroupScalarRelationFilter = {
+    is?: KanjiThemeGroupWhereInput
+    isNot?: KanjiThemeGroupWhereInput
+  }
+
+  export type KanjiGroupMemberGroupIdKanjiIdCompoundUniqueInput = {
+    groupId: string
+    kanjiId: string
+  }
+
+  export type KanjiGroupMemberCountOrderByAggregateInput = {
+    id?: SortOrder
+    groupId?: SortOrder
+    kanjiId?: SortOrder
+    position?: SortOrder
+    cardReading?: SortOrder
+    glossVi?: SortOrder
+    illustrationAssetId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiGroupMemberAvgOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
+  export type KanjiGroupMemberMaxOrderByAggregateInput = {
+    id?: SortOrder
+    groupId?: SortOrder
+    kanjiId?: SortOrder
+    position?: SortOrder
+    cardReading?: SortOrder
+    glossVi?: SortOrder
+    illustrationAssetId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiGroupMemberMinOrderByAggregateInput = {
+    id?: SortOrder
+    groupId?: SortOrder
+    kanjiId?: SortOrder
+    position?: SortOrder
+    cardReading?: SortOrder
+    glossVi?: SortOrder
+    illustrationAssetId?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type KanjiGroupMemberSumOrderByAggregateInput = {
+    position?: SortOrder
+  }
+
   export type ContentRawItemCreateNestedManyWithoutBatchInput = {
     create?: XOR<ContentRawItemCreateWithoutBatchInput, ContentRawItemUncheckedCreateWithoutBatchInput> | ContentRawItemCreateWithoutBatchInput[] | ContentRawItemUncheckedCreateWithoutBatchInput[]
     connectOrCreate?: ContentRawItemCreateOrConnectWithoutBatchInput | ContentRawItemCreateOrConnectWithoutBatchInput[]
@@ -280141,6 +287356,13 @@ export namespace Prisma {
     connect?: KanjiComponentWhereUniqueInput | KanjiComponentWhereUniqueInput[]
   }
 
+  export type KanjiGroupMemberCreateNestedManyWithoutKanjiInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput> | KanjiGroupMemberCreateWithoutKanjiInput[] | KanjiGroupMemberUncheckedCreateWithoutKanjiInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutKanjiInput | KanjiGroupMemberCreateOrConnectWithoutKanjiInput[]
+    createMany?: KanjiGroupMemberCreateManyKanjiInputEnvelope
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+  }
+
   export type KanjiExampleUncheckedCreateNestedManyWithoutKanjiInput = {
     create?: XOR<KanjiExampleCreateWithoutKanjiInput, KanjiExampleUncheckedCreateWithoutKanjiInput> | KanjiExampleCreateWithoutKanjiInput[] | KanjiExampleUncheckedCreateWithoutKanjiInput[]
     connectOrCreate?: KanjiExampleCreateOrConnectWithoutKanjiInput | KanjiExampleCreateOrConnectWithoutKanjiInput[]
@@ -280153,6 +287375,13 @@ export namespace Prisma {
     connectOrCreate?: KanjiComponentCreateOrConnectWithoutKanjiInput | KanjiComponentCreateOrConnectWithoutKanjiInput[]
     createMany?: KanjiComponentCreateManyKanjiInputEnvelope
     connect?: KanjiComponentWhereUniqueInput | KanjiComponentWhereUniqueInput[]
+  }
+
+  export type KanjiGroupMemberUncheckedCreateNestedManyWithoutKanjiInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput> | KanjiGroupMemberCreateWithoutKanjiInput[] | KanjiGroupMemberUncheckedCreateWithoutKanjiInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutKanjiInput | KanjiGroupMemberCreateOrConnectWithoutKanjiInput[]
+    createMany?: KanjiGroupMemberCreateManyKanjiInputEnvelope
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
   }
 
   export type NullableIntFieldUpdateOperationsInput = {
@@ -280191,6 +287420,20 @@ export namespace Prisma {
     deleteMany?: KanjiComponentScalarWhereInput | KanjiComponentScalarWhereInput[]
   }
 
+  export type KanjiGroupMemberUpdateManyWithoutKanjiNestedInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput> | KanjiGroupMemberCreateWithoutKanjiInput[] | KanjiGroupMemberUncheckedCreateWithoutKanjiInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutKanjiInput | KanjiGroupMemberCreateOrConnectWithoutKanjiInput[]
+    upsert?: KanjiGroupMemberUpsertWithWhereUniqueWithoutKanjiInput | KanjiGroupMemberUpsertWithWhereUniqueWithoutKanjiInput[]
+    createMany?: KanjiGroupMemberCreateManyKanjiInputEnvelope
+    set?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    disconnect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    delete?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    update?: KanjiGroupMemberUpdateWithWhereUniqueWithoutKanjiInput | KanjiGroupMemberUpdateWithWhereUniqueWithoutKanjiInput[]
+    updateMany?: KanjiGroupMemberUpdateManyWithWhereWithoutKanjiInput | KanjiGroupMemberUpdateManyWithWhereWithoutKanjiInput[]
+    deleteMany?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
+  }
+
   export type KanjiExampleUncheckedUpdateManyWithoutKanjiNestedInput = {
     create?: XOR<KanjiExampleCreateWithoutKanjiInput, KanjiExampleUncheckedCreateWithoutKanjiInput> | KanjiExampleCreateWithoutKanjiInput[] | KanjiExampleUncheckedCreateWithoutKanjiInput[]
     connectOrCreate?: KanjiExampleCreateOrConnectWithoutKanjiInput | KanjiExampleCreateOrConnectWithoutKanjiInput[]
@@ -280217,6 +287460,20 @@ export namespace Prisma {
     update?: KanjiComponentUpdateWithWhereUniqueWithoutKanjiInput | KanjiComponentUpdateWithWhereUniqueWithoutKanjiInput[]
     updateMany?: KanjiComponentUpdateManyWithWhereWithoutKanjiInput | KanjiComponentUpdateManyWithWhereWithoutKanjiInput[]
     deleteMany?: KanjiComponentScalarWhereInput | KanjiComponentScalarWhereInput[]
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateManyWithoutKanjiNestedInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput> | KanjiGroupMemberCreateWithoutKanjiInput[] | KanjiGroupMemberUncheckedCreateWithoutKanjiInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutKanjiInput | KanjiGroupMemberCreateOrConnectWithoutKanjiInput[]
+    upsert?: KanjiGroupMemberUpsertWithWhereUniqueWithoutKanjiInput | KanjiGroupMemberUpsertWithWhereUniqueWithoutKanjiInput[]
+    createMany?: KanjiGroupMemberCreateManyKanjiInputEnvelope
+    set?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    disconnect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    delete?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    update?: KanjiGroupMemberUpdateWithWhereUniqueWithoutKanjiInput | KanjiGroupMemberUpdateWithWhereUniqueWithoutKanjiInput[]
+    updateMany?: KanjiGroupMemberUpdateManyWithWhereWithoutKanjiInput | KanjiGroupMemberUpdateManyWithWhereWithoutKanjiInput[]
+    deleteMany?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
   }
 
   export type GrammarPointDetailCreateNestedManyWithoutGrammarPointInput = {
@@ -280892,11 +288149,25 @@ export namespace Prisma {
     connect?: DeckCardWhereUniqueInput | DeckCardWhereUniqueInput[]
   }
 
+  export type DeckReportCreateNestedManyWithoutDeckInput = {
+    create?: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput> | DeckReportCreateWithoutDeckInput[] | DeckReportUncheckedCreateWithoutDeckInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutDeckInput | DeckReportCreateOrConnectWithoutDeckInput[]
+    createMany?: DeckReportCreateManyDeckInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+  }
+
   export type DeckCardUncheckedCreateNestedManyWithoutDeckInput = {
     create?: XOR<DeckCardCreateWithoutDeckInput, DeckCardUncheckedCreateWithoutDeckInput> | DeckCardCreateWithoutDeckInput[] | DeckCardUncheckedCreateWithoutDeckInput[]
     connectOrCreate?: DeckCardCreateOrConnectWithoutDeckInput | DeckCardCreateOrConnectWithoutDeckInput[]
     createMany?: DeckCardCreateManyDeckInputEnvelope
     connect?: DeckCardWhereUniqueInput | DeckCardWhereUniqueInput[]
+  }
+
+  export type DeckReportUncheckedCreateNestedManyWithoutDeckInput = {
+    create?: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput> | DeckReportCreateWithoutDeckInput[] | DeckReportUncheckedCreateWithoutDeckInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutDeckInput | DeckReportCreateOrConnectWithoutDeckInput[]
+    createMany?: DeckReportCreateManyDeckInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
   }
 
   export type DeckCardUpdateManyWithoutDeckNestedInput = {
@@ -280913,6 +288184,20 @@ export namespace Prisma {
     deleteMany?: DeckCardScalarWhereInput | DeckCardScalarWhereInput[]
   }
 
+  export type DeckReportUpdateManyWithoutDeckNestedInput = {
+    create?: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput> | DeckReportCreateWithoutDeckInput[] | DeckReportUncheckedCreateWithoutDeckInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutDeckInput | DeckReportCreateOrConnectWithoutDeckInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutDeckInput | DeckReportUpsertWithWhereUniqueWithoutDeckInput[]
+    createMany?: DeckReportCreateManyDeckInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutDeckInput | DeckReportUpdateWithWhereUniqueWithoutDeckInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutDeckInput | DeckReportUpdateManyWithWhereWithoutDeckInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+  }
+
   export type DeckCardUncheckedUpdateManyWithoutDeckNestedInput = {
     create?: XOR<DeckCardCreateWithoutDeckInput, DeckCardUncheckedCreateWithoutDeckInput> | DeckCardCreateWithoutDeckInput[] | DeckCardUncheckedCreateWithoutDeckInput[]
     connectOrCreate?: DeckCardCreateOrConnectWithoutDeckInput | DeckCardCreateOrConnectWithoutDeckInput[]
@@ -280925,6 +288210,92 @@ export namespace Prisma {
     update?: DeckCardUpdateWithWhereUniqueWithoutDeckInput | DeckCardUpdateWithWhereUniqueWithoutDeckInput[]
     updateMany?: DeckCardUpdateManyWithWhereWithoutDeckInput | DeckCardUpdateManyWithWhereWithoutDeckInput[]
     deleteMany?: DeckCardScalarWhereInput | DeckCardScalarWhereInput[]
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutDeckNestedInput = {
+    create?: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput> | DeckReportCreateWithoutDeckInput[] | DeckReportUncheckedCreateWithoutDeckInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutDeckInput | DeckReportCreateOrConnectWithoutDeckInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutDeckInput | DeckReportUpsertWithWhereUniqueWithoutDeckInput[]
+    createMany?: DeckReportCreateManyDeckInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutDeckInput | DeckReportUpdateWithWhereUniqueWithoutDeckInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutDeckInput | DeckReportUpdateManyWithWhereWithoutDeckInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+  }
+
+  export type UserProfileCreateNestedOneWithoutDeckReportsInput = {
+    create?: XOR<UserProfileCreateWithoutDeckReportsInput, UserProfileUncheckedCreateWithoutDeckReportsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckReportsInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type DeckCreateNestedOneWithoutReportsInput = {
+    create?: XOR<DeckCreateWithoutReportsInput, DeckUncheckedCreateWithoutReportsInput>
+    connectOrCreate?: DeckCreateOrConnectWithoutReportsInput
+    connect?: DeckWhereUniqueInput
+  }
+
+  export type AdminActorCreateNestedOneWithoutReviewedDeckReportsInput = {
+    create?: XOR<AdminActorCreateWithoutReviewedDeckReportsInput, AdminActorUncheckedCreateWithoutReviewedDeckReportsInput>
+    connectOrCreate?: AdminActorCreateOrConnectWithoutReviewedDeckReportsInput
+    connect?: AdminActorWhereUniqueInput
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutDeckReportsNestedInput = {
+    create?: XOR<UserProfileCreateWithoutDeckReportsInput, UserProfileUncheckedCreateWithoutDeckReportsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckReportsInput
+    upsert?: UserProfileUpsertWithoutDeckReportsInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutDeckReportsInput, UserProfileUpdateWithoutDeckReportsInput>, UserProfileUncheckedUpdateWithoutDeckReportsInput>
+  }
+
+  export type DeckUpdateOneRequiredWithoutReportsNestedInput = {
+    create?: XOR<DeckCreateWithoutReportsInput, DeckUncheckedCreateWithoutReportsInput>
+    connectOrCreate?: DeckCreateOrConnectWithoutReportsInput
+    upsert?: DeckUpsertWithoutReportsInput
+    connect?: DeckWhereUniqueInput
+    update?: XOR<XOR<DeckUpdateToOneWithWhereWithoutReportsInput, DeckUpdateWithoutReportsInput>, DeckUncheckedUpdateWithoutReportsInput>
+  }
+
+  export type AdminActorUpdateOneWithoutReviewedDeckReportsNestedInput = {
+    create?: XOR<AdminActorCreateWithoutReviewedDeckReportsInput, AdminActorUncheckedCreateWithoutReviewedDeckReportsInput>
+    connectOrCreate?: AdminActorCreateOrConnectWithoutReviewedDeckReportsInput
+    upsert?: AdminActorUpsertWithoutReviewedDeckReportsInput
+    disconnect?: AdminActorWhereInput | boolean
+    delete?: AdminActorWhereInput | boolean
+    connect?: AdminActorWhereUniqueInput
+    update?: XOR<XOR<AdminActorUpdateToOneWithWhereWithoutReviewedDeckReportsInput, AdminActorUpdateWithoutReviewedDeckReportsInput>, AdminActorUncheckedUpdateWithoutReviewedDeckReportsInput>
+  }
+
+  export type UserProfileCreateNestedOneWithoutBlockedDeckAuthorsInput = {
+    create?: XOR<UserProfileCreateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedCreateWithoutBlockedDeckAuthorsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutBlockedDeckAuthorsInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type UserProfileCreateNestedOneWithoutDeckAuthorBlockedByInput = {
+    create?: XOR<UserProfileCreateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedCreateWithoutDeckAuthorBlockedByInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckAuthorBlockedByInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutBlockedDeckAuthorsNestedInput = {
+    create?: XOR<UserProfileCreateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedCreateWithoutBlockedDeckAuthorsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutBlockedDeckAuthorsInput
+    upsert?: UserProfileUpsertWithoutBlockedDeckAuthorsInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutBlockedDeckAuthorsInput, UserProfileUpdateWithoutBlockedDeckAuthorsInput>, UserProfileUncheckedUpdateWithoutBlockedDeckAuthorsInput>
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutDeckAuthorBlockedByNestedInput = {
+    create?: XOR<UserProfileCreateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedCreateWithoutDeckAuthorBlockedByInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckAuthorBlockedByInput
+    upsert?: UserProfileUpsertWithoutDeckAuthorBlockedByInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutDeckAuthorBlockedByInput, UserProfileUpdateWithoutDeckAuthorBlockedByInput>, UserProfileUncheckedUpdateWithoutDeckAuthorBlockedByInput>
   }
 
   export type DeckCardCreateNestedManyWithoutCardInput = {
@@ -281899,6 +289270,13 @@ export namespace Prisma {
     connect?: ContentImportOperationRequestWhereUniqueInput | ContentImportOperationRequestWhereUniqueInput[]
   }
 
+  export type DeckReportCreateNestedManyWithoutReviewerInput = {
+    create?: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput> | DeckReportCreateWithoutReviewerInput[] | DeckReportUncheckedCreateWithoutReviewerInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReviewerInput | DeckReportCreateOrConnectWithoutReviewerInput[]
+    createMany?: DeckReportCreateManyReviewerInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+  }
+
   export type AdminActorRoleUncheckedCreateNestedManyWithoutActorInput = {
     create?: XOR<AdminActorRoleCreateWithoutActorInput, AdminActorRoleUncheckedCreateWithoutActorInput> | AdminActorRoleCreateWithoutActorInput[] | AdminActorRoleUncheckedCreateWithoutActorInput[]
     connectOrCreate?: AdminActorRoleCreateOrConnectWithoutActorInput | AdminActorRoleCreateOrConnectWithoutActorInput[]
@@ -281946,6 +289324,13 @@ export namespace Prisma {
     connectOrCreate?: ContentImportOperationRequestCreateOrConnectWithoutActorInput | ContentImportOperationRequestCreateOrConnectWithoutActorInput[]
     createMany?: ContentImportOperationRequestCreateManyActorInputEnvelope
     connect?: ContentImportOperationRequestWhereUniqueInput | ContentImportOperationRequestWhereUniqueInput[]
+  }
+
+  export type DeckReportUncheckedCreateNestedManyWithoutReviewerInput = {
+    create?: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput> | DeckReportCreateWithoutReviewerInput[] | DeckReportUncheckedCreateWithoutReviewerInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReviewerInput | DeckReportCreateOrConnectWithoutReviewerInput[]
+    createMany?: DeckReportCreateManyReviewerInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
   }
 
   export type AdminActorRoleUpdateManyWithoutActorNestedInput = {
@@ -282046,6 +289431,20 @@ export namespace Prisma {
     deleteMany?: ContentImportOperationRequestScalarWhereInput | ContentImportOperationRequestScalarWhereInput[]
   }
 
+  export type DeckReportUpdateManyWithoutReviewerNestedInput = {
+    create?: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput> | DeckReportCreateWithoutReviewerInput[] | DeckReportUncheckedCreateWithoutReviewerInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReviewerInput | DeckReportCreateOrConnectWithoutReviewerInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutReviewerInput | DeckReportUpsertWithWhereUniqueWithoutReviewerInput[]
+    createMany?: DeckReportCreateManyReviewerInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutReviewerInput | DeckReportUpdateWithWhereUniqueWithoutReviewerInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutReviewerInput | DeckReportUpdateManyWithWhereWithoutReviewerInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+  }
+
   export type AdminActorRoleUncheckedUpdateManyWithoutActorNestedInput = {
     create?: XOR<AdminActorRoleCreateWithoutActorInput, AdminActorRoleUncheckedCreateWithoutActorInput> | AdminActorRoleCreateWithoutActorInput[] | AdminActorRoleUncheckedCreateWithoutActorInput[]
     connectOrCreate?: AdminActorRoleCreateOrConnectWithoutActorInput | AdminActorRoleCreateOrConnectWithoutActorInput[]
@@ -282142,6 +289541,20 @@ export namespace Prisma {
     update?: ContentImportOperationRequestUpdateWithWhereUniqueWithoutActorInput | ContentImportOperationRequestUpdateWithWhereUniqueWithoutActorInput[]
     updateMany?: ContentImportOperationRequestUpdateManyWithWhereWithoutActorInput | ContentImportOperationRequestUpdateManyWithWhereWithoutActorInput[]
     deleteMany?: ContentImportOperationRequestScalarWhereInput | ContentImportOperationRequestScalarWhereInput[]
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutReviewerNestedInput = {
+    create?: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput> | DeckReportCreateWithoutReviewerInput[] | DeckReportUncheckedCreateWithoutReviewerInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReviewerInput | DeckReportCreateOrConnectWithoutReviewerInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutReviewerInput | DeckReportUpsertWithWhereUniqueWithoutReviewerInput[]
+    createMany?: DeckReportCreateManyReviewerInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutReviewerInput | DeckReportUpdateWithWhereUniqueWithoutReviewerInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutReviewerInput | DeckReportUpdateManyWithWhereWithoutReviewerInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
   }
 
   export type AdminActorRoleCreateNestedManyWithoutRoleInput = {
@@ -282584,6 +289997,27 @@ export namespace Prisma {
     connect?: ExerciseReviewQueueWhereUniqueInput | ExerciseReviewQueueWhereUniqueInput[]
   }
 
+  export type DeckReportCreateNestedManyWithoutReporterInput = {
+    create?: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput> | DeckReportCreateWithoutReporterInput[] | DeckReportUncheckedCreateWithoutReporterInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReporterInput | DeckReportCreateOrConnectWithoutReporterInput[]
+    createMany?: DeckReportCreateManyReporterInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+  }
+
+  export type DeckAuthorBlockCreateNestedManyWithoutBlockerInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput> | DeckAuthorBlockCreateWithoutBlockerInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockerInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockerInput | DeckAuthorBlockCreateOrConnectWithoutBlockerInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockerInputEnvelope
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+  }
+
+  export type DeckAuthorBlockCreateNestedManyWithoutBlockedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput> | DeckAuthorBlockCreateWithoutBlockedInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockedInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockedInput | DeckAuthorBlockCreateOrConnectWithoutBlockedInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockedInputEnvelope
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+  }
+
   export type AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput = {
     create?: XOR<AuthLinkCodeCreateWithoutUserInput, AuthLinkCodeUncheckedCreateWithoutUserInput> | AuthLinkCodeCreateWithoutUserInput[] | AuthLinkCodeUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AuthLinkCodeCreateOrConnectWithoutUserInput | AuthLinkCodeCreateOrConnectWithoutUserInput[]
@@ -282796,6 +290230,27 @@ export namespace Prisma {
     connectOrCreate?: ExerciseReviewQueueCreateOrConnectWithoutUserInput | ExerciseReviewQueueCreateOrConnectWithoutUserInput[]
     createMany?: ExerciseReviewQueueCreateManyUserInputEnvelope
     connect?: ExerciseReviewQueueWhereUniqueInput | ExerciseReviewQueueWhereUniqueInput[]
+  }
+
+  export type DeckReportUncheckedCreateNestedManyWithoutReporterInput = {
+    create?: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput> | DeckReportCreateWithoutReporterInput[] | DeckReportUncheckedCreateWithoutReporterInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReporterInput | DeckReportCreateOrConnectWithoutReporterInput[]
+    createMany?: DeckReportCreateManyReporterInputEnvelope
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+  }
+
+  export type DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput> | DeckAuthorBlockCreateWithoutBlockerInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockerInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockerInput | DeckAuthorBlockCreateOrConnectWithoutBlockerInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockerInputEnvelope
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+  }
+
+  export type DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput> | DeckAuthorBlockCreateWithoutBlockedInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockedInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockedInput | DeckAuthorBlockCreateOrConnectWithoutBlockedInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockedInputEnvelope
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
   }
 
   export type UserProfileUpdateonboardingTopicsInput = {
@@ -283245,6 +290700,48 @@ export namespace Prisma {
     deleteMany?: ExerciseReviewQueueScalarWhereInput | ExerciseReviewQueueScalarWhereInput[]
   }
 
+  export type DeckReportUpdateManyWithoutReporterNestedInput = {
+    create?: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput> | DeckReportCreateWithoutReporterInput[] | DeckReportUncheckedCreateWithoutReporterInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReporterInput | DeckReportCreateOrConnectWithoutReporterInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutReporterInput | DeckReportUpsertWithWhereUniqueWithoutReporterInput[]
+    createMany?: DeckReportCreateManyReporterInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutReporterInput | DeckReportUpdateWithWhereUniqueWithoutReporterInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutReporterInput | DeckReportUpdateManyWithWhereWithoutReporterInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+  }
+
+  export type DeckAuthorBlockUpdateManyWithoutBlockerNestedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput> | DeckAuthorBlockCreateWithoutBlockerInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockerInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockerInput | DeckAuthorBlockCreateOrConnectWithoutBlockerInput[]
+    upsert?: DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockerInput | DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockerInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockerInputEnvelope
+    set?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    disconnect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    delete?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    update?: DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockerInput | DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockerInput[]
+    updateMany?: DeckAuthorBlockUpdateManyWithWhereWithoutBlockerInput | DeckAuthorBlockUpdateManyWithWhereWithoutBlockerInput[]
+    deleteMany?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+  }
+
+  export type DeckAuthorBlockUpdateManyWithoutBlockedNestedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput> | DeckAuthorBlockCreateWithoutBlockedInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockedInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockedInput | DeckAuthorBlockCreateOrConnectWithoutBlockedInput[]
+    upsert?: DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockedInput | DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockedInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockedInputEnvelope
+    set?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    disconnect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    delete?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    update?: DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput | DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput[]
+    updateMany?: DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput | DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput[]
+    deleteMany?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+  }
+
   export type AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<AuthLinkCodeCreateWithoutUserInput, AuthLinkCodeUncheckedCreateWithoutUserInput> | AuthLinkCodeCreateWithoutUserInput[] | AuthLinkCodeUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AuthLinkCodeCreateOrConnectWithoutUserInput | AuthLinkCodeCreateOrConnectWithoutUserInput[]
@@ -283665,6 +291162,48 @@ export namespace Prisma {
     update?: ExerciseReviewQueueUpdateWithWhereUniqueWithoutUserInput | ExerciseReviewQueueUpdateWithWhereUniqueWithoutUserInput[]
     updateMany?: ExerciseReviewQueueUpdateManyWithWhereWithoutUserInput | ExerciseReviewQueueUpdateManyWithWhereWithoutUserInput[]
     deleteMany?: ExerciseReviewQueueScalarWhereInput | ExerciseReviewQueueScalarWhereInput[]
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutReporterNestedInput = {
+    create?: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput> | DeckReportCreateWithoutReporterInput[] | DeckReportUncheckedCreateWithoutReporterInput[]
+    connectOrCreate?: DeckReportCreateOrConnectWithoutReporterInput | DeckReportCreateOrConnectWithoutReporterInput[]
+    upsert?: DeckReportUpsertWithWhereUniqueWithoutReporterInput | DeckReportUpsertWithWhereUniqueWithoutReporterInput[]
+    createMany?: DeckReportCreateManyReporterInputEnvelope
+    set?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    disconnect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    delete?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    connect?: DeckReportWhereUniqueInput | DeckReportWhereUniqueInput[]
+    update?: DeckReportUpdateWithWhereUniqueWithoutReporterInput | DeckReportUpdateWithWhereUniqueWithoutReporterInput[]
+    updateMany?: DeckReportUpdateManyWithWhereWithoutReporterInput | DeckReportUpdateManyWithWhereWithoutReporterInput[]
+    deleteMany?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput> | DeckAuthorBlockCreateWithoutBlockerInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockerInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockerInput | DeckAuthorBlockCreateOrConnectWithoutBlockerInput[]
+    upsert?: DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockerInput | DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockerInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockerInputEnvelope
+    set?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    disconnect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    delete?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    update?: DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockerInput | DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockerInput[]
+    updateMany?: DeckAuthorBlockUpdateManyWithWhereWithoutBlockerInput | DeckAuthorBlockUpdateManyWithWhereWithoutBlockerInput[]
+    deleteMany?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput = {
+    create?: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput> | DeckAuthorBlockCreateWithoutBlockedInput[] | DeckAuthorBlockUncheckedCreateWithoutBlockedInput[]
+    connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockedInput | DeckAuthorBlockCreateOrConnectWithoutBlockedInput[]
+    upsert?: DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockedInput | DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockedInput[]
+    createMany?: DeckAuthorBlockCreateManyBlockedInputEnvelope
+    set?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    disconnect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    delete?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+    update?: DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput | DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput[]
+    updateMany?: DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput | DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput[]
+    deleteMany?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
   }
 
   export type MissionArcCreateNestedManyWithoutRankEntryInput = {
@@ -286970,6 +294509,76 @@ export namespace Prisma {
     update?: XOR<XOR<AdminActorUpdateToOneWithWhereWithoutAdminSessionsInput, AdminActorUpdateWithoutAdminSessionsInput>, AdminActorUncheckedUpdateWithoutAdminSessionsInput>
   }
 
+  export type KanjiGroupMemberCreateNestedManyWithoutGroupInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput> | KanjiGroupMemberCreateWithoutGroupInput[] | KanjiGroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutGroupInput | KanjiGroupMemberCreateOrConnectWithoutGroupInput[]
+    createMany?: KanjiGroupMemberCreateManyGroupInputEnvelope
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+  }
+
+  export type KanjiGroupMemberUncheckedCreateNestedManyWithoutGroupInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput> | KanjiGroupMemberCreateWithoutGroupInput[] | KanjiGroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutGroupInput | KanjiGroupMemberCreateOrConnectWithoutGroupInput[]
+    createMany?: KanjiGroupMemberCreateManyGroupInputEnvelope
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+  }
+
+  export type KanjiGroupMemberUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput> | KanjiGroupMemberCreateWithoutGroupInput[] | KanjiGroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutGroupInput | KanjiGroupMemberCreateOrConnectWithoutGroupInput[]
+    upsert?: KanjiGroupMemberUpsertWithWhereUniqueWithoutGroupInput | KanjiGroupMemberUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: KanjiGroupMemberCreateManyGroupInputEnvelope
+    set?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    disconnect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    delete?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    update?: KanjiGroupMemberUpdateWithWhereUniqueWithoutGroupInput | KanjiGroupMemberUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: KanjiGroupMemberUpdateManyWithWhereWithoutGroupInput | KanjiGroupMemberUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateManyWithoutGroupNestedInput = {
+    create?: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput> | KanjiGroupMemberCreateWithoutGroupInput[] | KanjiGroupMemberUncheckedCreateWithoutGroupInput[]
+    connectOrCreate?: KanjiGroupMemberCreateOrConnectWithoutGroupInput | KanjiGroupMemberCreateOrConnectWithoutGroupInput[]
+    upsert?: KanjiGroupMemberUpsertWithWhereUniqueWithoutGroupInput | KanjiGroupMemberUpsertWithWhereUniqueWithoutGroupInput[]
+    createMany?: KanjiGroupMemberCreateManyGroupInputEnvelope
+    set?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    disconnect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    delete?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    connect?: KanjiGroupMemberWhereUniqueInput | KanjiGroupMemberWhereUniqueInput[]
+    update?: KanjiGroupMemberUpdateWithWhereUniqueWithoutGroupInput | KanjiGroupMemberUpdateWithWhereUniqueWithoutGroupInput[]
+    updateMany?: KanjiGroupMemberUpdateManyWithWhereWithoutGroupInput | KanjiGroupMemberUpdateManyWithWhereWithoutGroupInput[]
+    deleteMany?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
+  }
+
+  export type KanjiThemeGroupCreateNestedOneWithoutMembersInput = {
+    create?: XOR<KanjiThemeGroupCreateWithoutMembersInput, KanjiThemeGroupUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: KanjiThemeGroupCreateOrConnectWithoutMembersInput
+    connect?: KanjiThemeGroupWhereUniqueInput
+  }
+
+  export type KanjiCreateNestedOneWithoutGroupMembershipsInput = {
+    create?: XOR<KanjiCreateWithoutGroupMembershipsInput, KanjiUncheckedCreateWithoutGroupMembershipsInput>
+    connectOrCreate?: KanjiCreateOrConnectWithoutGroupMembershipsInput
+    connect?: KanjiWhereUniqueInput
+  }
+
+  export type KanjiThemeGroupUpdateOneRequiredWithoutMembersNestedInput = {
+    create?: XOR<KanjiThemeGroupCreateWithoutMembersInput, KanjiThemeGroupUncheckedCreateWithoutMembersInput>
+    connectOrCreate?: KanjiThemeGroupCreateOrConnectWithoutMembersInput
+    upsert?: KanjiThemeGroupUpsertWithoutMembersInput
+    connect?: KanjiThemeGroupWhereUniqueInput
+    update?: XOR<XOR<KanjiThemeGroupUpdateToOneWithWhereWithoutMembersInput, KanjiThemeGroupUpdateWithoutMembersInput>, KanjiThemeGroupUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type KanjiUpdateOneRequiredWithoutGroupMembershipsNestedInput = {
+    create?: XOR<KanjiCreateWithoutGroupMembershipsInput, KanjiUncheckedCreateWithoutGroupMembershipsInput>
+    connectOrCreate?: KanjiCreateOrConnectWithoutGroupMembershipsInput
+    upsert?: KanjiUpsertWithoutGroupMembershipsInput
+    connect?: KanjiWhereUniqueInput
+    update?: XOR<XOR<KanjiUpdateToOneWithWhereWithoutGroupMembershipsInput, KanjiUpdateWithoutGroupMembershipsInput>, KanjiUncheckedUpdateWithoutGroupMembershipsInput>
+  }
+
   export type NestedUuidFilter<$PrismaModel = never> = {
     equals?: string | StringFieldRefInput<$PrismaModel>
     in?: string[] | ListStringFieldRefInput<$PrismaModel>
@@ -288198,6 +295807,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationCreateNestedManyWithoutInvitedByInput
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutContentImportOperationRequestsInput = {
@@ -288214,6 +295824,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedCreateNestedManyWithoutInvitedByInput
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutContentImportOperationRequestsInput = {
@@ -288324,6 +295935,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUpdateManyWithoutInvitedByNestedInput
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutContentImportOperationRequestsInput = {
@@ -288340,6 +295952,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type LexemeSenseCreateWithoutLexemeInput = {
@@ -288592,6 +296205,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type KanjiGroupMemberCreateWithoutKanjiInput = {
+    id?: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    group: KanjiThemeGroupCreateNestedOneWithoutMembersInput
+  }
+
+  export type KanjiGroupMemberUncheckedCreateWithoutKanjiInput = {
+    id?: string
+    groupId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiGroupMemberCreateOrConnectWithoutKanjiInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    create: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput>
+  }
+
+  export type KanjiGroupMemberCreateManyKanjiInputEnvelope = {
+    data: KanjiGroupMemberCreateManyKanjiInput | KanjiGroupMemberCreateManyKanjiInput[]
+    skipDuplicates?: boolean
+  }
+
   export type KanjiExampleUpsertWithWhereUniqueWithoutKanjiInput = {
     where: KanjiExampleWhereUniqueInput
     update: XOR<KanjiExampleUpdateWithoutKanjiInput, KanjiExampleUncheckedUpdateWithoutKanjiInput>
@@ -288650,6 +296295,37 @@ export namespace Prisma {
     character?: StringFilter<"KanjiComponent"> | string
     metadata?: JsonNullableFilter<"KanjiComponent">
     createdAt?: DateTimeFilter<"KanjiComponent"> | Date | string
+  }
+
+  export type KanjiGroupMemberUpsertWithWhereUniqueWithoutKanjiInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    update: XOR<KanjiGroupMemberUpdateWithoutKanjiInput, KanjiGroupMemberUncheckedUpdateWithoutKanjiInput>
+    create: XOR<KanjiGroupMemberCreateWithoutKanjiInput, KanjiGroupMemberUncheckedCreateWithoutKanjiInput>
+  }
+
+  export type KanjiGroupMemberUpdateWithWhereUniqueWithoutKanjiInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    data: XOR<KanjiGroupMemberUpdateWithoutKanjiInput, KanjiGroupMemberUncheckedUpdateWithoutKanjiInput>
+  }
+
+  export type KanjiGroupMemberUpdateManyWithWhereWithoutKanjiInput = {
+    where: KanjiGroupMemberScalarWhereInput
+    data: XOR<KanjiGroupMemberUpdateManyMutationInput, KanjiGroupMemberUncheckedUpdateManyWithoutKanjiInput>
+  }
+
+  export type KanjiGroupMemberScalarWhereInput = {
+    AND?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
+    OR?: KanjiGroupMemberScalarWhereInput[]
+    NOT?: KanjiGroupMemberScalarWhereInput | KanjiGroupMemberScalarWhereInput[]
+    id?: UuidFilter<"KanjiGroupMember"> | string
+    groupId?: UuidFilter<"KanjiGroupMember"> | string
+    kanjiId?: UuidFilter<"KanjiGroupMember"> | string
+    position?: IntFilter<"KanjiGroupMember"> | number
+    cardReading?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    glossVi?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    illustrationAssetId?: StringNullableFilter<"KanjiGroupMember"> | string | null
+    createdAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
+    updatedAt?: DateTimeFilter<"KanjiGroupMember"> | Date | string
   }
 
   export type GrammarPointDetailCreateWithoutGrammarPointInput = {
@@ -289833,6 +297509,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     components?: KanjiComponentCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiUncheckedCreateWithoutExamplesInput = {
@@ -289855,6 +297532,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     components?: KanjiComponentUncheckedCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberUncheckedCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiCreateOrConnectWithoutExamplesInput = {
@@ -289893,6 +297571,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     components?: KanjiComponentUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUpdateManyWithoutKanjiNestedInput
   }
 
   export type KanjiUncheckedUpdateWithoutExamplesInput = {
@@ -289915,6 +297594,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     components?: KanjiComponentUncheckedUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUncheckedUpdateManyWithoutKanjiNestedInput
   }
 
   export type KanjiCreateWithoutComponentsInput = {
@@ -289937,6 +297617,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     examples?: KanjiExampleCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiUncheckedCreateWithoutComponentsInput = {
@@ -289959,6 +297640,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     examples?: KanjiExampleUncheckedCreateNestedManyWithoutKanjiInput
+    groupMemberships?: KanjiGroupMemberUncheckedCreateNestedManyWithoutKanjiInput
   }
 
   export type KanjiCreateOrConnectWithoutComponentsInput = {
@@ -289997,6 +297679,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     examples?: KanjiExampleUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUpdateManyWithoutKanjiNestedInput
   }
 
   export type KanjiUncheckedUpdateWithoutComponentsInput = {
@@ -290019,6 +297702,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     examples?: KanjiExampleUncheckedUpdateManyWithoutKanjiNestedInput
+    groupMemberships?: KanjiGroupMemberUncheckedUpdateManyWithoutKanjiNestedInput
   }
 
   export type CardMediaLinkCreateWithoutAssetInput = {
@@ -290106,6 +297790,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutAvatarInput = {
@@ -290169,6 +297856,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutAvatarInput = {
@@ -290242,6 +297932,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutCoverInput = {
@@ -290305,6 +297998,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutCoverInput = {
@@ -290436,6 +298132,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DeckReportCreateWithoutDeckInput = {
+    id?: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+    reporter: UserProfileCreateNestedOneWithoutDeckReportsInput
+    reviewer?: AdminActorCreateNestedOneWithoutReviewedDeckReportsInput
+  }
+
+  export type DeckReportUncheckedCreateWithoutDeckInput = {
+    id?: string
+    reporterUserId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckReportCreateOrConnectWithoutDeckInput = {
+    where: DeckReportWhereUniqueInput
+    create: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput>
+  }
+
+  export type DeckReportCreateManyDeckInputEnvelope = {
+    data: DeckReportCreateManyDeckInput | DeckReportCreateManyDeckInput[]
+    skipDuplicates?: boolean
+  }
+
   export type DeckCardUpsertWithWhereUniqueWithoutDeckInput = {
     where: DeckCardWhereUniqueInput
     update: XOR<DeckCardUpdateWithoutDeckInput, DeckCardUncheckedUpdateWithoutDeckInput>
@@ -290461,6 +298189,1045 @@ export namespace Prisma {
     cardId?: UuidFilter<"DeckCard"> | string
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
+  }
+
+  export type DeckReportUpsertWithWhereUniqueWithoutDeckInput = {
+    where: DeckReportWhereUniqueInput
+    update: XOR<DeckReportUpdateWithoutDeckInput, DeckReportUncheckedUpdateWithoutDeckInput>
+    create: XOR<DeckReportCreateWithoutDeckInput, DeckReportUncheckedCreateWithoutDeckInput>
+  }
+
+  export type DeckReportUpdateWithWhereUniqueWithoutDeckInput = {
+    where: DeckReportWhereUniqueInput
+    data: XOR<DeckReportUpdateWithoutDeckInput, DeckReportUncheckedUpdateWithoutDeckInput>
+  }
+
+  export type DeckReportUpdateManyWithWhereWithoutDeckInput = {
+    where: DeckReportScalarWhereInput
+    data: XOR<DeckReportUpdateManyMutationInput, DeckReportUncheckedUpdateManyWithoutDeckInput>
+  }
+
+  export type DeckReportScalarWhereInput = {
+    AND?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+    OR?: DeckReportScalarWhereInput[]
+    NOT?: DeckReportScalarWhereInput | DeckReportScalarWhereInput[]
+    id?: UuidFilter<"DeckReport"> | string
+    reporterUserId?: UuidFilter<"DeckReport"> | string
+    deckId?: UuidFilter<"DeckReport"> | string
+    reason?: StringFilter<"DeckReport"> | string
+    status?: StringFilter<"DeckReport"> | string
+    createdAt?: DateTimeFilter<"DeckReport"> | Date | string
+    reviewedBy?: UuidNullableFilter<"DeckReport"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"DeckReport"> | Date | string | null
+    reviewNote?: StringNullableFilter<"DeckReport"> | string | null
+  }
+
+  export type UserProfileCreateWithoutDeckReportsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
+    cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutDeckReportsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    avatarAssetId?: string | null
+    coverAssetId?: string | null
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventUncheckedCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemUncheckedCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportUncheckedCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationUncheckedCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakUncheckedCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementUncheckedCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateUncheckedCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatUncheckedCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoUncheckedCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventUncheckedCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptUncheckedCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationUncheckedCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupUncheckedCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutDeckReportsInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutDeckReportsInput, UserProfileUncheckedCreateWithoutDeckReportsInput>
+  }
+
+  export type DeckCreateWithoutReportsInput = {
+    id?: string
+    ownerUserId?: string | null
+    titleVi: string
+    titleJa?: string | null
+    descriptionVi?: string | null
+    descriptionJa?: string | null
+    visibility?: string
+    status?: string
+    shareToken?: string | null
+    sourceDeckId?: string | null
+    cloneCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    cards?: DeckCardCreateNestedManyWithoutDeckInput
+  }
+
+  export type DeckUncheckedCreateWithoutReportsInput = {
+    id?: string
+    ownerUserId?: string | null
+    titleVi: string
+    titleJa?: string | null
+    descriptionVi?: string | null
+    descriptionJa?: string | null
+    visibility?: string
+    status?: string
+    shareToken?: string | null
+    sourceDeckId?: string | null
+    cloneCount?: number
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    cards?: DeckCardUncheckedCreateNestedManyWithoutDeckInput
+  }
+
+  export type DeckCreateOrConnectWithoutReportsInput = {
+    where: DeckWhereUniqueInput
+    create: XOR<DeckCreateWithoutReportsInput, DeckUncheckedCreateWithoutReportsInput>
+  }
+
+  export type AdminActorCreateWithoutReviewedDeckReportsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email: string
+    displayName: string
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: AdminActorRoleCreateNestedManyWithoutActorInput
+    auditLogs?: AdminAuditLogCreateNestedManyWithoutActorInput
+    adminAuditEvents?: AdminAuditEventCreateNestedManyWithoutActorInput
+    sentUserInvitations?: UserInvitationCreateNestedManyWithoutInvitedByInput
+    adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
+    adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
+    contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+  }
+
+  export type AdminActorUncheckedCreateWithoutReviewedDeckReportsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email: string
+    displayName: string
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    roles?: AdminActorRoleUncheckedCreateNestedManyWithoutActorInput
+    auditLogs?: AdminAuditLogUncheckedCreateNestedManyWithoutActorInput
+    adminAuditEvents?: AdminAuditEventUncheckedCreateNestedManyWithoutActorInput
+    sentUserInvitations?: UserInvitationUncheckedCreateNestedManyWithoutInvitedByInput
+    adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
+    adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
+    contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+  }
+
+  export type AdminActorCreateOrConnectWithoutReviewedDeckReportsInput = {
+    where: AdminActorWhereUniqueInput
+    create: XOR<AdminActorCreateWithoutReviewedDeckReportsInput, AdminActorUncheckedCreateWithoutReviewedDeckReportsInput>
+  }
+
+  export type UserProfileUpsertWithoutDeckReportsInput = {
+    update: XOR<UserProfileUpdateWithoutDeckReportsInput, UserProfileUncheckedUpdateWithoutDeckReportsInput>
+    create: XOR<UserProfileCreateWithoutDeckReportsInput, UserProfileUncheckedCreateWithoutDeckReportsInput>
+    where?: UserProfileWhereInput
+  }
+
+  export type UserProfileUpdateToOneWithWhereWithoutDeckReportsInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutDeckReportsInput, UserProfileUncheckedUpdateWithoutDeckReportsInput>
+  }
+
+  export type UserProfileUpdateWithoutDeckReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
+    cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
+  }
+
+  export type UserProfileUncheckedUpdateWithoutDeckReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    avatarAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    coverAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUncheckedUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUncheckedUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUncheckedUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUncheckedUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUncheckedUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUncheckedUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUncheckedUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUncheckedUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUncheckedUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUncheckedUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUncheckedUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUncheckedUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  }
+
+  export type DeckUpsertWithoutReportsInput = {
+    update: XOR<DeckUpdateWithoutReportsInput, DeckUncheckedUpdateWithoutReportsInput>
+    create: XOR<DeckCreateWithoutReportsInput, DeckUncheckedCreateWithoutReportsInput>
+    where?: DeckWhereInput
+  }
+
+  export type DeckUpdateToOneWithWhereWithoutReportsInput = {
+    where?: DeckWhereInput
+    data: XOR<DeckUpdateWithoutReportsInput, DeckUncheckedUpdateWithoutReportsInput>
+  }
+
+  export type DeckUpdateWithoutReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
+    descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceDeckId?: NullableStringFieldUpdateOperationsInput | string | null
+    cloneCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cards?: DeckCardUpdateManyWithoutDeckNestedInput
+  }
+
+  export type DeckUncheckedUpdateWithoutReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    ownerUserId?: NullableStringFieldUpdateOperationsInput | string | null
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
+    descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    visibility?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    shareToken?: NullableStringFieldUpdateOperationsInput | string | null
+    sourceDeckId?: NullableStringFieldUpdateOperationsInput | string | null
+    cloneCount?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    cards?: DeckCardUncheckedUpdateManyWithoutDeckNestedInput
+  }
+
+  export type AdminActorUpsertWithoutReviewedDeckReportsInput = {
+    update: XOR<AdminActorUpdateWithoutReviewedDeckReportsInput, AdminActorUncheckedUpdateWithoutReviewedDeckReportsInput>
+    create: XOR<AdminActorCreateWithoutReviewedDeckReportsInput, AdminActorUncheckedCreateWithoutReviewedDeckReportsInput>
+    where?: AdminActorWhereInput
+  }
+
+  export type AdminActorUpdateToOneWithWhereWithoutReviewedDeckReportsInput = {
+    where?: AdminActorWhereInput
+    data: XOR<AdminActorUpdateWithoutReviewedDeckReportsInput, AdminActorUncheckedUpdateWithoutReviewedDeckReportsInput>
+  }
+
+  export type AdminActorUpdateWithoutReviewedDeckReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: AdminActorRoleUpdateManyWithoutActorNestedInput
+    auditLogs?: AdminAuditLogUpdateManyWithoutActorNestedInput
+    adminAuditEvents?: AdminAuditEventUpdateManyWithoutActorNestedInput
+    sentUserInvitations?: UserInvitationUpdateManyWithoutInvitedByNestedInput
+    adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
+    adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
+    contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+  }
+
+  export type AdminActorUncheckedUpdateWithoutReviewedDeckReportsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: StringFieldUpdateOperationsInput | string
+    displayName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    roles?: AdminActorRoleUncheckedUpdateManyWithoutActorNestedInput
+    auditLogs?: AdminAuditLogUncheckedUpdateManyWithoutActorNestedInput
+    adminAuditEvents?: AdminAuditEventUncheckedUpdateManyWithoutActorNestedInput
+    sentUserInvitations?: UserInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
+    adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
+    adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
+    contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+  }
+
+  export type UserProfileCreateWithoutBlockedDeckAuthorsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
+    cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutBlockedDeckAuthorsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    avatarAssetId?: string | null
+    coverAssetId?: string | null
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventUncheckedCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemUncheckedCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportUncheckedCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationUncheckedCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakUncheckedCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementUncheckedCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateUncheckedCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatUncheckedCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoUncheckedCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventUncheckedCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptUncheckedCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationUncheckedCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupUncheckedCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutBlockedDeckAuthorsInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedCreateWithoutBlockedDeckAuthorsInput>
+  }
+
+  export type UserProfileCreateWithoutDeckAuthorBlockedByInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
+    cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutDeckAuthorBlockedByInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    avatarAssetId?: string | null
+    coverAssetId?: string | null
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventUncheckedCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemUncheckedCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportUncheckedCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationUncheckedCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakUncheckedCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementUncheckedCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateUncheckedCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatUncheckedCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoUncheckedCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventUncheckedCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptUncheckedCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationUncheckedCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupUncheckedCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutDeckAuthorBlockedByInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedCreateWithoutDeckAuthorBlockedByInput>
+  }
+
+  export type UserProfileUpsertWithoutBlockedDeckAuthorsInput = {
+    update: XOR<UserProfileUpdateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedUpdateWithoutBlockedDeckAuthorsInput>
+    create: XOR<UserProfileCreateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedCreateWithoutBlockedDeckAuthorsInput>
+    where?: UserProfileWhereInput
+  }
+
+  export type UserProfileUpdateToOneWithWhereWithoutBlockedDeckAuthorsInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutBlockedDeckAuthorsInput, UserProfileUncheckedUpdateWithoutBlockedDeckAuthorsInput>
+  }
+
+  export type UserProfileUpdateWithoutBlockedDeckAuthorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
+    cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
+  }
+
+  export type UserProfileUncheckedUpdateWithoutBlockedDeckAuthorsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    avatarAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    coverAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUncheckedUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUncheckedUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUncheckedUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUncheckedUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUncheckedUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUncheckedUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUncheckedUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUncheckedUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUncheckedUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUncheckedUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUncheckedUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUncheckedUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
+  }
+
+  export type UserProfileUpsertWithoutDeckAuthorBlockedByInput = {
+    update: XOR<UserProfileUpdateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedUpdateWithoutDeckAuthorBlockedByInput>
+    create: XOR<UserProfileCreateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedCreateWithoutDeckAuthorBlockedByInput>
+    where?: UserProfileWhereInput
+  }
+
+  export type UserProfileUpdateToOneWithWhereWithoutDeckAuthorBlockedByInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutDeckAuthorBlockedByInput, UserProfileUncheckedUpdateWithoutDeckAuthorBlockedByInput>
+  }
+
+  export type UserProfileUpdateWithoutDeckAuthorBlockedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
+    cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+  }
+
+  export type UserProfileUncheckedUpdateWithoutDeckAuthorBlockedByInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    avatarAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    coverAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUncheckedUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUncheckedUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUncheckedUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUncheckedUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUncheckedUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUncheckedUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUncheckedUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUncheckedUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUncheckedUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUncheckedUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUncheckedUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUncheckedUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
   }
 
   export type DeckCardCreateWithoutCardInput = {
@@ -290736,6 +299503,7 @@ export namespace Prisma {
     cloneCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    reports?: DeckReportCreateNestedManyWithoutDeckInput
   }
 
   export type DeckUncheckedCreateWithoutCardsInput = {
@@ -290752,6 +299520,7 @@ export namespace Prisma {
     cloneCount?: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    reports?: DeckReportUncheckedCreateNestedManyWithoutDeckInput
   }
 
   export type DeckCreateOrConnectWithoutCardsInput = {
@@ -290819,6 +299588,7 @@ export namespace Prisma {
     cloneCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reports?: DeckReportUpdateManyWithoutDeckNestedInput
   }
 
   export type DeckUncheckedUpdateWithoutCardsInput = {
@@ -290835,6 +299605,7 @@ export namespace Prisma {
     cloneCount?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reports?: DeckReportUncheckedUpdateManyWithoutDeckNestedInput
   }
 
   export type FlashcardVariantUpsertWithoutDeckLinksInput = {
@@ -291771,6 +300542,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReadingAssistReportsInput = {
@@ -291834,6 +300608,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReadingAssistReportsInput = {
@@ -291913,6 +300690,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReadingAssistReportsInput = {
@@ -291976,6 +300756,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type BjtTestSectionCreateWithoutTestInput = {
@@ -293372,6 +302155,38 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DeckReportCreateWithoutReviewerInput = {
+    id?: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+    reporter: UserProfileCreateNestedOneWithoutDeckReportsInput
+    deck: DeckCreateNestedOneWithoutReportsInput
+  }
+
+  export type DeckReportUncheckedCreateWithoutReviewerInput = {
+    id?: string
+    reporterUserId: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckReportCreateOrConnectWithoutReviewerInput = {
+    where: DeckReportWhereUniqueInput
+    create: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput>
+  }
+
+  export type DeckReportCreateManyReviewerInputEnvelope = {
+    data: DeckReportCreateManyReviewerInput | DeckReportCreateManyReviewerInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AdminActorRoleUpsertWithWhereUniqueWithoutActorInput = {
     where: AdminActorRoleWhereUniqueInput
     update: XOR<AdminActorRoleUpdateWithoutActorInput, AdminActorRoleUncheckedUpdateWithoutActorInput>
@@ -293577,6 +302392,22 @@ export namespace Prisma {
     data: XOR<ContentImportOperationRequestUpdateManyMutationInput, ContentImportOperationRequestUncheckedUpdateManyWithoutActorInput>
   }
 
+  export type DeckReportUpsertWithWhereUniqueWithoutReviewerInput = {
+    where: DeckReportWhereUniqueInput
+    update: XOR<DeckReportUpdateWithoutReviewerInput, DeckReportUncheckedUpdateWithoutReviewerInput>
+    create: XOR<DeckReportCreateWithoutReviewerInput, DeckReportUncheckedCreateWithoutReviewerInput>
+  }
+
+  export type DeckReportUpdateWithWhereUniqueWithoutReviewerInput = {
+    where: DeckReportWhereUniqueInput
+    data: XOR<DeckReportUpdateWithoutReviewerInput, DeckReportUncheckedUpdateWithoutReviewerInput>
+  }
+
+  export type DeckReportUpdateManyWithWhereWithoutReviewerInput = {
+    where: DeckReportScalarWhereInput
+    data: XOR<DeckReportUpdateManyMutationInput, DeckReportUncheckedUpdateManyWithoutReviewerInput>
+  }
+
   export type AdminActorRoleCreateWithoutRoleInput = {
     id?: string
     grantedAt?: Date | string
@@ -293715,6 +302546,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutRolesInput = {
@@ -293731,6 +302563,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutRolesInput = {
@@ -293788,6 +302621,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutRolesInput = {
@@ -293804,6 +302638,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminRoleUpsertWithoutActorsInput = {
@@ -293951,6 +302786,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutAuditLogsInput = {
@@ -293967,6 +302803,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutAuditLogsInput = {
@@ -293999,6 +302836,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutAuditLogsInput = {
@@ -294015,6 +302853,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorCreateWithoutAdminAuditEventsInput = {
@@ -294031,6 +302870,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutAdminAuditEventsInput = {
@@ -294047,6 +302887,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutAdminAuditEventsInput = {
@@ -294079,6 +302920,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutAdminAuditEventsInput = {
@@ -294095,6 +302937,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type MediaAssetCreateWithoutProfileAvatarsInput = {
@@ -295106,6 +303949,78 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type DeckReportCreateWithoutReporterInput = {
+    id?: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+    deck: DeckCreateNestedOneWithoutReportsInput
+    reviewer?: AdminActorCreateNestedOneWithoutReviewedDeckReportsInput
+  }
+
+  export type DeckReportUncheckedCreateWithoutReporterInput = {
+    id?: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckReportCreateOrConnectWithoutReporterInput = {
+    where: DeckReportWhereUniqueInput
+    create: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput>
+  }
+
+  export type DeckReportCreateManyReporterInputEnvelope = {
+    data: DeckReportCreateManyReporterInput | DeckReportCreateManyReporterInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DeckAuthorBlockCreateWithoutBlockerInput = {
+    createdAt?: Date | string
+    blocked: UserProfileCreateNestedOneWithoutDeckAuthorBlockedByInput
+  }
+
+  export type DeckAuthorBlockUncheckedCreateWithoutBlockerInput = {
+    blockedUserId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckAuthorBlockCreateOrConnectWithoutBlockerInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    create: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput>
+  }
+
+  export type DeckAuthorBlockCreateManyBlockerInputEnvelope = {
+    data: DeckAuthorBlockCreateManyBlockerInput | DeckAuthorBlockCreateManyBlockerInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type DeckAuthorBlockCreateWithoutBlockedInput = {
+    createdAt?: Date | string
+    blocker: UserProfileCreateNestedOneWithoutBlockedDeckAuthorsInput
+  }
+
+  export type DeckAuthorBlockUncheckedCreateWithoutBlockedInput = {
+    blockerUserId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckAuthorBlockCreateOrConnectWithoutBlockedInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    create: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput>
+  }
+
+  export type DeckAuthorBlockCreateManyBlockedInputEnvelope = {
+    data: DeckAuthorBlockCreateManyBlockedInput | DeckAuthorBlockCreateManyBlockedInput[]
+    skipDuplicates?: boolean
+  }
+
   export type MediaAssetUpsertWithoutProfileAvatarsInput = {
     update: XOR<MediaAssetUpdateWithoutProfileAvatarsInput, MediaAssetUncheckedUpdateWithoutProfileAvatarsInput>
     create: XOR<MediaAssetCreateWithoutProfileAvatarsInput, MediaAssetUncheckedCreateWithoutProfileAvatarsInput>
@@ -296083,6 +304998,63 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"ExerciseReviewQueue"> | Date | string
   }
 
+  export type DeckReportUpsertWithWhereUniqueWithoutReporterInput = {
+    where: DeckReportWhereUniqueInput
+    update: XOR<DeckReportUpdateWithoutReporterInput, DeckReportUncheckedUpdateWithoutReporterInput>
+    create: XOR<DeckReportCreateWithoutReporterInput, DeckReportUncheckedCreateWithoutReporterInput>
+  }
+
+  export type DeckReportUpdateWithWhereUniqueWithoutReporterInput = {
+    where: DeckReportWhereUniqueInput
+    data: XOR<DeckReportUpdateWithoutReporterInput, DeckReportUncheckedUpdateWithoutReporterInput>
+  }
+
+  export type DeckReportUpdateManyWithWhereWithoutReporterInput = {
+    where: DeckReportScalarWhereInput
+    data: XOR<DeckReportUpdateManyMutationInput, DeckReportUncheckedUpdateManyWithoutReporterInput>
+  }
+
+  export type DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockerInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    update: XOR<DeckAuthorBlockUpdateWithoutBlockerInput, DeckAuthorBlockUncheckedUpdateWithoutBlockerInput>
+    create: XOR<DeckAuthorBlockCreateWithoutBlockerInput, DeckAuthorBlockUncheckedCreateWithoutBlockerInput>
+  }
+
+  export type DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockerInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    data: XOR<DeckAuthorBlockUpdateWithoutBlockerInput, DeckAuthorBlockUncheckedUpdateWithoutBlockerInput>
+  }
+
+  export type DeckAuthorBlockUpdateManyWithWhereWithoutBlockerInput = {
+    where: DeckAuthorBlockScalarWhereInput
+    data: XOR<DeckAuthorBlockUpdateManyMutationInput, DeckAuthorBlockUncheckedUpdateManyWithoutBlockerInput>
+  }
+
+  export type DeckAuthorBlockScalarWhereInput = {
+    AND?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+    OR?: DeckAuthorBlockScalarWhereInput[]
+    NOT?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+    blockerUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    blockedUserId?: UuidFilter<"DeckAuthorBlock"> | string
+    createdAt?: DateTimeFilter<"DeckAuthorBlock"> | Date | string
+  }
+
+  export type DeckAuthorBlockUpsertWithWhereUniqueWithoutBlockedInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    update: XOR<DeckAuthorBlockUpdateWithoutBlockedInput, DeckAuthorBlockUncheckedUpdateWithoutBlockedInput>
+    create: XOR<DeckAuthorBlockCreateWithoutBlockedInput, DeckAuthorBlockUncheckedCreateWithoutBlockedInput>
+  }
+
+  export type DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput = {
+    where: DeckAuthorBlockWhereUniqueInput
+    data: XOR<DeckAuthorBlockUpdateWithoutBlockedInput, DeckAuthorBlockUncheckedUpdateWithoutBlockedInput>
+  }
+
+  export type DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput = {
+    where: DeckAuthorBlockScalarWhereInput
+    data: XOR<DeckAuthorBlockUpdateManyMutationInput, DeckAuthorBlockUncheckedUpdateManyWithoutBlockedInput>
+  }
+
   export type MissionArcCreateWithoutRankEntryInput = {
     id?: string
     slug: string
@@ -296212,6 +305184,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutCareerStateInput = {
@@ -296275,6 +305250,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutCareerStateInput = {
@@ -296354,6 +305332,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutCareerStateInput = {
@@ -296417,6 +305398,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutCareerSkillStatsInput = {
@@ -296480,6 +305464,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutCareerSkillStatsInput = {
@@ -296543,6 +305530,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutCareerSkillStatsInput = {
@@ -296622,6 +305612,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutCareerSkillStatsInput = {
@@ -296685,6 +305678,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutContextMemosInput = {
@@ -296748,6 +305744,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutContextMemosInput = {
@@ -296811,6 +305810,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutContextMemosInput = {
@@ -296890,6 +305892,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutContextMemosInput = {
@@ -296953,6 +305958,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutRankProgressionEventsInput = {
@@ -297016,6 +306024,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutRankProgressionEventsInput = {
@@ -297079,6 +306090,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutRankProgressionEventsInput = {
@@ -297158,6 +306172,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutRankProgressionEventsInput = {
@@ -297221,6 +306238,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type CareerRankCreateWithoutArcsInput = {
@@ -297547,6 +306567,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutChapterAttemptsInput = {
@@ -297610,6 +306633,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutChapterAttemptsInput = {
@@ -297722,6 +306748,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutChapterAttemptsInput = {
@@ -297785,6 +306814,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type MissionChapterUpsertWithoutAttemptsInput = {
@@ -297887,6 +306919,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutNpcRelationsInput = {
@@ -297950,6 +306985,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutNpcRelationsInput = {
@@ -298029,6 +307067,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutNpcRelationsInput = {
@@ -298092,6 +307133,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutUserInvitationsInput = {
@@ -298155,6 +307199,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserInvitationsInput = {
@@ -298218,6 +307265,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserInvitationsInput = {
@@ -298239,6 +307289,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutSentUserInvitationsInput = {
@@ -298255,6 +307306,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutSentUserInvitationsInput = {
@@ -298334,6 +307386,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserInvitationsInput = {
@@ -298397,6 +307452,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type AdminActorUpsertWithoutSentUserInvitationsInput = {
@@ -298424,6 +307482,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutSentUserInvitationsInput = {
@@ -298440,6 +307499,7 @@ export namespace Prisma {
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type UserProfileCreateWithoutReadingUserPreferenceInput = {
@@ -298503,6 +307563,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReadingUserPreferenceInput = {
@@ -298566,6 +307629,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReadingUserPreferenceInput = {
@@ -298645,6 +307711,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReadingUserPreferenceInput = {
@@ -298708,6 +307777,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type DailyContentItemCreateWithoutWidgetConfigInput = {
@@ -300817,6 +309889,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserSubscriptionsInput = {
@@ -300880,6 +309955,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserSubscriptionsInput = {
@@ -301014,6 +310092,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserSubscriptionsInput = {
@@ -301077,6 +310158,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type PlanUpsertWithoutSubscriptionsInput = {
@@ -301204,6 +310288,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutQuotaUserOverridesInput = {
@@ -301267,6 +310354,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutQuotaUserOverridesInput = {
@@ -301346,6 +310436,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutQuotaUserOverridesInput = {
@@ -301409,6 +310502,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserSubscriptionCreateWithoutEventsInput = {
@@ -301548,6 +310644,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUsageCountersInput = {
@@ -301611,6 +310710,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUsageCountersInput = {
@@ -301720,6 +310822,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUsageCountersInput = {
@@ -301783,6 +310888,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UsageEventUpsertWithWhereUniqueWithoutUsageCounterInput = {
@@ -302182,6 +311290,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutIdentityProviderAccountsInput = {
@@ -302245,6 +311356,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutIdentityProviderAccountsInput = {
@@ -302324,6 +311438,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutIdentityProviderAccountsInput = {
@@ -302387,6 +311504,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutAuthLinkCodesInput = {
@@ -302450,6 +311570,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutAuthLinkCodesInput = {
@@ -302513,6 +311636,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutAuthLinkCodesInput = {
@@ -302592,6 +311718,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutAuthLinkCodesInput = {
@@ -302655,6 +311784,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type ShareItemCreateWithoutTemplateInput = {
@@ -302793,6 +311925,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutShareItemsInput = {
@@ -302856,6 +311991,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutShareItemsInput = {
@@ -302996,6 +312134,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutShareItemsInput = {
@@ -303059,6 +312200,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type ShareCardAssetUpsertWithWhereUniqueWithoutShareItemInput = {
@@ -303211,6 +312355,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReferralCodeInput = {
@@ -303274,6 +312421,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReferralCodeInput = {
@@ -303353,6 +312503,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReferralCodeInput = {
@@ -303416,6 +312569,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutReferralEventsAsReferredInput = {
@@ -303479,6 +312635,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReferralEventsAsReferredInput = {
@@ -303542,6 +312701,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReferralEventsAsReferredInput = {
@@ -303610,6 +312772,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReferralEventsAsReferrerInput = {
@@ -303673,6 +312838,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReferralEventsAsReferrerInput = {
@@ -303752,6 +312920,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReferralEventsAsReferredInput = {
@@ -303815,6 +312986,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUpsertWithoutReferralEventsAsReferrerInput = {
@@ -303889,6 +313063,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReferralEventsAsReferrerInput = {
@@ -303952,6 +313129,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutReferralQuotaCreditsInput = {
@@ -304015,6 +313195,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReferralQuotaCreditsInput = {
@@ -304078,6 +313261,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReferralQuotaCreditsInput = {
@@ -304157,6 +313343,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReferralQuotaCreditsInput = {
@@ -304220,6 +313409,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type TranslationValueCreateWithoutLocaleInput = {
@@ -305102,6 +314294,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserReviewDecksInput = {
@@ -305165,6 +314360,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserReviewDecksInput = {
@@ -305244,6 +314442,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserReviewDecksInput = {
@@ -305307,6 +314508,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutExerciseReviewQueueInput = {
@@ -305370,6 +314574,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutExerciseReviewQueueInput = {
@@ -305433,6 +314640,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutExerciseReviewQueueInput = {
@@ -305551,6 +314761,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutExerciseReviewQueueInput = {
@@ -305614,6 +314827,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type ExerciseUpsertWithoutReviewQueueItemsInput = {
@@ -305803,6 +315019,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserStreaksInput = {
@@ -305866,6 +315085,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserStreaksInput = {
@@ -305982,6 +315204,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserStreaksInput = {
@@ -306045,6 +315270,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type AchievementTierCreateWithoutAchievementInput = {
@@ -306330,6 +315558,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutUserAchievementsInput = {
@@ -306393,6 +315624,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutUserAchievementsInput = {
@@ -306507,6 +315741,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutUserAchievementsInput = {
@@ -306570,6 +315807,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type LeaderboardEntryCreateWithoutLeaderboardInput = {
@@ -307782,6 +317022,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutBjtLessonProgressInput = {
@@ -307845,6 +317088,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutBjtLessonProgressInput = {
@@ -307985,6 +317231,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutBjtLessonProgressInput = {
@@ -308048,6 +317297,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type BjtLessonUpsertWithoutProgressInput = {
@@ -308848,6 +318100,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutOwnedStudyGroupsInput = {
@@ -308911,6 +318166,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutOwnedStudyGroupsInput = {
@@ -309056,6 +318314,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutOwnedStudyGroupsInput = {
@@ -309119,6 +318380,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type StudyGroupMemberUpsertWithWhereUniqueWithoutGroupInput = {
@@ -309249,6 +318513,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutStudyGroupMembershipsInput = {
@@ -309312,6 +318579,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutStudyGroupMembershipsInput = {
@@ -309432,6 +318702,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutStudyGroupMembershipsInput = {
@@ -309495,6 +318768,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type StudyGroupCreateWithoutChallengesInput = {
@@ -309593,6 +318869,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutStudyGroupChallengesInput = {
@@ -309656,6 +318935,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutStudyGroupChallengesInput = {
@@ -309776,6 +319058,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutStudyGroupChallengesInput = {
@@ -309839,6 +319124,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutSentSocialConnectionsInput = {
@@ -309902,6 +319190,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutSentSocialConnectionsInput = {
@@ -309965,6 +319256,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutSentSocialConnectionsInput = {
@@ -310033,6 +319327,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutReceivedSocialConnectionsInput = {
@@ -310096,6 +319393,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutReceivedSocialConnectionsInput = {
@@ -310175,6 +319475,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutSentSocialConnectionsInput = {
@@ -310238,6 +319541,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUpsertWithoutReceivedSocialConnectionsInput = {
@@ -310312,6 +319618,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutReceivedSocialConnectionsInput = {
@@ -310375,6 +319684,9 @@ export namespace Prisma {
     sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileCreateWithoutPasswordCredentialsInput = {
@@ -310438,6 +319750,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutPasswordCredentialsInput = {
@@ -310501,6 +319816,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutPasswordCredentialsInput = {
@@ -310580,6 +319898,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutPasswordCredentialsInput = {
@@ -310643,6 +319964,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type AdminActorCreateWithoutAdminPasswordCredentialsInput = {
@@ -310659,6 +319983,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationCreateNestedManyWithoutInvitedByInput
     adminSessions?: AdminSessionCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutAdminPasswordCredentialsInput = {
@@ -310675,6 +320000,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedCreateNestedManyWithoutInvitedByInput
     adminSessions?: AdminSessionUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutAdminPasswordCredentialsInput = {
@@ -310707,6 +320033,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUpdateManyWithoutInvitedByNestedInput
     adminSessions?: AdminSessionUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutAdminPasswordCredentialsInput = {
@@ -310723,6 +320050,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
     adminSessions?: AdminSessionUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
   }
 
   export type UserProfileCreateWithoutSessionsInput = {
@@ -310786,6 +320114,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileUncheckedCreateWithoutSessionsInput = {
@@ -310849,6 +320180,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
     userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
   }
 
   export type UserProfileCreateOrConnectWithoutSessionsInput = {
@@ -310928,6 +320262,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutSessionsInput = {
@@ -310991,6 +320328,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type AdminActorCreateWithoutAdminSessionsInput = {
@@ -311007,6 +320347,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationCreateNestedManyWithoutInvitedByInput
     adminPasswordCredentials?: AdminPasswordCredentialCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorUncheckedCreateWithoutAdminSessionsInput = {
@@ -311023,6 +320364,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedCreateNestedManyWithoutInvitedByInput
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedCreateNestedManyWithoutActorInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedCreateNestedManyWithoutActorInput
+    reviewedDeckReports?: DeckReportUncheckedCreateNestedManyWithoutReviewerInput
   }
 
   export type AdminActorCreateOrConnectWithoutAdminSessionsInput = {
@@ -311055,6 +320397,7 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUpdateManyWithoutInvitedByNestedInput
     adminPasswordCredentials?: AdminPasswordCredentialUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUpdateManyWithoutReviewerNestedInput
   }
 
   export type AdminActorUncheckedUpdateWithoutAdminSessionsInput = {
@@ -311071,6 +320414,227 @@ export namespace Prisma {
     sentUserInvitations?: UserInvitationUncheckedUpdateManyWithoutInvitedByNestedInput
     adminPasswordCredentials?: AdminPasswordCredentialUncheckedUpdateManyWithoutActorNestedInput
     contentImportOperationRequests?: ContentImportOperationRequestUncheckedUpdateManyWithoutActorNestedInput
+    reviewedDeckReports?: DeckReportUncheckedUpdateManyWithoutReviewerNestedInput
+  }
+
+  export type KanjiGroupMemberCreateWithoutGroupInput = {
+    id?: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    kanji: KanjiCreateNestedOneWithoutGroupMembershipsInput
+  }
+
+  export type KanjiGroupMemberUncheckedCreateWithoutGroupInput = {
+    id?: string
+    kanjiId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiGroupMemberCreateOrConnectWithoutGroupInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    create: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput>
+  }
+
+  export type KanjiGroupMemberCreateManyGroupInputEnvelope = {
+    data: KanjiGroupMemberCreateManyGroupInput | KanjiGroupMemberCreateManyGroupInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type KanjiGroupMemberUpsertWithWhereUniqueWithoutGroupInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    update: XOR<KanjiGroupMemberUpdateWithoutGroupInput, KanjiGroupMemberUncheckedUpdateWithoutGroupInput>
+    create: XOR<KanjiGroupMemberCreateWithoutGroupInput, KanjiGroupMemberUncheckedCreateWithoutGroupInput>
+  }
+
+  export type KanjiGroupMemberUpdateWithWhereUniqueWithoutGroupInput = {
+    where: KanjiGroupMemberWhereUniqueInput
+    data: XOR<KanjiGroupMemberUpdateWithoutGroupInput, KanjiGroupMemberUncheckedUpdateWithoutGroupInput>
+  }
+
+  export type KanjiGroupMemberUpdateManyWithWhereWithoutGroupInput = {
+    where: KanjiGroupMemberScalarWhereInput
+    data: XOR<KanjiGroupMemberUpdateManyMutationInput, KanjiGroupMemberUncheckedUpdateManyWithoutGroupInput>
+  }
+
+  export type KanjiThemeGroupCreateWithoutMembersInput = {
+    id?: string
+    slug: string
+    titleVi: string
+    titleJa?: string | null
+    dayIndex: number
+    sortOrder: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiThemeGroupUncheckedCreateWithoutMembersInput = {
+    id?: string
+    slug: string
+    titleVi: string
+    titleJa?: string | null
+    dayIndex: number
+    sortOrder: number
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiThemeGroupCreateOrConnectWithoutMembersInput = {
+    where: KanjiThemeGroupWhereUniqueInput
+    create: XOR<KanjiThemeGroupCreateWithoutMembersInput, KanjiThemeGroupUncheckedCreateWithoutMembersInput>
+  }
+
+  export type KanjiCreateWithoutGroupMembershipsInput = {
+    id?: string
+    character: string
+    meaningVi?: string | null
+    onyomi?: string | null
+    kunyomi?: string | null
+    strokeCount?: number | null
+    level?: number | null
+    frequency?: number | null
+    detail?: string | null
+    tip?: string | null
+    imagePath?: string | null
+    strokeSvgPath?: string | null
+    strokeSvgHash?: string | null
+    strokeSvgSource?: string | null
+    status?: string
+    reviewReasons?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    examples?: KanjiExampleCreateNestedManyWithoutKanjiInput
+    components?: KanjiComponentCreateNestedManyWithoutKanjiInput
+  }
+
+  export type KanjiUncheckedCreateWithoutGroupMembershipsInput = {
+    id?: string
+    character: string
+    meaningVi?: string | null
+    onyomi?: string | null
+    kunyomi?: string | null
+    strokeCount?: number | null
+    level?: number | null
+    frequency?: number | null
+    detail?: string | null
+    tip?: string | null
+    imagePath?: string | null
+    strokeSvgPath?: string | null
+    strokeSvgHash?: string | null
+    strokeSvgSource?: string | null
+    status?: string
+    reviewReasons?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    examples?: KanjiExampleUncheckedCreateNestedManyWithoutKanjiInput
+    components?: KanjiComponentUncheckedCreateNestedManyWithoutKanjiInput
+  }
+
+  export type KanjiCreateOrConnectWithoutGroupMembershipsInput = {
+    where: KanjiWhereUniqueInput
+    create: XOR<KanjiCreateWithoutGroupMembershipsInput, KanjiUncheckedCreateWithoutGroupMembershipsInput>
+  }
+
+  export type KanjiThemeGroupUpsertWithoutMembersInput = {
+    update: XOR<KanjiThemeGroupUpdateWithoutMembersInput, KanjiThemeGroupUncheckedUpdateWithoutMembersInput>
+    create: XOR<KanjiThemeGroupCreateWithoutMembersInput, KanjiThemeGroupUncheckedCreateWithoutMembersInput>
+    where?: KanjiThemeGroupWhereInput
+  }
+
+  export type KanjiThemeGroupUpdateToOneWithWhereWithoutMembersInput = {
+    where?: KanjiThemeGroupWhereInput
+    data: XOR<KanjiThemeGroupUpdateWithoutMembersInput, KanjiThemeGroupUncheckedUpdateWithoutMembersInput>
+  }
+
+  export type KanjiThemeGroupUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiThemeGroupUncheckedUpdateWithoutMembersInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    slug?: StringFieldUpdateOperationsInput | string
+    titleVi?: StringFieldUpdateOperationsInput | string
+    titleJa?: NullableStringFieldUpdateOperationsInput | string | null
+    dayIndex?: IntFieldUpdateOperationsInput | number
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiUpsertWithoutGroupMembershipsInput = {
+    update: XOR<KanjiUpdateWithoutGroupMembershipsInput, KanjiUncheckedUpdateWithoutGroupMembershipsInput>
+    create: XOR<KanjiCreateWithoutGroupMembershipsInput, KanjiUncheckedCreateWithoutGroupMembershipsInput>
+    where?: KanjiWhereInput
+  }
+
+  export type KanjiUpdateToOneWithWhereWithoutGroupMembershipsInput = {
+    where?: KanjiWhereInput
+    data: XOR<KanjiUpdateWithoutGroupMembershipsInput, KanjiUncheckedUpdateWithoutGroupMembershipsInput>
+  }
+
+  export type KanjiUpdateWithoutGroupMembershipsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    character?: StringFieldUpdateOperationsInput | string
+    meaningVi?: NullableStringFieldUpdateOperationsInput | string | null
+    onyomi?: NullableStringFieldUpdateOperationsInput | string | null
+    kunyomi?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeCount?: NullableIntFieldUpdateOperationsInput | number | null
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    frequency?: NullableIntFieldUpdateOperationsInput | number | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    tip?: NullableStringFieldUpdateOperationsInput | string | null
+    imagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgPath?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgHash?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgSource?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewReasons?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    examples?: KanjiExampleUpdateManyWithoutKanjiNestedInput
+    components?: KanjiComponentUpdateManyWithoutKanjiNestedInput
+  }
+
+  export type KanjiUncheckedUpdateWithoutGroupMembershipsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    character?: StringFieldUpdateOperationsInput | string
+    meaningVi?: NullableStringFieldUpdateOperationsInput | string | null
+    onyomi?: NullableStringFieldUpdateOperationsInput | string | null
+    kunyomi?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeCount?: NullableIntFieldUpdateOperationsInput | number | null
+    level?: NullableIntFieldUpdateOperationsInput | number | null
+    frequency?: NullableIntFieldUpdateOperationsInput | number | null
+    detail?: NullableStringFieldUpdateOperationsInput | string | null
+    tip?: NullableStringFieldUpdateOperationsInput | string | null
+    imagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgPath?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgHash?: NullableStringFieldUpdateOperationsInput | string | null
+    strokeSvgSource?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewReasons?: NullableJsonNullValueInput | InputJsonValue
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    examples?: KanjiExampleUncheckedUpdateManyWithoutKanjiNestedInput
+    components?: KanjiComponentUncheckedUpdateManyWithoutKanjiNestedInput
   }
 
   export type ContentRawItemCreateManyBatchInput = {
@@ -311537,6 +321101,17 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type KanjiGroupMemberCreateManyKanjiInput = {
+    id?: string
+    groupId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type KanjiExampleUpdateWithoutKanjiInput = {
     id?: StringFieldUpdateOperationsInput | string
     position?: IntFieldUpdateOperationsInput | number
@@ -311595,6 +321170,39 @@ export namespace Prisma {
     character?: StringFieldUpdateOperationsInput | string
     metadata?: NullableJsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberUpdateWithoutKanjiInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    group?: KanjiThemeGroupUpdateOneRequiredWithoutMembersNestedInput
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateWithoutKanjiInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    groupId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateManyWithoutKanjiInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    groupId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type GrammarPointDetailCreateManyGrammarPointInput = {
@@ -312008,6 +321616,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutAvatarInput = {
@@ -312071,6 +321682,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateManyWithoutAvatarInput = {
@@ -312166,6 +321780,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateWithoutCoverInput = {
@@ -312229,6 +321846,9 @@ export namespace Prisma {
     receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
     userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
     exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type UserProfileUncheckedUpdateManyWithoutCoverInput = {
@@ -312270,6 +321890,17 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type DeckReportCreateManyDeckInput = {
+    id?: string
+    reporterUserId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
   export type DeckCardUpdateWithoutDeckInput = {
     id?: StringFieldUpdateOperationsInput | string
     position?: IntFieldUpdateOperationsInput | number
@@ -312289,6 +321920,39 @@ export namespace Prisma {
     cardId?: StringFieldUpdateOperationsInput | string
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckReportUpdateWithoutDeckInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reporter?: UserProfileUpdateOneRequiredWithoutDeckReportsNestedInput
+    reviewer?: AdminActorUpdateOneWithoutReviewedDeckReportsNestedInput
+  }
+
+  export type DeckReportUncheckedUpdateWithoutDeckInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutDeckInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type DeckCardCreateManyCardInput = {
@@ -313129,6 +322793,17 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type DeckReportCreateManyReviewerInput = {
+    id?: string
+    reporterUserId: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
   export type AdminActorRoleUpdateWithoutActorInput = {
     id?: StringFieldUpdateOperationsInput | string
     grantedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -313367,6 +323042,39 @@ export namespace Prisma {
     reason?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckReportUpdateWithoutReviewerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reporter?: UserProfileUpdateOneRequiredWithoutDeckReportsNestedInput
+    deck?: DeckUpdateOneRequiredWithoutReportsNestedInput
+  }
+
+  export type DeckReportUncheckedUpdateWithoutReviewerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutReviewerInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reporterUserId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type AdminActorRoleCreateManyRoleInput = {
@@ -313721,6 +323429,27 @@ export namespace Prisma {
     completed?: boolean
     completedAt?: Date | string | null
     correct?: boolean | null
+    createdAt?: Date | string
+  }
+
+  export type DeckReportCreateManyReporterInput = {
+    id?: string
+    deckId: string
+    reason: string
+    status?: string
+    createdAt?: Date | string
+    reviewedBy?: string | null
+    reviewedAt?: Date | string | null
+    reviewNote?: string | null
+  }
+
+  export type DeckAuthorBlockCreateManyBlockerInput = {
+    blockedUserId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckAuthorBlockCreateManyBlockedInput = {
+    blockerUserId: string
     createdAt?: Date | string
   }
 
@@ -314580,6 +324309,69 @@ export namespace Prisma {
     completed?: BoolFieldUpdateOperationsInput | boolean
     completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     correct?: NullableBoolFieldUpdateOperationsInput | boolean | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckReportUpdateWithoutReporterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    deck?: DeckUpdateOneRequiredWithoutReportsNestedInput
+    reviewer?: AdminActorUpdateOneWithoutReviewedDeckReportsNestedInput
+  }
+
+  export type DeckReportUncheckedUpdateWithoutReporterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckReportUncheckedUpdateManyWithoutReporterInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    reviewedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type DeckAuthorBlockUpdateWithoutBlockerInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    blocked?: UserProfileUpdateOneRequiredWithoutDeckAuthorBlockedByNestedInput
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateWithoutBlockerInput = {
+    blockedUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateManyWithoutBlockerInput = {
+    blockedUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckAuthorBlockUpdateWithoutBlockedInput = {
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    blocker?: UserProfileUpdateOneRequiredWithoutBlockedDeckAuthorsNestedInput
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateWithoutBlockedInput = {
+    blockerUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckAuthorBlockUncheckedUpdateManyWithoutBlockedInput = {
+    blockerUserId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -316465,6 +326257,50 @@ export namespace Prisma {
     rewardPayload?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     createdByUserId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberCreateManyGroupInput = {
+    id?: string
+    kanjiId: string
+    position: number
+    cardReading?: string | null
+    glossVi?: string | null
+    illustrationAssetId?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type KanjiGroupMemberUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    kanji?: KanjiUpdateOneRequiredWithoutGroupMembershipsNestedInput
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kanjiId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type KanjiGroupMemberUncheckedUpdateManyWithoutGroupInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    kanjiId?: StringFieldUpdateOperationsInput | string
+    position?: IntFieldUpdateOperationsInput | number
+    cardReading?: NullableStringFieldUpdateOperationsInput | string | null
+    glossVi?: NullableStringFieldUpdateOperationsInput | string | null
+    illustrationAssetId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

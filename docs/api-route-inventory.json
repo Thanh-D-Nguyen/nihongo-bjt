@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 647,
-  "openAPIOperations": 647,
+  "sourceRegisteredOperations": 648,
+  "openAPIOperations": 648,
   "verifiedContracts": 0,
   "testEvidencedContracts": 13,
-  "sourceOnlyContracts": 634,
-  "unverifiedContracts": 647,
+  "sourceOnlyContracts": 635,
+  "unverifiedContracts": 648,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -209,7 +209,7 @@
       "testEvidencedContracts": 0
     },
     "Content": {
-      "routes": 7,
+      "routes": 8,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -25865,6 +25865,53 @@
       "contract": {
         "method": "get",
         "openAPIPath": "/api/content/kanji",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.DBPool != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/content/kanji/groups",
+      "handler": "listKanjiGroupsHandler(deps.DBPool, deps.Logger)",
+      "family": "Content",
+      "guards": null,
+      "runtimeConditions": [
+        "deps.DBPool != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/content/kanji/groups",
         "status": "unverified"
       },
       "runtimeAvailability": {

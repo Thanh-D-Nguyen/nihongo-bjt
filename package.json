@@ -35,6 +35,7 @@
     "seed:foundation:base": "tsx database/scripts/seeds/core/seed-foundation.ts && tsx database/scripts/seeds/core/seed-admin.ts && tsx database/scripts/seeds/core/seed-monetization.ts",
     "seed:foundation": "pnpm seed:foundation:base && tsx database/scripts/seeds/career-rpg/seed-career-rpg.ts",
     "seed:gamification": "tsx database/scripts/seeds/core/seed-gamification.ts",
+    "seed:kanji-groups": "tsx database/scripts/seeds/content/seed-kanji-theme-groups.ts",
     "seed:battle": "tsx database/scripts/seeds/learning/seed-battle.ts",
     "seed:exercises": "tsx database/scripts/seeds/learning/seed-exercises.ts",
     "seed:learning": "tsx database/scripts/seeds/learning/seed-learning-practice.ts",

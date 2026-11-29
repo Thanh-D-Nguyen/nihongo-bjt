@@ -2542,6 +2542,20 @@
     "onyomi": "On-yomi",
     "kunyomi": "Kun reading"
   },
+  "kanjiGroups": {
+    "title": "Kanji by Theme",
+    "subtitle": "One group a day — light, memorable learning.",
+    "day": "Day",
+    "characters": "kanji",
+    "learnGroup": "Study this group",
+    "kana": "Kana",
+    "romaji": "Romaji",
+    "illustrationPending": "Illustration coming soon",
+    "progress": "{done}/{total} learned",
+    "loading": "Loading...",
+    "error": "Failed to load data.",
+    "empty": "No kanji groups yet."
+  },
   "kanjiDetail": {
     "title": "Kanji details",
     "back": "Kanji",

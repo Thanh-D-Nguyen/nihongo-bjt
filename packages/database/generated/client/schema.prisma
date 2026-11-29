@@ -158,26 +158,27 @@ model LexemeReverseProjection {
 }
 
 model Kanji {
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  character       String           @db.VarChar(8)
-  meaningVi       String?          @map("meaning_vi")
-  onyomi          String?
-  kunyomi         String?
-  strokeCount     Int?             @map("stroke_count")
-  level           Int?
-  frequency       Int?
-  detail          String?
-  tip             String?
-  imagePath       String?          @map("image_path")
-  strokeSvgPath   String?          @map("stroke_svg_path")
-  strokeSvgHash   String?          @map("stroke_svg_hash") @db.Char(64)
-  strokeSvgSource String?          @map("stroke_svg_source")
-  status          String           @default("active") @db.VarChar(32)
-  reviewReasons   Json?            @map("review_reasons")
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  examples        KanjiExample[]
-  components      KanjiComponent[]
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  character        String             @db.VarChar(8)
+  meaningVi        String?            @map("meaning_vi")
+  onyomi           String?
+  kunyomi          String?
+  strokeCount      Int?               @map("stroke_count")
+  level            Int?
+  frequency        Int?
+  detail           String?
+  tip              String?
+  imagePath        String?            @map("image_path")
+  strokeSvgPath    String?            @map("stroke_svg_path")
+  strokeSvgHash    String?            @map("stroke_svg_hash") @db.Char(64)
+  strokeSvgSource  String?            @map("stroke_svg_source")
+  status           String             @default("active") @db.VarChar(32)
+  reviewReasons    Json?              @map("review_reasons")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  examples         KanjiExample[]
+  components       KanjiComponent[]
+  groupMemberships KanjiGroupMember[]
 
   @@unique([character], map: "uq_kanji_character")
   @@index([character], map: "idx_kanji_character")
@@ -455,6 +456,18 @@ model KanjiComponent {
   @@schema("content")
 }
 
+model ImageSearchCache {
+  namespace String
+  cacheKey  String   @map("cache_key")
+  images    Json     @default("[]")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+
+  @@id([namespace, cacheKey])
+  @@index([expiresAt], map: "idx_image_search_cache_expires_at")
+  @@map("image_search_cache")
+  @@schema("media")
+}
+
 model MediaAsset {
   id             String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   ownerUserId    String?         @map("owner_user_id") @db.Uuid
@@ -483,25 +496,58 @@ model MediaAsset {
 }
 
 model Deck {
-  id            String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerUserId   String?    @map("owner_user_id") @db.Uuid
-  titleVi       String     @map("title_vi")
-  titleJa       String?    @map("title_ja")
-  descriptionVi String?    @map("description_vi")
-  descriptionJa String?    @map("description_ja")
-  visibility    String     @default("private") @db.VarChar(32)
-  status        String     @default("active") @db.VarChar(32)
-  shareToken    String?    @unique @map("share_token") @db.VarChar(64)
-  sourceDeckId  String?    @map("source_deck_id") @db.Uuid
-  cloneCount    Int        @default(0) @map("clone_count")
-  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId   String?      @map("owner_user_id") @db.Uuid
+  titleVi       String       @map("title_vi")
+  titleJa       String?      @map("title_ja")
+  descriptionVi String?      @map("description_vi")
+  descriptionJa String?      @map("description_ja")
+  visibility    String       @default("private") @db.VarChar(32)
+  status        String       @default("active") @db.VarChar(32)
+  shareToken    String?      @unique @map("share_token") @db.VarChar(64)
+  sourceDeckId  String?      @map("source_deck_id") @db.Uuid
+  cloneCount    Int          @default(0) @map("clone_count")
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   cards         DeckCard[]
+  reports       DeckReport[]
 
   @@index([ownerUserId, createdAt], map: "idx_deck_owner_created_at")
   @@index([visibility, status], map: "idx_deck_visibility_status")
   @@map("deck")
   @@schema("learning")
+}
+
+model DeckReport {
+  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterUserId String      @map("reporter_user_id") @db.Uuid
+  deckId         String      @map("deck_id") @db.Uuid
+  reason         String      @db.VarChar(16)
+  status         String      @default("pending") @db.VarChar(16)
+  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedBy     String?     @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?   @map("reviewed_at") @db.Timestamptz(6)
+  reviewNote     String?     @map("review_note")
+  reporter       UserProfile @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
+  deck           Deck        @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  reviewer       AdminActor? @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@unique([reporterUserId, deckId, reason])
+  @@index([status, createdAt], map: "idx_deck_report_review_queue")
+  @@map("deck_report")
+  @@schema("ops")
+}
+
+model DeckAuthorBlock {
+  blockerUserId String      @map("blocker_user_id") @db.Uuid
+  blockedUserId String      @map("blocked_user_id") @db.Uuid
+  createdAt     DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  blocker       UserProfile @relation("DeckAuthorBlocker", fields: [blockerUserId], references: [id], onDelete: Cascade)
+  blocked       UserProfile @relation("DeckAuthorBlocked", fields: [blockedUserId], references: [id], onDelete: Cascade)
+
+  @@id([blockerUserId, blockedUserId])
+  @@map("deck_author_block")
+  @@schema("ops")
 }
 
 model FlashcardVariant {
@@ -1060,6 +1106,7 @@ model AdminActor {
   adminPasswordCredentials       AdminPasswordCredential[]
   adminSessions                  AdminSession[]
   contentImportOperationRequests ContentImportOperationRequest[]
+  reviewedDeckReports            DeckReport[]
 
   @@index([status], map: "idx_admin_actor_status")
   @@map("admin_actor")
@@ -1227,6 +1274,9 @@ model UserProfile {
   receivedSocialConnections UserSocialConnection[]    @relation("SocialConnectionAddressee")
   userReviewDecks           UserReviewDeck[]
   exerciseReviewQueue       ExerciseReviewQueue[]
+  deckReports               DeckReport[]
+  blockedDeckAuthors        DeckAuthorBlock[]         @relation("DeckAuthorBlocker")
+  deckAuthorBlockedBy       DeckAuthorBlock[]         @relation("DeckAuthorBlocked")
 
   @@index([status, createdAt], map: "idx_user_profile_status_created_at")
   @@index([accountType], map: "idx_user_profile_account_type")
@@ -3756,4 +3806,45 @@ model LifeLesson {
   @@index([status, rightsStatus, topic, sourceExpiresAt], map: "idx_life_lesson_unexpired")
   @@map("life_lesson")
   @@schema("daily")
+}
+
+// Kanji illustrated thematic card grid (Phase 1, see kanji-card-style SPEC 4.2).
+// Membership lives in its own table so groups can be restructured without
+// touching content.kanji; glossVi/cardReading are per-card editorial data and
+// deliberately do NOT reuse Kanji.meaningVi (which carries Han-Viet readings).
+model KanjiThemeGroup {
+  id        String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug      String             @unique @db.VarChar(64)
+  titleVi   String             @map("title_vi")
+  titleJa   String?            @map("title_ja")
+  dayIndex  Int                @map("day_index")
+  sortOrder Int                @map("sort_order")
+  status    String             @default("active") @db.VarChar(32)
+  createdAt DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  members   KanjiGroupMember[]
+
+  @@index([dayIndex], map: "idx_kanji_theme_group_day")
+  @@map("kanji_theme_group")
+  @@schema("content")
+}
+
+model KanjiGroupMember {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  groupId             String          @map("group_id") @db.Uuid
+  kanjiId             String          @map("kanji_id") @db.Uuid
+  position            Int
+  cardReading         String?         @map("card_reading")
+  glossVi             String?         @map("gloss_vi")
+  illustrationAssetId String?         @map("illustration_asset_id")
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  group               KanjiThemeGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  kanji               Kanji           @relation(fields: [kanjiId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, kanjiId], map: "uq_kanji_group_member_group_kanji")
+  @@unique([kanjiId], map: "uq_kanji_group_member_kanji")
+  @@index([groupId], map: "idx_kanji_group_member_group")
+  @@map("kanji_group_member")
+  @@schema("content")
 }
