@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState } from "react";
 
 import { kanaToRomaji } from "../_lib/kana-romaji";
 
@@ -38,9 +39,11 @@ export function cardFaceReading(item: KanjiCardItem, mode: ReadingMode): string 
 // One illustrated card (SPEC 2.1): reading on top, big kanji left +
 // illustration area right, Vietnamese gloss at the bottom. The card face
 // keeps its light poster surface in dark mode via the .kanji-card classes
-// in globals.css (SPEC 2.3). Phase 1 has no illustration assets, so the
-// illustration area renders the typographic radical placeholder (SPEC 6.1):
+// in globals.css (SPEC 2.3). When the API resolves an illustrationUrl the
+// card shows that image (Phase 2); a missing URL — or an image that fails
+// to load — falls back to the typographic radical placeholder (SPEC 6.1):
 // the kanji's first component, large and faded, with an honest caption.
+// A broken image is never rendered.
 export function KanjiIllustratedCard({
   item,
   labels,
@@ -59,6 +62,8 @@ export function KanjiIllustratedCard({
   const reading = cardFaceReading(item, readingMode);
   const gloss = item.glossVi ?? item.meaningVi;
   const ariaLabel = [item.character, reading, gloss].filter(Boolean).join(" ");
+  const [imageFailed, setImageFailed] = useState(false);
+  const showIllustration = Boolean(item.illustrationUrl) && !imageFailed;
 
   return (
     <div className="kanji-card relative flex aspect-[4/5] flex-col rounded-[20px] p-3 shadow-sm transition-shadow hover:shadow-md">
@@ -97,9 +102,15 @@ export function KanjiIllustratedCard({
           {item.character}
         </span>
         <div className="kanji-card-illus flex aspect-square w-[45%] flex-col items-center justify-center rounded-xl">
-          {item.illustrationUrl ? (
+          {showIllustration ? (
             // Phase 2: real illustration assets render here (SPEC 2.4).
-            <img alt="" className="h-full w-full rounded-xl object-cover" src={item.illustrationUrl} />
+            // A load error swaps back to the placeholder below.
+            <img
+              alt=""
+              className="h-full w-full rounded-xl object-cover"
+              onError={() => setImageFailed(true)}
+              src={item.illustrationUrl ?? undefined}
+            />
           ) : (
             <>
               <span className="jp-text text-4xl font-semibold leading-none" lang="ja" aria-hidden="true">

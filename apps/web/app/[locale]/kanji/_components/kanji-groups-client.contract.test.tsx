@@ -59,6 +59,32 @@ const groupsFixture = [
   }
 ];
 
+const illustratedFixture = [
+  {
+    id: "group-2",
+    slug: "an-uong",
+    titleVi: "Ăn uống",
+    titleJa: "食べ物・飲み物",
+    dayIndex: 1,
+    members: [
+      {
+        id: "kanji-tamago",
+        character: "卵",
+        position: 6,
+        cardReading: "たまご",
+        glossVi: "trứng",
+        meaningVi: "NOÃN",
+        onyomi: "ラン",
+        kunyomi: "たまご",
+        illustrationAssetId: "test/fluent-emoji-3d/egg",
+        illustrationUrl: "https://example.test/egg_3d.png",
+        level: 5,
+        radical: "卩"
+      }
+    ]
+  }
+];
+
 let root: ReturnType<typeof createRoot> | null = null;
 let host: HTMLDivElement | null = null;
 
@@ -71,8 +97,8 @@ afterEach(() => {
   window.localStorage.clear();
 });
 
-async function renderClient() {
-  fetchMock.mockResolvedValue(new Response(JSON.stringify(groupsFixture), { status: 200 }));
+async function renderClient(fixture: unknown = groupsFixture) {
+  fetchMock.mockResolvedValue(new Response(JSON.stringify(fixture), { status: 200 }));
   host = document.createElement("div");
   document.body.append(host);
   root = createRoot(host);
@@ -129,5 +155,29 @@ describe("KanjiGroupsClient API contract", () => {
     });
     expect(host?.textContent).toContain("1/1 chữ đã học");
     expect(window.localStorage.getItem("kanji-card-grid:learned")).toContain("kanji-neko");
+  });
+
+  it("renders the illustration image when the API resolves illustrationUrl", async () => {
+    await renderClient(illustratedFixture);
+    // The egg card (Phase 2 technique test): same face anatomy, but the
+    // illustration area shows the resolved image instead of the placeholder.
+    expect(host?.textContent).toContain("たまご");
+    expect(host?.textContent).toContain("卵");
+    expect(host?.textContent).toContain("trứng");
+    const img = host?.querySelector('img[src="https://example.test/egg_3d.png"]');
+    expect(img).not.toBeNull();
+    expect(host?.textContent).not.toContain("Minh hoạ đang cập nhật");
+  });
+
+  it("falls back to the radical placeholder when the illustration fails to load", async () => {
+    await renderClient(illustratedFixture);
+    const img = host?.querySelector('img[src="https://example.test/egg_3d.png"]');
+    expect(img).not.toBeNull();
+    await act(async () => {
+      img?.dispatchEvent(new Event("error"));
+    });
+    expect(host?.querySelector('img[src="https://example.test/egg_3d.png"]')).toBeNull();
+    expect(host?.textContent).toContain("卩");
+    expect(host?.textContent).toContain("Minh hoạ đang cập nhật");
   });
 });

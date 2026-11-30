@@ -18,7 +18,11 @@ import (
 // first listed reading when cardReading is null. Radical is the first
 // KanjiComponent character (lowest position) and powers the Phase 1
 // typographic illustration placeholder (SPEC 6.1); it is null when the
-// kanji has no component rows.
+// kanji has no component rows. IllustrationURL is resolved from
+// IllustrationAssetID through the asset registry
+// (kanji_illustration_assets.go) and omitted when the id is empty or
+// unknown, so older clients are unaffected and newer ones fall back to
+// the placeholder.
 func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		type Card struct {
@@ -31,6 +35,7 @@ func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			Onyomi              *string `json:"onyomi,omitempty"`
 			Kunyomi             *string `json:"kunyomi,omitempty"`
 			IllustrationAssetID *string `json:"illustrationAssetId,omitempty"`
+			IllustrationURL     *string `json:"illustrationUrl,omitempty"`
 			Level               *int    `json:"level,omitempty"`
 			Radical             *string `json:"radical,omitempty"`
 		}
@@ -102,6 +107,7 @@ func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
 					return
 				}
+				card.IllustrationURL = kanjiIllustrationURL(card.IllustrationAssetID)
 				if idx, ok := groupIndex[groupID]; ok {
 					groups[idx].Members = append(groups[idx].Members, card)
 				}

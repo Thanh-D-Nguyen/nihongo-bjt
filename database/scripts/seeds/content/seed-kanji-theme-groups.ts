@@ -10,9 +10,27 @@ loadEnv({ path: resolve(dirname(fileURLToPath(import.meta.url)), "../../../../.e
 // scoped to 2 groups). glossVi is the everyday Vietnamese gloss shown as the
 // card's primary meaning; cardReading is the single kana reading shown on
 // the card face (SPEC 3.2 — kun'yomi for concrete standalone nouns).
-// illustrationAssetId stays null in Phase 1: cards render the typographic
-// radical placeholder until Phase 2 illustrations are produced.
-const groups = [
+// illustrationAssetId stays null except for 卵, which carries the Phase 2
+// TECHNIQUE-TEST asset (Microsoft Fluent Emoji 3D egg, MIT, pinned — see
+// docs/kanji-illustrations/TEST-ASSET-FLUENT-EMOJI.md). It exists only to
+// prove the illustration pipeline end to end and must be replaced by
+// original watercolor art before production; every other card still
+// renders the typographic radical placeholder.
+interface SeedGroupMember {
+  character: string;
+  cardReading: string;
+  glossVi: string;
+  illustrationAssetId?: string;
+}
+
+const groups: {
+  slug: string;
+  titleVi: string;
+  titleJa: string;
+  dayIndex: number;
+  sortOrder: number;
+  members: SeedGroupMember[];
+}[] = [
   {
     slug: "an-uong",
     titleVi: "Ăn uống",
@@ -25,7 +43,7 @@ const groups = [
       { character: "茶", cardReading: "ちゃ", glossVi: "trà" },
       { character: "酒", cardReading: "さけ", glossVi: "rượu" },
       { character: "肉", cardReading: "にく", glossVi: "thịt" },
-      { character: "卵", cardReading: "たまご", glossVi: "trứng" },
+      { character: "卵", cardReading: "たまご", glossVi: "trứng", illustrationAssetId: "test/fluent-emoji-3d/egg" },
       { character: "魚", cardReading: "さかな", glossVi: "cá" },
       { character: "塩", cardReading: "しお", glossVi: "muối" },
       { character: "豆", cardReading: "まめ", glossVi: "đậu" },
@@ -51,7 +69,7 @@ const groups = [
       { character: "鶏", cardReading: "にわとり", glossVi: "gà" }
     ]
   }
-] as const;
+];
 
 async function main() {
   const env = parseServerEnv(process.env);
@@ -89,13 +107,14 @@ async function main() {
             position: index + 1,
             cardReading: member.cardReading,
             glossVi: member.glossVi,
-            illustrationAssetId: null
+            illustrationAssetId: member.illustrationAssetId ?? null
           },
           update: {
             groupId: savedGroup.id,
             position: index + 1,
             cardReading: member.cardReading,
-            glossVi: member.glossVi
+            glossVi: member.glossVi,
+            illustrationAssetId: member.illustrationAssetId ?? null
           },
           where: { kanjiId: kanji.id }
         });
