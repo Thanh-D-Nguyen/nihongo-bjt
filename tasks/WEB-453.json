@@ -43,7 +43,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "READY_TO_CLOSE",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -84,6 +84,11 @@
       "state": "READY_TO_CLOSE",
       "at": "2026-12-01T07:59:16.263Z",
       "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-01T08:02:46.340Z",
+      "head": "6a857a60ff4718171a228bcab50cdde982500173"
     }
   ],
   "evidence": [
@@ -232,5 +237,22 @@
       "fingerprint": "df97e7d329e0d0ca3f54995461622a9fd1522806e8da320cdfca804b069e5304"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-01T08:02:46.311Z",
+    "head": "6a857a60ff4718171a228bcab50cdde982500173",
+    "fingerprint": "df97e7d329e0d0ca3f54995461622a9fd1522806e8da320cdfca804b069e5304",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/content/seed-kanji-theme-groups-data.ts": "0dbfdcd0557c711d104bb2bfce61d3e5f86134de",
+      "database/scripts/seeds/content/seed-kanji-theme-groups.ts": "a50f5425facff51480c39851d2a8eaf342f22cfb",
+      "scripts/seed-kanji-theme-groups.test.ts": "2e73efb72135eb9f7059b151e63bf98e459ea104"
+    }
+  }
 }
