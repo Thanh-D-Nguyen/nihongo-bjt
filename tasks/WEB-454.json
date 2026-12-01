@@ -1,0 +1,315 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-454",
+  "title": "Kanji illustrated card grid (Phase 1+2) — retroactive lifecycle coverage",
+  "start_head": "9bccc0e651b80cc23933926763bc47031735f4f8",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The kanji illustrated card grid feature (Phase 1 web grid + Phase 2 first illustrated card) was committed on 2026-12-01 without lifecycle task records, so CI's lifecycle check fails: 22 changed files are UNOWNED and WEB-452 is STALE because the kanji commits changed apps/web/messages/*.json after WEB-452 closed. The feature itself is complete and tested; this task adopts the changes retroactively as a characterization task.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 31 owned files of the kanji feature range 9bccc0e6..665bb4bd (Go handler + asset registry + tests, web kanji page/components/lib + tests, messages en/ja/vi, Prisma schema + migration, generated client, seed script + seed data + seed guard test, docs, package.json) are owned by this closed task at their current content hashes, so the lifecycle check over 66be7982..HEAD reports no UNOWNED files and WEB-452 is no longer STALE. Disclosure: the generated Prisma client in this range was regenerated and, besides the two kanji models, also syncs three pre-existing source-schema models (ImageSearchCache, DeckReport, DeckAuthorBlock) that were already in packages/database/prisma/schema.prisma at the base but missing from the generated client; the source schema diff in this range is kanji-only."
+      },
+      {
+        "id": "AC2",
+        "text": "The asset registry behavior is pinned by tests: TestKanjiIllustrationURLResolution passes as this task's green target, and a mutation breaking registry lookup makes it fail with the expected message (sensitivity); TestKanjiGroupsReturnsSeededCards passes as part of the suite_go evidence (full Go suite, 0 failures)."
+      },
+      {
+        "id": "AC3",
+        "text": "Web contract tests for the kanji grid (kanji-groups-client.contract.test.tsx, kana-romaji.test.ts, reference-redirects.test.ts) pass"
+      },
+      {
+        "id": "AC4",
+        "text": "Full verification suites required by the harness for this classification pass (verify)"
+      },
+      {
+        "id": "AC5",
+        "text": "Disclosure: the Go asset registry (apps/api-go/internal/httpserver/kanji_illustration_assets.go) still resolves the technique-test id test/fluent-emoji-3d/egg to its pinned Fluent Emoji URL; it is inert in production because the seed after WEB-453 assigns no illustrationAssetId to any member, so no database row references the id and clients render the placeholder. Removing the registry entry and correcting the stale wording in docs/kanji-illustrations/TEST-ASSET-FLUENT-EMOJI.md is left to a future cleanup task."
+      }
+    ],
+    "expected_behavior": "Kanji theme groups are served by the Go API with optional illustrationUrl per member; the web kanji page renders illustrated cards when a URL resolves and the typographic placeholder otherwise; the seed assigns no illustrationAssetId after WEB-453.",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the kanji feature commits (385f9202, f5e5e585) and the WEB-453 seed fix (6a857a60); the database migration 20261129120000_kanji_theme_groups is additive (new tables), so rollback of code does not require a data migration — drop the kanji theme group tables only if a full feature rollback is executed, after backing up. This WEB-454 record itself is documentation-only and can be reverted freely."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DATABASE",
+      "UI_ONLY",
+      "GENERATED",
+      "DEPENDENCY_METADATA",
+      "DOC_ONLY",
+      "TEST_ONLY"
+    ],
+    "change_kind": "characterization",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/httpserver/kanji_illustration_assets.go",
+      "find": "asset, ok := kanjiIllustrationAssets[*assetID]",
+      "replace": "asset, ok := kanjiIllustrationAssets[*assetID+\"-mutated\"]"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/httpserver",
+        "test": "TestKanjiIllustrationURLResolution",
+        "expect": "test egg assetId should resolve to a URL"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [
+    {
+      "finding": "assertions_reduced:apps/web/app/[locale]/search/reference-redirects.test.ts",
+      "reason": "Intentional behavior change, not a weakening: WEB-446's test asserted /kanji list redirects to /search; the Phase 1 kanji grid (385f9202) replaced that redirect with a real page, so the /kanji case was removed from the redirect assertions. The remaining assertions still cover /dictionary, /grammar, /saved and /search/history across vi/ja/en, the test file passes in the web suite, and the removal is reviewed as part of this task's independent review."
+    }
+  ],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-01T09:10:36.582Z",
+      "head": "9bccc0e651b80cc23933926763bc47031735f4f8"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-01T09:10:42.137Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-01T09:10:49.019Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-01T09:17:08.644Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-01T09:48:07.524Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-01T11:33:46.794Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-01T11:34:01.867Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-01T09:12:17.409Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/kanji_illustration_assets.go",
+        "find": "asset, ok := kanjiIllustrationAssets[*assetID]",
+        "replace": "asset, ok := kanjiIllustrationAssets[*assetID+\"-mutated\"]"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiIllustrationURLResolution)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiIllustrationURLResolution",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestKanjiIllustrationURLResolution kanji_illustration_assets_test.go:23: test egg assetId should resolve to a URL --- FAIL: TestKanjiIllustrationURLResolution (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestKanjiIllustrationURLResolution": "test egg assetId should resolve to a URL"
+      },
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-01T09:17:03.143Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiIllustrationURLResolution)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiIllustrationURLResolution",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-01T09:25:41.308Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1860,
+        "executed": 1860,
+        "passed": 1860,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-01T09:32:14.746Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 944,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-01T09:48:02.864Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1860,
+        "executed": 1860,
+        "passed": 1860,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1860 passed, 0 allowed skip(s)",
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-01T09:52:54.006Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 944,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-01T11:33:41.210Z",
+      "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+      "kind": "review",
+      "mode": "human",
+      "reviewer": "independent-reviewer-subagent",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Second independent review (fresh session) APPROVE after first review REJECTed. One non-blocking P3 note: the failing step of the first suite_go run (exit 1, 2026-12-01T09:25:41Z) is not identified in the record; the complete passing re-run of verify-go.sh (evidence seq 5, exit 0, under set -euo pipefail through gofmt, vet, go test, race, ARM64 build) proves every step.",
+      "attested": true,
+      "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-01T11:34:01.832Z",
+    "head": "665bb4bdc522732508bfcf8f9816e42a57ca71b5",
+    "fingerprint": "ea4bac37d7adba1d407396433d649255599123c97cad0a8f82ec2b956dd33f3e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_kanji_groups.go": "aa9122df660fd5b71348a1723584f20c0c4a0bcf",
+      "apps/api-go/internal/httpserver/handler_kanji_groups_test.go": "57d95c59e4e698c6079d8859e819b3925a14b733",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets.go": "ab2bdaa4b830e1660d9afd8289948b5dd7e75a0d",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets_test.go": "b9029f28bded8c1869063d9021917fa6de77fc00",
+      "apps/api-go/internal/httpserver/server.go": "3f675a1c4b2f702638218c1bad3098c13036960f",
+      "apps/web/app/[locale]/kanji/_components/kanji-groups-client.contract.test.tsx": "f1f8d2c63827ce5fe0d9ad57e1459488b3469044",
+      "apps/web/app/[locale]/kanji/_components/kanji-groups-client.tsx": "ac686e8192143380ea753ec7791143c695006937",
+      "apps/web/app/[locale]/kanji/_components/kanji-illustrated-card.tsx": "bff740a32672236f39c2f759884156ee3b11d7eb",
+      "apps/web/app/[locale]/kanji/_lib/kana-romaji.test.ts": "ff86497a5060638952ef2d1f76903d7a4128973c",
+      "apps/web/app/[locale]/kanji/_lib/kana-romaji.ts": "474a2ffb5218cfe15d1141d35cd2573c7f298bf0",
+      "apps/web/app/[locale]/kanji/page.tsx": "494c256733da83b07a43e5a03cc6ace1be5f07c4",
+      "apps/web/app/[locale]/search/reference-redirects.test.ts": "3f029e9064d2dafa78609fae23e5c04c07951e75",
+      "apps/web/app/globals.css": "d4365182d51fc63863cd8b748f8ec15a0ff88a36",
+      "apps/web/messages/en.json": "2d714af76fe252e3d130e920d8d804a64595dbd7",
+      "apps/web/messages/ja.json": "bb2264d6f49b02d5064d2fe545f7b7286bf52180",
+      "apps/web/messages/vi.json": "1bfd4b194c542f7371db5925da76b2e9a6341a10",
+      "database/scripts/seeds/content/seed-kanji-theme-groups-data.ts": "0dbfdcd0557c711d104bb2bfce61d3e5f86134de",
+      "database/scripts/seeds/content/seed-kanji-theme-groups.ts": "a50f5425facff51480c39851d2a8eaf342f22cfb",
+      "docs/api-route-inventory.json": "97a95dfe3ae2f75d153a423ee64f2b581096a13b",
+      "docs/kanji-illustrations/TEST-ASSET-FLUENT-EMOJI.md": "e21df536d07dcf71699714209c60ba7d16803f44",
+      "docs/openapi.json": "b0e3522a9d18d995058336ed459f523a69ae5e5c",
+      "package.json": "bbb52521e8a0f91c859c3d4dc85075a2c4bc77b2",
+      "packages/database/generated/client/edge.js": "f8f6b453278649e34bda121e182d9ac112321bf3",
+      "packages/database/generated/client/index-browser.js": "b4134d1f6d754552a68f24290fbe28f4aec9f493",
+      "packages/database/generated/client/index.d.ts": "9533651db6fca07c439620c32f95cf80549d3095",
+      "packages/database/generated/client/index.js": "b1e7deeb0bb6ac02f12ea6f967d4089e1028a150",
+      "packages/database/generated/client/package.json": "2096ecc4be2d1bf75c47ecbd3fd5f0224101ce35",
+      "packages/database/generated/client/schema.prisma": "f2c3b1f2fcb4f43a6a06ece5952185d318c919da",
+      "packages/database/prisma/migrations/20261129120000_kanji_theme_groups/migration.sql": "4738408c5336dcf3beeb99546320f3c496947a0a",
+      "packages/database/prisma/schema.prisma": "0b8683cf31fed379b4a02ab1defdeea287f99e1d",
+      "scripts/seed-kanji-theme-groups.test.ts": "2e73efb72135eb9f7059b151e63bf98e459ea104"
+    }
+  }
+}
