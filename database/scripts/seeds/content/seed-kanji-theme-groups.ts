@@ -4,78 +4,22 @@ import { config as loadEnv } from "dotenv";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { KANJI_THEME_GROUPS } from "./seed-kanji-theme-groups-data.js";
+
 loadEnv({ path: resolve(dirname(fileURLToPath(import.meta.url)), "../../../../.env") });
 
-// Phase 1 seed for the illustrated thematic kanji card grid (SPEC 6.1,
-// scoped to 2 groups). glossVi is the everyday Vietnamese gloss shown as the
-// card's primary meaning; cardReading is the single kana reading shown on
-// the card face (SPEC 3.2 — kun'yomi for concrete standalone nouns).
-// illustrationAssetId stays null except for 卵, which carries the Phase 2
-// TECHNIQUE-TEST asset (Microsoft Fluent Emoji 3D egg, MIT, pinned — see
-// docs/kanji-illustrations/TEST-ASSET-FLUENT-EMOJI.md). It exists only to
-// prove the illustration pipeline end to end and must be replaced by
-// original watercolor art before production; every other card still
-// renders the typographic radical placeholder.
-interface SeedGroupMember {
-  character: string;
-  cardReading: string;
-  glossVi: string;
-  illustrationAssetId?: string;
-}
-
-const groups: {
-  slug: string;
-  titleVi: string;
-  titleJa: string;
-  dayIndex: number;
-  sortOrder: number;
-  members: SeedGroupMember[];
-}[] = [
-  {
-    slug: "an-uong",
-    titleVi: "Ăn uống",
-    titleJa: "食べ物・飲み物",
-    dayIndex: 1,
-    sortOrder: 1,
-    members: [
-      { character: "米", cardReading: "こめ", glossVi: "gạo" },
-      { character: "水", cardReading: "みず", glossVi: "nước" },
-      { character: "茶", cardReading: "ちゃ", glossVi: "trà" },
-      { character: "酒", cardReading: "さけ", glossVi: "rượu" },
-      { character: "肉", cardReading: "にく", glossVi: "thịt" },
-      { character: "卵", cardReading: "たまご", glossVi: "trứng", illustrationAssetId: "test/fluent-emoji-3d/egg" },
-      { character: "魚", cardReading: "さかな", glossVi: "cá" },
-      { character: "塩", cardReading: "しお", glossVi: "muối" },
-      { character: "豆", cardReading: "まめ", glossVi: "đậu" },
-      { character: "麦", cardReading: "むぎ", glossVi: "lúa mì" }
-    ]
-  },
-  {
-    slug: "dong-vat",
-    titleVi: "Động vật",
-    titleJa: "動物",
-    dayIndex: 2,
-    sortOrder: 2,
-    members: [
-      { character: "猫", cardReading: "ねこ", glossVi: "mèo" },
-      { character: "犬", cardReading: "いぬ", glossVi: "chó" },
-      { character: "鳥", cardReading: "とり", glossVi: "chim" },
-      { character: "牛", cardReading: "うし", glossVi: "bò" },
-      { character: "馬", cardReading: "うま", glossVi: "ngựa" },
-      { character: "羊", cardReading: "ひつじ", glossVi: "cừu" },
-      { character: "豚", cardReading: "ぶた", glossVi: "lợn, heo" },
-      { character: "兎", cardReading: "うさぎ", glossVi: "thỏ" },
-      { character: "熊", cardReading: "くま", glossVi: "gấu" },
-      { character: "鶏", cardReading: "にわとり", glossVi: "gà" }
-    ]
-  }
-];
-
+// Phase 1 seed for the illustrated thematic kanji card grid. The seed data
+// itself lives in seed-kanji-theme-groups-data.ts (side-effect free, unit
+// tested). illustrationAssetId stays null for every member: the Phase 2
+// technique-test asset (Microsoft Fluent Emoji 3D egg) was removed from
+// the seed by WEB-453 before the production merge — production cards
+// render the typographic radical placeholder until original watercolor
+// art lands.
 async function main() {
   const env = parseServerEnv(process.env);
   const prisma = createPrismaClient(env.DATABASE_URL);
   try {
-    for (const group of groups) {
+    for (const group of KANJI_THEME_GROUPS) {
       const savedGroup = await prisma.kanjiThemeGroup.upsert({
         create: {
           slug: group.slug,

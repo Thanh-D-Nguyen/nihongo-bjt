@@ -1,0 +1,236 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-453",
+  "title": "Remove technique-test illustration asset from kanji card seed before production",
+  "start_head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Seed file seed-kanji-theme-groups.ts no longer assigns any illustrationAssetId; the 卵 member seeds with illustrationAssetId null on both create and update paths"
+      },
+      {
+        "id": "AC2",
+        "text": "No production seed data references the test/fluent-emoji-3d/egg asset id"
+      },
+      {
+        "id": "AC3",
+        "text": "Web test suite and typecheck remain green after the change"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the WEB-453 commit(s) on the branch (git revert) to restore the previous seed file; the seed is idempotent (upsert), so re-running pnpm seed:kanji-groups after a revert restores the prior illustrationAssetId values in the database. No schema or migration change is involved, so rollback needs no data migration. If production was already seeded with null, re-running the reverted seed restores the test asset id on both create and update paths."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/seed-kanji-theme-groups.test.ts",
+      "test": "kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+      "expect": "expected 'test/fluent-emoji-3d/egg' to be null"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "READY_TO_CLOSE",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-01T07:52:59.349Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-01T07:53:01.959Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-01T07:53:15.570Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-01T07:54:24.521Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-01T07:55:54.293Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-01T07:56:01.126Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-01T07:56:06.714Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-01T07:59:16.263Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-01T07:54:23.510Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "NOT_FOUND",
+          "excerpt": "test file database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts was not collected",
+          "valid": false,
+          "reason": "test not found/collected"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)": "fails because the 卵 member still carries illustrationAssetId test/fluent-emoji-3d/egg"
+      },
+      "fingerprint": "10ce39894d9c6c09ad65d1fc22b3415fc6e358fa419f4fce30171e1099e8e19c"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-01T07:55:10.911Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "NOT_FOUND",
+          "excerpt": "test file database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts was not collected",
+          "valid": false,
+          "reason": "test not found/collected"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)": "fails because the egg member still carries the test illustrationAssetId"
+      },
+      "fingerprint": "10ce39894d9c6c09ad65d1fc22b3415fc6e358fa419f4fce30171e1099e8e19c"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-01T07:55:53.789Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run scripts/seed-kanji-theme-groups.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "NOT_FOUND",
+          "excerpt": "test file database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts was not collected",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "vitest:scripts/seed-kanji-theme-groups.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'test/fluent-emoji-3d/egg' to be null",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"fails because the egg member still carries illustrationAssetId test/fluent-emoji-3d/egg\""
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/content/seed-kanji-theme-groups-data.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)": "fails because the egg member still carries the test illustrationAssetId",
+        "vitest:scripts/seed-kanji-theme-groups.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)": "fails because the egg member still carries illustrationAssetId test/fluent-emoji-3d/egg"
+      },
+      "fingerprint": "cf581ed1427d936b0aecfdd0cf62fe8dd787d793bc034977d911ac14fc64bc09"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-01T07:56:00.678Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/seed-kanji-theme-groups.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/seed-kanji-theme-groups.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'test/fluent-emoji-3d/egg' to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/seed-kanji-theme-groups.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)": "expected 'test/fluent-emoji-3d/egg' to be null"
+      },
+      "fingerprint": "cf581ed1427d936b0aecfdd0cf62fe8dd787d793bc034977d911ac14fc64bc09"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-01T07:56:06.337Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/seed-kanji-theme-groups.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/seed-kanji-theme-groups.test.ts::kanji theme group seed data > never assigns an illustration asset in seed data (production safety)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "df97e7d329e0d0ca3f54995461622a9fd1522806e8da320cdfca804b069e5304"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-01T07:59:15.914Z",
+      "head": "f5e5e5854c90848d2c402c97e2cccf90f418a968",
+      "kind": "review",
+      "mode": "human",
+      "reviewer": "independent-reviewer-subagent",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "attested": true,
+      "fingerprint": "df97e7d329e0d0ca3f54995461622a9fd1522806e8da320cdfca804b069e5304"
+    }
+  ],
+  "closed": null
+}
