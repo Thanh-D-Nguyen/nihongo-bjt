@@ -232,13 +232,14 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	}
 
 	// Mirror into client_review_attempt so iOS devices pulling attempts also receive Web reviews.
-	var deckID, deckCardID string
-	mirrorErr := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text
+	var deckID, deckCardID, frontText, reading, backText string
+	mirrorErr := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text, fv.front_text, COALESCE(fv.reading, ''), fv.back_text
 		FROM learning.user_flashcard uf
+		JOIN learning.flashcard_variant fv ON fv.id = uf.card_id
 		JOIN learning.deck_card dc ON dc.card_id = uf.card_id AND dc.deleted_at IS NULL
 		JOIN learning.deck d ON d.id = dc.deck_id AND d.status = 'active' AND (d.owner_user_id = $2 OR d.visibility = 'public')
 		WHERE uf.id = $1 AND uf.user_id = $2
-		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID)
+		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID, &frontText, &reading, &backText)
 	if mirrorErr == nil {
 		attemptResult := "remembered"
 		hints := []string{}
@@ -247,11 +248,12 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 		} else if grade == GradeHard {
 			hints = []string{"reading"}
 		}
+		contentVer := ComputeCardContentVersion(frontText, reading, backText)
 		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
 			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
+			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9)
 			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
-			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, input.ElapsedMs, input.ReviewedAt,
+			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, contentVer, input.ElapsedMs, input.ReviewedAt,
 		); err != nil {
 			return fmt.Errorf("flashcardreview: mirror web attempt: %w", err)
 		}

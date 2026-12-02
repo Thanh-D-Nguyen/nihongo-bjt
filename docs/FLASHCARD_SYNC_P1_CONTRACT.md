@@ -166,6 +166,10 @@ Append-only multi-skill FSRS attempt log push (all 3 iOS skills: `recognition`, 
 }
 ```
 
+- **Per-Item Status Semantics:**
+  - `ok: true, status: "applied" | "duplicate" | "superseded", serverSeq: <int64>` — accepted and persisted (or already persisted).
+  - `ok: false, status: "not_found" | "invalid", error: "<reason>"` — permanent validation error or unauthorized/missing card; transient internal errors omit `status` so clients retry safely.
+
 ---
 
 ### 3.4 `GET /api/flashcards/reviews/attempts`
@@ -175,8 +179,8 @@ Pull learner review attempts ordered monotonically by `server_seq ASC`. Because 
 - **Auth:** `LearnerGuard`
 - **Query Params:**
   - `afterSeq` (optional `int64 >= 0`, default `0`)
-  - `limit` (optional `1..500`, default `500`)
-- **Errors:** `400 Bad Request` on negative/non-integer `afterSeq` or invalid `limit`.
+  - `limit` (optional `1..500`, default `500`; values `> 500` are clamped to `500`)
+- **Errors:** `400 Bad Request` on negative/non-integer `afterSeq` or non-positive/non-integer `limit`.
 - **Response `200 OK`:**
 
 ```json
@@ -202,7 +206,7 @@ Pull learner review attempts ordered monotonically by `server_seq ASC`. Because 
 }
 ```
 
-*(Note: Web reviews submitted via `POST /api/flashcards/reviews/{userFlashcardId}` are also mirrored into `client_review_attempt` with `clientMutationId = "web/<reviewEventId>"`, so iOS devices pull Web reviews automatically.)*
+*(Note: Web reviews submitted via `POST /api/flashcards/reviews/{userFlashcardId}` and batch self-ratings submitted via `POST /api/flashcards/reviews/batch` are mirrored into `client_review_attempt` with `contentVersion = sha256(frontText + "\x1f" + reading + "\x1f" + backText)` matching iOS `StudyCard.contentVersion`, so iOS devices pull Web reviews automatically.)*
 
 ---
 
@@ -264,7 +268,7 @@ Pull delta of learner-owned decks and their cards (including archived deck tombs
 - **Auth:** `LearnerGuard`
 - **Query Params:**
   - `cursor` (optional opaque base64url token; pass `""` for cold restore)
-  - `limit` (optional `1..100`, default `50`)
+  - `limit` (optional `1..100`, default `50`; values `> 100` are clamped to `100`)
 - **Response `200 OK`:**
 
 ```json
@@ -279,6 +283,7 @@ Pull delta of learner-owned decks and their cards (including archived deck tombs
       "visibility": "private",
       "status": "active",
       "updatedAt": "2026-12-02T09:30:00.456Z",
+      "clientUpdatedAt": "2026-12-02T09:30:00.123Z",
       "cards": [
         {
           "deckCardId": "550e8400-...",
@@ -294,7 +299,7 @@ Pull delta of learner-owned decks and their cards (including archived deck tombs
             "mimeType": "image/jpeg",
             "readUrl": "/api/media/.../private-preview"
           },
-          "updatedAt": "2026-12-02T09:30:00.456Z",
+          "updatedAt": "2026-12-02T09:30:00.123Z",
           "deletedAt": null
         }
       ]
@@ -305,7 +310,7 @@ Pull delta of learner-owned decks and their cards (including archived deck tombs
 }
 ```
 
-- **Errors:** `400 Bad Request` on malformed `cursor` or invalid `limit`; `401 Unauthorized`.
+- **Errors:** `400 Bad Request` on malformed `cursor` or non-positive/non-integer `limit`; `401 Unauthorized`.
 
 ---
 

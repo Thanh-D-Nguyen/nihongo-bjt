@@ -2,6 +2,8 @@ package flashcardreview
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
@@ -10,6 +12,14 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 )
+
+// ComputeCardContentVersion computes the deterministic 64-character lowercase SHA-256 hex digest
+// of front + "\x1f" + reading + "\x1f" + back, matching iOS StudyCard.contentVersion identically.
+func ComputeCardContentVersion(frontText, reading, backText string) string {
+	joined := frontText + "\x1f" + reading + "\x1f" + backText
+	sum := sha256.Sum256([]byte(joined))
+	return hex.EncodeToString(sum[:])
+}
 
 const (
 	// SyncVersion is the current multi-device flashcard sync protocol version.
@@ -139,14 +149,18 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "deckCardId or userFlashcardId is required"}
 	}
 	if item.DeckCardID != "" {
-		if _, err := uuid.Parse(item.DeckCardID); err != nil {
+		parsedDC, err := uuid.Parse(item.DeckCardID)
+		if err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid deckCardId"}
 		}
+		item.DeckCardID = parsedDC.String()
 	}
 	if item.UserFlashcardID != "" {
-		if _, err := uuid.Parse(item.UserFlashcardID); err != nil {
+		parsedUF, err := uuid.Parse(item.UserFlashcardID)
+		if err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid userFlashcardId"}
 		}
+		item.UserFlashcardID = parsedUF.String()
 	}
 	reviewedAt, err := validateReviewTimestamp(item.ReviewedAt, now)
 	if err != nil {
@@ -171,9 +185,10 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 	}
 
-	var ufID, cardID, deckID, deckCardID string
+	var ufID, cardID, deckID, deckCardID, frontText, reading, backText string
 	if item.UserFlashcardID != "" {
-		const byUF = `SELECT uf.id::text, uf.card_id::text, COALESCE(dc.deck_id::text, ''), COALESCE(dc.id::text, '')
+		const byUF = `SELECT uf.id::text, uf.card_id::text, COALESCE(dc.deck_id::text, ''), COALESCE(dc.id::text, ''),
+			fv.front_text, COALESCE(fv.reading, ''), fv.back_text
 			FROM learning.user_flashcard uf
 			JOIN learning.flashcard_variant fv ON fv.id = uf.card_id AND fv.status = 'active'
 			LEFT JOIN LATERAL (
@@ -183,20 +198,21 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 				ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1
 			) dc ON true
 			WHERE uf.id = $1 AND uf.user_id = $2 AND dc.id IS NOT NULL`
-		if err := tx.QueryRow(ctx, byUF, item.UserFlashcardID, userID).Scan(&ufID, &cardID, &deckID, &deckCardID); err != nil {
+		if err := tx.QueryRow(ctx, byUF, item.UserFlashcardID, userID).Scan(&ufID, &cardID, &deckID, &deckCardID, &frontText, &reading, &backText); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "not_found", Error: "user flashcard not found"}
 			}
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
 	} else {
-		const byDC = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text
+		const byDC = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text,
+			fv.front_text, COALESCE(fv.reading, ''), fv.back_text
 			FROM learning.deck_card dc
 			JOIN learning.deck d ON d.id = dc.deck_id
 			JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
 			WHERE dc.id = $1 AND dc.deleted_at IS NULL AND d.status = 'active' AND fv.status = 'active'
 			  AND (d.owner_user_id = $2 OR d.visibility = 'public')`
-		if err := tx.QueryRow(ctx, byDC, item.DeckCardID, userID).Scan(&deckID, &deckCardID, &cardID); err != nil {
+		if err := tx.QueryRow(ctx, byDC, item.DeckCardID, userID).Scan(&deckID, &deckCardID, &cardID, &frontText, &reading, &backText); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
 				return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "not_found", Error: "card not found"}
 			}
@@ -210,6 +226,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
 	}
+	contentVer := ComputeCardContentVersion(frontText, reading, backText)
 
 	// Lock user_flashcard row for serialized FSRS update.
 	var currentState, algorithm string
@@ -243,7 +260,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		if tag.RowsAffected() == 0 {
 			return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 		}
-		if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, grade, item.ElapsedMs, reviewedAt); err != nil {
+		if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt); err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
 		if err := tx.Commit(ctx); err != nil {
@@ -281,7 +298,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
-	if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, grade, item.ElapsedMs, reviewedAt); err != nil {
+	if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt); err != nil {
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
@@ -291,7 +308,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 	return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "applied"}
 }
 
-func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mutID, deckID, deckCardID string, grade FSRSGrade, elapsedMs *int, reviewedAt time.Time) error {
+func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mutID, deckID, deckCardID, contentVersion string, grade FSRSGrade, elapsedMs *int, reviewedAt time.Time) error {
 	if deckID == "" || deckCardID == "" {
 		return nil
 	}
@@ -304,9 +321,9 @@ func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mut
 	}
 	_, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
 		(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-		VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
+		VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9)
 		ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
-		userID, mutID, deckID, deckCardID, attemptResult, hints, elapsedMs, reviewedAt,
+		userID, mutID, deckID, deckCardID, attemptResult, hints, contentVersion, elapsedMs, reviewedAt,
 	)
 	return err
 }
@@ -324,24 +341,26 @@ func (s *Store) PushReviewAttemptsBatch(ctx context.Context, userID string, item
 func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item ReviewAttemptInput, now time.Time) ReviewAttemptBatchResult {
 	mutID := strings.TrimSpace(item.ClientMutationID)
 	if mutID == "" || len(mutID) > 128 {
-		return ReviewAttemptBatchResult{ClientMutationID: item.ClientMutationID, OK: false, Error: "clientMutationId is required (1..128 chars)"}
+		return ReviewAttemptBatchResult{ClientMutationID: item.ClientMutationID, OK: false, Status: "invalid", Error: "clientMutationId is required (1..128 chars)"}
 	}
-	if _, err := uuid.Parse(item.DeckCardID); err != nil {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "invalid deckCardId"}
+	parsedDC, err := uuid.Parse(item.DeckCardID)
+	if err != nil {
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid deckCardId"}
 	}
+	item.DeckCardID = parsedDC.String()
 	derivedSkill, ok := skillForAttemptResult(item.Result)
 	if !ok {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "invalid attempt result"}
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid attempt result"}
 	}
 	if item.Skill != "" && item.Skill != derivedSkill {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "skill does not match result"}
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "skill does not match result"}
 	}
 	if len(item.ContentVersion) > 64 {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "contentVersion too long (max 64 chars)"}
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "contentVersion too long (max 64 chars)"}
 	}
 	answeredAt, err := validateReviewTimestamp(item.AnsweredAt, now)
 	if err != nil {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: err.Error()}
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: err.Error()}
 	}
 	hints := item.Hints
 	if hints == nil {
@@ -483,6 +502,7 @@ func (s *Store) PullReviewAttempts(ctx context.Context, userID string, afterSeq 
 		if rec.Hints == nil {
 			rec.Hints = []string{}
 		}
+		rec.AnsweredAt = rec.AnsweredAt.UTC()
 		items = append(items, rec)
 	}
 	if err := rows.Err(); err != nil {

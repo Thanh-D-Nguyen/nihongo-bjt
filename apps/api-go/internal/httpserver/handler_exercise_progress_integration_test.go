@@ -1,11 +1,14 @@
 package httpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 	"time"
 
@@ -180,35 +183,38 @@ func TestExercisesDailyProgressInvalidTimezoneFallsBackToUTC(t *testing.T) {
 		_, _ = db.Exec(context.Background(), `DELETE FROM profile.user_profile WHERE id = $1`, userID)
 	})
 
-	originalLocal := time.Local
-	appNow := time.Now()
-	localOffset := 23 * time.Hour
-	if appNow.In(time.FixedZone("test local", int(localOffset.Seconds()))).Format("2006-01-02") == appNow.UTC().Format("2006-01-02") {
-		localOffset = -23 * time.Hour
-	}
-	time.Local = time.FixedZone("test local", int(localOffset.Seconds()))
-	defer func() { time.Local = originalLocal }()
 	nowUTC := time.Now().UTC()
-	completion := time.Date(nowUTC.Year(), nowUTC.Month(), nowUTC.Day(), 12, 0, 0, 0, time.UTC)
+	dayStartUTC := time.Date(nowUTC.Year(), nowUTC.Month(), nowUTC.Day(), 0, 0, 0, 0, time.UTC)
+	dayEndUTC := dayStartUTC.AddDate(0, 0, 1)
 	if _, err := db.Exec(ctx, `UPDATE profile.user_profile SET timezone = 'Invalid/Zone', daily_goal_exercises = 4 WHERE id = $1`, userID); err != nil {
 		t.Fatalf("set invalid learner timezone: %v", err)
 	}
-	for _, questions := range []int{1, 2} {
+	for _, fixture := range []struct {
+		completedAt time.Time
+		questions   int
+	}{
+		{dayStartUTC.Add(-time.Second), 20},
+		{dayStartUTC.Add(time.Second), 1},
+		{dayEndUTC.Add(-time.Second), 2},
+		{dayEndUTC, 30},
+	} {
 		if _, err := db.Exec(ctx, `INSERT INTO exercise.exercise_session
 			(user_id, session_type, exercise_type, status, total_questions, correct_count, score, completed_at)
 			VALUES ($1, 'practice_tab', 'meaning_match', 'completed', $2, 1, $3, $4)`,
-			userID, questions, questions*10, completion); err != nil {
+			userID, fixture.questions, fixture.questions*10, fixture.completedAt); err != nil {
 			t.Fatalf("create UTC fallback session: %v", err)
 		}
 	}
 
+	var logBuf bytes.Buffer
+	logger := slog.New(slog.NewJSONHandler(&logBuf, nil))
 	store := session.NewStore(db)
 	token, err := store.CreateLearnerSession(ctx, userID, "integration-test", "127.0.0.1", time.Now().Add(time.Hour))
 	if err != nil {
 		t.Fatalf("create learner session: %v", err)
 	}
 	handler := authn.LearnerGuard(store, authn.DefaultGuardConfig(nil))(
-		getExercisesDailyProgressHandler(db, testLogger()),
+		getExercisesDailyProgressHandler(db, logger),
 	)
 	request := httptest.NewRequest(http.MethodGet, "/api/exercises/daily-progress", nil)
 	request.AddCookie(&http.Cookie{Name: "bjt_web_session", Value: token})
@@ -226,8 +232,11 @@ func TestExercisesDailyProgressInvalidTimezoneFallsBackToUTC(t *testing.T) {
 	if err := json.Unmarshal(response.Body.Bytes(), &progress); err != nil {
 		t.Fatalf("decode UTC fallback progress: %v", err)
 	}
-	wantDate := time.Now().UTC().Format("2006-01-02")
+	wantDate := dayStartUTC.Format("2006-01-02")
 	if progress.Date != wantDate || progress.Completed != 3 || progress.SessionCount != 2 || progress.TotalQuestions != 3 {
 		t.Fatalf("daily progress = %+v; want UTC date %s with 3 questions in two sessions", progress, wantDate)
+	}
+	if !strings.Contains(logBuf.String(), "invalid learner timezone for daily progress; using UTC") {
+		t.Fatalf("expected invalid-timezone UTC fallback warning in logs, got: %s", logBuf.String())
 	}
 }

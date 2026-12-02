@@ -84,17 +84,18 @@ type SyncCardInput struct {
 
 // DeckSyncSnapshot is the canonical post-merge representation of a deck and its cards (including tombstones).
 type DeckSyncSnapshot struct {
-	ID            string             `json:"id"`
-	ClientDeckKey *string            `json:"clientDeckKey,omitempty"`
-	TitleVi       string             `json:"titleVi"`
-	TitleJa       *string            `json:"titleJa,omitempty"`
-	DescriptionVi *string            `json:"descriptionVi,omitempty"`
-	DescriptionJa *string            `json:"descriptionJa,omitempty"`
-	Direction     string             `json:"direction"`
-	Visibility    string             `json:"visibility"`
-	Status        string             `json:"status"`
-	UpdatedAt     time.Time          `json:"updatedAt"`
-	Cards         []SyncCardSnapshot `json:"cards"`
+	ID              string             `json:"id"`
+	ClientDeckKey   *string            `json:"clientDeckKey,omitempty"`
+	TitleVi         string             `json:"titleVi"`
+	TitleJa         *string            `json:"titleJa,omitempty"`
+	DescriptionVi   *string            `json:"descriptionVi,omitempty"`
+	DescriptionJa   *string            `json:"descriptionJa,omitempty"`
+	Direction       string             `json:"direction"`
+	Visibility      string             `json:"visibility"`
+	Status          string             `json:"status"`
+	UpdatedAt       time.Time          `json:"updatedAt"`
+	ClientUpdatedAt *time.Time         `json:"clientUpdatedAt,omitempty"`
+	Cards           []SyncCardSnapshot `json:"cards"`
 }
 
 // SyncCardSnapshot is one card (active or soft-deleted tombstone) in DeckSyncSnapshot.
@@ -803,16 +804,21 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 func loadDeckSyncSnapshotTx(ctx context.Context, tx pgx.Tx, userID, deckID string) (*DeckSyncSnapshot, error) {
 	var snap DeckSyncSnapshot
 	const deckQ = `SELECT d.id::text, d.client_deck_key, d.title_vi, d.title_ja, d.description_vi, d.description_ja,
-		d.direction, d.visibility, d.status, d.updated_at
+		d.direction, d.visibility, d.status, d.updated_at, d.client_updated_at
 		FROM learning.deck d WHERE d.id = $1 AND d.owner_user_id = $2`
 	if err := tx.QueryRow(ctx, deckQ, deckID, userID).Scan(
 		&snap.ID, &snap.ClientDeckKey, &snap.TitleVi, &snap.TitleJa, &snap.DescriptionVi, &snap.DescriptionJa,
-		&snap.Direction, &snap.Visibility, &snap.Status, &snap.UpdatedAt,
+		&snap.Direction, &snap.Visibility, &snap.Status, &snap.UpdatedAt, &snap.ClientUpdatedAt,
 	); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: reload sync snapshot: %w", err)
 	}
+	snap.UpdatedAt = snap.UpdatedAt.UTC()
+	if snap.ClientUpdatedAt != nil {
+		u := snap.ClientUpdatedAt.UTC()
+		snap.ClientUpdatedAt = &u
+	}
 	snap.Cards = []SyncCardSnapshot{}
-	const cardsQ = `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at, dc.deleted_at,
+	const cardsQ = `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, COALESCE(dc.client_updated_at, dc.updated_at), dc.deleted_at,
 		fv.front_text, fv.back_text, fv.reading, fv.note,
 		img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 		FROM learning.deck_card dc
@@ -854,6 +860,11 @@ func scanSyncCardRow(rows pgx.Rows) (SyncCardSnapshot, error) {
 		&imageID, &mimeType, &status, &provider, &provenance, &rightsStatus,
 	); err != nil {
 		return SyncCardSnapshot{}, fmt.Errorf("flashcarddeck: scan sync card: %w", err)
+	}
+	c.UpdatedAt = c.UpdatedAt.UTC()
+	if c.DeletedAt != nil {
+		d := c.DeletedAt.UTC()
+		c.DeletedAt = &d
 	}
 	if imageID != nil {
 		c.PrimaryImage = &DeckCardImage{AssetID: *imageID, MimeType: *mimeType}
@@ -915,7 +926,7 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 	defer cancel()
 
 	const decksQ = `SELECT d.id::text, d.client_deck_key, d.title_vi, d.title_ja, d.description_vi, d.description_ja,
-		d.direction, d.visibility, d.status, d.updated_at
+		d.direction, d.visibility, d.status, d.updated_at, d.client_updated_at
 		FROM learning.deck d
 		WHERE d.owner_user_id = $1
 		  AND ($2::timestamptz IS NULL OR (d.updated_at, d.id) > ($2::timestamptz, $3::uuid))
@@ -932,9 +943,14 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 		var d DeckSyncSnapshot
 		if err := rows.Scan(
 			&d.ID, &d.ClientDeckKey, &d.TitleVi, &d.TitleJa, &d.DescriptionVi, &d.DescriptionJa,
-			&d.Direction, &d.Visibility, &d.Status, &d.UpdatedAt,
+			&d.Direction, &d.Visibility, &d.Status, &d.UpdatedAt, &d.ClientUpdatedAt,
 		); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: scan pull sync deck: %w", err)
+		}
+		d.UpdatedAt = d.UpdatedAt.UTC()
+		if d.ClientUpdatedAt != nil {
+			u := d.ClientUpdatedAt.UTC()
+			d.ClientUpdatedAt = &u
 		}
 		d.Cards = []SyncCardSnapshot{}
 		decks = append(decks, d)
@@ -956,7 +972,7 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 			deckIDs[i] = d.ID
 			idxByDeck[d.ID] = i
 		}
-		const batchCardsQ = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at, dc.deleted_at,
+		const batchCardsQ = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, COALESCE(dc.client_updated_at, dc.updated_at), dc.deleted_at,
 			fv.front_text, fv.back_text, fv.reading, fv.note,
 			img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 			FROM learning.deck_card dc
@@ -986,6 +1002,11 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 				&imageID, &mimeType, &status, &provider, &provenance, &rightsStatus,
 			); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: scan pull sync card: %w", err)
+			}
+			c.UpdatedAt = c.UpdatedAt.UTC()
+			if c.DeletedAt != nil {
+				d := c.DeletedAt.UTC()
+				c.DeletedAt = &d
 			}
 			if imageID != nil {
 				c.PrimaryImage = &DeckCardImage{AssetID: *imageID, MimeType: *mimeType}

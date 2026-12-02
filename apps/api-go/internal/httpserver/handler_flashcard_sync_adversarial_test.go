@@ -2,9 +2,12 @@ package httpserver
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -526,5 +529,174 @@ func TestAdversarialPullDeltaTombstonesAndCrossUserIsolation(t *testing.T) {
 	var deckTombDelta flashcarddeck.SyncChangesResponse
 	if err := json.Unmarshal(rrDeckTomb.Body.Bytes(), &deckTombDelta); err != nil || len(deckTombDelta.Decks) != 1 || deckTombDelta.Decks[0].Status != "archived" {
 		t.Fatalf("archived deck missing tombstone in pull delta: %+v err=%v", deckTombDelta, err)
+	}
+}
+
+func TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	reading := "かくにん"
+	deck, err := flashcarddeck.NewStore(db).CreateDeck(context.Background(), flashcarddeck.CreateDeckInput{
+		UserID: ownerID,
+		Name:   "Mirror ContentVersion Deck",
+		Cards:  []flashcarddeck.DeckCardInput{{FrontText: "確認", BackText: "xác nhận", Reading: &reading}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.client_review_attempt WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.review_event WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.user_flashcard WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck_card WHERE deck_id=$1`, deck.ID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1`, deck.ID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id=$1`, deck.ID)
+	})
+	detail, err := flashcarddeck.NewStore(db).GetDeck(context.Background(), ownerID, deck.ID)
+	if err != nil || len(detail.Cards) != 1 {
+		t.Fatalf("get deck: %+v err=%v", detail, err)
+	}
+	dcID, cardID := detail.Cards[0].ID, detail.Cards[0].Card.ID
+	var ufID string
+	if err := db.QueryRow(context.Background(), `SELECT id::text FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2`, ownerID, cardID).Scan(&ufID); err != nil {
+		t.Fatal(err)
+	}
+
+	sum := sha256.Sum256([]byte("確認\x1fかくにん\x1fxác nhận"))
+	wantVer := hex.EncodeToString(sum[:])
+
+	// 1. Web single review
+	if rr := audit159Wave7Request(t, router, ownerToken, http.MethodPost, "/api/flashcards/reviews/"+ufID, `{"rating":"good"}`, true); rr.Code != http.StatusOK {
+		t.Fatalf("web single review status=%d body=%s", rr.Code, rr.Body.String())
+	}
+	// 2. iOS BJTReviewSyncAPI batch review
+	batchBody := fmt.Sprintf(`{"items":[{"clientMutationId":"ios-batch/0","deckCardId":%q,"rating":"hard","reviewedAt":%q}]}`,
+		strings.ToUpper(dcID), time.Now().UTC().Format(time.RFC3339Nano))
+	if rr := audit159Wave7Request(t, router, ownerToken, http.MethodPost, "/api/flashcards/reviews/batch", batchBody, true); rr.Code != http.StatusOK {
+		t.Fatalf("batch review status=%d body=%s", rr.Code, rr.Body.String())
+	}
+
+	rrPull := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/reviews/attempts?afterSeq=0&limit=20", "", false)
+	var pulled flashcardreview.PullAttemptsResponse
+	if err := json.Unmarshal(rrPull.Body.Bytes(), &pulled); err != nil || len(pulled.Items) != 2 {
+		t.Fatalf("pull mirrored attempts: %+v err=%v", pulled, err)
+	}
+	for i, it := range pulled.Items {
+		if it.ContentVersion != wantVer {
+			t.Fatalf("mirrored attempt %d (%s) missing SHA-256 contentVersion: got %q, want %q", i, it.ClientMutationID, it.ContentVersion, wantVer)
+		}
+		if it.DeckCardID != strings.ToLower(dcID) {
+			t.Fatalf("mirrored attempt %d deckCardId not canonical lowercase: got %q", i, it.DeckCardID)
+		}
+	}
+}
+
+func TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	deck, err := flashcarddeck.NewStore(db).CreateDeck(context.Background(), flashcarddeck.CreateDeckInput{
+		UserID: ownerID,
+		Name:   "Attempts Refusal Status Deck",
+		Cards:  []flashcarddeck.DeckCardInput{{FrontText: "契約", BackText: "hợp đồng"}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.client_review_attempt WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.user_flashcard WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck_card WHERE deck_id=$1`, deck.ID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1`, deck.ID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id=$1`, deck.ID)
+	})
+	detail, err := flashcarddeck.NewStore(db).GetDeck(context.Background(), ownerID, deck.ID)
+	if err != nil || len(detail.Cards) != 1 {
+		t.Fatal(err)
+	}
+	dcID := detail.Cards[0].ID
+	tooOld := time.Now().UTC().Add(-4000 * 24 * time.Hour).Format(time.RFC3339)
+
+	body := fmt.Sprintf(`{"items":[
+		{"clientMutationId":"","deckCardId":%q,"result":"remembered"},
+		{"clientMutationId":"inv/1","deckCardId":"not-a-uuid","result":"remembered"},
+		{"clientMutationId":"inv/2","deckCardId":%q,"result":"unknown_result"},
+		{"clientMutationId":"inv/3","deckCardId":%q,"skill":"typedRecall","result":"remembered"},
+		{"clientMutationId":"inv/4","deckCardId":%q,"result":"remembered","contentVersion":%q},
+		{"clientMutationId":"inv/5","deckCardId":%q,"result":"remembered","answeredAt":%q}
+	]}`, dcID, dcID, dcID, dcID, strings.Repeat("a", 65), dcID, tooOld)
+
+	rr := audit159Wave7Request(t, router, ownerToken, http.MethodPost, "/api/flashcards/reviews/attempts:batch", body, true)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("attempts:batch status=%d body=%s", rr.Code, rr.Body.String())
+	}
+	var out struct {
+		Results []flashcardreview.ReviewAttemptBatchResult `json:"results"`
+	}
+	if err := json.Unmarshal(rr.Body.Bytes(), &out); err != nil || len(out.Results) != 6 {
+		t.Fatalf("decode attempts:batch: %+v err=%v", out, err)
+	}
+	for i, res := range out.Results {
+		if res.OK || res.Status != "invalid" {
+			t.Fatalf("permanent attempt validation refusal missing status=invalid at index %d: %+v", i, res)
+		}
+	}
+}
+
+func TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	deckID := uuid.NewString()
+	cardID := uuid.NewString()
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.user_flashcard WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck_card WHERE deck_id=$1`, deckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1`, deckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id=$1`, deckID)
+	})
+
+	t0 := time.Now().UTC().Add(-5 * time.Minute).Truncate(time.Millisecond)
+	pushBody := fmt.Sprintf(`{
+		"titleVi":"Clock Separation Deck",
+		"updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"時計","backText":"đồng hồ","position":0,"updatedAt":%q}]
+	}`, t0.Format(time.RFC3339Nano), cardID, t0.Format(time.RFC3339Nano))
+
+	rr := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, pushBody, true)
+	if rr.Code != http.StatusOK {
+		t.Fatalf("PUT sync deck status=%d body=%s", rr.Code, rr.Body.String())
+	}
+
+	type wireSnap struct {
+		ID              string     `json:"id"`
+		UpdatedAt       time.Time  `json:"updatedAt"`
+		ClientUpdatedAt *time.Time `json:"clientUpdatedAt"`
+		Cards           []struct {
+			DeckCardID string    `json:"deckCardId"`
+			UpdatedAt  time.Time `json:"updatedAt"`
+		} `json:"cards"`
+	}
+	var snap wireSnap
+	if err := json.Unmarshal(rr.Body.Bytes(), &snap); err != nil {
+		t.Fatal(err)
+	}
+	if snap.ClientUpdatedAt == nil || !snap.ClientUpdatedAt.Equal(t0) {
+		t.Fatalf("sync snapshot missing clientUpdatedAt LWW clock: got %v, want %v", snap.ClientUpdatedAt, t0)
+	}
+	if len(snap.Cards) != 1 || !snap.Cards[0].UpdatedAt.Equal(t0) {
+		t.Fatalf("sync card snapshot updatedAt did not preserve client LWW timestamp: got %+v, want %v", snap.Cards, t0)
+	}
+	if !snap.UpdatedAt.After(t0) {
+		t.Fatalf("deck watermark updatedAt should be server NOW() > t0: got %v", snap.UpdatedAt)
+	}
+
+	rrPull := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/sync/changes?cursor=&limit=50", "", false)
+	var delta struct {
+		Decks []wireSnap `json:"decks"`
+	}
+	if err := json.Unmarshal(rrPull.Body.Bytes(), &delta); err != nil || len(delta.Decks) != 1 {
+		t.Fatalf("pull sync changes: %+v err=%v", delta, err)
+	}
+	if delta.Decks[0].ClientUpdatedAt == nil || !delta.Decks[0].ClientUpdatedAt.Equal(t0) || !delta.Decks[0].Cards[0].UpdatedAt.Equal(t0) {
+		t.Fatalf("pull delta snapshot missing client LWW clocks: %+v", delta.Decks[0])
 	}
 }
