@@ -279,9 +279,11 @@ func TestAudit159Wave7FlashcardBatchReviewPersistsAndEnforcesCSRF(t *testing.T) 
 	if response.Code != http.StatusOK {
 		t.Fatalf("POST /api/flashcards/reviews/batch status=%d body=%s", response.Code, response.Body.String())
 	}
-	var results []flashcardreview.BatchReviewResult
-	if err := json.Unmarshal(response.Body.Bytes(), &results); err != nil || len(results) != 1 || !results[0].OK || results[0].ClientMutationID != "wave7" {
-		t.Fatalf("batch result=%+v err=%v", results, err)
+	var bodyResp struct {
+		Results []flashcardreview.BatchReviewResult `json:"results"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &bodyResp); err != nil || len(bodyResp.Results) != 1 || !bodyResp.Results[0].OK || bodyResp.Results[0].ClientMutationID != "wave7" || bodyResp.Results[0].Status != "applied" {
+		t.Fatalf("batch result=%+v err=%v raw=%s", bodyResp, err, response.Body.String())
 	}
 	var state string
 	var count int

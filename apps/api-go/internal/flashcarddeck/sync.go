@@ -1,0 +1,748 @@
+package flashcarddeck
+
+import (
+	"context"
+	"encoding/base64"
+	"errors"
+	"fmt"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
+)
+
+const maxFutureClockSkew = 60 * time.Second
+
+// SyncDeckInput is the payload for PUT /api/flashcards/sync/decks/{deckId}.
+type SyncDeckInput struct {
+	ClientMutationID    string          `json:"clientMutationId,omitempty"`
+	ClientDeckKey       *string         `json:"clientDeckKey,omitempty"`
+	TitleVi             string          `json:"titleVi"`
+	TitleJa             *string         `json:"titleJa,omitempty"`
+	DescriptionVi       *string         `json:"descriptionVi,omitempty"`
+	DescriptionJa       *string         `json:"descriptionJa,omitempty"`
+	Direction           string          `json:"direction,omitempty"`
+	Visibility          string          `json:"visibility,omitempty"`
+	UpdatedAt           *time.Time      `json:"updatedAt,omitempty"`
+	DeletedAt           *time.Time      `json:"deletedAt,omitempty"`
+	BaseServerUpdatedAt *time.Time      `json:"baseServerUpdatedAt,omitempty"`
+	Cards               []SyncCardInput `json:"cards,omitempty"`
+}
+
+// SyncCardInput is one card entry in PUT /api/flashcards/sync/decks/{deckId}.
+type SyncCardInput struct {
+	DeckCardID          string     `json:"deckCardId"`
+	ClientCardKey       *string    `json:"clientCardKey,omitempty"`
+	FrontText           string     `json:"frontText"`
+	BackText            string     `json:"backText"`
+	Reading             *string    `json:"reading,omitempty"`
+	Note                *string    `json:"note,omitempty"`
+	Position            int        `json:"position"`
+	PrimaryImageAssetID *string    `json:"primaryImageAssetId,omitempty"`
+	RemovePrimaryImage  bool       `json:"removePrimaryImage,omitempty"`
+	UpdatedAt           *time.Time `json:"updatedAt,omitempty"`
+	DeletedAt           *time.Time `json:"deletedAt,omitempty"`
+}
+
+// DeckSyncSnapshot is the canonical post-merge representation of a deck and its cards (including tombstones).
+type DeckSyncSnapshot struct {
+	ID            string             `json:"id"`
+	ClientDeckKey *string            `json:"clientDeckKey,omitempty"`
+	TitleVi       string             `json:"titleVi"`
+	TitleJa       *string            `json:"titleJa,omitempty"`
+	DescriptionVi *string            `json:"descriptionVi,omitempty"`
+	DescriptionJa *string            `json:"descriptionJa,omitempty"`
+	Direction     string             `json:"direction"`
+	Visibility    string             `json:"visibility"`
+	Status        string             `json:"status"`
+	UpdatedAt     time.Time          `json:"updatedAt"`
+	Cards         []SyncCardSnapshot `json:"cards"`
+}
+
+// SyncCardSnapshot is one card (active or soft-deleted tombstone) in DeckSyncSnapshot.
+type SyncCardSnapshot struct {
+	DeckCardID    string         `json:"deckCardId"`
+	CardID        string         `json:"cardId"`
+	ClientCardKey *string        `json:"clientCardKey,omitempty"`
+	Position      int            `json:"position"`
+	FrontText     string         `json:"frontText"`
+	BackText      string         `json:"backText"`
+	Reading       *string        `json:"reading,omitempty"`
+	Note          *string        `json:"note,omitempty"`
+	PrimaryImage  *DeckCardImage `json:"primaryImage,omitempty"`
+	UpdatedAt     time.Time      `json:"updatedAt"`
+	DeletedAt     *time.Time     `json:"deletedAt,omitempty"`
+}
+
+// SyncChangesResponse is returned by GET /api/flashcards/sync/changes.
+type SyncChangesResponse struct {
+	Decks      []DeckSyncSnapshot `json:"decks"`
+	NextCursor string             `json:"nextCursor"`
+	HasMore    bool               `json:"hasMore"`
+}
+
+func clampClientTimestamp(ts *time.Time, serverNow time.Time) time.Time {
+	if ts == nil || ts.IsZero() {
+		return serverNow
+	}
+	maxAllowed := serverNow.Add(maxFutureClockSkew)
+	if ts.After(maxAllowed) {
+		return maxAllowed
+	}
+	return ts.UTC()
+}
+
+func normalizeDeckDirection(raw string) string {
+	switch strings.TrimSpace(raw) {
+	case "vn_to_jp":
+		return "vn_to_jp"
+	case "both":
+		return "both"
+	default:
+		return "jp_to_vn"
+	}
+}
+
+func normalizeSyncVisibility(raw string) string {
+	if strings.TrimSpace(raw) == "public" {
+		return "public"
+	}
+	return "private"
+}
+
+func trimmedNullableString(p *string) *string {
+	if p == nil {
+		return nil
+	}
+	v := strings.TrimSpace(*p)
+	if v == "" {
+		return nil
+	}
+	return &v
+}
+
+// UpsertSyncDeck performs an idempotent, card-level LWW upsert of a learner-owned deck and its cards.
+// Cards already present on the server that are omitted from input.Cards are preserved untouched;
+// clients must send deletedAt != nil explicitly to tombstone a card.
+func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input SyncDeckInput) (*DeckSyncSnapshot, error) {
+	if _, err := uuid.Parse(deckID); err != nil {
+		return nil, fmt.Errorf("%w: deckId must be a valid UUID", ErrInvalidInput)
+	}
+	for _, c := range input.Cards {
+		if _, err := uuid.Parse(c.DeckCardID); err != nil {
+			return nil, fmt.Errorf("%w: card deckCardId must be a valid UUID", ErrInvalidInput)
+		}
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	defer cancel()
+
+	tx, err := s.db.Begin(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("flashcarddeck: begin sync tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	serverNow := time.Now().UTC()
+	deckClientUpdatedAt := clampClientTimestamp(input.UpdatedAt, serverNow)
+	clientDeckKey := trimmedNullableString(input.ClientDeckKey)
+	direction := normalizeDeckDirection(input.Direction)
+	visibility := normalizeSyncVisibility(input.Visibility)
+
+	type existingDeckRow struct {
+		id        string
+		ownerID   *string
+		status    string
+		updatedAt time.Time
+	}
+
+	var existing *existingDeckRow
+	var row existingDeckRow
+	err = tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, status, updated_at
+		FROM learning.deck WHERE id = $1 FOR UPDATE`, deckID).Scan(&row.id, &row.ownerID, &row.status, &row.updatedAt)
+	if err == nil {
+		if row.ownerID == nil || *row.ownerID != userID {
+			return nil, ErrNotOwner
+		}
+		existing = &row
+	} else if !errors.Is(err, pgx.ErrNoRows) {
+		return nil, fmt.Errorf("flashcarddeck: load sync deck: %w", err)
+	}
+
+	// If not found by deckId, check by (owner_user_id, client_deck_key) so system decks like
+	// "dictionary-saved" merge into one canonical deck across devices.
+	if existing == nil && clientDeckKey != nil {
+		var keyed existingDeckRow
+		kerr := tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, status, updated_at
+			FROM learning.deck WHERE owner_user_id = $1 AND client_deck_key = $2 AND status <> 'archived' FOR UPDATE`,
+			userID, *clientDeckKey).Scan(&keyed.id, &keyed.ownerID, &keyed.status, &keyed.updatedAt)
+		if kerr == nil {
+			existing = &keyed
+		} else if !errors.Is(kerr, pgx.ErrNoRows) {
+			return nil, fmt.Errorf("flashcarddeck: lookup deck by client key: %w", kerr)
+		}
+	}
+
+	targetDeckID := deckID
+	hasNewerActiveCard := false
+	if existing != nil {
+		targetDeckID = existing.id
+		for _, c := range input.Cards {
+			if c.DeletedAt == nil {
+				cardTs := clampClientTimestamp(c.UpdatedAt, serverNow)
+				if cardTs.After(existing.updatedAt) {
+					hasNewerActiveCard = true
+					break
+				}
+			}
+		}
+	}
+
+	if existing == nil {
+		titleVi := strings.TrimSpace(input.TitleVi)
+		if titleVi == "" {
+			if input.DeletedAt == nil {
+				return nil, fmt.Errorf("%w: titleVi is required", ErrInvalidInput)
+			}
+			titleVi = "Archived deck"
+		}
+		status := "active"
+		if input.DeletedAt != nil {
+			status = "archived"
+		}
+		const insertDeckQ = `INSERT INTO learning.deck
+			(id, owner_user_id, title_vi, title_ja, description_vi, description_ja, direction, client_deck_key, visibility, status, updated_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW())`
+		if _, err := tx.Exec(ctx, insertDeckQ,
+			targetDeckID, userID, titleVi, input.TitleJa, input.DescriptionVi, input.DescriptionJa,
+			direction, clientDeckKey, visibility, status,
+		); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: insert sync deck: %w", err)
+		}
+	} else {
+		// Apply deck metadata LWW when client timestamp >= server updated_at, OR edit-wins resurrection
+		// when an active card edit is newer than an archived deck.
+		resurrect := existing.status == "archived" && input.DeletedAt == nil && hasNewerActiveCard
+		if !deckClientUpdatedAt.Before(existing.updatedAt) || resurrect {
+			newStatus := existing.status
+			if input.DeletedAt != nil && !hasNewerActiveCard {
+				newStatus = "archived"
+			} else if input.DeletedAt == nil {
+				newStatus = "active"
+			}
+			titleVi := strings.TrimSpace(input.TitleVi)
+			if titleVi != "" {
+				if _, err := tx.Exec(ctx, `UPDATE learning.deck
+					SET title_vi=$3, title_ja=COALESCE($4, title_ja), description_vi=COALESCE($5, description_vi),
+						description_ja=COALESCE($6, description_ja), direction=$7, visibility=$8, status=$9,
+						client_deck_key=COALESCE(client_deck_key, $10), updated_at=NOW()
+					WHERE id=$1 AND owner_user_id=$2`,
+					targetDeckID, userID, titleVi, input.TitleJa, input.DescriptionVi, input.DescriptionJa,
+					direction, visibility, newStatus, clientDeckKey,
+				); err != nil {
+					return nil, fmt.Errorf("flashcarddeck: update sync deck: %w", err)
+				}
+			} else {
+				if _, err := tx.Exec(ctx, `UPDATE learning.deck
+					SET direction=$3, visibility=$4, status=$5,
+						client_deck_key=COALESCE(client_deck_key, $6), updated_at=NOW()
+					WHERE id=$1 AND owner_user_id=$2`,
+					targetDeckID, userID, direction, visibility, newStatus, clientDeckKey,
+				); err != nil {
+					return nil, fmt.Errorf("flashcarddeck: update sync deck status: %w", err)
+				}
+			}
+		}
+	}
+
+	// Load all existing deck_card rows (active + tombstoned) for targetDeckID.
+	type existingCard struct {
+		dcID          string
+		cardID        string
+		clientCardKey *string
+		position      int
+		updatedAt     time.Time
+		deletedAt     *time.Time
+		sourceType    string
+		sourceID      string
+		frontText     string
+		backText      string
+		reading       *string
+		note          *string
+	}
+	existingByID := make(map[string]*existingCard)
+	existingByKey := make(map[string]*existingCard)
+	desiredPos := make(map[string]int)
+
+	cRows, err := tx.Query(ctx, `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at, dc.deleted_at,
+		fv.source_type, fv.source_id::text, fv.front_text, fv.back_text, fv.reading, fv.note
+		FROM learning.deck_card dc
+		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+		WHERE dc.deck_id = $1 FOR UPDATE OF dc`, targetDeckID)
+	if err != nil {
+		return nil, fmt.Errorf("flashcarddeck: load sync deck cards: %w", err)
+	}
+	for cRows.Next() {
+		ec := &existingCard{}
+		if err := cRows.Scan(&ec.dcID, &ec.cardID, &ec.clientCardKey, &ec.position, &ec.updatedAt, &ec.deletedAt,
+			&ec.sourceType, &ec.sourceID, &ec.frontText, &ec.backText, &ec.reading, &ec.note); err != nil {
+			cRows.Close()
+			return nil, fmt.Errorf("flashcarddeck: scan sync deck card: %w", err)
+		}
+		existingByID[ec.dcID] = ec
+		if ec.clientCardKey != nil && *ec.clientCardKey != "" {
+			existingByKey[*ec.clientCardKey] = ec
+		}
+		desiredPos[ec.dcID] = ec.position
+	}
+	if err := cRows.Err(); err != nil {
+		cRows.Close()
+		return nil, fmt.Errorf("flashcarddeck: iterate sync deck cards: %w", err)
+	}
+	cRows.Close()
+
+	// Vacate non-negative positions on active rows so inserts/updates never collide on uq_deck_card_position.
+	if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET position = -(position + 1000000) WHERE deck_id = $1 AND deleted_at IS NULL`, targetDeckID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: shift sync card positions: %w", err)
+	}
+
+	nextTempPos := -2000000
+	for _, item := range input.Cards {
+		cardUpdatedAt := clampClientTimestamp(item.UpdatedAt, serverNow)
+		clientCardKey := trimmedNullableString(item.ClientCardKey)
+
+		var ex *existingCard
+		if found, ok := existingByID[item.DeckCardID]; ok {
+			ex = found
+		} else if clientCardKey != nil {
+			if found, ok := existingByKey[*clientCardKey]; ok {
+				ex = found
+			}
+		}
+
+		if ex == nil {
+			// Verify client-supplied deckCardId is not already owned by another deck.
+			var foreign bool
+			if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM learning.deck_card WHERE id=$1 AND deck_id<>$2)`, item.DeckCardID, targetDeckID).Scan(&foreign); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: verify sync card id: %w", err)
+			}
+			if foreign {
+				return nil, ErrNotOwner
+			}
+			if item.DeletedAt != nil {
+				// Nothing to tombstone when the card never existed on server.
+				continue
+			}
+			if strings.TrimSpace(item.FrontText) == "" || strings.TrimSpace(item.BackText) == "" {
+				return nil, fmt.Errorf("%w: card frontText and backText are required", ErrInvalidInput)
+			}
+			var variantID string
+			if err := tx.QueryRow(ctx, `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, reading, note, status, updated_at)
+				VALUES ('custom', $1, $2, $3, $4, $5, 'active', NOW()) RETURNING id::text`,
+				targetDeckID, item.FrontText, item.BackText, item.Reading, item.Note,
+			).Scan(&variantID); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: create sync card variant: %w", err)
+			}
+			if item.PrimaryImageAssetID != nil && *item.PrimaryImageAssetID != "" {
+				if err := setCardImage(ctx, tx, userID, variantID, *item.PrimaryImageAssetID, false); err != nil {
+					return nil, err
+				}
+			}
+			tempPos := nextTempPos
+			nextTempPos--
+			if _, err := tx.Exec(ctx, `INSERT INTO learning.deck_card (id, deck_id, card_id, client_card_key, position, updated_at, deleted_at)
+				VALUES ($1, $2, $3, $4, $5, NOW(), NULL)`,
+				item.DeckCardID, targetDeckID, variantID, clientCardKey, tempPos,
+			); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: insert sync deck card: %w", err)
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)
+				VALUES ($1, $2, 'new', NOW(), NOW()) ON CONFLICT (user_id, card_id) DO NOTHING`,
+				userID, variantID,
+			); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: create sync user flashcard: %w", err)
+			}
+			newEC := &existingCard{
+				dcID:          item.DeckCardID,
+				cardID:        variantID,
+				clientCardKey: clientCardKey,
+				position:      item.Position,
+				updatedAt:     serverNow,
+				sourceType:    "custom",
+				sourceID:      targetDeckID,
+				frontText:     item.FrontText,
+				backText:      item.BackText,
+				reading:       item.Reading,
+				note:          item.Note,
+			}
+			existingByID[item.DeckCardID] = newEC
+			if clientCardKey != nil {
+				existingByKey[*clientCardKey] = newEC
+			}
+			desiredPos[item.DeckCardID] = item.Position
+			continue
+		}
+
+		// Existing card matched: apply LWW based on updatedAt (or edit-wins resurrection if edit > deleted_at).
+		resurrectCard := item.DeletedAt == nil && ex.deletedAt != nil && cardUpdatedAt.After(*ex.deletedAt)
+		if cardUpdatedAt.Before(ex.updatedAt) && !resurrectCard {
+			continue
+		}
+
+		if item.DeletedAt != nil {
+			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET deleted_at = NOW(), updated_at = NOW() WHERE id = $1 AND deck_id = $2`,
+				ex.dcID, targetDeckID); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: tombstone sync card: %w", err)
+			}
+			nowCopy := serverNow
+			ex.deletedAt = &nowCopy
+			continue
+		}
+
+		// Active update / resurrection.
+		front := item.FrontText
+		if strings.TrimSpace(front) == "" {
+			front = ex.frontText
+		}
+		back := item.BackText
+		if strings.TrimSpace(back) == "" {
+			back = ex.backText
+		}
+		reading := item.Reading
+		if reading == nil {
+			reading = ex.reading
+		}
+		note := item.Note
+		if note == nil {
+			note = ex.note
+		}
+
+		targetCardID := ex.cardID
+		var shared bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM learning.deck_card WHERE card_id=$1 AND deck_id<>$2 AND deleted_at IS NULL)`,
+			ex.cardID, targetDeckID).Scan(&shared); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: check sync shared card: %w", err)
+		}
+		if ex.sourceType == "custom" && ex.sourceID == targetDeckID && !shared {
+			if _, err := tx.Exec(ctx, `UPDATE learning.flashcard_variant
+				SET front_text=$2, back_text=$3, reading=$4, note=$5, status='active', updated_at=NOW()
+				WHERE id=$1`,
+				targetCardID, front, back, reading, note,
+			); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: update sync card variant: %w", err)
+			}
+		} else if front != ex.frontText || back != ex.backText || !equalReading(reading, ex.reading) || !equalReading(note, ex.note) || item.PrimaryImageAssetID != nil || item.RemovePrimaryImage {
+			// Fork canonical/shared variant while preserving deck_card.id and carrying over SRS progress.
+			if err := tx.QueryRow(ctx, `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, reading, note, status, updated_at)
+				VALUES ('custom', $1, $2, $3, $4, $5, 'active', NOW()) RETURNING id::text`,
+				targetDeckID, front, back, reading, note,
+			).Scan(&targetCardID); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: fork sync card variant: %w", err)
+			}
+			if err := copyReviewProgress(ctx, tx, userID, ex.cardID, targetCardID); err != nil {
+				return nil, err
+			}
+			if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)
+				VALUES ($1, $2, 'new', NOW(), NOW()) ON CONFLICT (user_id, card_id) DO NOTHING`,
+				userID, targetCardID,
+			); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: ensure forked user flashcard: %w", err)
+			}
+		}
+
+		if item.RemovePrimaryImage {
+			if _, err := tx.Exec(ctx, `DELETE FROM learning.card_media_link WHERE card_id=$1 AND role='primary_image'`, targetCardID); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: remove sync card image: %w", err)
+			}
+		} else if item.PrimaryImageAssetID != nil && *item.PrimaryImageAssetID != "" {
+			if err := setCardImage(ctx, tx, userID, targetCardID, *item.PrimaryImageAssetID, false); err != nil {
+				return nil, err
+			}
+		}
+
+		tempPos := nextTempPos
+		nextTempPos--
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck_card
+			SET card_id=$2, client_card_key=COALESCE(client_card_key, $3), position=$4, deleted_at=NULL, updated_at=NOW()
+			WHERE id=$1 AND deck_id=$5`,
+			ex.dcID, targetCardID, clientCardKey, tempPos, targetDeckID,
+		); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: update sync deck card: %w", err)
+		}
+		ex.cardID = targetCardID
+		ex.deletedAt = nil
+		ex.frontText = front
+		ex.backText = back
+		ex.reading = reading
+		ex.note = note
+		desiredPos[ex.dcID] = item.Position
+	}
+
+	// Normalize positions of all active cards deterministically (0, 1, 2, ...).
+	type sortableCard struct {
+		id        string
+		pos       int
+		updatedAt time.Time
+	}
+	var activeCards []sortableCard
+	for _, ec := range existingByID {
+		if ec.deletedAt != nil {
+			continue
+		}
+		activeCards = append(activeCards, sortableCard{
+			id:        ec.dcID,
+			pos:       desiredPos[ec.dcID],
+			updatedAt: ec.updatedAt,
+		})
+	}
+	sort.Slice(activeCards, func(i, j int) bool {
+		if activeCards[i].pos != activeCards[j].pos {
+			return activeCards[i].pos < activeCards[j].pos
+		}
+		if !activeCards[i].updatedAt.Equal(activeCards[j].updatedAt) {
+			return activeCards[i].updatedAt.Before(activeCards[j].updatedAt)
+		}
+		return activeCards[i].id < activeCards[j].id
+	})
+	for i, ac := range activeCards {
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET position=$2 WHERE id=$1 AND deck_id=$3`, ac.id, i, targetDeckID); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: normalize sync card position: %w", err)
+		}
+	}
+
+	if _, err := tx.Exec(ctx, `UPDATE learning.deck SET updated_at = NOW() WHERE id = $1 AND owner_user_id = $2`, targetDeckID, userID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: touch sync deck updated_at: %w", err)
+	}
+	if err := archiveOrphanedCustomCards(ctx, tx, targetDeckID); err != nil {
+		return nil, err
+	}
+
+	snapshot, err := loadDeckSyncSnapshotTx(ctx, tx, userID, targetDeckID)
+	if err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: commit sync deck: %w", err)
+	}
+	return snapshot, nil
+}
+
+func loadDeckSyncSnapshotTx(ctx context.Context, tx pgx.Tx, userID, deckID string) (*DeckSyncSnapshot, error) {
+	var snap DeckSyncSnapshot
+	const deckQ = `SELECT d.id::text, d.client_deck_key, d.title_vi, d.title_ja, d.description_vi, d.description_ja,
+		d.direction, d.visibility, d.status, d.updated_at
+		FROM learning.deck d WHERE d.id = $1 AND d.owner_user_id = $2`
+	if err := tx.QueryRow(ctx, deckQ, deckID, userID).Scan(
+		&snap.ID, &snap.ClientDeckKey, &snap.TitleVi, &snap.TitleJa, &snap.DescriptionVi, &snap.DescriptionJa,
+		&snap.Direction, &snap.Visibility, &snap.Status, &snap.UpdatedAt,
+	); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: reload sync snapshot: %w", err)
+	}
+	snap.Cards = []SyncCardSnapshot{}
+	const cardsQ = `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at, dc.deleted_at,
+		fv.front_text, fv.back_text, fv.reading, fv.note,
+		img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
+		FROM learning.deck_card dc
+		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+		LEFT JOIN LATERAL (
+			SELECT a.id, a.mime_type, a.status, a.provider, a.provenance, a.rights_status
+			FROM learning.card_media_link ml JOIN media.asset a ON a.id = ml.asset_id
+			WHERE ml.card_id = fv.id AND ml.role = 'primary_image'
+			  AND ((a.status = 'active' AND a.rights_status = 'cleared') OR (a.status IN ('active', 'pending_review') AND a.rights_status = 'pending_review' AND a.owner_user_id = $2))
+			ORDER BY ml.created_at, ml.id LIMIT 1
+		) img ON true
+		WHERE dc.deck_id = $1
+		ORDER BY (dc.deleted_at IS NOT NULL) ASC, dc.position ASC, dc.id ASC`
+	rows, err := tx.Query(ctx, cardsQ, deckID, userID)
+	if err != nil {
+		return nil, fmt.Errorf("flashcarddeck: load sync snapshot cards: %w", err)
+	}
+	defer rows.Close()
+	for rows.Next() {
+		c, err := scanSyncCardRow(rows)
+		if err != nil {
+			return nil, err
+		}
+		snap.Cards = append(snap.Cards, c)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: iterate sync snapshot cards: %w", err)
+	}
+	return &snap, nil
+}
+
+func scanSyncCardRow(rows pgx.Rows) (SyncCardSnapshot, error) {
+	var c SyncCardSnapshot
+	var imageID, mimeType, status, provider, rightsStatus *string
+	var provenance []byte
+	if err := rows.Scan(
+		&c.DeckCardID, &c.CardID, &c.ClientCardKey, &c.Position, &c.UpdatedAt, &c.DeletedAt,
+		&c.FrontText, &c.BackText, &c.Reading, &c.Note,
+		&imageID, &mimeType, &status, &provider, &provenance, &rightsStatus,
+	); err != nil {
+		return SyncCardSnapshot{}, fmt.Errorf("flashcarddeck: scan sync card: %w", err)
+	}
+	if imageID != nil {
+		c.PrimaryImage = &DeckCardImage{AssetID: *imageID, MimeType: *mimeType}
+		if *status == "active" && *rightsStatus == "cleared" {
+			u := "/api/media/" + *imageID + "/stream"
+			c.PrimaryImage.ReadURL = &u
+		}
+		PopulateSelectedImage(c.PrimaryImage, *provider, provenance)
+		if *rightsStatus == "pending_review" && *provider != "unsplash" && (*provider == "local" || c.PrimaryImage.Provider != "") {
+			u := "/api/media/" + *imageID + "/private-preview"
+			c.PrimaryImage.ReadURL = &u
+		}
+	}
+	return c, nil
+}
+
+func encodeDeckSyncCursor(updatedAt time.Time, id string) string {
+	raw := updatedAt.UTC().Format(time.RFC3339Nano) + "|" + id
+	return base64.RawURLEncoding.EncodeToString([]byte(raw))
+}
+
+func decodeDeckSyncCursor(cursor string) (*time.Time, *string, error) {
+	if strings.TrimSpace(cursor) == "" {
+		return nil, nil, nil
+	}
+	decoded, err := base64.RawURLEncoding.DecodeString(cursor)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: invalid cursor encoding", ErrInvalidInput)
+	}
+	parts := strings.SplitN(string(decoded), "|", 2)
+	if len(parts) != 2 {
+		return nil, nil, fmt.Errorf("%w: invalid cursor format", ErrInvalidInput)
+	}
+	ts, err := time.Parse(time.RFC3339Nano, parts[0])
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: invalid cursor timestamp", ErrInvalidInput)
+	}
+	if _, err := uuid.Parse(parts[1]); err != nil {
+		return nil, nil, fmt.Errorf("%w: invalid cursor deck id", ErrInvalidInput)
+	}
+	id := parts[1]
+	return &ts, &id, nil
+}
+
+// PullSyncChanges returns learner-owned decks (including archived tombstones and soft-deleted cards)
+// updated after the opaque (updated_at, id) watermark cursor.
+func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limit int) (*SyncChangesResponse, error) {
+	cursorTime, cursorID, err := decodeDeckSyncCursor(cursor)
+	if err != nil {
+		return nil, err
+	}
+	if limit <= 0 || limit > 100 {
+		limit = 50
+	}
+
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	defer cancel()
+
+	const decksQ = `SELECT d.id::text, d.client_deck_key, d.title_vi, d.title_ja, d.description_vi, d.description_ja,
+		d.direction, d.visibility, d.status, d.updated_at
+		FROM learning.deck d
+		WHERE d.owner_user_id = $1
+		  AND ($2::timestamptz IS NULL OR (d.updated_at, d.id) > ($2::timestamptz, $3::uuid))
+		ORDER BY d.updated_at ASC, d.id ASC
+		LIMIT $4`
+	rows, err := s.db.Query(ctx, decksQ, userID, cursorTime, cursorID, limit+1)
+	if err != nil {
+		return nil, fmt.Errorf("flashcarddeck: pull sync decks: %w", err)
+	}
+	defer rows.Close()
+
+	decks := make([]DeckSyncSnapshot, 0)
+	for rows.Next() {
+		var d DeckSyncSnapshot
+		if err := rows.Scan(
+			&d.ID, &d.ClientDeckKey, &d.TitleVi, &d.TitleJa, &d.DescriptionVi, &d.DescriptionJa,
+			&d.Direction, &d.Visibility, &d.Status, &d.UpdatedAt,
+		); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: scan pull sync deck: %w", err)
+		}
+		d.Cards = []SyncCardSnapshot{}
+		decks = append(decks, d)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: iterate pull sync decks: %w", err)
+	}
+
+	hasMore := false
+	if len(decks) > limit {
+		hasMore = true
+		decks = decks[:limit]
+	}
+
+	if len(decks) > 0 {
+		deckIDs := make([]string, len(decks))
+		idxByDeck := make(map[string]int, len(decks))
+		for i, d := range decks {
+			deckIDs[i] = d.ID
+			idxByDeck[d.ID] = i
+		}
+		const batchCardsQ = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at, dc.deleted_at,
+			fv.front_text, fv.back_text, fv.reading, fv.note,
+			img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
+			FROM learning.deck_card dc
+			JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+			LEFT JOIN LATERAL (
+				SELECT a.id, a.mime_type, a.status, a.provider, a.provenance, a.rights_status
+				FROM learning.card_media_link ml JOIN media.asset a ON a.id = ml.asset_id
+				WHERE ml.card_id = fv.id AND ml.role = 'primary_image'
+				  AND ((a.status = 'active' AND a.rights_status = 'cleared') OR (a.status IN ('active', 'pending_review') AND a.rights_status = 'pending_review' AND a.owner_user_id = $2))
+				ORDER BY ml.created_at, ml.id LIMIT 1
+			) img ON true
+			WHERE dc.deck_id = ANY($1::uuid[])
+			ORDER BY dc.deck_id ASC, (dc.deleted_at IS NOT NULL) ASC, dc.position ASC, dc.id ASC`
+		cRows, err := s.db.Query(ctx, batchCardsQ, deckIDs, userID)
+		if err != nil {
+			return nil, fmt.Errorf("flashcarddeck: load pull sync cards: %w", err)
+		}
+		defer cRows.Close()
+		for cRows.Next() {
+			var dID string
+			var c SyncCardSnapshot
+			var imageID, mimeType, status, provider, rightsStatus *string
+			var provenance []byte
+			if err := cRows.Scan(
+				&dID, &c.DeckCardID, &c.CardID, &c.ClientCardKey, &c.Position, &c.UpdatedAt, &c.DeletedAt,
+				&c.FrontText, &c.BackText, &c.Reading, &c.Note,
+				&imageID, &mimeType, &status, &provider, &provenance, &rightsStatus,
+			); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: scan pull sync card: %w", err)
+			}
+			if imageID != nil {
+				c.PrimaryImage = &DeckCardImage{AssetID: *imageID, MimeType: *mimeType}
+				if *status == "active" && *rightsStatus == "cleared" {
+					u := "/api/media/" + *imageID + "/stream"
+					c.PrimaryImage.ReadURL = &u
+				}
+				PopulateSelectedImage(c.PrimaryImage, *provider, provenance)
+				if *rightsStatus == "pending_review" && *provider != "unsplash" && (*provider == "local" || c.PrimaryImage.Provider != "") {
+					u := "/api/media/" + *imageID + "/private-preview"
+					c.PrimaryImage.ReadURL = &u
+				}
+			}
+			if idx, ok := idxByDeck[dID]; ok {
+				decks[idx].Cards = append(decks[idx].Cards, c)
+			}
+		}
+		if err := cRows.Err(); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: iterate pull sync cards: %w", err)
+		}
+	}
+
+	nextCursor := cursor
+	if len(decks) > 0 {
+		last := decks[len(decks)-1]
+		nextCursor = encodeDeckSyncCursor(last.UpdatedAt, last.ID)
+	}
+	return &SyncChangesResponse{
+		Decks:      decks,
+		NextCursor: nextCursor,
+		HasMore:    hasMore,
+	}, nil
+}

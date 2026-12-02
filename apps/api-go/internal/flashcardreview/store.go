@@ -51,10 +51,11 @@ type ReviewInput struct {
 	ReviewedAt      time.Time
 }
 
-// BatchReviewItem is one item in a batch review submission.
+// BatchReviewItem is one item in a batch review submission (supports iOS deckCardId and Web userFlashcardId).
 type BatchReviewItem struct {
 	ClientMutationID string     `json:"clientMutationId"`
-	UserFlashcardID  string     `json:"userFlashcardId"`
+	DeckCardID       string     `json:"deckCardId,omitempty"`
+	UserFlashcardID  string     `json:"userFlashcardId,omitempty"`
 	Rating           string     `json:"rating"`
 	ElapsedMs        *int       `json:"elapsedMs,omitempty"`
 	ReviewedAt       *time.Time `json:"reviewedAt,omitempty"`
@@ -64,6 +65,7 @@ type BatchReviewItem struct {
 type BatchReviewResult struct {
 	ClientMutationID string `json:"clientMutationId"`
 	OK               bool   `json:"ok"`
+	Status           string `json:"status,omitempty"`
 	Error            string `json:"error,omitempty"`
 }
 
@@ -209,9 +211,33 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 
 	// Record review event
 	const insertEvent = `INSERT INTO learning.review_event (user_id, user_flashcard_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`
-	if _, err := tx.Exec(ctx, insertEvent, userID, input.UserFlashcardID, input.Rating, input.ElapsedMs, previousDue, nextFSRS.Due, input.ReviewedAt); err != nil {
+		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::text`
+	var reviewEventID string
+	if err := tx.QueryRow(ctx, insertEvent, userID, input.UserFlashcardID, input.Rating, input.ElapsedMs, previousDue, nextFSRS.Due, input.ReviewedAt).Scan(&reviewEventID); err != nil {
 		return fmt.Errorf("flashcardreview: insert review event: %w", err)
+	}
+
+	// Mirror into client_review_attempt so iOS devices pulling attempts also receive Web reviews.
+	var deckID, deckCardID string
+	if err := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text
+		FROM learning.user_flashcard uf
+		JOIN learning.deck_card dc ON dc.card_id = uf.card_id AND dc.deleted_at IS NULL
+		JOIN learning.deck d ON d.id = dc.deck_id AND d.status = 'active' AND (d.owner_user_id = $2 OR d.visibility = 'public')
+		WHERE uf.id = $1 AND uf.user_id = $2
+		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID); err == nil {
+		attemptResult := "remembered"
+		hints := []string{}
+		if grade == GradeAgain {
+			attemptResult = "needsReview"
+		} else if grade == GradeHard {
+			hints = []string{"reading"}
+		}
+		_, _ = tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
+			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
+			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
+			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, input.ElapsedMs, input.ReviewedAt,
+		)
 	}
 
 	if err := tx.Commit(ctx); err != nil {
