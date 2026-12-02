@@ -151,6 +151,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			return nil, fmt.Errorf("%w: card deckCardId must be a valid UUID", ErrInvalidInput)
 		}
 		cards[i].DeckCardID = parsedCardID.String()
+		cards[i].PrimaryImageAssetID = canonicalizeUUIDPtr(cards[i].PrimaryImageAssetID)
 		if _, dup := seenReqCardIDs[cards[i].DeckCardID]; dup {
 			return nil, fmt.Errorf("%w: duplicate deckCardId in request", ErrInvalidInput)
 		}
@@ -235,7 +236,8 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	}
 
 	targetDeckID := deckID
-	hasNewerActiveCard := false
+	hasActiveCardNewerThanArchive := false
+	hasActiveCardNewerThanDelete := false
 	var maxActiveCardTs time.Time
 	existingDeckLWW := time.Time{}
 	if existing != nil {
@@ -244,15 +246,18 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		if existing.clientUpdatedAt != nil {
 			existingDeckLWW = *existing.clientUpdatedAt
 		}
-		for _, c := range cards {
-			if c.DeletedAt == nil {
-				cardTs := clampClientTimestamp(c.UpdatedAt, serverNow)
-				if cardTs.After(existingDeckLWW) {
-					hasNewerActiveCard = true
-					if cardTs.After(maxActiveCardTs) {
-						maxActiveCardTs = cardTs
-					}
-				}
+	}
+	for _, c := range cards {
+		if c.DeletedAt == nil {
+			cardTs := clampClientTimestamp(c.UpdatedAt, serverNow)
+			if existing != nil && cardTs.After(existingDeckLWW) {
+				hasActiveCardNewerThanArchive = true
+			}
+			if cardTs.After(deckClientUpdatedAt) {
+				hasActiveCardNewerThanDelete = true
+			}
+			if cardTs.After(maxActiveCardTs) {
+				maxActiveCardTs = cardTs
 			}
 		}
 	}
@@ -269,15 +274,18 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		direction := normalizeDeckDirection(input.Direction)
 		visibility := normalizeSyncVisibility(input.Visibility)
 		status := "active"
-		if input.DeletedAt != nil {
+		insertClientUpdatedAt := deckClientUpdatedAt
+		if input.DeletedAt != nil && !hasActiveCardNewerThanDelete {
 			status = "archived"
+		} else if input.DeletedAt != nil && hasActiveCardNewerThanDelete && maxActiveCardTs.After(insertClientUpdatedAt) {
+			insertClientUpdatedAt = maxActiveCardTs
 		}
 		const insertDeckQ = `INSERT INTO learning.deck
 			(id, owner_user_id, title_vi, title_ja, description_vi, description_ja, direction, client_deck_key, visibility, status, updated_at, client_updated_at)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11)`
 		if _, err := tx.Exec(ctx, insertDeckQ,
 			targetDeckID, userID, titleVi, input.TitleJa, input.DescriptionVi, input.DescriptionJa,
-			direction, clientDeckKey, visibility, status, deckClientUpdatedAt,
+			direction, clientDeckKey, visibility, status, insertClientUpdatedAt,
 		); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: insert sync deck: %w", err)
 		}
@@ -286,8 +294,8 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		// Apply deck metadata LWW when incoming client LWW >= existing client LWW, OR edit-wins
 		// resurrection when an active card edit is strictly newer than an archived deck.
 		// Resurrecting an archived deck strictly requires a newer clock (deckClientUpdatedAt > existingDeckLWW
-		// OR hasNewerActiveCard) so equal-timestamp retries never resurrect an archive.
-		resurrectByCard := existing.status == "archived" && input.DeletedAt == nil && hasNewerActiveCard
+		// OR hasActiveCardNewerThanArchive) so equal-timestamp retries never resurrect an archive.
+		resurrectByCard := existing.status == "archived" && input.DeletedAt == nil && hasActiveCardNewerThanArchive
 		resurrectByDeck := existing.status == "archived" && input.DeletedAt == nil && deckClientUpdatedAt.After(existingDeckLWW)
 		resurrect := resurrectByCard || resurrectByDeck
 		if !deckClientUpdatedAt.Before(existingDeckLWW) || resurrect {
@@ -305,7 +313,9 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 					newStatus = "active"
 				}
 			} else {
-				if input.DeletedAt != nil && !hasNewerActiveCard {
+				// Only block an incoming deck deletion when an active card edit is strictly newer
+				// than the deletion timestamp itself (not merely newer than the server's older deck clock).
+				if input.DeletedAt != nil && !hasActiveCardNewerThanDelete {
 					newStatus = "archived"
 				} else if input.DeletedAt == nil {
 					newStatus = "active"
@@ -315,7 +325,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			if deckClientUpdatedAt.After(newClientUpdatedAt) {
 				newClientUpdatedAt = deckClientUpdatedAt
 			}
-			if resurrectByCard && maxActiveCardTs.After(newClientUpdatedAt) {
+			if (resurrectByCard || (input.DeletedAt != nil && hasActiveCardNewerThanDelete)) && maxActiveCardTs.After(newClientUpdatedAt) {
 				newClientUpdatedAt = maxActiveCardTs
 			}
 

@@ -771,4 +771,60 @@ func TestSyncDeckIdempotentWatermarkEditWinsResurrectionPositionNormalizationAnd
 	if rrMixed.Code != http.StatusBadRequest {
 		t.Fatalf("mixed-case duplicate deckCardId status=%d, want 400 body=%s", rrMixed.Code, rrMixed.Body.String())
 	}
+
+	// 9. Deleting a deck at t5 while sending an active card edited at t4 (t3 < t4 < t5) MUST archive the deck
+	//    (only active card edits strictly newer than the deletion timestamp itself beat a deck delete).
+	t4 := t3.Add(1 * time.Minute)
+	t5 := t4.Add(1 * time.Minute)
+	delWithOlderCardBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","deletedAt":%q,"updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"乙(before-del)","backText":"B(before-del)","position":0,"updatedAt":%q}]
+	}`, t5.Format(time.RFC3339), t5.Format(time.RFC3339), dc2, t4.Format(time.RFC3339))
+	rrDelOlder := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, delWithOlderCardBody, true)
+	if rrDelOlder.Code != http.StatusOK {
+		t.Fatalf("delete with older card status=%d body=%s", rrDelOlder.Code, rrDelOlder.Body.String())
+	}
+	var snapDelOlder flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrDelOlder.Body.Bytes(), &snapDelOlder); err != nil {
+		t.Fatal(err)
+	}
+	if snapDelOlder.Status != "archived" {
+		t.Fatalf("deck delete at t5 with older active card at t4 did not archive: status=%s", snapDelOlder.Status)
+	}
+
+	// 10. Uppercase owned primaryImageAssetId must canonicalize cleanly without 403 or spurious imageChanged.
+	assetID := newUUID(t)
+	if _, err := db.Exec(context.Background(), `INSERT INTO media.asset (id,owner_user_id,provider,object_key,mime_type,byte_size,status,rights_status,created_at,updated_at)
+		VALUES ($1,$2,'local','local/test-upper.png','image/png',128,'active','cleared',NOW(),NOW())`, assetID, ownerID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.card_media_link WHERE asset_id=$1`, assetID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM media.asset WHERE id=$1`, assetID)
+	})
+	t6 := t5.Add(1 * time.Minute)
+	imgBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"乙(img)","backText":"B(img)","position":0,"primaryImageAssetId":%q,"updatedAt":%q}]
+	}`, t6.Format(time.RFC3339), dc2, strings.ToUpper(assetID), t6.Format(time.RFC3339))
+	rrImg1 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, imgBody, true)
+	if rrImg1.Code != http.StatusOK {
+		t.Fatalf("uppercase primaryImageAssetId PUT #1 status=%d body=%s", rrImg1.Code, rrImg1.Body.String())
+	}
+	var snapImg1 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrImg1.Body.Bytes(), &snapImg1); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(15 * time.Millisecond)
+	rrImg2 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, imgBody, true)
+	if rrImg2.Code != http.StatusOK {
+		t.Fatalf("uppercase primaryImageAssetId retry status=%d body=%s", rrImg2.Code, rrImg2.Body.String())
+	}
+	var snapImg2 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrImg2.Body.Bytes(), &snapImg2); err != nil {
+		t.Fatal(err)
+	}
+	if !snapImg2.UpdatedAt.Equal(snapImg1.UpdatedAt) {
+		t.Fatalf("uppercase primaryImageAssetId identical retry bumped watermark: before=%v after=%v", snapImg1.UpdatedAt, snapImg2.UpdatedAt)
+	}
 }

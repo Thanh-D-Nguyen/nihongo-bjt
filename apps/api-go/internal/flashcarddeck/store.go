@@ -488,6 +488,7 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 				cardID = parsedCID.String()
 			}
 		}
+		card.PrimaryImageAssetID = canonicalizeUUIDPtr(card.PrimaryImageAssetID)
 		if cardID != "" && card.PrimaryImageAssetID != nil {
 			original, err := loadDeckCard(ctx, tx, userID, deckID, cardID)
 			if err != nil {
@@ -612,7 +613,25 @@ func copyReviewProgress(ctx context.Context, tx pgx.Tx, userID, fromCardID, toCa
 	return nil
 }
 
+func canonicalizeUUIDPtr(raw *string) *string {
+	if raw == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*raw)
+	if trimmed == "" {
+		return raw
+	}
+	if parsed, err := uuid.Parse(trimmed); err == nil {
+		s := parsed.String()
+		return &s
+	}
+	return raw
+}
+
 func setCardImage(ctx context.Context, tx pgx.Tx, userID, cardID, assetID string, retained bool) error {
+	if parsed, err := uuid.Parse(strings.TrimSpace(assetID)); err == nil {
+		assetID = parsed.String()
+	}
 	if !retained {
 		var allowed bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM media.asset WHERE id::text=$1 AND owner_user_id=$2 AND status IN ('active','pending_review') AND mime_type LIKE 'image/%')`, assetID, userID).Scan(&allowed); err != nil {
@@ -736,14 +755,15 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		seenDeckCardIDs := make(map[string]struct{}, len(cards))
 		claimedCardIDs := make(map[string]struct{}, len(cards))
 		keptDeckCardIDs := make([]string, 0, len(cards))
-		// Canonicalize CardID UUID casing so mixed-case / Swift uppercase UUID strings
-		// match PostgreSQL lowercase uuid::text map keys consistently.
+		// Canonicalize CardID and PrimaryImageAssetID UUID casing so mixed-case / Swift uppercase
+		// UUID strings match PostgreSQL lowercase uuid::text map keys consistently.
 		for i := range cards {
 			if cards[i].CardID != "" {
 				if parsedCID, err := uuid.Parse(cards[i].CardID); err == nil {
 					cards[i].CardID = parsedCID.String()
 				}
 			}
+			cards[i].PrimaryImageAssetID = canonicalizeUUIDPtr(cards[i].PrimaryImageAssetID)
 		}
 		// Pass 1: validate and bind all explicit DeckCardID entries first so a CardID-only
 		// entry earlier in the payload can never steal a DeckCardID explicitly claimed by
