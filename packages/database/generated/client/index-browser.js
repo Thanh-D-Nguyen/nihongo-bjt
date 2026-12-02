@@ -389,6 +389,13 @@ exports.Prisma.KanjiComponentScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.ImageSearchCacheScalarFieldEnum = {
+  namespace: 'namespace',
+  cacheKey: 'cacheKey',
+  images: 'images',
+  expiresAt: 'expiresAt'
+};
+
 exports.Prisma.MediaAssetScalarFieldEnum = {
   id: 'id',
   ownerUserId: 'ownerUserId',
@@ -414,6 +421,8 @@ exports.Prisma.DeckScalarFieldEnum = {
   titleJa: 'titleJa',
   descriptionVi: 'descriptionVi',
   descriptionJa: 'descriptionJa',
+  direction: 'direction',
+  clientDeckKey: 'clientDeckKey',
   visibility: 'visibility',
   status: 'status',
   shareToken: 'shareToken',
@@ -423,6 +432,24 @@ exports.Prisma.DeckScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.DeckReportScalarFieldEnum = {
+  id: 'id',
+  reporterUserId: 'reporterUserId',
+  deckId: 'deckId',
+  reason: 'reason',
+  status: 'status',
+  createdAt: 'createdAt',
+  reviewedBy: 'reviewedBy',
+  reviewedAt: 'reviewedAt',
+  reviewNote: 'reviewNote'
+};
+
+exports.Prisma.DeckAuthorBlockScalarFieldEnum = {
+  blockerUserId: 'blockerUserId',
+  blockedUserId: 'blockedUserId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.FlashcardVariantScalarFieldEnum = {
   id: 'id',
   sourceType: 'sourceType',
@@ -430,6 +457,7 @@ exports.Prisma.FlashcardVariantScalarFieldEnum = {
   frontText: 'frontText',
   backText: 'backText',
   reading: 'reading',
+  note: 'note',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -439,8 +467,11 @@ exports.Prisma.DeckCardScalarFieldEnum = {
   id: 'id',
   deckId: 'deckId',
   cardId: 'cardId',
+  clientCardKey: 'clientCardKey',
   position: 'position',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  deletedAt: 'deletedAt'
 };
 
 exports.Prisma.UserFlashcardScalarFieldEnum = {
@@ -455,6 +486,10 @@ exports.Prisma.UserFlashcardScalarFieldEnum = {
   lapses: 'lapses',
   leeched: 'leeched',
   comebackMode: 'comebackMode',
+  schedulerAlgorithm: 'schedulerAlgorithm',
+  stability: 'stability',
+  difficulty: 'difficulty',
+  lastReviewedAt: 'lastReviewedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -463,11 +498,27 @@ exports.Prisma.ReviewEventScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   userFlashcardId: 'userFlashcardId',
+  clientMutationId: 'clientMutationId',
   rating: 'rating',
   elapsedMs: 'elapsedMs',
   previousDueAt: 'previousDueAt',
   nextDueAt: 'nextDueAt',
   reviewedAt: 'reviewedAt'
+};
+
+exports.Prisma.ClientReviewAttemptScalarFieldEnum = {
+  serverSeq: 'serverSeq',
+  userId: 'userId',
+  clientMutationId: 'clientMutationId',
+  deckId: 'deckId',
+  deckCardId: 'deckCardId',
+  skill: 'skill',
+  result: 'result',
+  hints: 'hints',
+  contentVersion: 'contentVersion',
+  elapsedMs: 'elapsedMs',
+  answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.CardMediaLinkScalarFieldEnum = {
@@ -2527,12 +2578,16 @@ exports.Prisma.ModelName = {
   GrammarPointDetailExample: 'GrammarPointDetailExample',
   KanjiExample: 'KanjiExample',
   KanjiComponent: 'KanjiComponent',
+  ImageSearchCache: 'ImageSearchCache',
   MediaAsset: 'MediaAsset',
   Deck: 'Deck',
+  DeckReport: 'DeckReport',
+  DeckAuthorBlock: 'DeckAuthorBlock',
   FlashcardVariant: 'FlashcardVariant',
   DeckCard: 'DeckCard',
   UserFlashcard: 'UserFlashcard',
   ReviewEvent: 'ReviewEvent',
+  ClientReviewAttempt: 'ClientReviewAttempt',
   CardMediaLink: 'CardMediaLink',
   Bookmark: 'Bookmark',
   BattleConfig: 'BattleConfig',
