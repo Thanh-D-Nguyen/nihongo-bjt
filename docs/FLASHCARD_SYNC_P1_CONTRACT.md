@@ -13,7 +13,7 @@
 All endpoints below are guarded by `authn.LearnerGuard`:
 
 - **Authentication:** Valid learner session cookie (`bjt_web_session`) or `Authorization: Bearer <token>`. Missing/invalid credentials return `401 Unauthorized` (`{"error":"unauthorized"}`).
-- **CSRF (`authn.CSRFGuard`):** Required on all write endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) — requests must carry a trusted `Origin` / `Referer` header (or bearer token per guard config). Untrusted origin returns `403 Forbidden`.
+- **CSRF (`authn.CSRFGuard`):** Required on all write endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) — requests must carry a trusted `Origin` or `Referer` header (including Bearer-authenticated native clients). Untrusted or missing origin returns `403 Forbidden`.
 - **Strict Ownership:**
   - `GET /api/flashcards/sync/changes` returns **only** decks where `owner_user_id = currentUserId` (never public decks of other users).
   - `PUT /api/flashcards/sync/decks/{deckId}` rejects attempts to modify another user's deck or claim another deck's `deckCardId` or another user's `primaryImageAssetId` with `403 Forbidden` (`{"error":"not owner"}`).
@@ -246,11 +246,11 @@ Idempotent card-level LWW upsert of a learner-owned deck and its cards.
 ```
 
 - **Merge & Conflict Rules:**
-  1. **Default privacy:** `visibility` defaults to `"private"` (Decision 4).
-  2. **Clock-skew protection:** Client `updatedAt` timestamps are clamped to `<= serverNow + 60s`.
+  1. **Default privacy & partial-update preservation:** New decks default to `visibility = "private"` (Decision 4) and `direction = "jp_to_vn"`. On updates to existing decks, omitting `visibility` or `direction` preserves the existing server value.
+  2. **Clock separation & skew protection:** `updated_at` is the server watermark clock (`NOW()`, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops.
   3. **System deck deduplication:** If `deckId` does not exist yet and `clientDeckKey` matches an existing active deck of the same user, the upsert merges into that canonical `serverDeckId` (returned in `snapshot.id`).
   4. **Card-level upsert (no accidental deletes):** Cards already on the server that are **omitted** from `cards[]` are kept untouched. Deleting a card requires explicitly sending `deletedAt != null` for that card.
-  5. **Edit-wins resurrection:** If a deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.updated_at` (or `> deleted_at`), the deck/card is resurrected to active state.
+  5. **Edit-wins resurrection:** If a deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.client_updated_at` (or `> deleted_at`), the deck/card is resurrected to active state.
   6. **Deterministic ordering:** Active card positions are normalized to `0, 1, 2, ...` ordered by `(position, updated_at, deckCardId)`.
 - **Response `200 OK`:** Canonical `DeckSyncSnapshot` (same shape as items in `GET /api/flashcards/sync/changes`, including both active cards and tombstoned cards with `deletedAt != null`).
 - **Errors:** `400` (invalid UUID / missing `titleVi` or card text), `401`, `403` (foreign deck, foreign `deckCardId`, foreign `primaryImageAssetId`, or CSRF failure).
@@ -365,12 +365,13 @@ Applied idempotently by migration `20261202110000_backfill_user_flashcard_fsrs6/
 ## 6. Additive Database Migrations
 
 1. `packages/database/prisma/migrations/20261202100000_flashcard_sync_fsrs6/migration.sql`
-   - `learning.deck`: `+direction`, `+client_deck_key`, partial unique `uq_deck_owner_client_key`, cursor index `idx_deck_owner_updated_id`.
-   - `learning.deck_card`: `+client_card_key`, `+updated_at`, `+deleted_at`, partial unique `uq_deck_card_position (WHERE deleted_at IS NULL)`, partial unique `uq_deck_card_client_key`, index `idx_deck_card_deck_updated`.
+   - `learning.deck`: `+direction`, `+client_deck_key`, `+client_updated_at`, partial unique `uq_deck_owner_client_key`, cursor index `idx_deck_owner_updated_id`.
+   - `learning.deck_card`: `+client_card_key`, `+updated_at`, `+client_updated_at`, `+deleted_at`, partial unique `uq_deck_card_position (WHERE deleted_at IS NULL)`, partial unique `uq_deck_card_client_key`, index `idx_deck_card_deck_updated`.
    - `learning.flashcard_variant`: `+note`.
    - `learning.user_flashcard`: `+scheduler_algorithm`, `+stability`, `+difficulty`, `+last_reviewed_at`.
    - `learning.review_event`: `+client_mutation_id`, partial unique `uq_review_event_user_mutation`.
    - New table `learning.client_review_attempt` (`server_seq BIGSERIAL PRIMARY KEY`, `UNIQUE (user_id, client_mutation_id)`).
+   - *Rollback note:* If rolling back the Go binary after soft-deleted `deck_card` rows (`deleted_at IS NOT NULL`) exist, purge soft-deleted rows (`DELETE FROM learning.deck_card WHERE deleted_at IS NOT NULL`) before starting an older Go binary that does not filter `deleted_at IS NULL`.
 2. `packages/database/prisma/migrations/20261202110000_backfill_user_flashcard_fsrs6/migration.sql`
    - Idempotent SM-2 → FSRS-6 backfill for existing reviewed rows in `learning.user_flashcard`.
 

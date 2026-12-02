@@ -283,12 +283,14 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		} else if grade == GradeHard {
 			hints = []string{"reading"}
 		}
-		_, _ = tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
 			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
 			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
 			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
 			userID, mutID, deckID, deckCardID, attemptResult, hints, item.ElapsedMs, reviewedAt,
-		)
+		); err != nil {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -321,6 +323,9 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 	}
 	if item.Skill != "" && item.Skill != derivedSkill {
 		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "skill does not match result"}
+	}
+	if len(item.ContentVersion) > 64 {
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "contentVersion too long (max 64 chars)"}
 	}
 	answeredAt, err := validateReviewTimestamp(item.AnsweredAt, now)
 	if err != nil {
@@ -408,12 +413,14 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 				); err != nil {
 					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 				}
-				_, _ = tx.Exec(ctx, `INSERT INTO learning.review_event
+				if _, err := tx.Exec(ctx, `INSERT INTO learning.review_event
 					(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
 					VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
 					ON CONFLICT (user_id, client_mutation_id) WHERE client_mutation_id IS NOT NULL DO NOTHING`,
 					userID, ufID, mutID, RatingFromGrade(grade), item.ElapsedMs, previousDue, nextFSRS.Due, answeredAt,
-				)
+				); err != nil {
+					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+				}
 			}
 		}
 	}

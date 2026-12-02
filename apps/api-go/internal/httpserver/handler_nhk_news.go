@@ -415,7 +415,7 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 
 func countDeckCards(ctx context.Context, tx pgx.Tx, deckID string) (int, error) {
 	var count int
-	err := tx.QueryRow(ctx, `SELECT count(*)::int FROM learning.deck_card WHERE deck_id=$1`, deckID).Scan(&count)
+	err := tx.QueryRow(ctx, `SELECT count(*)::int FROM learning.deck_card WHERE deck_id=$1 AND deleted_at IS NULL`, deckID).Scan(&count)
 	return count, err
 }
 

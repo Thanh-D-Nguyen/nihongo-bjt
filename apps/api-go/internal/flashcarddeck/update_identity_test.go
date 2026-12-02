@@ -179,3 +179,82 @@ func TestUpdateDeckPreservesDeckCardIDOnCanonicalForkAndRejectsForeignID(t *test
 		t.Fatalf("foreign deckCardId: got %v, want ErrNotOwner", err)
 	}
 }
+
+func TestUpdateDeckHandlesSoftDeletedReuseAndRejectsDuplicateOrConflictingIDs(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+
+	var user string
+	if err := db.QueryRow(ctx, `SELECT gen_random_uuid()::text`).Scan(&user); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id=$1`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck WHERE owner_user_id=$1`, user)
+	})
+
+	store := NewStore(db)
+	deck, err := store.CreateDeck(ctx, CreateDeckInput{
+		UserID: user,
+		Name:   "Edge case deck",
+		Cards: []DeckCardInput{
+			{FrontText: "一", BackText: "one"},
+			{FrontText: "二", BackText: "two"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	detail, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(detail.Cards) != 2 {
+		t.Fatalf("get deck: %+v %v", detail, err)
+	}
+	dc1, c1 := detail.Cards[0].ID, detail.Cards[0].Card.ID
+	dc2, c2 := detail.Cards[1].ID, detail.Cards[1].Card.ID
+
+	// Duplicate new DeckCardID must return ErrInvalidInput (400), not 500 PK violation.
+	dupID := uuid.NewString()
+	dupPayload := []DeckCardInput{
+		{DeckCardID: dupID, FrontText: "a", BackText: "b"},
+		{DeckCardID: dupID, FrontText: "c", BackText: "d"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &dupPayload}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("duplicate deckCardId: got %v, want ErrInvalidInput", err)
+	}
+
+	// Conflicting DeckCardID + CardID must return ErrInvalidInput (400).
+	conflictPayload := []DeckCardInput{
+		{DeckCardID: dc1, CardID: c2, FrontText: "x", BackText: "y"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &conflictPayload}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("conflicting deckCardId+cardId: got %v, want ErrInvalidInput", err)
+	}
+
+	// Soft-delete card 1, then re-add with the same dc1 UUID -> must revive cleanly without 500 PK error.
+	keepOnly2 := []DeckCardInput{{DeckCardID: dc2, CardID: c2}}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &keepOnly2}); err != nil {
+		t.Fatalf("soft-delete dc1: %v", err)
+	}
+	revive := []DeckCardInput{
+		{DeckCardID: dc1, FrontText: "一(revived)", BackText: "one revived"},
+		{DeckCardID: dc2, CardID: c2},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &revive}); err != nil {
+		t.Fatalf("reuse soft-deleted dc1: %v", err)
+	}
+	after, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(after.Cards) != 2 || after.Cards[0].ID != dc1 || after.Cards[0].Card.FrontText != "一(revived)" || after.Cards[1].ID != dc2 {
+		t.Fatalf("after revive: %+v err=%v", after, err)
+	}
+	_ = c1
+}

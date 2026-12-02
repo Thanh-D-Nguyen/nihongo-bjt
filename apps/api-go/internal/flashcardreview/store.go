@@ -232,12 +232,14 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 		} else if grade == GradeHard {
 			hints = []string{"reading"}
 		}
-		_, _ = tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
 			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
 			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
 			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
 			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, input.ElapsedMs, input.ReviewedAt,
-		)
+		); err != nil {
+			return fmt.Errorf("flashcardreview: mirror web attempt: %w", err)
+		}
 	}
 
 	if err := tx.Commit(ctx); err != nil {

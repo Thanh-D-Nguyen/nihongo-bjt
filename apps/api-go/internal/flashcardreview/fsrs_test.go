@@ -229,6 +229,7 @@ func TestSubmitReviewUsesFSRS6AndPersistsDSRState(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM learning.client_review_attempt WHERE user_id=$1`, user)
 		_, _ = db.Exec(ctx, `DELETE FROM learning.review_event WHERE user_id=$1`, user)
 		_, _ = db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id=$1`, user)
 		_, _ = db.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)

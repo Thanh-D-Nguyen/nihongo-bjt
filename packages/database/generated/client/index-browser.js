@@ -423,6 +423,7 @@ exports.Prisma.DeckScalarFieldEnum = {
   descriptionJa: 'descriptionJa',
   direction: 'direction',
   clientDeckKey: 'clientDeckKey',
+  clientUpdatedAt: 'clientUpdatedAt',
   visibility: 'visibility',
   status: 'status',
   shareToken: 'shareToken',
@@ -471,6 +472,7 @@ exports.Prisma.DeckCardScalarFieldEnum = {
   position: 'position',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  clientUpdatedAt: 'clientUpdatedAt',
   deletedAt: 'deletedAt'
 };
 

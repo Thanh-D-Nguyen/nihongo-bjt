@@ -1,10 +1,11 @@
 -- Additive migration for FlashcardApp P1 sync & unified FSRS-6 scheduling.
 -- Safe to apply online; keeps all existing SM-2 columns and Web contracts intact.
 
--- 1. learning.deck: sync metadata (direction + stable client_deck_key + delta cursor index)
+-- 1. learning.deck: sync metadata (direction + stable client_deck_key + client LWW clock + delta cursor index)
 ALTER TABLE "learning"."deck"
   ADD COLUMN IF NOT EXISTS "direction" VARCHAR(16) NOT NULL DEFAULT 'jp_to_vn',
-  ADD COLUMN IF NOT EXISTS "client_deck_key" VARCHAR(128);
+  ADD COLUMN IF NOT EXISTS "client_deck_key" VARCHAR(128),
+  ADD COLUMN IF NOT EXISTS "client_updated_at" TIMESTAMPTZ(6);
 
 CREATE UNIQUE INDEX IF NOT EXISTS "uq_deck_owner_client_key"
   ON "learning"."deck" ("owner_user_id", "client_deck_key")
@@ -13,10 +14,11 @@ CREATE UNIQUE INDEX IF NOT EXISTS "uq_deck_owner_client_key"
 CREATE INDEX IF NOT EXISTS "idx_deck_owner_updated_id"
   ON "learning"."deck" ("owner_user_id", "updated_at" ASC, "id" ASC);
 
--- 2. learning.deck_card: stable client_card_key + updated_at + soft-delete tombstone
+-- 2. learning.deck_card: stable client_card_key + server updated_at + client LWW clock + soft-delete tombstone
 ALTER TABLE "learning"."deck_card"
   ADD COLUMN IF NOT EXISTS "client_card_key" VARCHAR(255),
   ADD COLUMN IF NOT EXISTS "updated_at" TIMESTAMPTZ(6) NOT NULL DEFAULT NOW(),
+  ADD COLUMN IF NOT EXISTS "client_updated_at" TIMESTAMPTZ(6),
   ADD COLUMN IF NOT EXISTS "deleted_at" TIMESTAMPTZ(6);
 
 ALTER TABLE "learning"."deck_card"

@@ -495,23 +495,24 @@ model MediaAsset {
 }
 
 model Deck {
-  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerUserId   String?      @map("owner_user_id") @db.Uuid
-  titleVi       String       @map("title_vi")
-  titleJa       String?      @map("title_ja")
-  descriptionVi String?      @map("description_vi")
-  descriptionJa String?      @map("description_ja")
-  direction     String       @default("jp_to_vn") @db.VarChar(16)
-  clientDeckKey String?      @map("client_deck_key") @db.VarChar(128)
-  visibility    String       @default("private") @db.VarChar(32)
-  status        String       @default("active") @db.VarChar(32)
-  shareToken    String?      @unique @map("share_token") @db.VarChar(64)
-  sourceDeckId  String?      @map("source_deck_id") @db.Uuid
-  cloneCount    Int          @default(0) @map("clone_count")
-  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  cards         DeckCard[]
-  reports       DeckReport[]
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId     String?      @map("owner_user_id") @db.Uuid
+  titleVi         String       @map("title_vi")
+  titleJa         String?      @map("title_ja")
+  descriptionVi   String?      @map("description_vi")
+  descriptionJa   String?      @map("description_ja")
+  direction       String       @default("jp_to_vn") @db.VarChar(16)
+  clientDeckKey   String?      @map("client_deck_key") @db.VarChar(128)
+  clientUpdatedAt DateTime?    @map("client_updated_at") @db.Timestamptz(6)
+  visibility      String       @default("private") @db.VarChar(32)
+  status          String       @default("active") @db.VarChar(32)
+  shareToken      String?      @unique @map("share_token") @db.VarChar(64)
+  sourceDeckId    String?      @map("source_deck_id") @db.Uuid
+  cloneCount      Int          @default(0) @map("clone_count")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cards           DeckCard[]
+  reports         DeckReport[]
 
   @@index([ownerUserId, createdAt], map: "idx_deck_owner_created_at")
   @@index([ownerUserId, updatedAt, id], map: "idx_deck_owner_updated_id")
@@ -575,16 +576,17 @@ model FlashcardVariant {
 }
 
 model DeckCard {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deckId        String           @map("deck_id") @db.Uuid
-  cardId        String           @map("card_id") @db.Uuid
-  clientCardKey String?          @map("client_card_key") @db.VarChar(255)
-  position      Int
-  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  deletedAt     DateTime?        @map("deleted_at") @db.Timestamptz(6)
-  deck          Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  card          FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  deckId          String           @map("deck_id") @db.Uuid
+  cardId          String           @map("card_id") @db.Uuid
+  clientCardKey   String?          @map("client_card_key") @db.VarChar(255)
+  position        Int
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  clientUpdatedAt DateTime?        @map("client_updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  deck            Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  card            FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   @@unique([deckId, cardId], map: "uq_deck_card_card")
   @@index([deckId, updatedAt, id], map: "idx_deck_card_deck_updated")

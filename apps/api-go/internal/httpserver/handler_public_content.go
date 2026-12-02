@@ -179,7 +179,7 @@ func dailyHomeHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 				  AND EXISTS (
 					SELECT 1 FROM learning.deck_card dc
 					JOIN learning.deck d ON d.id = dc.deck_id
-					WHERE dc.card_id = uf.card_id AND d.status = 'active'
+					WHERE dc.card_id = uf.card_id AND dc.deleted_at IS NULL AND d.status = 'active'
 					  AND (d.owner_user_id = $1 OR d.visibility = 'public')
 				  )`, identity.UserID).Scan(&dueReviews)
 			if err != nil {

@@ -410,3 +410,149 @@ func TestSyncDeckIdempotentUpsertCardMergeTombstonesAndPullDelta(t *testing.T) {
 		t.Fatalf("other user leaked owner deck in sync/changes: %+v err=%v", otherDelta, err)
 	}
 }
+
+func TestSyncDeckOfflineSequentialPastTimestampsEditWinsAndPartialPreservation(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	deckID := uuid.NewString()
+	cardID := uuid.NewString()
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.user_flashcard WHERE user_id=$1`, ownerID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck_card WHERE deck_id=$1`, deckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1`, deckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id=$1`, deckID)
+	})
+
+	// Sequential offline past timestamps (all < serverNow): t0 < t1 < t2 < t3.
+	now := time.Now().UTC().Truncate(time.Millisecond)
+	t0 := now.Add(-10 * time.Minute)
+	t1 := now.Add(-5 * time.Minute)
+	t2 := now.Add(-4 * time.Minute)
+	t3 := now.Add(-2 * time.Minute)
+
+	// 1. Initial offline creation at t0 with visibility="public", direction="vn_to_jp".
+	push0 := fmt.Sprintf(`{
+		"titleVi":"Offline v0","direction":"vn_to_jp","visibility":"public","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"v0","position":0,"updatedAt":%q}]
+	}`, t0.Format(time.RFC3339Nano), cardID, t0.Format(time.RFC3339Nano))
+	rr0 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, push0, true)
+	if rr0.Code != http.StatusOK {
+		t.Fatalf("push0 status=%d body=%s", rr0.Code, rr0.Body.String())
+	}
+
+	// 2. Sequential offline edit at t1 (< serverNow!) omitting direction/visibility:
+	//    must apply card & title edit AND preserve visibility="public", direction="vn_to_jp".
+	push1 := fmt.Sprintf(`{
+		"titleVi":"Offline v1","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"v1","position":0,"updatedAt":%q}]
+	}`, t1.Format(time.RFC3339Nano), cardID, t1.Format(time.RFC3339Nano))
+	rr1 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, push1, true)
+	var snap1 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rr1.Body.Bytes(), &snap1); err != nil {
+		t.Fatal(err)
+	}
+	if snap1.TitleVi != "Offline v1" || snap1.Visibility != "public" || snap1.Direction != "vn_to_jp" || len(snap1.Cards) != 1 || snap1.Cards[0].BackText != "v1" {
+		t.Fatalf("sequential offline push1 dropped or clobbered fields: %+v", snap1)
+	}
+
+	// 3. Stale push (t0 - 1m) must be ignored AND must not bump deck.updatedAt watermark.
+	staleTs := t0.Add(-time.Minute)
+	pushStale := fmt.Sprintf(`{
+		"titleVi":"Stale title","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"stale","position":0,"updatedAt":%q}]
+	}`, staleTs.Format(time.RFC3339Nano), cardID, staleTs.Format(time.RFC3339Nano))
+	rrStale := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, pushStale, true)
+	var snapStale flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrStale.Body.Bytes(), &snapStale); err != nil {
+		t.Fatal(err)
+	}
+	if snapStale.TitleVi != "Offline v1" || snapStale.Cards[0].BackText != "v1" || !snapStale.UpdatedAt.Equal(snap1.UpdatedAt) {
+		t.Fatalf("stale push mutated deck or bumped watermark: before=%s after=%+v", snap1.UpdatedAt, snapStale)
+	}
+
+	// 4. Tombstone card at t2, then edit-wins resurrection at t3 (> t2, still < serverNow).
+	pushTomb := fmt.Sprintf(`{
+		"titleVi":"Offline v1","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"v1","updatedAt":%q,"deletedAt":%q}]
+	}`, t2.Format(time.RFC3339Nano), cardID, t2.Format(time.RFC3339Nano), t2.Format(time.RFC3339Nano))
+	rrTomb := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, pushTomb, true)
+	var snapTomb flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrTomb.Body.Bytes(), &snapTomb); err != nil || len(snapTomb.Cards) != 1 || snapTomb.Cards[0].DeletedAt == nil {
+		t.Fatalf("expected tombstoned card at t2: %+v err=%v", snapTomb, err)
+	}
+
+	pushResurrect := fmt.Sprintf(`{
+		"titleVi":"Offline v1","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"resurrected","position":0,"updatedAt":%q}]
+	}`, t3.Format(time.RFC3339Nano), cardID, t3.Format(time.RFC3339Nano))
+	rrRes := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, pushResurrect, true)
+	var snapRes flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrRes.Body.Bytes(), &snapRes); err != nil || len(snapRes.Cards) != 1 || snapRes.Cards[0].DeletedAt != nil || snapRes.Cards[0].BackText != "resurrected" {
+		t.Fatalf("edit-wins resurrection failed: %+v err=%v", snapRes, err)
+	}
+
+	// 5. Future clock-skew (+2h) is clamped to <= serverNow + 60s so it cannot lock the card permanently.
+	futureTs := now.Add(2 * time.Hour)
+	pushFuture := fmt.Sprintf(`{
+		"titleVi":"Future skew","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"案","backText":"skewed","position":0,"updatedAt":%q}]
+	}`, futureTs.Format(time.RFC3339Nano), cardID, futureTs.Format(time.RFC3339Nano))
+	rrFuture := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, pushFuture, true)
+	if rrFuture.Code != http.StatusOK {
+		t.Fatalf("future skew status=%d body=%s", rrFuture.Code, rrFuture.Body.String())
+	}
+	var storedClientUpdated time.Time
+	if err := db.QueryRow(context.Background(), `SELECT client_updated_at FROM learning.deck_card WHERE id=$1`, cardID).Scan(&storedClientUpdated); err != nil {
+		t.Fatal(err)
+	}
+	if storedClientUpdated.After(time.Now().UTC().Add(65 * time.Second)) {
+		t.Fatalf("future clock skew was not clamped to +60s: stored=%s", storedClientUpdated)
+	}
+}
+
+func TestWebSingleReviewMirrorsIntoAttemptsPullAndContentCardUpdatesDelta(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	deckID, userCardID := audit159Wave7SeedCard(t, db, ownerID, "mirror", false)
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.client_review_attempt WHERE user_id=$1`, ownerID)
+	})
+
+	// 1. Web single review mirrors into GET /api/flashcards/reviews/attempts.
+	rrRev := audit159Wave7Request(t, router, ownerToken, http.MethodPost, "/api/flashcards/reviews/"+userCardID, `{"rating":"good"}`, true)
+	if rrRev.Code != http.StatusOK {
+		t.Fatalf("single review status=%d body=%s", rrRev.Code, rrRev.Body.String())
+	}
+	rrPullAtt := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/reviews/attempts?afterSeq=0&limit=10", "", false)
+	var pulled flashcardreview.PullAttemptsResponse
+	if err := json.Unmarshal(rrPullAtt.Body.Bytes(), &pulled); err != nil || len(pulled.Items) != 1 || pulled.Items[0].Skill != "selfRecall" || pulled.Items[0].Result != "remembered" {
+		t.Fatalf("web single review did not mirror into attempts pull: %+v err=%v", pulled, err)
+	}
+
+	// 2. Establish watermark cursor, then add a card via CreateCardFromContent -> must appear in next delta pull.
+	rrInit := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/sync/changes?cursor=&limit=50", "", false)
+	var initDelta flashcarddeck.SyncChangesResponse
+	if err := json.Unmarshal(rrInit.Body.Bytes(), &initDelta); err != nil || initDelta.NextCursor == "" {
+		t.Fatalf("initial delta: %+v err=%v", initDelta, err)
+	}
+
+	lexID := newUUID(t)
+	if _, err := db.Exec(context.Background(), `INSERT INTO content.lexeme (id,headword,jlpt_level,status,created_at,updated_at) VALUES ($1,'追加','N3','active',NOW(),NOW())`, lexID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1`, deckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM content.lexeme WHERE id=$1`, lexID)
+	})
+	if _, err := flashcarddeck.NewStore(db).CreateCardFromContent(context.Background(), flashcarddeck.CreateCardFromContentInput{
+		UserID: ownerID, DeckID: deckID, SourceType: "lexeme", SourceID: lexID, FrontText: "追加", BackText: "thêm vào",
+	}); err != nil {
+		t.Fatalf("CreateCardFromContent: %v", err)
+	}
+
+	rrNext := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/sync/changes?cursor="+initDelta.NextCursor+"&limit=50", "", false)
+	var nextDelta flashcarddeck.SyncChangesResponse
+	if err := json.Unmarshal(rrNext.Body.Bytes(), &nextDelta); err != nil || len(nextDelta.Decks) != 1 || len(nextDelta.Decks[0].Cards) != 2 {
+		t.Fatalf("CreateCardFromContent did not surface in delta sync: %+v err=%v", nextDelta, err)
+	}
+}

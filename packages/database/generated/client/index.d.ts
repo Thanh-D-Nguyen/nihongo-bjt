@@ -48543,6 +48543,7 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string | null
     clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48561,6 +48562,7 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string | null
     clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48579,6 +48581,7 @@ export namespace Prisma {
     descriptionJa: number
     direction: number
     clientDeckKey: number
+    clientUpdatedAt: number
     visibility: number
     status: number
     shareToken: number
@@ -48607,6 +48610,7 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48625,6 +48629,7 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48643,6 +48648,7 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48748,6 +48754,7 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string
     clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string
     status: string
     shareToken: string | null
@@ -48785,6 +48792,7 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48806,6 +48814,7 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48824,6 +48833,7 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48842,6 +48852,7 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48851,7 +48862,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "direction" | "clientDeckKey" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
+  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "direction" | "clientDeckKey" | "clientUpdatedAt" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
   export type DeckInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cards?: boolean | Deck$cardsArgs<ExtArgs>
     reports?: boolean | Deck$reportsArgs<ExtArgs>
@@ -48875,6 +48886,7 @@ export namespace Prisma {
       descriptionJa: string | null
       direction: string
       clientDeckKey: string | null
+      clientUpdatedAt: Date | null
       visibility: string
       status: string
       shareToken: string | null
@@ -49315,6 +49327,7 @@ export namespace Prisma {
     readonly descriptionJa: FieldRef<"Deck", 'String'>
     readonly direction: FieldRef<"Deck", 'String'>
     readonly clientDeckKey: FieldRef<"Deck", 'String'>
+    readonly clientUpdatedAt: FieldRef<"Deck", 'DateTime'>
     readonly visibility: FieldRef<"Deck", 'String'>
     readonly status: FieldRef<"Deck", 'String'>
     readonly shareToken: FieldRef<"Deck", 'String'>
@@ -53228,6 +53241,7 @@ export namespace Prisma {
     position: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    clientUpdatedAt: Date | null
     deletedAt: Date | null
   }
 
@@ -53239,6 +53253,7 @@ export namespace Prisma {
     position: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    clientUpdatedAt: Date | null
     deletedAt: Date | null
   }
 
@@ -53250,6 +53265,7 @@ export namespace Prisma {
     position: number
     createdAt: number
     updatedAt: number
+    clientUpdatedAt: number
     deletedAt: number
     _all: number
   }
@@ -53271,6 +53287,7 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    clientUpdatedAt?: true
     deletedAt?: true
   }
 
@@ -53282,6 +53299,7 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    clientUpdatedAt?: true
     deletedAt?: true
   }
 
@@ -53293,6 +53311,7 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    clientUpdatedAt?: true
     deletedAt?: true
     _all?: true
   }
@@ -53391,6 +53410,7 @@ export namespace Prisma {
     position: number
     createdAt: Date
     updatedAt: Date
+    clientUpdatedAt: Date | null
     deletedAt: Date | null
     _count: DeckCardCountAggregateOutputType | null
     _avg: DeckCardAvgAggregateOutputType | null
@@ -53421,6 +53441,7 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    clientUpdatedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53434,6 +53455,7 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    clientUpdatedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53447,6 +53469,7 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    clientUpdatedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53460,10 +53483,11 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    clientUpdatedAt?: boolean
     deletedAt?: boolean
   }
 
-  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "clientCardKey" | "position" | "createdAt" | "updatedAt" | "deletedAt", ExtArgs["result"]["deckCard"]>
+  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "clientCardKey" | "position" | "createdAt" | "updatedAt" | "clientUpdatedAt" | "deletedAt", ExtArgs["result"]["deckCard"]>
   export type DeckCardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53491,6 +53515,7 @@ export namespace Prisma {
       position: number
       createdAt: Date
       updatedAt: Date
+      clientUpdatedAt: Date | null
       deletedAt: Date | null
     }, ExtArgs["result"]["deckCard"]>
     composites: {}
@@ -53924,6 +53949,7 @@ export namespace Prisma {
     readonly position: FieldRef<"DeckCard", 'Int'>
     readonly createdAt: FieldRef<"DeckCard", 'DateTime'>
     readonly updatedAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly clientUpdatedAt: FieldRef<"DeckCard", 'DateTime'>
     readonly deletedAt: FieldRef<"DeckCard", 'DateTime'>
   }
     
@@ -240011,6 +240037,7 @@ export namespace Prisma {
     descriptionJa: 'descriptionJa',
     direction: 'direction',
     clientDeckKey: 'clientDeckKey',
+    clientUpdatedAt: 'clientUpdatedAt',
     visibility: 'visibility',
     status: 'status',
     shareToken: 'shareToken',
@@ -240071,6 +240098,7 @@ export namespace Prisma {
     position: 'position',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
+    clientUpdatedAt: 'clientUpdatedAt',
     deletedAt: 'deletedAt'
   };
 
@@ -244715,6 +244743,7 @@ export namespace Prisma {
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
     direction?: StringFilter<"Deck"> | string
     clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     shareToken?: StringNullableFilter<"Deck"> | string | null
@@ -244735,6 +244764,7 @@ export namespace Prisma {
     descriptionJa?: SortOrderInput | SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrderInput | SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -244759,6 +244789,7 @@ export namespace Prisma {
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
     direction?: StringFilter<"Deck"> | string
     clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     sourceDeckId?: UuidNullableFilter<"Deck"> | string | null
@@ -244778,6 +244809,7 @@ export namespace Prisma {
     descriptionJa?: SortOrderInput | SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrderInput | SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -244804,6 +244836,7 @@ export namespace Prisma {
     descriptionJa?: StringNullableWithAggregatesFilter<"Deck"> | string | null
     direction?: StringWithAggregatesFilter<"Deck"> | string
     clientDeckKey?: StringNullableWithAggregatesFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"Deck"> | Date | string | null
     visibility?: StringWithAggregatesFilter<"Deck"> | string
     status?: StringWithAggregatesFilter<"Deck"> | string
     shareToken?: StringNullableWithAggregatesFilter<"Deck"> | string | null
@@ -245044,6 +245077,7 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -245057,6 +245091,7 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     deck?: DeckOrderByWithRelationInput
     card?: FlashcardVariantOrderByWithRelationInput
@@ -245074,6 +245109,7 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -245087,6 +245123,7 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     _count?: DeckCardCountOrderByAggregateInput
     _avg?: DeckCardAvgOrderByAggregateInput
@@ -245106,6 +245143,7 @@ export namespace Prisma {
     position?: IntWithAggregatesFilter<"DeckCard"> | number
     createdAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
   }
 
@@ -260306,6 +260344,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -260326,6 +260365,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -260346,6 +260386,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -260366,6 +260407,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -260386,6 +260428,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -260404,6 +260447,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -260422,6 +260466,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -260665,6 +260710,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
@@ -260678,6 +260724,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -260687,6 +260734,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
@@ -260700,6 +260748,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -260711,6 +260760,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -260720,6 +260770,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -260731,6 +260782,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -277097,6 +277149,7 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -277119,6 +277172,7 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -277137,6 +277191,7 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -277307,6 +277362,7 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -277322,6 +277378,7 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -277333,6 +277390,7 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -296705,6 +296763,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
   }
@@ -296716,6 +296775,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -296788,6 +296848,7 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
   }
 
@@ -296968,6 +297029,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -296987,6 +297049,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -297204,6 +297267,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -297223,6 +297287,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -297844,6 +297909,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
   }
@@ -297855,6 +297921,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -298124,6 +298191,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -298143,6 +298211,7 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -298215,6 +298284,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -298234,6 +298304,7 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -320295,6 +320366,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -320315,6 +320387,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
   }
@@ -320326,6 +320399,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -320336,6 +320410,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -320379,6 +320454,7 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -320436,6 +320512,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
   }
@@ -320447,6 +320524,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -320457,6 +320535,7 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
