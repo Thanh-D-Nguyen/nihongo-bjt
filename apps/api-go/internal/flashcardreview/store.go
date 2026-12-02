@@ -102,7 +102,7 @@ LEFT JOIN LATERAL (SELECT a.id,a.mime_type,a.status,a.provider,a.provenance,a.ri
 WHERE uf.user_id = $1 AND uf.due_at <= NOW() AND fv.status='active'
 	AND EXISTS (
 		SELECT 1 FROM learning.deck_card dc JOIN learning.deck d ON d.id=dc.deck_id
-		WHERE dc.card_id=uf.card_id AND d.status='active'
+		WHERE dc.card_id=uf.card_id AND dc.deleted_at IS NULL AND d.status='active'
 		AND (d.owner_user_id=$1 OR d.visibility='public')
 	)
 ORDER BY uf.due_at ASC
@@ -160,7 +160,7 @@ func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInp
 FROM learning.user_flashcard uf JOIN learning.flashcard_variant fv ON fv.id=uf.card_id AND fv.status='active'
 WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	SELECT 1 FROM learning.deck_card dc JOIN learning.deck d ON d.id=dc.deck_id
-	WHERE dc.card_id=uf.card_id AND d.status='active' AND (d.owner_user_id=$2 OR d.visibility='public')
+	WHERE dc.card_id=uf.card_id AND dc.deleted_at IS NULL AND d.status='active' AND (d.owner_user_id=$2 OR d.visibility='public')
 ) FOR UPDATE OF uf`
 	var currentState string
 	var easeFactor float64
@@ -230,7 +230,7 @@ func (s *Store) GetDistractors(ctx context.Context, userID, userFlashcardID stri
 		 AND (
 			(current.source_type = 'custom' AND candidate.source_id = current.source_id
 			 AND EXISTS (SELECT 1 FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
-				WHERE d.id = current.source_id AND dc.card_id = candidate.id AND d.status = 'active'
+				WHERE d.id = current.source_id AND dc.card_id = candidate.id AND dc.deleted_at IS NULL AND d.status = 'active'
 				AND (d.owner_user_id = $3 OR d.visibility = 'public')))
 			OR (current.source_type <> 'custom' AND candidate.source_id <> current.source_id)
 		 )
