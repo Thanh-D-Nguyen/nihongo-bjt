@@ -136,7 +136,12 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	if _, err := uuid.Parse(deckID); err != nil {
 		return nil, fmt.Errorf("%w: deckId must be a valid UUID", ErrInvalidInput)
 	}
+	clientDeckKey := trimmedNullableString(input.ClientDeckKey)
+	if clientDeckKey != nil && len(*clientDeckKey) > 128 {
+		return nil, fmt.Errorf("%w: clientDeckKey exceeds 128 characters", ErrInvalidInput)
+	}
 	seenReqCardIDs := make(map[string]struct{}, len(input.Cards))
+	seenReqCardKeys := make(map[string]struct{}, len(input.Cards))
 	for _, c := range input.Cards {
 		if _, err := uuid.Parse(c.DeckCardID); err != nil {
 			return nil, fmt.Errorf("%w: card deckCardId must be a valid UUID", ErrInvalidInput)
@@ -145,6 +150,15 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			return nil, fmt.Errorf("%w: duplicate deckCardId in request", ErrInvalidInput)
 		}
 		seenReqCardIDs[c.DeckCardID] = struct{}{}
+		if ck := trimmedNullableString(c.ClientCardKey); ck != nil {
+			if len(*ck) > 255 {
+				return nil, fmt.Errorf("%w: clientCardKey exceeds 255 characters", ErrInvalidInput)
+			}
+			if _, dup := seenReqCardKeys[*ck]; dup {
+				return nil, fmt.Errorf("%w: duplicate clientCardKey in request", ErrInvalidInput)
+			}
+			seenReqCardKeys[*ck] = struct{}{}
+		}
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
@@ -164,11 +178,15 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			deckClientUpdatedAt = clampedDel
 		}
 	}
-	clientDeckKey := trimmedNullableString(input.ClientDeckKey)
 
 	type existingDeckRow struct {
 		id              string
 		ownerID         *string
+		titleVi         string
+		titleJa         *string
+		descriptionVi   *string
+		descriptionJa   *string
+		clientDeckKey   *string
 		direction       string
 		visibility      string
 		status          string
@@ -178,9 +196,11 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 
 	var existing *existingDeckRow
 	var row existingDeckRow
-	err = tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, direction, visibility, status, updated_at, client_updated_at
+	err = tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, title_vi, title_ja, description_vi, description_ja,
+		client_deck_key, direction, visibility, status, updated_at, client_updated_at
 		FROM learning.deck WHERE id = $1 FOR UPDATE`, deckID).Scan(
-		&row.id, &row.ownerID, &row.direction, &row.visibility, &row.status, &row.updatedAt, &row.clientUpdatedAt,
+		&row.id, &row.ownerID, &row.titleVi, &row.titleJa, &row.descriptionVi, &row.descriptionJa,
+		&row.clientDeckKey, &row.direction, &row.visibility, &row.status, &row.updatedAt, &row.clientUpdatedAt,
 	)
 	if err == nil {
 		if row.ownerID == nil || *row.ownerID != userID {
@@ -195,10 +215,12 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	// "dictionary-saved" merge into one canonical deck across devices.
 	if existing == nil && clientDeckKey != nil {
 		var keyed existingDeckRow
-		kerr := tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, direction, visibility, status, updated_at, client_updated_at
+		kerr := tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, title_vi, title_ja, description_vi, description_ja,
+			client_deck_key, direction, visibility, status, updated_at, client_updated_at
 			FROM learning.deck WHERE owner_user_id = $1 AND client_deck_key = $2 AND status <> 'archived' FOR UPDATE`,
 			userID, *clientDeckKey).Scan(
-			&keyed.id, &keyed.ownerID, &keyed.direction, &keyed.visibility, &keyed.status, &keyed.updatedAt, &keyed.clientUpdatedAt,
+			&keyed.id, &keyed.ownerID, &keyed.titleVi, &keyed.titleJa, &keyed.descriptionVi, &keyed.descriptionJa,
+			&keyed.clientDeckKey, &keyed.direction, &keyed.visibility, &keyed.status, &keyed.updatedAt, &keyed.clientUpdatedAt,
 		)
 		if kerr == nil {
 			existing = &keyed
@@ -209,6 +231,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 
 	targetDeckID := deckID
 	hasNewerActiveCard := false
+	var maxActiveCardTs time.Time
 	existingDeckLWW := time.Time{}
 	if existing != nil {
 		targetDeckID = existing.id
@@ -221,7 +244,9 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 				cardTs := clampClientTimestamp(c.UpdatedAt, serverNow)
 				if cardTs.After(existingDeckLWW) {
 					hasNewerActiveCard = true
-					break
+					if cardTs.After(maxActiveCardTs) {
+						maxActiveCardTs = cardTs
+					}
 				}
 			}
 		}
@@ -254,8 +279,12 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		mutated = true
 	} else {
 		// Apply deck metadata LWW when incoming client LWW >= existing client LWW, OR edit-wins
-		// resurrection when an active card edit is newer than an archived deck.
-		resurrect := existing.status == "archived" && input.DeletedAt == nil && hasNewerActiveCard
+		// resurrection when an active card edit is strictly newer than an archived deck.
+		// Resurrecting an archived deck strictly requires a newer clock (deckClientUpdatedAt > existingDeckLWW
+		// OR hasNewerActiveCard) so equal-timestamp retries never resurrect an archive.
+		resurrectByCard := existing.status == "archived" && input.DeletedAt == nil && hasNewerActiveCard
+		resurrectByDeck := existing.status == "archived" && input.DeletedAt == nil && deckClientUpdatedAt.After(existingDeckLWW)
+		resurrect := resurrectByCard || resurrectByDeck
 		if !deckClientUpdatedAt.Before(existingDeckLWW) || resurrect {
 			direction := existing.direction
 			if strings.TrimSpace(input.Direction) != "" {
@@ -266,38 +295,91 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 				visibility = normalizeSyncVisibility(input.Visibility)
 			}
 			newStatus := existing.status
-			if input.DeletedAt != nil && !hasNewerActiveCard {
-				newStatus = "archived"
-			} else if input.DeletedAt == nil {
-				newStatus = "active"
+			if existing.status == "archived" {
+				if resurrect {
+					newStatus = "active"
+				}
+			} else {
+				if input.DeletedAt != nil && !hasNewerActiveCard {
+					newStatus = "archived"
+				} else if input.DeletedAt == nil {
+					newStatus = "active"
+				}
 			}
-			newClientUpdatedAt := deckClientUpdatedAt
-			if existingDeckLWW.After(newClientUpdatedAt) {
-				newClientUpdatedAt = existingDeckLWW
+			newClientUpdatedAt := existingDeckLWW
+			if deckClientUpdatedAt.After(newClientUpdatedAt) {
+				newClientUpdatedAt = deckClientUpdatedAt
 			}
-			titleVi := strings.TrimSpace(input.TitleVi)
-			if titleVi != "" {
+			if resurrectByCard && maxActiveCardTs.After(newClientUpdatedAt) {
+				newClientUpdatedAt = maxActiveCardTs
+			}
+
+			effectiveTitleVi := existing.titleVi
+			if t := strings.TrimSpace(input.TitleVi); t != "" {
+				effectiveTitleVi = t
+			}
+			effectiveTitleJa := existing.titleJa
+			if input.TitleJa != nil {
+				effectiveTitleJa = input.TitleJa
+			}
+			effectiveDescVi := existing.descriptionVi
+			if input.DescriptionVi != nil {
+				effectiveDescVi = input.DescriptionVi
+			}
+			effectiveDescJa := existing.descriptionJa
+			if input.DescriptionJa != nil {
+				effectiveDescJa = input.DescriptionJa
+			}
+			effectiveClientDeckKey := existing.clientDeckKey
+			incomingKeyAssigned := false
+			if effectiveClientDeckKey == nil && clientDeckKey != nil {
+				effectiveClientDeckKey = clientDeckKey
+				incomingKeyAssigned = true
+			}
+
+			// Guard against uq_deck_owner_client_key conflict when an active deck would hold a key
+			// already claimed by another active deck of the same user.
+			if newStatus != "archived" && effectiveClientDeckKey != nil {
+				var conflict bool
+				if err := tx.QueryRow(ctx, `SELECT EXISTS (
+					SELECT 1 FROM learning.deck
+					WHERE owner_user_id = $1 AND client_deck_key = $2 AND status <> 'archived' AND id <> $3
+				)`, userID, *effectiveClientDeckKey, targetDeckID).Scan(&conflict); err != nil {
+					return nil, fmt.Errorf("flashcarddeck: check client_deck_key conflict: %w", err)
+				}
+				if conflict {
+					if incomingKeyAssigned {
+						return nil, fmt.Errorf("%w: clientDeckKey already assigned to another active deck", ErrInvalidInput)
+					}
+					// Stale key on an archived deck being resurrected after another active deck took the key:
+					// drop the stale key on the resurrected deck rather than failing with 500.
+					effectiveClientDeckKey = nil
+				}
+			}
+
+			deckChanged := effectiveTitleVi != existing.titleVi ||
+				!equalReading(effectiveTitleJa, existing.titleJa) ||
+				!equalReading(effectiveDescVi, existing.descriptionVi) ||
+				!equalReading(effectiveDescJa, existing.descriptionJa) ||
+				direction != existing.direction ||
+				visibility != existing.visibility ||
+				newStatus != existing.status ||
+				!equalReading(effectiveClientDeckKey, existing.clientDeckKey) ||
+				newClientUpdatedAt.After(existingDeckLWW)
+
+			if deckChanged {
 				if _, err := tx.Exec(ctx, `UPDATE learning.deck
-					SET title_vi=$3, title_ja=COALESCE($4, title_ja), description_vi=COALESCE($5, description_vi),
-						description_ja=COALESCE($6, description_ja), direction=$7, visibility=$8, status=$9,
-						client_deck_key=COALESCE(client_deck_key, $10), client_updated_at=$11, updated_at=NOW()
+					SET title_vi=$3, title_ja=$4, description_vi=$5, description_ja=$6,
+						direction=$7, visibility=$8, status=$9,
+						client_deck_key=$10, client_updated_at=$11, updated_at=NOW()
 					WHERE id=$1 AND owner_user_id=$2`,
-					targetDeckID, userID, titleVi, input.TitleJa, input.DescriptionVi, input.DescriptionJa,
-					direction, visibility, newStatus, clientDeckKey, newClientUpdatedAt,
+					targetDeckID, userID, effectiveTitleVi, effectiveTitleJa, effectiveDescVi, effectiveDescJa,
+					direction, visibility, newStatus, effectiveClientDeckKey, newClientUpdatedAt,
 				); err != nil {
 					return nil, fmt.Errorf("flashcarddeck: update sync deck: %w", err)
 				}
-			} else {
-				if _, err := tx.Exec(ctx, `UPDATE learning.deck
-					SET direction=$3, visibility=$4, status=$5,
-						client_deck_key=COALESCE(client_deck_key, $6), client_updated_at=$7, updated_at=NOW()
-					WHERE id=$1 AND owner_user_id=$2`,
-					targetDeckID, userID, direction, visibility, newStatus, clientDeckKey, newClientUpdatedAt,
-				); err != nil {
-					return nil, fmt.Errorf("flashcarddeck: update sync deck status: %w", err)
-				}
+				mutated = true
 			}
-			mutated = true
 		}
 	}
 
@@ -465,8 +547,13 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		if ex.clientUpdatedAt != nil {
 			existingCardLWW = *ex.clientUpdatedAt
 		}
-		resurrectCard := clampedDeletedAt == nil && ex.deletedAt != nil && cardUpdatedAt.After(*ex.deletedAt)
-		if cardUpdatedAt.Before(existingCardLWW) && !resurrectCard {
+		if ex.deletedAt != nil && clampedDeletedAt == nil {
+			// Resurrecting a tombstoned card strictly requires a newer clock than both the tombstone
+			// and the stored LWW clock (equal timestamp does not resurrect).
+			if !cardUpdatedAt.After(*ex.deletedAt) || !cardUpdatedAt.After(existingCardLWW) {
+				continue
+			}
+		} else if cardUpdatedAt.Before(existingCardLWW) {
 			continue
 		}
 
@@ -475,8 +562,13 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 				// Already tombstoned at same or newer client timestamp: idempotent no-op.
 				continue
 			}
-			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET deleted_at = $3, client_updated_at = $4, updated_at = NOW() WHERE id = $1 AND deck_id = $2`,
-				ex.dcID, targetDeckID, *clampedDeletedAt, cardUpdatedAt); err != nil {
+			if err := ensureShifted(); err != nil {
+				return nil, err
+			}
+			tempPos := nextTempPos
+			nextTempPos--
+			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET deleted_at = $3, position = $4, client_updated_at = $5, updated_at = NOW() WHERE id = $1 AND deck_id = $2`,
+				ex.dcID, targetDeckID, *clampedDeletedAt, tempPos, cardUpdatedAt); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: tombstone sync card: %w", err)
 			}
 			ex.deletedAt = clampedDeletedAt
@@ -487,6 +579,11 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		}
 
 		// Active update / resurrection.
+		if clientCardKey != nil && ex.clientCardKey == nil {
+			if other, taken := existingByKey[*clientCardKey]; taken && other.dcID != ex.dcID {
+				return nil, fmt.Errorf("%w: clientCardKey already assigned to another card in deck", ErrInvalidInput)
+			}
+		}
 		front := item.FrontText
 		if strings.TrimSpace(front) == "" {
 			front = ex.frontText
@@ -590,6 +687,10 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		}
 		ex.cardID = targetCardID
 		ex.deletedAt = nil
+		if ex.clientCardKey == nil && clientCardKey != nil {
+			ex.clientCardKey = clientCardKey
+			existingByKey[*clientCardKey] = ex
+		}
 		tsCopy := cardUpdatedAt
 		ex.clientUpdatedAt = &tsCopy
 		ex.frontText = front
@@ -759,8 +860,10 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 	if err != nil {
 		return nil, err
 	}
-	if limit <= 0 || limit > 100 {
+	if limit <= 0 {
 		limit = 50
+	} else if limit > 100 {
+		limit = 100
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)

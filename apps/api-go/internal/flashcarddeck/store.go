@@ -725,37 +725,50 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		existingRows.Close()
 
 		seenDeckCardIDs := make(map[string]struct{}, len(cards))
+		claimedCardIDs := make(map[string]struct{}, len(cards))
 		keptDeckCardIDs := make([]string, 0, len(cards))
+		// Pass 1: validate and bind all explicit DeckCardID entries first so a CardID-only
+		// entry earlier in the payload can never steal a DeckCardID explicitly claimed by
+		// a later entry (which would otherwise fail with a deck_card_pkey 500).
 		for i := range cards {
-			if cards[i].DeckCardID != "" {
-				if _, err := uuid.Parse(cards[i].DeckCardID); err != nil {
-					return nil, fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
-				}
-				if _, dup := seenDeckCardIDs[cards[i].DeckCardID]; dup {
-					return nil, fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
-				}
-				seenDeckCardIDs[cards[i].DeckCardID] = struct{}{}
-				if existingCardID, ok := byDeckCardID[cards[i].DeckCardID]; ok {
-					if cards[i].CardID != "" && cards[i].CardID != existingCardID {
-						return nil, fmt.Errorf("%w: deckCardId conflicts with cardId", ErrInvalidInput)
-					}
-					cards[i].existingDeckCardID = cards[i].DeckCardID
-					if activeByDeckCardID[cards[i].DeckCardID] && cards[i].CardID == "" {
-						cards[i].CardID = existingCardID
-					}
-					keptDeckCardIDs = append(keptDeckCardIDs, cards[i].existingDeckCardID)
-					delete(byDeckCardID, cards[i].DeckCardID)
-					delete(byCardID, existingCardID)
-					continue
-				}
+			if cards[i].DeckCardID == "" {
+				continue
 			}
-			if cards[i].CardID != "" {
-				if dcID, ok := byCardID[cards[i].CardID]; ok {
-					cards[i].existingDeckCardID = dcID
-					keptDeckCardIDs = append(keptDeckCardIDs, dcID)
-					delete(byCardID, cards[i].CardID)
-					delete(byDeckCardID, dcID)
+			if _, err := uuid.Parse(cards[i].DeckCardID); err != nil {
+				return nil, fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
+			}
+			if _, dup := seenDeckCardIDs[cards[i].DeckCardID]; dup {
+				return nil, fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
+			}
+			seenDeckCardIDs[cards[i].DeckCardID] = struct{}{}
+			if existingCardID, ok := byDeckCardID[cards[i].DeckCardID]; ok {
+				if cards[i].CardID != "" && cards[i].CardID != existingCardID {
+					return nil, fmt.Errorf("%w: deckCardId conflicts with cardId", ErrInvalidInput)
 				}
+				cards[i].existingDeckCardID = cards[i].DeckCardID
+				if activeByDeckCardID[cards[i].DeckCardID] && cards[i].CardID == "" {
+					cards[i].CardID = existingCardID
+				}
+				claimedCardIDs[existingCardID] = struct{}{}
+				keptDeckCardIDs = append(keptDeckCardIDs, cards[i].existingDeckCardID)
+				delete(byDeckCardID, cards[i].DeckCardID)
+				delete(byCardID, existingCardID)
+			}
+		}
+		// Pass 2: match remaining entries that omit DeckCardID by their active CardID.
+		for i := range cards {
+			if cards[i].DeckCardID != "" || cards[i].CardID == "" {
+				continue
+			}
+			if _, conflict := claimedCardIDs[cards[i].CardID]; conflict {
+				return nil, fmt.Errorf("%w: cardId conflicts with deckCardId in request", ErrInvalidInput)
+			}
+			if dcID, ok := byCardID[cards[i].CardID]; ok {
+				cards[i].existingDeckCardID = dcID
+				seenDeckCardIDs[dcID] = struct{}{}
+				keptDeckCardIDs = append(keptDeckCardIDs, dcID)
+				delete(byCardID, cards[i].CardID)
+				delete(byDeckCardID, dcID)
 			}
 		}
 

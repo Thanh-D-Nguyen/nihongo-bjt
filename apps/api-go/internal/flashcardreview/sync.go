@@ -368,7 +368,9 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 	).Scan(&seq)
 	if errors.Is(err, pgx.ErrNoRows) {
 		var existingSeq int64
-		_ = tx.QueryRow(ctx, `SELECT server_seq FROM learning.client_review_attempt WHERE user_id=$1 AND client_mutation_id=$2`, userID, mutID).Scan(&existingSeq)
+		if qerr := tx.QueryRow(ctx, `SELECT server_seq FROM learning.client_review_attempt WHERE user_id=$1 AND client_mutation_id=$2`, userID, mutID).Scan(&existingSeq); qerr != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
 		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: "duplicate", ServerSeq: existingSeq}
 	}
 	if err != nil {
@@ -446,7 +448,7 @@ func (s *Store) PullReviewAttempts(ctx context.Context, userID string, afterSeq 
 		d.client_deck_key, dc.client_card_key, a.skill, a.result, a.hints, a.content_version, a.elapsed_ms, a.answered_at
 		FROM learning.client_review_attempt a
 		LEFT JOIN learning.deck d ON d.id = a.deck_id AND d.owner_user_id = $1
-		LEFT JOIN learning.deck_card dc ON dc.id = a.deck_card_id
+		LEFT JOIN learning.deck_card dc ON dc.id = a.deck_card_id AND dc.deck_id = d.id
 		WHERE a.user_id = $1 AND a.server_seq > $2
 		ORDER BY a.server_seq ASC
 		LIMIT $3`

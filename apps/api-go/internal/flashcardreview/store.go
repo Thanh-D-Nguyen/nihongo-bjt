@@ -219,12 +219,13 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 
 	// Mirror into client_review_attempt so iOS devices pulling attempts also receive Web reviews.
 	var deckID, deckCardID string
-	if err := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text
+	mirrorErr := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text
 		FROM learning.user_flashcard uf
 		JOIN learning.deck_card dc ON dc.card_id = uf.card_id AND dc.deleted_at IS NULL
 		JOIN learning.deck d ON d.id = dc.deck_id AND d.status = 'active' AND (d.owner_user_id = $2 OR d.visibility = 'public')
 		WHERE uf.id = $1 AND uf.user_id = $2
-		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID); err == nil {
+		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID)
+	if mirrorErr == nil {
 		attemptResult := "remembered"
 		hints := []string{}
 		if grade == GradeAgain {
@@ -240,6 +241,8 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 		); err != nil {
 			return fmt.Errorf("flashcardreview: mirror web attempt: %w", err)
 		}
+	} else if !errors.Is(mirrorErr, pgx.ErrNoRows) {
+		return fmt.Errorf("flashcardreview: lookup deck card for attempt mirror: %w", mirrorErr)
 	}
 
 	if err := tx.Commit(ctx); err != nil {

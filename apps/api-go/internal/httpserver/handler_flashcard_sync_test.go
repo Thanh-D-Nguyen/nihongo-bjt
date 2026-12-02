@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"strings"
 	"testing"
 	"time"
 
@@ -554,5 +555,162 @@ func TestWebSingleReviewMirrorsIntoAttemptsPullAndContentCardUpdatesDelta(t *tes
 	var nextDelta flashcarddeck.SyncChangesResponse
 	if err := json.Unmarshal(rrNext.Body.Bytes(), &nextDelta); err != nil || len(nextDelta.Decks) != 1 || len(nextDelta.Decks[0].Cards) != 2 {
 		t.Fatalf("CreateCardFromContent did not surface in delta sync: %+v err=%v", nextDelta, err)
+	}
+}
+
+func TestSyncDeckIdempotentWatermarkEditWinsResurrectionPositionNormalizationAndPrivacy(t *testing.T) {
+	db := testPool(t)
+	router, ownerID, ownerToken := audit159Wave7Router(t, db)
+	otherID := newUUID(t)
+	seedActiveUser(t, db, otherID, "Other Author", "other-author-"+otherID+"@example.test", "sub-other-author-"+otherID)
+	otherToken, err := session.NewStore(db).CreateLearnerSession(context.Background(), otherID, "test", "127.0.0.1", time.Now().Add(time.Hour))
+	if err != nil {
+		t.Fatal(err)
+	}
+	deckID := newUUID(t)
+	dc1 := newUUID(t)
+	dc2 := newUUID(t)
+	pubDeckID := newUUID(t)
+	pubDC := newUUID(t)
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.client_review_attempt WHERE user_id IN ($1, $2)`, ownerID, otherID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.review_event WHERE user_id IN ($1, $2)`, ownerID, otherID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.user_flashcard WHERE user_id IN ($1, $2)`, ownerID, otherID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck_card WHERE deck_id IN ($1, $2)`, deckID, pubDeckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id IN ($1, $2)`, deckID, pubDeckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id IN ($1, $2)`, deckID, pubDeckID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM auth.session WHERE user_id=$1`, otherID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM profile.user_profile WHERE id=$1`, otherID)
+	})
+
+	t0 := time.Now().UTC().Add(-10 * time.Minute).Truncate(time.Second)
+	t1 := t0.Add(2 * time.Minute)
+	t2 := t1.Add(2 * time.Minute)
+
+	// 1. Create deck with 2 cards at t0, then retry identically -> deck.updated_at watermark MUST NOT bump.
+	createBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","direction":"jaToVi","visibility":"private",
+		"updatedAt":%q,
+		"cards":[
+			{"deckCardId":%q,"frontText":"甲","backText":"A","position":0,"updatedAt":%q},
+			{"deckCardId":%q,"frontText":"乙","backText":"B","position":1,"updatedAt":%q}
+		]
+	}`, t0.Format(time.RFC3339), dc1, t0.Format(time.RFC3339), dc2, t0.Format(time.RFC3339))
+	rr1 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, createBody, true)
+	if rr1.Code != http.StatusOK {
+		t.Fatalf("create status=%d body=%s", rr1.Code, rr1.Body.String())
+	}
+	var snap1 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rr1.Body.Bytes(), &snap1); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(15 * time.Millisecond)
+	rrRetry := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, createBody, true)
+	if rrRetry.Code != http.StatusOK {
+		t.Fatalf("retry status=%d body=%s", rrRetry.Code, rrRetry.Body.String())
+	}
+	var snapRetry flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrRetry.Body.Bytes(), &snapRetry); err != nil {
+		t.Fatal(err)
+	}
+	if !snapRetry.UpdatedAt.Equal(snap1.UpdatedAt) {
+		t.Fatalf("identical retry bumped watermark: before=%v after=%v", snap1.UpdatedAt, snapRetry.UpdatedAt)
+	}
+
+	// 2. Tombstone dc1 (position 0) at t1 -> dc2 must normalize to position 0.
+	tombBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"deletedAt":%q,"updatedAt":%q}]
+	}`, t1.Format(time.RFC3339), dc1, t1.Format(time.RFC3339), t1.Format(time.RFC3339))
+	rrTomb := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, tombBody, true)
+	if rrTomb.Code != http.StatusOK {
+		t.Fatalf("tombstone status=%d body=%s", rrTomb.Code, rrTomb.Body.String())
+	}
+	var snapTomb flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrTomb.Body.Bytes(), &snapTomb); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range snapTomb.Cards {
+		if c.DeckCardID == dc2 && c.Position != 0 {
+			t.Fatalf("remaining active card dc2 position=%d, want 0 after tombstoning dc1", c.Position)
+		}
+	}
+
+	// 3. Equal-timestamp active update on tombstoned dc1 (t1 == t1) MUST NOT resurrect it.
+	eqResBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"甲(eq)","backText":"A(eq)","position":1,"updatedAt":%q}]
+	}`, t1.Format(time.RFC3339), dc1, t1.Format(time.RFC3339))
+	rrEq := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, eqResBody, true)
+	var snapEq flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrEq.Body.Bytes(), &snapEq); err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range snapEq.Cards {
+		if c.DeckCardID == dc1 && c.DeletedAt == nil {
+			t.Fatalf("equal-timestamp active card resurrected tombstoned dc1: %+v", c)
+		}
+	}
+
+	// 4. Archive deck at t1, verify equal-timestamp active deck does NOT resurrect,
+	//    then resurrect via newer active card at t2 (edit-wins), then retry archive at t1 -> MUST stay active!
+	archBody := fmt.Sprintf(`{"titleVi":"Watermark Deck","deletedAt":%q,"updatedAt":%q,"cards":[]}`, t1.Format(time.RFC3339), t1.Format(time.RFC3339))
+	rrArch := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, archBody, true)
+	var snapArch flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrArch.Body.Bytes(), &snapArch); err != nil || snapArch.Status != "archived" {
+		t.Fatalf("archive failed: %+v err=%v", snapArch, err)
+	}
+	eqDeckBody := fmt.Sprintf(`{"titleVi":"Watermark Deck","updatedAt":%q,"cards":[]}`, t1.Format(time.RFC3339))
+	rrEqDeck := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, eqDeckBody, true)
+	var snapEqDeck flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrEqDeck.Body.Bytes(), &snapEqDeck); err != nil || snapEqDeck.Status != "archived" {
+		t.Fatalf("equal-timestamp deck update resurrected archived deck: %+v", snapEqDeck)
+	}
+	// Edit-wins resurrection: deck updatedAt is still t1, active card updatedAt is t2 > t1.
+	editWinsBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"乙(win)","backText":"B(win)","position":0,"updatedAt":%q}]
+	}`, t1.Format(time.RFC3339), dc2, t2.Format(time.RFC3339))
+	rrEW := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, editWinsBody, true)
+	var snapEW flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrEW.Body.Bytes(), &snapEW); err != nil || snapEW.Status != "active" {
+		t.Fatalf("edit-wins did not resurrect deck: %+v err=%v", snapEW, err)
+	}
+	// Replay old archive at t1 -> client_updated_at was advanced to t2, so deck MUST stay active!
+	rrReArch := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID, archBody, true)
+	var snapReArch flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrReArch.Body.Bytes(), &snapReArch); err != nil || snapReArch.Status != "active" {
+		t.Fatalf("stale archive retry re-archived edit-wins deck: %+v err=%v", snapReArch, err)
+	}
+
+	// 5. Key length validation returns 400 (not 500).
+	longKey := strings.Repeat("k", 129)
+	rrLong := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+deckID,
+		fmt.Sprintf(`{"titleVi":"X","clientDeckKey":%q,"cards":[]}`, longKey), true)
+	if rrLong.Code != http.StatusBadRequest {
+		t.Fatalf("overlong clientDeckKey status=%d, want 400 body=%s", rrLong.Code, rrLong.Body.String())
+	}
+
+	// 6. Foreign public deck author's clientCardKey MUST NOT leak in PullReviewAttempts.
+	pubBody := fmt.Sprintf(`{
+		"titleVi":"Public Deck","visibility":"public","clientDeckKey":"author-secret-deck-key",
+		"cards":[{"deckCardId":%q,"clientCardKey":"author-secret-card-key","frontText":"公","backText":"public","position":0}]
+	}`, pubDC)
+	rrPub := audit159Wave7Request(t, router, otherToken, http.MethodPut, "/api/flashcards/sync/decks/"+pubDeckID, pubBody, true)
+	if rrPub.Code != http.StatusOK {
+		t.Fatalf("create public deck status=%d body=%s", rrPub.Code, rrPub.Body.String())
+	}
+	rrAtt := audit159Wave7Request(t, router, ownerToken, http.MethodPost, "/api/flashcards/reviews/attempts:batch",
+		fmt.Sprintf(`{"items":[{"clientMutationId":"pub-att-1","deckCardId":%q,"skill":"selfRecall","result":"remembered"}]}`, pubDC), true)
+	if rrAtt.Code != http.StatusOK {
+		t.Fatalf("attempt on public card status=%d body=%s", rrAtt.Code, rrAtt.Body.String())
+	}
+	rrPull := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/reviews/attempts?afterSeq=0&limit=10", "", false)
+	var pulled flashcardreview.PullAttemptsResponse
+	if err := json.Unmarshal(rrPull.Body.Bytes(), &pulled); err != nil || len(pulled.Items) != 1 {
+		t.Fatalf("pull public attempt: %+v err=%v", pulled, err)
+	}
+	if pulled.Items[0].ClientDeckKey != nil || pulled.Items[0].ClientCardKey != nil {
+		t.Fatalf("leaked foreign author keys in PullReviewAttempts: deckKey=%v cardKey=%v", pulled.Items[0].ClientDeckKey, pulled.Items[0].ClientCardKey)
 	}
 }

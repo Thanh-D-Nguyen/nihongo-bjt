@@ -240,6 +240,16 @@ func TestUpdateDeckHandlesSoftDeletedReuseAndRejectsDuplicateOrConflictingIDs(t 
 		t.Fatalf("conflicting deckCardId+cardId: got %v, want ErrInvalidInput", err)
 	}
 
+	// Cross-entry CardID + DeckCardID collision ([{CardID: c1}, {DeckCardID: dc1, ...}])
+	// must return ErrInvalidInput (400), never a 500 deck_card_pkey violation.
+	crossEntryConflict := []DeckCardInput{
+		{CardID: c1, FrontText: "一", BackText: "one"},
+		{DeckCardID: dc1, FrontText: "一(dup)", BackText: "one dup"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &crossEntryConflict}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("cross-entry cardId+deckCardId collision: got %v, want ErrInvalidInput", err)
+	}
+
 	// Soft-delete card 1, then re-add with the same dc1 UUID -> must revive cleanly without 500 PK error.
 	keepOnly2 := []DeckCardInput{{DeckCardID: dc2, CardID: c2}}
 	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &keepOnly2}); err != nil {
