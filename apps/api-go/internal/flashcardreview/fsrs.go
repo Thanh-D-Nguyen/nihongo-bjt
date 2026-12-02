@@ -277,9 +277,9 @@ func (s FSRSScheduler) nextStability(difficulty, stability, retrievability float
 //   - Brand-new cards (state=="new" && repetitions==0 && intervalDays==0 && lapses==0): returns nil (unreviewed).
 //   - Difficulty: D = clamp(5.0 - 3.5*(easeFactor - 2.5) + min(1.5, 0.35*max(0, lapses)), 1.0, 10.0)
 //   - Stability:
-//       intervalDays >= 1  -> clamp(float64(intervalDays), 0.212, 36500.0)  (exact 1:1 interval match at R=0.9)
-//       intervalDays == 0 && (lapses > 0 || state in {"learning","relearning","lapsed"}) -> 0.212 (w[0])
-//       intervalDays == 0 && repetitions > 0 -> 1.0
+//     intervalDays >= 1  -> clamp(float64(intervalDays), 0.212, 36500.0)  (exact 1:1 interval match at R=0.9)
+//     intervalDays == 0 && (lapses > 0 || state in {"learning","relearning","lapsed"}) -> 0.212 (w[0])
+//     intervalDays == 0 && repetitions > 0 -> 1.0
 //   - Due: preserved unchanged from the SM-2 row.
 //   - LastReview: lastReviewedAt if known; else dueAt - intervalDays*24h when intervalDays>0; else updatedAt/dueAt.
 func ConvertSM2ToFSRS6(state string, easeFactor float64, intervalDays, repetitions, lapses int, dueAt, lastReviewedAt, updatedAt time.Time) *FSRSState {
