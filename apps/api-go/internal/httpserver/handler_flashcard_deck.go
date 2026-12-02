@@ -92,6 +92,10 @@ func createDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return
 			}
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, "invalid deck card input", http.StatusBadRequest)
+				return
+			}
 			logger.Error("create deck", "error", err, "user_id", identity.UserID)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
@@ -140,7 +144,7 @@ func updateDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 					writeJSONError(w, "direct_image_url_not_supported", http.StatusBadRequest)
 					return
 				}
-				if card.CardID == "" && (strings.TrimSpace(card.FrontText) == "" || strings.TrimSpace(card.BackText) == "") {
+				if card.CardID == "" && card.DeckCardID == "" && (strings.TrimSpace(card.FrontText) == "" || strings.TrimSpace(card.BackText) == "") {
 					writeJSONError(w, "card frontText and backText are required", http.StatusBadRequest)
 					return
 				}
@@ -156,6 +160,10 @@ func updateDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 		if err != nil {
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
+				return
+			}
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, "invalid deck card input", http.StatusBadRequest)
 				return
 			}
 			logger.Error("update deck", "error", err, "deck_id", deckID)

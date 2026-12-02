@@ -1,0 +1,181 @@
+package flashcarddeck
+
+import (
+	"context"
+	"errors"
+	"os"
+	"testing"
+
+	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+func TestUpdateDeckPreservesDeckCardIDs(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+
+	var user string
+	if err := db.QueryRow(ctx, `SELECT gen_random_uuid()::text`).Scan(&user); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id=$1`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck WHERE owner_user_id=$1`, user)
+	})
+
+	store := NewStore(db)
+	deck, err := store.CreateDeck(ctx, CreateDeckInput{
+		UserID: user,
+		Name:   "Identity test deck",
+		Cards: []DeckCardInput{
+			{FrontText: "確認", BackText: "xác nhận"},
+			{FrontText: "会議", BackText: "cuộc họp"},
+			{FrontText: "報告", BackText: "báo cáo"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("create deck: %v", err)
+	}
+	before, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(before.Cards) != 3 {
+		t.Fatalf("get deck before update: detail=%+v err=%v", before, err)
+	}
+	idA, cardA := before.Cards[0].ID, before.Cards[0].Card.ID
+	idB, cardB := before.Cards[1].ID, before.Cards[1].Card.ID
+	idC, cardC := before.Cards[2].ID, before.Cards[2].Card.ID
+
+	// Edit card B, keep A and C (reordered), and append a brand-new card D with client UUID.
+	clientIDD := uuid.NewString()
+	updatedCards := []DeckCardInput{
+		{CardID: cardC, FrontText: "報告", BackText: "báo cáo"},
+		{CardID: cardB, FrontText: "会議", BackText: "cuộc họp quan trọng"},
+		{CardID: cardA, FrontText: "確認", BackText: "xác nhận"},
+		{DeckCardID: clientIDD, FrontText: "承認", BackText: "phê duyệt"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &updatedCards}); err != nil {
+		t.Fatalf("update deck: %v", err)
+	}
+	after, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(after.Cards) != 4 {
+		t.Fatalf("get deck after update: detail=%+v err=%v", after, err)
+	}
+	if after.Cards[0].ID != idC {
+		t.Fatalf("deck_card.id changed for unchanged card C: got %s, want %s", after.Cards[0].ID, idC)
+	}
+	if after.Cards[1].ID != idB {
+		t.Fatalf("deck_card.id changed for edited card B: got %s, want %s", after.Cards[1].ID, idB)
+	}
+	if after.Cards[1].Card.BackText != "cuộc họp quan trọng" {
+		t.Fatalf("edited card B text not updated: got %q", after.Cards[1].Card.BackText)
+	}
+	if after.Cards[2].ID != idA {
+		t.Fatalf("deck_card.id changed for unchanged card A: got %s, want %s", after.Cards[2].ID, idA)
+	}
+	if after.Cards[3].ID != clientIDD {
+		t.Fatalf("new card D did not keep client-supplied deckCardId: got %s, want %s", after.Cards[3].ID, clientIDD)
+	}
+	cardD := after.Cards[3].Card.ID
+
+	// Update by deckCardId alone and remove only card A; B, C, D must keep their exact deck_card.id.
+	afterRemoveCards := []DeckCardInput{
+		{DeckCardID: idC, FrontText: "報告", BackText: "báo cáo"},
+		{DeckCardID: idB, FrontText: "会議", BackText: "cuộc họp tuần"},
+		{CardID: cardD, FrontText: "承認", BackText: "phê duyệt"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &afterRemoveCards}); err != nil {
+		t.Fatalf("remove card A: %v", err)
+	}
+	afterRemove, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(afterRemove.Cards) != 3 {
+		t.Fatalf("get deck after remove: detail=%+v err=%v", afterRemove, err)
+	}
+	if afterRemove.Cards[0].ID != idC || afterRemove.Cards[1].ID != idB || afterRemove.Cards[2].ID != clientIDD {
+		t.Fatalf("deck_card.id changed after removing card A: got [%s,%s,%s], want [%s,%s,%s]",
+			afterRemove.Cards[0].ID, afterRemove.Cards[1].ID, afterRemove.Cards[2].ID, idC, idB, clientIDD)
+	}
+	if afterRemove.Cards[1].Card.BackText != "cuộc họp tuần" {
+		t.Fatalf("deckCardId-only edit did not update card B text: got %q", afterRemove.Cards[1].Card.BackText)
+	}
+}
+
+func TestUpdateDeckPreservesDeckCardIDOnCanonicalForkAndRejectsForeignID(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+
+	var user, other, lexeme, canonical string
+	if err := db.QueryRow(ctx, `SELECT gen_random_uuid()::text,gen_random_uuid()::text,gen_random_uuid()::text`).Scan(&user, &other, &lexeme); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := db.Exec(ctx, `INSERT INTO content.lexeme (id, headword, short_meaning_vi, jlpt_level, created_at, updated_at) VALUES ($1, '提案', 'đề xuất', 'N3', NOW(), NOW())`, lexeme); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(ctx, `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, status, updated_at) VALUES ('lexeme', $1, '提案', 'đề xuất', 'active', NOW()) RETURNING id::text`, lexeme).Scan(&canonical); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id IN ($1,$2)`, user, other)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id IN (SELECT id FROM learning.deck WHERE owner_user_id IN ($1,$2))`, user, other)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.flashcard_variant WHERE (source_type='custom' AND source_id IN (SELECT id FROM learning.deck WHERE owner_user_id IN ($1,$2))) OR id=$3`, user, other, canonical)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck WHERE owner_user_id IN ($1,$2)`, user, other)
+		_, _ = db.Exec(ctx, `DELETE FROM content.lexeme WHERE id=$1`, lexeme)
+	})
+
+	store := NewStore(db)
+	deck, err := store.CreateDeck(ctx, CreateDeckInput{
+		UserID: user,
+		Name:   "Canonical fork identity",
+		Cards:  []DeckCardInput{{CardID: canonical}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(before.Cards) != 1 {
+		t.Fatalf("get deck: %+v %v", before, err)
+	}
+	origDeckCardID := before.Cards[0].ID
+
+	// Editing a canonical card forks flashcard_variant.id but must preserve deck_card.id.
+	edited := []DeckCardInput{{CardID: canonical, FrontText: "提案", BackText: "đề xuất (dự án)"}}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &edited}); err != nil {
+		t.Fatalf("fork canonical card: %v", err)
+	}
+	after, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(after.Cards) != 1 {
+		t.Fatalf("get deck after fork: %+v %v", after, err)
+	}
+	if after.Cards[0].ID != origDeckCardID {
+		t.Fatalf("deck_card.id changed on canonical fork: got %s, want %s", after.Cards[0].ID, origDeckCardID)
+	}
+	if after.Cards[0].Card.ID == canonical {
+		t.Fatalf("expected canonical variant to fork to a personal custom variant")
+	}
+
+	// Another user's deck cannot steal an existing deck_card.id.
+	otherDeck, err := store.CreateDeck(ctx, CreateDeckInput{UserID: other, Name: "Other user deck"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	hijack := []DeckCardInput{{DeckCardID: origDeckCardID, FrontText: "steal", BackText: "id"}}
+	if _, err := store.UpdateDeck(ctx, other, otherDeck.ID, UpdateDeckInput{Cards: &hijack}); !errors.Is(err, ErrNotOwner) {
+		t.Fatalf("foreign deckCardId: got %v, want ErrNotOwner", err)
+	}
+}
