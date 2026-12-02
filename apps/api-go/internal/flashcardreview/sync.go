@@ -123,31 +123,34 @@ func validateReviewTimestamp(ts *time.Time, now time.Time) (time.Time, error) {
 
 // ApplyBatchReviewItem idempotently applies one item from POST /api/flashcards/reviews/batch
 // (supporting both iOS deckCardId and Web userFlashcardId) using FSRS-6.
+// Permanent validation/ownership refusals return a non-empty Status ("invalid" | "not_found")
+// so iOS ReviewSyncInteractor marks them final in FileReviewSyncLedger; transient server errors
+// keep Status empty so clients retry safely.
 func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item BatchReviewItem, now time.Time) BatchReviewResult {
 	mutID := strings.TrimSpace(item.ClientMutationID)
 	if mutID == "" || len(mutID) > 128 {
-		return BatchReviewResult{ClientMutationID: item.ClientMutationID, OK: false, Error: "clientMutationId is required (1..128 chars)"}
+		return BatchReviewResult{ClientMutationID: item.ClientMutationID, OK: false, Status: "invalid", Error: "clientMutationId is required (1..128 chars)"}
 	}
 	grade, ok := ParseFSRSGrade(item.Rating)
 	if !ok {
-		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "invalid rating"}
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid rating"}
 	}
 	if strings.TrimSpace(item.UserFlashcardID) == "" && strings.TrimSpace(item.DeckCardID) == "" {
-		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "deckCardId or userFlashcardId is required"}
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "deckCardId or userFlashcardId is required"}
 	}
 	if item.DeckCardID != "" {
 		if _, err := uuid.Parse(item.DeckCardID); err != nil {
-			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "invalid deckCardId"}
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid deckCardId"}
 		}
 	}
 	if item.UserFlashcardID != "" {
 		if _, err := uuid.Parse(item.UserFlashcardID); err != nil {
-			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "invalid userFlashcardId"}
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid userFlashcardId"}
 		}
 	}
 	reviewedAt, err := validateReviewTimestamp(item.ReviewedAt, now)
 	if err != nil {
-		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: err.Error()}
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: err.Error()}
 	}
 
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
@@ -182,7 +185,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 			WHERE uf.id = $1 AND uf.user_id = $2 AND dc.id IS NOT NULL`
 		if err := tx.QueryRow(ctx, byUF, item.UserFlashcardID, userID).Scan(&ufID, &cardID, &deckID, &deckCardID); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "user flashcard not found"}
+				return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "not_found", Error: "user flashcard not found"}
 			}
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
@@ -195,7 +198,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 			  AND (d.owner_user_id = $2 OR d.visibility = 'public')`
 		if err := tx.QueryRow(ctx, byDC, item.DeckCardID, userID).Scan(&deckID, &deckCardID, &cardID); err != nil {
 			if errors.Is(err, pgx.ErrNoRows) {
-				return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "card not found"}
+				return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "not_found", Error: "card not found"}
 			}
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
@@ -225,7 +228,8 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
-	// Supersession: if the account already has a newer review for this card, keep the newer schedule.
+	// Supersession: if the account already has a newer review for this card, keep the newer schedule
+	// while still preserving the historical attempt in client_review_attempt for multi-device FSRS replay.
 	if lastReviewedAt != nil && reviewedAt.Before(*lastReviewedAt) {
 		tag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
 			(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
@@ -238,6 +242,9 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		}
 		if tag.RowsAffected() == 0 {
 			return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
+		}
+		if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, grade, item.ElapsedMs, reviewedAt); err != nil {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
 		if err := tx.Commit(ctx); err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
@@ -274,29 +281,34 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
-	// Mirror selfRecall attempt to client_review_attempt so iOS devices pulling attempts see batch reviews too.
-	if deckID != "" && deckCardID != "" {
-		attemptResult := "remembered"
-		hints := []string{}
-		if grade == GradeAgain {
-			attemptResult = "needsReview"
-		} else if grade == GradeHard {
-			hints = []string{"reading"}
-		}
-		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
-			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
-			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
-			userID, mutID, deckID, deckCardID, attemptResult, hints, item.ElapsedMs, reviewedAt,
-		); err != nil {
-			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
-		}
+	if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, grade, item.ElapsedMs, reviewedAt); err != nil {
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 	return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "applied"}
+}
+
+func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mutID, deckID, deckCardID string, grade FSRSGrade, elapsedMs *int, reviewedAt time.Time) error {
+	if deckID == "" || deckCardID == "" {
+		return nil
+	}
+	attemptResult := "remembered"
+	hints := []string{}
+	if grade == GradeAgain {
+		attemptResult = "needsReview"
+	} else if grade == GradeHard {
+		hints = []string{"reading"}
+	}
+	_, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+		(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
+		VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, '', $7, $8)
+		ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
+		userID, mutID, deckID, deckCardID, attemptResult, hints, elapsedMs, reviewedAt,
+	)
+	return err
 }
 
 // PushReviewAttemptsBatch idempotently ingests multi-skill FSRS review attempts and advances

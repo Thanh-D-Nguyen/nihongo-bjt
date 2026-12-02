@@ -290,3 +290,125 @@ func TestUpdateDeckHandlesSoftDeletedReuseAndRejectsDuplicateOrConflictingIDs(t 
 	}
 	_ = c1
 }
+
+func TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+
+	var user string
+	if err := db.QueryRow(ctx, `SELECT gen_random_uuid()::text`).Scan(&user); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id=$1`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.flashcard_variant WHERE source_type='custom' AND source_id IN (SELECT id FROM learning.deck WHERE owner_user_id=$1)`, user)
+		_, _ = db.Exec(ctx, `DELETE FROM learning.deck WHERE owner_user_id=$1`, user)
+	})
+
+	store := NewStore(db)
+	deck, err := store.CreateDeck(ctx, CreateDeckInput{
+		UserID: user,
+		Name:   "Adversarial 5-card deck",
+		Cards: []DeckCardInput{
+			{FrontText: "一", BackText: "một"},
+			{FrontText: "二", BackText: "hai"},
+			{FrontText: "三", BackText: "ba"},
+			{FrontText: "四", BackText: "bốn"},
+			{FrontText: "五", BackText: "năm"},
+		},
+	})
+	if err != nil {
+		t.Fatalf("create 5-card deck: %v", err)
+	}
+	before, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(before.Cards) != 5 {
+		t.Fatalf("get 5-card deck before edit: %+v err=%v", before, err)
+	}
+	origDC := make([]string, 5)
+	origCard := make([]string, 5)
+	for i, c := range before.Cards {
+		origDC[i] = c.ID
+		origCard[i] = c.Card.ID
+	}
+
+	// 1. Edit ONLY card #2 (middle card); verify ALL 5 deck_card.id and all 4 untouched card_id values are unchanged.
+	editMiddle := []DeckCardInput{
+		{DeckCardID: origDC[0], CardID: origCard[0], FrontText: "一", BackText: "một"},
+		{DeckCardID: origDC[1], CardID: origCard[1], FrontText: "二", BackText: "hai"},
+		{DeckCardID: origDC[2], CardID: origCard[2], FrontText: "三", BackText: "ba (đã sửa)"},
+		{DeckCardID: origDC[3], CardID: origCard[3], FrontText: "四", BackText: "bốn"},
+		{DeckCardID: origDC[4], CardID: origCard[4], FrontText: "五", BackText: "năm"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &editMiddle}); err != nil {
+		t.Fatalf("edit single middle card: %v", err)
+	}
+	afterSingleEdit, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(afterSingleEdit.Cards) != 5 {
+		t.Fatalf("get deck after single edit: %+v err=%v", afterSingleEdit, err)
+	}
+	for i, c := range afterSingleEdit.Cards {
+		if c.ID != origDC[i] {
+			t.Fatalf("card %d deck_card.id mutated: got %s, want %s", i, c.ID, origDC[i])
+		}
+		if c.Card.ID != origCard[i] {
+			t.Fatalf("card %d flashcard_variant.id mutated: got %s, want %s", i, c.Card.ID, origCard[i])
+		}
+	}
+	if afterSingleEdit.Cards[2].Card.BackText != "ba (đã sửa)" {
+		t.Fatalf("edited middle card text = %q, want %q", afterSingleEdit.Cards[2].Card.BackText, "ba (đã sửa)")
+	}
+
+	// 2. Seed FSRS progress on card #1, soft-delete it via PATCH, then revive it passing BOTH deckCardId and cardId.
+	if _, err := db.Exec(ctx, `UPDATE learning.user_flashcard
+		SET state='review', repetitions=2, interval_days=11, stability=10.9643, difficulty=2.1112, updated_at=NOW()
+		WHERE user_id=$1 AND card_id=$2`, user, origCard[1]); err != nil {
+		t.Fatalf("seed FSRS state on card #1: %v", err)
+	}
+	omitCard1 := []DeckCardInput{
+		{DeckCardID: origDC[0], CardID: origCard[0], FrontText: "一", BackText: "một"},
+		{DeckCardID: origDC[2], CardID: origCard[2], FrontText: "三", BackText: "ba (đã sửa)"},
+		{DeckCardID: origDC[3], CardID: origCard[3], FrontText: "四", BackText: "bốn"},
+		{DeckCardID: origDC[4], CardID: origCard[4], FrontText: "五", BackText: "năm"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &omitCard1}); err != nil {
+		t.Fatalf("soft-delete card #1: %v", err)
+	}
+
+	reviveWithCardID := []DeckCardInput{
+		{DeckCardID: origDC[0], CardID: origCard[0], FrontText: "一", BackText: "một"},
+		{DeckCardID: origDC[1], CardID: origCard[1], FrontText: "二", BackText: "hai (khôi phục)"},
+		{DeckCardID: origDC[2], CardID: origCard[2], FrontText: "三", BackText: "ba (đã sửa)"},
+		{DeckCardID: origDC[3], CardID: origCard[3], FrontText: "四", BackText: "bốn"},
+		{DeckCardID: origDC[4], CardID: origCard[4], FrontText: "五", BackText: "năm"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &reviveWithCardID}); err != nil {
+		t.Fatalf("revive soft-deleted custom card with cardId failed: %v", err)
+	}
+	afterRevive, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(afterRevive.Cards) != 5 {
+		t.Fatalf("get deck after revive: %+v err=%v", afterRevive, err)
+	}
+	for i, c := range afterRevive.Cards {
+		if c.ID != origDC[i] {
+			t.Fatalf("revived deck card %d deck_card.id = %s, want %s", i, c.ID, origDC[i])
+		}
+	}
+	var reps int
+	var stab float64
+	if err := db.QueryRow(ctx, `SELECT repetitions, stability FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2`,
+		user, afterRevive.Cards[1].Card.ID).Scan(&reps, &stab); err != nil {
+		t.Fatalf("load revived card FSRS progress: %v", err)
+	}
+	if reps != 2 || stab < 10.9 {
+		t.Fatalf("reviving soft-deleted custom card lost FSRS progress: reps=%d stab=%.4f", reps, stab)
+	}
+}

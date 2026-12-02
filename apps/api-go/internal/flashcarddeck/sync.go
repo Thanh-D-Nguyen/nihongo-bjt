@@ -1,8 +1,10 @@
 package flashcarddeck
 
 import (
+	"bytes"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"sort"
@@ -15,14 +17,48 @@ import (
 
 const maxFutureClockSkew = 60 * time.Second
 
+// OptionalString distinguishes an omitted JSON field (Set == false, preserving existing server value)
+// from an explicit JSON null or blank string (Set == true, Value == nil, clearing to SQL NULL).
+type OptionalString struct {
+	Set   bool
+	Value *string
+}
+
+// UnmarshalJSON records whether the field was explicitly present in JSON.
+func (o *OptionalString) UnmarshalJSON(data []byte) error {
+	o.Set = true
+	trimmed := bytes.TrimSpace(data)
+	if bytes.Equal(trimmed, []byte("null")) {
+		o.Value = nil
+		return nil
+	}
+	var s string
+	if err := json.Unmarshal(trimmed, &s); err != nil {
+		return err
+	}
+	if strings.TrimSpace(s) == "" {
+		o.Value = nil
+		return nil
+	}
+	o.Value = &s
+	return nil
+}
+
+func (o OptionalString) resolve(existing *string) *string {
+	if !o.Set {
+		return existing
+	}
+	return o.Value
+}
+
 // SyncDeckInput is the payload for PUT /api/flashcards/sync/decks/{deckId}.
 type SyncDeckInput struct {
 	ClientMutationID    string          `json:"clientMutationId,omitempty"`
 	ClientDeckKey       *string         `json:"clientDeckKey,omitempty"`
 	TitleVi             string          `json:"titleVi"`
-	TitleJa             *string         `json:"titleJa,omitempty"`
-	DescriptionVi       *string         `json:"descriptionVi,omitempty"`
-	DescriptionJa       *string         `json:"descriptionJa,omitempty"`
+	TitleJa             OptionalString  `json:"titleJa,omitempty"`
+	DescriptionVi       OptionalString  `json:"descriptionVi,omitempty"`
+	DescriptionJa       OptionalString  `json:"descriptionJa,omitempty"`
 	Direction           string          `json:"direction,omitempty"`
 	Visibility          string          `json:"visibility,omitempty"`
 	UpdatedAt           *time.Time      `json:"updatedAt,omitempty"`
@@ -33,17 +69,17 @@ type SyncDeckInput struct {
 
 // SyncCardInput is one card entry in PUT /api/flashcards/sync/decks/{deckId}.
 type SyncCardInput struct {
-	DeckCardID          string     `json:"deckCardId"`
-	ClientCardKey       *string    `json:"clientCardKey,omitempty"`
-	FrontText           string     `json:"frontText"`
-	BackText            string     `json:"backText"`
-	Reading             *string    `json:"reading,omitempty"`
-	Note                *string    `json:"note,omitempty"`
-	Position            int        `json:"position"`
-	PrimaryImageAssetID *string    `json:"primaryImageAssetId,omitempty"`
-	RemovePrimaryImage  bool       `json:"removePrimaryImage,omitempty"`
-	UpdatedAt           *time.Time `json:"updatedAt,omitempty"`
-	DeletedAt           *time.Time `json:"deletedAt,omitempty"`
+	DeckCardID          string         `json:"deckCardId"`
+	ClientCardKey       *string        `json:"clientCardKey,omitempty"`
+	FrontText           string         `json:"frontText"`
+	BackText            string         `json:"backText"`
+	Reading             OptionalString `json:"reading,omitempty"`
+	Note                OptionalString `json:"note,omitempty"`
+	Position            int            `json:"position"`
+	PrimaryImageAssetID *string        `json:"primaryImageAssetId,omitempty"`
+	RemovePrimaryImage  bool           `json:"removePrimaryImage,omitempty"`
+	UpdatedAt           *time.Time     `json:"updatedAt,omitempty"`
+	DeletedAt           *time.Time     `json:"deletedAt,omitempty"`
 }
 
 // DeckSyncSnapshot is the canonical post-merge representation of a deck and its cards (including tombstones).
@@ -176,6 +212,15 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	}
 	defer tx.Rollback(ctx)
 
+	// Serialize concurrent initial pushes for the same deckID and simultaneous multi-device
+	// merges for the same user in strict two-tier lock order (deckID -> userID, deadlock-free).
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('flashcard_sync_deck_id'), hashtext($1))`, deckID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: lock sync deck id: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('flashcard_sync_user'), hashtext($1))`, userID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: lock sync user: %w", err)
+	}
+
 	serverNow := time.Now().UTC()
 	deckClientUpdatedAt := clampClientTimestamp(input.UpdatedAt, serverNow)
 	if input.DeletedAt != nil {
@@ -284,7 +329,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			(id, owner_user_id, title_vi, title_ja, description_vi, description_ja, direction, client_deck_key, visibility, status, updated_at, client_updated_at)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, NOW(), $11)`
 		if _, err := tx.Exec(ctx, insertDeckQ,
-			targetDeckID, userID, titleVi, input.TitleJa, input.DescriptionVi, input.DescriptionJa,
+			targetDeckID, userID, titleVi, input.TitleJa.Value, input.DescriptionVi.Value, input.DescriptionJa.Value,
 			direction, clientDeckKey, visibility, status, insertClientUpdatedAt,
 		); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: insert sync deck: %w", err)
@@ -333,18 +378,9 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			if t := strings.TrimSpace(input.TitleVi); t != "" {
 				effectiveTitleVi = t
 			}
-			effectiveTitleJa := existing.titleJa
-			if input.TitleJa != nil {
-				effectiveTitleJa = input.TitleJa
-			}
-			effectiveDescVi := existing.descriptionVi
-			if input.DescriptionVi != nil {
-				effectiveDescVi = input.DescriptionVi
-			}
-			effectiveDescJa := existing.descriptionJa
-			if input.DescriptionJa != nil {
-				effectiveDescJa = input.DescriptionJa
-			}
+			effectiveTitleJa := input.TitleJa.resolve(existing.titleJa)
+			effectiveDescVi := input.DescriptionVi.resolve(existing.descriptionVi)
+			effectiveDescJa := input.DescriptionJa.resolve(existing.descriptionJa)
 			effectiveClientDeckKey := existing.clientDeckKey
 			incomingKeyAssigned := false
 			if effectiveClientDeckKey == nil && clientDeckKey != nil {
@@ -509,7 +545,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			var variantID string
 			if err := tx.QueryRow(ctx, `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, reading, note, status, updated_at)
 				VALUES ('custom', $1, $2, $3, $4, $5, 'active', NOW()) RETURNING id::text`,
-				targetDeckID, item.FrontText, item.BackText, item.Reading, item.Note,
+				targetDeckID, item.FrontText, item.BackText, item.Reading.Value, item.Note.Value,
 			).Scan(&variantID); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: create sync card variant: %w", err)
 			}
@@ -544,8 +580,8 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 				sourceID:        targetDeckID,
 				frontText:       item.FrontText,
 				backText:        item.BackText,
-				reading:         item.Reading,
-				note:            item.Note,
+				reading:         item.Reading.Value,
+				note:            item.Note.Value,
 				primaryImageID:  item.PrimaryImageAssetID,
 			}
 			existingByID[item.DeckCardID] = newEC
@@ -607,14 +643,8 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		if strings.TrimSpace(back) == "" {
 			back = ex.backText
 		}
-		reading := item.Reading
-		if reading == nil {
-			reading = ex.reading
-		}
-		note := item.Note
-		if note == nil {
-			note = ex.note
-		}
+		reading := item.Reading.resolve(ex.reading)
+		note := item.Note.resolve(ex.note)
 
 		newImgID := ex.primaryImageID
 		imageChanged := false

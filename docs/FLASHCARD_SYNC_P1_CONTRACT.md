@@ -113,8 +113,8 @@ Idempotent batch review ingestion compatible with **both** iOS (`BJTReviewSyncAP
 - **Per-Item Status Semantics:**
   - `ok: true, status: "applied"` — newly applied via FSRS-6; persisted to `learning.user_flashcard`, `learning.review_event`, and `learning.client_review_attempt`.
   - `ok: true, status: "duplicate"` — `(user_id, client_mutation_id)` already recorded; no state change (safe retry).
-  - `ok: true, status: "superseded"` — `reviewedAt < user_flashcard.last_reviewed_at`; recorded for idempotency without overwriting the newer account schedule.
-  - `ok: false, error: "<reason>"` — validation error or card not found / not accessible (`"invalid rating"`, `"card not found"`, `"user flashcard not found"`, `"review timestamp older than 3650 days"`).
+  - `ok: true, status: "superseded"` — `reviewedAt < user_flashcard.last_reviewed_at`; recorded in both `learning.review_event` and `learning.client_review_attempt` without overwriting the newer account schedule.
+  - `ok: false, status: "not_found" | "invalid", error: "<reason>"` — permanent validation error or card not found / not accessible (`"invalid rating"`, `"card not found"`, `"user flashcard not found"`, `"review timestamp older than 3650 days"`). Non-empty `status` allows iOS `ReviewSyncInteractor` (`if result.ok || result.status != nil`) to mark permanent refusals done in `FileReviewSyncLedger`, whereas transient DB errors leave `status` omitted (`""`) for automatic retry.
 
 ---
 
@@ -246,8 +246,8 @@ Idempotent card-level LWW upsert of a learner-owned deck and its cards.
 ```
 
 - **Merge & Conflict Rules:**
-  1. **Default privacy & partial-update preservation:** New decks default to `visibility = "private"` (Decision 4) and `direction = "jp_to_vn"`. On updates to existing decks, omitting `visibility` or `direction` preserves the existing server value.
-  2. **Clock separation & skew protection:** `updated_at` is the server watermark clock (`NOW()`, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops.
+  1. **Default privacy, partial-update preservation & explicit clearing:** New decks default to `visibility = "private"` (Decision 4) and `direction = "jp_to_vn"`. On updates to existing decks/cards, **omitting** `visibility`, `direction`, `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` preserves the existing server value; explicitly sending `null` or `""` on `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` clears the column to SQL `NULL`.
+  2. **Clock separation, skew protection & concurrency safety:** `updated_at` is the server watermark clock (`NOW()`, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops. Concurrent initial pushes and multi-device `clientDeckKey` merges serialize via deterministic transaction-scoped advisory locks (`deckId` → `userId`).
   3. **System deck deduplication:** If `deckId` does not exist yet and `clientDeckKey` matches an existing active deck of the same user, the upsert merges into that canonical `serverDeckId` (returned in `snapshot.id`).
   4. **Card-level upsert (no accidental deletes):** Cards already on the server that are **omitted** from `cards[]` are kept untouched. Deleting a card requires explicitly sending `deletedAt != null` for that card.
   5. **Edit-wins resurrection:** If a deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.client_updated_at` (or `> deleted_at`), the deck/card is resurrected to active state.

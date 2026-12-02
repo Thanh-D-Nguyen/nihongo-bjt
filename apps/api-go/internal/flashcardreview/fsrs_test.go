@@ -212,6 +212,74 @@ func TestFSRS6OutOfOrderTimestampDoesNotMoveBackwards(t *testing.T) {
 	}
 }
 
+// TestFSRS6MatchesIOSReviewSchedulerSampleCases verifies direct step-for-step parity
+// against outputs executed by FlashcardApp/Entities/ReviewScheduler.swift (Swift 6.4).
+func TestFSRS6MatchesIOSReviewSchedulerSampleCases(t *testing.T) {
+	epoch := time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)
+	type step struct {
+		grade        FSRSGrade
+		offsetSec    float64
+		stability    float64
+		difficulty   float64
+		intervalDays int
+	}
+	cases := []struct {
+		name  string
+		steps []step
+	}{
+		{
+			name: "standard_good_streak",
+			steps: []step{
+				{GradeGood, 0, 2.306500000000, 2.118103970459, 2},
+				{GradeGood, 2 * 86400, 10.964332335821, 2.111214235785, 11},
+				{GradeGood, 13 * 86400, 46.280217287557, 2.104331390846, 46},
+				{GradeGood, 59 * 86400, 162.862201638749, 2.097455428752, 163},
+			},
+		},
+		{
+			name: "lapse_and_hard_recovery",
+			steps: []step{
+				{GradeGood, 0, 2.306500000000, 2.118103970459, 2},
+				{GradeGood, 2 * 86400, 10.964332335821, 2.111214235785, 11},
+				{GradeAgain, 13 * 86400, 1.538337235883, 7.392238132343, 2},
+				{GradeHard, 14 * 86400, 2.750502688467, 8.254074519843, 3},
+				{GradeGood, 16 * 86400, 5.465881596105, 8.241048814620, 5},
+			},
+		},
+		{
+			name: "same_day_then_overdue",
+			steps: []step{
+				{GradeAgain, 0, 0.212000000000, 6.413300000000, 1},
+				{GradeGood, 3600, 0.246689187776, 6.402115069297, 1},
+				{GradeGood, 90 * 86400, 5.895230973155, 6.390941323524, 6},
+				{GradeEasy, 300 * 86400, 104.839077692389, 5.170190465277, 105},
+			},
+		},
+	}
+
+	sched := NewDefaultFSRSScheduler()
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			var prev *FSRSState
+			for i, st := range tc.steps {
+				at := epoch.Add(time.Duration(st.offsetSec) * time.Second)
+				got := sched.Next(prev, st.grade, at)
+				if math.Abs(got.Stability-st.stability) > 1e-11 {
+					t.Fatalf("step %d stability=%.12f, iOS=%.12f", i, got.Stability, st.stability)
+				}
+				if math.Abs(got.Difficulty-st.difficulty) > 1e-11 {
+					t.Fatalf("step %d difficulty=%.12f, iOS=%.12f", i, got.Difficulty, st.difficulty)
+				}
+				if got.IntervalDays != st.intervalDays {
+					t.Fatalf("step %d intervalDays=%d, iOS=%d", i, got.IntervalDays, st.intervalDays)
+				}
+				copied := got
+				prev = &copied
+			}
+		})
+	}
+}
+
 func TestSubmitReviewUsesFSRS6AndPersistsDSRState(t *testing.T) {
 	url := os.Getenv("TEST_DATABASE_URL")
 	if url == "" {

@@ -188,6 +188,7 @@ type DeckCardInput struct {
 	// learner's review progress carries over. Never set from a request.
 	forkedFrom       string
 	validatedForDeck bool
+	revivingDeckCard bool
 }
 
 // UpdateDeckInput contains validated fields for updating an existing deck.
@@ -658,11 +659,14 @@ func loadDeckCard(ctx context.Context, tx pgx.Tx, userID, deckID, cardID string)
 	const q = `SELECT fv.id::text,fv.front_text,fv.back_text,fv.reading,fv.note,fv.source_id::text,fv.source_type,img.id::text,img.mime_type
 		FROM learning.flashcard_variant fv
 		LEFT JOIN LATERAL (SELECT a.id,a.mime_type FROM learning.card_media_link ml JOIN media.asset a ON a.id=ml.asset_id WHERE ml.card_id=fv.id AND ml.role='primary_image' ORDER BY ml.created_at,ml.id LIMIT 1) img ON true
-		WHERE fv.id=$1 AND fv.status='active' AND (
-			(fv.source_type='lexeme' AND EXISTS (SELECT 1 FROM content.lexeme l WHERE l.id=fv.source_id AND l.status='active')) OR
-			(fv.source_type='grammar' AND EXISTS (SELECT 1 FROM content.grammar_point g WHERE g.id=fv.source_id AND g.status='active')) OR
-			(fv.source_type='kanji' AND EXISTS (SELECT 1 FROM content.kanji k WHERE k.id=fv.source_id AND k.status='active')) OR
-			(fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND (fv.source_id=d.id OR EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.deck_id=d.id AND dc.card_id=fv.id AND dc.deleted_at IS NULL))))
+		WHERE fv.id=$1 AND (
+			(fv.status='active' AND (
+				(fv.source_type='lexeme' AND EXISTS (SELECT 1 FROM content.lexeme l WHERE l.id=fv.source_id AND l.status='active')) OR
+				(fv.source_type='grammar' AND EXISTS (SELECT 1 FROM content.grammar_point g WHERE g.id=fv.source_id AND g.status='active')) OR
+				(fv.source_type='kanji' AND EXISTS (SELECT 1 FROM content.kanji k WHERE k.id=fv.source_id AND k.status='active')) OR
+				(fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND (fv.source_id=d.id OR EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.deck_id=d.id AND dc.card_id=fv.id AND dc.deleted_at IS NULL))))
+			)) OR
+			(fv.status='archived' AND fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND fv.source_id=d.id))
 		)`
 	var card DeckCardData
 	var imageID, mimeType *string
@@ -786,7 +790,8 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 					return nil, fmt.Errorf("%w: deckCardId conflicts with cardId", ErrInvalidInput)
 				}
 				cards[i].existingDeckCardID = cards[i].DeckCardID
-				if activeByDeckCardID[cards[i].DeckCardID] && cards[i].CardID == "" {
+				cards[i].revivingDeckCard = !activeByDeckCardID[cards[i].DeckCardID]
+				if cards[i].CardID == "" {
 					cards[i].CardID = existingCardID
 				}
 				claimedCardIDs[existingCardID] = struct{}{}
@@ -857,7 +862,8 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 			if original.Note != nil {
 				oldNote = *original.Note
 			}
-			if original.FrontText == cards[i].FrontText && original.BackText == cards[i].BackText && oldReading == newReading && oldNote == newNote && !imageChanged {
+			unchangedContent := original.FrontText == cards[i].FrontText && original.BackText == cards[i].BackText && oldReading == newReading && oldNote == newNote && !imageChanged
+			if unchangedContent && !cards[i].revivingDeckCard {
 				continue
 			}
 			var shared bool
@@ -865,7 +871,7 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 				return nil, fmt.Errorf("flashcarddeck: check shared card: %w", err)
 			}
 			if original.SourceType == "custom" && original.SourceID == deckID && !shared {
-				if _, err := tx.Exec(ctx, `UPDATE learning.flashcard_variant SET front_text=$2,back_text=$3,reading=$4,note=$5,updated_at=NOW() WHERE id=$1`, cards[i].CardID, cards[i].FrontText, cards[i].BackText, nullIfEmpty(newReading), nullIfEmpty(newNote)); err != nil {
+				if _, err := tx.Exec(ctx, `UPDATE learning.flashcard_variant SET front_text=$2,back_text=$3,reading=$4,note=$5,status='active',updated_at=NOW() WHERE id=$1`, cards[i].CardID, cards[i].FrontText, cards[i].BackText, nullIfEmpty(newReading), nullIfEmpty(newNote)); err != nil {
 					return nil, fmt.Errorf("flashcarddeck: update custom card: %w", err)
 				}
 				if imageChanged {
@@ -877,6 +883,9 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 						return nil, err
 					}
 				}
+				continue
+			}
+			if unchangedContent {
 				continue
 			}
 			// Keep canonical/shared variants unchanged and carry the editor's schedule to the copy.

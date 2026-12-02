@@ -161,6 +161,20 @@ func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInp
 		return fmt.Errorf("flashcardreview: invalid rating %q", input.Rating)
 	}
 
+	now := time.Now().UTC()
+	reviewedAt := input.ReviewedAt
+	if reviewedAt.IsZero() {
+		reviewedAt = now
+	} else {
+		maxAllowed := now.Add(maxFutureReviewSkew)
+		if reviewedAt.After(maxAllowed) {
+			reviewedAt = maxAllowed
+		} else {
+			reviewedAt = reviewedAt.UTC()
+		}
+	}
+	input.ReviewedAt = reviewedAt
+
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return fmt.Errorf("flashcardreview: begin tx: %w", err)

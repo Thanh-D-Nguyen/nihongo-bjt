@@ -377,7 +377,7 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 			var cardID string
 			err := tx.QueryRow(r.Context(), `SELECT id::text FROM learning.flashcard_variant WHERE source_type='custom' AND source_id=$1 AND front_text=$2 AND status='active'`, deckID, word.Word).Scan(&cardID)
 			if errors.Is(err, pgx.ErrNoRows) {
-				position, posErr := countDeckCards(r.Context(), tx, deckID)
+				position, posErr := nextNHKDeckCardPosition(r.Context(), tx, deckID)
 				if posErr != nil {
 					err = posErr
 				} else {
@@ -391,7 +391,7 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 					err = tx.QueryRow(r.Context(), `INSERT INTO learning.flashcard_variant (source_type,source_id,front_text,back_text,reading,status,updated_at)
 						VALUES ('custom',$1,$2,$3,$4,'active',NOW()) RETURNING id::text`, deckID, word.Word, backText, word.Reading).Scan(&cardID)
 					if err == nil {
-						_, err = tx.Exec(r.Context(), `INSERT INTO learning.deck_card (deck_id,card_id,position) VALUES ($1,$2,$3)`, deckID, cardID, position)
+						_, err = tx.Exec(r.Context(), `INSERT INTO learning.deck_card (deck_id,card_id,position,client_updated_at,updated_at) VALUES ($1,$2,$3,NOW(),NOW())`, deckID, cardID, position)
 					}
 				}
 			}
@@ -404,6 +404,11 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 				return
 			}
 		}
+		if _, err := tx.Exec(r.Context(), `UPDATE learning.deck SET client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, identity.UserID); err != nil {
+			logger.Error("touch NHK flashcard deck watermark", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
 		if err := tx.Commit(r.Context()); err != nil {
 			logger.Error("commit NHK flashcard save", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -413,10 +418,10 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 	}
 }
 
-func countDeckCards(ctx context.Context, tx pgx.Tx, deckID string) (int, error) {
-	var count int
-	err := tx.QueryRow(ctx, `SELECT count(*)::int FROM learning.deck_card WHERE deck_id=$1 AND deleted_at IS NULL`, deckID).Scan(&count)
-	return count, err
+func nextNHKDeckCardPosition(ctx context.Context, tx pgx.Tx, deckID string) (int, error) {
+	var pos int
+	err := tx.QueryRow(ctx, `SELECT COALESCE(MAX(position)+1, 0)::int FROM learning.deck_card WHERE deck_id=$1 AND deleted_at IS NULL`, deckID).Scan(&pos)
+	return pos, err
 }
 
 func stringValue(value *string) string {

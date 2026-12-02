@@ -98,6 +98,44 @@ func TestConvertSM2ToFSRS6RepresentativeCases(t *testing.T) {
 			t.Fatalf("long interval card pushed later than SM-2: got %d > SM-2 %d", next.IntervalDays, sm2Next)
 		}
 	})
+
+	t.Run("adversarial EF=1.3 and interval=90d preserve due dates without schedule reset", func(t *testing.T) {
+		// Case 1: EF = 1.3 (SM-2 floor) with 14-day interval and 3 lapses, due in 5 days.
+		dueEF13 := now.Add(5 * 24 * time.Hour)
+		ef13 := ConvertSM2ToFSRS6("review", 1.3, 14, 6, 3, dueEF13, time.Time{}, now)
+		if ef13 == nil {
+			t.Fatal("EF=1.3 card returned nil FSRS state")
+		}
+		if !ef13.Due.Equal(dueEF13) {
+			t.Fatalf("EF=1.3 due date reset/shifted: got %s, want %s", ef13.Due, dueEF13)
+		}
+		if math.Abs(ef13.Stability-14.0) > 1e-9 || math.Abs(ef13.Difficulty-10.0) > 1e-9 {
+			t.Fatalf("EF=1.3 got S=%v D=%v, want S=14.0 D=10.0", ef13.Stability, ef13.Difficulty)
+		}
+		nextEF13 := sched.Next(ef13, GradeGood, dueEF13)
+		// SM-2 next interval: int(14 * 1.3) = 18d; FSRS-6 at D=10.0 gives 19d (no reset to 1-2d, no runaway).
+		if nextEF13.IntervalDays < 15 || nextEF13.IntervalDays > 22 {
+			t.Fatalf("EF=1.3 next good interval = %d days, want 15..22", nextEF13.IntervalDays)
+		}
+
+		// Case 2: Mature 90-day interval card (EF = 2.5, reps = 6, lapses = 0), due in 20 days.
+		due90 := now.Add(20 * 24 * time.Hour)
+		card90 := ConvertSM2ToFSRS6("review", 2.5, 90, 6, 0, due90, time.Time{}, now)
+		if card90 == nil {
+			t.Fatal("90-day card returned nil FSRS state")
+		}
+		if !card90.Due.Equal(due90) {
+			t.Fatalf("90-day card due date reset/shifted: got %s, want %s", card90.Due, due90)
+		}
+		if math.Abs(card90.Stability-90.0) > 1e-9 || math.Abs(card90.Difficulty-5.0) > 1e-9 {
+			t.Fatalf("90-day card got S=%v D=%v, want S=90.0 D=5.0", card90.Stability, card90.Difficulty)
+		}
+		next90 := sched.Next(card90, GradeGood, due90)
+		// SM-2 next interval: int(90 * 2.5) = 225d; FSRS-6 gives 227d (~0.9% difference, zero reset).
+		if next90.IntervalDays < 200 || next90.IntervalDays > 250 {
+			t.Fatalf("90-day card next good interval = %d days, want 200..250", next90.IntervalDays)
+		}
+	})
 }
 
 func TestSM2ToFSRS6SQLBackfillMatchesGoAndPreservesDueDates(t *testing.T) {
