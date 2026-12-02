@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -265,6 +266,27 @@ func TestUpdateDeckHandlesSoftDeletedReuseAndRejectsDuplicateOrConflictingIDs(t 
 	after, err := store.GetDeck(ctx, user, deck.ID)
 	if err != nil || len(after.Cards) != 2 || after.Cards[0].ID != dc1 || after.Cards[0].Card.FrontText != "一(revived)" || after.Cards[1].ID != dc2 {
 		t.Fatalf("after revive: %+v err=%v", after, err)
+	}
+
+	// Uppercase UUIDs (Swift UUID.uuidString) must canonicalize cleanly without 500 PK collision,
+	// and mixed-case duplicate DeckCardIDs must return ErrInvalidInput (400).
+	upperUpdate := []DeckCardInput{
+		{DeckCardID: strings.ToUpper(dc1), FrontText: "一(upper)", BackText: "one upper"},
+		{DeckCardID: strings.ToUpper(dc2), CardID: strings.ToUpper(c2)},
+	}
+	if _, err := store.UpdateDeck(ctx, user, strings.ToUpper(deck.ID), UpdateDeckInput{Cards: &upperUpdate}); err != nil {
+		t.Fatalf("uppercase UpdateDeck: %v", err)
+	}
+	afterUpper, err := store.GetDeck(ctx, user, deck.ID)
+	if err != nil || len(afterUpper.Cards) != 2 || afterUpper.Cards[0].ID != dc1 || afterUpper.Cards[0].Card.FrontText != "一(upper)" || afterUpper.Cards[1].ID != dc2 {
+		t.Fatalf("after uppercase UpdateDeck: %+v err=%v", afterUpper, err)
+	}
+	mixedDup := []DeckCardInput{
+		{DeckCardID: dc1, FrontText: "a", BackText: "b"},
+		{DeckCardID: strings.ToUpper(dc1), FrontText: "c", BackText: "d"},
+	}
+	if _, err := store.UpdateDeck(ctx, user, deck.ID, UpdateDeckInput{Cards: &mixedDup}); !errors.Is(err, ErrInvalidInput) {
+		t.Fatalf("mixed-case duplicate deckCardId: got %v, want ErrInvalidInput", err)
 	}
 	_ = c1
 }

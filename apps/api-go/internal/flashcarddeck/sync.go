@@ -133,24 +133,29 @@ func trimmedNullableString(p *string) *string {
 // Cards already present on the server that are omitted from input.Cards are preserved untouched;
 // clients must send deletedAt != nil explicitly to tombstone a card.
 func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input SyncDeckInput) (*DeckSyncSnapshot, error) {
-	if _, err := uuid.Parse(deckID); err != nil {
+	parsedDeckID, err := uuid.Parse(deckID)
+	if err != nil {
 		return nil, fmt.Errorf("%w: deckId must be a valid UUID", ErrInvalidInput)
 	}
+	deckID = parsedDeckID.String()
 	clientDeckKey := trimmedNullableString(input.ClientDeckKey)
 	if clientDeckKey != nil && len(*clientDeckKey) > 128 {
 		return nil, fmt.Errorf("%w: clientDeckKey exceeds 128 characters", ErrInvalidInput)
 	}
-	seenReqCardIDs := make(map[string]struct{}, len(input.Cards))
-	seenReqCardKeys := make(map[string]struct{}, len(input.Cards))
-	for _, c := range input.Cards {
-		if _, err := uuid.Parse(c.DeckCardID); err != nil {
+	cards := append([]SyncCardInput(nil), input.Cards...)
+	seenReqCardIDs := make(map[string]struct{}, len(cards))
+	seenReqCardKeys := make(map[string]struct{}, len(cards))
+	for i := range cards {
+		parsedCardID, err := uuid.Parse(cards[i].DeckCardID)
+		if err != nil {
 			return nil, fmt.Errorf("%w: card deckCardId must be a valid UUID", ErrInvalidInput)
 		}
-		if _, dup := seenReqCardIDs[c.DeckCardID]; dup {
+		cards[i].DeckCardID = parsedCardID.String()
+		if _, dup := seenReqCardIDs[cards[i].DeckCardID]; dup {
 			return nil, fmt.Errorf("%w: duplicate deckCardId in request", ErrInvalidInput)
 		}
-		seenReqCardIDs[c.DeckCardID] = struct{}{}
-		if ck := trimmedNullableString(c.ClientCardKey); ck != nil {
+		seenReqCardIDs[cards[i].DeckCardID] = struct{}{}
+		if ck := trimmedNullableString(cards[i].ClientCardKey); ck != nil {
 			if len(*ck) > 255 {
 				return nil, fmt.Errorf("%w: clientCardKey exceeds 255 characters", ErrInvalidInput)
 			}
@@ -239,7 +244,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		if existing.clientUpdatedAt != nil {
 			existingDeckLWW = *existing.clientUpdatedAt
 		}
-		for _, c := range input.Cards {
+		for _, c := range cards {
 			if c.DeletedAt == nil {
 				cardTs := clampClientTimestamp(c.UpdatedAt, serverNow)
 				if cardTs.After(existingDeckLWW) {
@@ -451,7 +456,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	}
 
 	nextTempPos := -2000000
-	for _, item := range input.Cards {
+	for _, item := range cards {
 		cardUpdatedAt := clampClientTimestamp(item.UpdatedAt, serverNow)
 		var clampedDeletedAt *time.Time
 		if item.DeletedAt != nil {

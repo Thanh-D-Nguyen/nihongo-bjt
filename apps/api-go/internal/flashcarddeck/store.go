@@ -262,6 +262,7 @@ func redactForeignDeck(viewerID string, d *Deck) {
 	}
 	d.ShareToken = nil
 	d.UserID = nil
+	d.ClientDeckKey = nil
 }
 
 // ListDecks returns paginated decks owned by or visible to the user.
@@ -462,9 +463,11 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 	pos := 0
 	for _, card := range cards {
 		if card.DeckCardID != "" {
-			if _, err := uuid.Parse(card.DeckCardID); err != nil {
+			parsedDCID, err := uuid.Parse(card.DeckCardID)
+			if err != nil {
 				return fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
 			}
+			card.DeckCardID = parsedDCID.String()
 			if _, dup := seenDeckCardIDs[card.DeckCardID]; dup {
 				return fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
 			}
@@ -480,6 +483,11 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 			}
 		}
 		cardID := card.CardID
+		if cardID != "" {
+			if parsedCID, err := uuid.Parse(cardID); err == nil {
+				cardID = parsedCID.String()
+			}
+		}
 		if cardID != "" && card.PrimaryImageAssetID != nil {
 			original, err := loadDeckCard(ctx, tx, userID, deckID, cardID)
 			if err != nil {
@@ -660,8 +668,8 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		return nil, fmt.Errorf("flashcarddeck: begin tx: %w", err)
 	}
 	defer tx.Rollback(ctx)
-	// Verify ownership
-	const ownerQ = `SELECT id FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status != 'archived' FOR UPDATE`
+	// Verify ownership and canonicalize deckID to PostgreSQL lowercase uuid::text.
+	const ownerQ = `SELECT id::text FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status != 'archived' FOR UPDATE`
 	var exists string
 	if err := tx.QueryRow(ctx, ownerQ, deckID, userID).Scan(&exists); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -669,6 +677,7 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		}
 		return nil, fmt.Errorf("flashcarddeck: verify ownership: %w", err)
 	}
+	deckID = exists
 	// Apply only supplied metadata fields.
 	if input.Name != nil {
 		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET title_vi=$3,client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, *input.Name); err != nil {
@@ -727,6 +736,15 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		seenDeckCardIDs := make(map[string]struct{}, len(cards))
 		claimedCardIDs := make(map[string]struct{}, len(cards))
 		keptDeckCardIDs := make([]string, 0, len(cards))
+		// Canonicalize CardID UUID casing so mixed-case / Swift uppercase UUID strings
+		// match PostgreSQL lowercase uuid::text map keys consistently.
+		for i := range cards {
+			if cards[i].CardID != "" {
+				if parsedCID, err := uuid.Parse(cards[i].CardID); err == nil {
+					cards[i].CardID = parsedCID.String()
+				}
+			}
+		}
 		// Pass 1: validate and bind all explicit DeckCardID entries first so a CardID-only
 		// entry earlier in the payload can never steal a DeckCardID explicitly claimed by
 		// a later entry (which would otherwise fail with a deck_card_pkey 500).
@@ -734,9 +752,11 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 			if cards[i].DeckCardID == "" {
 				continue
 			}
-			if _, err := uuid.Parse(cards[i].DeckCardID); err != nil {
+			parsedDCID, err := uuid.Parse(cards[i].DeckCardID)
+			if err != nil {
 				return nil, fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
 			}
+			cards[i].DeckCardID = parsedDCID.String()
 			if _, dup := seenDeckCardIDs[cards[i].DeckCardID]; dup {
 				return nil, fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
 			}

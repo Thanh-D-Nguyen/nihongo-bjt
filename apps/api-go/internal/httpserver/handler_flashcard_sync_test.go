@@ -713,4 +713,62 @@ func TestSyncDeckIdempotentWatermarkEditWinsResurrectionPositionNormalizationAnd
 	if pulled.Items[0].ClientDeckKey != nil || pulled.Items[0].ClientCardKey != nil {
 		t.Fatalf("leaked foreign author keys in PullReviewAttempts: deckKey=%v cardKey=%v", pulled.Items[0].ClientDeckKey, pulled.Items[0].ClientCardKey)
 	}
+
+	// 7. Foreign viewer reading public deck via GET /api/flashcards/decks and GET /api/flashcards/decks/{id}
+	//    MUST NOT see the author's private clientDeckKey.
+	rrPubGet := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/decks/"+pubDeckID, "", false)
+	if rrPubGet.Code != http.StatusOK {
+		t.Fatalf("GET foreign public deck status=%d body=%s", rrPubGet.Code, rrPubGet.Body.String())
+	}
+	if strings.Contains(rrPubGet.Body.String(), "author-secret-deck-key") {
+		t.Fatalf("GET public deck leaked foreign author clientDeckKey: %s", rrPubGet.Body.String())
+	}
+	rrPubList := audit159Wave7Request(t, router, ownerToken, http.MethodGet, "/api/flashcards/decks?limit=50", "", false)
+	if rrPubList.Code != http.StatusOK {
+		t.Fatalf("LIST decks status=%d body=%s", rrPubList.Code, rrPubList.Body.String())
+	}
+	if strings.Contains(rrPubList.Body.String(), "author-secret-deck-key") {
+		t.Fatalf("LIST decks leaked foreign author clientDeckKey: %s", rrPubList.Body.String())
+	}
+
+	// 8. Swift UUID().uuidString emits UPPERCASE UUIDs: UpsertSyncDeck retries/updates with uppercase
+	//    deckId & deckCardId must canonicalize cleanly (no 500 PK violation) and reject mixed-case duplicates with 400.
+	upperDeckID := strings.ToUpper(deckID)
+	upperDC2 := strings.ToUpper(dc2)
+	t3 := t2.Add(2 * time.Minute)
+	upperBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[{"deckCardId":%q,"frontText":"乙(upper)","backText":"B(upper)","position":0,"updatedAt":%q}]
+	}`, t3.Format(time.RFC3339), upperDC2, t3.Format(time.RFC3339))
+	rrUp1 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+upperDeckID, upperBody, true)
+	if rrUp1.Code != http.StatusOK {
+		t.Fatalf("uppercase sync PUT #1 status=%d body=%s", rrUp1.Code, rrUp1.Body.String())
+	}
+	var snapUp1 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrUp1.Body.Bytes(), &snapUp1); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(15 * time.Millisecond)
+	rrUp2 := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+upperDeckID, upperBody, true)
+	if rrUp2.Code != http.StatusOK {
+		t.Fatalf("uppercase sync PUT retry #2 status=%d body=%s", rrUp2.Code, rrUp2.Body.String())
+	}
+	var snapUp2 flashcarddeck.DeckSyncSnapshot
+	if err := json.Unmarshal(rrUp2.Body.Bytes(), &snapUp2); err != nil {
+		t.Fatal(err)
+	}
+	if !snapUp2.UpdatedAt.Equal(snapUp1.UpdatedAt) {
+		t.Fatalf("uppercase identical retry bumped watermark: before=%v after=%v", snapUp1.UpdatedAt, snapUp2.UpdatedAt)
+	}
+	mixedDupBody := fmt.Sprintf(`{
+		"titleVi":"Watermark Deck","updatedAt":%q,
+		"cards":[
+			{"deckCardId":%q,"frontText":"a","backText":"b","position":0,"updatedAt":%q},
+			{"deckCardId":%q,"frontText":"c","backText":"d","position":1,"updatedAt":%q}
+		]
+	}`, t3.Format(time.RFC3339), dc2, t3.Format(time.RFC3339), upperDC2, t3.Format(time.RFC3339))
+	rrMixed := audit159Wave7Request(t, router, ownerToken, http.MethodPut, "/api/flashcards/sync/decks/"+upperDeckID, mixedDupBody, true)
+	if rrMixed.Code != http.StatusBadRequest {
+		t.Fatalf("mixed-case duplicate deckCardId status=%d, want 400 body=%s", rrMixed.Code, rrMixed.Body.String())
+	}
 }
