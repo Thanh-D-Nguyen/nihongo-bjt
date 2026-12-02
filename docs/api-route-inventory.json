@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 647,
-  "openAPIOperations": 647,
+  "sourceRegisteredOperations": 652,
+  "openAPIOperations": 652,
   "verifiedContracts": 0,
   "testEvidencedContracts": 13,
-  "sourceOnlyContracts": 634,
-  "unverifiedContracts": 647,
+  "sourceOnlyContracts": 639,
+  "unverifiedContracts": 652,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -224,7 +224,7 @@
       "testEvidencedContracts": 0
     },
     "Flashcards": {
-      "routes": 23,
+      "routes": 28,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -27650,6 +27650,110 @@
       }
     },
     {
+      "method": "GET",
+      "path": "/api/flashcards/reviews/attempts",
+      "handler": "pullReviewAttemptsHandler(deps.FlashcardReviewStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/flashcards/reviews/attempts",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/flashcards/reviews/attempts:batch",
+      "handler": "pushReviewAttemptsBatchHandler(deps.FlashcardReviewStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "post",
+        "openAPIPath": "/api/flashcards/reviews/attempts:batch",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
       "method": "POST",
       "path": "/api/flashcards/reviews/batch",
       "handler": "batchReviewHandler(deps.FlashcardReviewStore, deps.Logger)",
@@ -27795,6 +27899,57 @@
       "contract": {
         "method": "get",
         "openAPIPath": "/api/flashcards/reviews/due",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/flashcards/reviews/sync-capabilities",
+      "handler": "syncCapabilitiesHandler()",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/flashcards/reviews/sync-capabilities",
         "status": "unverified"
       },
       "runtimeAvailability": {
@@ -28059,6 +28214,110 @@
       "runtimeAvailability": {
         "sourceConditions": [
           "deps.FlashcardStyleStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/flashcards/sync/changes",
+      "handler": "syncPullChangesHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/flashcards/sync/changes",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "PUT",
+      "path": "/api/flashcards/sync/decks/{deckId}",
+      "handler": "syncUpsertDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "put",
+        "openAPIPath": "/api/flashcards/sync/decks/{deckId}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
         ],
         "status": "not-runtime-verified"
       }

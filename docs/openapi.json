@@ -18480,6 +18480,61 @@
         }
       }
     },
+    "/api/flashcards/reviews/attempts": {
+      "get": {
+        "operationId": "getApiFlashcardsReviewsAttempts",
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by pullReviewAttemptsHandler(deps.FlashcardReviewStore, deps.Logger)",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard"
+          ],
+          "handler": "pullReviewAttemptsHandler(deps.FlashcardReviewStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/reviews/attempts:batch": {
+      "post": {
+        "operationId": "postApiFlashcardsReviewsAttemptsBatch",
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by pushReviewAttemptsBatchHandler(deps.FlashcardReviewStore, deps.Logger)",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "pushReviewAttemptsBatchHandler(deps.FlashcardReviewStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
     "/api/flashcards/reviews/batch": {
       "post": {
         "operationId": "postApiFlashcardsReviewsBatch",
@@ -18584,6 +18639,33 @@
             "learnerGuard"
           ],
           "handler": "getDueFlashcardsHandler(deps.FlashcardReviewStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/reviews/sync-capabilities": {
+      "get": {
+        "operationId": "getApiFlashcardsReviewsSyncCapabilities",
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by syncCapabilitiesHandler()",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard"
+          ],
+          "handler": "syncCapabilitiesHandler()",
           "runtimeConditions": [
             "deps.FlashcardReviewStore != nil && deps.SessionStore != nil"
           ]
@@ -18782,6 +18864,72 @@
           "handler": "setActiveFlashcardStyleHandler(deps.FlashcardStyleStore, deps.Logger)",
           "runtimeConditions": [
             "deps.FlashcardStyleStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/sync/changes": {
+      "get": {
+        "operationId": "getApiFlashcardsSyncChanges",
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by syncPullChangesHandler(deps.FlashcardDeckStore, deps.Logger)",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard"
+          ],
+          "handler": "syncPullChangesHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/sync/decks/{deckId}": {
+      "put": {
+        "operationId": "putApiFlashcardsSyncDecksbyDeckId",
+        "parameters": [
+          {
+            "description": "Path token; application-level format and validation are unverified.",
+            "in": "path",
+            "name": "deckId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by syncUpsertDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "syncUpsertDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
           ]
         }
       }

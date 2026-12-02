@@ -857,6 +857,12 @@ func archiveOrphanedCustomCards(ctx context.Context, tx pgx.Tx, deckID string) e
 	if _, err := tx.Exec(ctx, q, deckID); err != nil {
 		return fmt.Errorf("flashcarddeck: archive orphaned custom cards: %w", err)
 	}
+	const unlinkMedia = `DELETE FROM learning.card_media_link ml
+		USING learning.flashcard_variant fv
+		WHERE ml.card_id = fv.id AND fv.source_type = 'custom' AND fv.source_id = $1 AND fv.status = 'archived'`
+	if _, err := tx.Exec(ctx, unlinkMedia, deckID); err != nil {
+		return fmt.Errorf("flashcarddeck: unlink media for archived custom cards: %w", err)
+	}
 	return nil
 }
 
