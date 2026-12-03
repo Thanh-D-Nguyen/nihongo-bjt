@@ -496,23 +496,27 @@ model MediaAsset {
 }
 
 model Deck {
-  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerUserId   String?      @map("owner_user_id") @db.Uuid
-  titleVi       String       @map("title_vi")
-  titleJa       String?      @map("title_ja")
-  descriptionVi String?      @map("description_vi")
-  descriptionJa String?      @map("description_ja")
-  visibility    String       @default("private") @db.VarChar(32)
-  status        String       @default("active") @db.VarChar(32)
-  shareToken    String?      @unique @map("share_token") @db.VarChar(64)
-  sourceDeckId  String?      @map("source_deck_id") @db.Uuid
-  cloneCount    Int          @default(0) @map("clone_count")
-  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  cards         DeckCard[]
-  reports       DeckReport[]
+  id              String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId     String?      @map("owner_user_id") @db.Uuid
+  titleVi         String       @map("title_vi")
+  titleJa         String?      @map("title_ja")
+  descriptionVi   String?      @map("description_vi")
+  descriptionJa   String?      @map("description_ja")
+  direction       String       @default("jp_to_vn") @db.VarChar(16)
+  clientDeckKey   String?      @map("client_deck_key") @db.VarChar(128)
+  clientUpdatedAt DateTime?    @map("client_updated_at") @db.Timestamptz(6)
+  visibility      String       @default("private") @db.VarChar(32)
+  status          String       @default("active") @db.VarChar(32)
+  shareToken      String?      @unique @map("share_token") @db.VarChar(64)
+  sourceDeckId    String?      @map("source_deck_id") @db.Uuid
+  cloneCount      Int          @default(0) @map("clone_count")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cards           DeckCard[]
+  reports         DeckReport[]
 
   @@index([ownerUserId, createdAt], map: "idx_deck_owner_created_at")
+  @@index([ownerUserId, updatedAt, id], map: "idx_deck_owner_updated_id")
   @@index([visibility, status], map: "idx_deck_visibility_status")
   @@map("deck")
   @@schema("learning")
@@ -557,6 +561,7 @@ model FlashcardVariant {
   frontText            String          @map("front_text")
   backText             String          @map("back_text")
   reading              String?
+  note                 String?
   status               String          @default("active") @db.VarChar(32)
   createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -572,36 +577,44 @@ model FlashcardVariant {
 }
 
 model DeckCard {
-  id        String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deckId    String           @map("deck_id") @db.Uuid
-  cardId    String           @map("card_id") @db.Uuid
-  position  Int
-  createdAt DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  deck      Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  card      FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  deckId          String           @map("deck_id") @db.Uuid
+  cardId          String           @map("card_id") @db.Uuid
+  clientCardKey   String?          @map("client_card_key") @db.VarChar(255)
+  position        Int
+  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  clientUpdatedAt DateTime?        @map("client_updated_at") @db.Timestamptz(6)
+  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  deck            Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  card            FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   @@unique([deckId, cardId], map: "uq_deck_card_card")
-  @@unique([deckId, position], map: "uq_deck_card_position")
+  @@index([deckId, updatedAt, id], map: "idx_deck_card_deck_updated")
   @@map("deck_card")
   @@schema("learning")
 }
 
 model UserFlashcard {
-  id           String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId       String           @map("user_id") @db.Uuid
-  cardId       String           @map("card_id") @db.Uuid
-  state        String           @default("new") @db.VarChar(32)
-  dueAt        DateTime         @default(now()) @map("due_at") @db.Timestamptz(6)
-  intervalDays Int              @default(0) @map("interval_days")
-  easeFactor   Float            @default(2.5) @map("ease_factor")
-  repetitions  Int              @default(0)
-  lapses       Int              @default(0)
-  leeched      Boolean          @default(false)
-  comebackMode Boolean          @default(false) @map("comeback_mode")
-  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  card         FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
-  reviews      ReviewEvent[]
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String           @map("user_id") @db.Uuid
+  cardId             String           @map("card_id") @db.Uuid
+  state              String           @default("new") @db.VarChar(32)
+  dueAt              DateTime         @default(now()) @map("due_at") @db.Timestamptz(6)
+  intervalDays       Int              @default(0) @map("interval_days")
+  easeFactor         Float            @default(2.5) @map("ease_factor")
+  repetitions        Int              @default(0)
+  lapses             Int              @default(0)
+  leeched            Boolean          @default(false)
+  comebackMode       Boolean          @default(false) @map("comeback_mode")
+  schedulerAlgorithm String           @default("fsrs6-default") @map("scheduler_algorithm") @db.VarChar(32)
+  stability          Float?
+  difficulty         Float?
+  lastReviewedAt     DateTime?        @map("last_reviewed_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  card               FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  reviews            ReviewEvent[]
 
   @@unique([userId, cardId], map: "uq_user_flashcard_card")
   @@index([userId, dueAt], map: "idx_user_flashcard_due")
@@ -610,19 +623,41 @@ model UserFlashcard {
 }
 
 model ReviewEvent {
-  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String        @map("user_id") @db.Uuid
-  userFlashcardId String        @map("user_flashcard_id") @db.Uuid
-  rating          String        @db.VarChar(16)
-  elapsedMs       Int?          @map("elapsed_ms")
-  previousDueAt   DateTime      @map("previous_due_at") @db.Timestamptz(6)
-  nextDueAt       DateTime      @map("next_due_at") @db.Timestamptz(6)
-  reviewedAt      DateTime      @default(now()) @map("reviewed_at") @db.Timestamptz(6)
-  userFlashcard   UserFlashcard @relation(fields: [userFlashcardId], references: [id], onDelete: Cascade)
+  id               String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId           String        @map("user_id") @db.Uuid
+  userFlashcardId  String        @map("user_flashcard_id") @db.Uuid
+  clientMutationId String?       @map("client_mutation_id") @db.VarChar(128)
+  rating           String        @db.VarChar(16)
+  elapsedMs        Int?          @map("elapsed_ms")
+  previousDueAt    DateTime      @map("previous_due_at") @db.Timestamptz(6)
+  nextDueAt        DateTime      @map("next_due_at") @db.Timestamptz(6)
+  reviewedAt       DateTime      @default(now()) @map("reviewed_at") @db.Timestamptz(6)
+  userFlashcard    UserFlashcard @relation(fields: [userFlashcardId], references: [id], onDelete: Cascade)
 
   @@index([userId, reviewedAt], map: "idx_review_event_user_reviewed_at")
   @@index([userFlashcardId, reviewedAt], map: "idx_review_event_card_reviewed_at")
   @@map("review_event")
+  @@schema("learning")
+}
+
+model ClientReviewAttempt {
+  serverSeq        BigInt   @id @default(autoincrement()) @map("server_seq")
+  userId           String   @map("user_id") @db.Uuid
+  clientMutationId String   @map("client_mutation_id") @db.VarChar(128)
+  deckId           String   @map("deck_id") @db.Uuid
+  deckCardId       String   @map("deck_card_id") @db.Uuid
+  skill            String   @db.VarChar(24)
+  result           String   @db.VarChar(24)
+  hints            String[] @default([])
+  contentVersion   String   @default("") @map("content_version") @db.VarChar(64)
+  elapsedMs        Int?     @map("elapsed_ms")
+  answeredAt       DateTime @map("answered_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([userId, clientMutationId], map: "uq_client_review_attempt_user_mutation")
+  @@index([userId, serverSeq], map: "idx_client_review_attempt_user_seq")
+  @@index([userId, deckCardId, answeredAt], map: "idx_client_review_attempt_user_card")
+  @@map("client_review_attempt")
   @@schema("learning")
 }
 

@@ -1,0 +1,390 @@
+# Flashcard Sync P1 & Unified FSRS-6 Backend Contract
+
+- **Branch:** `sync-p1-backend-2026-12-02`
+- **Protocol Version:** `syncVersion = 2`
+- **Scheduler Algorithm:** `fsrs6-default` (FSRS-6, `py-fsrs 6.3.2` default parameters, `desiredRetention = 0.9`, `maximumInterval = 36500`, no learning steps, no fuzz)
+- **Authoritative Backend:** Go API (`apps/api-go`) + PostgreSQL (`packages/database/prisma/schema.prisma`)
+- **Audience:** iOS `FlashcardApp` sync integration lane & Web `/flashcards` maintainers
+
+---
+
+## 1. Authentication, CSRF & Ownership Rules
+
+All endpoints below are guarded by `authn.LearnerGuard`:
+
+- **Authentication:** Valid learner session cookie (`bjt_web_session`) or `Authorization: Bearer <token>`. Missing/invalid credentials return `401 Unauthorized` (`{"error":"unauthorized"}`).
+- **CSRF (`authn.CSRFGuard`):** Required on all write endpoints (`POST`, `PUT`, `PATCH`, `DELETE`) — requests must carry a trusted `Origin` or `Referer` header (including Bearer-authenticated native clients). Untrusted or missing origin returns `403 Forbidden`.
+- **Strict Ownership:**
+  - `GET /api/flashcards/sync/changes` returns **only** decks where `owner_user_id = currentUserId` (never public decks of other users).
+  - `PUT /api/flashcards/sync/decks/{deckId}` rejects attempts to modify another user's deck or claim another deck's `deckCardId` or another user's `primaryImageAssetId` with `403 Forbidden` (`{"error":"not owner"}`).
+  - `GET /api/flashcards/reviews/attempts` returns **only** rows where `user_id = currentUserId`.
+  - `POST /api/flashcards/reviews/batch` and `POST /api/flashcards/reviews/attempts:batch` verify the caller owns the deck (or it is an active public deck) before applying any mutation; unauthorized/unknown cards fail per-item without mutating state.
+
+---
+
+## 2. `UpdateDeck` (`PATCH /api/flashcards/decks/{deckId}`) Identity Guarantee
+
+Previously, `UpdateDeck` ran `DELETE FROM learning.deck_card WHERE deck_id = $1` and re-inserted every card with new UUIDs. This is fixed:
+
+- Existing `learning.deck_card` rows matched by `deckCardId` or `cardId` (`flashcard_variant.id`) are **updated in place** — their `deck_card.id` is preserved across text edits, reorders, and canonical/shared card forks.
+- New cards accept an optional client-supplied UUID `deckCardId` (validated; rejected with `400` if malformed or `403` if owned by another deck) or receive a server-generated UUID when omitted.
+- Omitted cards are **soft-deleted** (`deleted_at = NOW(), updated_at = NOW()`), creating tombstones visible to `GET /api/flashcards/sync/changes`, while hiding them from active deck/review queries (`deleted_at IS NULL`) and archiving orphaned custom variants.
+- `DeckCardInput` also supports optional `note` (`flashcard_variant.note`, storing iOS `backExtraText`).
+
+---
+
+## 3. Sync & Review Endpoints
+
+### 3.1 `GET /api/flashcards/reviews/sync-capabilities`
+
+Restores the IOSK-18 capability probe expected by `BJTReviewSyncAPI.swift` and advertises P1 capabilities. Registered statically before `/{userFlashcardId}` so it never returns `405`.
+
+- **Auth:** `LearnerGuard`
+- **Response `200 OK`:**
+
+```json
+{
+  "syncVersion": 2,
+  "idempotentBatch": true,
+  "deckCardIdentity": true,
+  "attemptLogPull": true,
+  "deckDeltaSync": true,
+  "schedulerAlgorithm": "fsrs6-default",
+  "maxItems": 100,
+  "maxAgeDays": 3650
+}
+```
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `idempotentBatch` | `bool` | IOSK-18 field; `true` when `POST /reviews/batch` deduplicates by `clientMutationId`. |
+| `deckCardIdentity` | `bool` | IOSK-18 field; `true` when `POST /reviews/batch` accepts `deckCardId`. |
+| `maxItems` | `int` | IOSK-18 field; max items per batch (`100`). |
+| `maxAgeDays` | `int` | IOSK-18 field; max review age accepted (`3650` days for historical backfill). |
+| `syncVersion` | `int` | P1 sync version (`2`). |
+| `attemptLogPull` | `bool` | `true` when `POST /reviews/attempts:batch` & `GET /reviews/attempts` are available. |
+| `deckDeltaSync` | `bool` | `true` when `PUT /sync/decks/{deckId}` & `GET /sync/changes` are available. |
+| `schedulerAlgorithm` | `string` | `"fsrs6-default"`. |
+
+---
+
+### 3.2 `POST /api/flashcards/reviews/batch`
+
+Idempotent batch review ingestion compatible with **both** iOS (`BJTReviewSyncAPI.swift`, keying by `deckCardId`) and Web offline queue (`flashcards-client.tsx`, keying by `userFlashcardId`). Applies FSRS-6 to `learning.user_flashcard` and mirrors self-recall attempts into `learning.client_review_attempt`.
+
+- **Auth:** `LearnerGuard` + `CSRFGuard`
+- **Request Body:**
+
+```json
+{
+  "items": [
+    {
+      "clientMutationId": "c81d4e2e-bcf2-11e6-869b-7df92533d2db/0",
+      "deckCardId": "550e8400-e29b-41d4-a716-446655440000",
+      "rating": "good",
+      "elapsedMs": 2400,
+      "reviewedAt": "2026-12-02T09:31:10.000Z"
+    }
+  ]
+}
+```
+
+- **Validation:**
+  - `items`: `1..100` items (otherwise `400 Bad Request`).
+  - Per item:
+    - `clientMutationId`: required, `1..128` trimmed chars.
+    - `deckCardId` or `userFlashcardId`: at least one valid UUID required.
+    - `rating`: `"again" | "hard" | "good" | "easy"`.
+    - `reviewedAt`: optional RFC3339 / RFC3339Nano (defaults to server UTC now; rejected if older than `3650` days; future timestamps clamped to `serverNow + 60s`).
+- **Response `200 OK`:**
+
+```json
+{
+  "results": [
+    {
+      "clientMutationId": "c81d4e2e-bcf2-11e6-869b-7df92533d2db/0",
+      "ok": true,
+      "status": "applied"
+    }
+  ]
+}
+```
+
+- **Per-Item Status Semantics:**
+  - `ok: true, status: "applied"` — newly applied via FSRS-6; persisted to `learning.user_flashcard`, `learning.review_event`, and `learning.client_review_attempt`.
+  - `ok: true, status: "duplicate"` — `(user_id, client_mutation_id)` already recorded; no state change (safe retry).
+  - `ok: true, status: "superseded"` — `reviewedAt < user_flashcard.last_reviewed_at`; recorded in both `learning.review_event` and `learning.client_review_attempt` without overwriting the newer account schedule.
+  - `ok: false, status: "not_found" | "invalid", error: "<reason>"` — permanent validation error or card not found / not accessible (`"invalid rating"`, `"card not found"`, `"user flashcard not found"`, `"review timestamp older than 3650 days"`). Non-empty `status` allows iOS `ReviewSyncInteractor` (`if result.ok || result.status != nil`) to mark permanent refusals done in `FileReviewSyncLedger`, whereas transient DB errors leave `status` omitted (`""`) for automatic retry.
+
+---
+
+### 3.3 `POST /api/flashcards/reviews/attempts:batch`
+
+Append-only multi-skill FSRS attempt log push (all 3 iOS skills: `recognition`, `selfRecall`, `typedRecall`).
+
+- **Auth:** `LearnerGuard` + `CSRFGuard`
+- **Request Body:**
+
+```json
+{
+  "items": [
+    {
+      "clientMutationId": "c81d4e2e-bcf2-11e6-869b-7df92533d2db/0",
+      "deckCardId": "550e8400-e29b-41d4-a716-446655440000",
+      "skill": "selfRecall",
+      "result": "remembered",
+      "hints": ["reading"],
+      "contentVersion": "a3f5...",
+      "elapsedMs": 2400,
+      "answeredAt": "2026-12-02T09:31:10.000Z"
+    }
+  ]
+}
+```
+
+- **Skill ↔ Result Mapping:**
+  - `correct | incorrect` → `recognition`
+  - `remembered | needsReview` → `selfRecall`
+  - `typedCorrect | typedIncorrect` → `typedRecall`
+  - (`skill` may be omitted and derived server-side; if supplied, it must match `result`.)
+- **FSRS-6 Side Effect for `selfRecall`:**
+  - `needsReview` → `again`; `remembered` with empty `hints` → `good`; `remembered` with non-empty `hints` → `hard`.
+  - Updates `learning.user_flashcard` via FSRS-6 unless `answeredAt < last_reviewed_at` (in which case the attempt is **still saved** to `client_review_attempt` with a new monotonic `serverSeq`, and returns `status: "superseded"`).
+- **Ownership:** Owner's own cards accept historical attempts even if the deck/card was archived or soft-deleted; foreign private cards return `ok: false, status: "not_found"`.
+- **Response `200 OK`:**
+
+```json
+{
+  "results": [
+    {
+      "clientMutationId": "c81d4e2e-bcf2-11e6-869b-7df92533d2db/0",
+      "ok": true,
+      "status": "applied",
+      "serverSeq": 1042
+    }
+  ]
+}
+```
+
+- **Per-Item Status Semantics:**
+  - `ok: true, status: "applied" | "duplicate" | "superseded", serverSeq: <int64>` — accepted and persisted (or already persisted).
+  - `ok: false, status: "not_found" | "invalid", error: "<reason>"` — permanent validation error or unauthorized/missing card; transient internal errors omit `status` so clients retry safely.
+
+---
+
+### 3.4 `GET /api/flashcards/reviews/attempts`
+
+Pull learner review attempts ordered monotonically by `server_seq ASC`. Because `server_seq` is server-assigned `BIGSERIAL`, offline devices pushing backdated attempts always receive a fresh higher `serverSeq` and are never missed by other devices.
+
+- **Auth:** `LearnerGuard`
+- **Query Params:**
+  - `afterSeq` (optional `int64 >= 0`, default `0`)
+  - `limit` (optional `1..500`, default `500`; values `> 500` are clamped to `500`)
+- **Errors:** `400 Bad Request` on negative/non-integer `afterSeq` or non-positive/non-integer `limit`.
+- **Response `200 OK`:**
+
+```json
+{
+  "items": [
+    {
+      "serverSeq": 1042,
+      "clientMutationId": "c81d4e2e-bcf2-11e6-869b-7df92533d2db/0",
+      "deckId": "11111111-...",
+      "deckCardId": "550e8400-...",
+      "clientDeckKey": "dictionary-saved",
+      "clientCardKey": "dict:dictionary-saved:vocabulary:...",
+      "skill": "selfRecall",
+      "result": "remembered",
+      "hints": ["reading"],
+      "contentVersion": "a3f5...",
+      "elapsedMs": 2400,
+      "answeredAt": "2026-12-02T09:31:10Z"
+    }
+  ],
+  "lastSeq": 1042,
+  "hasMore": false
+}
+```
+
+*(Note: Web reviews submitted via `POST /api/flashcards/reviews/{userFlashcardId}` and batch self-ratings submitted via `POST /api/flashcards/reviews/batch` are mirrored into `client_review_attempt` with `contentVersion = sha256(frontText + "\x1f" + reading + "\x1f" + backText)` matching iOS `StudyCard.contentVersion`, so iOS devices pull Web reviews automatically.)*
+
+---
+
+### 3.5 `PUT /api/flashcards/sync/decks/{deckId}`
+
+Idempotent card-level LWW upsert of a learner-owned deck and its cards.
+
+- **Auth:** `LearnerGuard` + `CSRFGuard`
+- **Path Param:** `deckId` — valid UUID (client-assigned or existing `serverDeckId`).
+- **Request Body:**
+
+```json
+{
+  "clientMutationId": "9f1c2e10-...",
+  "clientDeckKey": "dictionary-saved",
+  "titleVi": "Đã lưu từ từ điển",
+  "titleJa": null,
+  "descriptionVi": "Từ vựng đã lưu từ từ điển.",
+  "descriptionJa": null,
+  "direction": "jp_to_vn",
+  "visibility": "private",
+  "updatedAt": "2026-12-02T09:30:00.123Z",
+  "deletedAt": null,
+  "baseServerUpdatedAt": "2026-12-01T12:00:00.000Z",
+  "cards": [
+    {
+      "deckCardId": "550e8400-e29b-41d4-a716-446655440000",
+      "clientCardKey": "dict:dictionary-saved:vocabulary:123e4567-...",
+      "frontText": "確認",
+      "backText": "xác nhận",
+      "reading": "かくにん",
+      "note": "xác nhận lại lịch họp",
+      "position": 0,
+      "primaryImageAssetId": null,
+      "removePrimaryImage": false,
+      "updatedAt": "2026-12-02T09:30:00.123Z",
+      "deletedAt": null
+    }
+  ]
+}
+```
+
+- **Merge & Conflict Rules:**
+  1. **Default privacy, partial-update preservation & explicit clearing:** New decks default to `visibility = "private"` (Decision 4) and `direction = "jp_to_vn"`. On updates to existing decks/cards, **omitting** `visibility`, `direction`, `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` preserves the existing server value; explicitly sending `null` or `""` on `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` clears the column to SQL `NULL`.
+  2. **Clock separation, skew protection & concurrency safety:** `updated_at` is the server watermark clock (`NOW()`, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops. Concurrent initial pushes and multi-device `clientDeckKey` merges serialize via deterministic transaction-scoped advisory locks (`deckId` → `userId`).
+  3. **System deck deduplication:** If `deckId` does not exist yet and `clientDeckKey` matches an existing active deck of the same user, the upsert merges into that canonical `serverDeckId` (returned in `snapshot.id`).
+  4. **Card-level upsert (no accidental deletes):** Cards already on the server that are **omitted** from `cards[]` are kept untouched. Deleting a card requires explicitly sending `deletedAt != null` for that card.
+  5. **Edit-wins resurrection:** If a deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.client_updated_at` (or `> deleted_at`), the deck/card is resurrected to active state.
+  6. **Deterministic ordering:** Active card positions are normalized to `0, 1, 2, ...` ordered by `(position, updated_at, deckCardId)`.
+- **Response `200 OK`:** Canonical `DeckSyncSnapshot` (same shape as items in `GET /api/flashcards/sync/changes`, including both active cards and tombstoned cards with `deletedAt != null`).
+- **Errors:** `400` (invalid UUID / missing `titleVi` or card text), `401`, `403` (foreign deck, foreign `deckCardId`, foreign `primaryImageAssetId`, or CSRF failure).
+
+---
+
+### 3.6 `GET /api/flashcards/sync/changes`
+
+Pull delta of learner-owned decks and their cards (including archived deck tombstones and soft-deleted card tombstones) using an opaque `(updated_at, id)` watermark cursor.
+
+- **Auth:** `LearnerGuard`
+- **Query Params:**
+  - `cursor` (optional opaque base64url token; pass `""` for cold restore)
+  - `limit` (optional `1..100`, default `50`; values `> 100` are clamped to `100`)
+- **Response `200 OK`:**
+
+```json
+{
+  "decks": [
+    {
+      "id": "11111111-...",
+      "clientDeckKey": "dictionary-saved",
+      "titleVi": "Đã lưu từ từ điển",
+      "descriptionVi": "...",
+      "direction": "jp_to_vn",
+      "visibility": "private",
+      "status": "active",
+      "updatedAt": "2026-12-02T09:30:00.456Z",
+      "clientUpdatedAt": "2026-12-02T09:30:00.123Z",
+      "cards": [
+        {
+          "deckCardId": "550e8400-...",
+          "cardId": "770e8400-...",
+          "clientCardKey": "dict:...",
+          "position": 0,
+          "frontText": "確認",
+          "backText": "xác nhận",
+          "reading": "かくにん",
+          "note": "xác nhận lại lịch họp",
+          "primaryImage": {
+            "assetId": "...",
+            "mimeType": "image/jpeg",
+            "readUrl": "/api/media/.../private-preview"
+          },
+          "updatedAt": "2026-12-02T09:30:00.123Z",
+          "deletedAt": null
+        }
+      ]
+    }
+  ],
+  "nextCursor": "MjAyNi0xMi0wMlQwOTozMDowMC40NTZafDExMTExMTExLS4uLg",
+  "hasMore": false
+}
+```
+
+- **Errors:** `400 Bad Request` on malformed `cursor` or non-positive/non-integer `limit`; `401 Unauthorized`.
+
+---
+
+## 4. Unified FSRS-6 Specification (Go ↔ iOS Parity)
+
+Implemented in `apps/api-go/internal/flashcardreview/fsrs.go`, verified against all 11 reference vectors (85 steps) from `FlashcardAppTests/FSRSReferenceVectors.swift` (`py-fsrs 6.3.2`) to `< 1e-9` tolerance:
+
+- **Algorithm identifier:** `"fsrs6-default"`
+- **21 Default Weights (`w[0..20]`):**
+  `[0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]`
+- **Retention & Bounds:** `desiredRetention = 0.9`, `maximumInterval = 36500`, `minStability = 0.001`, `difficulty ∈ [1.0, 10.0]`
+- **Constants:** `decay = -w[20]`, `factor = 0.9^(1/decay) - 1`
+- **Core Equations:**
+  - Initial stability: `S0(g) = max(0.001, w[g-1])` for `g ∈ {1=again, 2=hard, 3=good, 4=easy}`
+  - Initial difficulty: `D0(g) = clamp(w[4] - exp(w[5]*(g-1)) + 1, 1, 10)`
+  - Retrievability: `R(t, S) = (1 + factor * max(0, t) / S)^decay`, where `t = floor((reviewedAt - lastReview) / 86400s)`
+  - Same-day (`t < 1`): `S' = S * increase`, `increase = exp(w[17]*((g-3)+w[18])) * S^(-w[19])`, clamped `increase >= 1` for `g != again`
+  - Next stability (`t >= 1`):
+    - Lapse (`g == again`): `S' = min(w[11]*D^(-w[12])*((S+1)^w[13]-1)*exp((1-R)*w[14]), S / exp(w[17]*w[18]))`
+    - Recall (`g ∈ {hard, good, easy}`): `S' = S * (1 + exp(w[8])*(11-D)*S^(-w[9])*(exp((1-R)*w[10])-1) * hardPenalty * easyBonus)`
+  - Next difficulty: `damped = D + (10 - D)*(-w[6]*(g-3))/9`, `D' = clamp(w[7]*D0_unclamped(easy) + (1-w[7])*damped, 1, 10)`
+  - Interval: `days = clamp(roundHalfToEven((S / factor) * (R_desired^(1/decay) - 1)), 1, maxInterval)`
+  - Card state on `learning.user_flashcard`: `"learning"` when `g == again`, `"review"` otherwise.
+- **`GET /api/flashcards/reviews/due`:** Preserves all existing Web `DueCard` JSON fields (`id`, `cardId`, `state`, `dueAt`, `intervalDays`, `easeFactor`, `repetitions`, `lapses`, `leeched`, `comebackMode`, `card`, `primaryImage`) and additionally returns `schedulerAlgorithm`, `stability`, `difficulty`, `lastReviewedAt` (with `omitempty`).
+
+---
+
+## 5. SM-2 → FSRS-6 Data Migration Formula
+
+Applied idempotently by migration `20261202110000_backfill_user_flashcard_fsrs6/migration.sql` and mirrored in Go `ConvertSM2ToFSRS6(...)` (lazy fallback for any unmigrated row):
+
+1. **Brand-new cards (`state = 'new' AND repetitions = 0 AND interval_days = 0 AND lapses = 0`):**
+   - `stability = NULL`, `difficulty = NULL`, `last_reviewed_at = NULL`. First review uses standard FSRS-6 `S0`/`D0`.
+2. **Reviewed cards (any row with `repetitions > 0 OR interval_days > 0 OR lapses > 0 OR state <> 'new'`):**
+   - **Due date (`due_at`):** **Preserved unchanged** — no card is reset to 0 and no due date is pushed forward on migration.
+   - **Stability (`S`):** Because `interval(S, R=0.9) == S` identically in FSRS-6:
+     - `interval_days >= 1` → `S = clamp(interval_days, 0.212, 36500.0)`
+     - `interval_days == 0` and (`lapses > 0` or `state ∈ {'learning','relearning','lapsed'}`) → `S = 0.212` (`w[0]`, FSRS-6 initial stability for `again`)
+     - `interval_days == 0` and `repetitions > 0` → `S = 1.0`
+   - **Difficulty (`D`):**
+     - `D = clamp(5.0 - 3.5 * (EF - 2.5) + min(1.5, 0.35 * max(0, lapses)), 1.0, 10.0)` (if `EF <= 0`, default `2.5`)
+   - **Last review timestamp (`last_reviewed_at`):**
+     - `LEAST(due_at, COALESCE(MAX(review_event.reviewed_at), due_at - interval_days * 1d (if interval_days > 0) else updated_at))`
+
+### Representative Examples Verified by Automated Tests
+
+| Card Type | Legacy SM-2 Input | Migrated FSRS-6 State | Next `good` on-time interval | Old SM-2 next interval |
+| --- | --- | --- | --- | --- |
+| Brand-new | `new`, EF 2.5, int 0, reps 0, lapses 0 | `NULL` (unreviewed) | `2d` (`S = 2.3065`) | `1d` |
+| Lapsed learning | `learning`, EF 2.3, int 0, reps 0, lapses 1 | `S = 0.212`, `D = 6.05`, `due` kept | `2d` (after 1d) | `1d` |
+| Mid-learning | `learning`, EF 2.5, int 4, reps 2, lapses 0 | `S = 4.0`, `D = 5.0`, `due` kept | `15d` | `10d` |
+| Lowest EF | `review`, EF 1.3, int 10, reps 5, lapses 4 | `S = 10.0`, `D = 10.0`, `due` kept | `14d` | `13d` |
+| Long interval | `review`, EF 2.5, int 180, reps 8, lapses 0 | `S = 180.0`, `D = 5.0`, `due` kept | `425d` | `450d` |
+
+---
+
+## 6. Additive Database Migrations
+
+1. `packages/database/prisma/migrations/20261202100000_flashcard_sync_fsrs6/migration.sql`
+   - `learning.deck`: `+direction`, `+client_deck_key`, `+client_updated_at`, partial unique `uq_deck_owner_client_key`, cursor index `idx_deck_owner_updated_id`.
+   - `learning.deck_card`: `+client_card_key`, `+updated_at`, `+client_updated_at`, `+deleted_at`, partial unique `uq_deck_card_position (WHERE deleted_at IS NULL)`, partial unique `uq_deck_card_client_key`, index `idx_deck_card_deck_updated`.
+   - `learning.flashcard_variant`: `+note`.
+   - `learning.user_flashcard`: `+scheduler_algorithm`, `+stability`, `+difficulty`, `+last_reviewed_at`.
+   - `learning.review_event`: `+client_mutation_id`, partial unique `uq_review_event_user_mutation`.
+   - New table `learning.client_review_attempt` (`server_seq BIGSERIAL PRIMARY KEY`, `UNIQUE (user_id, client_mutation_id)`).
+   - *Rollback note:* If rolling back the Go binary after soft-deleted `deck_card` rows (`deleted_at IS NOT NULL`) exist, purge soft-deleted rows (`DELETE FROM learning.deck_card WHERE deleted_at IS NOT NULL`) before starting an older Go binary that does not filter `deleted_at IS NULL`.
+2. `packages/database/prisma/migrations/20261202110000_backfill_user_flashcard_fsrs6/migration.sql`
+   - Idempotent SM-2 → FSRS-6 backfill for existing reviewed rows in `learning.user_flashcard`.
+
+---
+
+## 7. Documented Deviations from `SYNC_DESIGN.md` C.2
+
+1. **Unified FSRS-6 instead of SM-2 bridge (Owner Decision 1):** `learning.user_flashcard` is scheduled directly with FSRS-6 (`fsrs6-default`) across Web `/flashcards`, `POST /api/flashcards/reviews/batch`, and `POST /api/flashcards/reviews/attempts:batch`, rather than keeping an SM-2 bridge. Legacy SM-2 columns (`ease_factor`, `interval_days`, `repetitions`, `lapses`) remain present and non-breaking.
+2. **Unified `POST /api/flashcards/reviews/batch` response wrapper (`{"results": [...]}`):** Previously Go returned a bare JSON array `[...]`, which broke both iOS (`BJTReviewSyncAPI.swift`) and Web (`flashcards-client.tsx`). The endpoint now returns `{"results": [...]}` and accepts both `deckCardId` (iOS) and `userFlashcardId` (Web) with full `clientMutationId` idempotency.
+3. **`learning.client_review_attempt.user_id` without hard FK to `profile.user_profile`:** Consistent with `learning.deck`, `learning.user_flashcard`, and `learning.review_event` in the `learning` schema (which also carry `user_id UUID NOT NULL` without cross-schema FK constraints), keeping store-level isolation tests uniform. Account deletion cleanup (Phase 2) will delete from `learning.client_review_attempt` explicitly alongside `learning.deck` and `learning.user_flashcard`.
+4. **Web single reviews mirrored into `learning.client_review_attempt`:** `POST /api/flashcards/reviews/{userFlashcardId}` inserts a corresponding `selfRecall` row (`client_mutation_id = "web/<reviewEventId>"`) so iOS clients pulling `GET /api/flashcards/reviews/attempts` stay synchronized with Web review activity.

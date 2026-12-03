@@ -421,6 +421,9 @@ exports.Prisma.DeckScalarFieldEnum = {
   titleJa: 'titleJa',
   descriptionVi: 'descriptionVi',
   descriptionJa: 'descriptionJa',
+  direction: 'direction',
+  clientDeckKey: 'clientDeckKey',
+  clientUpdatedAt: 'clientUpdatedAt',
   visibility: 'visibility',
   status: 'status',
   shareToken: 'shareToken',
@@ -455,6 +458,7 @@ exports.Prisma.FlashcardVariantScalarFieldEnum = {
   frontText: 'frontText',
   backText: 'backText',
   reading: 'reading',
+  note: 'note',
   status: 'status',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -464,8 +468,12 @@ exports.Prisma.DeckCardScalarFieldEnum = {
   id: 'id',
   deckId: 'deckId',
   cardId: 'cardId',
+  clientCardKey: 'clientCardKey',
   position: 'position',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  clientUpdatedAt: 'clientUpdatedAt',
+  deletedAt: 'deletedAt'
 };
 
 exports.Prisma.UserFlashcardScalarFieldEnum = {
@@ -480,6 +488,10 @@ exports.Prisma.UserFlashcardScalarFieldEnum = {
   lapses: 'lapses',
   leeched: 'leeched',
   comebackMode: 'comebackMode',
+  schedulerAlgorithm: 'schedulerAlgorithm',
+  stability: 'stability',
+  difficulty: 'difficulty',
+  lastReviewedAt: 'lastReviewedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -488,11 +500,27 @@ exports.Prisma.ReviewEventScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   userFlashcardId: 'userFlashcardId',
+  clientMutationId: 'clientMutationId',
   rating: 'rating',
   elapsedMs: 'elapsedMs',
   previousDueAt: 'previousDueAt',
   nextDueAt: 'nextDueAt',
   reviewedAt: 'reviewedAt'
+};
+
+exports.Prisma.ClientReviewAttemptScalarFieldEnum = {
+  serverSeq: 'serverSeq',
+  userId: 'userId',
+  clientMutationId: 'clientMutationId',
+  deckId: 'deckId',
+  deckCardId: 'deckCardId',
+  skill: 'skill',
+  result: 'result',
+  hints: 'hints',
+  contentVersion: 'contentVersion',
+  elapsedMs: 'elapsedMs',
+  answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
 };
 
 exports.Prisma.CardMediaLinkScalarFieldEnum = {
@@ -2585,6 +2613,7 @@ exports.Prisma.ModelName = {
   DeckCard: 'DeckCard',
   UserFlashcard: 'UserFlashcard',
   ReviewEvent: 'ReviewEvent',
+  ClientReviewAttempt: 'ClientReviewAttempt',
   CardMediaLink: 'CardMediaLink',
   Bookmark: 'Bookmark',
   BattleConfig: 'BattleConfig',

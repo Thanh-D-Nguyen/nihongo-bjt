@@ -73,7 +73,7 @@ func adminFlashcardDecksListHandler(db *pgxpool.Pool, logger *slog.Logger) http.
 		db.QueryRow(r.Context(), "SELECT COUNT(*) FROM learning.deck "+whereClause, args...).Scan(&total)
 
 		dataQ := fmt.Sprintf(`SELECT d.id, d.owner_user_id, d.title_vi, d.title_ja, d.status, d.visibility,
-  (SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id) as card_count,
+  (SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL) as card_count,
   d.created_at, d.updated_at
 FROM learning.deck d %s ORDER BY d.updated_at DESC LIMIT $%d OFFSET $%d`,
 			whereClause, argIdx, argIdx+1)
@@ -201,7 +201,7 @@ func adminFlashcardDeckDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http
 		var d DeckDetail
 		var ca, ua time.Time
 		err := db.QueryRow(r.Context(), `SELECT d.id, d.owner_user_id, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.status, d.visibility,
-(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id) as card_count,
+(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL) as card_count,
 d.created_at, d.updated_at
 FROM learning.deck d WHERE d.id=$1`, id).Scan(&d.ID, &d.OwnerUserID, &d.TitleVi, &d.TitleJa, &d.DescriptionVi, &d.DescriptionJa, &d.Status, &d.Visibility, &d.CardCount, &ca, &ua)
 		if err != nil {

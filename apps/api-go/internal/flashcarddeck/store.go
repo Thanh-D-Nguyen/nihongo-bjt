@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -24,6 +25,9 @@ var ErrNotFound = errors.New("flashcarddeck: not found")
 // ErrNotOwner is returned when the authenticated user does not own the deck.
 var ErrNotOwner = errors.New("flashcarddeck: not owner")
 
+// ErrInvalidInput is returned when client-supplied identifiers or fields fail validation.
+var ErrInvalidInput = errors.New("flashcarddeck: invalid input")
+
 // ErrNoMatches is returned when generation filters match no canonical content.
 var ErrNoMatches = errors.New("flashcarddeck: no content matches generation filters")
 
@@ -35,6 +39,8 @@ type Deck struct {
 	TitleJa       *string   `json:"titleJa"`
 	Description   *string   `json:"descriptionVi"`
 	DescriptionJa *string   `json:"descriptionJa"`
+	Direction     string    `json:"direction,omitempty"`
+	ClientDeckKey *string   `json:"clientDeckKey,omitempty"`
 	Visibility    string    `json:"visibility"`
 	Status        string    `json:"status"`
 	CardCount     int       `json:"cardCount"`
@@ -79,6 +85,7 @@ type DeckCardData struct {
 	FrontText    string         `json:"frontText"`
 	BackText     string         `json:"backText"`
 	Reading      *string        `json:"reading"`
+	Note         *string        `json:"note,omitempty"`
 	SourceID     string         `json:"sourceId"`
 	SourceType   string         `json:"sourceType"`
 	PrimaryImage *DeckCardImage `json:"primaryImage"`
@@ -164,18 +171,24 @@ type CreateDeckInput struct {
 }
 
 type DeckCardInput struct {
+	DeckCardID          string  `json:"deckCardId,omitempty"`
 	CardID              string  `json:"cardId,omitempty"`
 	FrontText           string  `json:"frontText"`
 	BackText            string  `json:"backText"`
 	Reading             *string `json:"reading,omitempty"`
+	Note                *string `json:"note,omitempty"`
 	ImageURL            string  `json:"imageUrl,omitempty"`
 	PrimaryImageAssetID *string `json:"primaryImageAssetId,omitempty"`
 	RemovePrimaryImage  bool    `json:"removePrimaryImage,omitempty"`
 	retainedImage       bool
+	// existingDeckCardID is the existing learning.deck_card.id matched during UpdateDeck.
+	// Never set from a request directly; only assigned after ownership verification.
+	existingDeckCardID string
 	// forkedFrom is the card this one was copied from during an edit; the
 	// learner's review progress carries over. Never set from a request.
 	forkedFrom       string
 	validatedForDeck bool
+	revivingDeckCard bool
 }
 
 // UpdateDeckInput contains validated fields for updating an existing deck.
@@ -250,6 +263,7 @@ func redactForeignDeck(viewerID string, d *Deck) {
 	}
 	d.ShareToken = nil
 	d.UserID = nil
+	d.ClientDeckKey = nil
 }
 
 // ListDecks returns paginated decks owned by or visible to the user.
@@ -259,8 +273,8 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 	if limit <= 0 || limit > 200 {
 		limit = 80
 	}
-	const q = `SELECT d.id, d.owner_user_id::text, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
-		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id) as card_count
+	const q = `SELECT d.id, d.owner_user_id::text, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.direction, d.client_deck_key, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
+		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL) as card_count
 	FROM learning.deck d
 	WHERE d.status != 'archived' AND (d.owner_user_id = $1 OR d.visibility = 'public')
 	AND NOT EXISTS (SELECT 1 FROM ops.deck_author_block b WHERE b.blocker_user_id=$1 AND b.blocked_user_id=d.owner_user_id)
@@ -274,7 +288,7 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 	var decks []Deck
 	for rows.Next() {
 		var d Deck
-		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount); err != nil {
+		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: scan deck: %w", err)
 		}
 		d.Count.Cards = d.CardCount
@@ -293,13 +307,13 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
-	const deckQ = `SELECT d.id,d.owner_user_id::text,d.title_vi,d.title_ja,d.description_vi,d.description_ja,d.visibility,d.status,d.share_token,d.created_at,d.updated_at,
-		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id=d.id)
+	const deckQ = `SELECT d.id,d.owner_user_id::text,d.title_vi,d.title_ja,d.description_vi,d.description_ja,d.direction,d.client_deck_key,d.visibility,d.status,d.share_token,d.created_at,d.updated_at,
+		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id=d.id AND dc.deleted_at IS NULL)
 		FROM learning.deck d WHERE d.id=$1 AND d.status!='archived'
 		AND (d.owner_user_id=$2 OR d.visibility='public')
 		AND NOT EXISTS (SELECT 1 FROM ops.deck_author_block b WHERE b.blocker_user_id=$2 AND b.blocked_user_id=d.owner_user_id)`
 	detail := &DeckDetail{}
-	if err := s.db.QueryRow(ctx, deckQ, deckID, userID).Scan(&detail.ID, &detail.UserID, &detail.Name, &detail.TitleJa, &detail.Description, &detail.DescriptionJa, &detail.Visibility, &detail.Status, &detail.ShareToken, &detail.CreatedAt, &detail.UpdatedAt, &detail.CardCount); err != nil {
+	if err := s.db.QueryRow(ctx, deckQ, deckID, userID).Scan(&detail.ID, &detail.UserID, &detail.Name, &detail.TitleJa, &detail.Description, &detail.DescriptionJa, &detail.Direction, &detail.ClientDeckKey, &detail.Visibility, &detail.Status, &detail.ShareToken, &detail.CreatedAt, &detail.UpdatedAt, &detail.CardCount); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
 		}
@@ -307,10 +321,10 @@ func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail
 	}
 	detail.Count.Cards = detail.CardCount
 	redactForeignDeck(userID, &detail.Deck)
-	const cardsQ = `SELECT dc.id,dc.position,fv.id,fv.front_text,fv.back_text,fv.reading,fv.source_id,fv.source_type,img.id::text,img.mime_type,img.status,img.provider,img.provenance,img.rights_status
+	const cardsQ = `SELECT dc.id,dc.position,fv.id,fv.front_text,fv.back_text,fv.reading,fv.note,fv.source_id,fv.source_type,img.id::text,img.mime_type,img.status,img.provider,img.provenance,img.rights_status
 		FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id=dc.card_id
 		LEFT JOIN LATERAL (SELECT a.id,a.mime_type,a.status,a.provider,a.provenance,a.rights_status FROM learning.card_media_link ml JOIN media.asset a ON a.id=ml.asset_id WHERE ml.card_id=fv.id AND ml.role='primary_image' AND ((a.status='active' AND a.rights_status='cleared') OR (a.status IN ('active','pending_review') AND a.rights_status='pending_review' AND a.owner_user_id=$2)) ORDER BY ml.created_at,ml.id LIMIT 1) img ON true
-		WHERE dc.deck_id=$1 AND fv.status='active' ORDER BY dc.position,dc.id`
+		WHERE dc.deck_id=$1 AND dc.deleted_at IS NULL AND fv.status='active' ORDER BY dc.position,dc.id`
 	// Pending-review images stay visible only to the user who selected them.
 	rows, err := s.db.Query(ctx, cardsQ, deckID, userID)
 	if err != nil {
@@ -322,7 +336,7 @@ func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail
 		var card DeckDetailCard
 		var imageID, mimeType, status, provider, rightsStatus *string
 		var provenance []byte
-		if err := rows.Scan(&card.ID, &card.Position, &card.Card.ID, &card.Card.FrontText, &card.Card.BackText, &card.Card.Reading, &card.Card.SourceID, &card.Card.SourceType, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
+		if err := rows.Scan(&card.ID, &card.Position, &card.Card.ID, &card.Card.FrontText, &card.Card.BackText, &card.Card.Reading, &card.Card.Note, &card.Card.SourceID, &card.Card.SourceType, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: scan deck card: %w", err)
 		}
 		if imageID != nil {
@@ -445,8 +459,37 @@ func (s *Store) CreateDeck(ctx context.Context, input CreateDeckInput) (*Deck, e
 func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, cards []DeckCardInput) error {
 	type fork struct{ from, to string }
 	var forks []fork
-	for i, card := range cards {
+	seenCards := make(map[string]struct{}, len(cards))
+	seenDeckCardIDs := make(map[string]struct{}, len(cards))
+	pos := 0
+	for _, card := range cards {
+		if card.DeckCardID != "" {
+			parsedDCID, err := uuid.Parse(card.DeckCardID)
+			if err != nil {
+				return fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
+			}
+			card.DeckCardID = parsedDCID.String()
+			if _, dup := seenDeckCardIDs[card.DeckCardID]; dup {
+				return fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
+			}
+			seenDeckCardIDs[card.DeckCardID] = struct{}{}
+			if card.existingDeckCardID == "" {
+				var foreign bool
+				if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM learning.deck_card WHERE id=$1 AND deck_id<>$2)`, card.DeckCardID, deckID).Scan(&foreign); err != nil {
+					return fmt.Errorf("flashcarddeck: check deck card id: %w", err)
+				}
+				if foreign {
+					return ErrNotOwner
+				}
+			}
+		}
 		cardID := card.CardID
+		if cardID != "" {
+			if parsedCID, err := uuid.Parse(cardID); err == nil {
+				cardID = parsedCID.String()
+			}
+		}
+		card.PrimaryImageAssetID = canonicalizeUUIDPtr(card.PrimaryImageAssetID)
 		if cardID != "" && card.PrimaryImageAssetID != nil {
 			original, err := loadDeckCard(ctx, tx, userID, deckID, cardID)
 			if err != nil {
@@ -470,9 +513,12 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 			}
 		}
 		if cardID == "" {
-			const createCard = `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, reading, status, updated_at)
-				VALUES ('custom', $1, $2, $3, $4, 'active', NOW()) RETURNING id`
-			if err := tx.QueryRow(ctx, createCard, deckID, card.FrontText, card.BackText, card.Reading).Scan(&cardID); err != nil {
+			if strings.TrimSpace(card.FrontText) == "" || strings.TrimSpace(card.BackText) == "" {
+				return fmt.Errorf("%w: frontText and backText are required", ErrInvalidInput)
+			}
+			const createCard = `INSERT INTO learning.flashcard_variant (source_type, source_id, front_text, back_text, reading, note, status, updated_at)
+				VALUES ('custom', $1, $2, $3, $4, $5, 'active', NOW()) RETURNING id`
+			if err := tx.QueryRow(ctx, createCard, deckID, card.FrontText, card.BackText, card.Reading, card.Note).Scan(&cardID); err != nil {
 				return fmt.Errorf("flashcarddeck: create custom card: %w", err)
 			}
 			if card.PrimaryImageAssetID != nil {
@@ -485,9 +531,24 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 				return err
 			}
 		}
-		if _, err := tx.Exec(ctx, `INSERT INTO learning.deck_card (deck_id,card_id,position) VALUES ($1,$2,$3) ON CONFLICT (deck_id,card_id) DO NOTHING`, deckID, cardID, i); err != nil {
-			return fmt.Errorf("flashcarddeck: link card: %w", err)
+		if _, dup := seenCards[cardID]; dup {
+			continue
 		}
+		seenCards[cardID] = struct{}{}
+		if card.existingDeckCardID != "" {
+			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET card_id=$2, position=$3, deleted_at=NULL, client_updated_at=NOW(), updated_at=NOW() WHERE id=$1 AND deck_id=$4`, card.existingDeckCardID, cardID, pos, deckID); err != nil {
+				return fmt.Errorf("flashcarddeck: update deck card link: %w", err)
+			}
+		} else if card.DeckCardID != "" {
+			if _, err := tx.Exec(ctx, `INSERT INTO learning.deck_card (id,deck_id,card_id,position,client_updated_at,updated_at) VALUES ($1,$2,$3,$4,NOW(),NOW()) ON CONFLICT (deck_id,card_id) DO UPDATE SET position=EXCLUDED.position, deleted_at=NULL, client_updated_at=NOW(), updated_at=NOW()`, card.DeckCardID, deckID, cardID, pos); err != nil {
+				return fmt.Errorf("flashcarddeck: link card with client id: %w", err)
+			}
+		} else {
+			if _, err := tx.Exec(ctx, `INSERT INTO learning.deck_card (deck_id,card_id,position,client_updated_at,updated_at) VALUES ($1,$2,$3,NOW(),NOW()) ON CONFLICT (deck_id,card_id) DO UPDATE SET position=EXCLUDED.position, deleted_at=NULL, client_updated_at=NOW(), updated_at=NOW()`, deckID, cardID, pos); err != nil {
+				return fmt.Errorf("flashcarddeck: link card: %w", err)
+			}
+		}
+		pos++
 		if card.forkedFrom != "" {
 			forks = append(forks, fork{from: card.forkedFrom, to: cardID})
 			continue
@@ -508,7 +569,7 @@ func insertDeckCards(ctx context.Context, tx pgx.Tx, userID, deckID string, card
 				WHERE uf.user_id=$1 AND uf.card_id=$2
 				AND NOT EXISTS (SELECT 1 FROM learning.deck_card dc
 					JOIN learning.deck d ON d.id=dc.deck_id
-					WHERE dc.card_id=uf.card_id AND (d.owner_user_id=$1 OR d.visibility='public') AND d.status != 'archived')`, userID, from, f.to)
+					WHERE dc.card_id=uf.card_id AND dc.deleted_at IS NULL AND (d.owner_user_id=$1 OR d.visibility='public') AND d.status != 'archived')`, userID, from, f.to)
 			if err != nil {
 				return fmt.Errorf("flashcarddeck: move review progress: %w", err)
 			}
@@ -544,8 +605,8 @@ func copyReviewProgress(ctx context.Context, tx pgx.Tx, userID, fromCardID, toCa
 		}
 		return fmt.Errorf("flashcarddeck: lock review progress: %w", err)
 	}
-	if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id,card_id,state,due_at,interval_days,ease_factor,repetitions,lapses,leeched,comeback_mode,updated_at)
-		SELECT user_id,$3,state,due_at,interval_days,ease_factor,repetitions,lapses,leeched,comeback_mode,NOW()
+	if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id,card_id,state,due_at,interval_days,ease_factor,repetitions,lapses,leeched,comeback_mode,scheduler_algorithm,stability,difficulty,last_reviewed_at,updated_at)
+		SELECT user_id,$3,state,due_at,interval_days,ease_factor,repetitions,lapses,leeched,comeback_mode,scheduler_algorithm,stability,difficulty,last_reviewed_at,NOW()
 		FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2
 		ON CONFLICT (user_id,card_id) DO NOTHING`, userID, fromCardID, toCardID); err != nil {
 		return fmt.Errorf("flashcarddeck: carry over review progress: %w", err)
@@ -553,7 +614,25 @@ func copyReviewProgress(ctx context.Context, tx pgx.Tx, userID, fromCardID, toCa
 	return nil
 }
 
+func canonicalizeUUIDPtr(raw *string) *string {
+	if raw == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*raw)
+	if trimmed == "" {
+		return raw
+	}
+	if parsed, err := uuid.Parse(trimmed); err == nil {
+		s := parsed.String()
+		return &s
+	}
+	return raw
+}
+
 func setCardImage(ctx context.Context, tx pgx.Tx, userID, cardID, assetID string, retained bool) error {
+	if parsed, err := uuid.Parse(strings.TrimSpace(assetID)); err == nil {
+		assetID = parsed.String()
+	}
 	if !retained {
 		var allowed bool
 		if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM media.asset WHERE id::text=$1 AND owner_user_id=$2 AND status IN ('active','pending_review') AND mime_type LIKE 'image/%')`, assetID, userID).Scan(&allowed); err != nil {
@@ -577,18 +656,21 @@ func setCardImage(ctx context.Context, tx pgx.Tx, userID, cardID, assetID string
 }
 
 func loadDeckCard(ctx context.Context, tx pgx.Tx, userID, deckID, cardID string) (DeckCardData, error) {
-	const q = `SELECT fv.id::text,fv.front_text,fv.back_text,fv.reading,fv.source_id::text,fv.source_type,img.id::text,img.mime_type
+	const q = `SELECT fv.id::text,fv.front_text,fv.back_text,fv.reading,fv.note,fv.source_id::text,fv.source_type,img.id::text,img.mime_type
 		FROM learning.flashcard_variant fv
 		LEFT JOIN LATERAL (SELECT a.id,a.mime_type FROM learning.card_media_link ml JOIN media.asset a ON a.id=ml.asset_id WHERE ml.card_id=fv.id AND ml.role='primary_image' ORDER BY ml.created_at,ml.id LIMIT 1) img ON true
-		WHERE fv.id=$1 AND fv.status='active' AND (
-			(fv.source_type='lexeme' AND EXISTS (SELECT 1 FROM content.lexeme l WHERE l.id=fv.source_id AND l.status='active')) OR
-			(fv.source_type='grammar' AND EXISTS (SELECT 1 FROM content.grammar_point g WHERE g.id=fv.source_id AND g.status='active')) OR
-			(fv.source_type='kanji' AND EXISTS (SELECT 1 FROM content.kanji k WHERE k.id=fv.source_id AND k.status='active')) OR
-			(fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND (fv.source_id=d.id OR EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.deck_id=d.id AND dc.card_id=fv.id))))
+		WHERE fv.id=$1 AND (
+			(fv.status='active' AND (
+				(fv.source_type='lexeme' AND EXISTS (SELECT 1 FROM content.lexeme l WHERE l.id=fv.source_id AND l.status='active')) OR
+				(fv.source_type='grammar' AND EXISTS (SELECT 1 FROM content.grammar_point g WHERE g.id=fv.source_id AND g.status='active')) OR
+				(fv.source_type='kanji' AND EXISTS (SELECT 1 FROM content.kanji k WHERE k.id=fv.source_id AND k.status='active')) OR
+				(fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND (fv.source_id=d.id OR EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.deck_id=d.id AND dc.card_id=fv.id AND dc.deleted_at IS NULL))))
+			)) OR
+			(fv.status='archived' AND fv.source_type='custom' AND EXISTS (SELECT 1 FROM learning.deck d WHERE d.id=$2 AND d.owner_user_id=$3 AND d.status='active' AND fv.source_id=d.id))
 		)`
 	var card DeckCardData
 	var imageID, mimeType *string
-	if err := tx.QueryRow(ctx, q, cardID, deckID, userID).Scan(&card.ID, &card.FrontText, &card.BackText, &card.Reading, &card.SourceID, &card.SourceType, &imageID, &mimeType); err != nil {
+	if err := tx.QueryRow(ctx, q, cardID, deckID, userID).Scan(&card.ID, &card.FrontText, &card.BackText, &card.Reading, &card.Note, &card.SourceID, &card.SourceType, &imageID, &mimeType); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return DeckCardData{}, ErrNotOwner
 		}
@@ -609,8 +691,8 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		return nil, fmt.Errorf("flashcarddeck: begin tx: %w", err)
 	}
 	defer tx.Rollback(ctx)
-	// Verify ownership
-	const ownerQ = `SELECT id FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status != 'archived' FOR UPDATE`
+	// Verify ownership and canonicalize deckID to PostgreSQL lowercase uuid::text.
+	const ownerQ = `SELECT id::text FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status != 'archived' FOR UPDATE`
 	var exists string
 	if err := tx.QueryRow(ctx, ownerQ, deckID, userID).Scan(&exists); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -618,19 +700,20 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		}
 		return nil, fmt.Errorf("flashcarddeck: verify ownership: %w", err)
 	}
+	deckID = exists
 	// Apply only supplied metadata fields.
 	if input.Name != nil {
-		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET title_vi=$3,updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, *input.Name); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET title_vi=$3,client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, *input.Name); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: update name: %w", err)
 		}
 	}
 	if input.TitleJa != nil {
-		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET title_ja=$3,updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, nullIfEmpty(*input.TitleJa)); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET title_ja=$3,client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, nullIfEmpty(*input.TitleJa)); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: update Japanese title: %w", err)
 		}
 	}
 	if input.Description != nil {
-		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET description_vi=$3,updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, nullIfEmpty(*input.Description)); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET description_vi=$3,client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, nullIfEmpty(*input.Description)); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: update description: %w", err)
 		}
 	}
@@ -639,12 +722,101 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 		if visibility != "public" {
 			visibility = "private"
 		}
-		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET visibility=$3,updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, visibility); err != nil {
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET visibility=$3,client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID, visibility); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: update visibility: %w", err)
 		}
 	}
 	if input.Cards != nil {
 		cards := append([]DeckCardInput(nil), (*input.Cards)...)
+		// Load all existing deck_card rows (active and tombstoned) so surviving cards keep their
+		// deck_card.id across edits/reorders and re-added tombstoned IDs revive cleanly in place.
+		existingRows, err := tx.Query(ctx, `SELECT id::text, card_id::text, deleted_at IS NULL FROM learning.deck_card WHERE deck_id=$1`, deckID)
+		if err != nil {
+			return nil, fmt.Errorf("flashcarddeck: load existing deck cards: %w", err)
+		}
+		byDeckCardID := make(map[string]string)
+		byCardID := make(map[string]string)
+		activeByDeckCardID := make(map[string]bool)
+		for existingRows.Next() {
+			var dcID, cID string
+			var active bool
+			if err := existingRows.Scan(&dcID, &cID, &active); err != nil {
+				existingRows.Close()
+				return nil, fmt.Errorf("flashcarddeck: scan existing deck card: %w", err)
+			}
+			byDeckCardID[dcID] = cID
+			activeByDeckCardID[dcID] = active
+			if active {
+				byCardID[cID] = dcID
+			}
+		}
+		if err := existingRows.Err(); err != nil {
+			existingRows.Close()
+			return nil, fmt.Errorf("flashcarddeck: iterate existing deck cards: %w", err)
+		}
+		existingRows.Close()
+
+		seenDeckCardIDs := make(map[string]struct{}, len(cards))
+		claimedCardIDs := make(map[string]struct{}, len(cards))
+		keptDeckCardIDs := make([]string, 0, len(cards))
+		// Canonicalize CardID and PrimaryImageAssetID UUID casing so mixed-case / Swift uppercase
+		// UUID strings match PostgreSQL lowercase uuid::text map keys consistently.
+		for i := range cards {
+			if cards[i].CardID != "" {
+				if parsedCID, err := uuid.Parse(cards[i].CardID); err == nil {
+					cards[i].CardID = parsedCID.String()
+				}
+			}
+			cards[i].PrimaryImageAssetID = canonicalizeUUIDPtr(cards[i].PrimaryImageAssetID)
+		}
+		// Pass 1: validate and bind all explicit DeckCardID entries first so a CardID-only
+		// entry earlier in the payload can never steal a DeckCardID explicitly claimed by
+		// a later entry (which would otherwise fail with a deck_card_pkey 500).
+		for i := range cards {
+			if cards[i].DeckCardID == "" {
+				continue
+			}
+			parsedDCID, err := uuid.Parse(cards[i].DeckCardID)
+			if err != nil {
+				return nil, fmt.Errorf("%w: invalid deckCardId", ErrInvalidInput)
+			}
+			cards[i].DeckCardID = parsedDCID.String()
+			if _, dup := seenDeckCardIDs[cards[i].DeckCardID]; dup {
+				return nil, fmt.Errorf("%w: duplicate deckCardId", ErrInvalidInput)
+			}
+			seenDeckCardIDs[cards[i].DeckCardID] = struct{}{}
+			if existingCardID, ok := byDeckCardID[cards[i].DeckCardID]; ok {
+				if cards[i].CardID != "" && cards[i].CardID != existingCardID {
+					return nil, fmt.Errorf("%w: deckCardId conflicts with cardId", ErrInvalidInput)
+				}
+				cards[i].existingDeckCardID = cards[i].DeckCardID
+				cards[i].revivingDeckCard = !activeByDeckCardID[cards[i].DeckCardID]
+				if cards[i].CardID == "" {
+					cards[i].CardID = existingCardID
+				}
+				claimedCardIDs[existingCardID] = struct{}{}
+				keptDeckCardIDs = append(keptDeckCardIDs, cards[i].existingDeckCardID)
+				delete(byDeckCardID, cards[i].DeckCardID)
+				delete(byCardID, existingCardID)
+			}
+		}
+		// Pass 2: match remaining entries that omit DeckCardID by their active CardID.
+		for i := range cards {
+			if cards[i].DeckCardID != "" || cards[i].CardID == "" {
+				continue
+			}
+			if _, conflict := claimedCardIDs[cards[i].CardID]; conflict {
+				return nil, fmt.Errorf("%w: cardId conflicts with deckCardId in request", ErrInvalidInput)
+			}
+			if dcID, ok := byCardID[cards[i].CardID]; ok {
+				cards[i].existingDeckCardID = dcID
+				seenDeckCardIDs[dcID] = struct{}{}
+				keptDeckCardIDs = append(keptDeckCardIDs, dcID)
+				delete(byCardID, cards[i].CardID)
+				delete(byDeckCardID, dcID)
+			}
+		}
+
 		for i := range cards {
 			if cards[i].CardID == "" {
 				continue
@@ -663,6 +835,9 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 			if cards[i].Reading == nil {
 				cards[i].Reading = original.Reading
 			}
+			if cards[i].Note == nil {
+				cards[i].Note = original.Note
+			}
 			if cards[i].PrimaryImageAssetID == nil && !cards[i].RemovePrimaryImage && original.PrimaryImage != nil {
 				cards[i].PrimaryImageAssetID = &original.PrimaryImage.AssetID
 				cards[i].retainedImage = true
@@ -679,15 +854,24 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 			if original.Reading != nil {
 				oldReading = *original.Reading
 			}
-			if original.FrontText == cards[i].FrontText && original.BackText == cards[i].BackText && oldReading == newReading && !imageChanged {
+			newNote := ""
+			if cards[i].Note != nil {
+				newNote = *cards[i].Note
+			}
+			oldNote := ""
+			if original.Note != nil {
+				oldNote = *original.Note
+			}
+			unchangedContent := original.FrontText == cards[i].FrontText && original.BackText == cards[i].BackText && oldReading == newReading && oldNote == newNote && !imageChanged
+			if unchangedContent && !cards[i].revivingDeckCard {
 				continue
 			}
 			var shared bool
-			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM learning.deck_card WHERE card_id=$1 AND deck_id<>$2)`, cards[i].CardID, deckID).Scan(&shared); err != nil {
+			if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM learning.deck_card WHERE card_id=$1 AND deck_id<>$2 AND deleted_at IS NULL)`, cards[i].CardID, deckID).Scan(&shared); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: check shared card: %w", err)
 			}
 			if original.SourceType == "custom" && original.SourceID == deckID && !shared {
-				if _, err := tx.Exec(ctx, `UPDATE learning.flashcard_variant SET front_text=$2,back_text=$3,reading=$4,updated_at=NOW() WHERE id=$1`, cards[i].CardID, cards[i].FrontText, cards[i].BackText, nullIfEmpty(newReading)); err != nil {
+				if _, err := tx.Exec(ctx, `UPDATE learning.flashcard_variant SET front_text=$2,back_text=$3,reading=$4,note=$5,status='active',updated_at=NOW() WHERE id=$1`, cards[i].CardID, cards[i].FrontText, cards[i].BackText, nullIfEmpty(newReading), nullIfEmpty(newNote)); err != nil {
 					return nil, fmt.Errorf("flashcarddeck: update custom card: %w", err)
 				}
 				if imageChanged {
@@ -701,26 +885,43 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 				}
 				continue
 			}
+			if unchangedContent {
+				continue
+			}
 			// Keep canonical/shared variants unchanged and carry the editor's schedule to the copy.
 			cards[i].forkedFrom = cards[i].CardID
 			cards[i].CardID = ""
 		}
-		if _, err := tx.Exec(ctx, `DELETE FROM learning.deck_card WHERE deck_id=$1`, deckID); err != nil {
-			return nil, fmt.Errorf("flashcarddeck: replace deck cards: %w", err)
+		// Soft-delete only deck_card rows omitted from the payload; surviving rows keep their deck_card.id.
+		if len(keptDeckCardIDs) == 0 {
+			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET deleted_at=NOW(), client_updated_at=NOW(), updated_at=NOW() WHERE deck_id=$1 AND deleted_at IS NULL`, deckID); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: remove omitted deck cards: %w", err)
+			}
+		} else {
+			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET deleted_at=NOW(), client_updated_at=NOW(), updated_at=NOW() WHERE deck_id=$1 AND deleted_at IS NULL AND NOT (id = ANY($2::uuid[]))`, deckID, keptDeckCardIDs); err != nil {
+				return nil, fmt.Errorf("flashcarddeck: remove omitted deck cards: %w", err)
+			}
+		}
+		// Temporarily vacate non-negative positions on active rows so in-place reorders never collide on uq_deck_card_position.
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET position = -(position + 1000000) WHERE deck_id=$1 AND deleted_at IS NULL`, deckID); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: shift deck card positions: %w", err)
 		}
 		if err := insertDeckCards(ctx, tx, userID, deckID, cards); err != nil {
 			return nil, err
+		}
+		if _, err := tx.Exec(ctx, `UPDATE learning.deck SET client_updated_at=NOW(), updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, userID); err != nil {
+			return nil, fmt.Errorf("flashcarddeck: touch deck updated_at: %w", err)
 		}
 		if err := archiveOrphanedCustomCards(ctx, tx, deckID); err != nil {
 			return nil, err
 		}
 	}
 	// Return updated deck
-	const getQ = `SELECT d.id, d.owner_user_id, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
-		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id) as card_count
+	const getQ = `SELECT d.id, d.owner_user_id, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.direction, d.client_deck_key, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
+		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL) as card_count
 	FROM learning.deck d WHERE d.id = $1`
 	var d Deck
-	if err := tx.QueryRow(ctx, getQ, deckID).Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount); err != nil {
+	if err := tx.QueryRow(ctx, getQ, deckID).Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: reload deck: %w", err)
 	}
 	d.Count.Cards = d.CardCount
@@ -733,9 +934,15 @@ func (s *Store) UpdateDeck(ctx context.Context, userID, deckID string, input Upd
 func archiveOrphanedCustomCards(ctx context.Context, tx pgx.Tx, deckID string) error {
 	const q = `UPDATE learning.flashcard_variant fv SET status='archived',updated_at=NOW()
 		WHERE fv.source_type='custom' AND fv.source_id=$1 AND fv.status='active'
-		AND NOT EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.card_id=fv.id)`
+		AND NOT EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.card_id=fv.id AND dc.deleted_at IS NULL)`
 	if _, err := tx.Exec(ctx, q, deckID); err != nil {
 		return fmt.Errorf("flashcarddeck: archive orphaned custom cards: %w", err)
+	}
+	const unlinkMedia = `DELETE FROM learning.card_media_link ml
+		USING learning.flashcard_variant fv
+		WHERE ml.card_id = fv.id AND fv.source_type = 'custom' AND fv.source_id = $1 AND fv.status = 'archived'`
+	if _, err := tx.Exec(ctx, unlinkMedia, deckID); err != nil {
+		return fmt.Errorf("flashcarddeck: unlink media for archived custom cards: %w", err)
 	}
 	return nil
 }
@@ -766,12 +973,12 @@ func (s *Store) ArchiveDeck(ctx context.Context, userID, deckID string) error {
 		return fmt.Errorf("flashcarddeck: verify ownership: %w", err)
 	}
 	// Archive the deck
-	const archiveQ = `UPDATE learning.deck SET status = 'archived', updated_at = NOW() WHERE id = $1`
+	const archiveQ = `UPDATE learning.deck SET status = 'archived', client_updated_at = NOW(), updated_at = NOW() WHERE id = $1`
 	if _, err := tx.Exec(ctx, archiveQ, deckID); err != nil {
 		return fmt.Errorf("flashcarddeck: archive deck: %w", err)
 	}
-	// Remove deck-card links
-	const unlinkQ = `DELETE FROM learning.deck_card WHERE deck_id = $1`
+	// Soft-delete deck-card links so delta sync receives tombstones.
+	const unlinkQ = `UPDATE learning.deck_card SET deleted_at = NOW(), client_updated_at = NOW(), updated_at = NOW() WHERE deck_id = $1 AND deleted_at IS NULL`
 	if _, err := tx.Exec(ctx, unlinkQ, deckID); err != nil {
 		return fmt.Errorf("flashcarddeck: unlink cards: %w", err)
 	}
@@ -834,7 +1041,7 @@ func (s *Store) GetSharedDeckPreview(ctx context.Context, token string) (*Shared
 	defer cancel()
 	preview := &SharedDeckPreview{SampleCards: []SharedDeckPreviewCard{}}
 	const deckQ = `SELECT d.title_vi, d.title_ja, d.description_vi, d.description_ja,
-		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id), d.clone_count
+		(SELECT COUNT(*) FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL), d.clone_count
 		FROM learning.deck d WHERE d.share_token = $1 AND d.status = 'active'`
 	if err := s.db.QueryRow(ctx, deckQ, token).Scan(&preview.TitleVi, &preview.TitleJa, &preview.DescriptionVi, &preview.DescriptionJa, &preview.CardCount, &preview.CloneCount); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -845,7 +1052,7 @@ func (s *Store) GetSharedDeckPreview(ctx context.Context, token string) (*Shared
 	const sampleQ = `SELECT fv.front_text, fv.reading
 		FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
 		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
-		WHERE d.share_token = $1 AND d.status = 'active' AND fv.status = 'active'
+		WHERE d.share_token = $1 AND d.status = 'active' AND dc.deleted_at IS NULL AND fv.status = 'active'
 		ORDER BY dc.position, dc.id LIMIT 5`
 	rows, err := s.db.Query(ctx, sampleQ, token)
 	if err != nil {
@@ -896,9 +1103,9 @@ func (s *Store) CloneDeck(ctx context.Context, userID, token string) (*Deck, err
 	if err := tx.QueryRow(ctx, createQ, userID, clonedName, srcDesc, srcID).Scan(&d.ID, &d.CreatedAt, &d.UpdatedAt); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: create cloned deck: %w", err)
 	}
-	// Copy deck-card links
-	const copyLinksQ = `INSERT INTO learning.deck_card (deck_id, card_id, position)
-		SELECT $1, card_id, position FROM learning.deck_card WHERE deck_id = $2`
+	// Copy active deck-card links
+	const copyLinksQ = `INSERT INTO learning.deck_card (deck_id, card_id, position, updated_at)
+		SELECT $1, card_id, position, NOW() FROM learning.deck_card WHERE deck_id = $2 AND deleted_at IS NULL`
 	if _, err := tx.Exec(ctx, copyLinksQ, d.ID, srcID); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: copy deck-card links: %w", err)
 	}
@@ -906,13 +1113,13 @@ func (s *Store) CloneDeck(ctx context.Context, userID, token string) (*Deck, err
 	const createUserFlashcardsQ = `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)
 		SELECT $1, dc.card_id, 'new', NOW(), NOW()
 		FROM learning.deck_card dc
-		WHERE dc.deck_id = $2
+		WHERE dc.deck_id = $2 AND dc.deleted_at IS NULL
 		ON CONFLICT (user_id, card_id) DO NOTHING`
 	if _, err := tx.Exec(ctx, createUserFlashcardsQ, userID, d.ID); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: create user flashcards: %w", err)
 	}
 	// Get card count
-	const countQ = `SELECT COUNT(*) FROM learning.deck_card WHERE deck_id = $1`
+	const countQ = `SELECT COUNT(*) FROM learning.deck_card WHERE deck_id = $1 AND deleted_at IS NULL`
 	if err := tx.QueryRow(ctx, countQ, d.ID).Scan(&d.CardCount); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: count cards: %w", err)
 	}
@@ -1207,10 +1414,14 @@ func (s *Store) CreateCardFromContent(ctx context.Context, input CreateCardFromC
 		return nil, fmt.Errorf("flashcarddeck: create variant: %w", err)
 	}
 	// Link to deck
-	const linkQ = `INSERT INTO learning.deck_card (deck_id, card_id, position)
-		VALUES ($1, $2, COALESCE((SELECT MAX(position)+1 FROM learning.deck_card WHERE deck_id = $1), 0))`
+	const linkQ = `INSERT INTO learning.deck_card (deck_id, card_id, position, client_updated_at, updated_at)
+		VALUES ($1, $2, COALESCE((SELECT MAX(position)+1 FROM learning.deck_card WHERE deck_id = $1 AND deleted_at IS NULL), 0), NOW(), NOW())`
 	if _, err := tx.Exec(ctx, linkQ, input.DeckID, variantID); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: link to deck: %w", err)
+	}
+	// Bump deck updated_at so GET /api/flashcards/sync/changes?cursor=... picks up Web-added cards.
+	if _, err := tx.Exec(ctx, `UPDATE learning.deck SET client_updated_at = NOW(), updated_at = NOW() WHERE id = $1`, input.DeckID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: touch deck after adding content card: %w", err)
 	}
 	// Create user flashcard entry
 	const ufQ = `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)

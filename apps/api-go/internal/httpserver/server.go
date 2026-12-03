@@ -1661,6 +1661,8 @@ func NewRouter(deps Dependencies) http.Handler {
 		learnerGuard := authn.LearnerGuard(deps.SessionStore, guardCfg)
 		r.Group(func(lr chi.Router) {
 			lr.Use(learnerGuard)
+			lr.Get("/api/flashcards/reviews/sync-capabilities", syncCapabilitiesHandler())
+			lr.Get("/api/flashcards/reviews/attempts", pullReviewAttemptsHandler(deps.FlashcardReviewStore, deps.Logger))
 			lr.Get("/api/flashcards/reviews/due", getDueFlashcardsHandler(deps.FlashcardReviewStore, deps.Logger))
 			lr.Get("/api/flashcards/reviews/comeback-summary", getComebackSummaryHandler(deps.FlashcardReviewStore, deps.Logger))
 			lr.Get("/api/flashcards/reviews/{userFlashcardId}/distractors", getDistractorsHandler(deps.FlashcardReviewStore, deps.Logger))
@@ -1669,6 +1671,7 @@ func NewRouter(deps Dependencies) http.Handler {
 			lr.Use(learnerGuard)
 			lr.Use(authn.CSRFGuard(csrfCfg))
 			lr.Post("/api/flashcards/reviews/batch", batchReviewHandler(deps.FlashcardReviewStore, deps.Logger))
+			lr.Post("/api/flashcards/reviews/attempts:batch", pushReviewAttemptsBatchHandler(deps.FlashcardReviewStore, deps.Logger))
 			lr.Post("/api/flashcards/reviews/{userFlashcardId}", submitReviewHandler(deps.FlashcardReviewStore, deps.Logger))
 		})
 	}
@@ -1680,12 +1683,14 @@ func NewRouter(deps Dependencies) http.Handler {
 			lr.Use(learnerGuard)
 			lr.Get("/api/flashcards/decks", listDecksHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Get("/api/flashcards/decks/{deckId}", getDeckHandler(deps.FlashcardDeckStore, deps.Logger))
+			lr.Get("/api/flashcards/sync/changes", syncPullChangesHandler(deps.FlashcardDeckStore, deps.Logger))
 		})
 		r.Group(func(lr chi.Router) {
 			lr.Use(learnerGuard)
 			lr.Use(authn.CSRFGuard(csrfCfg))
 			lr.Post("/api/flashcards/decks", createDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Patch("/api/flashcards/decks/{deckId}", updateDeckHandler(deps.FlashcardDeckStore, deps.Logger))
+			lr.Put("/api/flashcards/sync/decks/{deckId}", syncUpsertDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Delete("/api/flashcards/decks/{deckId}", archiveDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/archive", archiveDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/report", reportDeckHandler(deps.FlashcardDeckStore, deps.Logger))

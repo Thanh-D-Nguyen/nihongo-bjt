@@ -1,0 +1,390 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SYNC-2",
+  "title": "fix(review): resolve adversarial review P1 findings in flashcard sync",
+  "start_head": "d127f2d58c515367f0868c21dabb558a352fe691",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Adversarial review of SYNC-1 uncovered 6 P1 backend sync edge cases: (1) UpsertSyncDeck cannot clear nullable text fields (note, reading, titleJa, descriptionVi, descriptionJa) when null or empty string is sent; (2) ApplyBatchReviewItem omits non-empty status on permanent refusals (breaking iOS ReviewSync.swift ledger finality) and omits client_review_attempt mirroring on superseded reviews; (3) UpsertSyncDeck has a concurrent first-push / clientDeckKey merge race causing 23505 500 errors; (4) UpdateDeck returns false 403 and drops SRS progress when reviving a soft-deleted custom card with cardId supplied; (5) nhkFlashcardHandler fails to bump deck.updated_at when adding words to an existing NHK deck and uses COUNT(*) instead of MAX(position)+1; (6) submitReviewHandler accepts unclamped future reviewedAt clock skew.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: PUT /api/flashcards/sync/decks/{id} clears note, reading, titleJa, descriptionVi, descriptionJa on null or empty string while preserving omitted fields"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: POST /api/flashcards/reviews/batch sets non-empty status on permanent refusals and mirrors superseded selfRecall items into GET /api/flashcards/reviews/attempts"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: Concurrent PUT /api/flashcards/sync/decks/{id} first-pushes and clientDeckKey merges succeed with 200 OK without 23505 errors"
+      },
+      {
+        "id": "AC4",
+        "text": "AC4: PATCH /api/flashcards/decks/{id} revives soft-deleted custom cards when cardId is supplied and preserves deck_card.id plus user_flashcard FSRS progress"
+      },
+      {
+        "id": "AC5",
+        "text": "AC5: Incremental NHK vocabulary saves advance deck.updated_at for delta sync and avoid position collisions; single review clamps future reviewedAt skew"
+      },
+      {
+        "id": "AC6",
+        "text": "AC6: Adversarial tests verify duplicate clientMutationId, single-card PATCH preserving all other IDs, post-delete delta tombstones, cross-user isolation, FSRS-6 iOS parity, and SM-2 migration for EF=1.3 and 90-day interval cards"
+      }
+    ],
+    "expected_behavior": "Null or empty string clears nullable sync text fields while omitted keys preserve existing values; permanent batch review refusals set final status and superseded items mirror into client_review_attempt; concurrent deck sync upserts serialize cleanly via advisory locks; reviving soft-deleted custom cards in UpdateDeck succeeds and preserves deck_card.id, variant id, and SRS progress; NHK saves bump deck.updated_at and use MAX(position)+1; single review clamps future reviewedAt to serverNow+60s.",
+    "observed_behavior": "Null/empty text fields resurrect old values on PUT /sync/decks; refused batch items have nil status and superseded batch items miss attempt log pull; concurrent initial PUT /sync/decks can hit 23505; reviving soft-deleted custom card with cardId returns 403; incremental NHK word saves miss delta sync cursor; skewed future single-review timestamps poison last_reviewed_at.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/flashcarddeck",
+      "test": "TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID",
+      "expect": "revive soft-deleted custom card with cardId failed"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdversarialSyncDeckClearsNullableTextFields",
+      "expect": "clearing note via null failed"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror",
+      "expect": "permanent refusal must set non-empty status"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge",
+      "expect": "returned status=500"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap",
+      "expect": "incremental NHK word save did not advance deck watermark"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdversarialSingleReviewClampsFutureReviewedAtSkew",
+      "expect": "single review did not clamp future reviewedAt clock skew"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-02T04:27:33.110Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-02T04:29:07.473Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-02T04:29:21.367Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-02T04:37:23.925Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-02T04:46:01.426Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-02T04:55:49.265Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-02T04:57:04.073Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-02T04:34:52.791Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialSyncDeckClearsNullableTextFields|TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror|TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge|TestAdversarialNHKIncrementalSaveDeltaAndSingleReviewFutureClockClamp)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID update_identity_test.go:394: revive soft-deleted custom card with cardId failed: flashcarddeck: not owner --- FAIL: TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID (0.10s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialSyncDeckClearsNullableTextFields handler_flashcard_sync_adversarial_test.go:70: clearing note via null failed: got \"ghi chú ban đầu\", want nil --- FAIL: TestAdversarialSyncDeckClearsNullableTextFields (0.07s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror handler_flashcard_sync_adversarial_test.go:132: permanent refusal must set non-empty status for iOS ReviewSync ledger (item 0: {ClientMutationID:refuse/missing OK:false Status: Error:card not found}) --- FAIL: TestAdversarialB…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge {\"time\":\"2026-12-02T13:34:52.636239+09:00\",\"level\":\"ERROR\",\"msg\":\"sync upsert deck\",\"error\":\"flashcarddeck: insert sync deck: ERROR: duplicate key value violates unique constraint \\\"deck_pkey\\\" (SQLSTATE 23505)\",\"user_id\":\"727a1e4d-80c4-4…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaAndSingleReviewFutureClockClamp",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialNHKIncrementalSaveDeltaAndSingleReviewFutureClockClamp {\"time\":\"2026-12-02T13:34:52.6957+09:00\",\"level\":\"ERROR\",\"msg\":\"save NHK vocabulary flashcard\",\"error\":\"ERROR: duplicate key value violates unique constraint \\\"uq_deck_card_position\\\" (SQLSTATE 23505)\"} handler_flashcard_s…",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"incremental NHK word save did not advance deck watermark\""
+        }
+      ],
+      "expects": {
+        "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID": "revive soft-deleted custom card with cardId failed",
+        "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields": "clearing note via null failed",
+        "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror": "permanent refusal must set non-empty status",
+        "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge": "returned status=500",
+        "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaAndSingleReviewFutureClockClamp": "incremental NHK word save did not advance deck watermark"
+      },
+      "fingerprint": "c523bc80aa40116538715c55f8860e56744ac52c7ec1a1296108ab8fc56ff6b4"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-02T04:37:23.489Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialSyncDeckClearsNullableTextFields|TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror|TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge|TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap|TestAdversarialSingleReviewClampsFutureReviewedAtSkew)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID update_identity_test.go:394: revive soft-deleted custom card with cardId failed: flashcarddeck: not owner --- FAIL: TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID (0.13s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialSyncDeckClearsNullableTextFields handler_flashcard_sync_adversarial_test.go:70: clearing note via null failed: got \"ghi chú ban đầu\", want nil --- FAIL: TestAdversarialSyncDeckClearsNullableTextFields (0.14s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror handler_flashcard_sync_adversarial_test.go:132: permanent refusal must set non-empty status for iOS ReviewSync ledger (item 0: {ClientMutationID:refuse/missing OK:false Status: Error:card not found}) --- FAIL: TestAdversarialB…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge {\"time\":\"2026-12-02T13:37:23.260284+09:00\",\"level\":\"ERROR\",\"msg\":\"sync upsert deck\",\"error\":\"flashcarddeck: insert sync deck: ERROR: duplicate key value violates unique constraint \\\"deck_pkey\\\" (SQLSTATE 23505)\",\"user_id\":\"089caa4e-6069-4…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap handler_flashcard_sync_adversarial_test.go:315: incremental NHK word save did not advance deck watermark in sync/changes: {Decks:[] NextCursor:MjAyNi0xMi0wMlQwNDozNzoyMy4zMTQwOTJafDYzM2JhNGE3LWVmMGYtNDVkMi1hODc0LTgyZTljNDY3MTYxMQ …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSingleReviewClampsFutureReviewedAtSkew",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdversarialSingleReviewClampsFutureReviewedAtSkew handler_flashcard_sync_adversarial_test.go:346: single review did not clamp future reviewedAt clock skew: stored=2027-12-02 13:37:23.398202 +0900 JST --- FAIL: TestAdversarialSingleReviewClampsFutureReviewedAtSkew (0.04s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID": "revive soft-deleted custom card with cardId failed",
+        "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields": "clearing note via null failed",
+        "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror": "permanent refusal must set non-empty status",
+        "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge": "returned status=500",
+        "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap": "incremental NHK word save did not advance deck watermark",
+        "go:./internal/httpserver:TestAdversarialSingleReviewClampsFutureReviewedAtSkew": "single review did not clamp future reviewedAt clock skew"
+      },
+      "fingerprint": "a100a7f97accac964589ff56d45423acb317dbf1301b927487878a91151fab56"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-02T04:44:53.481Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialSyncDeckClearsNullableTextFields|TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror|TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge|TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap|TestAdversarialSingleReviewClampsFutureReviewedAtSkew)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "=== RUN TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap handler_flashcard_sync_adversarial_test.go:320: ERROR: duplicate key value violates unique constraint \"uq_deck_card_position\" (SQLSTATE 23505) --- FAIL: TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap (0.11s)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSingleReviewClampsFutureReviewedAtSkew",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "72d3b326301598bc60b4b84dfbed86c7b4eeb097e5d3f34f131e368333ffd72c"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-02T04:46:00.512Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAdversarialSyncDeckClearsNullableTextFields|TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror|TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge|TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap|TestAdversarialSingleReviewClampsFutureReviewedAtSkew)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestAdversarialPatchSingleCardPreservesAllRemainingIDsAndRevivesWithCardID",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSyncDeckClearsNullableTextFields",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialBatchReviewRefusalStatusAndSupersededAttemptMirror",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialConcurrentSyncDeckFirstPushAndKeyMerge",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialNHKIncrementalSaveDeltaWatermarkAndPositionGap",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdversarialSingleReviewClampsFutureReviewedAtSkew",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "48f02aacfbdac65f5dca8362eaf26142f01219cc22b40df04b8450db1dbcdb0e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-02T04:55:48.497Z",
+      "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1900,
+        "executed": 1900,
+        "passed": 1900,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1900 passed, 0 allowed skip(s)",
+      "fingerprint": "48f02aacfbdac65f5dca8362eaf26142f01219cc22b40df04b8450db1dbcdb0e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-02T04:57:04.055Z",
+    "head": "d127f2d58c515367f0868c21dabb558a352fe691",
+    "fingerprint": "48f02aacfbdac65f5dca8362eaf26142f01219cc22b40df04b8450db1dbcdb0e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "75a6e0c424ea3943b9121956872c54cb2ffe9185",
+      "apps/api-go/internal/flashcarddeck/sync.go": "ef04d5f4bb94b3a187fb9097d7a4b0f7938e17b3",
+      "apps/api-go/internal/flashcarddeck/update_identity_test.go": "43b59cf63df25785b742fddfe87e9a13fec6eb05",
+      "apps/api-go/internal/flashcardreview/fsrs_test.go": "477b5bef67a540cec6b2d8ed751d3229270ee3c8",
+      "apps/api-go/internal/flashcardreview/sm2_migration_test.go": "331cad785d5ac90de734b6a39d7b29a7f8da03f4",
+      "apps/api-go/internal/flashcardreview/store.go": "2353a32d0b218196b9c8acaeb232ee936baccc97",
+      "apps/api-go/internal/flashcardreview/sync.go": "56bce18b873b1640e7352deb349964951f624cf8",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_adversarial_test.go": "ae45635b8bbe3fd6df3a63b821d3e07766d87518",
+      "apps/api-go/internal/httpserver/handler_nhk_news.go": "cd96b96847c2252376981038ee728a60cf1c83b3",
+      "docs/FLASHCARD_SYNC_P1_CONTRACT.md": "5fc9b4cd69c4c83b7e0491d0bdd77b3c883d267b"
+    }
+  }
+}

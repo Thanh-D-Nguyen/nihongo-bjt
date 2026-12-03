@@ -1,0 +1,305 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SYNC-3",
+  "title": "fix(sync): align P1 sync snapshots, attempt refusal status, and mirrored contentVersion with iOS",
+  "start_head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "iOS-Backend P1 integration audit uncovered 3 backend wire discrepancies: (1) Web single reviews and POST /reviews/batch mirrored rows in client_review_attempt write empty content_version='', which iOS SyncCoordinator drops and cannot match against StudyCard.contentVersion SHA-256; (2) POST /reviews/attempts:batch omits status='invalid' on permanent input validation refusals; (3) SyncCardSnapshot.updatedAt returns server receive wall-clock dc.updated_at instead of client LWW clock COALESCE(dc.client_updated_at, dc.updated_at) and DeckSyncSnapshot omits clientUpdatedAt.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: Mirrored Web single reviews and POST /reviews/batch items in GET /reviews/attempts include canonical 64-char SHA-256 contentVersion matching iOS StudyCard.contentVersion"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: Permanent validation failures in POST /reviews/attempts:batch return ok=false with status='invalid' while transient internal errors keep status empty"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: SyncCardSnapshot.updatedAt returns COALESCE(dc.client_updated_at, dc.updated_at) in UTC and DeckSyncSnapshot includes clientUpdatedAt while preserving server watermark updatedAt"
+      }
+    ],
+    "expected_behavior": "Mirrored attempts carry canonical SHA-256(front+0x1F+reading+0x1F+back) contentVersion; permanent validation failures in POST /reviews/attempts:batch return status='invalid'; SyncCardSnapshot.updatedAt returns COALESCE(dc.client_updated_at, dc.updated_at) in UTC and DeckSyncSnapshot includes clientUpdatedAt.",
+    "observed_behavior": "Mirrored attempts in GET /reviews/attempts have contentVersion=''; invalid items in POST /reviews/attempts:batch omit status; SyncCardSnapshot.updatedAt equals server NOW() instead of client updatedAt.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256",
+      "expect": "mirrored attempt 0"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus",
+      "expect": "permanent attempt validation refusal missing status=invalid"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt",
+      "expect": "sync snapshot missing clientUpdatedAt LWW clock"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-02T05:50:22.599Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-02T05:51:36.961Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-02T05:51:53.351Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-02T05:54:22.901Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-02T06:04:53.757Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-02T06:40:46.476Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-02T06:41:32.689Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-02T05:54:22.674Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256|TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus|TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256 handler_flashcard_sync_adversarial_test.go:586: mirrored attempt 0 (web/59fffbbf-5683-4f93-8b87-4aab4db8a3c8) missing SHA-256 contentVersion: got \"\", want \"fc248196e5a413fb53770469c9505f71e265b675df99acf26438bcf5cdc1a2a3\" --- FAIL: …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus handler_flashcard_sync_adversarial_test.go:640: permanent attempt validation refusal missing status=invalid at index 0: {ClientMutationID: OK:false Status: ServerSeq:0 Error:clientMutationId is required (1..128 chars)} -…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt handler_flashcard_sync_adversarial_test.go:683: sync snapshot missing clientUpdatedAt LWW clock: got <nil>, want 2026-12-02 05:49:22.548 +0000 UTC --- FAIL: TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpd…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256": "mirrored attempt 0",
+        "go:./internal/httpserver:TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus": "permanent attempt validation refusal missing status=invalid",
+        "go:./internal/httpserver:TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt": "sync snapshot missing clientUpdatedAt LWW clock"
+      },
+      "fingerprint": "38fc29eedc5b5e3f866eb55d44782465bdb1ce293ff7c93f1b0a81ab8bcd6b80"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-02T06:04:53.327Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256|TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus|TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eb7d87c63bdc20ad28ce3ffeabe10532c3d9e5eb13c74e2b54495702f91e0d40"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-02T06:10:14.749Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1903,
+        "executed": 1903,
+        "passed": 1903,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "eb7d87c63bdc20ad28ce3ffeabe10532c3d9e5eb13c74e2b54495702f91e0d40"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-02T06:19:56.459Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1903,
+        "executed": 1903,
+        "passed": 1903,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "eb7d87c63bdc20ad28ce3ffeabe10532c3d9e5eb13c74e2b54495702f91e0d40"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-02T06:25:46.364Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1903,
+        "executed": 1903,
+        "passed": 1903,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "eb7d87c63bdc20ad28ce3ffeabe10532c3d9e5eb13c74e2b54495702f91e0d40"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-02T06:35:29.759Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256|TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus|TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestIntegrationMirroredAttemptsCarryIOSContentVersionSHA256",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationAttemptsBatchPermanentValidationRefusalsSetInvalidStatus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestIntegrationDeckSnapshotExposesClientLWWClockAndCardClientUpdatedAt",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "415b6bf107d214dac500e16f20e9da1afff577492096d311139cecb6757e48a1"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-02T06:40:45.903Z",
+      "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1903,
+        "executed": 1903,
+        "passed": 1903,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1903 passed, 0 allowed skip(s)",
+      "fingerprint": "415b6bf107d214dac500e16f20e9da1afff577492096d311139cecb6757e48a1"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-02T06:41:32.671Z",
+    "head": "4eb783c40bc41a631b3bc79cfc522fcf9260f3c0",
+    "fingerprint": "415b6bf107d214dac500e16f20e9da1afff577492096d311139cecb6757e48a1",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/sync.go": "e50b3aaf5cf056d9df009113aeba2510d5bfb687",
+      "apps/api-go/internal/flashcardreview/store.go": "b80520949f9c3f374129929326304476ce36f07c",
+      "apps/api-go/internal/flashcardreview/sync.go": "137dd40e5e497a52f60376c254bab5ef8f752de1",
+      "apps/api-go/internal/httpserver/handler_exercise_progress_integration_test.go": "f36d4ba49c8bcaaa9f78ff5852e1f34f4db4356b",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_adversarial_test.go": "f9e69cff7affbcd63ec7ef505660d526442166bc",
+      "docs/FLASHCARD_SYNC_P1_CONTRACT.md": "99bae302d6a1e231f7684b813f538cc10c2aacb7"
+    }
+  }
+}

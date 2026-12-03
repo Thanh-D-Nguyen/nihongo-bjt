@@ -13,6 +13,19 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcardreview"
 )
 
+// syncCapabilitiesHandler implements GET /api/flashcards/reviews/sync-capabilities.
+func syncCapabilitiesHandler() http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := authn.GetLearnerIdentity(r.Context()); !ok {
+			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(flashcardreview.DefaultSyncCapabilities())
+	}
+}
+
 // getDueFlashcardsHandler implements GET /api/flashcards/reviews/due.
 func getDueFlashcardsHandler(store *flashcardreview.Store, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -58,7 +71,10 @@ func submitReviewHandler(store *flashcardreview.Store, logger *slog.Logger) http
 		parts := strings.Split(strings.Trim(r.URL.Path, "/"), "/")
 		var ufID string
 		for i, p := range parts {
-			if p == "reviews" && i+1 < len(parts) && parts[i+1] != "due" && parts[i+1] != "batch" && parts[i+1] != "comeback-summary" {
+			if p == "reviews" && i+1 < len(parts) &&
+				parts[i+1] != "due" && parts[i+1] != "batch" &&
+				parts[i+1] != "comeback-summary" && parts[i+1] != "sync-capabilities" &&
+				parts[i+1] != "attempts" && parts[i+1] != "attempts:batch" {
 				ufID = parts[i+1]
 				break
 			}
@@ -111,7 +127,8 @@ type batchReviewRequest struct {
 }
 
 // batchReviewHandler implements POST /api/flashcards/reviews/batch.
-// Each item is processed in its own transaction; partial success is reported per-item.
+// Each item is processed idempotently in its own transaction using clientMutationId;
+// returns {"results": [...]} matching both iOS BJTReviewSyncAPI and Web offline queue.
 func batchReviewHandler(store *flashcardreview.Store, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, ok := authn.GetLearnerIdentity(r.Context())
@@ -124,54 +141,92 @@ func batchReviewHandler(store *flashcardreview.Store, logger *slog.Logger) http.
 			writeJSONError(w, "invalid request body", http.StatusBadRequest)
 			return
 		}
-		if len(req.Items) == 0 {
-			writeJSONError(w, "items array is required and must not be empty", http.StatusBadRequest)
+		if len(req.Items) == 0 || len(req.Items) > flashcardreview.MaxBatchItems {
+			writeJSONError(w, "items array must contain between 1 and 100 entries", http.StatusBadRequest)
 			return
 		}
 
+		now := time.Now().UTC()
 		results := make([]flashcardreview.BatchReviewResult, 0, len(req.Items))
 		for _, item := range req.Items {
-			validRatings := map[string]bool{"again": true, "hard": true, "good": true, "easy": true}
-			if !validRatings[item.Rating] {
-				results = append(results, flashcardreview.BatchReviewResult{
-					ClientMutationID: item.ClientMutationID,
-					OK:               false,
-					Error:            "invalid rating",
-				})
-				continue
+			res := store.ApplyBatchReviewItem(r.Context(), identity.UserID, item, now)
+			if !res.OK && res.Error == "internal error" {
+				logger.Error("batch review item failed", "user_id", identity.UserID, "client_mutation_id", item.ClientMutationID)
 			}
-			reviewedAt := time.Now()
-			if item.ReviewedAt != nil {
-				reviewedAt = *item.ReviewedAt
-			}
-			input := flashcardreview.ReviewInput{
-				UserFlashcardID: item.UserFlashcardID,
-				Rating:          item.Rating,
-				ElapsedMs:       item.ElapsedMs,
-				ReviewedAt:      reviewedAt,
-			}
-			if err := store.SubmitReview(r.Context(), identity.UserID, input); err != nil {
-				errMsg := "internal error"
-				if errors.Is(err, flashcardreview.ErrNotFound) {
-					errMsg = "user flashcard not found"
-				} else {
-					logger.Error("batch review item failed", "error", err, "client_mutation_id", item.ClientMutationID)
-				}
-				results = append(results, flashcardreview.BatchReviewResult{
-					ClientMutationID: item.ClientMutationID,
-					OK:               false,
-					Error:            errMsg,
-				})
-				continue
-			}
-			results = append(results, flashcardreview.BatchReviewResult{
-				ClientMutationID: item.ClientMutationID,
-				OK:               true,
-			})
+			results = append(results, res)
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_ = json.NewEncoder(w).Encode(results)
+		_ = json.NewEncoder(w).Encode(map[string]any{"results": results})
+	}
+}
+
+// pushReviewAttemptsBatchHandler implements POST /api/flashcards/reviews/attempts:batch.
+func pushReviewAttemptsBatchHandler(store *flashcardreview.Store, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		identity, ok := authn.GetLearnerIdentity(r.Context())
+		if !ok {
+			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		var req struct {
+			Items []flashcardreview.ReviewAttemptInput `json:"items"`
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSONError(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		if len(req.Items) == 0 || len(req.Items) > flashcardreview.MaxBatchItems {
+			writeJSONError(w, "items array must contain between 1 and 100 entries", http.StatusBadRequest)
+			return
+		}
+		results := store.PushReviewAttemptsBatch(r.Context(), identity.UserID, req.Items, time.Now().UTC())
+		for _, res := range results {
+			if !res.OK && res.Error == "internal error" {
+				logger.Error("review attempt batch item failed", "user_id", identity.UserID, "client_mutation_id", res.ClientMutationID)
+			}
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(map[string]any{"results": results})
+	}
+}
+
+// pullReviewAttemptsHandler implements GET /api/flashcards/reviews/attempts.
+func pullReviewAttemptsHandler(store *flashcardreview.Store, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		identity, ok := authn.GetLearnerIdentity(r.Context())
+		if !ok {
+			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		var afterSeq int64
+		if raw := r.URL.Query().Get("afterSeq"); raw != "" {
+			parsed, err := strconv.ParseInt(raw, 10, 64)
+			if err != nil || parsed < 0 {
+				writeJSONError(w, "invalid afterSeq", http.StatusBadRequest)
+				return
+			}
+			afterSeq = parsed
+		}
+		limit := 500
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil || parsed <= 0 {
+				writeJSONError(w, "invalid limit", http.StatusBadRequest)
+				return
+			}
+			limit = parsed
+		}
+		resp, err := store.PullReviewAttempts(r.Context(), identity.UserID, afterSeq, limit)
+		if err != nil {
+			logger.Error("pull review attempts", "error", err, "user_id", identity.UserID)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(resp)
 	}
 }
 

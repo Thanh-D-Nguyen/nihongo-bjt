@@ -1,0 +1,772 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SYNC-1",
+  "title": "Backend P1 flashcard sync, UpdateDeck identity fix, and FSRS-6",
+  "start_head": "66be798234a27832ad2c980fc0c7483206a8d035",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "FlashcardApp sync lacks deck_card identity stability on UpdateDeck, additive sync/FSRS-6 schema, idempotent review batch and deck delta sync endpoints, and unified server FSRS-6 scheduling with lossless SM-2 migration.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "UpdateDeck preserves existing deck_card.id on edits/reorders and only removes omitted cards"
+      },
+      {
+        "id": "AC2",
+        "text": "Additive Postgres migration adds sync metadata, client_review_attempt log, and FSRS-6 columns without breaking Web"
+      },
+      {
+        "id": "AC3",
+        "text": "Sync endpoints enforce learner auth, ownership, idempotency, tombstones, and IOSK-18 sync-capabilities compatibility"
+      },
+      {
+        "id": "AC4",
+        "text": "Server FSRS-6 matches py-fsrs 6.3.2 / iOS ReviewScheduler reference vectors and powers Web /flashcards due scheduling"
+      },
+      {
+        "id": "AC5",
+        "text": "SM-2 to FSRS-6 migration preserves existing schedules without reset or unreasonable future pushback"
+      },
+      {
+        "id": "AC6",
+        "text": "Contract documentation specifies endpoints, payloads, errors, idempotency, FSRS-6 parameters, and migration formulas"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "All Postgres migrations are strictly additive (nullable columns or defaulted columns, partial indexes, new table client_review_attempt); rolling back Go API continues to work against the expanded schema with existing SM-2 columns intact."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT",
+      "DATABASE"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/flashcarddeck",
+      "test": "TestUpdateDeckPreservesDeckCardIDs",
+      "expect": "deck_card.id changed"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSyncCapabilitiesRouteNotShadowedByPostParam",
+      "expect": "status=405; want 401"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-02T01:37:13.045Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-02T01:37:13.315Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-02T01:37:13.580Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-02T01:38:16.656Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-02T02:02:10.552Z",
+      "head": "1fffab0e2b30eed04eb17220adc55214b0d76017"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-02T03:12:43.314Z",
+      "head": "96cdef28056ddc35462982d9307aa3f6fe0ca649"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-02T03:23:45.729Z",
+      "head": "0295abfb0f19075c5af0d7fc36e3a3b8274f4fb2"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-02T03:29:35.971Z",
+      "head": "0295abfb0f19075c5af0d7fc36e3a3b8274f4fb2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-02T03:40:08.263Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-02T03:54:10.268Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-02T04:00:08.078Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-02T04:00:10.442Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-02T01:38:16.403Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUpdateDeckPreservesDeckCardIDs update_identity_test.go:70: deck_card.id changed for unchanged card C: got c3ca328e-0046-4f7d-8a41-c3e5f49213b4, want 86a503d3-928f-4432-8c70-b94bda53d24b --- FAIL: TestUpdateDeckPreservesDeckCardIDs (0.09s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs": "deck_card.id changed"
+      },
+      "fingerprint": "282a6db456ca467b9d4bfcbc30dbad7fdd6fa84fb9859668238f2626323d564a"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-02T01:38:28.999Z",
+      "head": "66be798234a27832ad2c980fc0c7483206a8d035",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUpdateDeckPreservesDeckCardIDs update_identity_test.go:70: deck_card.id changed for unchanged card C: got 6058e726-3d08-4281-b3cf-c90c2667a1cc, want 2166c38e-c6ed-43da-b943-429c39bad23d --- FAIL: TestUpdateDeckPreservesDeckCardIDs (0.06s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSyncCapabilitiesRouteNotShadowedByPostParam handler_flashcard_sync_test.go:15: anonymous GET /api/flashcards/reviews/sync-capabilities status=405; want 401 --- FAIL: TestSyncCapabilitiesRouteNotShadowedByPostParam (0.06s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs": "deck_card.id changed",
+        "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam": "status=405; want 401"
+      },
+      "fingerprint": "282a6db456ca467b9d4bfcbc30dbad7fdd6fa84fb9859668238f2626323d564a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-02T02:02:08.712Z",
+      "head": "1fffab0e2b30eed04eb17220adc55214b0d76017",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "14c3bbcbf73212a29700567d2fa724416df0313d5ddb1936b80545e8eb948077"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-02T02:03:36.764Z",
+      "head": "1fffab0e2b30eed04eb17220adc55214b0d76017",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 1884,
+        "executed": 1884,
+        "passed": 1881,
+        "failed": 3,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 3 failing test(s), 2 failing package(s))",
+      "fingerprint": "14c3bbcbf73212a29700567d2fa724416df0313d5ddb1936b80545e8eb948077"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-02T02:04:57.271Z",
+      "head": "1fffab0e2b30eed04eb17220adc55214b0d76017",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "14c3bbcbf73212a29700567d2fa724416df0313d5ddb1936b80545e8eb948077"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-02T02:08:43.143Z",
+      "head": "41fedcab368a48dbd00cc659339d9574d33cc466",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "aa63e0433559f4319050ff2e1325ed5f9bc49a628adf8a04550405effcb2e428"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-02T02:15:05.826Z",
+      "head": "41fedcab368a48dbd00cc659339d9574d33cc466",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1884,
+        "executed": 1884,
+        "passed": 1884,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "aa63e0433559f4319050ff2e1325ed5f9bc49a628adf8a04550405effcb2e428"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-02T02:15:56.827Z",
+      "head": "41fedcab368a48dbd00cc659339d9574d33cc466",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "aa63e0433559f4319050ff2e1325ed5f9bc49a628adf8a04550405effcb2e428"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-02T02:23:00.817Z",
+      "head": "41fedcab368a48dbd00cc659339d9574d33cc466",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1884,
+        "executed": 1884,
+        "passed": 1884,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "aa63e0433559f4319050ff2e1325ed5f9bc49a628adf8a04550405effcb2e428"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-02T02:31:58.505Z",
+      "head": "41fedcab368a48dbd00cc659339d9574d33cc466",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1884,
+        "executed": 1884,
+        "passed": 1884,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "aa63e0433559f4319050ff2e1325ed5f9bc49a628adf8a04550405effcb2e428"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-02T02:42:00.376Z",
+      "head": "1ab38b7e935af6e7691a613bab7506221f3c2ef3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7d6758aa159ecacf3054e1adccc6936854a35a3688817808391afe4f8038b1c7"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-02T02:46:45.666Z",
+      "head": "1ab38b7e935af6e7691a613bab7506221f3c2ef3",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1887,
+        "executed": 1887,
+        "passed": 1887,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "7d6758aa159ecacf3054e1adccc6936854a35a3688817808391afe4f8038b1c7"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-02T02:47:35.932Z",
+      "head": "1ab38b7e935af6e7691a613bab7506221f3c2ef3",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "7d6758aa159ecacf3054e1adccc6936854a35a3688817808391afe4f8038b1c7"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-02T02:55:04.870Z",
+      "head": "1ab38b7e935af6e7691a613bab7506221f3c2ef3",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1887,
+        "executed": 1887,
+        "passed": 1887,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "7d6758aa159ecacf3054e1adccc6936854a35a3688817808391afe4f8038b1c7"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-02T03:06:08.828Z",
+      "head": "96cdef28056ddc35462982d9307aa3f6fe0ca649",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1fc734159160ca0858a471e56b89067e6ace430b2d49fbe2ee5ebe237a67ddec"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-02T03:11:48.820Z",
+      "head": "96cdef28056ddc35462982d9307aa3f6fe0ca649",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1888,
+        "executed": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1888 passed, 0 allowed skip(s)",
+      "fingerprint": "1fc734159160ca0858a471e56b89067e6ace430b2d49fbe2ee5ebe237a67ddec"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-02T03:12:41.449Z",
+      "head": "96cdef28056ddc35462982d9307aa3f6fe0ca649",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "1fc734159160ca0858a471e56b89067e6ace430b2d49fbe2ee5ebe237a67ddec"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-02T03:23:43.805Z",
+      "head": "0295abfb0f19075c5af0d7fc36e3a3b8274f4fb2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f183c1a67520b2271c4325b632f9f4508136930e31939fd3ff5f814f8b18472d"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-02T03:28:51.292Z",
+      "head": "0295abfb0f19075c5af0d7fc36e3a3b8274f4fb2",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1888,
+        "executed": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1888 passed, 0 allowed skip(s)",
+      "fingerprint": "f183c1a67520b2271c4325b632f9f4508136930e31939fd3ff5f814f8b18472d"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-02T03:29:34.127Z",
+      "head": "0295abfb0f19075c5af0d7fc36e3a3b8274f4fb2",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "f183c1a67520b2271c4325b632f9f4508136930e31939fd3ff5f814f8b18472d"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-02T03:40:06.205Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUpdateDeckPreservesDeckCardIDs)$ ./internal/flashcarddeck",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSyncCapabilitiesRouteNotShadowedByPostParam)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/flashcarddeck:TestUpdateDeckPreservesDeckCardIDs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSyncCapabilitiesRouteNotShadowedByPostParam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-02T03:45:13.457Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1888,
+        "executed": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-02T03:46:38.205Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 781,
+        "executed": 781,
+        "passed": 781,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 932,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-02T03:54:08.276Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1888,
+        "executed": 1888,
+        "passed": 1888,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1888 passed, 0 allowed skip(s)",
+      "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-02T04:00:06.260Z",
+      "head": "252899a73042dbc25868d5175f282f250ffd440e",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "fresh-research-subagent-e6cef707",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "f424cb94dadb204d267a2bb6877369c8a725bfbf96bba7e7aa88ff12564829ee",
+      "attested": true,
+      "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-02T04:00:10.426Z",
+    "head": "252899a73042dbc25868d5175f282f250ffd440e",
+    "fingerprint": "05fdd80cdd16b47ac0920d486ec24930a7c1b77a24e2845ccc137d62cd7de575",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "9100c4629197a3c5cbcfd3f4aff8274c613dd7d3",
+      "apps/api-go/internal/flashcarddeck/sync.go": "1e591ccfbd4472db1596518ff6539e0ea77e1e27",
+      "apps/api-go/internal/flashcarddeck/update_identity_test.go": "56d7ae521cc1062af3c9cec11a00248587495dd9",
+      "apps/api-go/internal/flashcardreview/fsrs.go": "536409002a9e58fd8547a68640a94d007c981e6a",
+      "apps/api-go/internal/flashcardreview/fsrs_test.go": "619788824cd806542bb6ff49a86f6b3679897359",
+      "apps/api-go/internal/flashcardreview/sm2_migration_test.go": "edbf9facf7d0c74f20919bcbd88d6f6bef92314d",
+      "apps/api-go/internal/flashcardreview/store.go": "e00d64edff424e1a8a83c80fc05ee7068280a942",
+      "apps/api-go/internal/flashcardreview/sync.go": "f0c1e7442fce07b483e9316416ac70a1bc24a2a2",
+      "apps/api-go/internal/httpserver/handler_admin_flashcards.go": "01ab6223dd499318a209e52060a8d61702cfb933",
+      "apps/api-go/internal/httpserver/handler_audit159_wave7_test.go": "e9452b264822af4a22debb2ebad9fb2757819c8b",
+      "apps/api-go/internal/httpserver/handler_flashcard_deck.go": "d0d4a09c59ee555862b084b9dae8a54d93a48b3a",
+      "apps/api-go/internal/httpserver/handler_flashcard_review.go": "649def6c7342f6d442c32ff756c9f12680179e36",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_test.go": "4c1eda4da4d1b98a6018581d5f284c833bd026a1",
+      "apps/api-go/internal/httpserver/handler_nhk_news.go": "226a2c1e946e05c564608993d140f7aa49921523",
+      "apps/api-go/internal/httpserver/handler_public_content.go": "72f78f26f66e740f102a0dd33d4cb9fd6bc41403",
+      "apps/api-go/internal/httpserver/server.go": "d8ff23aab639b053b2dd222ec87aa304258939d6",
+      "apps/api-go/internal/postgres/flashcard_sync_migration_test.go": "0e3b373f1220337f84e999561ca354c1676ac3a5",
+      "docs/FLASHCARD_SYNC_P1_CONTRACT.md": "8a27edb8a773df035c6ff2fb9ad4193fcf1f74b2",
+      "docs/api-route-inventory.json": "a99390584b9ac568984e40af7342cd2943ac295f",
+      "docs/openapi.json": "e4a76dccc06dedf239ca7c25f9ca46ac3c9e4a10",
+      "packages/database/generated/client/edge.js": "d81f21dcbb4417cb6d75a8235480c5808027d1fb",
+      "packages/database/generated/client/index-browser.js": "916e82bb56afe0b53c0796ec1b97d9b449dab1c6",
+      "packages/database/generated/client/index.d.ts": "0607b3597fcc1436ac3675284a5cae809f0b5eb6",
+      "packages/database/generated/client/index.js": "5c30d101abae42d26997520507228e976b923a52",
+      "packages/database/generated/client/package.json": "77517860b024e917046dff414a1e31166e89ff88",
+      "packages/database/generated/client/schema.prisma": "f682dc16930940aebac8ab95fee852b842875c85",
+      "packages/database/prisma/migrations/20261202100000_flashcard_sync_fsrs6/migration.sql": "a86617a300fcbb314fc550493688430ab7b586ff",
+      "packages/database/prisma/migrations/20261202110000_backfill_user_flashcard_fsrs6/migration.sql": "c3ef76cb9ebc66d382c2921c63ddf64f81ec1f52",
+      "packages/database/prisma/schema.prisma": "487ada81e3244c786407b2422460f17ff6f8ed24"
+    }
+  }
+}

@@ -178,6 +178,11 @@ export type UserFlashcard = $Result.DefaultSelection<Prisma.$UserFlashcardPayloa
  */
 export type ReviewEvent = $Result.DefaultSelection<Prisma.$ReviewEventPayload>
 /**
+ * Model ClientReviewAttempt
+ * 
+ */
+export type ClientReviewAttempt = $Result.DefaultSelection<Prisma.$ClientReviewAttemptPayload>
+/**
  * Model CardMediaLink
  * 
  */
@@ -1439,6 +1444,16 @@ export class PrismaClient<
     * ```
     */
   get reviewEvent(): Prisma.ReviewEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.clientReviewAttempt`: Exposes CRUD operations for the **ClientReviewAttempt** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ClientReviewAttempts
+    * const clientReviewAttempts = await prisma.clientReviewAttempt.findMany()
+    * ```
+    */
+  get clientReviewAttempt(): Prisma.ClientReviewAttemptDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.cardMediaLink`: Exposes CRUD operations for the **CardMediaLink** model.
@@ -3514,6 +3529,7 @@ export namespace Prisma {
     DeckCard: 'DeckCard',
     UserFlashcard: 'UserFlashcard',
     ReviewEvent: 'ReviewEvent',
+    ClientReviewAttempt: 'ClientReviewAttempt',
     CardMediaLink: 'CardMediaLink',
     Bookmark: 'Bookmark',
     BattleConfig: 'BattleConfig',
@@ -3690,7 +3706,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "imageSearchCache" | "mediaAsset" | "deck" | "deckReport" | "deckAuthorBlock" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson" | "kanjiThemeGroup" | "kanjiGroupMember"
+      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "imageSearchCache" | "mediaAsset" | "deck" | "deckReport" | "deckAuthorBlock" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "clientReviewAttempt" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson" | "kanjiThemeGroup" | "kanjiGroupMember"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -5985,6 +6001,80 @@ export namespace Prisma {
           count: {
             args: Prisma.ReviewEventCountArgs<ExtArgs>
             result: $Utils.Optional<ReviewEventCountAggregateOutputType> | number
+          }
+        }
+      }
+      ClientReviewAttempt: {
+        payload: Prisma.$ClientReviewAttemptPayload<ExtArgs>
+        fields: Prisma.ClientReviewAttemptFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ClientReviewAttemptFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ClientReviewAttemptFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          findFirst: {
+            args: Prisma.ClientReviewAttemptFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ClientReviewAttemptFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          findMany: {
+            args: Prisma.ClientReviewAttemptFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>[]
+          }
+          create: {
+            args: Prisma.ClientReviewAttemptCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          createMany: {
+            args: Prisma.ClientReviewAttemptCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ClientReviewAttemptCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>[]
+          }
+          delete: {
+            args: Prisma.ClientReviewAttemptDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          update: {
+            args: Prisma.ClientReviewAttemptUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          deleteMany: {
+            args: Prisma.ClientReviewAttemptDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ClientReviewAttemptUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ClientReviewAttemptUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>[]
+          }
+          upsert: {
+            args: Prisma.ClientReviewAttemptUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ClientReviewAttemptPayload>
+          }
+          aggregate: {
+            args: Prisma.ClientReviewAttemptAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateClientReviewAttempt>
+          }
+          groupBy: {
+            args: Prisma.ClientReviewAttemptGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ClientReviewAttemptGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ClientReviewAttemptCountArgs<ExtArgs>
+            result: $Utils.Optional<ClientReviewAttemptCountAggregateOutputType> | number
           }
         }
       }
@@ -18041,6 +18131,7 @@ export namespace Prisma {
     deckCard?: DeckCardOmit
     userFlashcard?: UserFlashcardOmit
     reviewEvent?: ReviewEventOmit
+    clientReviewAttempt?: ClientReviewAttemptOmit
     cardMediaLink?: CardMediaLinkOmit
     bookmark?: BookmarkOmit
     battleConfig?: BattleConfigOmit
@@ -48700,6 +48791,9 @@ export namespace Prisma {
     titleJa: string | null
     descriptionVi: string | null
     descriptionJa: string | null
+    direction: string | null
+    clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48716,6 +48810,9 @@ export namespace Prisma {
     titleJa: string | null
     descriptionVi: string | null
     descriptionJa: string | null
+    direction: string | null
+    clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48732,6 +48829,9 @@ export namespace Prisma {
     titleJa: number
     descriptionVi: number
     descriptionJa: number
+    direction: number
+    clientDeckKey: number
+    clientUpdatedAt: number
     visibility: number
     status: number
     shareToken: number
@@ -48758,6 +48858,9 @@ export namespace Prisma {
     titleJa?: true
     descriptionVi?: true
     descriptionJa?: true
+    direction?: true
+    clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48774,6 +48877,9 @@ export namespace Prisma {
     titleJa?: true
     descriptionVi?: true
     descriptionJa?: true
+    direction?: true
+    clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48790,6 +48896,9 @@ export namespace Prisma {
     titleJa?: true
     descriptionVi?: true
     descriptionJa?: true
+    direction?: true
+    clientDeckKey?: true
+    clientUpdatedAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48893,6 +49002,9 @@ export namespace Prisma {
     titleJa: string | null
     descriptionVi: string | null
     descriptionJa: string | null
+    direction: string
+    clientDeckKey: string | null
+    clientUpdatedAt: Date | null
     visibility: string
     status: string
     shareToken: string | null
@@ -48928,6 +49040,9 @@ export namespace Prisma {
     titleJa?: boolean
     descriptionVi?: boolean
     descriptionJa?: boolean
+    direction?: boolean
+    clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48947,6 +49062,9 @@ export namespace Prisma {
     titleJa?: boolean
     descriptionVi?: boolean
     descriptionJa?: boolean
+    direction?: boolean
+    clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48963,6 +49081,9 @@ export namespace Prisma {
     titleJa?: boolean
     descriptionVi?: boolean
     descriptionJa?: boolean
+    direction?: boolean
+    clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48979,6 +49100,9 @@ export namespace Prisma {
     titleJa?: boolean
     descriptionVi?: boolean
     descriptionJa?: boolean
+    direction?: boolean
+    clientDeckKey?: boolean
+    clientUpdatedAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -48988,7 +49112,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
+  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "direction" | "clientDeckKey" | "clientUpdatedAt" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
   export type DeckInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cards?: boolean | Deck$cardsArgs<ExtArgs>
     reports?: boolean | Deck$reportsArgs<ExtArgs>
@@ -49010,6 +49134,9 @@ export namespace Prisma {
       titleJa: string | null
       descriptionVi: string | null
       descriptionJa: string | null
+      direction: string
+      clientDeckKey: string | null
+      clientUpdatedAt: Date | null
       visibility: string
       status: string
       shareToken: string | null
@@ -49448,6 +49575,9 @@ export namespace Prisma {
     readonly titleJa: FieldRef<"Deck", 'String'>
     readonly descriptionVi: FieldRef<"Deck", 'String'>
     readonly descriptionJa: FieldRef<"Deck", 'String'>
+    readonly direction: FieldRef<"Deck", 'String'>
+    readonly clientDeckKey: FieldRef<"Deck", 'String'>
+    readonly clientUpdatedAt: FieldRef<"Deck", 'DateTime'>
     readonly visibility: FieldRef<"Deck", 'String'>
     readonly status: FieldRef<"Deck", 'String'>
     readonly shareToken: FieldRef<"Deck", 'String'>
@@ -52126,6 +52256,7 @@ export namespace Prisma {
     frontText: string | null
     backText: string | null
     reading: string | null
+    note: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -52138,6 +52269,7 @@ export namespace Prisma {
     frontText: string | null
     backText: string | null
     reading: string | null
+    note: string | null
     status: string | null
     createdAt: Date | null
     updatedAt: Date | null
@@ -52150,6 +52282,7 @@ export namespace Prisma {
     frontText: number
     backText: number
     reading: number
+    note: number
     status: number
     createdAt: number
     updatedAt: number
@@ -52164,6 +52297,7 @@ export namespace Prisma {
     frontText?: true
     backText?: true
     reading?: true
+    note?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -52176,6 +52310,7 @@ export namespace Prisma {
     frontText?: true
     backText?: true
     reading?: true
+    note?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -52188,6 +52323,7 @@ export namespace Prisma {
     frontText?: true
     backText?: true
     reading?: true
+    note?: true
     status?: true
     createdAt?: true
     updatedAt?: true
@@ -52273,6 +52409,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading: string | null
+    note: string | null
     status: string
     createdAt: Date
     updatedAt: Date
@@ -52302,6 +52439,7 @@ export namespace Prisma {
     frontText?: boolean
     backText?: boolean
     reading?: boolean
+    note?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -52319,6 +52457,7 @@ export namespace Prisma {
     frontText?: boolean
     backText?: boolean
     reading?: boolean
+    note?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -52331,6 +52470,7 @@ export namespace Prisma {
     frontText?: boolean
     backText?: boolean
     reading?: boolean
+    note?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
@@ -52343,12 +52483,13 @@ export namespace Prisma {
     frontText?: boolean
     backText?: boolean
     reading?: boolean
+    note?: boolean
     status?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FlashcardVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceType" | "sourceId" | "frontText" | "backText" | "reading" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["flashcardVariant"]>
+  export type FlashcardVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceType" | "sourceId" | "frontText" | "backText" | "reading" | "note" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["flashcardVariant"]>
   export type FlashcardVariantInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     deckLinks?: boolean | FlashcardVariant$deckLinksArgs<ExtArgs>
     mediaLinks?: boolean | FlashcardVariant$mediaLinksArgs<ExtArgs>
@@ -52374,6 +52515,7 @@ export namespace Prisma {
       frontText: string
       backText: string
       reading: string | null
+      note: string | null
       status: string
       createdAt: Date
       updatedAt: Date
@@ -52810,6 +52952,7 @@ export namespace Prisma {
     readonly frontText: FieldRef<"FlashcardVariant", 'String'>
     readonly backText: FieldRef<"FlashcardVariant", 'String'>
     readonly reading: FieldRef<"FlashcardVariant", 'String'>
+    readonly note: FieldRef<"FlashcardVariant", 'String'>
     readonly status: FieldRef<"FlashcardVariant", 'String'>
     readonly createdAt: FieldRef<"FlashcardVariant", 'DateTime'>
     readonly updatedAt: FieldRef<"FlashcardVariant", 'DateTime'>
@@ -53344,24 +53487,36 @@ export namespace Prisma {
     id: string | null
     deckId: string | null
     cardId: string | null
+    clientCardKey: string | null
     position: number | null
     createdAt: Date | null
+    updatedAt: Date | null
+    clientUpdatedAt: Date | null
+    deletedAt: Date | null
   }
 
   export type DeckCardMaxAggregateOutputType = {
     id: string | null
     deckId: string | null
     cardId: string | null
+    clientCardKey: string | null
     position: number | null
     createdAt: Date | null
+    updatedAt: Date | null
+    clientUpdatedAt: Date | null
+    deletedAt: Date | null
   }
 
   export type DeckCardCountAggregateOutputType = {
     id: number
     deckId: number
     cardId: number
+    clientCardKey: number
     position: number
     createdAt: number
+    updatedAt: number
+    clientUpdatedAt: number
+    deletedAt: number
     _all: number
   }
 
@@ -53378,24 +53533,36 @@ export namespace Prisma {
     id?: true
     deckId?: true
     cardId?: true
+    clientCardKey?: true
     position?: true
     createdAt?: true
+    updatedAt?: true
+    clientUpdatedAt?: true
+    deletedAt?: true
   }
 
   export type DeckCardMaxAggregateInputType = {
     id?: true
     deckId?: true
     cardId?: true
+    clientCardKey?: true
     position?: true
     createdAt?: true
+    updatedAt?: true
+    clientUpdatedAt?: true
+    deletedAt?: true
   }
 
   export type DeckCardCountAggregateInputType = {
     id?: true
     deckId?: true
     cardId?: true
+    clientCardKey?: true
     position?: true
     createdAt?: true
+    updatedAt?: true
+    clientUpdatedAt?: true
+    deletedAt?: true
     _all?: true
   }
 
@@ -53489,8 +53656,12 @@ export namespace Prisma {
     id: string
     deckId: string
     cardId: string
+    clientCardKey: string | null
     position: number
     createdAt: Date
+    updatedAt: Date
+    clientUpdatedAt: Date | null
+    deletedAt: Date | null
     _count: DeckCardCountAggregateOutputType | null
     _avg: DeckCardAvgAggregateOutputType | null
     _sum: DeckCardSumAggregateOutputType | null
@@ -53516,8 +53687,12 @@ export namespace Prisma {
     id?: boolean
     deckId?: boolean
     cardId?: boolean
+    clientCardKey?: boolean
     position?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    clientUpdatedAt?: boolean
+    deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckCard"]>
@@ -53526,8 +53701,12 @@ export namespace Prisma {
     id?: boolean
     deckId?: boolean
     cardId?: boolean
+    clientCardKey?: boolean
     position?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    clientUpdatedAt?: boolean
+    deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckCard"]>
@@ -53536,8 +53715,12 @@ export namespace Prisma {
     id?: boolean
     deckId?: boolean
     cardId?: boolean
+    clientCardKey?: boolean
     position?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    clientUpdatedAt?: boolean
+    deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckCard"]>
@@ -53546,11 +53729,15 @@ export namespace Prisma {
     id?: boolean
     deckId?: boolean
     cardId?: boolean
+    clientCardKey?: boolean
     position?: boolean
     createdAt?: boolean
+    updatedAt?: boolean
+    clientUpdatedAt?: boolean
+    deletedAt?: boolean
   }
 
-  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "position" | "createdAt", ExtArgs["result"]["deckCard"]>
+  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "clientCardKey" | "position" | "createdAt" | "updatedAt" | "clientUpdatedAt" | "deletedAt", ExtArgs["result"]["deckCard"]>
   export type DeckCardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53574,8 +53761,12 @@ export namespace Prisma {
       id: string
       deckId: string
       cardId: string
+      clientCardKey: string | null
       position: number
       createdAt: Date
+      updatedAt: Date
+      clientUpdatedAt: Date | null
+      deletedAt: Date | null
     }, ExtArgs["result"]["deckCard"]>
     composites: {}
   }
@@ -54004,8 +54195,12 @@ export namespace Prisma {
     readonly id: FieldRef<"DeckCard", 'String'>
     readonly deckId: FieldRef<"DeckCard", 'String'>
     readonly cardId: FieldRef<"DeckCard", 'String'>
+    readonly clientCardKey: FieldRef<"DeckCard", 'String'>
     readonly position: FieldRef<"DeckCard", 'Int'>
     readonly createdAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly updatedAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly clientUpdatedAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly deletedAt: FieldRef<"DeckCard", 'DateTime'>
   }
     
 
@@ -54442,6 +54637,8 @@ export namespace Prisma {
     easeFactor: number | null
     repetitions: number | null
     lapses: number | null
+    stability: number | null
+    difficulty: number | null
   }
 
   export type UserFlashcardSumAggregateOutputType = {
@@ -54449,6 +54646,8 @@ export namespace Prisma {
     easeFactor: number | null
     repetitions: number | null
     lapses: number | null
+    stability: number | null
+    difficulty: number | null
   }
 
   export type UserFlashcardMinAggregateOutputType = {
@@ -54463,6 +54662,10 @@ export namespace Prisma {
     lapses: number | null
     leeched: boolean | null
     comebackMode: boolean | null
+    schedulerAlgorithm: string | null
+    stability: number | null
+    difficulty: number | null
+    lastReviewedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -54479,6 +54682,10 @@ export namespace Prisma {
     lapses: number | null
     leeched: boolean | null
     comebackMode: boolean | null
+    schedulerAlgorithm: string | null
+    stability: number | null
+    difficulty: number | null
+    lastReviewedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -54495,6 +54702,10 @@ export namespace Prisma {
     lapses: number
     leeched: number
     comebackMode: number
+    schedulerAlgorithm: number
+    stability: number
+    difficulty: number
+    lastReviewedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -54506,6 +54717,8 @@ export namespace Prisma {
     easeFactor?: true
     repetitions?: true
     lapses?: true
+    stability?: true
+    difficulty?: true
   }
 
   export type UserFlashcardSumAggregateInputType = {
@@ -54513,6 +54726,8 @@ export namespace Prisma {
     easeFactor?: true
     repetitions?: true
     lapses?: true
+    stability?: true
+    difficulty?: true
   }
 
   export type UserFlashcardMinAggregateInputType = {
@@ -54527,6 +54742,10 @@ export namespace Prisma {
     lapses?: true
     leeched?: true
     comebackMode?: true
+    schedulerAlgorithm?: true
+    stability?: true
+    difficulty?: true
+    lastReviewedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -54543,6 +54762,10 @@ export namespace Prisma {
     lapses?: true
     leeched?: true
     comebackMode?: true
+    schedulerAlgorithm?: true
+    stability?: true
+    difficulty?: true
+    lastReviewedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -54559,6 +54782,10 @@ export namespace Prisma {
     lapses?: true
     leeched?: true
     comebackMode?: true
+    schedulerAlgorithm?: true
+    stability?: true
+    difficulty?: true
+    lastReviewedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -54662,6 +54889,10 @@ export namespace Prisma {
     lapses: number
     leeched: boolean
     comebackMode: boolean
+    schedulerAlgorithm: string
+    stability: number | null
+    difficulty: number | null
+    lastReviewedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: UserFlashcardCountAggregateOutputType | null
@@ -54697,6 +54928,10 @@ export namespace Prisma {
     lapses?: boolean
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: boolean
+    stability?: boolean
+    difficulty?: boolean
+    lastReviewedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -54716,6 +54951,10 @@ export namespace Prisma {
     lapses?: boolean
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: boolean
+    stability?: boolean
+    difficulty?: boolean
+    lastReviewedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -54733,6 +54972,10 @@ export namespace Prisma {
     lapses?: boolean
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: boolean
+    stability?: boolean
+    difficulty?: boolean
+    lastReviewedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -54750,11 +54993,15 @@ export namespace Prisma {
     lapses?: boolean
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: boolean
+    stability?: boolean
+    difficulty?: boolean
+    lastReviewedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type UserFlashcardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "cardId" | "state" | "dueAt" | "intervalDays" | "easeFactor" | "repetitions" | "lapses" | "leeched" | "comebackMode" | "createdAt" | "updatedAt", ExtArgs["result"]["userFlashcard"]>
+  export type UserFlashcardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "cardId" | "state" | "dueAt" | "intervalDays" | "easeFactor" | "repetitions" | "lapses" | "leeched" | "comebackMode" | "schedulerAlgorithm" | "stability" | "difficulty" | "lastReviewedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["userFlashcard"]>
   export type UserFlashcardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
     reviews?: boolean | UserFlashcard$reviewsArgs<ExtArgs>
@@ -54785,6 +55032,10 @@ export namespace Prisma {
       lapses: number
       leeched: boolean
       comebackMode: boolean
+      schedulerAlgorithm: string
+      stability: number | null
+      difficulty: number | null
+      lastReviewedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["userFlashcard"]>
@@ -55223,6 +55474,10 @@ export namespace Prisma {
     readonly lapses: FieldRef<"UserFlashcard", 'Int'>
     readonly leeched: FieldRef<"UserFlashcard", 'Boolean'>
     readonly comebackMode: FieldRef<"UserFlashcard", 'Boolean'>
+    readonly schedulerAlgorithm: FieldRef<"UserFlashcard", 'String'>
+    readonly stability: FieldRef<"UserFlashcard", 'Float'>
+    readonly difficulty: FieldRef<"UserFlashcard", 'Float'>
+    readonly lastReviewedAt: FieldRef<"UserFlashcard", 'DateTime'>
     readonly createdAt: FieldRef<"UserFlashcard", 'DateTime'>
     readonly updatedAt: FieldRef<"UserFlashcard", 'DateTime'>
   }
@@ -55692,6 +55947,7 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     userFlashcardId: string | null
+    clientMutationId: string | null
     rating: string | null
     elapsedMs: number | null
     previousDueAt: Date | null
@@ -55703,6 +55959,7 @@ export namespace Prisma {
     id: string | null
     userId: string | null
     userFlashcardId: string | null
+    clientMutationId: string | null
     rating: string | null
     elapsedMs: number | null
     previousDueAt: Date | null
@@ -55714,6 +55971,7 @@ export namespace Prisma {
     id: number
     userId: number
     userFlashcardId: number
+    clientMutationId: number
     rating: number
     elapsedMs: number
     previousDueAt: number
@@ -55735,6 +55993,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     userFlashcardId?: true
+    clientMutationId?: true
     rating?: true
     elapsedMs?: true
     previousDueAt?: true
@@ -55746,6 +56005,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     userFlashcardId?: true
+    clientMutationId?: true
     rating?: true
     elapsedMs?: true
     previousDueAt?: true
@@ -55757,6 +56017,7 @@ export namespace Prisma {
     id?: true
     userId?: true
     userFlashcardId?: true
+    clientMutationId?: true
     rating?: true
     elapsedMs?: true
     previousDueAt?: true
@@ -55855,6 +56116,7 @@ export namespace Prisma {
     id: string
     userId: string
     userFlashcardId: string
+    clientMutationId: string | null
     rating: string
     elapsedMs: number | null
     previousDueAt: Date
@@ -55885,6 +56147,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     userFlashcardId?: boolean
+    clientMutationId?: boolean
     rating?: boolean
     elapsedMs?: boolean
     previousDueAt?: boolean
@@ -55897,6 +56160,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     userFlashcardId?: boolean
+    clientMutationId?: boolean
     rating?: boolean
     elapsedMs?: boolean
     previousDueAt?: boolean
@@ -55909,6 +56173,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     userFlashcardId?: boolean
+    clientMutationId?: boolean
     rating?: boolean
     elapsedMs?: boolean
     previousDueAt?: boolean
@@ -55921,6 +56186,7 @@ export namespace Prisma {
     id?: boolean
     userId?: boolean
     userFlashcardId?: boolean
+    clientMutationId?: boolean
     rating?: boolean
     elapsedMs?: boolean
     previousDueAt?: boolean
@@ -55928,7 +56194,7 @@ export namespace Prisma {
     reviewedAt?: boolean
   }
 
-  export type ReviewEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "userFlashcardId" | "rating" | "elapsedMs" | "previousDueAt" | "nextDueAt" | "reviewedAt", ExtArgs["result"]["reviewEvent"]>
+  export type ReviewEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "userFlashcardId" | "clientMutationId" | "rating" | "elapsedMs" | "previousDueAt" | "nextDueAt" | "reviewedAt", ExtArgs["result"]["reviewEvent"]>
   export type ReviewEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     userFlashcard?: boolean | UserFlashcardDefaultArgs<ExtArgs>
   }
@@ -55948,6 +56214,7 @@ export namespace Prisma {
       id: string
       userId: string
       userFlashcardId: string
+      clientMutationId: string | null
       rating: string
       elapsedMs: number | null
       previousDueAt: Date
@@ -56380,6 +56647,7 @@ export namespace Prisma {
     readonly id: FieldRef<"ReviewEvent", 'String'>
     readonly userId: FieldRef<"ReviewEvent", 'String'>
     readonly userFlashcardId: FieldRef<"ReviewEvent", 'String'>
+    readonly clientMutationId: FieldRef<"ReviewEvent", 'String'>
     readonly rating: FieldRef<"ReviewEvent", 'String'>
     readonly elapsedMs: FieldRef<"ReviewEvent", 'Int'>
     readonly previousDueAt: FieldRef<"ReviewEvent", 'DateTime'>
@@ -56801,6 +57069,1131 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: ReviewEventInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model ClientReviewAttempt
+   */
+
+  export type AggregateClientReviewAttempt = {
+    _count: ClientReviewAttemptCountAggregateOutputType | null
+    _avg: ClientReviewAttemptAvgAggregateOutputType | null
+    _sum: ClientReviewAttemptSumAggregateOutputType | null
+    _min: ClientReviewAttemptMinAggregateOutputType | null
+    _max: ClientReviewAttemptMaxAggregateOutputType | null
+  }
+
+  export type ClientReviewAttemptAvgAggregateOutputType = {
+    serverSeq: number | null
+    elapsedMs: number | null
+  }
+
+  export type ClientReviewAttemptSumAggregateOutputType = {
+    serverSeq: bigint | null
+    elapsedMs: number | null
+  }
+
+  export type ClientReviewAttemptMinAggregateOutputType = {
+    serverSeq: bigint | null
+    userId: string | null
+    clientMutationId: string | null
+    deckId: string | null
+    deckCardId: string | null
+    skill: string | null
+    result: string | null
+    contentVersion: string | null
+    elapsedMs: number | null
+    answeredAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ClientReviewAttemptMaxAggregateOutputType = {
+    serverSeq: bigint | null
+    userId: string | null
+    clientMutationId: string | null
+    deckId: string | null
+    deckCardId: string | null
+    skill: string | null
+    result: string | null
+    contentVersion: string | null
+    elapsedMs: number | null
+    answeredAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type ClientReviewAttemptCountAggregateOutputType = {
+    serverSeq: number
+    userId: number
+    clientMutationId: number
+    deckId: number
+    deckCardId: number
+    skill: number
+    result: number
+    hints: number
+    contentVersion: number
+    elapsedMs: number
+    answeredAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type ClientReviewAttemptAvgAggregateInputType = {
+    serverSeq?: true
+    elapsedMs?: true
+  }
+
+  export type ClientReviewAttemptSumAggregateInputType = {
+    serverSeq?: true
+    elapsedMs?: true
+  }
+
+  export type ClientReviewAttemptMinAggregateInputType = {
+    serverSeq?: true
+    userId?: true
+    clientMutationId?: true
+    deckId?: true
+    deckCardId?: true
+    skill?: true
+    result?: true
+    contentVersion?: true
+    elapsedMs?: true
+    answeredAt?: true
+    createdAt?: true
+  }
+
+  export type ClientReviewAttemptMaxAggregateInputType = {
+    serverSeq?: true
+    userId?: true
+    clientMutationId?: true
+    deckId?: true
+    deckCardId?: true
+    skill?: true
+    result?: true
+    contentVersion?: true
+    elapsedMs?: true
+    answeredAt?: true
+    createdAt?: true
+  }
+
+  export type ClientReviewAttemptCountAggregateInputType = {
+    serverSeq?: true
+    userId?: true
+    clientMutationId?: true
+    deckId?: true
+    deckCardId?: true
+    skill?: true
+    result?: true
+    hints?: true
+    contentVersion?: true
+    elapsedMs?: true
+    answeredAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type ClientReviewAttemptAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientReviewAttempt to aggregate.
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientReviewAttempts to fetch.
+     */
+    orderBy?: ClientReviewAttemptOrderByWithRelationInput | ClientReviewAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ClientReviewAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientReviewAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientReviewAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ClientReviewAttempts
+    **/
+    _count?: true | ClientReviewAttemptCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ClientReviewAttemptAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ClientReviewAttemptSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ClientReviewAttemptMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ClientReviewAttemptMaxAggregateInputType
+  }
+
+  export type GetClientReviewAttemptAggregateType<T extends ClientReviewAttemptAggregateArgs> = {
+        [P in keyof T & keyof AggregateClientReviewAttempt]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateClientReviewAttempt[P]>
+      : GetScalarType<T[P], AggregateClientReviewAttempt[P]>
+  }
+
+
+
+
+  export type ClientReviewAttemptGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ClientReviewAttemptWhereInput
+    orderBy?: ClientReviewAttemptOrderByWithAggregationInput | ClientReviewAttemptOrderByWithAggregationInput[]
+    by: ClientReviewAttemptScalarFieldEnum[] | ClientReviewAttemptScalarFieldEnum
+    having?: ClientReviewAttemptScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ClientReviewAttemptCountAggregateInputType | true
+    _avg?: ClientReviewAttemptAvgAggregateInputType
+    _sum?: ClientReviewAttemptSumAggregateInputType
+    _min?: ClientReviewAttemptMinAggregateInputType
+    _max?: ClientReviewAttemptMaxAggregateInputType
+  }
+
+  export type ClientReviewAttemptGroupByOutputType = {
+    serverSeq: bigint
+    userId: string
+    clientMutationId: string
+    deckId: string
+    deckCardId: string
+    skill: string
+    result: string
+    hints: string[]
+    contentVersion: string
+    elapsedMs: number | null
+    answeredAt: Date
+    createdAt: Date
+    _count: ClientReviewAttemptCountAggregateOutputType | null
+    _avg: ClientReviewAttemptAvgAggregateOutputType | null
+    _sum: ClientReviewAttemptSumAggregateOutputType | null
+    _min: ClientReviewAttemptMinAggregateOutputType | null
+    _max: ClientReviewAttemptMaxAggregateOutputType | null
+  }
+
+  type GetClientReviewAttemptGroupByPayload<T extends ClientReviewAttemptGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ClientReviewAttemptGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ClientReviewAttemptGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ClientReviewAttemptGroupByOutputType[P]>
+            : GetScalarType<T[P], ClientReviewAttemptGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ClientReviewAttemptSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    serverSeq?: boolean
+    userId?: boolean
+    clientMutationId?: boolean
+    deckId?: boolean
+    deckCardId?: boolean
+    skill?: boolean
+    result?: boolean
+    hints?: boolean
+    contentVersion?: boolean
+    elapsedMs?: boolean
+    answeredAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["clientReviewAttempt"]>
+
+  export type ClientReviewAttemptSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    serverSeq?: boolean
+    userId?: boolean
+    clientMutationId?: boolean
+    deckId?: boolean
+    deckCardId?: boolean
+    skill?: boolean
+    result?: boolean
+    hints?: boolean
+    contentVersion?: boolean
+    elapsedMs?: boolean
+    answeredAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["clientReviewAttempt"]>
+
+  export type ClientReviewAttemptSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    serverSeq?: boolean
+    userId?: boolean
+    clientMutationId?: boolean
+    deckId?: boolean
+    deckCardId?: boolean
+    skill?: boolean
+    result?: boolean
+    hints?: boolean
+    contentVersion?: boolean
+    elapsedMs?: boolean
+    answeredAt?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["clientReviewAttempt"]>
+
+  export type ClientReviewAttemptSelectScalar = {
+    serverSeq?: boolean
+    userId?: boolean
+    clientMutationId?: boolean
+    deckId?: boolean
+    deckCardId?: boolean
+    skill?: boolean
+    result?: boolean
+    hints?: boolean
+    contentVersion?: boolean
+    elapsedMs?: boolean
+    answeredAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type ClientReviewAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"serverSeq" | "userId" | "clientMutationId" | "deckId" | "deckCardId" | "skill" | "result" | "hints" | "contentVersion" | "elapsedMs" | "answeredAt" | "createdAt", ExtArgs["result"]["clientReviewAttempt"]>
+
+  export type $ClientReviewAttemptPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ClientReviewAttempt"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      serverSeq: bigint
+      userId: string
+      clientMutationId: string
+      deckId: string
+      deckCardId: string
+      skill: string
+      result: string
+      hints: string[]
+      contentVersion: string
+      elapsedMs: number | null
+      answeredAt: Date
+      createdAt: Date
+    }, ExtArgs["result"]["clientReviewAttempt"]>
+    composites: {}
+  }
+
+  type ClientReviewAttemptGetPayload<S extends boolean | null | undefined | ClientReviewAttemptDefaultArgs> = $Result.GetResult<Prisma.$ClientReviewAttemptPayload, S>
+
+  type ClientReviewAttemptCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ClientReviewAttemptFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ClientReviewAttemptCountAggregateInputType | true
+    }
+
+  export interface ClientReviewAttemptDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ClientReviewAttempt'], meta: { name: 'ClientReviewAttempt' } }
+    /**
+     * Find zero or one ClientReviewAttempt that matches the filter.
+     * @param {ClientReviewAttemptFindUniqueArgs} args - Arguments to find a ClientReviewAttempt
+     * @example
+     * // Get one ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ClientReviewAttemptFindUniqueArgs>(args: SelectSubset<T, ClientReviewAttemptFindUniqueArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ClientReviewAttempt that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ClientReviewAttemptFindUniqueOrThrowArgs} args - Arguments to find a ClientReviewAttempt
+     * @example
+     * // Get one ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ClientReviewAttemptFindUniqueOrThrowArgs>(args: SelectSubset<T, ClientReviewAttemptFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientReviewAttempt that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptFindFirstArgs} args - Arguments to find a ClientReviewAttempt
+     * @example
+     * // Get one ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ClientReviewAttemptFindFirstArgs>(args?: SelectSubset<T, ClientReviewAttemptFindFirstArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ClientReviewAttempt that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptFindFirstOrThrowArgs} args - Arguments to find a ClientReviewAttempt
+     * @example
+     * // Get one ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ClientReviewAttemptFindFirstOrThrowArgs>(args?: SelectSubset<T, ClientReviewAttemptFindFirstOrThrowArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ClientReviewAttempts that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ClientReviewAttempts
+     * const clientReviewAttempts = await prisma.clientReviewAttempt.findMany()
+     * 
+     * // Get first 10 ClientReviewAttempts
+     * const clientReviewAttempts = await prisma.clientReviewAttempt.findMany({ take: 10 })
+     * 
+     * // Only select the `serverSeq`
+     * const clientReviewAttemptWithServerSeqOnly = await prisma.clientReviewAttempt.findMany({ select: { serverSeq: true } })
+     * 
+     */
+    findMany<T extends ClientReviewAttemptFindManyArgs>(args?: SelectSubset<T, ClientReviewAttemptFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ClientReviewAttempt.
+     * @param {ClientReviewAttemptCreateArgs} args - Arguments to create a ClientReviewAttempt.
+     * @example
+     * // Create one ClientReviewAttempt
+     * const ClientReviewAttempt = await prisma.clientReviewAttempt.create({
+     *   data: {
+     *     // ... data to create a ClientReviewAttempt
+     *   }
+     * })
+     * 
+     */
+    create<T extends ClientReviewAttemptCreateArgs>(args: SelectSubset<T, ClientReviewAttemptCreateArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ClientReviewAttempts.
+     * @param {ClientReviewAttemptCreateManyArgs} args - Arguments to create many ClientReviewAttempts.
+     * @example
+     * // Create many ClientReviewAttempts
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ClientReviewAttemptCreateManyArgs>(args?: SelectSubset<T, ClientReviewAttemptCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ClientReviewAttempts and returns the data saved in the database.
+     * @param {ClientReviewAttemptCreateManyAndReturnArgs} args - Arguments to create many ClientReviewAttempts.
+     * @example
+     * // Create many ClientReviewAttempts
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ClientReviewAttempts and only return the `serverSeq`
+     * const clientReviewAttemptWithServerSeqOnly = await prisma.clientReviewAttempt.createManyAndReturn({
+     *   select: { serverSeq: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ClientReviewAttemptCreateManyAndReturnArgs>(args?: SelectSubset<T, ClientReviewAttemptCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ClientReviewAttempt.
+     * @param {ClientReviewAttemptDeleteArgs} args - Arguments to delete one ClientReviewAttempt.
+     * @example
+     * // Delete one ClientReviewAttempt
+     * const ClientReviewAttempt = await prisma.clientReviewAttempt.delete({
+     *   where: {
+     *     // ... filter to delete one ClientReviewAttempt
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ClientReviewAttemptDeleteArgs>(args: SelectSubset<T, ClientReviewAttemptDeleteArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ClientReviewAttempt.
+     * @param {ClientReviewAttemptUpdateArgs} args - Arguments to update one ClientReviewAttempt.
+     * @example
+     * // Update one ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ClientReviewAttemptUpdateArgs>(args: SelectSubset<T, ClientReviewAttemptUpdateArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ClientReviewAttempts.
+     * @param {ClientReviewAttemptDeleteManyArgs} args - Arguments to filter ClientReviewAttempts to delete.
+     * @example
+     * // Delete a few ClientReviewAttempts
+     * const { count } = await prisma.clientReviewAttempt.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ClientReviewAttemptDeleteManyArgs>(args?: SelectSubset<T, ClientReviewAttemptDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReviewAttempts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ClientReviewAttempts
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ClientReviewAttemptUpdateManyArgs>(args: SelectSubset<T, ClientReviewAttemptUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ClientReviewAttempts and returns the data updated in the database.
+     * @param {ClientReviewAttemptUpdateManyAndReturnArgs} args - Arguments to update many ClientReviewAttempts.
+     * @example
+     * // Update many ClientReviewAttempts
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ClientReviewAttempts and only return the `serverSeq`
+     * const clientReviewAttemptWithServerSeqOnly = await prisma.clientReviewAttempt.updateManyAndReturn({
+     *   select: { serverSeq: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ClientReviewAttemptUpdateManyAndReturnArgs>(args: SelectSubset<T, ClientReviewAttemptUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ClientReviewAttempt.
+     * @param {ClientReviewAttemptUpsertArgs} args - Arguments to update or create a ClientReviewAttempt.
+     * @example
+     * // Update or create a ClientReviewAttempt
+     * const clientReviewAttempt = await prisma.clientReviewAttempt.upsert({
+     *   create: {
+     *     // ... data to create a ClientReviewAttempt
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ClientReviewAttempt we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ClientReviewAttemptUpsertArgs>(args: SelectSubset<T, ClientReviewAttemptUpsertArgs<ExtArgs>>): Prisma__ClientReviewAttemptClient<$Result.GetResult<Prisma.$ClientReviewAttemptPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ClientReviewAttempts.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptCountArgs} args - Arguments to filter ClientReviewAttempts to count.
+     * @example
+     * // Count the number of ClientReviewAttempts
+     * const count = await prisma.clientReviewAttempt.count({
+     *   where: {
+     *     // ... the filter for the ClientReviewAttempts we want to count
+     *   }
+     * })
+    **/
+    count<T extends ClientReviewAttemptCountArgs>(
+      args?: Subset<T, ClientReviewAttemptCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ClientReviewAttemptCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ClientReviewAttempt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ClientReviewAttemptAggregateArgs>(args: Subset<T, ClientReviewAttemptAggregateArgs>): Prisma.PrismaPromise<GetClientReviewAttemptAggregateType<T>>
+
+    /**
+     * Group by ClientReviewAttempt.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ClientReviewAttemptGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ClientReviewAttemptGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ClientReviewAttemptGroupByArgs['orderBy'] }
+        : { orderBy?: ClientReviewAttemptGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ClientReviewAttemptGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetClientReviewAttemptGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ClientReviewAttempt model
+   */
+  readonly fields: ClientReviewAttemptFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ClientReviewAttempt.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ClientReviewAttemptClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ClientReviewAttempt model
+   */
+  interface ClientReviewAttemptFieldRefs {
+    readonly serverSeq: FieldRef<"ClientReviewAttempt", 'BigInt'>
+    readonly userId: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly clientMutationId: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly deckId: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly deckCardId: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly skill: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly result: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly hints: FieldRef<"ClientReviewAttempt", 'String[]'>
+    readonly contentVersion: FieldRef<"ClientReviewAttempt", 'String'>
+    readonly elapsedMs: FieldRef<"ClientReviewAttempt", 'Int'>
+    readonly answeredAt: FieldRef<"ClientReviewAttempt", 'DateTime'>
+    readonly createdAt: FieldRef<"ClientReviewAttempt", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ClientReviewAttempt findUnique
+   */
+  export type ClientReviewAttemptFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which ClientReviewAttempt to fetch.
+     */
+    where: ClientReviewAttemptWhereUniqueInput
+  }
+
+  /**
+   * ClientReviewAttempt findUniqueOrThrow
+   */
+  export type ClientReviewAttemptFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which ClientReviewAttempt to fetch.
+     */
+    where: ClientReviewAttemptWhereUniqueInput
+  }
+
+  /**
+   * ClientReviewAttempt findFirst
+   */
+  export type ClientReviewAttemptFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which ClientReviewAttempt to fetch.
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientReviewAttempts to fetch.
+     */
+    orderBy?: ClientReviewAttemptOrderByWithRelationInput | ClientReviewAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ClientReviewAttempts.
+     */
+    cursor?: ClientReviewAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientReviewAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientReviewAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientReviewAttempts.
+     */
+    distinct?: ClientReviewAttemptScalarFieldEnum | ClientReviewAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReviewAttempt findFirstOrThrow
+   */
+  export type ClientReviewAttemptFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which ClientReviewAttempt to fetch.
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientReviewAttempts to fetch.
+     */
+    orderBy?: ClientReviewAttemptOrderByWithRelationInput | ClientReviewAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ClientReviewAttempts.
+     */
+    cursor?: ClientReviewAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientReviewAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientReviewAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientReviewAttempts.
+     */
+    distinct?: ClientReviewAttemptScalarFieldEnum | ClientReviewAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReviewAttempt findMany
+   */
+  export type ClientReviewAttemptFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter, which ClientReviewAttempts to fetch.
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ClientReviewAttempts to fetch.
+     */
+    orderBy?: ClientReviewAttemptOrderByWithRelationInput | ClientReviewAttemptOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ClientReviewAttempts.
+     */
+    cursor?: ClientReviewAttemptWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ClientReviewAttempts from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ClientReviewAttempts.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ClientReviewAttempts.
+     */
+    distinct?: ClientReviewAttemptScalarFieldEnum | ClientReviewAttemptScalarFieldEnum[]
+  }
+
+  /**
+   * ClientReviewAttempt create
+   */
+  export type ClientReviewAttemptCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * The data needed to create a ClientReviewAttempt.
+     */
+    data: XOR<ClientReviewAttemptCreateInput, ClientReviewAttemptUncheckedCreateInput>
+  }
+
+  /**
+   * ClientReviewAttempt createMany
+   */
+  export type ClientReviewAttemptCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ClientReviewAttempts.
+     */
+    data: ClientReviewAttemptCreateManyInput | ClientReviewAttemptCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ClientReviewAttempt createManyAndReturn
+   */
+  export type ClientReviewAttemptCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * The data used to create many ClientReviewAttempts.
+     */
+    data: ClientReviewAttemptCreateManyInput | ClientReviewAttemptCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ClientReviewAttempt update
+   */
+  export type ClientReviewAttemptUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * The data needed to update a ClientReviewAttempt.
+     */
+    data: XOR<ClientReviewAttemptUpdateInput, ClientReviewAttemptUncheckedUpdateInput>
+    /**
+     * Choose, which ClientReviewAttempt to update.
+     */
+    where: ClientReviewAttemptWhereUniqueInput
+  }
+
+  /**
+   * ClientReviewAttempt updateMany
+   */
+  export type ClientReviewAttemptUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ClientReviewAttempts.
+     */
+    data: XOR<ClientReviewAttemptUpdateManyMutationInput, ClientReviewAttemptUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReviewAttempts to update
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * Limit how many ClientReviewAttempts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientReviewAttempt updateManyAndReturn
+   */
+  export type ClientReviewAttemptUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * The data used to update ClientReviewAttempts.
+     */
+    data: XOR<ClientReviewAttemptUpdateManyMutationInput, ClientReviewAttemptUncheckedUpdateManyInput>
+    /**
+     * Filter which ClientReviewAttempts to update
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * Limit how many ClientReviewAttempts to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientReviewAttempt upsert
+   */
+  export type ClientReviewAttemptUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * The filter to search for the ClientReviewAttempt to update in case it exists.
+     */
+    where: ClientReviewAttemptWhereUniqueInput
+    /**
+     * In case the ClientReviewAttempt found by the `where` argument doesn't exist, create a new ClientReviewAttempt with this data.
+     */
+    create: XOR<ClientReviewAttemptCreateInput, ClientReviewAttemptUncheckedCreateInput>
+    /**
+     * In case the ClientReviewAttempt was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ClientReviewAttemptUpdateInput, ClientReviewAttemptUncheckedUpdateInput>
+  }
+
+  /**
+   * ClientReviewAttempt delete
+   */
+  export type ClientReviewAttemptDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
+    /**
+     * Filter which ClientReviewAttempt to delete.
+     */
+    where: ClientReviewAttemptWhereUniqueInput
+  }
+
+  /**
+   * ClientReviewAttempt deleteMany
+   */
+  export type ClientReviewAttemptDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ClientReviewAttempts to delete
+     */
+    where?: ClientReviewAttemptWhereInput
+    /**
+     * Limit how many ClientReviewAttempts to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ClientReviewAttempt without action
+   */
+  export type ClientReviewAttemptDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ClientReviewAttempt
+     */
+    select?: ClientReviewAttemptSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ClientReviewAttempt
+     */
+    omit?: ClientReviewAttemptOmit<ExtArgs> | null
   }
 
 
@@ -241214,6 +242607,9 @@ export namespace Prisma {
     titleJa: 'titleJa',
     descriptionVi: 'descriptionVi',
     descriptionJa: 'descriptionJa',
+    direction: 'direction',
+    clientDeckKey: 'clientDeckKey',
+    clientUpdatedAt: 'clientUpdatedAt',
     visibility: 'visibility',
     status: 'status',
     shareToken: 'shareToken',
@@ -241257,6 +242653,7 @@ export namespace Prisma {
     frontText: 'frontText',
     backText: 'backText',
     reading: 'reading',
+    note: 'note',
     status: 'status',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
@@ -241269,8 +242666,12 @@ export namespace Prisma {
     id: 'id',
     deckId: 'deckId',
     cardId: 'cardId',
+    clientCardKey: 'clientCardKey',
     position: 'position',
-    createdAt: 'createdAt'
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt',
+    clientUpdatedAt: 'clientUpdatedAt',
+    deletedAt: 'deletedAt'
   };
 
   export type DeckCardScalarFieldEnum = (typeof DeckCardScalarFieldEnum)[keyof typeof DeckCardScalarFieldEnum]
@@ -241288,6 +242689,10 @@ export namespace Prisma {
     lapses: 'lapses',
     leeched: 'leeched',
     comebackMode: 'comebackMode',
+    schedulerAlgorithm: 'schedulerAlgorithm',
+    stability: 'stability',
+    difficulty: 'difficulty',
+    lastReviewedAt: 'lastReviewedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -241299,6 +242704,7 @@ export namespace Prisma {
     id: 'id',
     userId: 'userId',
     userFlashcardId: 'userFlashcardId',
+    clientMutationId: 'clientMutationId',
     rating: 'rating',
     elapsedMs: 'elapsedMs',
     previousDueAt: 'previousDueAt',
@@ -241307,6 +242713,24 @@ export namespace Prisma {
   };
 
   export type ReviewEventScalarFieldEnum = (typeof ReviewEventScalarFieldEnum)[keyof typeof ReviewEventScalarFieldEnum]
+
+
+  export const ClientReviewAttemptScalarFieldEnum: {
+    serverSeq: 'serverSeq',
+    userId: 'userId',
+    clientMutationId: 'clientMutationId',
+    deckId: 'deckId',
+    deckCardId: 'deckCardId',
+    skill: 'skill',
+    result: 'result',
+    hints: 'hints',
+    contentVersion: 'contentVersion',
+    elapsedMs: 'elapsedMs',
+    answeredAt: 'answeredAt',
+    createdAt: 'createdAt'
+  };
+
+  export type ClientReviewAttemptScalarFieldEnum = (typeof ClientReviewAttemptScalarFieldEnum)[keyof typeof ClientReviewAttemptScalarFieldEnum]
 
 
   export const CardMediaLinkScalarFieldEnum: {
@@ -245922,6 +247346,9 @@ export namespace Prisma {
     titleJa?: StringNullableFilter<"Deck"> | string | null
     descriptionVi?: StringNullableFilter<"Deck"> | string | null
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
+    direction?: StringFilter<"Deck"> | string
+    clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     shareToken?: StringNullableFilter<"Deck"> | string | null
@@ -245940,6 +247367,9 @@ export namespace Prisma {
     titleJa?: SortOrderInput | SortOrder
     descriptionVi?: SortOrderInput | SortOrder
     descriptionJa?: SortOrderInput | SortOrder
+    direction?: SortOrder
+    clientDeckKey?: SortOrderInput | SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -245962,6 +247392,9 @@ export namespace Prisma {
     titleJa?: StringNullableFilter<"Deck"> | string | null
     descriptionVi?: StringNullableFilter<"Deck"> | string | null
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
+    direction?: StringFilter<"Deck"> | string
+    clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     sourceDeckId?: UuidNullableFilter<"Deck"> | string | null
@@ -245979,6 +247412,9 @@ export namespace Prisma {
     titleJa?: SortOrderInput | SortOrder
     descriptionVi?: SortOrderInput | SortOrder
     descriptionJa?: SortOrderInput | SortOrder
+    direction?: SortOrder
+    clientDeckKey?: SortOrderInput | SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -246003,6 +247439,9 @@ export namespace Prisma {
     titleJa?: StringNullableWithAggregatesFilter<"Deck"> | string | null
     descriptionVi?: StringNullableWithAggregatesFilter<"Deck"> | string | null
     descriptionJa?: StringNullableWithAggregatesFilter<"Deck"> | string | null
+    direction?: StringWithAggregatesFilter<"Deck"> | string
+    clientDeckKey?: StringNullableWithAggregatesFilter<"Deck"> | string | null
+    clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"Deck"> | Date | string | null
     visibility?: StringWithAggregatesFilter<"Deck"> | string
     status?: StringWithAggregatesFilter<"Deck"> | string
     shareToken?: StringNullableWithAggregatesFilter<"Deck"> | string | null
@@ -246153,6 +247592,7 @@ export namespace Prisma {
     frontText?: StringFilter<"FlashcardVariant"> | string
     backText?: StringFilter<"FlashcardVariant"> | string
     reading?: StringNullableFilter<"FlashcardVariant"> | string | null
+    note?: StringNullableFilter<"FlashcardVariant"> | string | null
     status?: StringFilter<"FlashcardVariant"> | string
     createdAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
@@ -246169,6 +247609,7 @@ export namespace Prisma {
     frontText?: SortOrder
     backText?: SortOrder
     reading?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -246188,6 +247629,7 @@ export namespace Prisma {
     frontText?: StringFilter<"FlashcardVariant"> | string
     backText?: StringFilter<"FlashcardVariant"> | string
     reading?: StringNullableFilter<"FlashcardVariant"> | string | null
+    note?: StringNullableFilter<"FlashcardVariant"> | string | null
     status?: StringFilter<"FlashcardVariant"> | string
     createdAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
@@ -246204,6 +247646,7 @@ export namespace Prisma {
     frontText?: SortOrder
     backText?: SortOrder
     reading?: SortOrderInput | SortOrder
+    note?: SortOrderInput | SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -246222,6 +247665,7 @@ export namespace Prisma {
     frontText?: StringWithAggregatesFilter<"FlashcardVariant"> | string
     backText?: StringWithAggregatesFilter<"FlashcardVariant"> | string
     reading?: StringNullableWithAggregatesFilter<"FlashcardVariant"> | string | null
+    note?: StringNullableWithAggregatesFilter<"FlashcardVariant"> | string | null
     status?: StringWithAggregatesFilter<"FlashcardVariant"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FlashcardVariant"> | Date | string
@@ -246234,8 +247678,12 @@ export namespace Prisma {
     id?: UuidFilter<"DeckCard"> | string
     deckId?: UuidFilter<"DeckCard"> | string
     cardId?: UuidFilter<"DeckCard"> | string
+    clientCardKey?: StringNullableFilter<"DeckCard"> | string | null
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
+    updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
   }
@@ -246244,8 +247692,12 @@ export namespace Prisma {
     id?: SortOrder
     deckId?: SortOrder
     cardId?: SortOrder
+    clientCardKey?: SortOrderInput | SortOrder
     position?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
+    deletedAt?: SortOrderInput | SortOrder
     deck?: DeckOrderByWithRelationInput
     card?: FlashcardVariantOrderByWithRelationInput
   }
@@ -246253,24 +247705,31 @@ export namespace Prisma {
   export type DeckCardWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     deckId_cardId?: DeckCardDeckIdCardIdCompoundUniqueInput
-    deckId_position?: DeckCardDeckIdPositionCompoundUniqueInput
     AND?: DeckCardWhereInput | DeckCardWhereInput[]
     OR?: DeckCardWhereInput[]
     NOT?: DeckCardWhereInput | DeckCardWhereInput[]
     deckId?: UuidFilter<"DeckCard"> | string
     cardId?: UuidFilter<"DeckCard"> | string
+    clientCardKey?: StringNullableFilter<"DeckCard"> | string | null
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
+    updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
-  }, "id" | "deckId_cardId" | "deckId_position">
+  }, "id" | "deckId_cardId">
 
   export type DeckCardOrderByWithAggregationInput = {
     id?: SortOrder
     deckId?: SortOrder
     cardId?: SortOrder
+    clientCardKey?: SortOrderInput | SortOrder
     position?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrderInput | SortOrder
+    deletedAt?: SortOrderInput | SortOrder
     _count?: DeckCardCountOrderByAggregateInput
     _avg?: DeckCardAvgOrderByAggregateInput
     _max?: DeckCardMaxOrderByAggregateInput
@@ -246285,8 +247744,12 @@ export namespace Prisma {
     id?: UuidWithAggregatesFilter<"DeckCard"> | string
     deckId?: UuidWithAggregatesFilter<"DeckCard"> | string
     cardId?: UuidWithAggregatesFilter<"DeckCard"> | string
+    clientCardKey?: StringNullableWithAggregatesFilter<"DeckCard"> | string | null
     position?: IntWithAggregatesFilter<"DeckCard"> | number
     createdAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
+    deletedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
   }
 
   export type UserFlashcardWhereInput = {
@@ -246304,6 +247767,10 @@ export namespace Prisma {
     lapses?: IntFilter<"UserFlashcard"> | number
     leeched?: BoolFilter<"UserFlashcard"> | boolean
     comebackMode?: BoolFilter<"UserFlashcard"> | boolean
+    schedulerAlgorithm?: StringFilter<"UserFlashcard"> | string
+    stability?: FloatNullableFilter<"UserFlashcard"> | number | null
+    difficulty?: FloatNullableFilter<"UserFlashcard"> | number | null
+    lastReviewedAt?: DateTimeNullableFilter<"UserFlashcard"> | Date | string | null
     createdAt?: DateTimeFilter<"UserFlashcard"> | Date | string
     updatedAt?: DateTimeFilter<"UserFlashcard"> | Date | string
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -246322,6 +247789,10 @@ export namespace Prisma {
     lapses?: SortOrder
     leeched?: SortOrder
     comebackMode?: SortOrder
+    schedulerAlgorithm?: SortOrder
+    stability?: SortOrderInput | SortOrder
+    difficulty?: SortOrderInput | SortOrder
+    lastReviewedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     card?: FlashcardVariantOrderByWithRelationInput
@@ -246344,6 +247815,10 @@ export namespace Prisma {
     lapses?: IntFilter<"UserFlashcard"> | number
     leeched?: BoolFilter<"UserFlashcard"> | boolean
     comebackMode?: BoolFilter<"UserFlashcard"> | boolean
+    schedulerAlgorithm?: StringFilter<"UserFlashcard"> | string
+    stability?: FloatNullableFilter<"UserFlashcard"> | number | null
+    difficulty?: FloatNullableFilter<"UserFlashcard"> | number | null
+    lastReviewedAt?: DateTimeNullableFilter<"UserFlashcard"> | Date | string | null
     createdAt?: DateTimeFilter<"UserFlashcard"> | Date | string
     updatedAt?: DateTimeFilter<"UserFlashcard"> | Date | string
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -246362,6 +247837,10 @@ export namespace Prisma {
     lapses?: SortOrder
     leeched?: SortOrder
     comebackMode?: SortOrder
+    schedulerAlgorithm?: SortOrder
+    stability?: SortOrderInput | SortOrder
+    difficulty?: SortOrderInput | SortOrder
+    lastReviewedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: UserFlashcardCountOrderByAggregateInput
@@ -246386,6 +247865,10 @@ export namespace Prisma {
     lapses?: IntWithAggregatesFilter<"UserFlashcard"> | number
     leeched?: BoolWithAggregatesFilter<"UserFlashcard"> | boolean
     comebackMode?: BoolWithAggregatesFilter<"UserFlashcard"> | boolean
+    schedulerAlgorithm?: StringWithAggregatesFilter<"UserFlashcard"> | string
+    stability?: FloatNullableWithAggregatesFilter<"UserFlashcard"> | number | null
+    difficulty?: FloatNullableWithAggregatesFilter<"UserFlashcard"> | number | null
+    lastReviewedAt?: DateTimeNullableWithAggregatesFilter<"UserFlashcard"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"UserFlashcard"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"UserFlashcard"> | Date | string
   }
@@ -246397,6 +247880,7 @@ export namespace Prisma {
     id?: UuidFilter<"ReviewEvent"> | string
     userId?: UuidFilter<"ReviewEvent"> | string
     userFlashcardId?: UuidFilter<"ReviewEvent"> | string
+    clientMutationId?: StringNullableFilter<"ReviewEvent"> | string | null
     rating?: StringFilter<"ReviewEvent"> | string
     elapsedMs?: IntNullableFilter<"ReviewEvent"> | number | null
     previousDueAt?: DateTimeFilter<"ReviewEvent"> | Date | string
@@ -246409,6 +247893,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     userFlashcardId?: SortOrder
+    clientMutationId?: SortOrderInput | SortOrder
     rating?: SortOrder
     elapsedMs?: SortOrderInput | SortOrder
     previousDueAt?: SortOrder
@@ -246424,6 +247909,7 @@ export namespace Prisma {
     NOT?: ReviewEventWhereInput | ReviewEventWhereInput[]
     userId?: UuidFilter<"ReviewEvent"> | string
     userFlashcardId?: UuidFilter<"ReviewEvent"> | string
+    clientMutationId?: StringNullableFilter<"ReviewEvent"> | string | null
     rating?: StringFilter<"ReviewEvent"> | string
     elapsedMs?: IntNullableFilter<"ReviewEvent"> | number | null
     previousDueAt?: DateTimeFilter<"ReviewEvent"> | Date | string
@@ -246436,6 +247922,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     userFlashcardId?: SortOrder
+    clientMutationId?: SortOrderInput | SortOrder
     rating?: SortOrder
     elapsedMs?: SortOrderInput | SortOrder
     previousDueAt?: SortOrder
@@ -246455,11 +247942,102 @@ export namespace Prisma {
     id?: UuidWithAggregatesFilter<"ReviewEvent"> | string
     userId?: UuidWithAggregatesFilter<"ReviewEvent"> | string
     userFlashcardId?: UuidWithAggregatesFilter<"ReviewEvent"> | string
+    clientMutationId?: StringNullableWithAggregatesFilter<"ReviewEvent"> | string | null
     rating?: StringWithAggregatesFilter<"ReviewEvent"> | string
     elapsedMs?: IntNullableWithAggregatesFilter<"ReviewEvent"> | number | null
     previousDueAt?: DateTimeWithAggregatesFilter<"ReviewEvent"> | Date | string
     nextDueAt?: DateTimeWithAggregatesFilter<"ReviewEvent"> | Date | string
     reviewedAt?: DateTimeWithAggregatesFilter<"ReviewEvent"> | Date | string
+  }
+
+  export type ClientReviewAttemptWhereInput = {
+    AND?: ClientReviewAttemptWhereInput | ClientReviewAttemptWhereInput[]
+    OR?: ClientReviewAttemptWhereInput[]
+    NOT?: ClientReviewAttemptWhereInput | ClientReviewAttemptWhereInput[]
+    serverSeq?: BigIntFilter<"ClientReviewAttempt"> | bigint | number
+    userId?: UuidFilter<"ClientReviewAttempt"> | string
+    clientMutationId?: StringFilter<"ClientReviewAttempt"> | string
+    deckId?: UuidFilter<"ClientReviewAttempt"> | string
+    deckCardId?: UuidFilter<"ClientReviewAttempt"> | string
+    skill?: StringFilter<"ClientReviewAttempt"> | string
+    result?: StringFilter<"ClientReviewAttempt"> | string
+    hints?: StringNullableListFilter<"ClientReviewAttempt">
+    contentVersion?: StringFilter<"ClientReviewAttempt"> | string
+    elapsedMs?: IntNullableFilter<"ClientReviewAttempt"> | number | null
+    answeredAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
+    createdAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
+  }
+
+  export type ClientReviewAttemptOrderByWithRelationInput = {
+    serverSeq?: SortOrder
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    deckId?: SortOrder
+    deckCardId?: SortOrder
+    skill?: SortOrder
+    result?: SortOrder
+    hints?: SortOrder
+    contentVersion?: SortOrder
+    elapsedMs?: SortOrderInput | SortOrder
+    answeredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ClientReviewAttemptWhereUniqueInput = Prisma.AtLeast<{
+    serverSeq?: bigint | number
+    userId_clientMutationId?: ClientReviewAttemptUserIdClientMutationIdCompoundUniqueInput
+    AND?: ClientReviewAttemptWhereInput | ClientReviewAttemptWhereInput[]
+    OR?: ClientReviewAttemptWhereInput[]
+    NOT?: ClientReviewAttemptWhereInput | ClientReviewAttemptWhereInput[]
+    userId?: UuidFilter<"ClientReviewAttempt"> | string
+    clientMutationId?: StringFilter<"ClientReviewAttempt"> | string
+    deckId?: UuidFilter<"ClientReviewAttempt"> | string
+    deckCardId?: UuidFilter<"ClientReviewAttempt"> | string
+    skill?: StringFilter<"ClientReviewAttempt"> | string
+    result?: StringFilter<"ClientReviewAttempt"> | string
+    hints?: StringNullableListFilter<"ClientReviewAttempt">
+    contentVersion?: StringFilter<"ClientReviewAttempt"> | string
+    elapsedMs?: IntNullableFilter<"ClientReviewAttempt"> | number | null
+    answeredAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
+    createdAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
+  }, "serverSeq" | "userId_clientMutationId">
+
+  export type ClientReviewAttemptOrderByWithAggregationInput = {
+    serverSeq?: SortOrder
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    deckId?: SortOrder
+    deckCardId?: SortOrder
+    skill?: SortOrder
+    result?: SortOrder
+    hints?: SortOrder
+    contentVersion?: SortOrder
+    elapsedMs?: SortOrderInput | SortOrder
+    answeredAt?: SortOrder
+    createdAt?: SortOrder
+    _count?: ClientReviewAttemptCountOrderByAggregateInput
+    _avg?: ClientReviewAttemptAvgOrderByAggregateInput
+    _max?: ClientReviewAttemptMaxOrderByAggregateInput
+    _min?: ClientReviewAttemptMinOrderByAggregateInput
+    _sum?: ClientReviewAttemptSumOrderByAggregateInput
+  }
+
+  export type ClientReviewAttemptScalarWhereWithAggregatesInput = {
+    AND?: ClientReviewAttemptScalarWhereWithAggregatesInput | ClientReviewAttemptScalarWhereWithAggregatesInput[]
+    OR?: ClientReviewAttemptScalarWhereWithAggregatesInput[]
+    NOT?: ClientReviewAttemptScalarWhereWithAggregatesInput | ClientReviewAttemptScalarWhereWithAggregatesInput[]
+    serverSeq?: BigIntWithAggregatesFilter<"ClientReviewAttempt"> | bigint | number
+    userId?: UuidWithAggregatesFilter<"ClientReviewAttempt"> | string
+    clientMutationId?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
+    deckId?: UuidWithAggregatesFilter<"ClientReviewAttempt"> | string
+    deckCardId?: UuidWithAggregatesFilter<"ClientReviewAttempt"> | string
+    skill?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
+    result?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
+    hints?: StringNullableListFilter<"ClientReviewAttempt">
+    contentVersion?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
+    elapsedMs?: IntNullableWithAggregatesFilter<"ClientReviewAttempt"> | number | null
+    answeredAt?: DateTimeWithAggregatesFilter<"ClientReviewAttempt"> | Date | string
+    createdAt?: DateTimeWithAggregatesFilter<"ClientReviewAttempt"> | Date | string
   }
 
   export type CardMediaLinkWhereInput = {
@@ -261531,6 +263109,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -261549,6 +263130,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -261567,6 +263151,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -261585,6 +263172,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -261603,6 +263193,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -261619,6 +263212,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -261635,6 +263231,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -261772,6 +263371,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -261788,6 +263388,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -261804,6 +263405,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -261820,6 +263422,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -261836,6 +263439,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -261848,6 +263452,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -261860,6 +263465,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -261867,8 +263473,12 @@ export namespace Prisma {
 
   export type DeckCardCreateInput = {
     id?: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
   }
@@ -261877,14 +263487,22 @@ export namespace Prisma {
     id?: string
     deckId: string
     cardId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type DeckCardUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
   }
@@ -261893,30 +263511,46 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     deckId?: StringFieldUpdateOperationsInput | string
     cardId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type DeckCardCreateManyInput = {
     id?: string
     deckId: string
     cardId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type DeckCardUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type DeckCardUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     deckId?: StringFieldUpdateOperationsInput | string
     cardId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type UserFlashcardCreateInput = {
@@ -261930,6 +263564,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     card: FlashcardVariantCreateNestedOneWithoutUserFlashcardsInput
@@ -261948,6 +263586,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     reviews?: ReviewEventUncheckedCreateNestedManyWithoutUserFlashcardInput
@@ -261964,6 +263606,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     card?: FlashcardVariantUpdateOneRequiredWithoutUserFlashcardsNestedInput
@@ -261982,6 +263628,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reviews?: ReviewEventUncheckedUpdateManyWithoutUserFlashcardNestedInput
@@ -261999,6 +263649,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -262014,6 +263668,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -262030,6 +263688,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -262037,6 +263699,7 @@ export namespace Prisma {
   export type ReviewEventCreateInput = {
     id?: string
     userId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -262049,6 +263712,7 @@ export namespace Prisma {
     id?: string
     userId: string
     userFlashcardId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -262059,6 +263723,7 @@ export namespace Prisma {
   export type ReviewEventUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -262071,6 +263736,7 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     userFlashcardId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -262082,6 +263748,7 @@ export namespace Prisma {
     id?: string
     userId: string
     userFlashcardId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -262092,6 +263759,7 @@ export namespace Prisma {
   export type ReviewEventUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -262103,11 +263771,117 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
     userFlashcardId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
     nextDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reviewedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReviewAttemptCreateInput = {
+    serverSeq?: bigint | number
+    userId: string
+    clientMutationId: string
+    deckId: string
+    deckCardId: string
+    skill: string
+    result: string
+    hints?: ClientReviewAttemptCreatehintsInput | string[]
+    contentVersion?: string
+    elapsedMs?: number | null
+    answeredAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type ClientReviewAttemptUncheckedCreateInput = {
+    serverSeq?: bigint | number
+    userId: string
+    clientMutationId: string
+    deckId: string
+    deckCardId: string
+    skill: string
+    result: string
+    hints?: ClientReviewAttemptCreatehintsInput | string[]
+    contentVersion?: string
+    elapsedMs?: number | null
+    answeredAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type ClientReviewAttemptUpdateInput = {
+    serverSeq?: BigIntFieldUpdateOperationsInput | bigint | number
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    deckCardId?: StringFieldUpdateOperationsInput | string
+    skill?: StringFieldUpdateOperationsInput | string
+    result?: StringFieldUpdateOperationsInput | string
+    hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    contentVersion?: StringFieldUpdateOperationsInput | string
+    elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
+    answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReviewAttemptUncheckedUpdateInput = {
+    serverSeq?: BigIntFieldUpdateOperationsInput | bigint | number
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    deckCardId?: StringFieldUpdateOperationsInput | string
+    skill?: StringFieldUpdateOperationsInput | string
+    result?: StringFieldUpdateOperationsInput | string
+    hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    contentVersion?: StringFieldUpdateOperationsInput | string
+    elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
+    answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReviewAttemptCreateManyInput = {
+    serverSeq?: bigint | number
+    userId: string
+    clientMutationId: string
+    deckId: string
+    deckCardId: string
+    skill: string
+    result: string
+    hints?: ClientReviewAttemptCreatehintsInput | string[]
+    contentVersion?: string
+    elapsedMs?: number | null
+    answeredAt: Date | string
+    createdAt?: Date | string
+  }
+
+  export type ClientReviewAttemptUpdateManyMutationInput = {
+    serverSeq?: BigIntFieldUpdateOperationsInput | bigint | number
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    deckCardId?: StringFieldUpdateOperationsInput | string
+    skill?: StringFieldUpdateOperationsInput | string
+    result?: StringFieldUpdateOperationsInput | string
+    hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    contentVersion?: StringFieldUpdateOperationsInput | string
+    elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
+    answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ClientReviewAttemptUncheckedUpdateManyInput = {
+    serverSeq?: BigIntFieldUpdateOperationsInput | bigint | number
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    deckId?: StringFieldUpdateOperationsInput | string
+    deckCardId?: StringFieldUpdateOperationsInput | string
+    skill?: StringFieldUpdateOperationsInput | string
+    result?: StringFieldUpdateOperationsInput | string
+    hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    contentVersion?: StringFieldUpdateOperationsInput | string
+    elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
+    answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type CardMediaLinkCreateInput = {
@@ -278320,6 +280094,9 @@ export namespace Prisma {
     titleJa?: SortOrder
     descriptionVi?: SortOrder
     descriptionJa?: SortOrder
+    direction?: SortOrder
+    clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -278340,6 +280117,9 @@ export namespace Prisma {
     titleJa?: SortOrder
     descriptionVi?: SortOrder
     descriptionJa?: SortOrder
+    direction?: SortOrder
+    clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -278356,6 +280136,9 @@ export namespace Prisma {
     titleJa?: SortOrder
     descriptionVi?: SortOrder
     descriptionJa?: SortOrder
+    direction?: SortOrder
+    clientDeckKey?: SortOrder
+    clientUpdatedAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -278476,6 +280259,7 @@ export namespace Prisma {
     frontText?: SortOrder
     backText?: SortOrder
     reading?: SortOrder
+    note?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -278488,6 +280272,7 @@ export namespace Prisma {
     frontText?: SortOrder
     backText?: SortOrder
     reading?: SortOrder
+    note?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -278500,6 +280285,7 @@ export namespace Prisma {
     frontText?: SortOrder
     backText?: SortOrder
     reading?: SortOrder
+    note?: SortOrder
     status?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
@@ -278515,17 +280301,16 @@ export namespace Prisma {
     cardId: string
   }
 
-  export type DeckCardDeckIdPositionCompoundUniqueInput = {
-    deckId: string
-    position: number
-  }
-
   export type DeckCardCountOrderByAggregateInput = {
     id?: SortOrder
     deckId?: SortOrder
     cardId?: SortOrder
+    clientCardKey?: SortOrder
     position?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
+    deletedAt?: SortOrder
   }
 
   export type DeckCardAvgOrderByAggregateInput = {
@@ -278536,16 +280321,24 @@ export namespace Prisma {
     id?: SortOrder
     deckId?: SortOrder
     cardId?: SortOrder
+    clientCardKey?: SortOrder
     position?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
+    deletedAt?: SortOrder
   }
 
   export type DeckCardMinOrderByAggregateInput = {
     id?: SortOrder
     deckId?: SortOrder
     cardId?: SortOrder
+    clientCardKey?: SortOrder
     position?: SortOrder
     createdAt?: SortOrder
+    updatedAt?: SortOrder
+    clientUpdatedAt?: SortOrder
+    deletedAt?: SortOrder
   }
 
   export type DeckCardSumOrderByAggregateInput = {
@@ -278584,6 +280377,10 @@ export namespace Prisma {
     lapses?: SortOrder
     leeched?: SortOrder
     comebackMode?: SortOrder
+    schedulerAlgorithm?: SortOrder
+    stability?: SortOrder
+    difficulty?: SortOrder
+    lastReviewedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -278593,6 +280390,8 @@ export namespace Prisma {
     easeFactor?: SortOrder
     repetitions?: SortOrder
     lapses?: SortOrder
+    stability?: SortOrder
+    difficulty?: SortOrder
   }
 
   export type UserFlashcardMaxOrderByAggregateInput = {
@@ -278607,6 +280406,10 @@ export namespace Prisma {
     lapses?: SortOrder
     leeched?: SortOrder
     comebackMode?: SortOrder
+    schedulerAlgorithm?: SortOrder
+    stability?: SortOrder
+    difficulty?: SortOrder
+    lastReviewedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -278623,6 +280426,10 @@ export namespace Prisma {
     lapses?: SortOrder
     leeched?: SortOrder
     comebackMode?: SortOrder
+    schedulerAlgorithm?: SortOrder
+    stability?: SortOrder
+    difficulty?: SortOrder
+    lastReviewedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -278632,6 +280439,8 @@ export namespace Prisma {
     easeFactor?: SortOrder
     repetitions?: SortOrder
     lapses?: SortOrder
+    stability?: SortOrder
+    difficulty?: SortOrder
   }
 
   export type BoolWithAggregatesFilter<$PrismaModel = never> = {
@@ -278651,6 +280460,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     userFlashcardId?: SortOrder
+    clientMutationId?: SortOrder
     rating?: SortOrder
     elapsedMs?: SortOrder
     previousDueAt?: SortOrder
@@ -278666,6 +280476,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     userFlashcardId?: SortOrder
+    clientMutationId?: SortOrder
     rating?: SortOrder
     elapsedMs?: SortOrder
     previousDueAt?: SortOrder
@@ -278677,6 +280488,7 @@ export namespace Prisma {
     id?: SortOrder
     userId?: SortOrder
     userFlashcardId?: SortOrder
+    clientMutationId?: SortOrder
     rating?: SortOrder
     elapsedMs?: SortOrder
     previousDueAt?: SortOrder
@@ -278686,6 +280498,99 @@ export namespace Prisma {
 
   export type ReviewEventSumOrderByAggregateInput = {
     elapsedMs?: SortOrder
+  }
+
+  export type BigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type StringNullableListFilter<$PrismaModel = never> = {
+    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
+    has?: string | StringFieldRefInput<$PrismaModel> | null
+    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
+    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
+    isEmpty?: boolean
+  }
+
+  export type ClientReviewAttemptUserIdClientMutationIdCompoundUniqueInput = {
+    userId: string
+    clientMutationId: string
+  }
+
+  export type ClientReviewAttemptCountOrderByAggregateInput = {
+    serverSeq?: SortOrder
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    deckId?: SortOrder
+    deckCardId?: SortOrder
+    skill?: SortOrder
+    result?: SortOrder
+    hints?: SortOrder
+    contentVersion?: SortOrder
+    elapsedMs?: SortOrder
+    answeredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ClientReviewAttemptAvgOrderByAggregateInput = {
+    serverSeq?: SortOrder
+    elapsedMs?: SortOrder
+  }
+
+  export type ClientReviewAttemptMaxOrderByAggregateInput = {
+    serverSeq?: SortOrder
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    deckId?: SortOrder
+    deckCardId?: SortOrder
+    skill?: SortOrder
+    result?: SortOrder
+    contentVersion?: SortOrder
+    elapsedMs?: SortOrder
+    answeredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ClientReviewAttemptMinOrderByAggregateInput = {
+    serverSeq?: SortOrder
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    deckId?: SortOrder
+    deckCardId?: SortOrder
+    skill?: SortOrder
+    result?: SortOrder
+    contentVersion?: SortOrder
+    elapsedMs?: SortOrder
+    answeredAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type ClientReviewAttemptSumOrderByAggregateInput = {
+    serverSeq?: SortOrder
+    elapsedMs?: SortOrder
+  }
+
+  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type MediaAssetScalarRelationFilter = {
@@ -278751,14 +280656,6 @@ export namespace Prisma {
     targetType?: SortOrder
     targetId?: SortOrder
     createdAt?: SortOrder
-  }
-
-  export type StringNullableListFilter<$PrismaModel = never> = {
-    equals?: string[] | ListStringFieldRefInput<$PrismaModel> | null
-    has?: string | StringFieldRefInput<$PrismaModel> | null
-    hasEvery?: string[] | ListStringFieldRefInput<$PrismaModel>
-    hasSome?: string[] | ListStringFieldRefInput<$PrismaModel>
-    isEmpty?: boolean
   }
 
   export type BattleConfigCountOrderByAggregateInput = {
@@ -282903,17 +284800,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type BigIntFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-
   export type PasswordResetRequestCountOrderByAggregateInput = {
     id?: SortOrder
     email?: SortOrder
@@ -282952,22 +284838,6 @@ export namespace Prisma {
   export type PasswordResetRequestSumOrderByAggregateInput = {
     id?: SortOrder
     attempts?: SortOrder
-  }
-
-  export type BigIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedBigIntFilter<$PrismaModel>
-    _min?: NestedBigIntFilter<$PrismaModel>
-    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type AuthLinkCodeCountOrderByAggregateInput = {
@@ -288568,6 +290438,23 @@ export namespace Prisma {
     update?: XOR<XOR<UserFlashcardUpdateToOneWithWhereWithoutReviewsInput, UserFlashcardUpdateWithoutReviewsInput>, UserFlashcardUncheckedUpdateWithoutReviewsInput>
   }
 
+  export type ClientReviewAttemptCreatehintsInput = {
+    set: string[]
+  }
+
+  export type BigIntFieldUpdateOperationsInput = {
+    set?: bigint | number
+    increment?: bigint | number
+    decrement?: bigint | number
+    multiply?: bigint | number
+    divide?: bigint | number
+  }
+
+  export type ClientReviewAttemptUpdatehintsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
   export type FlashcardVariantCreateNestedOneWithoutMediaLinksInput = {
     create?: XOR<FlashcardVariantCreateWithoutMediaLinksInput, FlashcardVariantUncheckedCreateWithoutMediaLinksInput>
     connectOrCreate?: FlashcardVariantCreateOrConnectWithoutMediaLinksInput
@@ -292598,14 +294485,6 @@ export namespace Prisma {
     update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutIdentityProviderAccountsInput, UserProfileUpdateWithoutIdentityProviderAccountsInput>, UserProfileUncheckedUpdateWithoutIdentityProviderAccountsInput>
   }
 
-  export type BigIntFieldUpdateOperationsInput = {
-    set?: bigint | number
-    increment?: bigint | number
-    decrement?: bigint | number
-    multiply?: bigint | number
-    divide?: bigint | number
-  }
-
   export type UserProfileCreateNestedOneWithoutAuthLinkCodesInput = {
     create?: XOR<UserProfileCreateWithoutAuthLinkCodesInput, UserProfileUncheckedCreateWithoutAuthLinkCodesInput>
     connectOrCreate?: UserProfileCreateOrConnectWithoutAuthLinkCodesInput
@@ -294908,6 +296787,33 @@ export namespace Prisma {
     _max?: NestedBoolFilter<$PrismaModel>
   }
 
+  export type NestedBigIntFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
+  }
+
+  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
+    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
+    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedBigIntFilter<$PrismaModel>
+    _min?: NestedBigIntFilter<$PrismaModel>
+    _max?: NestedBigIntFilter<$PrismaModel>
+  }
+
   export type NestedBoolNullableFilter<$PrismaModel = never> = {
     equals?: boolean | BooleanFieldRefInput<$PrismaModel> | null
     not?: NestedBoolNullableFilter<$PrismaModel> | boolean | null
@@ -294946,33 +296852,6 @@ export namespace Prisma {
     _sum?: NestedBigIntNullableFilter<$PrismaModel>
     _min?: NestedBigIntNullableFilter<$PrismaModel>
     _max?: NestedBigIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBigIntFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntFilter<$PrismaModel> | bigint | number
-  }
-
-  export type NestedBigIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    in?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    notIn?: bigint[] | number[] | ListBigIntFieldRefInput<$PrismaModel>
-    lt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    lte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gt?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    gte?: bigint | number | BigIntFieldRefInput<$PrismaModel>
-    not?: NestedBigIntWithAggregatesFilter<$PrismaModel> | bigint | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedBigIntFilter<$PrismaModel>
-    _min?: NestedBigIntFilter<$PrismaModel>
-    _max?: NestedBigIntFilter<$PrismaModel>
   }
 
   export type NestedBytesFilter<$PrismaModel = never> = {
@@ -298110,16 +299989,24 @@ export namespace Prisma {
 
   export type DeckCardCreateWithoutDeckInput = {
     id?: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
   }
 
   export type DeckCardUncheckedCreateWithoutDeckInput = {
     id?: string
     cardId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type DeckCardCreateOrConnectWithoutDeckInput = {
@@ -298187,8 +300074,12 @@ export namespace Prisma {
     id?: UuidFilter<"DeckCard"> | string
     deckId?: UuidFilter<"DeckCard"> | string
     cardId?: UuidFilter<"DeckCard"> | string
+    clientCardKey?: StringNullableFilter<"DeckCard"> | string | null
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
+    updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
   }
 
   export type DeckReportUpsertWithWhereUniqueWithoutDeckInput = {
@@ -298366,6 +300257,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -298383,6 +300277,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -298598,6 +300495,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -298615,6 +300515,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299232,16 +301135,24 @@ export namespace Prisma {
 
   export type DeckCardCreateWithoutCardInput = {
     id?: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
   }
 
   export type DeckCardUncheckedCreateWithoutCardInput = {
     id?: string
     deckId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type DeckCardCreateOrConnectWithoutCardInput = {
@@ -299349,6 +301260,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     reviews?: ReviewEventCreateNestedManyWithoutUserFlashcardInput
@@ -299365,6 +301280,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     reviews?: ReviewEventUncheckedCreateNestedManyWithoutUserFlashcardInput
@@ -299485,6 +301404,10 @@ export namespace Prisma {
     lapses?: IntFilter<"UserFlashcard"> | number
     leeched?: BoolFilter<"UserFlashcard"> | boolean
     comebackMode?: BoolFilter<"UserFlashcard"> | boolean
+    schedulerAlgorithm?: StringFilter<"UserFlashcard"> | string
+    stability?: FloatNullableFilter<"UserFlashcard"> | number | null
+    difficulty?: FloatNullableFilter<"UserFlashcard"> | number | null
+    lastReviewedAt?: DateTimeNullableFilter<"UserFlashcard"> | Date | string | null
     createdAt?: DateTimeFilter<"UserFlashcard"> | Date | string
     updatedAt?: DateTimeFilter<"UserFlashcard"> | Date | string
   }
@@ -299496,6 +301419,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -299513,6 +301439,9 @@ export namespace Prisma {
     titleJa?: string | null
     descriptionVi?: string | null
     descriptionJa?: string | null
+    direction?: string
+    clientDeckKey?: string | null
+    clientUpdatedAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -299535,6 +301464,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299550,6 +301480,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299581,6 +301512,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299598,6 +301532,9 @@ export namespace Prisma {
     titleJa?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionVi?: NullableStringFieldUpdateOperationsInput | string | null
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
+    direction?: StringFieldUpdateOperationsInput | string
+    clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -299626,6 +301563,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299641,6 +301579,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299656,6 +301595,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299671,6 +301611,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299687,6 +301628,7 @@ export namespace Prisma {
   export type ReviewEventCreateWithoutUserFlashcardInput = {
     id?: string
     userId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -299697,6 +301639,7 @@ export namespace Prisma {
   export type ReviewEventUncheckedCreateWithoutUserFlashcardInput = {
     id?: string
     userId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -299732,6 +301675,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299747,6 +301691,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299778,6 +301723,7 @@ export namespace Prisma {
     id?: UuidFilter<"ReviewEvent"> | string
     userId?: UuidFilter<"ReviewEvent"> | string
     userFlashcardId?: UuidFilter<"ReviewEvent"> | string
+    clientMutationId?: StringNullableFilter<"ReviewEvent"> | string | null
     rating?: StringFilter<"ReviewEvent"> | string
     elapsedMs?: IntNullableFilter<"ReviewEvent"> | number | null
     previousDueAt?: DateTimeFilter<"ReviewEvent"> | Date | string
@@ -299796,6 +301742,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     card: FlashcardVariantCreateNestedOneWithoutUserFlashcardsInput
@@ -299813,6 +301763,10 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -299844,6 +301798,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     card?: FlashcardVariantUpdateOneRequiredWithoutUserFlashcardsNestedInput
@@ -299861,6 +301819,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -299872,6 +301834,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299887,6 +301850,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -299963,6 +301927,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299978,6 +301943,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -301082,6 +303048,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -301097,6 +303064,7 @@ export namespace Prisma {
     frontText: string
     backText: string
     reading?: string | null
+    note?: string | null
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
@@ -301253,6 +303221,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -301268,6 +303237,7 @@ export namespace Prisma {
     frontText?: StringFieldUpdateOperationsInput | string
     backText?: StringFieldUpdateOperationsInput | string
     reading?: NullableStringFieldUpdateOperationsInput | string | null
+    note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -321886,8 +323856,12 @@ export namespace Prisma {
   export type DeckCardCreateManyDeckInput = {
     id?: string
     cardId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type DeckReportCreateManyDeckInput = {
@@ -321903,23 +323877,35 @@ export namespace Prisma {
 
   export type DeckCardUpdateWithoutDeckInput = {
     id?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
   }
 
   export type DeckCardUncheckedUpdateWithoutDeckInput = {
     id?: StringFieldUpdateOperationsInput | string
     cardId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type DeckCardUncheckedUpdateManyWithoutDeckInput = {
     id?: StringFieldUpdateOperationsInput | string
     cardId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type DeckReportUpdateWithoutDeckInput = {
@@ -321958,8 +323944,12 @@ export namespace Prisma {
   export type DeckCardCreateManyCardInput = {
     id?: string
     deckId: string
+    clientCardKey?: string | null
     position: number
     createdAt?: Date | string
+    updatedAt?: Date | string
+    clientUpdatedAt?: Date | string | null
+    deletedAt?: Date | string | null
   }
 
   export type CardMediaLinkCreateManyCardInput = {
@@ -322002,29 +323992,45 @@ export namespace Prisma {
     lapses?: number
     leeched?: boolean
     comebackMode?: boolean
+    schedulerAlgorithm?: string
+    stability?: number | null
+    difficulty?: number | null
+    lastReviewedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
 
   export type DeckCardUpdateWithoutCardInput = {
     id?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
   }
 
   export type DeckCardUncheckedUpdateWithoutCardInput = {
     id?: StringFieldUpdateOperationsInput | string
     deckId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type DeckCardUncheckedUpdateManyWithoutCardInput = {
     id?: StringFieldUpdateOperationsInput | string
     deckId?: StringFieldUpdateOperationsInput | string
+    clientCardKey?: NullableStringFieldUpdateOperationsInput | string | null
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type CardMediaLinkUpdateWithoutCardInput = {
@@ -322131,6 +324137,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reviews?: ReviewEventUpdateManyWithoutUserFlashcardNestedInput
@@ -322147,6 +324157,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     reviews?: ReviewEventUncheckedUpdateManyWithoutUserFlashcardNestedInput
@@ -322163,6 +324177,10 @@ export namespace Prisma {
     lapses?: IntFieldUpdateOperationsInput | number
     leeched?: BoolFieldUpdateOperationsInput | boolean
     comebackMode?: BoolFieldUpdateOperationsInput | boolean
+    schedulerAlgorithm?: StringFieldUpdateOperationsInput | string
+    stability?: NullableFloatFieldUpdateOperationsInput | number | null
+    difficulty?: NullableFloatFieldUpdateOperationsInput | number | null
+    lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -322170,6 +324188,7 @@ export namespace Prisma {
   export type ReviewEventCreateManyUserFlashcardInput = {
     id?: string
     userId: string
+    clientMutationId?: string | null
     rating: string
     elapsedMs?: number | null
     previousDueAt: Date | string
@@ -322180,6 +324199,7 @@ export namespace Prisma {
   export type ReviewEventUpdateWithoutUserFlashcardInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -322190,6 +324210,7 @@ export namespace Prisma {
   export type ReviewEventUncheckedUpdateWithoutUserFlashcardInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -322200,6 +324221,7 @@ export namespace Prisma {
   export type ReviewEventUncheckedUpdateManyWithoutUserFlashcardInput = {
     id?: StringFieldUpdateOperationsInput | string
     userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: NullableStringFieldUpdateOperationsInput | string | null
     rating?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     previousDueAt?: DateTimeFieldUpdateOperationsInput | Date | string

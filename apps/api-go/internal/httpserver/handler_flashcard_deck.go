@@ -92,6 +92,10 @@ func createDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return
 			}
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, "invalid deck card input", http.StatusBadRequest)
+				return
+			}
 			logger.Error("create deck", "error", err, "user_id", identity.UserID)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
@@ -140,7 +144,7 @@ func updateDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 					writeJSONError(w, "direct_image_url_not_supported", http.StatusBadRequest)
 					return
 				}
-				if card.CardID == "" && (strings.TrimSpace(card.FrontText) == "" || strings.TrimSpace(card.BackText) == "") {
+				if card.CardID == "" && card.DeckCardID == "" && (strings.TrimSpace(card.FrontText) == "" || strings.TrimSpace(card.BackText) == "") {
 					writeJSONError(w, "card frontText and backText are required", http.StatusBadRequest)
 					return
 				}
@@ -156,6 +160,10 @@ func updateDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 		if err != nil {
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
+				return
+			}
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, "invalid deck card input", http.StatusBadRequest)
 				return
 			}
 			logger.Error("update deck", "error", err, "deck_id", deckID)
@@ -474,6 +482,78 @@ func createCardFromContentHandler(store *flashcarddeck.Store, logger *slog.Logge
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusCreated)
 		_ = json.NewEncoder(w).Encode(card)
+	}
+}
+
+// syncUpsertDeckHandler implements PUT /api/flashcards/sync/decks/{deckId}.
+func syncUpsertDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		identity, ok := authn.GetLearnerIdentity(r.Context())
+		if !ok {
+			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		deckID := extractPathParam(r.URL.Path, "decks", 1)
+		if deckID == "" {
+			writeJSONError(w, "deckId required", http.StatusBadRequest)
+			return
+		}
+		var req flashcarddeck.SyncDeckInput
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			writeJSONError(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		snapshot, err := store.UpsertSyncDeck(r.Context(), identity.UserID, deckID, req)
+		if err != nil {
+			if errors.Is(err, flashcarddeck.ErrNotOwner) {
+				writeJSONError(w, "not owner", http.StatusForbidden)
+				return
+			}
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			logger.Error("sync upsert deck", "error", err, "user_id", identity.UserID, "deck_id", deckID)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(snapshot)
+	}
+}
+
+// syncPullChangesHandler implements GET /api/flashcards/sync/changes.
+func syncPullChangesHandler(store *flashcarddeck.Store, logger *slog.Logger) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		identity, ok := authn.GetLearnerIdentity(r.Context())
+		if !ok {
+			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		cursor := r.URL.Query().Get("cursor")
+		limit := 50
+		if l := r.URL.Query().Get("limit"); l != "" {
+			parsed, err := strconv.Atoi(l)
+			if err != nil || parsed <= 0 {
+				writeJSONError(w, "invalid limit", http.StatusBadRequest)
+				return
+			}
+			limit = parsed
+		}
+		changes, err := store.PullSyncChanges(r.Context(), identity.UserID, cursor, limit)
+		if err != nil {
+			if errors.Is(err, flashcarddeck.ErrInvalidInput) {
+				writeJSONError(w, err.Error(), http.StatusBadRequest)
+				return
+			}
+			logger.Error("sync pull changes", "error", err, "user_id", identity.UserID)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(changes)
 	}
 }
 

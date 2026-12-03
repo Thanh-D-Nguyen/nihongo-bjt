@@ -18,18 +18,22 @@ var ErrNotFound = errors.New("flashcardreview: not found")
 
 // DueFlashcard represents a flashcard due for review with its SRS metadata.
 type DueFlashcard struct {
-	ID           string                       `json:"id"`
-	CardID       string                       `json:"cardId"`
-	State        string                       `json:"state"`
-	DueAt        time.Time                    `json:"dueAt"`
-	IntervalDays int                          `json:"intervalDays"`
-	EaseFactor   float64                      `json:"easeFactor"`
-	Repetitions  int                          `json:"repetitions"`
-	Lapses       int                          `json:"lapses"`
-	Leeched      bool                         `json:"leeched"`
-	ComebackMode bool                         `json:"comebackMode"`
-	Card         DueCardContent               `json:"card"`
-	PrimaryImage *flashcarddeck.DeckCardImage `json:"primaryImage"`
+	ID                 string                       `json:"id"`
+	CardID             string                       `json:"cardId"`
+	State              string                       `json:"state"`
+	DueAt              time.Time                    `json:"dueAt"`
+	IntervalDays       int                          `json:"intervalDays"`
+	EaseFactor         float64                      `json:"easeFactor"`
+	Repetitions        int                          `json:"repetitions"`
+	Lapses             int                          `json:"lapses"`
+	Leeched            bool                         `json:"leeched"`
+	ComebackMode       bool                         `json:"comebackMode"`
+	SchedulerAlgorithm string                       `json:"schedulerAlgorithm,omitempty"`
+	Stability          *float64                     `json:"stability,omitempty"`
+	Difficulty         *float64                     `json:"difficulty,omitempty"`
+	LastReviewedAt     *time.Time                   `json:"lastReviewedAt,omitempty"`
+	Card               DueCardContent               `json:"card"`
+	PrimaryImage       *flashcarddeck.DeckCardImage `json:"primaryImage"`
 }
 
 type DueCardContent struct {
@@ -47,10 +51,11 @@ type ReviewInput struct {
 	ReviewedAt      time.Time
 }
 
-// BatchReviewItem is one item in a batch review submission.
+// BatchReviewItem is one item in a batch review submission (supports iOS deckCardId and Web userFlashcardId).
 type BatchReviewItem struct {
 	ClientMutationID string     `json:"clientMutationId"`
-	UserFlashcardID  string     `json:"userFlashcardId"`
+	DeckCardID       string     `json:"deckCardId,omitempty"`
+	UserFlashcardID  string     `json:"userFlashcardId,omitempty"`
 	Rating           string     `json:"rating"`
 	ElapsedMs        *int       `json:"elapsedMs,omitempty"`
 	ReviewedAt       *time.Time `json:"reviewedAt,omitempty"`
@@ -60,6 +65,7 @@ type BatchReviewItem struct {
 type BatchReviewResult struct {
 	ClientMutationID string `json:"clientMutationId"`
 	OK               bool   `json:"ok"`
+	Status           string `json:"status,omitempty"`
 	Error            string `json:"error,omitempty"`
 }
 
@@ -95,6 +101,7 @@ func (s *Store) GetDueFlashcards(ctx context.Context, userID string, limit int) 
 		limit = 50
 	}
 	const q = `SELECT uf.id, uf.card_id, uf.state, uf.due_at, uf.interval_days, uf.ease_factor, uf.repetitions, uf.lapses, uf.leeched, uf.comeback_mode,
+	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at,
 	fv.front_text, fv.back_text, COALESCE(fv.reading, ''), img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 FROM learning.user_flashcard uf
 JOIN learning.flashcard_variant fv ON fv.id = uf.card_id
@@ -102,7 +109,7 @@ LEFT JOIN LATERAL (SELECT a.id,a.mime_type,a.status,a.provider,a.provenance,a.ri
 WHERE uf.user_id = $1 AND uf.due_at <= NOW() AND fv.status='active'
 	AND EXISTS (
 		SELECT 1 FROM learning.deck_card dc JOIN learning.deck d ON d.id=dc.deck_id
-		WHERE dc.card_id=uf.card_id AND d.status='active'
+		WHERE dc.card_id=uf.card_id AND dc.deleted_at IS NULL AND d.status='active'
 		AND (d.owner_user_id=$1 OR d.visibility='public')
 	)
 ORDER BY uf.due_at ASC
@@ -117,7 +124,7 @@ LIMIT $2`
 		var c DueFlashcard
 		var imageID, mimeType, status, provider, rightsStatus *string
 		var provenance []byte
-		if err := rows.Scan(&c.ID, &c.CardID, &c.State, &c.DueAt, &c.IntervalDays, &c.EaseFactor, &c.Repetitions, &c.Lapses, &c.Leeched, &c.ComebackMode, &c.Card.FrontText, &c.Card.BackText, &c.Card.Reading, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
+		if err := rows.Scan(&c.ID, &c.CardID, &c.State, &c.DueAt, &c.IntervalDays, &c.EaseFactor, &c.Repetitions, &c.Lapses, &c.Leeched, &c.ComebackMode, &c.SchedulerAlgorithm, &c.Stability, &c.Difficulty, &c.LastReviewedAt, &c.Card.FrontText, &c.Card.BackText, &c.Card.Reading, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
 			return nil, fmt.Errorf("flashcardreview: scan due flashcard: %w", err)
 		}
 		if imageID != nil {
@@ -144,10 +151,29 @@ LIMIT $2`
 	return cards, nil
 }
 
-// SubmitReview applies SM-2 SRS update for a single flashcard review within a transaction.
+// SubmitReview applies FSRS-6 scheduling for a single flashcard review within a transaction.
 func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInput) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
+
+	grade, ok := ParseFSRSGrade(input.Rating)
+	if !ok {
+		return fmt.Errorf("flashcardreview: invalid rating %q", input.Rating)
+	}
+
+	now := time.Now().UTC()
+	reviewedAt := input.ReviewedAt
+	if reviewedAt.IsZero() {
+		reviewedAt = now
+	} else {
+		maxAllowed := now.Add(maxFutureReviewSkew)
+		if reviewedAt.After(maxAllowed) {
+			reviewedAt = maxAllowed
+		} else {
+			reviewedAt = reviewedAt.UTC()
+		}
+	}
+	input.ReviewedAt = reviewedAt
 
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
@@ -156,17 +182,23 @@ func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInp
 	defer tx.Rollback(ctx)
 
 	// Load current state with row lock
-	const loadQ = `SELECT uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at
+	const loadQ = `SELECT uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at,
+	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at
 FROM learning.user_flashcard uf JOIN learning.flashcard_variant fv ON fv.id=uf.card_id AND fv.status='active'
 WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	SELECT 1 FROM learning.deck_card dc JOIN learning.deck d ON d.id=dc.deck_id
-	WHERE dc.card_id=uf.card_id AND d.status='active' AND (d.owner_user_id=$2 OR d.visibility='public')
+	WHERE dc.card_id=uf.card_id AND dc.deleted_at IS NULL AND d.status='active' AND (d.owner_user_id=$2 OR d.visibility='public')
 ) FOR UPDATE OF uf`
-	var currentState string
+	var currentState, algorithm string
 	var easeFactor float64
 	var intervalDays, repetitions, lapses int
-	var previousDue time.Time
-	err = tx.QueryRow(ctx, loadQ, input.UserFlashcardID, userID).Scan(&currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue)
+	var previousDue, updatedAt time.Time
+	var stability, difficulty *float64
+	var lastReviewedAt *time.Time
+	err = tx.QueryRow(ctx, loadQ, input.UserFlashcardID, userID).Scan(
+		&currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
+		&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return ErrNotFound
@@ -174,34 +206,106 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 		return fmt.Errorf("flashcardreview: load user flashcard: %w", err)
 	}
 
-	// Compute next SRS state
-	nextState, nextEase, nextInterval, nextReps, nextLapses := computeSRSNext(
-		currentState, easeFactor, intervalDays, repetitions, lapses, input.Rating,
+	nextState, nextFSRS := stepUserFlashcardFSRS(
+		currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
+		previousDue, updatedAt, stability, difficulty, lastReviewedAt, grade, input.ReviewedAt,
 	)
-	nextDue := input.ReviewedAt.Add(time.Duration(nextInterval) * 24 * time.Hour)
-	if nextInterval == 0 {
-		nextDue = input.ReviewedAt.Add(10 * time.Minute)
-	}
 
-	// Update user flashcard state
+	// Update user flashcard state with FSRS-6 DSR fields (keeping legacy columns updated for backward compat).
 	const updateQ = `UPDATE learning.user_flashcard SET
-		state = $3, ease_factor = $4, interval_days = $5, repetitions = $6, lapses = $7, due_at = $8, updated_at = NOW()
+		state = $3, interval_days = $4, repetitions = $5, lapses = $6, due_at = $7,
+		scheduler_algorithm = $8, stability = $9, difficulty = $10, last_reviewed_at = $11, updated_at = NOW()
 		WHERE id = $1 AND user_id = $2`
-	if _, err := tx.Exec(ctx, updateQ, input.UserFlashcardID, userID, nextState, nextEase, nextInterval, nextReps, nextLapses, nextDue); err != nil {
+	if _, err := tx.Exec(ctx, updateQ,
+		input.UserFlashcardID, userID, nextState, nextFSRS.IntervalDays, nextFSRS.Reviews, nextFSRS.Lapses,
+		nextFSRS.Due, nextFSRS.Algorithm, nextFSRS.Stability, nextFSRS.Difficulty, nextFSRS.LastReview,
+	); err != nil {
 		return fmt.Errorf("flashcardreview: update user flashcard: %w", err)
 	}
 
 	// Record review event
 	const insertEvent = `INSERT INTO learning.review_event (user_id, user_flashcard_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7)`
-	if _, err := tx.Exec(ctx, insertEvent, userID, input.UserFlashcardID, input.Rating, input.ElapsedMs, previousDue, nextDue, input.ReviewedAt); err != nil {
+		VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id::text`
+	var reviewEventID string
+	if err := tx.QueryRow(ctx, insertEvent, userID, input.UserFlashcardID, input.Rating, input.ElapsedMs, previousDue, nextFSRS.Due, input.ReviewedAt).Scan(&reviewEventID); err != nil {
 		return fmt.Errorf("flashcardreview: insert review event: %w", err)
+	}
+
+	// Mirror into client_review_attempt so iOS devices pulling attempts also receive Web reviews.
+	var deckID, deckCardID, frontText, reading, backText string
+	mirrorErr := tx.QueryRow(ctx, `SELECT dc.deck_id::text, dc.id::text, fv.front_text, COALESCE(fv.reading, ''), fv.back_text
+		FROM learning.user_flashcard uf
+		JOIN learning.flashcard_variant fv ON fv.id = uf.card_id
+		JOIN learning.deck_card dc ON dc.card_id = uf.card_id AND dc.deleted_at IS NULL
+		JOIN learning.deck d ON d.id = dc.deck_id AND d.status = 'active' AND (d.owner_user_id = $2 OR d.visibility = 'public')
+		WHERE uf.id = $1 AND uf.user_id = $2
+		ORDER BY (d.owner_user_id = $2) DESC, dc.updated_at DESC LIMIT 1`, input.UserFlashcardID, userID).Scan(&deckID, &deckCardID, &frontText, &reading, &backText)
+	if mirrorErr == nil {
+		attemptResult := "remembered"
+		hints := []string{}
+		if grade == GradeAgain {
+			attemptResult = "needsReview"
+		} else if grade == GradeHard {
+			hints = []string{"reading"}
+		}
+		contentVer := ComputeCardContentVersion(frontText, reading, backText)
+		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
+			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9)
+			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
+			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, contentVer, input.ElapsedMs, input.ReviewedAt,
+		); err != nil {
+			return fmt.Errorf("flashcardreview: mirror web attempt: %w", err)
+		}
+	} else if !errors.Is(mirrorErr, pgx.ErrNoRows) {
+		return fmt.Errorf("flashcardreview: lookup deck card for attempt mirror: %w", mirrorErr)
 	}
 
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("flashcardreview: commit: %w", err)
 	}
 	return nil
+}
+
+func stepUserFlashcardFSRS(
+	currentState, algorithm string,
+	easeFactor float64,
+	intervalDays, repetitions, lapses int,
+	previousDue, updatedAt time.Time,
+	stability, difficulty *float64,
+	lastReviewedAt *time.Time,
+	grade FSRSGrade,
+	reviewedAt time.Time,
+) (string, FSRSState) {
+	var prev *FSRSState
+	if stability != nil && difficulty != nil && *stability > 0 && algorithm == FSRS6Algorithm {
+		lastRev := updatedAt
+		if lastReviewedAt != nil {
+			lastRev = *lastReviewedAt
+		}
+		prev = &FSRSState{
+			Algorithm:    FSRS6Algorithm,
+			Stability:    *stability,
+			Difficulty:   *difficulty,
+			Due:          previousDue,
+			LastReview:   lastRev,
+			Reviews:      repetitions,
+			Lapses:       lapses,
+			IntervalDays: intervalDays,
+		}
+	} else {
+		var lastRev time.Time
+		if lastReviewedAt != nil {
+			lastRev = *lastReviewedAt
+		}
+		prev = ConvertSM2ToFSRS6(currentState, easeFactor, intervalDays, repetitions, lapses, previousDue, lastRev, updatedAt)
+	}
+	next := NewDefaultFSRSScheduler().Next(prev, grade, reviewedAt)
+	nextCardState := "review"
+	if grade == GradeAgain {
+		nextCardState = "learning"
+	}
+	return nextCardState, next
 }
 
 // GetDistractors returns wrong answer options for a specific flashcard review.
@@ -237,7 +341,7 @@ func (s *Store) GetDistractors(ctx context.Context, userID, userFlashcardID stri
 			 AND (
 				(current.source_type = 'custom' AND candidate.source_id = current.source_id
 				 AND EXISTS (SELECT 1 FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
-					WHERE d.id = current.source_id AND dc.card_id = candidate.id AND d.status = 'active'
+					WHERE d.id = current.source_id AND dc.card_id = candidate.id AND dc.deleted_at IS NULL AND d.status = 'active'
 					AND (d.owner_user_id = $3 OR d.visibility = 'public')))
 				OR (current.source_type <> 'custom' AND candidate.source_id <> current.source_id)
 			 )
@@ -285,7 +389,8 @@ const (
 	maxEaseFactor = 2.8
 )
 
-// computeSRSNext applies SM-2 spaced repetition algorithm with ease bounded to [1.3, 2.8].
+// computeSRSNext is the legacy SM-2 spaced repetition algorithm retained for
+// historical characterization tests in srs_test.go; active scheduling uses FSRS-6 (fsrs.go).
 func computeSRSNext(state string, ease float64, interval, reps, lapses int, rating string) (string, float64, int, int, int) {
 	effectiveEase := clampEase(ease)
 	switch rating {
