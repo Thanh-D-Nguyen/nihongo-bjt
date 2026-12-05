@@ -19332,6 +19332,31 @@
           }
         ],
         "responses": {
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "deck_publication_rejected"
+                      ],
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Content rejected by the deck publication policy; the whole push is rolled back. Do not retry the same content."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }

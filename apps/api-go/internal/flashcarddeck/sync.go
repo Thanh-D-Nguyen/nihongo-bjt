@@ -296,15 +296,16 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		updatedAt          time.Time
 		rawClientUpdatedAt *time.Time
 		clientUpdatedAt    *time.Time
+		adminTakedown      bool
 	}
 
 	var existing *existingDeckRow
 	var row existingDeckRow
 	err = tx.QueryRow(ctx, `SELECT id::text, owner_user_id::text, title_vi, title_ja, description_vi, description_ja,
-		client_deck_key, direction, visibility, status, updated_at, raw_client_updated_at, client_updated_at
+		client_deck_key, direction, visibility, status, updated_at, raw_client_updated_at, client_updated_at, admin_takedown_at IS NOT NULL
 		FROM learning.deck WHERE id = $1 FOR UPDATE`, deckID).Scan(
 		&row.id, &row.ownerID, &row.titleVi, &row.titleJa, &row.descriptionVi, &row.descriptionJa,
-		&row.clientDeckKey, &row.direction, &row.visibility, &row.status, &row.updatedAt, &row.rawClientUpdatedAt, &row.clientUpdatedAt,
+		&row.clientDeckKey, &row.direction, &row.visibility, &row.status, &row.updatedAt, &row.rawClientUpdatedAt, &row.clientUpdatedAt, &row.adminTakedown,
 	)
 	if err == nil {
 		if row.ownerID == nil || *row.ownerID != userID {
@@ -319,7 +320,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	// rows so moderated decks cannot be recreated under a fresh UUID with the same key.
 	if existing == nil && clientDeckKey != nil {
 		kRows, kerr := tx.Query(ctx, `SELECT id::text, owner_user_id::text, title_vi, title_ja, description_vi, description_ja,
-			client_deck_key, direction, visibility, status, updated_at, raw_client_updated_at, client_updated_at
+			client_deck_key, direction, visibility, status, updated_at, raw_client_updated_at, client_updated_at, admin_takedown_at IS NOT NULL
 			FROM learning.deck WHERE owner_user_id = $1 AND client_deck_key = $2
 			ORDER BY (status <> 'archived') DESC, updated_at DESC FOR UPDATE`, userID, *clientDeckKey)
 		if kerr != nil {
@@ -329,7 +330,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		for kRows.Next() {
 			var kd existingDeckRow
 			if serr := kRows.Scan(&kd.id, &kd.ownerID, &kd.titleVi, &kd.titleJa, &kd.descriptionVi, &kd.descriptionJa,
-				&kd.clientDeckKey, &kd.direction, &kd.visibility, &kd.status, &kd.updatedAt, &kd.rawClientUpdatedAt, &kd.clientUpdatedAt); serr != nil {
+				&kd.clientDeckKey, &kd.direction, &kd.visibility, &kd.status, &kd.updatedAt, &kd.rawClientUpdatedAt, &kd.clientUpdatedAt, &kd.adminTakedown); serr != nil {
 				kRows.Close()
 				return nil, fmt.Errorf("flashcarddeck: scan deck by client key: %w", serr)
 			}
@@ -463,8 +464,10 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			}
 		}
 		deckCmp := compareClampedClock(deckClientUpdatedAt, rawDeckUpdatedAt, deckWasClamped, existingDeckLWW, existing.rawClientUpdatedAt, existing.clientUpdatedAt)
-		resurrectByCard := existing.status == "archived" && input.DeletedAt == nil && hasActiveCardNewerThanArchive
-		resurrectByDeck := existing.status == "archived" && input.DeletedAt == nil && deckCmp > 0
+		// A newer client clock cannot reactivate content removed by moderation.
+		canResurrect := existing.status == "archived" && input.DeletedAt == nil && !existing.adminTakedown
+		resurrectByCard := canResurrect && hasActiveCardNewerThanArchive
+		resurrectByDeck := canResurrect && deckCmp > 0
 		resurrect := resurrectByCard || resurrectByDeck
 		if deckCmp >= 0 || resurrect {
 			direction := existing.direction
@@ -472,7 +475,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 				direction = normalizeDeckDirection(input.Direction)
 			}
 			visibility := existing.visibility
-			if strings.TrimSpace(input.Visibility) != "" {
+			if strings.TrimSpace(input.Visibility) != "" && !existing.adminTakedown {
 				visibility = normalizeSyncVisibility(input.Visibility)
 			}
 			newStatus := existing.status

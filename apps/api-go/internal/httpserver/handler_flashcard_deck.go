@@ -529,6 +529,11 @@ func syncUpsertDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http
 				writeJSONError(w, err.Error(), http.StatusBadRequest)
 				return
 			}
+			// The publication policy rolls the whole push back; a 422 tells
+			// offline-first clients not to retry the same content.
+			if writePublicationRejection(w, err) {
+				return
+			}
 			logger.Error("sync upsert deck", "error", err, "user_id", identity.UserID, "deck_id", deckID)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
