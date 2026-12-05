@@ -447,6 +447,17 @@ exports.Prisma.DeckReportScalarFieldEnum = {
   reviewNote: 'reviewNote'
 };
 
+exports.Prisma.DeckReportTargetScalarFieldEnum = {
+  reportId: 'reportId',
+  targetType: 'targetType',
+  targetId: 'targetId',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DeletedDeckOwnerScalarFieldEnum = {
+  ownerDigest: 'ownerDigest'
+};
+
 exports.Prisma.DeckAuthorBlockScalarFieldEnum = {
   blockerUserId: 'blockerUserId',
   blockedUserId: 'blockedUserId',
@@ -909,6 +920,7 @@ exports.Prisma.AdminAuditEventScalarFieldEnum = {
 };
 
 exports.Prisma.UserProfileScalarFieldEnum = {
+  moderationId: 'moderationId',
   id: 'id',
   keycloakSubject: 'keycloakSubject',
   email: 'email',
@@ -1552,6 +1564,8 @@ exports.Prisma.IdentityProviderAccountScalarFieldEnum = {
   provider: 'provider',
   providerSubject: 'providerSubject',
   emailAtLink: 'emailAtLink',
+  appleClientId: 'appleClientId',
+  appleRefreshToken: 'appleRefreshToken',
   createdAt: 'createdAt'
 };
 
@@ -2622,6 +2636,8 @@ exports.Prisma.ModelName = {
   MediaAsset: 'MediaAsset',
   Deck: 'Deck',
   DeckReport: 'DeckReport',
+  DeckReportTarget: 'DeckReportTarget',
+  DeletedDeckOwner: 'DeletedDeckOwner',
   DeckAuthorBlock: 'DeckAuthorBlock',
   FlashcardVariant: 'FlashcardVariant',
   DeckCard: 'DeckCard',

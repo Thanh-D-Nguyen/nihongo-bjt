@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 653,
-  "openAPIOperations": 653,
+  "sourceRegisteredOperations": 658,
+  "openAPIOperations": 658,
   "verifiedContracts": 0,
   "testEvidencedContracts": 13,
-  "sourceOnlyContracts": 640,
-  "unverifiedContracts": 653,
+  "sourceOnlyContracts": 645,
+  "unverifiedContracts": 658,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -224,7 +224,7 @@
       "testEvidencedContracts": 0
     },
     "Flashcards": {
-      "routes": 28,
+      "routes": 31,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -324,7 +324,7 @@
       "testEvidencedContracts": 0
     },
     "public": {
-      "routes": 2,
+      "routes": 4,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -22121,7 +22121,7 @@
     {
       "method": "POST",
       "path": "/api/admin/privacy/requests/{id}/erasure-confirm",
-      "handler": "adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger)",
+      "handler": "adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger, appleTokens)",
       "family": "Admin / privacy",
       "guards": [
         "adminGuard",
@@ -23726,7 +23726,7 @@
     {
       "method": "POST",
       "path": "/api/auth/apple",
-      "handler": "appleLoginHandler(\n\tdeps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,\n\tdeps.Config.CookieSecure, deps.Config.AppleOAuthClientIDs,\n\tnewAppleJWTVerifier(\"https://appleid.apple.com/auth/keys\", &http.Client{Timeout: 5 * time.Second}).Verify,\n)",
+      "handler": "appleLoginHandler(\n\tdeps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,\n\tdeps.Config.CookieSecure, deps.Config.AppleOAuthClientIDs,\n\tnewAppleJWTVerifier(\"https://appleid.apple.com/auth/keys\", &http.Client{Timeout: 5 * time.Second}).Verify, appleTokens,\n)",
       "family": "Authentication",
       "guards": null,
       "runtimeConditions": [
@@ -23827,7 +23827,7 @@
     {
       "method": "POST",
       "path": "/api/auth/delete",
-      "handler": "deleteAccountHandler(\n\tdeps.DBPool, deps.RateLimiter, deps.Logger,\n)",
+      "handler": "deleteAccountHandler(\n\tdeps.DBPool, deps.RateLimiter, deps.Logger, appleTokens,\n)",
       "family": "Authentication",
       "guards": [
         "authn.CSRFGuard(csrfCfg)",
@@ -24082,7 +24082,7 @@
     {
       "method": "DELETE",
       "path": "/api/auth/identities/{id}",
-      "handler": "deleteLearnerIdentityHandler(deps.DBPool, deps.Logger)",
+      "handler": "deleteLearnerIdentityHandler(deps.DBPool, deps.Logger, appleTokens)",
       "family": "Authentication",
       "guards": [
         "learnerGuard",
@@ -26906,6 +26906,110 @@
       }
     },
     {
+      "method": "GET",
+      "path": "/api/flashcards/author-blocks",
+      "handler": "listAuthorBlocksHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/flashcards/author-blocks",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/flashcards/author-blocks/{authorId}",
+      "handler": "unblockAuthorHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "delete",
+        "openAPIPath": "/api/flashcards/author-blocks/{authorId}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
       "method": "POST",
       "path": "/api/flashcards/cards/from-content",
       "handler": "createCardFromContentHandler(deps.FlashcardDeckStore, deps.Logger)",
@@ -27002,6 +27106,59 @@
       "contract": {
         "method": "post",
         "openAPIPath": "/api/flashcards/cards/suggest",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/flashcards/cards/{cardId}/report",
+      "handler": "reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportCard)",
+      "family": "Flashcards",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "post",
+        "openAPIPath": "/api/flashcards/cards/{cardId}/report",
         "status": "unverified"
       },
       "runtimeAvailability": {
@@ -32889,15 +33046,21 @@
     {
       "method": "GET",
       "path": "/api/public/decks/{token}",
-      "handler": "getPublicDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "handler": "preview",
       "family": "public",
-      "guards": null,
-      "runtimeConditions": [
-        "deps.FlashcardDeckStore != nil"
+      "guards": [
+        "authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)"
       ],
-      "sourceRegistrationCount": 1,
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil",
+        "deps.SessionStore != nil",
+        "additional source registration: deps.FlashcardDeckStore != nil && else: deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 2,
       "authentication": {
-        "guards": [],
+        "guards": [
+          "authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)"
+        ],
         "status": "source-inferred"
       },
       "authorization": {
@@ -32928,7 +33091,115 @@
       },
       "runtimeAvailability": {
         "sourceConditions": [
-          "deps.FlashcardDeckStore != nil"
+          "deps.FlashcardDeckStore != nil",
+          "deps.SessionStore != nil",
+          "additional source registration: deps.FlashcardDeckStore != nil && else: deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/decks/{token}/block-author",
+      "handler": "blockSharedDeckAuthorHandler(deps.FlashcardDeckStore, deps.Logger)",
+      "family": "public",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "post",
+        "openAPIPath": "/api/public/decks/{token}/block-author",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/public/decks/{token}/report",
+      "handler": "reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportSharedDeck)",
+      "family": "public",
+      "guards": [
+        "learnerGuard",
+        "authn.CSRFGuard(csrfCfg)"
+      ],
+      "runtimeConditions": [
+        "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [
+          "learnerGuard",
+          "authn.CSRFGuard(csrfCfg)"
+        ],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "post",
+        "openAPIPath": "/api/public/decks/{token}/report",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
         ],
         "status": "not-runtime-verified"
       }

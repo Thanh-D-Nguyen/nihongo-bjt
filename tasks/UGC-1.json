@@ -1,0 +1,1895 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "UGC-1",
+  "title": "Close UGC moderation and account deletion backend gaps",
+  "start_head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Reject objectionable text and unscreened images before learner publication or link sharing"
+      },
+      {
+        "id": "AC2",
+        "text": "Queue reports for public decks, share tokens and individually visible cards"
+      },
+      {
+        "id": "AC3",
+        "text": "Return 403 for blocked authors on signed-in preview and clone and support list and unblock"
+      },
+      {
+        "id": "AC4",
+        "text": "Delete owned decks and revoke links with the account and revoke available Apple credentials"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "The 112-migration start_head database reproduced all five missing behaviors. With the 113-migration schema installed, base Go binaries also fail all five replay targets. Base deletion returns 200 while two owned deck rows survive. Live old/new/old binaries interoperate on the report queue. A migration run overlapping a legacy token writer waited for the writer, then withdrew the disallowed link.",
+    "rollback_plan": "Expand by adding a related report-target table and keeping the existing report uniqueness and writer intact. Deploy the API after the migration. If needed, roll back the API while keeping the expanded schema and stored credentials. Old binaries cannot discard captured Apple grants. Preserve the encryption key and use a revocation-capable API for those accounts. Back up before migration. Rollback cannot restore erased decks or revoked grants."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "AUTH_SECURITY",
+      "DATABASE"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCBackendHTTP",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver/ugctest",
+      "test": "TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+      "expect": "Apple revocation contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCBackendReports",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCBackendAuthorBlocks",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCBackendAccountDeletion",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/config",
+      "test": "TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+      "expect": "UGC contract:"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-05T11:59:04.856Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-05T11:59:53.885Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-05T11:59:54.618Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T12:01:01.577Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T12:12:45.770Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T12:15:12.433Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T12:18:30.421Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T12:27:46.367Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T12:33:28.938Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T12:41:25.534Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T12:47:27.596Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T12:55:54.441Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T12:56:48.884Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T13:09:11.669Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T13:10:43.289Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T14:04:34.187Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-05T14:08:17.392Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T14:10:14.369Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T14:11:10.159Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T14:16:41.522Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T14:18:02.482Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T14:25:02.719Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T14:25:19.006Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T14:25:53.163Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T14:28:56.035Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T14:29:28.368Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T14:34:55.725Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T14:36:11.415Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T14:36:39.649Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-05T12:01:00.104Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title handler_ugc_backend_test.go:83: UGC contract: POST /api/flashcards/decks returned 201, want 422 (body map[_count:map[cards:0] cardCount:0 createdAt:2026-12-05T21:00:59.834665+09:00 descriptionJa:<nil> descriptionVi:<nil> id:0f…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:"
+      },
+      "fingerprint": "d3d08a734368b08461aa27f389ef8f602baf02e4bc8c61108e1c4e79b838fbd4"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-05T12:12:43.069Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1bfdd5338d4b41e412cf3575b92d7a4f0c5fa04665bc64035caa24f4f44747c3"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-05T12:15:10.078Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 1916,
+        "executed": 1916,
+        "passed": 1911,
+        "failed": 5,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "d72174c0665d154774b153d6a3ba464c2dc9dd17df4aec3db392aa56562e2d1b"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-05T12:16:44.081Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 944,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "35d99bf36057d00cb2871f6e975dd1bcfd6e3e8abbcfa0c16b7a47c9119f2c76"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-05T12:17:49.610Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 13,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title {\"time\":\"2026-12-05T21:17:42.951727+09:00\",\"level\":\"ERROR\",\"msg\":\"create deck\",\"error\":\"flashcarddeck: commit: ERROR: deck text rejected by publication policy (SQLSTATE 23514)\",\"user_id\":\"b73bc151-2158-49c0-bb88-01a974d755e0\"}…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 21:17:48 INFO request method=POST path=/api/auth/apple status=400 duration=330.792µs bytes=28 apple_revocation_test.go:183: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:"
+      },
+      "fingerprint": "0267f06d0a626db5f66a1caa8954934d304903cf1f8555096d8992cc6b9fdbd1"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-05T12:18:27.971Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-05T12:18:33.531Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-05T12:26:44.025Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1916,
+        "executed": 1916,
+        "passed": 1916,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1916 passed, 0 allowed skip(s)",
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-05T12:27:44.400Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-05T12:31:41.907Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ephemeral --sandbox read-only -",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 7,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "tasks/UGC-1.json",
+          "summary": "RED #5 ran against a database with the new screening trigger already installed. Its excerpt shows the trigger rejecting the title, so the test can fail merely because the old handler maps the rejectio…"
+        },
+        {
+          "severity": "blocker",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:131",
+          "summary": "Account deletion can leave owned decks behind. The trigger snapshots existing deck IDs, while private create and clone take no lock on the owner's profile and have no owner foreign key. A request auth…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_privacy.go:405",
+          "summary": "Admin erasure cascades away a stored Apple credential without revoking it. Learner unlink at handler_auth_identity.go:72 also discards the credential, so subsequent self-service deletion cannot revoke…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:17",
+          "summary": "AC1's text screening accepts explicit threats and abuse outside a handful of literal patterns, with no review step before publication. The rejection tests use phrases copied from those patterns. Defin…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/moderation.go:49",
+          "summary": "Public decks moved to draft by the admin transition remain readable through learner list and detail, which exclude only archived decks. The new report and block queries require active status, so a lea…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/decks/shared/[token]/page.tsx:19",
+          "summary": "The signed-in web preview still fetches as anonymous and renders content from a blocked author. Both page rendering and metadata use that fetch. The browser test calls the API directly, so it passes w…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:3",
+          "summary": "The migration makes target_id mandatory and drops the old report conflict constraint in one transaction. Either API version fails report writes against the other schema. Stopping writers avoids the im…"
+        }
+      ],
+      "package_sha256": "7f2d6027b1730f46d6fbd9178391ee8569c64fe36c668dddc412803722832375",
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-05T12:33:26.882Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 13,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title handler_ugc_backend_test.go:95: UGC contract: POST /api/flashcards/decks returned 201, want 422 (body map[_count:map[cards:0] cardCount:0 createdAt:2026-12-05T21:33:20.610173+09:00 descriptionJa:<nil> descriptionVi:<nil> id:a3…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 21:33:25 INFO request method=POST path=/api/auth/apple status=400 duration=258.458µs bytes=28 apple_revocation_test.go:183: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:"
+      },
+      "fingerprint": "4a50d5674998a38941b59e6ab190c672b14380cd7feb6cf24f8a94d8120484ac"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-05T12:41:01.399Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 16,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title handler_ugc_backend_test.go:114: UGC contract: POST /api/flashcards/decks returned 201, want 422 (body map[_count:map[cards:0] cardCount:0 createdAt:2026-12-05T21:40:54.995569+09:00 descriptionJa:<nil> descriptionVi:<nil> id:9…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 21:41:00 INFO request method=POST path=/api/auth/apple status=400 duration=772.667µs bytes=28 apple_revocation_test.go:190: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:178: UGC contract: POST /api/public/decks/VjAUXlQI6-loU9OmqrXHMByB9-NJUldMR2sqzb0X498/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:219: UGC contract: GET /api/public/decks/WQj1R_NNorJbblAd1j-7kVQIUFSfl6ETAyiXjEfMM6I returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/in-flight_private_deck_insert_cannot_survive_deletion handler_ugc_backend_test.go:283: UGC contract: private deck write did not wait for account deletion: <nil> --- FAIL: TestUGCBackendAccountDeletion/in-flight_private_deck_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:"
+      },
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-05T12:41:23.355Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-05T12:41:29.113Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-05T12:46:27.711Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1922,
+        "executed": 1922,
+        "passed": 1922,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1922 passed, 0 allowed skip(s)",
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-05T12:47:25.501Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-05T12:50:03.437Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ephemeral --sandbox read-only -",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 6,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "tasks/UGC-1.json",
+          "summary": "RED #12 uses the pre-change schema, but CI provisions the final schema once and reverts only files for RED. The installed owner guard and deletion trigger already satisfy both TestUGCBackendAccountDel…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:14",
+          "summary": "AC1 treats a non-match against a short literal denylist as clearance. Plain directed threats such as “I will murder you” pass without review. The negative tests exercise phrases already encoded in the…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:27",
+          "summary": "The migration scans existing publications before installing the deck trigger or acquiring a lock that excludes deck writes. During a live rollout, the old API can issue a share token for an unsafe pri…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/moderation.go:64",
+          "summary": "A public deck report submitted after the same reporter’s card or link report was dismissed returns 200 and records a new target, but the kind != \"deck\" condition leaves the parent dismissed and outsid…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_apple_login.go:66",
+          "summary": "Apple exchange consumes the one-time code before the login path resolves and locks the account. If deletion or unlink wins before storeRefreshToken acquires its lock, or the request is canceled after …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/store.go:981",
+          "summary": "The anonymous share preview exposes the author’s stable account UUID as authorId, and foreign deck reads republish the same identifier under that alias. The existing privacy test only forbids the owne…"
+        }
+      ],
+      "package_sha256": "2ea55b18de023773fa99d2568897238c5cd699c2c7ebf09980f39da956b3cabe",
+      "fingerprint": "557f1c67906cb92c7c137a58b79cc23ff71bad0e9f6d62777ee9b8b317b37b8c"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-05T12:56:32.157Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title handler_ugc_backend_test.go:115: UGC contract: POST /api/flashcards/decks returned 201, want 422 (body map[_count:map[cards:0] cardCount:0 createdAt:2026-12-05T21:56:19.57473+09:00 descriptionJa:<nil> descriptionVi:<nil> id:28…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 21:56:29 INFO request method=POST path=/api/auth/apple status=400 duration=674.333µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:179: UGC contract: POST /api/public/decks/oJGl8v19Fo6vpEAG4eygnrSNE2DJsAj2zQrrnRwyfxQ/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:250: UGC contract: GET /api/public/decks/6UAi_ql3t_PGMgfp_KjT4d9jO0Rcc1nKSY9xja53DJs returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/in-flight_private_deck_insert_cannot_survive_deletion handler_ugc_backend_test.go:321: UGC contract: private deck write did not wait for account deletion: <nil> --- FAIL: TestUGCBackendAccountDeletion/in-flight_private_deck_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:"
+      },
+      "fingerprint": "d16c4f3431906e2f0ceed99eac35648e6d4f911ad802848580a4277823e5a5e3"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-05T12:56:45.413Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d16c4f3431906e2f0ceed99eac35648e6d4f911ad802848580a4277823e5a5e3"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-05T12:56:54.420Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "d16c4f3431906e2f0ceed99eac35648e6d4f911ad802848580a4277823e5a5e3"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-05T13:02:15.023Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 5,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/flashcarddeck/store.go:329",
+          "summary": "GetDeck authorizes the viewer in one query and reads cards in a second query that checks only the deck ID. If the owner makes a public deck private and adds rejected content in the same committed edit…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:22",
+          "summary": "AC1 remains unmet. The denylist allows ordinary explicit threats such as 'I want to kill you' to publish immediately. The rejection cases exercise phrases already encoded in the rules. Define the supp…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_admin_flashcard_reports.go:159",
+          "summary": "A moderation removal only sets status to archived and leaves the share token intact. The learner sync path can reactivate an archived deck with a newer edit, restoring the same public link for content…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:166",
+          "summary": "The documented API rollback reopens AC4. The profile-delete trigger records a digest, while only the new handlers call purge_account_decks. An old binary on the expanded schema can return successful d…"
+        },
+        {
+          "severity": "blocker",
+          "file": "tasks/UGC-1.json",
+          "summary": "The checkout matches the package fingerprint, but the latest passing Go and frontend suites are bound to an earlier fingerprint. Both required gates remain stale and need fresh evidence for the final …"
+        }
+      ],
+      "package_sha256": "facd00f6a0f52854ea6a5c062659d1fbff0e54febf2d7b7534a6b7ba7148e3aa",
+      "fingerprint": "d16c4f3431906e2f0ceed99eac35648e6d4f911ad802848580a4277823e5a5e3"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-05T13:09:02.258Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title {\"time\":\"2026-12-05T22:08:38.244651+09:00\",\"level\":\"ERROR\",\"msg\":\"create deck\",\"error\":\"flashcarddeck: commit: ERROR: deck text rejected by publication policy (SQLSTATE 23514)\",\"user_id\":\"1a1d22d0-3bf8-491a-bfbf-b53632b45db2\"}…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 22:08:58 INFO request method=POST path=/api/auth/apple status=400 duration=378.625µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:240: UGC contract: POST /api/public/decks/mQDyOKqK_XYFED-pa7RWoXGXe-i-x-h2HanzjP5WXrk/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:311: UGC contract: GET /api/public/decks/EymgMXmrobvCiKD62cbzBOxhnR8hqVTpgupGDHmfujc returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications --- PASS: TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications (0.72s) === RUN TestUGCBackendAccountDeletion/preserve_account_when_a_captured_Apple_g…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:"
+      },
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-05T13:09:59.442Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title handler_ugc_backend_test.go:115: UGC contract: POST /api/flashcards/decks returned 201, want 422 (body map[_count:map[cards:0] cardCount:0 createdAt:2026-12-05T22:09:42.554261+09:00 descriptionJa:<nil> descriptionVi:<nil> id:0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 22:09:57 INFO request method=POST path=/api/auth/apple status=400 duration=361.833µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:240: UGC contract: POST /api/public/decks/eAT7l2dCEMiksPzbpfjVteBgxT1Q0ryJrlmBmoMMps4/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:311: UGC contract: GET /api/public/decks/bicZB6A7wKPcl7uPJj37yXYTRIzAaMNCjx5TsV1KJGo returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications handler_ugc_backend_test.go:365: UGC contract: GET /api/flashcards/decks/5132a6ed-256b-4955-8a52-d1c1296b765e returned 200, want 404 (body map[_count:map[cards:1] cardCount:1 …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:"
+      },
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-05T13:10:24.408Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-05T13:11:14.956Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-05T14:03:40.012Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1925,
+        "executed": 1925,
+        "passed": 1925,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1925 passed, 0 allowed skip(s)",
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-05T14:04:31.927Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-05T14:06:26.268Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_deck.go",
+          "summary": "syncUpsertDeckHandler does not map IsPublicationRejected: iOS sync that publishes rejected text or touches a public deck with any primary image gets an uncoded HTTP 500 (likely retried forever), so AC…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_apple_login.go",
+          "summary": "A request with authorizationCode returns 503 when Apple client secrets are not configured or lack the audience, blocking Apple sign-in on optional config instead of falling back to a session without t…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/server.go",
+          "summary": "Invalid APPLE_OAUTH_* config is only logged; the router runs without revocation and users with stored grants get 503 on account deletion until fixed; fail at startup instead"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/apple_oauth.go",
+          "summary": "exchange requires Apple's /auth/token id_token to carry the same hashed nonce, fresh iat and verified email; the mock always does, real Apple behavior is unverified and could reject every exchange wit…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_admin_flashcards.go",
+          "summary": "Admin transition of a taken-down deck to active now violates ugc_removed_deck_publication and returns a generic 500 instead of 409"
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "Withdrawal also makes ownerless (curated) public decks with images private, leaving them unreachable by anyone; confirm product intent"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/moderation.go",
+          "summary": "ListAuthorBlocks returns the blocked author's display_name, which public deck APIs did not show before; confirm it is intended"
+        }
+      ],
+      "package_sha256": "4d576f5d7b72f2a7e7be0d2013a38d12da1c60aaf277c0886489b7cdc2ffa8d5",
+      "fingerprint": "be57ab062194e993d0219e98be77eff7b551d05fe5a07ecfb7c88a8b20d2d04f"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-05T14:08:15.055Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestUGCAppleLoginWithoutTokenServiceSkipsCapture)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/handler_ugc_backend_test.go:478:24: undefined: newAppleOAuth internal/httpserver/handler_ugc_backend_test.go:482:44: undefined: appleOAuth internal/httpser…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion apple_revocation_test.go:53: TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh --- FAIL: TestAppleAuthorizationCodeRevokedOnAccountDeletion (0.00s)",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"TEST_DATABASE_URL\")"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/handler_ugc_backend_test.go:478:24: undefined: newAppleOAuth internal/httpserver/handler_ugc_backend_test.go:482:44: undefined: appleOAuth internal/httpser…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/handler_ugc_backend_test.go:478:24: undefined: newAppleOAuth internal/httpserver/handler_ugc_backend_test.go:482:44: undefined: appleOAuth internal/httpser…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/handler_ugc_backend_test.go:478:24: undefined: newAppleOAuth internal/httpserver/handler_ugc_backend_test.go:482:44: undefined: appleOAuth internal/httpser…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCAppleLoginWithoutTokenServiceSkipsCapture",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/handler_ugc_backend_test.go:478:24: undefined: newAppleOAuth internal/httpserver/handler_ugc_backend_test.go:482:44: undefined: appleOAuth internal/httpser…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:",
+        "go:./internal/httpserver:TestUGCAppleLoginWithoutTokenServiceSkipsCapture": "UGC contract:"
+      },
+      "fingerprint": "323e929a07b577ac88add024d77e5794c24d76d6ff32ab7d719eadba91d8cf42"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-05T14:09:21.298Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestUGCAppleLoginWithoutTokenServiceSkipsCapture|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title {\"time\":\"2026-12-05T23:09:14.332507+09:00\",\"level\":\"ERROR\",\"msg\":\"create deck\",\"error\":\"flashcarddeck: commit: ERROR: deck text rejected by publication policy (SQLSTATE 23514)\",\"user_id\":\"856045f4-e336-4cca-b9a5-19f0ab5e0d7a\"}…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 23:09:19 INFO request method=POST path=/api/auth/apple status=400 duration=284.417µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:240: UGC contract: POST /api/public/decks/PNG9bIhgoDCnpBnw-Sc1-DA3hbfTPWd3GLZznXJuWQg/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:311: UGC contract: GET /api/public/decks/gWViV-nz9pSYcFQUvP0cd-L-8xuLQNNsYq_5jUDn_0U returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications --- PASS: TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications (0.05s) === RUN TestUGCBackendAccountDeletion/preserve_account_when_a_captured_Apple_g…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCAppleLoginWithoutTokenServiceSkipsCapture",
+          "outcome": "NOT_FOUND",
+          "excerpt": "FAIL FAIL github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver 1.192s",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig === RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig/empty_secret_map config_test.go:395: UGC contract: invalid Apple OAuth token config must fail startup, got <nil> --- FAIL: TestLoad_RejectsInvalidAppleOAuthTokenConfig/empty_secret_map (0.00s) =…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck 2026/12/05 23:09:14 INFO request method=POST path=/api/admin/flashcards/reports/3fde9540-d6fa-4c62-9b67-68a8d139ed02/review status=401 duration=184.875µs bytes=25 2026/12/05 23:09:14 INFO request method=POST path=/api/admin/flas…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:",
+        "go:./internal/httpserver:TestUGCAppleLoginWithoutTokenServiceSkipsCapture": "UGC contract:",
+        "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig": "UGC contract:",
+        "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck": "UGC contract:"
+      },
+      "fingerprint": "e106a6a2bd6b2895f4fa3185d4e419734805dd41403c86142378af5b74ff03ef"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-05T14:10:11.950Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title {\"time\":\"2026-12-05T23:10:05.147011+09:00\",\"level\":\"ERROR\",\"msg\":\"create deck\",\"error\":\"flashcarddeck: commit: ERROR: deck text rejected by publication policy (SQLSTATE 23514)\",\"user_id\":\"d1d2d201-93f9-4446-8510-9ed809b730b3\"}…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 23:10:10 INFO request method=POST path=/api/auth/apple status=400 duration=254.625µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:240: UGC contract: POST /api/public/decks/ijGAW6-02u7BtZX8ri3YgJLMHVUk98_caV7_alBMkQg/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:311: UGC contract: GET /api/public/decks/7m7tqefPThWq54-pCIxly24AgTBSjCeyqNO3u3tKaE0 returned 200, want 403 (body map[cardCount:1 cloneCount:0 descriptionJa:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications --- PASS: TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications (0.05s) === RUN TestUGCBackendAccountDeletion/preserve_account_when_a_captured_Apple_g…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig === RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig/empty_secret_map config_test.go:395: UGC contract: invalid Apple OAuth token config must fail startup, got <nil> --- FAIL: TestLoad_RejectsInvalidAppleOAuthTokenConfig/empty_secret_map (0.00s) =…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck 2026/12/05 23:10:05 INFO request method=POST path=/api/admin/flashcards/reports/2c3f118b-882a-4608-afc6-9f0a3c9fb7c9/review status=401 duration=162.375µs bytes=25 2026/12/05 23:10:05 INFO request method=POST path=/api/admin/flas…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:",
+        "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig": "UGC contract:",
+        "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck": "UGC contract:"
+      },
+      "fingerprint": "e106a6a2bd6b2895f4fa3185d4e419734805dd41403c86142378af5b74ff03ef"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-05T14:11:07.744Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9651cdecd63d5df6b587cafedc6f288d3349bf3707876f83d155067368fc48cf"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-05T14:16:38.969Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1933,
+        "executed": 1933,
+        "passed": 1933,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1933 passed, 0 allowed skip(s)",
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-05T14:17:35.093Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-05T14:17:59.453Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-05T14:24:05.628Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 1,
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-05T14:24:40.030Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 1,
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-05T14:24:59.513Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-05T14:25:16.663Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 1,
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-05T14:25:50.426Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-05T14:27:46.283Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_deck.go",
+          "summary": "syncUpsertDeckHandler does not map the new ugc_publication_screening deferred-trigger rejection; sync of a public deck with rejected text or a primary image now returns an uncoded HTTP 500 (previously…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/apple_oauth.go",
+          "summary": "Code exchange re-verifies Apple's token-endpoint id_token with the original nonce/iat/email; unverified against real Apple. If Apple omits these, every login that sends authorizationCode returns 401. …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/moderation.go",
+          "summary": "report() excludes authors the reporter already blocked, so block-then-report returns 404."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_admin_flashcards.go",
+          "summary": "Admin transition to active for content failing screening raises the deferred ugc_publication_screening error at commit and returns 500 instead of a mapped 409/422."
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "deleted_deck_owner retains sha256(user UUID) indefinitely after erasure, allowing deletion confirmation for known UUIDs; moderation_id volatile default forces a full user_profile rewrite under exclusi…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/apple_oauth.go",
+          "summary": "If Apple config is later removed entirely, any account with a stored grant permanently gets 503 on deletion/erasure; only documented, not enforced."
+        }
+      ],
+      "package_sha256": "71ac01467b1149a62400a334c8264f339a6806d8c2b78cb4be6058770e8693ba",
+      "fingerprint": "7fb1cca6e08b3c5b863fbd679843e03ef9eea83f0c945e6a9fa2d28e5b13f6da"
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-05T14:28:53.593Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 18,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendHTTP === RUN TestUGCBackendHTTP/reject_public_title {\"time\":\"2026-12-05T23:28:46.600116+09:00\",\"level\":\"ERROR\",\"msg\":\"create deck\",\"error\":\"flashcarddeck: commit: ERROR: deck text rejected by publication policy (SQLSTATE 23514)\",\"user_id\":\"4eab7746-5d0e-4d53-9ee0-9449a20ec323\"}…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAppleAuthorizationCodeRevokedOnAccountDeletion 2026/12/05 23:28:51 INFO request method=POST path=/api/auth/apple status=400 duration=262.167µs bytes=28 apple_revocation_test.go:191: Apple revocation contract: /api/auth/apple returned 400, want 401 --- FAIL: TestAppleAuthorizationCodeRevo…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendReports === RUN TestUGCBackendReports/report_shared_deck_and_card handler_ugc_backend_test.go:240: UGC contract: POST /api/public/decks/yJK34WKfFpplqrJg3U45dXL70O_HJgqxwmNC0gnIYkU/report returned 404, want 401 (body map[]) --- FAIL: TestUGCBackendReports/report_shared_deck_and_…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAuthorBlocks === RUN TestUGCBackendAuthorBlocks/block_preview_and_clone_and_manage_blocks handler_ugc_backend_test.go:313: UGC contract: POST /api/public/decks/tPCBLGu0rsZGE8WaIvXwiZThg6pcbWEq7S_neOxQy64/report returned 404, want 200 (body map[]) --- FAIL: TestUGCBackendAuthorB…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications --- PASS: TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications (0.06s) === RUN TestUGCBackendAccountDeletion/preserve_account_when_a_captured_Apple_g…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig === RUN TestLoad_RejectsInvalidAppleOAuthTokenConfig/malformed_secrets config_test.go:395: UGC contract: invalid Apple OAuth token config must fail startup, got <nil> --- FAIL: TestLoad_RejectsInvalidAppleOAuthTokenConfig/malformed_secrets (0.00s)…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck 2026/12/05 23:28:46 INFO request method=POST path=/api/admin/flashcards/reports/13ad97be-3511-47e0-bae0-ba3fc5897b7b/review status=401 duration=274.417µs bytes=25 2026/12/05 23:28:46 INFO request method=POST path=/api/admin/flas…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendHTTP": "UGC contract:",
+        "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion": "Apple revocation contract:",
+        "go:./internal/httpserver:TestUGCBackendReports": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAuthorBlocks": "UGC contract:",
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:",
+        "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig": "UGC contract:",
+        "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck": "UGC contract:"
+      },
+      "fingerprint": "91c01e217c8a5b4e88f8df6a57e24789ab4ff83940ebb0bcaa2bc737159f8c74"
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-05T14:29:25.949Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2a8cb36e621dd316ab8d87fc555d91ccca3aaef8179f3099787a83e8626e292d"
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-05T14:34:53.227Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1933,
+        "executed": 1933,
+        "passed": 1933,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1933 passed, 0 allowed skip(s)",
+      "fingerprint": "2f159460ecc5b4f83ba05ada05116f34bba3f96ef82dc672153a2eae1de5ce07"
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-05T14:35:43.439Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2f159460ecc5b4f83ba05ada05116f34bba3f96ef82dc672153a2eae1de5ce07"
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-05T14:36:08.824Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendHTTP|TestUGCBackendReports|TestUGCBackendAuthorBlocks|TestUGCBackendAccountDeletion|TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAppleAuthorizationCodeRevokedOnAccountDeletion)$ ./internal/httpserver/ugctest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_RejectsInvalidAppleOAuthTokenConfig)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendHTTP",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver/ugctest:TestAppleAuthorizationCodeRevokedOnAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendReports",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAuthorBlocks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/config:TestLoad_RejectsInvalidAppleOAuthTokenConfig",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2f159460ecc5b4f83ba05ada05116f34bba3f96ef82dc672153a2eae1de5ce07"
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-05T14:36:37.285Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "pnpm test:e2e --config playwright.staging.config.ts e2e/ugc-backend.spec.ts",
+      "exit_code": 0,
+      "fingerprint": "2f159460ecc5b4f83ba05ada05116f34bba3f96ef82dc672153a2eae1de5ce07"
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-05T14:39:25.245Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_deck.go",
+          "summary": "syncUpsertDeckHandler does not map IsPublicationRejected; the migration withdraws unsafe public decks, so a stale iOS sync pushing visibility=public (or any sync publishing rejected text or images) no…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/apple_oauth.go",
+          "summary": "exchange re-verifies Apple's /auth/token id_token with the original nonce, iat freshness and verified email; only the mock proves this. If real Apple differs, every login sending authorizationCode ret…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/apple_oauth.go",
+          "summary": "storeRefreshToken overwrites an existing stored refresh token on re-login without revoking the previous grant."
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "Unbounded Japanese pattern '死ね' rejects ordinary conjugations (死ねば, 死ねない) common in learning decks."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/store.go",
+          "summary": "ShareDeck now returns 403 not-owner for draft decks and bumps updated_at even when a token already exists."
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "check_ugc_publication raises foreign_key_violation for a missing owner; handlers do not map it, so it surfaces as 500."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/ugctest/apple_revocation_test.go",
+          "summary": "Tests take ACCESS EXCLUSIVE locks (LOCK media.asset, ALTER TABLE auth.identity_provider_account) on the shared test DB; risk of cross-package stalls or flakes."
+        }
+      ],
+      "package_sha256": "c24d13801eba0ddd9d6e5e399cbc17b4ba6a4bd83016567abdd9329d44a50a7f",
+      "fingerprint": "2f159460ecc5b4f83ba05ada05116f34bba3f96ef82dc672153a2eae1de5ce07"
+    }
+  ],
+  "closed": null
+}

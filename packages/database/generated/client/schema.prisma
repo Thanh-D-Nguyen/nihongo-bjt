@@ -525,23 +525,43 @@ model Deck {
 }
 
 model DeckReport {
-  id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  reporterUserId String      @map("reporter_user_id") @db.Uuid
-  deckId         String      @map("deck_id") @db.Uuid
-  reason         String      @db.VarChar(16)
-  status         String      @default("pending") @db.VarChar(16)
-  createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  reviewedBy     String?     @map("reviewed_by") @db.Uuid
-  reviewedAt     DateTime?   @map("reviewed_at") @db.Timestamptz(6)
-  reviewNote     String?     @map("review_note")
-  reporter       UserProfile @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
-  deck           Deck        @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  reviewer       AdminActor? @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterUserId String             @map("reporter_user_id") @db.Uuid
+  deckId         String             @map("deck_id") @db.Uuid
+  reason         String             @db.VarChar(16)
+  status         String             @default("pending") @db.VarChar(16)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedBy     String?            @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  reviewNote     String?            @map("review_note")
+  reporter       UserProfile        @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
+  deck           Deck               @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  reviewer       AdminActor?        @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  targets        DeckReportTarget[]
 
   @@unique([reporterUserId, deckId, reason])
   @@index([status, createdAt], map: "idx_deck_report_review_queue")
   @@map("deck_report")
   @@schema("ops")
+}
+
+model DeckReportTarget {
+  reportId   String     @map("report_id") @db.Uuid
+  targetType String     @map("target_type") @db.VarChar(16)
+  targetId   String     @map("target_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  report     DeckReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, targetType, targetId])
+  @@map("deck_report_target")
+  @@schema("ops")
+}
+
+model DeletedDeckOwner {
+  ownerDigest Bytes @id @map("owner_digest")
+
+  @@map("deleted_deck_owner")
+  @@schema("learning")
 }
 
 model DeckAuthorBlock {
@@ -596,6 +616,7 @@ model DeckCard {
 
   @@unique([deckId, cardId], map: "uq_deck_card_card")
   @@index([deckId, updatedAt, id], map: "idx_deck_card_deck_updated")
+  @@index([cardId], map: "idx_deck_card_card_id")
   @@map("deck_card")
   @@schema("learning")
 }
@@ -1258,6 +1279,7 @@ model AdminAuditEvent {
 }
 
 model UserProfile {
+  moderationId              String                    @unique(map: "user_profile_moderation_id_key") @default(dbgenerated("gen_random_uuid()")) @map("moderation_id") @db.Uuid
   id                        String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   keycloakSubject           String?                   @unique @map("keycloak_subject")
   email                     String?                   @unique
@@ -2235,15 +2257,17 @@ model AdImpression {
 
 // --- Social auth (OAuth provider accounts) ---
 
-/// Linked social accounts; do not store provider access/refresh tokens.
+/// Linked social accounts. Apple refresh credentials are encrypted for account deletion.
 model IdentityProviderAccount {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String      @map("user_id") @db.Uuid
-  provider        String      @db.VarChar(32)
-  providerSubject String      @map("provider_subject") @db.VarChar(255)
-  emailAtLink     String?     @map("email_at_link") @db.VarChar(255)
-  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  user            UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String      @map("user_id") @db.Uuid
+  provider          String      @db.VarChar(32)
+  providerSubject   String      @map("provider_subject") @db.VarChar(255)
+  emailAtLink       String?     @map("email_at_link") @db.VarChar(255)
+  appleClientId     String?     @map("apple_client_id")
+  appleRefreshToken Bytes?      @map("apple_refresh_token")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user              UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerSubject], map: "uq_idp_provider_subject")
   @@index([userId], map: "idx_idp_user")

@@ -14784,6 +14784,9 @@
           }
         ],
         "responses": {
+          "503": {
+            "description": "Stored Apple grant could not be revoked. Retry the operation."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
@@ -14802,7 +14805,7 @@
             "authz.RequireAnyPermission(deps.RBACStore, privacyManagers)",
             "authn.CSRFGuard(csrfCfg)"
           ],
-          "handler": "adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger)",
+          "handler": "adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger, appleTokens)",
           "runtimeConditions": [
             "deps.DBPool != nil && deps.SessionStore != nil && deps.RBACStore != nil"
           ]
@@ -15716,6 +15719,11 @@
               "schema": {
                 "additionalProperties": false,
                 "properties": {
+                  "authorizationCode": {
+                    "description": "Fresh Apple authorization code from the same credential. When present, the server exchanges it for a revocable token.",
+                    "maxLength": 2048,
+                    "type": "string"
+                  },
                   "idToken": {
                     "description": "Identity token issued by Apple AuthenticationServices.",
                     "maxLength": 4000,
@@ -15786,7 +15794,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "appleLoginHandler(\n\tdeps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,\n\tdeps.Config.CookieSecure, deps.Config.AppleOAuthClientIDs,\n\tnewAppleJWTVerifier(\"https://appleid.apple.com/auth/keys\", &http.Client{Timeout: 5 * time.Second}).Verify,\n)",
+          "handler": "appleLoginHandler(\n\tdeps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,\n\tdeps.Config.CookieSecure, deps.Config.AppleOAuthClientIDs,\n\tnewAppleJWTVerifier(\"https://appleid.apple.com/auth/keys\", &http.Client{Timeout: 5 * time.Second}).Verify, appleTokens,\n)",
           "runtimeConditions": [
             "deps.DBPool != nil && deps.SessionStore != nil"
           ]
@@ -15826,12 +15834,49 @@
     "/api/auth/delete": {
       "post": {
         "operationId": "postApiAuthDelete",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
         "responses": {
-          "default": {
-            "description": "Response schema is not yet verified; see the route inventory."
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Account, session and owned decks deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "503": {
+            "description": "Stored Apple grant could not be revoked. The deletion can be retried."
           }
         },
-        "summary": "Source-discovered route handled by deleteAccountHandler(\n\tdeps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,\n)",
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Delete the current learner account and owned decks",
         "tags": [
           "Authentication"
         ],
@@ -15844,7 +15889,7 @@
             "authn.CSRFGuard(csrfCfg)",
             "authn.LearnerGuard(deps.SessionStore, guardCfg)"
           ],
-          "handler": "deleteAccountHandler(\n\tdeps.DBPool, deps.RateLimiter, deps.Logger,\n)",
+          "handler": "deleteAccountHandler(\n\tdeps.DBPool, deps.RateLimiter, deps.Logger, appleTokens,\n)",
           "runtimeConditions": [
             "deps.CredentialStore != nil && deps.ProfileStore != nil && deps.SessionStore != nil"
           ]
@@ -16042,6 +16087,9 @@
           }
         ],
         "responses": {
+          "503": {
+            "description": "Stored Apple grant could not be revoked. Retry the operation."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
@@ -16059,7 +16107,7 @@
             "learnerGuard",
             "authn.CSRFGuard(csrfCfg)"
           ],
-          "handler": "deleteLearnerIdentityHandler(deps.DBPool, deps.Logger)",
+          "handler": "deleteLearnerIdentityHandler(deps.DBPool, deps.Logger, appleTokens)",
           "runtimeConditions": [
             "deps.DBPool != nil && deps.SessionStore != nil"
           ]
@@ -17845,10 +17893,169 @@
         }
       }
     },
+    "/api/flashcards/author-blocks": {
+      "get": {
+        "operationId": "getApiFlashcardsAuthorBlocks",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "blocks": {
+                      "items": {
+                        "properties": {
+                          "authorId": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "createdAt": {
+                            "format": "date-time",
+                            "type": "string"
+                          },
+                          "displayName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "authorId",
+                          "displayName",
+                          "createdAt"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "blocks"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Blocked authors."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          }
+        },
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "List the current learner’s blocked authors",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard"
+          ],
+          "handler": "listAuthorBlocksHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/author-blocks/{authorId}": {
+      "delete": {
+        "operationId": "deleteApiFlashcardsAuthorBlocksbyAuthorId",
+        "parameters": [
+          {
+            "description": "Opaque moderation identifier returned by deck and block-list APIs.",
+            "in": "path",
+            "name": "authorId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Block removed or already absent."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          }
+        },
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Unblock an author for the current learner",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "unblockAuthorHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
     "/api/flashcards/cards/from-content": {
       "post": {
         "operationId": "postApiFlashcardsCardsFromContent",
         "responses": {
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "deck_publication_rejected"
+                      ],
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Content rejected by the deck publication policy."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
@@ -17895,6 +18102,118 @@
             "authn.CSRFGuard(csrfCfg)"
           ],
           "handler": "suggestCardsHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/flashcards/cards/{cardId}/report": {
+      "post": {
+        "operationId": "postApiFlashcardsCardsbyCardIdReport",
+        "parameters": [
+          {
+            "description": "Card variant ID returned by the deck API.",
+            "in": "path",
+            "name": "cardId",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "deckId": {
+                    "description": "Containing deck shown to the learner. Supply this for card variants that appear in multiple decks.",
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "reason": {
+                    "enum": [
+                      "spam",
+                      "abuse",
+                      "sexual",
+                      "other"
+                    ],
+                    "type": "string"
+                  },
+                  "shareToken": {
+                    "description": "Required for a card accessed through a private link.",
+                    "maxLength": 64,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Report accepted or previously submitted."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        },
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Report a card visible through a public deck or active share link",
+        "tags": [
+          "Flashcards"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportCard)",
           "runtimeConditions": [
             "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
           ]
@@ -17995,6 +18314,31 @@
           "403": {
             "$ref": "#/components/responses/Error403"
           },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "deck_publication_rejected"
+                      ],
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Content rejected by the deck publication policy."
+          },
           "500": {
             "$ref": "#/components/responses/Error500"
           }
@@ -18041,6 +18385,9 @@
           }
         ],
         "responses": {
+          "403": {
+            "description": "The learner blocked the author or the request failed CSRF validation."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
@@ -18254,6 +18601,31 @@
           },
           "403": {
             "$ref": "#/components/responses/Error403"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "deck_publication_rejected"
+                      ],
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Content rejected by the deck publication policy."
           },
           "500": {
             "$ref": "#/components/responses/Error500"
@@ -18481,6 +18853,31 @@
           }
         ],
         "responses": {
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "code": {
+                      "enum": [
+                        "deck_publication_rejected"
+                      ],
+                      "type": "string"
+                    },
+                    "error": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "error"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Content rejected by the deck publication policy."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
@@ -21745,10 +22142,11 @@
     },
     "/api/public/decks/{token}": {
       "get": {
+        "description": "Pass a learner session to apply that learner’s author blocks. Responses use Cache-Control: no-store.",
         "operationId": "getApiPublicDecksbyToken",
         "parameters": [
           {
-            "description": "Path token; application-level format and validation are unverified.",
+            "description": "Active deck share token.",
             "in": "path",
             "name": "token",
             "required": true,
@@ -21758,11 +22156,94 @@
           }
         ],
         "responses": {
-          "default": {
-            "description": "Response schema is not yet verified; see the route inventory."
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "authorId": {
+                      "description": "Opaque moderation identifier for signed-in viewers. Omitted for anonymous previews.",
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "cardCount": {
+                      "type": "integer"
+                    },
+                    "cloneCount": {
+                      "type": "integer"
+                    },
+                    "descriptionJa": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "descriptionVi": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "sampleCards": {
+                      "items": {
+                        "properties": {
+                          "frontText": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "reading": {
+                            "nullable": true,
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "frontText",
+                          "reading"
+                        ],
+                        "type": "object"
+                      },
+                      "type": "array"
+                    },
+                    "titleJa": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "titleVi": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "titleVi",
+                    "titleJa",
+                    "descriptionVi",
+                    "descriptionJa",
+                    "cardCount",
+                    "cloneCount",
+                    "sampleCards"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Shared deck preview."
+          },
+          "403": {
+            "description": "The signed-in learner blocked the author."
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
           }
         },
-        "summary": "Source-discovered route handled by getPublicDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+        "security": [
+          {},
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Preview a shared deck",
         "tags": [
           "public"
         ],
@@ -21771,10 +22252,189 @@
           "status": "unverified"
         },
         "x-route-source": {
-          "guards": null,
-          "handler": "getPublicDeckHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "guards": [
+            "authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)"
+          ],
+          "handler": "preview",
           "runtimeConditions": [
-            "deps.FlashcardDeckStore != nil"
+            "deps.FlashcardDeckStore != nil",
+            "deps.SessionStore != nil",
+            "additional source registration: deps.FlashcardDeckStore != nil && else: deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/public/decks/{token}/block-author": {
+      "post": {
+        "operationId": "postApiPublicDecksbyTokenBlockAuthor",
+        "parameters": [
+          {
+            "description": "Active deck share token.",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Author blocked or already blocked."
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        },
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Block the author of an active shared deck",
+        "tags": [
+          "public"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "blockSharedDeckAuthorHandler(deps.FlashcardDeckStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
+          ]
+        }
+      }
+    },
+    "/api/public/decks/{token}/report": {
+      "post": {
+        "operationId": "postApiPublicDecksbyTokenReport",
+        "parameters": [
+          {
+            "description": "Active deck share token.",
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Origin"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "reason": {
+                    "enum": [
+                      "spam",
+                      "abuse",
+                      "sexual",
+                      "other"
+                    ],
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "success"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Report accepted or previously submitted."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "401": {
+            "$ref": "#/components/responses/Error401"
+          },
+          "403": {
+            "$ref": "#/components/responses/Error403"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          }
+        },
+        "security": [
+          {
+            "learnerCookie": []
+          },
+          {
+            "learnerSession": []
+          }
+        ],
+        "summary": "Report a deck using an active share token",
+        "tags": [
+          "public"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": [
+            "learnerGuard",
+            "authn.CSRFGuard(csrfCfg)"
+          ],
+          "handler": "reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportSharedDeck)",
+          "runtimeConditions": [
+            "deps.FlashcardDeckStore != nil && deps.SessionStore != nil"
           ]
         }
       }

@@ -15,6 +15,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
@@ -291,7 +292,12 @@ func adminFlashcardDeckTransitionHandler(db *pgxpool.Pool, logger *slog.Logger) 
 		if req.Next == "archived" {
 			_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1, visibility='private', share_token=NULL, admin_takedown_at=NOW() WHERE id=$2", req.Next, id)
 		} else {
-			_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1, admin_takedown_at=NULL WHERE id=$2", req.Next, id)
+			_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1 WHERE id=$2", req.Next, id)
+		}
+		var pgErr *pgconn.PgError
+		if errors.As(err, &pgErr) && pgErr.ConstraintName == "ugc_removed_deck_publication" {
+			writeJSONError(w, "deck was removed by moderation and cannot be republished", http.StatusConflict)
+			return
 		}
 		if err != nil {
 			logger.Error("transition deck", "error", err)
@@ -313,7 +319,12 @@ VALUES ($1,$2,$3,'learning.deck',$4,$5,$6,NOW())`,
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
+		// Publication screening is deferred to commit; republishing content that
+		// fails it is a client-visible rejection, not a server error.
 		if err := tx.Commit(r.Context()); err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			logger.Error("commit deck transition", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return

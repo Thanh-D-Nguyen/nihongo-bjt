@@ -1,13 +1,16 @@
 package httpserver
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"log/slog"
 	"net/http"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
 )
@@ -57,7 +60,11 @@ func listLearnerIdentitiesHandler(db *pgxpool.Pool, logger *slog.Logger) http.Ha
 	}
 }
 
-func deleteLearnerIdentityHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+func deleteLearnerIdentityHandler(db *pgxpool.Pool, logger *slog.Logger, tokenServices ...*appleOAuth) http.HandlerFunc {
+	var oauth *appleOAuth
+	if len(tokenServices) > 0 {
+		oauth = tokenServices[0]
+	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, ok := authn.GetLearnerIdentity(r.Context())
 		if !ok {
@@ -69,14 +76,47 @@ func deleteLearnerIdentityHandler(db *pgxpool.Pool, logger *slog.Logger) http.Ha
 			writeJSONError(w, "invalid identity id", http.StatusBadRequest)
 			return
 		}
-		result, err := db.Exec(r.Context(), `DELETE FROM auth.identity_provider_account WHERE id=$1 AND user_id=$2`, id, identity.UserID)
+		ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
+		defer cancel()
+		tx, err := db.Begin(ctx)
 		if err != nil {
-			logger.Error("delete learner identity", "error", err, "user_id", identity.UserID, "identity_id", id)
+			logger.Error("begin learner identity deletion", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		defer tx.Rollback(ctx)
+		var lockedUserID string
+		err = tx.QueryRow(ctx, `SELECT id FROM profile.user_profile WHERE id=$1 FOR UPDATE`, identity.UserID).Scan(&lockedUserID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			writeJSONError(w, "not found", http.StatusNotFound)
+			return
+		}
+		if err == nil {
+			canonicalID := id.String()
+			err = oauth.revokeStored(ctx, tx, lockedUserID, &canonicalID)
+		}
+		if err != nil {
+			if errors.Is(err, errAppleRevocationUnavailable) {
+				writeJSONError(w, "Apple token revocation temporarily unavailable", http.StatusServiceUnavailable)
+			} else {
+				logger.Error("prepare learner identity deletion", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+			}
+			return
+		}
+		result, err := tx.Exec(ctx, `DELETE FROM auth.identity_provider_account WHERE id=$1 AND user_id=$2`, id, lockedUserID)
+		if err != nil {
+			logger.Error("delete learner identity", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
 		if result.RowsAffected() == 0 {
 			writeJSONError(w, "not found", http.StatusNotFound)
+			return
+		}
+		if err := tx.Commit(ctx); err != nil {
+			logger.Error("commit learner identity deletion", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
 		w.WriteHeader(http.StatusNoContent)

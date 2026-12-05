@@ -22,6 +22,7 @@ import (
 var errInvalidAppleToken = errors.New("invalid Apple identity token")
 
 type appleIdentity struct {
+	Audience string
 	Subject  string
 	Email    string
 	Verified bool
@@ -175,5 +176,5 @@ func (v *appleJWTVerifier) Verify(ctx context.Context, idToken string, audienceI
 			return invalid, errInvalidAppleToken
 		}
 	}
-	return appleIdentity{Subject: claims.Subject, Email: email, Verified: true}, nil
+	return appleIdentity{Audience: claims.Audience, Subject: claims.Subject, Email: email, Verified: true}, nil
 }

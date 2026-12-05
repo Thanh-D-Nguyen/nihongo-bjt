@@ -3,11 +3,13 @@ package httpserver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
 	"testing"
 
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 )
 
@@ -19,7 +21,8 @@ func TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck(t *testing.
 	author := newUUID(t)
 	seedActiveUser(t, db, author, "Flagged author", fmt.Sprintf("flagged-%s@example.test", author), "")
 	var deckID, reportID string
-	if err := db.QueryRow(context.Background(), `INSERT INTO learning.deck(owner_user_id,title_vi,visibility,status,updated_at) VALUES ($1,'Reported deck','public','active',NOW()) RETURNING id::text`, author).Scan(&deckID); err != nil {
+	shareToken := newUUID(t)
+	if err := db.QueryRow(context.Background(), `INSERT INTO learning.deck(owner_user_id,title_vi,visibility,status,share_token,updated_at) VALUES ($1,'Reported deck','public','active',$2,NOW()) RETURNING id::text`, author, shareToken).Scan(&deckID); err != nil {
 		t.Fatal(err)
 	}
 	if err := flashcarddeck.NewStore(db).ReportDeck(context.Background(), reporter, deckID, "spam"); err != nil {
@@ -103,6 +106,38 @@ func TestAdminFlashcardReportsReviewEnforcesPermissionAndRemovesDeck(t *testing.
 	}
 	if deckStatus != "archived" || reportStatus != "resolved" {
 		t.Fatalf("after review: deck=%s report=%s", deckStatus, reportStatus)
+	}
+	_, err := db.Exec(context.Background(), `UPDATE learning.deck SET status='active' WHERE id=$1`, deckID)
+	var pgErr *pgconn.PgError
+	if !errors.As(err, &pgErr) || pgErr.ConstraintName != "ugc_removed_deck_publication" {
+		t.Fatalf("UGC contract: reactivating a removed deck returned %v", err)
+	}
+	reactivate := request(http.MethodPost, "/api/admin/flashcards/decks/"+deckID+"/transition", `{"next":"active","reason":"appeal granted"}`, token)
+	reactivate.Body.Close()
+	if reactivate.StatusCode != http.StatusConflict {
+		t.Fatalf("UGC contract: admin reactivation of a removed deck returned %d, want 409", reactivate.StatusCode)
+	}
+	var screenedID string
+	if err := db.QueryRow(context.Background(), `INSERT INTO learning.deck(owner_user_id,title_vi,visibility,status,updated_at)
+		VALUES ($1,'kill yourself','public','archived',NOW()) RETURNING id::text`, author).Scan(&screenedID); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM ops.admin_audit_log WHERE target_id=$1`, screenedID)
+		_, _ = db.Exec(context.Background(), `DELETE FROM learning.deck WHERE id=$1`, screenedID)
+	})
+	screened := request(http.MethodPost, "/api/admin/flashcards/decks/"+screenedID+"/transition", `{"next":"active","reason":"restore deck"}`, token)
+	var screenedBody struct {
+		Code string `json:"code"`
+	}
+	_ = json.NewDecoder(screened.Body).Decode(&screenedBody)
+	screened.Body.Close()
+	if screened.StatusCode != http.StatusUnprocessableEntity || screenedBody.Code != "deck_publication_rejected" {
+		t.Fatalf("UGC contract: admin activation of screened content returned %d %q, want 422 deck_publication_rejected", screened.StatusCode, screenedBody.Code)
+	}
+	var retainedToken *string
+	if err := db.QueryRow(context.Background(), `SELECT share_token FROM learning.deck WHERE id=$1`, deckID).Scan(&retainedToken); err != nil || retainedToken != nil {
+		t.Fatalf("UGC contract: removal left the share token set or unreadable: %v", err)
 	}
 	var pending, resolved int
 	if err := db.QueryRow(context.Background(), `SELECT COUNT(*) FILTER (WHERE status='pending'), COUNT(*) FILTER (WHERE status='resolved') FROM ops.deck_report WHERE deck_id=$1`, deckID).Scan(&pending, &resolved); err != nil {

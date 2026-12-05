@@ -115,10 +115,26 @@ func googleLearnerIdentity(ctx context.Context, db *pgxpool.Pool, subject, email
 }
 
 func providerLearnerIdentity(ctx context.Context, db *pgxpool.Pool, provider, subject, email, name string) (string, string, error) {
+	tx, err := db.Begin(ctx)
+	if err != nil {
+		return "", "", err
+	}
+	defer tx.Rollback(ctx)
+	id, status, err := providerLearnerIdentityTx(ctx, tx, provider, subject, email, name)
+	if err != nil {
+		return "", "", err
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return "", "", err
+	}
+	return id, status, nil
+}
+
+func providerLearnerIdentityTx(ctx context.Context, tx pgx.Tx, provider, subject, email, name string) (string, string, error) {
 	var id, status string
-	err := db.QueryRow(ctx, `SELECT p.id, p.status FROM auth.identity_provider_account a
+	err := tx.QueryRow(ctx, `SELECT p.id, p.status FROM auth.identity_provider_account a
 		JOIN profile.user_profile p ON p.id=a.user_id
-		WHERE a.provider=$2 AND a.provider_subject=$1`, subject, provider).Scan(&id, &status)
+		WHERE a.provider=$2 AND a.provider_subject=$1 FOR UPDATE OF p`, subject, provider).Scan(&id, &status)
 	if err == nil {
 		return id, status, nil
 	}
@@ -129,12 +145,7 @@ func providerLearnerIdentity(ctx context.Context, db *pgxpool.Pool, provider, su
 		return "", "", pgx.ErrNoRows
 	}
 
-	// Create profile and identity atomically. An email collision never links accounts.
-	tx, err := db.BeginTx(ctx, pgx.TxOptions{})
-	if err != nil {
-		return "", "", err
-	}
-	defer tx.Rollback(ctx)
+	// An email collision never links accounts.
 	err = tx.QueryRow(ctx, `INSERT INTO profile.user_profile (display_name, email, status, updated_at)
 		VALUES ($1, $2, 'active', now()) ON CONFLICT (email) DO NOTHING RETURNING id`, name, email).Scan(&id)
 	if errors.Is(err, pgx.ErrNoRows) {
@@ -150,9 +161,6 @@ func providerLearnerIdentity(ctx context.Context, db *pgxpool.Pool, provider, su
 		return "", "", errGoogleEmailCollision
 	}
 	if err != nil {
-		return "", "", err
-	}
-	if err := tx.Commit(ctx); err != nil {
 		return "", "", err
 	}
 	return id, "active", nil

@@ -2,6 +2,8 @@
 package config
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"fmt"
 	"net"
 	"net/url"
@@ -57,15 +59,17 @@ type Config struct {
 	// CookieSecure controls whether session cookies are marked Secure.
 	// Sourced from COOKIE_SECURE env var. Defaults to true (production HTTPS).
 	// Set to "false" for HTTP-only staging environments (e.g., LAN testing).
-	CookieSecure        bool
-	SMTPAddress         string
-	SMTPFrom            string
-	SMTPUsername        string
-	SMTPPassword        string
-	SMTPRequireStartTLS bool
-	WebPublicURL        string
-	GoogleOAuthClientID string
-	AppleOAuthClientIDs []string
+	CookieSecure            bool
+	SMTPAddress             string
+	SMTPFrom                string
+	SMTPUsername            string
+	SMTPPassword            string
+	SMTPRequireStartTLS     bool
+	WebPublicURL            string
+	GoogleOAuthClientID     string
+	AppleOAuthClientIDs     []string
+	AppleOAuthClientSecrets string
+	AppleOAuthTokenKey      string
 
 	// ShibaLLMBaseURL is the OpenAI-compatible base URL of the
 	// self-hosted LLM used by the Shiba companion chat (SHIBA_LLM_BASE_URL).
@@ -221,6 +225,8 @@ func Load() (*Config, error) {
 		WebPublicURL:                 webPublicURL,
 		GoogleOAuthClientID:          strings.TrimSpace(os.Getenv("GOOGLE_OAUTH_CLIENT_ID")),
 		AppleOAuthClientIDs:          splitAppleClientIDs(os.Getenv("APPLE_OAUTH_CLIENT_IDS")),
+		AppleOAuthClientSecrets:      os.Getenv("APPLE_OAUTH_CLIENT_SECRETS"),
+		AppleOAuthTokenKey:           os.Getenv("APPLE_OAUTH_TOKEN_KEY"),
 		ShibaLLMBaseURL:              shibaLLMBaseURL,
 		ShibaLLMAPIKey:               os.Getenv("SHIBA_LLM_API_KEY"),
 		ShibaLLMModel:                strings.TrimSpace(os.Getenv("SHIBA_LLM_MODEL")),
@@ -228,7 +234,34 @@ func Load() (*Config, error) {
 		ShibaLLMCFAccessClientID:     shibaLLMCFAccessID,
 		ShibaLLMCFAccessClientSecret: shibaLLMCFAccessSecret,
 	}
+	if err := validateAppleOAuthTokenConfig(cfg.AppleOAuthClientSecrets, cfg.AppleOAuthTokenKey); err != nil {
+		return nil, err
+	}
 	return cfg, nil
+}
+
+// validateAppleOAuthTokenConfig fails startup on a partial or malformed Apple
+// token capture configuration. Without it, account deletion could not revoke
+// grants that were captured earlier. Both values absent disables capture.
+// Errors never include the secret values.
+func validateAppleOAuthTokenConfig(secretsJSON, keyBase64 string) error {
+	if secretsJSON == "" && keyBase64 == "" {
+		return nil
+	}
+	var secrets map[string]string
+	if err := json.Unmarshal([]byte(secretsJSON), &secrets); err != nil || len(secrets) == 0 {
+		return fmt.Errorf("config: APPLE_OAUTH_CLIENT_SECRETS must be a non-empty JSON object of client ID to client secret")
+	}
+	for clientID, secret := range secrets {
+		if strings.TrimSpace(clientID) == "" || strings.TrimSpace(secret) == "" {
+			return fmt.Errorf("config: APPLE_OAUTH_CLIENT_SECRETS contains an empty client ID or secret")
+		}
+	}
+	key, err := base64.StdEncoding.DecodeString(keyBase64)
+	if err != nil || len(key) != 32 {
+		return fmt.Errorf("config: APPLE_OAUTH_TOKEN_KEY must be 32 bytes encoded as base64")
+	}
+	return nil
 }
 
 // parseCORSOrigins splits a comma-separated list of origins, trims whitespace,

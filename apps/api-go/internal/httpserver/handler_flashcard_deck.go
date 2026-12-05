@@ -88,6 +88,9 @@ func createDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 			Cards:       req.Cards,
 		})
 		if err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return
@@ -158,6 +161,9 @@ func updateDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Han
 			Cards:       req.Cards,
 		})
 		if err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return
@@ -242,6 +248,9 @@ func shareDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Hand
 		}
 		token, err := store.ShareDeck(r.Context(), identity.UserID, deckID)
 		if err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return
@@ -307,11 +316,15 @@ func cloneDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.Hand
 		}
 		deck, err := store.CloneDeck(r.Context(), identity.UserID, token)
 		if err != nil {
+			if errors.Is(err, flashcarddeck.ErrAuthorBlocked) {
+				writeJSONError(w, "deck author blocked", http.StatusForbidden)
+				return
+			}
 			if errors.Is(err, flashcarddeck.ErrNotFound) {
 				writeJSONError(w, "deck not found or invalid token", http.StatusNotFound)
 				return
 			}
-			logger.Error("clone deck", "error", err, "token", token)
+			logger.Error("clone deck", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
@@ -467,6 +480,9 @@ func createCardFromContentHandler(store *flashcarddeck.Store, logger *slog.Logge
 			Reading:    req.Reading,
 		})
 		if err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			if errors.Is(err, flashcarddeck.ErrNotOwner) {
 				writeJSONError(w, "not owner", http.StatusForbidden)
 				return

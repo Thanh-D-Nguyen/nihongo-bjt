@@ -38,8 +38,11 @@ func adminFlashcardReportsListHandler(db *pgxpool.Pool, logger *slog.Logger) htt
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
-		rows, err := db.Query(r.Context(), `SELECT r.id::text, r.deck_id::text, d.title_vi, d.title_ja,
-			d.status, r.reason, r.status, r.created_at, r.reviewed_at, r.review_note
+		rows, err := db.Query(r.Context(), `SELECT r.id::text, r.deck_id::text, r.reporter_user_id::text, d.title_vi, d.title_ja,
+			d.status, r.reason, r.status, r.created_at, r.reviewed_at, r.review_note,
+			COALESCE((SELECT jsonb_agg(jsonb_build_object('targetType', t.target_type,
+				'targetId', t.target_id, 'createdAt', t.created_at) ORDER BY t.created_at, t.target_type, t.target_id)
+				FROM ops.deck_report_target t WHERE t.report_id=r.id), '[]'::jsonb)
 			FROM ops.deck_report r JOIN learning.deck d ON d.id=r.deck_id
 			WHERE r.status=$1 ORDER BY r.created_at ASC, r.id ASC LIMIT $2 OFFSET $3`, status, pageSize, (page-1)*pageSize)
 		if err != nil {
@@ -49,22 +52,24 @@ func adminFlashcardReportsListHandler(db *pgxpool.Pool, logger *slog.Logger) htt
 		}
 		defer rows.Close()
 		type item struct {
-			ID         string     `json:"id"`
-			DeckID     string     `json:"deckId"`
-			TitleVi    string     `json:"titleVi"`
-			TitleJa    *string    `json:"titleJa"`
-			DeckStatus string     `json:"deckStatus"`
-			Reason     string     `json:"reason"`
-			Status     string     `json:"status"`
-			CreatedAt  time.Time  `json:"createdAt"`
-			ReviewedAt *time.Time `json:"reviewedAt"`
-			ReviewNote *string    `json:"reviewNote"`
+			ID         string          `json:"id"`
+			DeckID     string          `json:"deckId"`
+			ReporterID string          `json:"reporterId"`
+			TitleVi    string          `json:"titleVi"`
+			TitleJa    *string         `json:"titleJa"`
+			DeckStatus string          `json:"deckStatus"`
+			Reason     string          `json:"reason"`
+			Status     string          `json:"status"`
+			CreatedAt  time.Time       `json:"createdAt"`
+			ReviewedAt *time.Time      `json:"reviewedAt"`
+			ReviewNote *string         `json:"reviewNote"`
+			Targets    json.RawMessage `json:"targets"`
 		}
 		items := make([]item, 0)
 		for rows.Next() {
 			var x item
-			if err := rows.Scan(&x.ID, &x.DeckID, &x.TitleVi, &x.TitleJa, &x.DeckStatus,
-				&x.Reason, &x.Status, &x.CreatedAt, &x.ReviewedAt, &x.ReviewNote); err != nil {
+			if err := rows.Scan(&x.ID, &x.DeckID, &x.ReporterID, &x.TitleVi, &x.TitleJa, &x.DeckStatus,
+				&x.Reason, &x.Status, &x.CreatedAt, &x.ReviewedAt, &x.ReviewNote, &x.Targets); err != nil {
 				logger.Error("scan deck report", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return

@@ -374,3 +374,39 @@ func TestLoad_ShibaLLMCFAccessPairMustBeComplete(t *testing.T) {
 		}
 	}
 }
+
+func TestLoad_RejectsInvalidAppleOAuthTokenConfig(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/test")
+	validKey := "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+	for name, tc := range map[string]struct{ secrets, key string }{
+		"secrets without key":   {`{"com.example.app":"jwt"}`, ""},
+		"key without secrets":   {"", validKey},
+		"malformed secrets":     {`not-json`, validKey},
+		"empty secret map":      {`{}`, validKey},
+		"blank client secret":   {`{"com.example.app":" "}`, validKey},
+		"short encryption key":  {`{"com.example.app":"jwt"}`, "AAAA"},
+		"non-base64 encryption": {`{"com.example.app":"jwt"}`, "%%%"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("APPLE_OAUTH_CLIENT_SECRETS", tc.secrets)
+			t.Setenv("APPLE_OAUTH_TOKEN_KEY", tc.key)
+			_, err := Load()
+			if err == nil || !strings.Contains(err.Error(), "APPLE_OAUTH") {
+				t.Fatalf("UGC contract: invalid Apple OAuth token config must fail startup, got %v", err)
+			}
+			if strings.Contains(err.Error(), "jwt") || strings.Contains(err.Error(), validKey) {
+				t.Fatalf("Apple OAuth config error leaks a secret: %v", err)
+			}
+		})
+	}
+	t.Setenv("APPLE_OAUTH_CLIENT_SECRETS", `{"com.example.app":"jwt"}`)
+	t.Setenv("APPLE_OAUTH_TOKEN_KEY", validKey)
+	if _, err := Load(); err != nil {
+		t.Fatalf("valid Apple OAuth token config rejected: %v", err)
+	}
+	t.Setenv("APPLE_OAUTH_CLIENT_SECRETS", "")
+	t.Setenv("APPLE_OAUTH_TOKEN_KEY", "")
+	if _, err := Load(); err != nil {
+		t.Fatalf("absent Apple OAuth token config must stay optional: %v", err)
+	}
+}

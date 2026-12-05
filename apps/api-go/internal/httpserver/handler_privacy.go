@@ -297,7 +297,11 @@ type adminPrivacyMutation struct {
 	Notes             *string `json:"notes"`
 }
 
-func mutateAdminPrivacyRequest(db *pgxpool.Pool, logger *slog.Logger, action string) http.HandlerFunc {
+func mutateAdminPrivacyRequest(db *pgxpool.Pool, logger *slog.Logger, action string, tokenServices ...*appleOAuth) http.HandlerFunc {
+	var oauth *appleOAuth
+	if len(tokenServices) > 0 {
+		oauth = tokenServices[0]
+	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, ok := authn.GetAdminIdentity(r.Context())
 		if !ok {
@@ -395,6 +399,24 @@ func mutateAdminPrivacyRequest(db *pgxpool.Pool, logger *slog.Logger, action str
 				writeJSONError(w, "only open erasure requests can be confirmed", http.StatusBadRequest)
 				return
 			}
+			var lockedUserID string
+			err = tx.QueryRow(r.Context(), `SELECT id FROM profile.user_profile WHERE id=$1 FOR UPDATE`, userID).Scan(&lockedUserID)
+			if errors.Is(err, pgx.ErrNoRows) {
+				writeJSONError(w, "learner profile not found", http.StatusConflict)
+				return
+			}
+			if err == nil {
+				err = oauth.revokeStored(r.Context(), tx, lockedUserID, nil)
+			}
+			if err != nil {
+				if errors.Is(err, errAppleRevocationUnavailable) {
+					writeJSONError(w, "Apple token revocation temporarily unavailable", http.StatusServiceUnavailable)
+				} else {
+					logger.Error("prepare learner erasure", "error", err)
+					writeJSONError(w, "internal error", http.StatusInternalServerError)
+				}
+				return
+			}
 			// Preserve the request and its audit trail while removing its link to the
 			// learner. Purge non-FK learner sync tables explicitly before deleting the
 			// profile row (which also applies the schema's ON DELETE actions).
@@ -474,8 +496,8 @@ func adminPrivacyRequestFulfillHandler(db *pgxpool.Pool, logger *slog.Logger) ht
 func adminPrivacyRequestRejectHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return mutateAdminPrivacyRequest(db, logger, "reject")
 }
-func adminPrivacyErasureConfirmHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
-	return mutateAdminPrivacyRequest(db, logger, "erasure-confirm")
+func adminPrivacyErasureConfirmHandler(db *pgxpool.Pool, logger *slog.Logger, tokenServices ...*appleOAuth) http.HandlerFunc {
+	return mutateAdminPrivacyRequest(db, logger, "erasure-confirm", tokenServices...)
 }
 
 // listPrivacyRequestsHandler implements GET /api/learner/privacy/requests.

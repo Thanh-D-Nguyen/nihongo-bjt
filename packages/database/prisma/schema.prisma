@@ -57,20 +57,20 @@ model ContentRawItem {
 }
 
 model ContentImportError {
-  id            String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  importBatchId String             @map("import_batch_id") @db.Uuid
-  rawItemId     String?            @map("raw_item_id") @db.Uuid
-  sourceFile    String?            @map("source_file")
-  sourceKey     String?            @map("source_key")
-  phase         String             @db.VarChar(32)
-  severity      String             @default("error") @db.VarChar(16)
-  code          String             @db.VarChar(80)
-  message       String
-  sample        Json?
-  status        String             @default("open") @db.VarChar(24)
-  createdAt     DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
-  batch         ContentImportBatch @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
-  rawItem       ContentRawItem?    @relation(fields: [rawItemId], references: [id], onDelete: SetNull)
+  id                String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  importBatchId     String                          @map("import_batch_id") @db.Uuid
+  rawItemId         String?                         @map("raw_item_id") @db.Uuid
+  sourceFile        String?                         @map("source_file")
+  sourceKey         String?                         @map("source_key")
+  phase             String                          @db.VarChar(32)
+  severity          String                          @default("error") @db.VarChar(16)
+  code              String                          @db.VarChar(80)
+  message           String
+  sample            Json?
+  status            String                          @default("open") @db.VarChar(24)
+  createdAt         DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  batch             ContentImportBatch              @relation(fields: [importBatchId], references: [id], onDelete: Cascade)
+  rawItem           ContentRawItem?                 @relation(fields: [rawItemId], references: [id], onDelete: SetNull)
   operationRequests ContentImportOperationRequest[]
 
   @@index([importBatchId, phase, severity], map: "idx_content_import_error_batch_phase")
@@ -79,17 +79,17 @@ model ContentImportError {
 }
 
 model ContentImportMapping {
-  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  importBatchId String?             @map("import_batch_id") @db.Uuid
-  sourceType    String              @map("source_type") @db.VarChar(64)
-  targetType    String              @map("target_type") @db.VarChar(64)
-  version       Int                 @default(1)
-  status        String              @default("draft") @db.VarChar(32)
-  mapping       Json
-  notes         String?
-  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(6)
-  batch         ContentImportBatch? @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
+  id                String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  importBatchId     String?                         @map("import_batch_id") @db.Uuid
+  sourceType        String                          @map("source_type") @db.VarChar(64)
+  targetType        String                          @map("target_type") @db.VarChar(64)
+  version           Int                             @default(1)
+  status            String                          @default("draft") @db.VarChar(32)
+  mapping           Json
+  notes             String?
+  createdAt         DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  batch             ContentImportBatch?             @relation(fields: [importBatchId], references: [id], onDelete: SetNull)
   operationRequests ContentImportOperationRequest[]
 
   @@unique([sourceType, targetType, version], map: "uq_content_import_mapping_type_target_version")
@@ -99,18 +99,18 @@ model ContentImportMapping {
 }
 
 model ContentImportOperationRequest {
-  id             String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  importErrorId  String?                @map("import_error_id") @db.Uuid
-  importMappingId String?                @map("import_mapping_id") @db.Uuid
-  operation      String                 @db.VarChar(32)
-  status         String                 @default("queued") @db.VarChar(24)
-  reason         String
-  requestedBy    String                 @map("requested_by") @db.Uuid
-  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime               @default(now()) @map("updated_at") @db.Timestamptz(6)
-  importError    ContentImportError?    @relation(fields: [importErrorId], references: [id], onDelete: Cascade)
-  importMapping  ContentImportMapping?  @relation(fields: [importMappingId], references: [id], onDelete: Cascade)
-  actor          AdminActor             @relation(fields: [requestedBy], references: [id], onDelete: Restrict)
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  importErrorId   String?               @map("import_error_id") @db.Uuid
+  importMappingId String?               @map("import_mapping_id") @db.Uuid
+  operation       String                @db.VarChar(32)
+  status          String                @default("queued") @db.VarChar(24)
+  reason          String
+  requestedBy     String                @map("requested_by") @db.Uuid
+  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime              @default(now()) @map("updated_at") @db.Timestamptz(6)
+  importError     ContentImportError?   @relation(fields: [importErrorId], references: [id], onDelete: Cascade)
+  importMapping   ContentImportMapping? @relation(fields: [importMappingId], references: [id], onDelete: Cascade)
+  actor           AdminActor            @relation(fields: [requestedBy], references: [id], onDelete: Restrict)
 
   @@index([status, createdAt], map: "idx_content_import_operation_queue")
   @@index([importErrorId, createdAt(sort: Desc)], map: "idx_content_import_operation_error_history")
@@ -158,26 +158,26 @@ model LexemeReverseProjection {
 }
 
 model Kanji {
-  id              String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  character       String           @db.VarChar(8)
-  meaningVi       String?          @map("meaning_vi")
-  onyomi          String?
-  kunyomi         String?
-  strokeCount     Int?             @map("stroke_count")
-  level           Int?
-  frequency       Int?
-  detail          String?
-  tip             String?
-  imagePath       String?          @map("image_path")
-  strokeSvgPath   String?          @map("stroke_svg_path")
-  strokeSvgHash   String?          @map("stroke_svg_hash") @db.Char(64)
-  strokeSvgSource String?          @map("stroke_svg_source")
-  status          String           @default("active") @db.VarChar(32)
-  reviewReasons   Json?            @map("review_reasons")
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  examples        KanjiExample[]
-  components      KanjiComponent[]
+  id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  character        String             @db.VarChar(8)
+  meaningVi        String?            @map("meaning_vi")
+  onyomi           String?
+  kunyomi          String?
+  strokeCount      Int?               @map("stroke_count")
+  level            Int?
+  frequency        Int?
+  detail           String?
+  tip              String?
+  imagePath        String?            @map("image_path")
+  strokeSvgPath    String?            @map("stroke_svg_path")
+  strokeSvgHash    String?            @map("stroke_svg_hash") @db.Char(64)
+  strokeSvgSource  String?            @map("stroke_svg_source")
+  status           String             @default("active") @db.VarChar(32)
+  reviewReasons    Json?              @map("review_reasons")
+  createdAt        DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime           @updatedAt @map("updated_at") @db.Timestamptz(6)
+  examples         KanjiExample[]
+  components       KanjiComponent[]
   groupMemberships KanjiGroupMember[]
 
   @@unique([character], map: "uq_kanji_character")
@@ -496,26 +496,26 @@ model MediaAsset {
 }
 
 model Deck {
-  id            String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  ownerUserId   String?      @map("owner_user_id") @db.Uuid
-  titleVi       String       @map("title_vi")
-  titleJa       String?      @map("title_ja")
-  descriptionVi String?      @map("description_vi")
-  descriptionJa String?      @map("description_ja")
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  ownerUserId        String?      @map("owner_user_id") @db.Uuid
+  titleVi            String       @map("title_vi")
+  titleJa            String?      @map("title_ja")
+  descriptionVi      String?      @map("description_vi")
+  descriptionJa      String?      @map("description_ja")
   direction          String       @default("jp_to_vn") @db.VarChar(16)
   clientDeckKey      String?      @map("client_deck_key") @db.VarChar(128)
   rawClientUpdatedAt DateTime?    @map("raw_client_updated_at") @db.Timestamptz(6)
   clientUpdatedAt    DateTime?    @map("client_updated_at") @db.Timestamptz(6)
   adminTakedownAt    DateTime?    @map("admin_takedown_at") @db.Timestamptz(6)
-  visibility    String       @default("private") @db.VarChar(32)
-  status        String       @default("active") @db.VarChar(32)
-  shareToken    String?      @unique @map("share_token") @db.VarChar(64)
-  sourceDeckId  String?      @map("source_deck_id") @db.Uuid
-  cloneCount    Int          @default(0) @map("clone_count")
-  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
-  cards         DeckCard[]
-  reports       DeckReport[]
+  visibility         String       @default("private") @db.VarChar(32)
+  status             String       @default("active") @db.VarChar(32)
+  shareToken         String?      @unique @map("share_token") @db.VarChar(64)
+  sourceDeckId       String?      @map("source_deck_id") @db.Uuid
+  cloneCount         Int          @default(0) @map("clone_count")
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  cards              DeckCard[]
+  reports            DeckReport[]
 
   @@index([ownerUserId, createdAt], map: "idx_deck_owner_created_at")
   @@index([ownerUserId, updatedAt, id], map: "idx_deck_owner_updated_id")
@@ -525,23 +525,43 @@ model Deck {
 }
 
 model DeckReport {
-  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  reporterUserId String        @map("reporter_user_id") @db.Uuid
-  deckId         String        @map("deck_id") @db.Uuid
-  reason         String        @db.VarChar(16)
-  status         String        @default("pending") @db.VarChar(16)
-  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
-  reviewedBy     String?       @map("reviewed_by") @db.Uuid
-  reviewedAt     DateTime?     @map("reviewed_at") @db.Timestamptz(6)
-  reviewNote     String?       @map("review_note")
-  reporter       UserProfile   @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
-  deck           Deck          @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  reviewer       AdminActor?   @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  reporterUserId String             @map("reporter_user_id") @db.Uuid
+  deckId         String             @map("deck_id") @db.Uuid
+  reason         String             @db.VarChar(16)
+  status         String             @default("pending") @db.VarChar(16)
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedBy     String?            @map("reviewed_by") @db.Uuid
+  reviewedAt     DateTime?          @map("reviewed_at") @db.Timestamptz(6)
+  reviewNote     String?            @map("review_note")
+  reporter       UserProfile        @relation(fields: [reporterUserId], references: [id], onDelete: Cascade)
+  deck           Deck               @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  reviewer       AdminActor?        @relation(fields: [reviewedBy], references: [id], onDelete: SetNull)
+  targets        DeckReportTarget[]
 
   @@unique([reporterUserId, deckId, reason])
   @@index([status, createdAt], map: "idx_deck_report_review_queue")
   @@map("deck_report")
   @@schema("ops")
+}
+
+model DeckReportTarget {
+  reportId   String     @map("report_id") @db.Uuid
+  targetType String     @map("target_type") @db.VarChar(16)
+  targetId   String     @map("target_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  report     DeckReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, targetType, targetId])
+  @@map("deck_report_target")
+  @@schema("ops")
+}
+
+model DeletedDeckOwner {
+  ownerDigest Bytes @id @map("owner_digest")
+
+  @@map("deleted_deck_owner")
+  @@schema("learning")
 }
 
 model DeckAuthorBlock {
@@ -580,22 +600,23 @@ model FlashcardVariant {
 }
 
 model DeckCard {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  deckId        String           @map("deck_id") @db.Uuid
-  cardId        String           @map("card_id") @db.Uuid
-  clientCardKey String?          @map("client_card_key") @db.VarChar(255)
-  position      Int
+  id                 String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  deckId             String           @map("deck_id") @db.Uuid
+  cardId             String           @map("card_id") @db.Uuid
+  clientCardKey      String?          @map("client_card_key") @db.VarChar(255)
+  position           Int
   createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
   rawClientUpdatedAt DateTime?        @map("raw_client_updated_at") @db.Timestamptz(6)
   clientUpdatedAt    DateTime?        @map("client_updated_at") @db.Timestamptz(6)
   rawDeletedAt       DateTime?        @map("raw_deleted_at") @db.Timestamptz(6)
   deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(6)
-  deck          Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
-  card          FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  deck               Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
+  card               FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
   @@unique([deckId, cardId], map: "uq_deck_card_card")
   @@index([deckId, updatedAt, id], map: "idx_deck_card_deck_updated")
+  @@index([cardId], map: "idx_deck_card_card_id")
   @@map("deck_card")
   @@schema("learning")
 }
@@ -674,7 +695,7 @@ model DeckSyncMutation {
   targetDeckId     String   @map("target_deck_id") @db.Uuid
   createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
 
-  user             UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, clientMutationId])
   @@index([targetDeckId], map: "idx_deck_sync_mutation_target_deck")
@@ -1148,21 +1169,21 @@ model WeeklyReport {
 }
 
 model AdminActor {
-  id                       String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  keycloakSubject          String?                   @unique @map("keycloak_subject")
-  email                    String                    @unique
-  displayName              String                    @map("display_name")
-  status                   String                    @default("active") @db.VarChar(32)
-  createdAt                DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  roles                    AdminActorRole[]
-  auditLogs                AdminAuditLog[]
-  adminAuditEvents         AdminAuditEvent[]
-  sentUserInvitations      UserInvitation[]
-  adminPasswordCredentials AdminPasswordCredential[]
-  adminSessions            AdminSession[]
+  id                             String                          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  keycloakSubject                String?                         @unique @map("keycloak_subject")
+  email                          String                          @unique
+  displayName                    String                          @map("display_name")
+  status                         String                          @default("active") @db.VarChar(32)
+  createdAt                      DateTime                        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                      DateTime                        @updatedAt @map("updated_at") @db.Timestamptz(6)
+  roles                          AdminActorRole[]
+  auditLogs                      AdminAuditLog[]
+  adminAuditEvents               AdminAuditEvent[]
+  sentUserInvitations            UserInvitation[]
+  adminPasswordCredentials       AdminPasswordCredential[]
+  adminSessions                  AdminSession[]
   contentImportOperationRequests ContentImportOperationRequest[]
-  reviewedDeckReports      DeckReport[]
+  reviewedDeckReports            DeckReport[]
 
   @@index([status], map: "idx_admin_actor_status")
   @@map("admin_actor")
@@ -1258,6 +1279,7 @@ model AdminAuditEvent {
 }
 
 model UserProfile {
+  moderationId              String                    @unique(map: "user_profile_moderation_id_key") @default(dbgenerated("gen_random_uuid()")) @map("moderation_id") @db.Uuid
   id                        String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   keycloakSubject           String?                   @unique @map("keycloak_subject")
   email                     String?                   @unique
@@ -2235,15 +2257,17 @@ model AdImpression {
 
 // --- Social auth (OAuth provider accounts) ---
 
-/// Linked social accounts; do not store provider access/refresh tokens.
+/// Linked social accounts. Apple refresh credentials are encrypted for account deletion.
 model IdentityProviderAccount {
-  id              String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId          String      @map("user_id") @db.Uuid
-  provider        String      @db.VarChar(32)
-  providerSubject String      @map("provider_subject") @db.VarChar(255)
-  emailAtLink     String?     @map("email_at_link") @db.VarChar(255)
-  createdAt       DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  user            UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId            String      @map("user_id") @db.Uuid
+  provider          String      @db.VarChar(32)
+  providerSubject   String      @map("provider_subject") @db.VarChar(255)
+  emailAtLink       String?     @map("email_at_link") @db.VarChar(255)
+  appleClientId     String?     @map("apple_client_id")
+  appleRefreshToken Bytes?      @map("apple_refresh_token")
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user              UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerSubject], map: "uq_idp_provider_subject")
   @@index([userId], map: "idx_idp_user")
@@ -2731,28 +2755,28 @@ model ExerciseConfig {
 /// A generated exercise instance. Exercises are generated on-the-fly from
 /// existing content (Lexeme, GrammarPoint, Kanji, ExampleSentence) and cached.
 model Exercise {
-  id            String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  generationKey String?          @unique(map: "uq_exercise_generation_key") @map("generation_key") @db.VarChar(160)
+  id               String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  generationKey    String?               @unique(map: "uq_exercise_generation_key") @map("generation_key") @db.VarChar(160)
   /// word_order | cloze | translation | meaning_match | listening
-  exerciseType  String           @map("exercise_type") @db.VarChar(32)
+  exerciseType     String                @map("exercise_type") @db.VarChar(32)
   /// lexeme | grammar | kanji
-  sourceType    String           @map("source_type") @db.VarChar(32)
-  sourceId      String           @map("source_id") @db.Uuid
+  sourceType       String                @map("source_type") @db.VarChar(32)
+  sourceId         String                @map("source_id") @db.Uuid
   /// N5 | N4 | N3 | N2 | N1
-  level         String?          @db.VarChar(8)
+  level            String?               @db.VarChar(8)
   /// JSON: question text, audio URL, shuffled tokens, image URL, etc.
-  prompt        Json
+  prompt           Json
   /// JSON: options array for multiple-choice exercises
-  choices       Json             @default("[]")
+  choices          Json                  @default("[]")
   /// JSON: correct answer data (ordered tokens, correct option key, etc.)
-  correctAnswer Json             @map("correct_answer")
+  correctAnswer    Json                  @map("correct_answer")
   /// Explanation shown after answering
-  explanation   String?
+  explanation      String?
   /// easy | medium | hard
-  difficulty    String           @default("medium") @db.VarChar(16)
-  tags          String[]         @default([])
-  createdAt     DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  answers       ExerciseAnswer[]
+  difficulty       String                @default("medium") @db.VarChar(16)
+  tags             String[]              @default([])
+  createdAt        DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  answers          ExerciseAnswer[]
   reviewQueueItems ExerciseReviewQueue[]
 
   @@index([exerciseType, level], map: "idx_exercise_type_level")
@@ -3843,26 +3867,26 @@ model AdminSession {
 
 /// Reviewed, rights-cleared editorial lessons published to iOS Today Life Hub.
 model LifeLesson {
-  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  cardKey       String    @unique @map("card_key") @db.VarChar(180)
-  topic         String    @db.VarChar(24)
-  cityId        String?   @map("city_id") @db.VarChar(24)
-  validFrom     DateTime  @map("valid_from") @db.Date
-  validUntil    DateTime  @map("valid_until") @db.Date
-  status        String    @default("draft") @db.VarChar(16)
-  rightsStatus  String    @default("unknown") @map("rights_status") @db.VarChar(16)
-  reviewerId    String?   @map("reviewer_id") @db.Uuid
-  sourceUrl     String?   @map("source_url")
-  card          Json
-  sourceExpiresAt DateTime @map("source_expires_at") @db.Timestamptz(6)
-  publishedAt   DateTime? @map("published_at") @db.Timestamptz(6)
-  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt     DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cardKey         String    @unique @map("card_key") @db.VarChar(180)
+  topic           String    @db.VarChar(24)
+  cityId          String?   @map("city_id") @db.VarChar(24)
+  validFrom       DateTime  @map("valid_from") @db.Date
+  validUntil      DateTime  @map("valid_until") @db.Date
+  status          String    @default("draft") @db.VarChar(16)
+  rightsStatus    String    @default("unknown") @map("rights_status") @db.VarChar(16)
+  reviewerId      String?   @map("reviewer_id") @db.Uuid
+  sourceUrl       String?   @map("source_url")
+  card            Json
+  sourceExpiresAt DateTime  @map("source_expires_at") @db.Timestamptz(6)
+  publishedAt     DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@index([status, rightsStatus, topic, updatedAt(sort: Desc), cardKey], map: "idx_life_lesson_feed")
   @@index([status, rightsStatus, topic, sourceExpiresAt], map: "idx_life_lesson_unexpired")
-  @@schema("daily")
   @@map("life_lesson")
+  @@schema("daily")
 }
 
 // Kanji illustrated thematic card grid (Phase 1, see kanji-card-style SPEC 4.2).

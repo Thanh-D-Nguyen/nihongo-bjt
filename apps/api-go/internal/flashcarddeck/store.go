@@ -35,6 +35,7 @@ var ErrNoMatches = errors.New("flashcarddeck: no content matches generation filt
 type Deck struct {
 	ID            string    `json:"id"`
 	UserID        *string   `json:"ownerUserId"`
+	AuthorID      *string   `json:"authorId,omitempty"`
 	Name          string    `json:"titleVi"`
 	TitleJa       *string   `json:"titleJa"`
 	Description   *string   `json:"descriptionVi"`
@@ -66,6 +67,7 @@ type DeckDetailCard struct {
 }
 
 type SharedDeckPreview struct {
+	AuthorID      *string                 `json:"authorId,omitempty"`
 	TitleVi       string                  `json:"titleVi"`
 	TitleJa       *string                 `json:"titleJa"`
 	DescriptionVi *string                 `json:"descriptionVi"`
@@ -76,6 +78,7 @@ type SharedDeckPreview struct {
 }
 
 type SharedDeckPreviewCard struct {
+	ID        string  `json:"id"`
 	FrontText string  `json:"frontText"`
 	Reading   *string `json:"reading"`
 }
@@ -256,7 +259,7 @@ func NewStore(db *pgxpool.Pool) *Store {
 
 // redactForeignDeck removes owner-only capabilities from decks the viewer does
 // not own: the share token is a bearer credential for clone/preview and the
-// owner's account ID is not part of the public deck contract.
+// private client key is scoped to the owner.
 func redactForeignDeck(viewerID string, d *Deck) {
 	if d.UserID != nil && *d.UserID == viewerID {
 		return
@@ -274,9 +277,10 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 		limit = 80
 	}
 	const q = `SELECT d.id, d.owner_user_id::text, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.direction, d.client_deck_key, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
-		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL AND fv.status = 'active') as card_count
-	FROM learning.deck d
-	WHERE d.status != 'archived' AND (d.owner_user_id = $1 OR d.visibility = 'public')
+		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL AND fv.status = 'active') as card_count,
+		p.moderation_id::text
+	FROM learning.deck d LEFT JOIN profile.user_profile p ON p.id=d.owner_user_id
+	WHERE d.status != 'archived' AND (d.owner_user_id = $1 OR (d.visibility = 'public' AND d.status = 'active'))
 	AND NOT EXISTS (SELECT 1 FROM ops.deck_author_block b WHERE b.blocker_user_id=$1 AND b.blocked_user_id=d.owner_user_id)
 	ORDER BY (d.owner_user_id = $1) DESC, d.updated_at DESC
 	LIMIT $2`
@@ -288,7 +292,7 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 	var decks []Deck
 	for rows.Next() {
 		var d Deck
-		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount); err != nil {
+		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount, &d.AuthorID); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: scan deck: %w", err)
 		}
 		d.Count.Cards = d.CardCount
@@ -307,13 +311,20 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
 	defer cancel()
+	// A deck can become private and change its cards in a single commit.
+	tx, err := s.db.BeginTx(ctx, pgx.TxOptions{IsoLevel: pgx.RepeatableRead, AccessMode: pgx.ReadOnly})
+	if err != nil {
+		return nil, fmt.Errorf("flashcarddeck: begin deck read: %w", err)
+	}
+	defer tx.Rollback(ctx)
 	const deckQ = `SELECT d.id,d.owner_user_id::text,d.title_vi,d.title_ja,d.description_vi,d.description_ja,d.direction,d.client_deck_key,d.visibility,d.status,d.share_token,d.created_at,d.updated_at,
-		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id=dc.card_id WHERE dc.deck_id=d.id AND dc.deleted_at IS NULL AND fv.status='active')
-		FROM learning.deck d WHERE d.id=$1 AND d.status!='archived'
-		AND (d.owner_user_id=$2 OR d.visibility='public')
+		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id=dc.card_id WHERE dc.deck_id=d.id AND dc.deleted_at IS NULL AND fv.status='active'),
+		p.moderation_id::text
+		FROM learning.deck d LEFT JOIN profile.user_profile p ON p.id=d.owner_user_id WHERE d.id=$1 AND d.status!='archived'
+		AND (d.owner_user_id=$2 OR (d.visibility='public' AND d.status='active'))
 		AND NOT EXISTS (SELECT 1 FROM ops.deck_author_block b WHERE b.blocker_user_id=$2 AND b.blocked_user_id=d.owner_user_id)`
 	detail := &DeckDetail{}
-	if err := s.db.QueryRow(ctx, deckQ, deckID, userID).Scan(&detail.ID, &detail.UserID, &detail.Name, &detail.TitleJa, &detail.Description, &detail.DescriptionJa, &detail.Direction, &detail.ClientDeckKey, &detail.Visibility, &detail.Status, &detail.ShareToken, &detail.CreatedAt, &detail.UpdatedAt, &detail.CardCount); err != nil {
+	if err := tx.QueryRow(ctx, deckQ, deckID, userID).Scan(&detail.ID, &detail.UserID, &detail.Name, &detail.TitleJa, &detail.Description, &detail.DescriptionJa, &detail.Direction, &detail.ClientDeckKey, &detail.Visibility, &detail.Status, &detail.ShareToken, &detail.CreatedAt, &detail.UpdatedAt, &detail.CardCount, &detail.AuthorID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
 		}
@@ -326,7 +337,7 @@ func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail
 		LEFT JOIN LATERAL (SELECT a.id,a.mime_type,a.status,a.provider,a.provenance,a.rights_status FROM learning.card_media_link ml JOIN media.asset a ON a.id=ml.asset_id WHERE ml.card_id=fv.id AND ml.role='primary_image' AND ((a.status='active' AND a.rights_status='cleared') OR (a.status IN ('active','pending_review') AND a.rights_status='pending_review' AND a.owner_user_id=$2)) ORDER BY ml.created_at,ml.id LIMIT 1) img ON true
 		WHERE dc.deck_id=$1 AND dc.deleted_at IS NULL AND fv.status='active' ORDER BY dc.position,dc.id`
 	// Pending-review images stay visible only to the user who selected them.
-	rows, err := s.db.Query(ctx, cardsQ, deckID, userID)
+	rows, err := tx.Query(ctx, cardsQ, deckID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: list deck cards: %w", err)
 	}
@@ -359,65 +370,6 @@ func (s *Store) GetDeck(ctx context.Context, userID, deckID string) (*DeckDetail
 		return nil, fmt.Errorf("flashcarddeck: iterate deck cards: %w", err)
 	}
 	return detail, nil
-}
-
-// ReportDeck queues a public deck for moderation without exposing its author to the reporter.
-func (s *Store) ReportDeck(ctx context.Context, reporterID, deckID, reason string) error {
-	if reason != "spam" && reason != "abuse" && reason != "sexual" && reason != "other" {
-		return fmt.Errorf("flashcarddeck: invalid report reason")
-	}
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	const q = `INSERT INTO ops.deck_report (reporter_user_id, deck_id, reason)
-		SELECT $1::uuid, d.id, $3 FROM learning.deck d
-		WHERE d.id=$2 AND d.visibility='public' AND d.status!='archived'
-		AND d.owner_user_id IS NOT NULL AND d.owner_user_id<>$1
-		FOR SHARE OF d
-		ON CONFLICT (reporter_user_id, deck_id, reason) DO NOTHING`
-	result, err := s.db.Exec(ctx, q, reporterID, deckID, reason)
-	if err != nil {
-		return fmt.Errorf("flashcarddeck: report deck: %w", err)
-	}
-	if result.RowsAffected() == 0 {
-		// An already-reported deck is an expected idempotent success.
-		var exists bool
-		err = s.db.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM ops.deck_report WHERE reporter_user_id=$1 AND deck_id=$2 AND reason=$3)`, reporterID, deckID, reason).Scan(&exists)
-		if err != nil {
-			return fmt.Errorf("flashcarddeck: check deck report: %w", err)
-		}
-		if !exists {
-			return ErrNotFound
-		}
-	}
-	return nil
-}
-
-// BlockDeckAuthor hides every public deck by the author from this learner.
-func (s *Store) BlockDeckAuthor(ctx context.Context, blockerID, deckID string) error {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
-	defer cancel()
-	const q = `INSERT INTO ops.deck_author_block (blocker_user_id, blocked_user_id)
-		SELECT $1::uuid, d.owner_user_id FROM learning.deck d
-		WHERE d.id=$2 AND d.visibility='public' AND d.status!='archived'
-		AND d.owner_user_id IS NOT NULL AND d.owner_user_id<>$1
-		ON CONFLICT (blocker_user_id, blocked_user_id) DO NOTHING`
-	result, err := s.db.Exec(ctx, q, blockerID, deckID)
-	if err != nil {
-		return fmt.Errorf("flashcarddeck: block deck author: %w", err)
-	}
-	if result.RowsAffected() == 0 {
-		var exists bool
-		err = s.db.QueryRow(ctx, `SELECT EXISTS (
-			SELECT 1 FROM learning.deck d JOIN ops.deck_author_block b ON b.blocked_user_id=d.owner_user_id
-			WHERE d.id=$2 AND b.blocker_user_id=$1 AND d.visibility='public' AND d.status!='archived')`, blockerID, deckID).Scan(&exists)
-		if err != nil {
-			return fmt.Errorf("flashcarddeck: check blocked author: %w", err)
-		}
-		if !exists {
-			return ErrNotFound
-		}
-	}
-	return nil
 }
 
 // CreateDeck inserts a new flashcard deck.
@@ -1028,8 +980,7 @@ func (s *Store) ShareDeck(ctx context.Context, userID, deckID string) (*string, 
 		return nil, fmt.Errorf("flashcarddeck: begin tx: %w", err)
 	}
 	defer tx.Rollback(ctx)
-	// Verify ownership
-	const ownerQ = `SELECT id::text, share_token FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status != 'archived' FOR UPDATE`
+	const ownerQ = `SELECT id::text, share_token FROM learning.deck WHERE id = $1 AND owner_user_id = $2 AND status = 'active' FOR UPDATE`
 	var canonicalDeckID string
 	var existingToken *string
 	if err := tx.QueryRow(ctx, ownerQ, deckID, userID).Scan(&canonicalDeckID, &existingToken); err != nil {
@@ -1038,21 +989,24 @@ func (s *Store) ShareDeck(ctx context.Context, userID, deckID string) (*string, 
 		}
 		return nil, fmt.Errorf("flashcarddeck: verify ownership: %w", err)
 	}
-	if existingToken != nil && *existingToken != "" {
-		return existingToken, nil
-	}
-	// Generate new token
 	token, err := generateShareToken()
 	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: generate share token: %w", err)
 	}
-	const updateQ = `UPDATE learning.deck SET share_token = $3 WHERE id = $1 AND owner_user_id = $2`
-	if _, err := tx.Exec(ctx, updateQ, canonicalDeckID, userID, token); err != nil {
+	const q = `UPDATE learning.deck SET share_token = COALESCE(NULLIF(share_token,''), $3)
+		WHERE id = $1 AND owner_user_id = $2 AND status = 'active' RETURNING share_token`
+	if err := tx.QueryRow(ctx, q, canonicalDeckID, userID, token).Scan(&token); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return nil, ErrNotOwner
+		}
 		return nil, fmt.Errorf("flashcarddeck: set share token: %w", err)
 	}
-	if _, err := AdvanceDeckWatermarkTx(ctx, tx, userID, canonicalDeckID); err != nil {
-		return nil, err
+	if existingToken == nil || *existingToken == "" {
+		if _, err := AdvanceDeckWatermarkTx(ctx, tx, userID, canonicalDeckID); err != nil {
+			return nil, err
+		}
 	}
+	// Commit observes deferred publication screening before exposing a token to the caller.
 	if err := tx.Commit(ctx); err != nil {
 		return nil, fmt.Errorf("flashcarddeck: commit: %w", err)
 	}
@@ -1088,38 +1042,33 @@ func (s *Store) UnshareDeck(ctx context.Context, userID, deckID string) error {
 }
 
 // GetSharedDeckPreview returns only public fields for an active shared deck.
-func (s *Store) GetSharedDeckPreview(ctx context.Context, token string) (*SharedDeckPreview, error) {
+func (s *Store) GetSharedDeckPreview(ctx context.Context, token, viewerID string) (*SharedDeckPreview, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
-	preview := &SharedDeckPreview{SampleCards: []SharedDeckPreviewCard{}}
-	const deckQ = `SELECT d.title_vi, d.title_ja, d.description_vi, d.description_ja,
-		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL AND fv.status = 'active'), d.clone_count
-		FROM learning.deck d WHERE d.share_token = $1 AND d.status = 'active'`
-	if err := s.db.QueryRow(ctx, deckQ, token).Scan(&preview.TitleVi, &preview.TitleJa, &preview.DescriptionVi, &preview.DescriptionJa, &preview.CardCount, &preview.CloneCount); err != nil {
-		if errors.Is(err, pgx.ErrNoRows) {
-			return nil, ErrNotFound
-		}
+	preview := &SharedDeckPreview{}
+	var blocked bool
+	const q = `SELECT CASE WHEN $2<>'' THEN p.moderation_id::text END, d.title_vi, d.title_ja, d.description_vi, d.description_ja,
+		(SELECT count(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id=dc.card_id WHERE dc.deck_id=d.id AND dc.deleted_at IS NULL AND fv.status='active'),
+		d.clone_count, EXISTS (SELECT 1 FROM ops.deck_author_block b
+			WHERE b.blocker_user_id=NULLIF($2,'')::uuid AND b.blocked_user_id=d.owner_user_id),
+		COALESCE((SELECT jsonb_agg(to_jsonb(sample) ORDER BY sample.position, sample.link_id) FROM (
+			SELECT fv.id, fv.front_text AS "frontText", fv.reading, dc.position, dc.id AS link_id
+			FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id=dc.card_id
+			WHERE dc.deck_id=d.id AND dc.deleted_at IS NULL AND fv.status='active'
+			ORDER BY dc.position, dc.id LIMIT 5
+		) sample), '[]'::jsonb)
+		FROM learning.deck d LEFT JOIN profile.user_profile p ON p.id=d.owner_user_id
+		WHERE d.share_token=$1 AND d.status='active'`
+	err := s.db.QueryRow(ctx, q, token, viewerID).Scan(&preview.AuthorID, &preview.TitleVi, &preview.TitleJa,
+		&preview.DescriptionVi, &preview.DescriptionJa, &preview.CardCount, &preview.CloneCount, &blocked, &preview.SampleCards)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: get shared preview: %w", err)
 	}
-	const sampleQ = `SELECT fv.front_text, fv.reading
-		FROM learning.deck d JOIN learning.deck_card dc ON dc.deck_id = d.id
-		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
-		WHERE d.share_token = $1 AND d.status = 'active' AND dc.deleted_at IS NULL AND fv.status = 'active'
-		ORDER BY dc.position, dc.id LIMIT 5`
-	rows, err := s.db.Query(ctx, sampleQ, token)
-	if err != nil {
-		return nil, fmt.Errorf("flashcarddeck: list shared preview samples: %w", err)
-	}
-	defer rows.Close()
-	for rows.Next() {
-		var card SharedDeckPreviewCard
-		if err := rows.Scan(&card.FrontText, &card.Reading); err != nil {
-			return nil, fmt.Errorf("flashcarddeck: scan shared preview sample: %w", err)
-		}
-		preview.SampleCards = append(preview.SampleCards, card)
-	}
-	if err := rows.Err(); err != nil {
-		return nil, fmt.Errorf("flashcarddeck: iterate shared preview samples: %w", err)
+	if blocked {
+		return nil, ErrAuthorBlocked
 	}
 	return preview, nil
 }
@@ -1134,14 +1083,22 @@ func (s *Store) CloneDeck(ctx context.Context, userID, token string) (*Deck, err
 	}
 	defer tx.Rollback(ctx)
 	// Find source deck by token
-	const findQ = `SELECT id, title_vi, description_vi FROM learning.deck WHERE share_token = $1 AND status != 'archived' FOR UPDATE`
+	const findQ = `SELECT id, title_vi, description_vi, owner_user_id::text FROM learning.deck WHERE share_token = $1 AND status = 'active' FOR UPDATE`
 	var srcID, srcName string
-	var srcDesc *string
-	if err := tx.QueryRow(ctx, findQ, token).Scan(&srcID, &srcName, &srcDesc); err != nil {
+	var srcDesc, srcAuthor *string
+	if err := tx.QueryRow(ctx, findQ, token).Scan(&srcID, &srcName, &srcDesc, &srcAuthor); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
 		}
 		return nil, fmt.Errorf("flashcarddeck: find source deck: %w", err)
+	}
+	var blocked bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM ops.deck_author_block
+		WHERE blocker_user_id=$1 AND blocked_user_id=$2)`, userID, srcAuthor).Scan(&blocked); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: check shared deck author block: %w", err)
+	}
+	if blocked {
+		return nil, ErrAuthorBlocked
 	}
 	// Create cloned deck
 	clonedName := srcName + " (copy)"
@@ -1150,6 +1107,7 @@ func (s *Store) CloneDeck(ctx context.Context, userID, token string) (*Deck, err
 	var d Deck
 	d.UserID = &userID
 	d.Name = clonedName
+	d.Visibility = "private"
 	d.Description = srcDesc
 	d.Status = "active"
 	if err := tx.QueryRow(ctx, createQ, userID, clonedName, srcDesc, srcID).Scan(&d.ID, &d.CreatedAt, &d.UpdatedAt); err != nil {

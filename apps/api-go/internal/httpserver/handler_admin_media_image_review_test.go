@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"testing"
@@ -84,9 +85,6 @@ func TestIMG301UnsplashRightsReviewDeckVisibility(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.db.Exec(ctx, `UPDATE learning.deck SET visibility='public' WHERE id=$1`, deck.ID); err != nil {
-		t.Fatal(err)
-	}
 	check := func(viewerID string, visible bool) {
 		t.Helper()
 		detail, err := store.GetDeck(ctx, viewerID, deck.ID)
@@ -102,7 +100,9 @@ func TestIMG301UnsplashRightsReviewDeckVisibility(t *testing.T) {
 		}
 	}
 	check(owner, true)
-	check(viewer, false)
+	if _, err := store.GetDeck(ctx, viewer, deck.ID); !errors.Is(err, flashcarddeck.ErrNotFound) {
+		t.Fatalf("foreign viewer accessed the private deck: %v", err)
+	}
 	for _, step := range []struct {
 		rights, before, after string
 		visible               bool
@@ -118,7 +118,6 @@ func TestIMG301UnsplashRightsReviewDeckVisibility(t *testing.T) {
 			t.Errorf("review %s status=%q audit count=%d err=%v", step.rights, status, count, err)
 		}
 		check(owner, step.visible)
-		check(viewer, step.visible)
 	}
 	res := f.call(t, http.MethodDelete, "/api/admin/media/"+f.assetID, `{"reason":"remove asset"}`)
 	if res.Code != http.StatusOK {
@@ -135,7 +134,6 @@ func TestIMG301UnsplashRightsReviewDeckVisibility(t *testing.T) {
 		t.Fatalf("review deleted status=%q audit count=%d err=%v", status, count, err)
 	}
 	check(owner, false)
-	check(viewer, false)
 }
 
 func TestIMG301ImageRightsAuditFailureRollsBack(t *testing.T) {

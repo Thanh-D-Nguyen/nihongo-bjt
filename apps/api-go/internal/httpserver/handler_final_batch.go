@@ -1304,7 +1304,12 @@ func getPublicDeckHandler(store *flashcarddeck.Store, logger *slog.Logger) http.
 			writeJSONError(w, "token required", http.StatusBadRequest)
 			return
 		}
-		preview, err := store.GetSharedDeckPreview(r.Context(), token)
+		identity, _ := authn.GetLearnerIdentity(r.Context())
+		preview, err := store.GetSharedDeckPreview(r.Context(), token, identity.UserID)
+		if errors.Is(err, flashcarddeck.ErrAuthorBlocked) {
+			writeJSONError(w, "deck author blocked", http.StatusForbidden)
+			return
+		}
 		if errors.Is(err, flashcarddeck.ErrNotFound) {
 			writeJSONError(w, "deck not found", http.StatusNotFound)
 			return
