@@ -183,6 +183,11 @@ export type ReviewEvent = $Result.DefaultSelection<Prisma.$ReviewEventPayload>
  */
 export type ClientReviewAttempt = $Result.DefaultSelection<Prisma.$ClientReviewAttemptPayload>
 /**
+ * Model DeckSyncMutation
+ * 
+ */
+export type DeckSyncMutation = $Result.DefaultSelection<Prisma.$DeckSyncMutationPayload>
+/**
  * Model CardMediaLink
  * 
  */
@@ -1454,6 +1459,16 @@ export class PrismaClient<
     * ```
     */
   get clientReviewAttempt(): Prisma.ClientReviewAttemptDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.deckSyncMutation`: Exposes CRUD operations for the **DeckSyncMutation** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more DeckSyncMutations
+    * const deckSyncMutations = await prisma.deckSyncMutation.findMany()
+    * ```
+    */
+  get deckSyncMutation(): Prisma.DeckSyncMutationDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.cardMediaLink`: Exposes CRUD operations for the **CardMediaLink** model.
@@ -3530,6 +3545,7 @@ export namespace Prisma {
     UserFlashcard: 'UserFlashcard',
     ReviewEvent: 'ReviewEvent',
     ClientReviewAttempt: 'ClientReviewAttempt',
+    DeckSyncMutation: 'DeckSyncMutation',
     CardMediaLink: 'CardMediaLink',
     Bookmark: 'Bookmark',
     BattleConfig: 'BattleConfig',
@@ -3706,7 +3722,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "imageSearchCache" | "mediaAsset" | "deck" | "deckReport" | "deckAuthorBlock" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "clientReviewAttempt" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson" | "kanjiThemeGroup" | "kanjiGroupMember"
+      modelProps: "contentImportBatch" | "contentRawItem" | "contentImportError" | "contentImportMapping" | "contentImportOperationRequest" | "lexeme" | "lexemeReverseProjection" | "kanji" | "grammarPoint" | "exampleSentence" | "lexemeAudio" | "exampleSentenceAudio" | "contentQaReview" | "entityImportProvenance" | "lexemeSense" | "lexemeSenseExample" | "lexemeReverseCandidate" | "lexemeReverseCandidateExample" | "grammarPointDetail" | "grammarPointDetailExample" | "kanjiExample" | "kanjiComponent" | "imageSearchCache" | "mediaAsset" | "deck" | "deckReport" | "deckAuthorBlock" | "flashcardVariant" | "deckCard" | "userFlashcard" | "reviewEvent" | "clientReviewAttempt" | "deckSyncMutation" | "cardMediaLink" | "bookmark" | "battleConfig" | "battleSession" | "battleChatMessage" | "battleRound" | "battleBot" | "battleAbuseReport" | "readingTextAnalysis" | "readingAssistReport" | "bjtMockTest" | "bjtTestSection" | "bjtQuestion" | "bjtQuestionOption" | "quizSession" | "quizAnswer" | "assessmentRemediationRule" | "assessmentRemediationTrigger" | "analyticsEvent" | "analyticsDailyMetric" | "analyticsRollupRun" | "weeklyReport" | "adminActor" | "adminRole" | "adminPermission" | "adminActorRole" | "adminRolePermission" | "adminAuditLog" | "adminAuditEvent" | "userProfile" | "careerRank" | "userCareerState" | "careerSkillStat" | "contextMemo" | "rankProgressionEvent" | "missionArc" | "missionChapter" | "chapterAttempt" | "storyNpc" | "npcRelation" | "userInvitation" | "readingUserPreference" | "dailyWidgetConfig" | "dailyContentItem" | "dailyLearningExtraction" | "dailyUserAction" | "magazineArticle" | "magazineVocabItem" | "magazineQuiz" | "magazineUserRead" | "lotoDraw" | "lotoGenerationRun" | "lotoGeneratedSet" | "dailyRadarModuleConfig" | "dailyRadarCard" | "placementTestSession" | "learnerOnboarding" | "notificationPreference" | "inAppNotification" | "privacyRequest" | "legalPolicy" | "plan" | "entitlementDefinition" | "planEntitlement" | "quotaPolicy" | "planQuota" | "userSubscription" | "quotaUserOverride" | "promotionCoupon" | "subscriptionEvent" | "usageCounter" | "usageEvent" | "monetizationAuditLog" | "adPlacement" | "adProviderConfig" | "adCampaign" | "adSafetyRule" | "adImpression" | "identityProviderAccount" | "loginEvent" | "passwordResetRequest" | "authLinkCode" | "growthCampaign" | "shareTemplate" | "shareItem" | "shareCardAsset" | "referralCode" | "referralEvent" | "referralQuotaCredit" | "locale" | "translationKey" | "translationValue" | "featureFlag" | "featureFlagAudit" | "deadLetterEntry" | "feedbackSubmission" | "billingWebhookEvent" | "learningPath" | "competency" | "contentVersion" | "contentEnrichment" | "announcement" | "announcementDismissal" | "exerciseConfig" | "exercise" | "exerciseSession" | "exerciseAnswer" | "exerciseRemediation" | "userExercisePerformance" | "exerciseReviewState" | "userReviewDeck" | "exerciseReviewQueue" | "streakConfig" | "userStreak" | "achievementDefinition" | "achievementTier" | "userAchievement" | "leaderboardConfig" | "leaderboardEntry" | "dailyStudyGoal" | "dailyStudyPlan" | "dailyStudyTask" | "loginBonusChain" | "loginBonusClaim" | "mysteryBoxReward" | "mysteryBoxClaim" | "companionPet" | "petCostumeInventory" | "seasonalEvent" | "eventChallenge" | "eventParticipant" | "eventChallengeProgress" | "flashcardStyle" | "flashcardGenRule" | "flashcardGenJob" | "bjtLesson" | "bjtLessonItem" | "bjtLessonProgress" | "nhkArticle" | "nhkNewsConfig" | "nhkReadingProgress" | "nhkBookmark" | "companionTip" | "pushSubscription" | "revengeAttempt" | "studySession" | "businessScenario" | "scenarioStep" | "scenarioChoice" | "userScenarioAttempt" | "studyGroup" | "studyGroupMember" | "studyGroupChallenge" | "userSocialConnection" | "passwordCredential" | "adminPasswordCredential" | "session" | "adminSession" | "lifeLesson" | "kanjiThemeGroup" | "kanjiGroupMember"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -6075,6 +6091,80 @@ export namespace Prisma {
           count: {
             args: Prisma.ClientReviewAttemptCountArgs<ExtArgs>
             result: $Utils.Optional<ClientReviewAttemptCountAggregateOutputType> | number
+          }
+        }
+      }
+      DeckSyncMutation: {
+        payload: Prisma.$DeckSyncMutationPayload<ExtArgs>
+        fields: Prisma.DeckSyncMutationFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.DeckSyncMutationFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.DeckSyncMutationFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          findFirst: {
+            args: Prisma.DeckSyncMutationFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.DeckSyncMutationFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          findMany: {
+            args: Prisma.DeckSyncMutationFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>[]
+          }
+          create: {
+            args: Prisma.DeckSyncMutationCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          createMany: {
+            args: Prisma.DeckSyncMutationCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.DeckSyncMutationCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>[]
+          }
+          delete: {
+            args: Prisma.DeckSyncMutationDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          update: {
+            args: Prisma.DeckSyncMutationUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          deleteMany: {
+            args: Prisma.DeckSyncMutationDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.DeckSyncMutationUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.DeckSyncMutationUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>[]
+          }
+          upsert: {
+            args: Prisma.DeckSyncMutationUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$DeckSyncMutationPayload>
+          }
+          aggregate: {
+            args: Prisma.DeckSyncMutationAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateDeckSyncMutation>
+          }
+          groupBy: {
+            args: Prisma.DeckSyncMutationGroupByArgs<ExtArgs>
+            result: $Utils.Optional<DeckSyncMutationGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.DeckSyncMutationCountArgs<ExtArgs>
+            result: $Utils.Optional<DeckSyncMutationCountAggregateOutputType> | number
           }
         }
       }
@@ -18132,6 +18222,7 @@ export namespace Prisma {
     userFlashcard?: UserFlashcardOmit
     reviewEvent?: ReviewEventOmit
     clientReviewAttempt?: ClientReviewAttemptOmit
+    deckSyncMutation?: DeckSyncMutationOmit
     cardMediaLink?: CardMediaLinkOmit
     bookmark?: BookmarkOmit
     battleConfig?: BattleConfigOmit
@@ -19382,6 +19473,7 @@ export namespace Prisma {
    */
 
   export type UserProfileCountOutputType = {
+    deckSyncMutations: number
     authLinkCodes: number
     identityProviderAccounts: number
     referralEventsAsReferrer: number
@@ -19416,6 +19508,7 @@ export namespace Prisma {
   }
 
   export type UserProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    deckSyncMutations?: boolean | UserProfileCountOutputTypeCountDeckSyncMutationsArgs
     authLinkCodes?: boolean | UserProfileCountOutputTypeCountAuthLinkCodesArgs
     identityProviderAccounts?: boolean | UserProfileCountOutputTypeCountIdentityProviderAccountsArgs
     referralEventsAsReferrer?: boolean | UserProfileCountOutputTypeCountReferralEventsAsReferrerArgs
@@ -19458,6 +19551,13 @@ export namespace Prisma {
      * Select specific fields to fetch from the UserProfileCountOutputType
      */
     select?: UserProfileCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * UserProfileCountOutputType without action
+   */
+  export type UserProfileCountOutputTypeCountDeckSyncMutationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckSyncMutationWhereInput
   }
 
   /**
@@ -48793,7 +48893,9 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string | null
     clientDeckKey: string | null
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    adminTakedownAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48812,7 +48914,9 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string | null
     clientDeckKey: string | null
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    adminTakedownAt: Date | null
     visibility: string | null
     status: string | null
     shareToken: string | null
@@ -48831,7 +48935,9 @@ export namespace Prisma {
     descriptionJa: number
     direction: number
     clientDeckKey: number
+    rawClientUpdatedAt: number
     clientUpdatedAt: number
+    adminTakedownAt: number
     visibility: number
     status: number
     shareToken: number
@@ -48860,7 +48966,9 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    adminTakedownAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48879,7 +48987,9 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    adminTakedownAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -48898,7 +49008,9 @@ export namespace Prisma {
     descriptionJa?: true
     direction?: true
     clientDeckKey?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    adminTakedownAt?: true
     visibility?: true
     status?: true
     shareToken?: true
@@ -49004,7 +49116,9 @@ export namespace Prisma {
     descriptionJa: string | null
     direction: string
     clientDeckKey: string | null
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    adminTakedownAt: Date | null
     visibility: string
     status: string
     shareToken: string | null
@@ -49042,7 +49156,9 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    adminTakedownAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -49064,7 +49180,9 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    adminTakedownAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -49083,7 +49201,9 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    adminTakedownAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -49102,7 +49222,9 @@ export namespace Prisma {
     descriptionJa?: boolean
     direction?: boolean
     clientDeckKey?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    adminTakedownAt?: boolean
     visibility?: boolean
     status?: boolean
     shareToken?: boolean
@@ -49112,7 +49234,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "direction" | "clientDeckKey" | "clientUpdatedAt" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
+  export type DeckOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "ownerUserId" | "titleVi" | "titleJa" | "descriptionVi" | "descriptionJa" | "direction" | "clientDeckKey" | "rawClientUpdatedAt" | "clientUpdatedAt" | "adminTakedownAt" | "visibility" | "status" | "shareToken" | "sourceDeckId" | "cloneCount" | "createdAt" | "updatedAt", ExtArgs["result"]["deck"]>
   export type DeckInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     cards?: boolean | Deck$cardsArgs<ExtArgs>
     reports?: boolean | Deck$reportsArgs<ExtArgs>
@@ -49136,7 +49258,9 @@ export namespace Prisma {
       descriptionJa: string | null
       direction: string
       clientDeckKey: string | null
+      rawClientUpdatedAt: Date | null
       clientUpdatedAt: Date | null
+      adminTakedownAt: Date | null
       visibility: string
       status: string
       shareToken: string | null
@@ -49577,7 +49701,9 @@ export namespace Prisma {
     readonly descriptionJa: FieldRef<"Deck", 'String'>
     readonly direction: FieldRef<"Deck", 'String'>
     readonly clientDeckKey: FieldRef<"Deck", 'String'>
+    readonly rawClientUpdatedAt: FieldRef<"Deck", 'DateTime'>
     readonly clientUpdatedAt: FieldRef<"Deck", 'DateTime'>
+    readonly adminTakedownAt: FieldRef<"Deck", 'DateTime'>
     readonly visibility: FieldRef<"Deck", 'String'>
     readonly status: FieldRef<"Deck", 'String'>
     readonly shareToken: FieldRef<"Deck", 'String'>
@@ -53491,7 +53617,9 @@ export namespace Prisma {
     position: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    rawDeletedAt: Date | null
     deletedAt: Date | null
   }
 
@@ -53503,7 +53631,9 @@ export namespace Prisma {
     position: number | null
     createdAt: Date | null
     updatedAt: Date | null
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    rawDeletedAt: Date | null
     deletedAt: Date | null
   }
 
@@ -53515,7 +53645,9 @@ export namespace Prisma {
     position: number
     createdAt: number
     updatedAt: number
+    rawClientUpdatedAt: number
     clientUpdatedAt: number
+    rawDeletedAt: number
     deletedAt: number
     _all: number
   }
@@ -53537,7 +53669,9 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    rawDeletedAt?: true
     deletedAt?: true
   }
 
@@ -53549,7 +53683,9 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    rawDeletedAt?: true
     deletedAt?: true
   }
 
@@ -53561,7 +53697,9 @@ export namespace Prisma {
     position?: true
     createdAt?: true
     updatedAt?: true
+    rawClientUpdatedAt?: true
     clientUpdatedAt?: true
+    rawDeletedAt?: true
     deletedAt?: true
     _all?: true
   }
@@ -53660,7 +53798,9 @@ export namespace Prisma {
     position: number
     createdAt: Date
     updatedAt: Date
+    rawClientUpdatedAt: Date | null
     clientUpdatedAt: Date | null
+    rawDeletedAt: Date | null
     deletedAt: Date | null
     _count: DeckCardCountAggregateOutputType | null
     _avg: DeckCardAvgAggregateOutputType | null
@@ -53691,7 +53831,9 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    rawDeletedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53705,7 +53847,9 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    rawDeletedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53719,7 +53863,9 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    rawDeletedAt?: boolean
     deletedAt?: boolean
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53733,11 +53879,13 @@ export namespace Prisma {
     position?: boolean
     createdAt?: boolean
     updatedAt?: boolean
+    rawClientUpdatedAt?: boolean
     clientUpdatedAt?: boolean
+    rawDeletedAt?: boolean
     deletedAt?: boolean
   }
 
-  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "clientCardKey" | "position" | "createdAt" | "updatedAt" | "clientUpdatedAt" | "deletedAt", ExtArgs["result"]["deckCard"]>
+  export type DeckCardOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "deckId" | "cardId" | "clientCardKey" | "position" | "createdAt" | "updatedAt" | "rawClientUpdatedAt" | "clientUpdatedAt" | "rawDeletedAt" | "deletedAt", ExtArgs["result"]["deckCard"]>
   export type DeckCardInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     deck?: boolean | DeckDefaultArgs<ExtArgs>
     card?: boolean | FlashcardVariantDefaultArgs<ExtArgs>
@@ -53765,7 +53913,9 @@ export namespace Prisma {
       position: number
       createdAt: Date
       updatedAt: Date
+      rawClientUpdatedAt: Date | null
       clientUpdatedAt: Date | null
+      rawDeletedAt: Date | null
       deletedAt: Date | null
     }, ExtArgs["result"]["deckCard"]>
     composites: {}
@@ -54199,7 +54349,9 @@ export namespace Prisma {
     readonly position: FieldRef<"DeckCard", 'Int'>
     readonly createdAt: FieldRef<"DeckCard", 'DateTime'>
     readonly updatedAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly rawClientUpdatedAt: FieldRef<"DeckCard", 'DateTime'>
     readonly clientUpdatedAt: FieldRef<"DeckCard", 'DateTime'>
+    readonly rawDeletedAt: FieldRef<"DeckCard", 'DateTime'>
     readonly deletedAt: FieldRef<"DeckCard", 'DateTime'>
   }
     
@@ -57102,6 +57254,7 @@ export namespace Prisma {
     deckCardId: string | null
     skill: string | null
     result: string | null
+    rating: string | null
     contentVersion: string | null
     elapsedMs: number | null
     answeredAt: Date | null
@@ -57116,6 +57269,7 @@ export namespace Prisma {
     deckCardId: string | null
     skill: string | null
     result: string | null
+    rating: string | null
     contentVersion: string | null
     elapsedMs: number | null
     answeredAt: Date | null
@@ -57131,6 +57285,7 @@ export namespace Prisma {
     skill: number
     result: number
     hints: number
+    rating: number
     contentVersion: number
     elapsedMs: number
     answeredAt: number
@@ -57157,6 +57312,7 @@ export namespace Prisma {
     deckCardId?: true
     skill?: true
     result?: true
+    rating?: true
     contentVersion?: true
     elapsedMs?: true
     answeredAt?: true
@@ -57171,6 +57327,7 @@ export namespace Prisma {
     deckCardId?: true
     skill?: true
     result?: true
+    rating?: true
     contentVersion?: true
     elapsedMs?: true
     answeredAt?: true
@@ -57186,6 +57343,7 @@ export namespace Prisma {
     skill?: true
     result?: true
     hints?: true
+    rating?: true
     contentVersion?: true
     elapsedMs?: true
     answeredAt?: true
@@ -57288,6 +57446,7 @@ export namespace Prisma {
     skill: string
     result: string
     hints: string[]
+    rating: string | null
     contentVersion: string
     elapsedMs: number | null
     answeredAt: Date
@@ -57322,6 +57481,7 @@ export namespace Prisma {
     skill?: boolean
     result?: boolean
     hints?: boolean
+    rating?: boolean
     contentVersion?: boolean
     elapsedMs?: boolean
     answeredAt?: boolean
@@ -57337,6 +57497,7 @@ export namespace Prisma {
     skill?: boolean
     result?: boolean
     hints?: boolean
+    rating?: boolean
     contentVersion?: boolean
     elapsedMs?: boolean
     answeredAt?: boolean
@@ -57352,6 +57513,7 @@ export namespace Prisma {
     skill?: boolean
     result?: boolean
     hints?: boolean
+    rating?: boolean
     contentVersion?: boolean
     elapsedMs?: boolean
     answeredAt?: boolean
@@ -57367,13 +57529,14 @@ export namespace Prisma {
     skill?: boolean
     result?: boolean
     hints?: boolean
+    rating?: boolean
     contentVersion?: boolean
     elapsedMs?: boolean
     answeredAt?: boolean
     createdAt?: boolean
   }
 
-  export type ClientReviewAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"serverSeq" | "userId" | "clientMutationId" | "deckId" | "deckCardId" | "skill" | "result" | "hints" | "contentVersion" | "elapsedMs" | "answeredAt" | "createdAt", ExtArgs["result"]["clientReviewAttempt"]>
+  export type ClientReviewAttemptOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"serverSeq" | "userId" | "clientMutationId" | "deckId" | "deckCardId" | "skill" | "result" | "hints" | "rating" | "contentVersion" | "elapsedMs" | "answeredAt" | "createdAt", ExtArgs["result"]["clientReviewAttempt"]>
 
   export type $ClientReviewAttemptPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "ClientReviewAttempt"
@@ -57387,6 +57550,7 @@ export namespace Prisma {
       skill: string
       result: string
       hints: string[]
+      rating: string | null
       contentVersion: string
       elapsedMs: number | null
       answeredAt: Date
@@ -57822,6 +57986,7 @@ export namespace Prisma {
     readonly skill: FieldRef<"ClientReviewAttempt", 'String'>
     readonly result: FieldRef<"ClientReviewAttempt", 'String'>
     readonly hints: FieldRef<"ClientReviewAttempt", 'String[]'>
+    readonly rating: FieldRef<"ClientReviewAttempt", 'String'>
     readonly contentVersion: FieldRef<"ClientReviewAttempt", 'String'>
     readonly elapsedMs: FieldRef<"ClientReviewAttempt", 'Int'>
     readonly answeredAt: FieldRef<"ClientReviewAttempt", 'DateTime'>
@@ -58194,6 +58359,1069 @@ export namespace Prisma {
      * Omit specific fields from the ClientReviewAttempt
      */
     omit?: ClientReviewAttemptOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model DeckSyncMutation
+   */
+
+  export type AggregateDeckSyncMutation = {
+    _count: DeckSyncMutationCountAggregateOutputType | null
+    _min: DeckSyncMutationMinAggregateOutputType | null
+    _max: DeckSyncMutationMaxAggregateOutputType | null
+  }
+
+  export type DeckSyncMutationMinAggregateOutputType = {
+    userId: string | null
+    clientMutationId: string | null
+    requestDeckId: string | null
+    targetDeckId: string | null
+    createdAt: Date | null
+  }
+
+  export type DeckSyncMutationMaxAggregateOutputType = {
+    userId: string | null
+    clientMutationId: string | null
+    requestDeckId: string | null
+    targetDeckId: string | null
+    createdAt: Date | null
+  }
+
+  export type DeckSyncMutationCountAggregateOutputType = {
+    userId: number
+    clientMutationId: number
+    requestDeckId: number
+    targetDeckId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type DeckSyncMutationMinAggregateInputType = {
+    userId?: true
+    clientMutationId?: true
+    requestDeckId?: true
+    targetDeckId?: true
+    createdAt?: true
+  }
+
+  export type DeckSyncMutationMaxAggregateInputType = {
+    userId?: true
+    clientMutationId?: true
+    requestDeckId?: true
+    targetDeckId?: true
+    createdAt?: true
+  }
+
+  export type DeckSyncMutationCountAggregateInputType = {
+    userId?: true
+    clientMutationId?: true
+    requestDeckId?: true
+    targetDeckId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type DeckSyncMutationAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckSyncMutation to aggregate.
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckSyncMutations to fetch.
+     */
+    orderBy?: DeckSyncMutationOrderByWithRelationInput | DeckSyncMutationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: DeckSyncMutationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckSyncMutations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckSyncMutations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned DeckSyncMutations
+    **/
+    _count?: true | DeckSyncMutationCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: DeckSyncMutationMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: DeckSyncMutationMaxAggregateInputType
+  }
+
+  export type GetDeckSyncMutationAggregateType<T extends DeckSyncMutationAggregateArgs> = {
+        [P in keyof T & keyof AggregateDeckSyncMutation]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateDeckSyncMutation[P]>
+      : GetScalarType<T[P], AggregateDeckSyncMutation[P]>
+  }
+
+
+
+
+  export type DeckSyncMutationGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: DeckSyncMutationWhereInput
+    orderBy?: DeckSyncMutationOrderByWithAggregationInput | DeckSyncMutationOrderByWithAggregationInput[]
+    by: DeckSyncMutationScalarFieldEnum[] | DeckSyncMutationScalarFieldEnum
+    having?: DeckSyncMutationScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: DeckSyncMutationCountAggregateInputType | true
+    _min?: DeckSyncMutationMinAggregateInputType
+    _max?: DeckSyncMutationMaxAggregateInputType
+  }
+
+  export type DeckSyncMutationGroupByOutputType = {
+    userId: string
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt: Date
+    _count: DeckSyncMutationCountAggregateOutputType | null
+    _min: DeckSyncMutationMinAggregateOutputType | null
+    _max: DeckSyncMutationMaxAggregateOutputType | null
+  }
+
+  type GetDeckSyncMutationGroupByPayload<T extends DeckSyncMutationGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<DeckSyncMutationGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof DeckSyncMutationGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], DeckSyncMutationGroupByOutputType[P]>
+            : GetScalarType<T[P], DeckSyncMutationGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type DeckSyncMutationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    clientMutationId?: boolean
+    requestDeckId?: boolean
+    targetDeckId?: boolean
+    createdAt?: boolean
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckSyncMutation"]>
+
+  export type DeckSyncMutationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    clientMutationId?: boolean
+    requestDeckId?: boolean
+    targetDeckId?: boolean
+    createdAt?: boolean
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckSyncMutation"]>
+
+  export type DeckSyncMutationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    userId?: boolean
+    clientMutationId?: boolean
+    requestDeckId?: boolean
+    targetDeckId?: boolean
+    createdAt?: boolean
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["deckSyncMutation"]>
+
+  export type DeckSyncMutationSelectScalar = {
+    userId?: boolean
+    clientMutationId?: boolean
+    requestDeckId?: boolean
+    targetDeckId?: boolean
+    createdAt?: boolean
+  }
+
+  export type DeckSyncMutationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"userId" | "clientMutationId" | "requestDeckId" | "targetDeckId" | "createdAt", ExtArgs["result"]["deckSyncMutation"]>
+  export type DeckSyncMutationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+  export type DeckSyncMutationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+  export type DeckSyncMutationIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    user?: boolean | UserProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $DeckSyncMutationPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "DeckSyncMutation"
+    objects: {
+      user: Prisma.$UserProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      userId: string
+      clientMutationId: string
+      requestDeckId: string
+      targetDeckId: string
+      createdAt: Date
+    }, ExtArgs["result"]["deckSyncMutation"]>
+    composites: {}
+  }
+
+  type DeckSyncMutationGetPayload<S extends boolean | null | undefined | DeckSyncMutationDefaultArgs> = $Result.GetResult<Prisma.$DeckSyncMutationPayload, S>
+
+  type DeckSyncMutationCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<DeckSyncMutationFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: DeckSyncMutationCountAggregateInputType | true
+    }
+
+  export interface DeckSyncMutationDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['DeckSyncMutation'], meta: { name: 'DeckSyncMutation' } }
+    /**
+     * Find zero or one DeckSyncMutation that matches the filter.
+     * @param {DeckSyncMutationFindUniqueArgs} args - Arguments to find a DeckSyncMutation
+     * @example
+     * // Get one DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends DeckSyncMutationFindUniqueArgs>(args: SelectSubset<T, DeckSyncMutationFindUniqueArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one DeckSyncMutation that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {DeckSyncMutationFindUniqueOrThrowArgs} args - Arguments to find a DeckSyncMutation
+     * @example
+     * // Get one DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends DeckSyncMutationFindUniqueOrThrowArgs>(args: SelectSubset<T, DeckSyncMutationFindUniqueOrThrowArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckSyncMutation that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationFindFirstArgs} args - Arguments to find a DeckSyncMutation
+     * @example
+     * // Get one DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends DeckSyncMutationFindFirstArgs>(args?: SelectSubset<T, DeckSyncMutationFindFirstArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first DeckSyncMutation that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationFindFirstOrThrowArgs} args - Arguments to find a DeckSyncMutation
+     * @example
+     * // Get one DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends DeckSyncMutationFindFirstOrThrowArgs>(args?: SelectSubset<T, DeckSyncMutationFindFirstOrThrowArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more DeckSyncMutations that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all DeckSyncMutations
+     * const deckSyncMutations = await prisma.deckSyncMutation.findMany()
+     * 
+     * // Get first 10 DeckSyncMutations
+     * const deckSyncMutations = await prisma.deckSyncMutation.findMany({ take: 10 })
+     * 
+     * // Only select the `userId`
+     * const deckSyncMutationWithUserIdOnly = await prisma.deckSyncMutation.findMany({ select: { userId: true } })
+     * 
+     */
+    findMany<T extends DeckSyncMutationFindManyArgs>(args?: SelectSubset<T, DeckSyncMutationFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a DeckSyncMutation.
+     * @param {DeckSyncMutationCreateArgs} args - Arguments to create a DeckSyncMutation.
+     * @example
+     * // Create one DeckSyncMutation
+     * const DeckSyncMutation = await prisma.deckSyncMutation.create({
+     *   data: {
+     *     // ... data to create a DeckSyncMutation
+     *   }
+     * })
+     * 
+     */
+    create<T extends DeckSyncMutationCreateArgs>(args: SelectSubset<T, DeckSyncMutationCreateArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many DeckSyncMutations.
+     * @param {DeckSyncMutationCreateManyArgs} args - Arguments to create many DeckSyncMutations.
+     * @example
+     * // Create many DeckSyncMutations
+     * const deckSyncMutation = await prisma.deckSyncMutation.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends DeckSyncMutationCreateManyArgs>(args?: SelectSubset<T, DeckSyncMutationCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many DeckSyncMutations and returns the data saved in the database.
+     * @param {DeckSyncMutationCreateManyAndReturnArgs} args - Arguments to create many DeckSyncMutations.
+     * @example
+     * // Create many DeckSyncMutations
+     * const deckSyncMutation = await prisma.deckSyncMutation.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many DeckSyncMutations and only return the `userId`
+     * const deckSyncMutationWithUserIdOnly = await prisma.deckSyncMutation.createManyAndReturn({
+     *   select: { userId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends DeckSyncMutationCreateManyAndReturnArgs>(args?: SelectSubset<T, DeckSyncMutationCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a DeckSyncMutation.
+     * @param {DeckSyncMutationDeleteArgs} args - Arguments to delete one DeckSyncMutation.
+     * @example
+     * // Delete one DeckSyncMutation
+     * const DeckSyncMutation = await prisma.deckSyncMutation.delete({
+     *   where: {
+     *     // ... filter to delete one DeckSyncMutation
+     *   }
+     * })
+     * 
+     */
+    delete<T extends DeckSyncMutationDeleteArgs>(args: SelectSubset<T, DeckSyncMutationDeleteArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one DeckSyncMutation.
+     * @param {DeckSyncMutationUpdateArgs} args - Arguments to update one DeckSyncMutation.
+     * @example
+     * // Update one DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends DeckSyncMutationUpdateArgs>(args: SelectSubset<T, DeckSyncMutationUpdateArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more DeckSyncMutations.
+     * @param {DeckSyncMutationDeleteManyArgs} args - Arguments to filter DeckSyncMutations to delete.
+     * @example
+     * // Delete a few DeckSyncMutations
+     * const { count } = await prisma.deckSyncMutation.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends DeckSyncMutationDeleteManyArgs>(args?: SelectSubset<T, DeckSyncMutationDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckSyncMutations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many DeckSyncMutations
+     * const deckSyncMutation = await prisma.deckSyncMutation.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends DeckSyncMutationUpdateManyArgs>(args: SelectSubset<T, DeckSyncMutationUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more DeckSyncMutations and returns the data updated in the database.
+     * @param {DeckSyncMutationUpdateManyAndReturnArgs} args - Arguments to update many DeckSyncMutations.
+     * @example
+     * // Update many DeckSyncMutations
+     * const deckSyncMutation = await prisma.deckSyncMutation.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more DeckSyncMutations and only return the `userId`
+     * const deckSyncMutationWithUserIdOnly = await prisma.deckSyncMutation.updateManyAndReturn({
+     *   select: { userId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends DeckSyncMutationUpdateManyAndReturnArgs>(args: SelectSubset<T, DeckSyncMutationUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one DeckSyncMutation.
+     * @param {DeckSyncMutationUpsertArgs} args - Arguments to update or create a DeckSyncMutation.
+     * @example
+     * // Update or create a DeckSyncMutation
+     * const deckSyncMutation = await prisma.deckSyncMutation.upsert({
+     *   create: {
+     *     // ... data to create a DeckSyncMutation
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the DeckSyncMutation we want to update
+     *   }
+     * })
+     */
+    upsert<T extends DeckSyncMutationUpsertArgs>(args: SelectSubset<T, DeckSyncMutationUpsertArgs<ExtArgs>>): Prisma__DeckSyncMutationClient<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of DeckSyncMutations.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationCountArgs} args - Arguments to filter DeckSyncMutations to count.
+     * @example
+     * // Count the number of DeckSyncMutations
+     * const count = await prisma.deckSyncMutation.count({
+     *   where: {
+     *     // ... the filter for the DeckSyncMutations we want to count
+     *   }
+     * })
+    **/
+    count<T extends DeckSyncMutationCountArgs>(
+      args?: Subset<T, DeckSyncMutationCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], DeckSyncMutationCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a DeckSyncMutation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends DeckSyncMutationAggregateArgs>(args: Subset<T, DeckSyncMutationAggregateArgs>): Prisma.PrismaPromise<GetDeckSyncMutationAggregateType<T>>
+
+    /**
+     * Group by DeckSyncMutation.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {DeckSyncMutationGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends DeckSyncMutationGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: DeckSyncMutationGroupByArgs['orderBy'] }
+        : { orderBy?: DeckSyncMutationGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, DeckSyncMutationGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetDeckSyncMutationGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the DeckSyncMutation model
+   */
+  readonly fields: DeckSyncMutationFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for DeckSyncMutation.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__DeckSyncMutationClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    user<T extends UserProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserProfileDefaultArgs<ExtArgs>>): Prisma__UserProfileClient<$Result.GetResult<Prisma.$UserProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the DeckSyncMutation model
+   */
+  interface DeckSyncMutationFieldRefs {
+    readonly userId: FieldRef<"DeckSyncMutation", 'String'>
+    readonly clientMutationId: FieldRef<"DeckSyncMutation", 'String'>
+    readonly requestDeckId: FieldRef<"DeckSyncMutation", 'String'>
+    readonly targetDeckId: FieldRef<"DeckSyncMutation", 'String'>
+    readonly createdAt: FieldRef<"DeckSyncMutation", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * DeckSyncMutation findUnique
+   */
+  export type DeckSyncMutationFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckSyncMutation to fetch.
+     */
+    where: DeckSyncMutationWhereUniqueInput
+  }
+
+  /**
+   * DeckSyncMutation findUniqueOrThrow
+   */
+  export type DeckSyncMutationFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckSyncMutation to fetch.
+     */
+    where: DeckSyncMutationWhereUniqueInput
+  }
+
+  /**
+   * DeckSyncMutation findFirst
+   */
+  export type DeckSyncMutationFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckSyncMutation to fetch.
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckSyncMutations to fetch.
+     */
+    orderBy?: DeckSyncMutationOrderByWithRelationInput | DeckSyncMutationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckSyncMutations.
+     */
+    cursor?: DeckSyncMutationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckSyncMutations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckSyncMutations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckSyncMutations.
+     */
+    distinct?: DeckSyncMutationScalarFieldEnum | DeckSyncMutationScalarFieldEnum[]
+  }
+
+  /**
+   * DeckSyncMutation findFirstOrThrow
+   */
+  export type DeckSyncMutationFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckSyncMutation to fetch.
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckSyncMutations to fetch.
+     */
+    orderBy?: DeckSyncMutationOrderByWithRelationInput | DeckSyncMutationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for DeckSyncMutations.
+     */
+    cursor?: DeckSyncMutationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckSyncMutations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckSyncMutations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckSyncMutations.
+     */
+    distinct?: DeckSyncMutationScalarFieldEnum | DeckSyncMutationScalarFieldEnum[]
+  }
+
+  /**
+   * DeckSyncMutation findMany
+   */
+  export type DeckSyncMutationFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter, which DeckSyncMutations to fetch.
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of DeckSyncMutations to fetch.
+     */
+    orderBy?: DeckSyncMutationOrderByWithRelationInput | DeckSyncMutationOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing DeckSyncMutations.
+     */
+    cursor?: DeckSyncMutationWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` DeckSyncMutations from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` DeckSyncMutations.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of DeckSyncMutations.
+     */
+    distinct?: DeckSyncMutationScalarFieldEnum | DeckSyncMutationScalarFieldEnum[]
+  }
+
+  /**
+   * DeckSyncMutation create
+   */
+  export type DeckSyncMutationCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * The data needed to create a DeckSyncMutation.
+     */
+    data: XOR<DeckSyncMutationCreateInput, DeckSyncMutationUncheckedCreateInput>
+  }
+
+  /**
+   * DeckSyncMutation createMany
+   */
+  export type DeckSyncMutationCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many DeckSyncMutations.
+     */
+    data: DeckSyncMutationCreateManyInput | DeckSyncMutationCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * DeckSyncMutation createManyAndReturn
+   */
+  export type DeckSyncMutationCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * The data used to create many DeckSyncMutations.
+     */
+    data: DeckSyncMutationCreateManyInput | DeckSyncMutationCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckSyncMutation update
+   */
+  export type DeckSyncMutationUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * The data needed to update a DeckSyncMutation.
+     */
+    data: XOR<DeckSyncMutationUpdateInput, DeckSyncMutationUncheckedUpdateInput>
+    /**
+     * Choose, which DeckSyncMutation to update.
+     */
+    where: DeckSyncMutationWhereUniqueInput
+  }
+
+  /**
+   * DeckSyncMutation updateMany
+   */
+  export type DeckSyncMutationUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update DeckSyncMutations.
+     */
+    data: XOR<DeckSyncMutationUpdateManyMutationInput, DeckSyncMutationUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckSyncMutations to update
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * Limit how many DeckSyncMutations to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckSyncMutation updateManyAndReturn
+   */
+  export type DeckSyncMutationUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * The data used to update DeckSyncMutations.
+     */
+    data: XOR<DeckSyncMutationUpdateManyMutationInput, DeckSyncMutationUncheckedUpdateManyInput>
+    /**
+     * Filter which DeckSyncMutations to update
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * Limit how many DeckSyncMutations to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * DeckSyncMutation upsert
+   */
+  export type DeckSyncMutationUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * The filter to search for the DeckSyncMutation to update in case it exists.
+     */
+    where: DeckSyncMutationWhereUniqueInput
+    /**
+     * In case the DeckSyncMutation found by the `where` argument doesn't exist, create a new DeckSyncMutation with this data.
+     */
+    create: XOR<DeckSyncMutationCreateInput, DeckSyncMutationUncheckedCreateInput>
+    /**
+     * In case the DeckSyncMutation was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<DeckSyncMutationUpdateInput, DeckSyncMutationUncheckedUpdateInput>
+  }
+
+  /**
+   * DeckSyncMutation delete
+   */
+  export type DeckSyncMutationDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    /**
+     * Filter which DeckSyncMutation to delete.
+     */
+    where: DeckSyncMutationWhereUniqueInput
+  }
+
+  /**
+   * DeckSyncMutation deleteMany
+   */
+  export type DeckSyncMutationDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which DeckSyncMutations to delete
+     */
+    where?: DeckSyncMutationWhereInput
+    /**
+     * Limit how many DeckSyncMutations to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * DeckSyncMutation without action
+   */
+  export type DeckSyncMutationDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
   }
 
 
@@ -91653,6 +92881,7 @@ export namespace Prisma {
     updatedAt?: boolean
     avatar?: boolean | UserProfile$avatarArgs<ExtArgs>
     cover?: boolean | UserProfile$coverArgs<ExtArgs>
+    deckSyncMutations?: boolean | UserProfile$deckSyncMutationsArgs<ExtArgs>
     authLinkCodes?: boolean | UserProfile$authLinkCodesArgs<ExtArgs>
     identityProviderAccounts?: boolean | UserProfile$identityProviderAccountsArgs<ExtArgs>
     referralCode?: boolean | UserProfile$referralCodeArgs<ExtArgs>
@@ -91797,6 +93026,7 @@ export namespace Prisma {
   export type UserProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     avatar?: boolean | UserProfile$avatarArgs<ExtArgs>
     cover?: boolean | UserProfile$coverArgs<ExtArgs>
+    deckSyncMutations?: boolean | UserProfile$deckSyncMutationsArgs<ExtArgs>
     authLinkCodes?: boolean | UserProfile$authLinkCodesArgs<ExtArgs>
     identityProviderAccounts?: boolean | UserProfile$identityProviderAccountsArgs<ExtArgs>
     referralCode?: boolean | UserProfile$referralCodeArgs<ExtArgs>
@@ -91847,6 +93077,7 @@ export namespace Prisma {
     objects: {
       avatar: Prisma.$MediaAssetPayload<ExtArgs> | null
       cover: Prisma.$MediaAssetPayload<ExtArgs> | null
+      deckSyncMutations: Prisma.$DeckSyncMutationPayload<ExtArgs>[]
       authLinkCodes: Prisma.$AuthLinkCodePayload<ExtArgs>[]
       identityProviderAccounts: Prisma.$IdentityProviderAccountPayload<ExtArgs>[]
       referralCode: Prisma.$ReferralCodePayload<ExtArgs> | null
@@ -92336,6 +93567,7 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     avatar<T extends UserProfile$avatarArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$avatarArgs<ExtArgs>>): Prisma__MediaAssetClient<$Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     cover<T extends UserProfile$coverArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$coverArgs<ExtArgs>>): Prisma__MediaAssetClient<$Result.GetResult<Prisma.$MediaAssetPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    deckSyncMutations<T extends UserProfile$deckSyncMutationsArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$deckSyncMutationsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$DeckSyncMutationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     authLinkCodes<T extends UserProfile$authLinkCodesArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$authLinkCodesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$AuthLinkCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     identityProviderAccounts<T extends UserProfile$identityProviderAccountsArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$identityProviderAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$IdentityProviderAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     referralCode<T extends UserProfile$referralCodeArgs<ExtArgs> = {}>(args?: Subset<T, UserProfile$referralCodeArgs<ExtArgs>>): Prisma__ReferralCodeClient<$Result.GetResult<Prisma.$ReferralCodePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
@@ -92865,6 +94097,30 @@ export namespace Prisma {
      */
     include?: MediaAssetInclude<ExtArgs> | null
     where?: MediaAssetWhereInput
+  }
+
+  /**
+   * UserProfile.deckSyncMutations
+   */
+  export type UserProfile$deckSyncMutationsArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the DeckSyncMutation
+     */
+    select?: DeckSyncMutationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the DeckSyncMutation
+     */
+    omit?: DeckSyncMutationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: DeckSyncMutationInclude<ExtArgs> | null
+    where?: DeckSyncMutationWhereInput
+    orderBy?: DeckSyncMutationOrderByWithRelationInput | DeckSyncMutationOrderByWithRelationInput[]
+    cursor?: DeckSyncMutationWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: DeckSyncMutationScalarFieldEnum | DeckSyncMutationScalarFieldEnum[]
   }
 
   /**
@@ -242609,7 +243865,9 @@ export namespace Prisma {
     descriptionJa: 'descriptionJa',
     direction: 'direction',
     clientDeckKey: 'clientDeckKey',
+    rawClientUpdatedAt: 'rawClientUpdatedAt',
     clientUpdatedAt: 'clientUpdatedAt',
+    adminTakedownAt: 'adminTakedownAt',
     visibility: 'visibility',
     status: 'status',
     shareToken: 'shareToken',
@@ -242670,7 +243928,9 @@ export namespace Prisma {
     position: 'position',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt',
+    rawClientUpdatedAt: 'rawClientUpdatedAt',
     clientUpdatedAt: 'clientUpdatedAt',
+    rawDeletedAt: 'rawDeletedAt',
     deletedAt: 'deletedAt'
   };
 
@@ -242724,6 +243984,7 @@ export namespace Prisma {
     skill: 'skill',
     result: 'result',
     hints: 'hints',
+    rating: 'rating',
     contentVersion: 'contentVersion',
     elapsedMs: 'elapsedMs',
     answeredAt: 'answeredAt',
@@ -242731,6 +243992,17 @@ export namespace Prisma {
   };
 
   export type ClientReviewAttemptScalarFieldEnum = (typeof ClientReviewAttemptScalarFieldEnum)[keyof typeof ClientReviewAttemptScalarFieldEnum]
+
+
+  export const DeckSyncMutationScalarFieldEnum: {
+    userId: 'userId',
+    clientMutationId: 'clientMutationId',
+    requestDeckId: 'requestDeckId',
+    targetDeckId: 'targetDeckId',
+    createdAt: 'createdAt'
+  };
+
+  export type DeckSyncMutationScalarFieldEnum = (typeof DeckSyncMutationScalarFieldEnum)[keyof typeof DeckSyncMutationScalarFieldEnum]
 
 
   export const CardMediaLinkScalarFieldEnum: {
@@ -247348,7 +248620,9 @@ export namespace Prisma {
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
     direction?: StringFilter<"Deck"> | string
     clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    rawClientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
+    adminTakedownAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     shareToken?: StringNullableFilter<"Deck"> | string | null
@@ -247369,7 +248643,9 @@ export namespace Prisma {
     descriptionJa?: SortOrderInput | SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrderInput | SortOrder
+    rawClientUpdatedAt?: SortOrderInput | SortOrder
     clientUpdatedAt?: SortOrderInput | SortOrder
+    adminTakedownAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -247394,7 +248670,9 @@ export namespace Prisma {
     descriptionJa?: StringNullableFilter<"Deck"> | string | null
     direction?: StringFilter<"Deck"> | string
     clientDeckKey?: StringNullableFilter<"Deck"> | string | null
+    rawClientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
+    adminTakedownAt?: DateTimeNullableFilter<"Deck"> | Date | string | null
     visibility?: StringFilter<"Deck"> | string
     status?: StringFilter<"Deck"> | string
     sourceDeckId?: UuidNullableFilter<"Deck"> | string | null
@@ -247414,7 +248692,9 @@ export namespace Prisma {
     descriptionJa?: SortOrderInput | SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrderInput | SortOrder
+    rawClientUpdatedAt?: SortOrderInput | SortOrder
     clientUpdatedAt?: SortOrderInput | SortOrder
+    adminTakedownAt?: SortOrderInput | SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrderInput | SortOrder
@@ -247441,7 +248721,9 @@ export namespace Prisma {
     descriptionJa?: StringNullableWithAggregatesFilter<"Deck"> | string | null
     direction?: StringWithAggregatesFilter<"Deck"> | string
     clientDeckKey?: StringNullableWithAggregatesFilter<"Deck"> | string | null
+    rawClientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"Deck"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"Deck"> | Date | string | null
+    adminTakedownAt?: DateTimeNullableWithAggregatesFilter<"Deck"> | Date | string | null
     visibility?: StringWithAggregatesFilter<"Deck"> | string
     status?: StringWithAggregatesFilter<"Deck"> | string
     shareToken?: StringNullableWithAggregatesFilter<"Deck"> | string | null
@@ -247682,7 +248964,9 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    rawClientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    rawDeletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -247696,7 +248980,9 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    rawClientUpdatedAt?: SortOrderInput | SortOrder
     clientUpdatedAt?: SortOrderInput | SortOrder
+    rawDeletedAt?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     deck?: DeckOrderByWithRelationInput
     card?: FlashcardVariantOrderByWithRelationInput
@@ -247714,7 +249000,9 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    rawClientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    rawDeletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deck?: XOR<DeckScalarRelationFilter, DeckWhereInput>
     card?: XOR<FlashcardVariantScalarRelationFilter, FlashcardVariantWhereInput>
@@ -247728,7 +249016,9 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    rawClientUpdatedAt?: SortOrderInput | SortOrder
     clientUpdatedAt?: SortOrderInput | SortOrder
+    rawDeletedAt?: SortOrderInput | SortOrder
     deletedAt?: SortOrderInput | SortOrder
     _count?: DeckCardCountOrderByAggregateInput
     _avg?: DeckCardAvgOrderByAggregateInput
@@ -247748,7 +249038,9 @@ export namespace Prisma {
     position?: IntWithAggregatesFilter<"DeckCard"> | number
     createdAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"DeckCard"> | Date | string
+    rawClientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
+    rawDeletedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableWithAggregatesFilter<"DeckCard"> | Date | string | null
   }
 
@@ -247962,6 +249254,7 @@ export namespace Prisma {
     skill?: StringFilter<"ClientReviewAttempt"> | string
     result?: StringFilter<"ClientReviewAttempt"> | string
     hints?: StringNullableListFilter<"ClientReviewAttempt">
+    rating?: StringNullableFilter<"ClientReviewAttempt"> | string | null
     contentVersion?: StringFilter<"ClientReviewAttempt"> | string
     elapsedMs?: IntNullableFilter<"ClientReviewAttempt"> | number | null
     answeredAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
@@ -247977,6 +249270,7 @@ export namespace Prisma {
     skill?: SortOrder
     result?: SortOrder
     hints?: SortOrder
+    rating?: SortOrderInput | SortOrder
     contentVersion?: SortOrder
     elapsedMs?: SortOrderInput | SortOrder
     answeredAt?: SortOrder
@@ -247996,6 +249290,7 @@ export namespace Prisma {
     skill?: StringFilter<"ClientReviewAttempt"> | string
     result?: StringFilter<"ClientReviewAttempt"> | string
     hints?: StringNullableListFilter<"ClientReviewAttempt">
+    rating?: StringNullableFilter<"ClientReviewAttempt"> | string | null
     contentVersion?: StringFilter<"ClientReviewAttempt"> | string
     elapsedMs?: IntNullableFilter<"ClientReviewAttempt"> | number | null
     answeredAt?: DateTimeFilter<"ClientReviewAttempt"> | Date | string
@@ -248011,6 +249306,7 @@ export namespace Prisma {
     skill?: SortOrder
     result?: SortOrder
     hints?: SortOrder
+    rating?: SortOrderInput | SortOrder
     contentVersion?: SortOrder
     elapsedMs?: SortOrderInput | SortOrder
     answeredAt?: SortOrder
@@ -248034,10 +249330,67 @@ export namespace Prisma {
     skill?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
     result?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
     hints?: StringNullableListFilter<"ClientReviewAttempt">
+    rating?: StringNullableWithAggregatesFilter<"ClientReviewAttempt"> | string | null
     contentVersion?: StringWithAggregatesFilter<"ClientReviewAttempt"> | string
     elapsedMs?: IntNullableWithAggregatesFilter<"ClientReviewAttempt"> | number | null
     answeredAt?: DateTimeWithAggregatesFilter<"ClientReviewAttempt"> | Date | string
     createdAt?: DateTimeWithAggregatesFilter<"ClientReviewAttempt"> | Date | string
+  }
+
+  export type DeckSyncMutationWhereInput = {
+    AND?: DeckSyncMutationWhereInput | DeckSyncMutationWhereInput[]
+    OR?: DeckSyncMutationWhereInput[]
+    NOT?: DeckSyncMutationWhereInput | DeckSyncMutationWhereInput[]
+    userId?: UuidFilter<"DeckSyncMutation"> | string
+    clientMutationId?: StringFilter<"DeckSyncMutation"> | string
+    requestDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    targetDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    createdAt?: DateTimeFilter<"DeckSyncMutation"> | Date | string
+    user?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+  }
+
+  export type DeckSyncMutationOrderByWithRelationInput = {
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    requestDeckId?: SortOrder
+    targetDeckId?: SortOrder
+    createdAt?: SortOrder
+    user?: UserProfileOrderByWithRelationInput
+  }
+
+  export type DeckSyncMutationWhereUniqueInput = Prisma.AtLeast<{
+    userId_clientMutationId?: DeckSyncMutationUserIdClientMutationIdCompoundUniqueInput
+    AND?: DeckSyncMutationWhereInput | DeckSyncMutationWhereInput[]
+    OR?: DeckSyncMutationWhereInput[]
+    NOT?: DeckSyncMutationWhereInput | DeckSyncMutationWhereInput[]
+    userId?: UuidFilter<"DeckSyncMutation"> | string
+    clientMutationId?: StringFilter<"DeckSyncMutation"> | string
+    requestDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    targetDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    createdAt?: DateTimeFilter<"DeckSyncMutation"> | Date | string
+    user?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
+  }, "userId_clientMutationId">
+
+  export type DeckSyncMutationOrderByWithAggregationInput = {
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    requestDeckId?: SortOrder
+    targetDeckId?: SortOrder
+    createdAt?: SortOrder
+    _count?: DeckSyncMutationCountOrderByAggregateInput
+    _max?: DeckSyncMutationMaxOrderByAggregateInput
+    _min?: DeckSyncMutationMinOrderByAggregateInput
+  }
+
+  export type DeckSyncMutationScalarWhereWithAggregatesInput = {
+    AND?: DeckSyncMutationScalarWhereWithAggregatesInput | DeckSyncMutationScalarWhereWithAggregatesInput[]
+    OR?: DeckSyncMutationScalarWhereWithAggregatesInput[]
+    NOT?: DeckSyncMutationScalarWhereWithAggregatesInput | DeckSyncMutationScalarWhereWithAggregatesInput[]
+    userId?: UuidWithAggregatesFilter<"DeckSyncMutation"> | string
+    clientMutationId?: StringWithAggregatesFilter<"DeckSyncMutation"> | string
+    requestDeckId?: UuidWithAggregatesFilter<"DeckSyncMutation"> | string
+    targetDeckId?: UuidWithAggregatesFilter<"DeckSyncMutation"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"DeckSyncMutation"> | Date | string
   }
 
   export type CardMediaLinkWhereInput = {
@@ -250434,6 +251787,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"UserProfile"> | Date | string
     avatar?: XOR<MediaAssetNullableScalarRelationFilter, MediaAssetWhereInput> | null
     cover?: XOR<MediaAssetNullableScalarRelationFilter, MediaAssetWhereInput> | null
+    deckSyncMutations?: DeckSyncMutationListRelationFilter
     authLinkCodes?: AuthLinkCodeListRelationFilter
     identityProviderAccounts?: IdentityProviderAccountListRelationFilter
     referralCode?: XOR<ReferralCodeNullableScalarRelationFilter, ReferralCodeWhereInput> | null
@@ -250503,6 +251857,7 @@ export namespace Prisma {
     updatedAt?: SortOrder
     avatar?: MediaAssetOrderByWithRelationInput
     cover?: MediaAssetOrderByWithRelationInput
+    deckSyncMutations?: DeckSyncMutationOrderByRelationAggregateInput
     authLinkCodes?: AuthLinkCodeOrderByRelationAggregateInput
     identityProviderAccounts?: IdentityProviderAccountOrderByRelationAggregateInput
     referralCode?: ReferralCodeOrderByWithRelationInput
@@ -250575,6 +251930,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"UserProfile"> | Date | string
     avatar?: XOR<MediaAssetNullableScalarRelationFilter, MediaAssetWhereInput> | null
     cover?: XOR<MediaAssetNullableScalarRelationFilter, MediaAssetWhereInput> | null
+    deckSyncMutations?: DeckSyncMutationListRelationFilter
     authLinkCodes?: AuthLinkCodeListRelationFilter
     identityProviderAccounts?: IdentityProviderAccountListRelationFilter
     referralCode?: XOR<ReferralCodeNullableScalarRelationFilter, ReferralCodeWhereInput> | null
@@ -263111,7 +264467,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -263132,7 +264490,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -263153,7 +264513,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -263174,7 +264536,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -263195,7 +264559,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -263214,7 +264580,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -263233,7 +264601,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -263477,7 +264847,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
@@ -263491,7 +264863,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -263501,7 +264875,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
@@ -263515,7 +264891,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -263527,7 +264905,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -263537,7 +264917,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -263549,7 +264931,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -263788,6 +265172,7 @@ export namespace Prisma {
     skill: string
     result: string
     hints?: ClientReviewAttemptCreatehintsInput | string[]
+    rating?: string | null
     contentVersion?: string
     elapsedMs?: number | null
     answeredAt: Date | string
@@ -263803,6 +265188,7 @@ export namespace Prisma {
     skill: string
     result: string
     hints?: ClientReviewAttemptCreatehintsInput | string[]
+    rating?: string | null
     contentVersion?: string
     elapsedMs?: number | null
     answeredAt: Date | string
@@ -263818,6 +265204,7 @@ export namespace Prisma {
     skill?: StringFieldUpdateOperationsInput | string
     result?: StringFieldUpdateOperationsInput | string
     hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    rating?: NullableStringFieldUpdateOperationsInput | string | null
     contentVersion?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -263833,6 +265220,7 @@ export namespace Prisma {
     skill?: StringFieldUpdateOperationsInput | string
     result?: StringFieldUpdateOperationsInput | string
     hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    rating?: NullableStringFieldUpdateOperationsInput | string | null
     contentVersion?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -263848,6 +265236,7 @@ export namespace Prisma {
     skill: string
     result: string
     hints?: ClientReviewAttemptCreatehintsInput | string[]
+    rating?: string | null
     contentVersion?: string
     elapsedMs?: number | null
     answeredAt: Date | string
@@ -263863,6 +265252,7 @@ export namespace Prisma {
     skill?: StringFieldUpdateOperationsInput | string
     result?: StringFieldUpdateOperationsInput | string
     hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    rating?: NullableStringFieldUpdateOperationsInput | string | null
     contentVersion?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -263878,9 +265268,65 @@ export namespace Prisma {
     skill?: StringFieldUpdateOperationsInput | string
     result?: StringFieldUpdateOperationsInput | string
     hints?: ClientReviewAttemptUpdatehintsInput | string[]
+    rating?: NullableStringFieldUpdateOperationsInput | string | null
     contentVersion?: StringFieldUpdateOperationsInput | string
     elapsedMs?: NullableIntFieldUpdateOperationsInput | number | null
     answeredAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckSyncMutationCreateInput = {
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+    user: UserProfileCreateNestedOneWithoutDeckSyncMutationsInput
+  }
+
+  export type DeckSyncMutationUncheckedCreateInput = {
+    userId: string
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckSyncMutationUpdateInput = {
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    user?: UserProfileUpdateOneRequiredWithoutDeckSyncMutationsNestedInput
+  }
+
+  export type DeckSyncMutationUncheckedUpdateInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckSyncMutationCreateManyInput = {
+    userId: string
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckSyncMutationUpdateManyMutationInput = {
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckSyncMutationUncheckedUpdateManyInput = {
+    userId?: StringFieldUpdateOperationsInput | string
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -266576,6 +268022,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -266643,6 +268090,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -266710,6 +268158,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -266777,6 +268226,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -280096,7 +281546,9 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    adminTakedownAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -280119,7 +281571,9 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    adminTakedownAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -280138,7 +281592,9 @@ export namespace Prisma {
     descriptionJa?: SortOrder
     direction?: SortOrder
     clientDeckKey?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    adminTakedownAt?: SortOrder
     visibility?: SortOrder
     status?: SortOrder
     shareToken?: SortOrder
@@ -280309,7 +281765,9 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    rawDeletedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -280325,7 +281783,9 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    rawDeletedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -280337,7 +281797,9 @@ export namespace Prisma {
     position?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+    rawClientUpdatedAt?: SortOrder
     clientUpdatedAt?: SortOrder
+    rawDeletedAt?: SortOrder
     deletedAt?: SortOrder
   }
 
@@ -280533,6 +281995,7 @@ export namespace Prisma {
     skill?: SortOrder
     result?: SortOrder
     hints?: SortOrder
+    rating?: SortOrder
     contentVersion?: SortOrder
     elapsedMs?: SortOrder
     answeredAt?: SortOrder
@@ -280552,6 +282015,7 @@ export namespace Prisma {
     deckCardId?: SortOrder
     skill?: SortOrder
     result?: SortOrder
+    rating?: SortOrder
     contentVersion?: SortOrder
     elapsedMs?: SortOrder
     answeredAt?: SortOrder
@@ -280566,6 +282030,7 @@ export namespace Prisma {
     deckCardId?: SortOrder
     skill?: SortOrder
     result?: SortOrder
+    rating?: SortOrder
     contentVersion?: SortOrder
     elapsedMs?: SortOrder
     answeredAt?: SortOrder
@@ -280591,6 +282056,35 @@ export namespace Prisma {
     _sum?: NestedBigIntFilter<$PrismaModel>
     _min?: NestedBigIntFilter<$PrismaModel>
     _max?: NestedBigIntFilter<$PrismaModel>
+  }
+
+  export type DeckSyncMutationUserIdClientMutationIdCompoundUniqueInput = {
+    userId: string
+    clientMutationId: string
+  }
+
+  export type DeckSyncMutationCountOrderByAggregateInput = {
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    requestDeckId?: SortOrder
+    targetDeckId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DeckSyncMutationMaxOrderByAggregateInput = {
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    requestDeckId?: SortOrder
+    targetDeckId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type DeckSyncMutationMinOrderByAggregateInput = {
+    userId?: SortOrder
+    clientMutationId?: SortOrder
+    requestDeckId?: SortOrder
+    targetDeckId?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type MediaAssetScalarRelationFilter = {
@@ -282068,6 +283562,12 @@ export namespace Prisma {
     isNot?: MediaAssetWhereInput | null
   }
 
+  export type DeckSyncMutationListRelationFilter = {
+    every?: DeckSyncMutationWhereInput
+    some?: DeckSyncMutationWhereInput
+    none?: DeckSyncMutationWhereInput
+  }
+
   export type AuthLinkCodeListRelationFilter = {
     every?: AuthLinkCodeWhereInput
     some?: AuthLinkCodeWhereInput
@@ -282237,6 +283737,10 @@ export namespace Prisma {
     every?: DeckAuthorBlockWhereInput
     some?: DeckAuthorBlockWhereInput
     none?: DeckAuthorBlockWhereInput
+  }
+
+  export type DeckSyncMutationOrderByRelationAggregateInput = {
+    _count?: SortOrder
   }
 
   export type AuthLinkCodeOrderByRelationAggregateInput = {
@@ -290455,6 +291959,20 @@ export namespace Prisma {
     push?: string | string[]
   }
 
+  export type UserProfileCreateNestedOneWithoutDeckSyncMutationsInput = {
+    create?: XOR<UserProfileCreateWithoutDeckSyncMutationsInput, UserProfileUncheckedCreateWithoutDeckSyncMutationsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckSyncMutationsInput
+    connect?: UserProfileWhereUniqueInput
+  }
+
+  export type UserProfileUpdateOneRequiredWithoutDeckSyncMutationsNestedInput = {
+    create?: XOR<UserProfileCreateWithoutDeckSyncMutationsInput, UserProfileUncheckedCreateWithoutDeckSyncMutationsInput>
+    connectOrCreate?: UserProfileCreateOrConnectWithoutDeckSyncMutationsInput
+    upsert?: UserProfileUpsertWithoutDeckSyncMutationsInput
+    connect?: UserProfileWhereUniqueInput
+    update?: XOR<XOR<UserProfileUpdateToOneWithWhereWithoutDeckSyncMutationsInput, UserProfileUpdateWithoutDeckSyncMutationsInput>, UserProfileUncheckedUpdateWithoutDeckSyncMutationsInput>
+  }
+
   export type FlashcardVariantCreateNestedOneWithoutMediaLinksInput = {
     create?: XOR<FlashcardVariantCreateWithoutMediaLinksInput, FlashcardVariantUncheckedCreateWithoutMediaLinksInput>
     connectOrCreate?: FlashcardVariantCreateOrConnectWithoutMediaLinksInput
@@ -291670,6 +293188,13 @@ export namespace Prisma {
     connect?: MediaAssetWhereUniqueInput
   }
 
+  export type DeckSyncMutationCreateNestedManyWithoutUserInput = {
+    create?: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput> | DeckSyncMutationCreateWithoutUserInput[] | DeckSyncMutationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: DeckSyncMutationCreateOrConnectWithoutUserInput | DeckSyncMutationCreateOrConnectWithoutUserInput[]
+    createMany?: DeckSyncMutationCreateManyUserInputEnvelope
+    connect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+  }
+
   export type AuthLinkCodeCreateNestedManyWithoutUserInput = {
     create?: XOR<AuthLinkCodeCreateWithoutUserInput, AuthLinkCodeUncheckedCreateWithoutUserInput> | AuthLinkCodeCreateWithoutUserInput[] | AuthLinkCodeUncheckedCreateWithoutUserInput[]
     connectOrCreate?: AuthLinkCodeCreateOrConnectWithoutUserInput | AuthLinkCodeCreateOrConnectWithoutUserInput[]
@@ -291903,6 +293428,13 @@ export namespace Prisma {
     connectOrCreate?: DeckAuthorBlockCreateOrConnectWithoutBlockedInput | DeckAuthorBlockCreateOrConnectWithoutBlockedInput[]
     createMany?: DeckAuthorBlockCreateManyBlockedInputEnvelope
     connect?: DeckAuthorBlockWhereUniqueInput | DeckAuthorBlockWhereUniqueInput[]
+  }
+
+  export type DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput> | DeckSyncMutationCreateWithoutUserInput[] | DeckSyncMutationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: DeckSyncMutationCreateOrConnectWithoutUserInput | DeckSyncMutationCreateOrConnectWithoutUserInput[]
+    createMany?: DeckSyncMutationCreateManyUserInputEnvelope
+    connect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
   }
 
   export type AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput = {
@@ -292163,6 +293695,20 @@ export namespace Prisma {
     delete?: MediaAssetWhereInput | boolean
     connect?: MediaAssetWhereUniqueInput
     update?: XOR<XOR<MediaAssetUpdateToOneWithWhereWithoutProfileCoversInput, MediaAssetUpdateWithoutProfileCoversInput>, MediaAssetUncheckedUpdateWithoutProfileCoversInput>
+  }
+
+  export type DeckSyncMutationUpdateManyWithoutUserNestedInput = {
+    create?: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput> | DeckSyncMutationCreateWithoutUserInput[] | DeckSyncMutationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: DeckSyncMutationCreateOrConnectWithoutUserInput | DeckSyncMutationCreateOrConnectWithoutUserInput[]
+    upsert?: DeckSyncMutationUpsertWithWhereUniqueWithoutUserInput | DeckSyncMutationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: DeckSyncMutationCreateManyUserInputEnvelope
+    set?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    disconnect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    delete?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    connect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    update?: DeckSyncMutationUpdateWithWhereUniqueWithoutUserInput | DeckSyncMutationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: DeckSyncMutationUpdateManyWithWhereWithoutUserInput | DeckSyncMutationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: DeckSyncMutationScalarWhereInput | DeckSyncMutationScalarWhereInput[]
   }
 
   export type AuthLinkCodeUpdateManyWithoutUserNestedInput = {
@@ -292627,6 +294173,20 @@ export namespace Prisma {
     update?: DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput | DeckAuthorBlockUpdateWithWhereUniqueWithoutBlockedInput[]
     updateMany?: DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput | DeckAuthorBlockUpdateManyWithWhereWithoutBlockedInput[]
     deleteMany?: DeckAuthorBlockScalarWhereInput | DeckAuthorBlockScalarWhereInput[]
+  }
+
+  export type DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput> | DeckSyncMutationCreateWithoutUserInput[] | DeckSyncMutationUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: DeckSyncMutationCreateOrConnectWithoutUserInput | DeckSyncMutationCreateOrConnectWithoutUserInput[]
+    upsert?: DeckSyncMutationUpsertWithWhereUniqueWithoutUserInput | DeckSyncMutationUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: DeckSyncMutationCreateManyUserInputEnvelope
+    set?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    disconnect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    delete?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    connect?: DeckSyncMutationWhereUniqueInput | DeckSyncMutationWhereUniqueInput[]
+    update?: DeckSyncMutationUpdateWithWhereUniqueWithoutUserInput | DeckSyncMutationUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: DeckSyncMutationUpdateManyWithWhereWithoutUserInput | DeckSyncMutationUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: DeckSyncMutationScalarWhereInput | DeckSyncMutationScalarWhereInput[]
   }
 
   export type AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput = {
@@ -299638,6 +301198,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -299704,6 +301265,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -299780,6 +301342,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -299846,6 +301409,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -299993,7 +301557,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
     card: FlashcardVariantCreateNestedOneWithoutDeckLinksInput
   }
@@ -300005,7 +301571,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -300078,7 +301646,9 @@ export namespace Prisma {
     position?: IntFilter<"DeckCard"> | number
     createdAt?: DateTimeFilter<"DeckCard"> | Date | string
     updatedAt?: DateTimeFilter<"DeckCard"> | Date | string
+    rawClientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     clientUpdatedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
+    rawDeletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
     deletedAt?: DateTimeNullableFilter<"DeckCard"> | Date | string | null
   }
 
@@ -300144,6 +301714,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -300210,6 +301781,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -300259,7 +301831,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -300279,7 +301853,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -300376,6 +301952,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -300442,6 +302019,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -300497,7 +302075,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -300517,7 +302097,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -300604,6 +302186,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -300670,6 +302253,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -300741,6 +302325,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -300807,6 +302392,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -300889,6 +302475,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -300955,6 +302542,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -301032,6 +302620,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -301098,6 +302687,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -301139,7 +302729,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
     deck: DeckCreateNestedOneWithoutCardsInput
   }
@@ -301151,7 +302743,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -301421,7 +303015,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -301441,7 +303037,9 @@ export namespace Prisma {
     descriptionJa?: string | null
     direction?: string
     clientDeckKey?: string | null
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    adminTakedownAt?: Date | string | null
     visibility?: string
     status?: string
     shareToken?: string | null
@@ -301514,7 +303112,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301534,7 +303134,9 @@ export namespace Prisma {
     descriptionJa?: NullableStringFieldUpdateOperationsInput | string | null
     direction?: StringFieldUpdateOperationsInput | string
     clientDeckKey?: NullableStringFieldUpdateOperationsInput | string | null
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     visibility?: StringFieldUpdateOperationsInput | string
     status?: StringFieldUpdateOperationsInput | string
     shareToken?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301825,6 +303427,290 @@ export namespace Prisma {
     lastReviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type UserProfileCreateWithoutDeckSyncMutationsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
+    cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialCreateNestedManyWithoutUserInput
+    sessions?: SessionCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileUncheckedCreateWithoutDeckSyncMutationsInput = {
+    id?: string
+    keycloakSubject?: string | null
+    email?: string | null
+    displayName: string
+    avatarAssetId?: string | null
+    coverAssetId?: string | null
+    uiLocale?: string
+    explanationLocale?: string
+    timezone?: string
+    accountType?: string
+    authSyncStatus?: string
+    targetBjtBand?: string | null
+    dailyGoalCards?: number
+    dailyGoalExercises?: number
+    dailyStudyMinutes?: number | null
+    onboardingCurrentLevel?: number | null
+    onboardingTopics?: UserProfileCreateonboardingTopicsInput | string[]
+    learningPurpose?: string | null
+    learningPersonality?: string | null
+    lowPressureMode?: boolean
+    themeMode?: string
+    fontSizePreference?: string
+    densityPreference?: string
+    flashcardStyleSlug?: string | null
+    privacyLevel?: string
+    adsPersonalizationOptIn?: boolean
+    sharePostcardOptIn?: boolean
+    status?: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
+    referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
+    referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
+    referralEventsAsReferred?: ReferralEventUncheckedCreateNestedManyWithoutReferredInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedCreateNestedManyWithoutUserInput
+    shareItems?: ShareItemUncheckedCreateNestedManyWithoutUserInput
+    usageCounters?: UsageCounterUncheckedCreateNestedManyWithoutUserInput
+    userSubscriptions?: UserSubscriptionUncheckedCreateNestedManyWithoutUserInput
+    readingAssistReports?: ReadingAssistReportUncheckedCreateNestedManyWithoutUserInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedCreateNestedOneWithoutUserInput
+    passwordCredentials?: PasswordCredentialUncheckedCreateNestedManyWithoutUserInput
+    sessions?: SessionUncheckedCreateNestedManyWithoutUserInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedCreateNestedManyWithoutUserInput
+    userInvitations?: UserInvitationUncheckedCreateNestedManyWithoutUserProfileInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedCreateNestedManyWithoutUserInput
+    userStreaks?: UserStreakUncheckedCreateNestedManyWithoutUserInput
+    userAchievements?: UserAchievementUncheckedCreateNestedManyWithoutUserInput
+    careerState?: UserCareerStateUncheckedCreateNestedOneWithoutUserInput
+    careerSkillStats?: CareerSkillStatUncheckedCreateNestedManyWithoutUserInput
+    contextMemos?: ContextMemoUncheckedCreateNestedManyWithoutUserInput
+    rankProgressionEvents?: RankProgressionEventUncheckedCreateNestedManyWithoutUserInput
+    chapterAttempts?: ChapterAttemptUncheckedCreateNestedManyWithoutUserInput
+    npcRelations?: NpcRelationUncheckedCreateNestedManyWithoutUserInput
+    ownedStudyGroups?: StudyGroupUncheckedCreateNestedManyWithoutOwnerInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedCreateNestedManyWithoutUserInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedCreateNestedManyWithoutCreatorInput
+    sentSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutRequesterInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedCreateNestedManyWithoutAddresseeInput
+    userReviewDecks?: UserReviewDeckUncheckedCreateNestedManyWithoutUserInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedCreateNestedManyWithoutUserInput
+    deckReports?: DeckReportUncheckedCreateNestedManyWithoutReporterInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockerInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedCreateNestedManyWithoutBlockedInput
+  }
+
+  export type UserProfileCreateOrConnectWithoutDeckSyncMutationsInput = {
+    where: UserProfileWhereUniqueInput
+    create: XOR<UserProfileCreateWithoutDeckSyncMutationsInput, UserProfileUncheckedCreateWithoutDeckSyncMutationsInput>
+  }
+
+  export type UserProfileUpsertWithoutDeckSyncMutationsInput = {
+    update: XOR<UserProfileUpdateWithoutDeckSyncMutationsInput, UserProfileUncheckedUpdateWithoutDeckSyncMutationsInput>
+    create: XOR<UserProfileCreateWithoutDeckSyncMutationsInput, UserProfileUncheckedCreateWithoutDeckSyncMutationsInput>
+    where?: UserProfileWhereInput
+  }
+
+  export type UserProfileUpdateToOneWithWhereWithoutDeckSyncMutationsInput = {
+    where?: UserProfileWhereInput
+    data: XOR<UserProfileUpdateWithoutDeckSyncMutationsInput, UserProfileUncheckedUpdateWithoutDeckSyncMutationsInput>
+  }
+
+  export type UserProfileUpdateWithoutDeckSyncMutationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
+    cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUpdateManyWithoutUserNestedInput
+    sessions?: SessionUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUpdateManyWithoutBlockedNestedInput
+  }
+
+  export type UserProfileUncheckedUpdateWithoutDeckSyncMutationsInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    keycloakSubject?: NullableStringFieldUpdateOperationsInput | string | null
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    displayName?: StringFieldUpdateOperationsInput | string
+    avatarAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    coverAssetId?: NullableStringFieldUpdateOperationsInput | string | null
+    uiLocale?: StringFieldUpdateOperationsInput | string
+    explanationLocale?: StringFieldUpdateOperationsInput | string
+    timezone?: StringFieldUpdateOperationsInput | string
+    accountType?: StringFieldUpdateOperationsInput | string
+    authSyncStatus?: StringFieldUpdateOperationsInput | string
+    targetBjtBand?: NullableStringFieldUpdateOperationsInput | string | null
+    dailyGoalCards?: IntFieldUpdateOperationsInput | number
+    dailyGoalExercises?: IntFieldUpdateOperationsInput | number
+    dailyStudyMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingCurrentLevel?: NullableIntFieldUpdateOperationsInput | number | null
+    onboardingTopics?: UserProfileUpdateonboardingTopicsInput | string[]
+    learningPurpose?: NullableStringFieldUpdateOperationsInput | string | null
+    learningPersonality?: NullableStringFieldUpdateOperationsInput | string | null
+    lowPressureMode?: BoolFieldUpdateOperationsInput | boolean
+    themeMode?: StringFieldUpdateOperationsInput | string
+    fontSizePreference?: StringFieldUpdateOperationsInput | string
+    densityPreference?: StringFieldUpdateOperationsInput | string
+    flashcardStyleSlug?: NullableStringFieldUpdateOperationsInput | string | null
+    privacyLevel?: StringFieldUpdateOperationsInput | string
+    adsPersonalizationOptIn?: BoolFieldUpdateOperationsInput | boolean
+    sharePostcardOptIn?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
+    identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
+    referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
+    referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
+    referralEventsAsReferred?: ReferralEventUncheckedUpdateManyWithoutReferredNestedInput
+    referralQuotaCredits?: ReferralQuotaCreditUncheckedUpdateManyWithoutUserNestedInput
+    shareItems?: ShareItemUncheckedUpdateManyWithoutUserNestedInput
+    usageCounters?: UsageCounterUncheckedUpdateManyWithoutUserNestedInput
+    userSubscriptions?: UserSubscriptionUncheckedUpdateManyWithoutUserNestedInput
+    readingAssistReports?: ReadingAssistReportUncheckedUpdateManyWithoutUserNestedInput
+    readingUserPreference?: ReadingUserPreferenceUncheckedUpdateOneWithoutUserNestedInput
+    passwordCredentials?: PasswordCredentialUncheckedUpdateManyWithoutUserNestedInput
+    sessions?: SessionUncheckedUpdateManyWithoutUserNestedInput
+    bjtLessonProgress?: BjtLessonProgressUncheckedUpdateManyWithoutUserNestedInput
+    userInvitations?: UserInvitationUncheckedUpdateManyWithoutUserProfileNestedInput
+    quotaUserOverrides?: QuotaUserOverrideUncheckedUpdateManyWithoutUserNestedInput
+    userStreaks?: UserStreakUncheckedUpdateManyWithoutUserNestedInput
+    userAchievements?: UserAchievementUncheckedUpdateManyWithoutUserNestedInput
+    careerState?: UserCareerStateUncheckedUpdateOneWithoutUserNestedInput
+    careerSkillStats?: CareerSkillStatUncheckedUpdateManyWithoutUserNestedInput
+    contextMemos?: ContextMemoUncheckedUpdateManyWithoutUserNestedInput
+    rankProgressionEvents?: RankProgressionEventUncheckedUpdateManyWithoutUserNestedInput
+    chapterAttempts?: ChapterAttemptUncheckedUpdateManyWithoutUserNestedInput
+    npcRelations?: NpcRelationUncheckedUpdateManyWithoutUserNestedInput
+    ownedStudyGroups?: StudyGroupUncheckedUpdateManyWithoutOwnerNestedInput
+    studyGroupMemberships?: StudyGroupMemberUncheckedUpdateManyWithoutUserNestedInput
+    studyGroupChallenges?: StudyGroupChallengeUncheckedUpdateManyWithoutCreatorNestedInput
+    sentSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutRequesterNestedInput
+    receivedSocialConnections?: UserSocialConnectionUncheckedUpdateManyWithoutAddresseeNestedInput
+    userReviewDecks?: UserReviewDeckUncheckedUpdateManyWithoutUserNestedInput
+    exerciseReviewQueue?: ExerciseReviewQueueUncheckedUpdateManyWithoutUserNestedInput
+    deckReports?: DeckReportUncheckedUpdateManyWithoutReporterNestedInput
+    blockedDeckAuthors?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockerNestedInput
+    deckAuthorBlockedBy?: DeckAuthorBlockUncheckedUpdateManyWithoutBlockedNestedInput
   }
 
   export type FlashcardVariantCreateWithoutMediaLinksInput = {
@@ -302478,6 +304364,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -302544,6 +304431,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -302626,6 +304514,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -302692,6 +304581,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -305000,6 +306890,30 @@ export namespace Prisma {
     create: XOR<MediaAssetCreateWithoutProfileCoversInput, MediaAssetUncheckedCreateWithoutProfileCoversInput>
   }
 
+  export type DeckSyncMutationCreateWithoutUserInput = {
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckSyncMutationUncheckedCreateWithoutUserInput = {
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+  }
+
+  export type DeckSyncMutationCreateOrConnectWithoutUserInput = {
+    where: DeckSyncMutationWhereUniqueInput
+    create: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput>
+  }
+
+  export type DeckSyncMutationCreateManyUserInputEnvelope = {
+    data: DeckSyncMutationCreateManyUserInput | DeckSyncMutationCreateManyUserInput[]
+    skipDuplicates?: boolean
+  }
+
   export type AuthLinkCodeCreateWithoutUserInput = {
     id?: string
     codeHash: string
@@ -306093,6 +308007,33 @@ export namespace Prisma {
     profileAvatars?: UserProfileUncheckedUpdateManyWithoutAvatarNestedInput
   }
 
+  export type DeckSyncMutationUpsertWithWhereUniqueWithoutUserInput = {
+    where: DeckSyncMutationWhereUniqueInput
+    update: XOR<DeckSyncMutationUpdateWithoutUserInput, DeckSyncMutationUncheckedUpdateWithoutUserInput>
+    create: XOR<DeckSyncMutationCreateWithoutUserInput, DeckSyncMutationUncheckedCreateWithoutUserInput>
+  }
+
+  export type DeckSyncMutationUpdateWithWhereUniqueWithoutUserInput = {
+    where: DeckSyncMutationWhereUniqueInput
+    data: XOR<DeckSyncMutationUpdateWithoutUserInput, DeckSyncMutationUncheckedUpdateWithoutUserInput>
+  }
+
+  export type DeckSyncMutationUpdateManyWithWhereWithoutUserInput = {
+    where: DeckSyncMutationScalarWhereInput
+    data: XOR<DeckSyncMutationUpdateManyMutationInput, DeckSyncMutationUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type DeckSyncMutationScalarWhereInput = {
+    AND?: DeckSyncMutationScalarWhereInput | DeckSyncMutationScalarWhereInput[]
+    OR?: DeckSyncMutationScalarWhereInput[]
+    NOT?: DeckSyncMutationScalarWhereInput | DeckSyncMutationScalarWhereInput[]
+    userId?: UuidFilter<"DeckSyncMutation"> | string
+    clientMutationId?: StringFilter<"DeckSyncMutation"> | string
+    requestDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    targetDeckId?: UuidFilter<"DeckSyncMutation"> | string
+    createdAt?: DateTimeFilter<"DeckSyncMutation"> | Date | string
+  }
+
   export type AuthLinkCodeUpsertWithWhereUniqueWithoutUserInput = {
     where: AuthLinkCodeWhereUniqueInput
     update: XOR<AuthLinkCodeUpdateWithoutUserInput, AuthLinkCodeUncheckedUpdateWithoutUserInput>
@@ -307124,6 +309065,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -307190,6 +309132,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -307272,6 +309215,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -307338,6 +309282,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -307404,6 +309349,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -307470,6 +309416,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -307552,6 +309499,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -307618,6 +309566,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -307684,6 +309633,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -307750,6 +309700,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -307832,6 +309783,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -307898,6 +309850,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -307964,6 +309917,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -308030,6 +309984,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -308112,6 +310067,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -308178,6 +310134,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -308507,6 +310464,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -308573,6 +310531,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -308688,6 +310647,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -308754,6 +310714,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -308859,6 +310820,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -308925,6 +310887,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -309007,6 +310970,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -309073,6 +311037,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -309139,6 +311104,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -309205,6 +311171,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -309326,6 +311293,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -309392,6 +311360,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -309503,6 +311472,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -309569,6 +311539,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -309651,6 +311622,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -309717,6 +311689,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -311829,6 +313802,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -311895,6 +313869,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -312032,6 +314007,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -312098,6 +314074,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -312228,6 +314205,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -312294,6 +314272,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -312376,6 +314355,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -312442,6 +314422,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -312584,6 +314565,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -312650,6 +314632,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -312762,6 +314745,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -312828,6 +314812,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -313230,6 +315215,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
     referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
@@ -313296,6 +315282,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
     referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
@@ -313378,6 +315365,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
@@ -313444,6 +315432,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
@@ -313510,6 +315499,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
     referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
@@ -313576,6 +315566,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
     referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
@@ -313658,6 +315649,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
@@ -313724,6 +315716,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
@@ -313865,6 +315858,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -313931,6 +315925,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -314074,6 +316069,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -314140,6 +316136,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -314295,6 +316292,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralEventsAsReferrer?: ReferralEventCreateNestedManyWithoutReferrerInput
@@ -314361,6 +316359,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralEventsAsReferrer?: ReferralEventUncheckedCreateNestedManyWithoutReferrerInput
@@ -314443,6 +316442,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUpdateManyWithoutReferrerNestedInput
@@ -314509,6 +316509,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralEventsAsReferrer?: ReferralEventUncheckedUpdateManyWithoutReferrerNestedInput
@@ -314575,6 +316576,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -314641,6 +316643,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -314712,6 +316715,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -314778,6 +316782,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -314860,6 +316865,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -314926,6 +316932,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -315003,6 +317010,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -315069,6 +317077,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -315135,6 +317144,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -315201,6 +317211,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -315283,6 +317294,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -315349,6 +317361,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -316234,6 +318247,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -316300,6 +318314,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -316382,6 +318397,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -316448,6 +318464,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -316514,6 +318531,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -316580,6 +318598,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -316701,6 +318720,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -316767,6 +318787,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -316959,6 +318980,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -317025,6 +319047,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -317144,6 +319167,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -317210,6 +319234,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -317498,6 +319523,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -317564,6 +319590,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -317681,6 +319708,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -317747,6 +319775,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -318962,6 +320991,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -319028,6 +321058,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -319171,6 +321202,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -319237,6 +321269,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -320040,6 +322073,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -320106,6 +322140,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -320254,6 +322289,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -320320,6 +322356,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -320453,6 +322490,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -320519,6 +322557,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -320642,6 +322681,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -320708,6 +322748,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -320809,6 +322850,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -320875,6 +322917,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -320998,6 +323041,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -321064,6 +323108,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -321130,6 +323175,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -321196,6 +323242,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -321267,6 +323314,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -321333,6 +323381,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -321415,6 +323464,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -321481,6 +323531,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -321558,6 +323609,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -321624,6 +323676,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -321690,6 +323743,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -321756,6 +323810,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -321838,6 +323893,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -321904,6 +323960,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -322054,6 +324111,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     avatar?: MediaAssetCreateNestedOneWithoutProfileAvatarsInput
     cover?: MediaAssetCreateNestedOneWithoutProfileCoversInput
+    deckSyncMutations?: DeckSyncMutationCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeCreateNestedOneWithoutUserInput
@@ -322120,6 +324178,7 @@ export namespace Prisma {
     status?: string
     createdAt?: Date | string
     updatedAt?: Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedCreateNestedManyWithoutUserInput
     authLinkCodes?: AuthLinkCodeUncheckedCreateNestedManyWithoutUserInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedCreateNestedManyWithoutUserInput
     referralCode?: ReferralCodeUncheckedCreateNestedOneWithoutUserInput
@@ -322202,6 +324261,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -322268,6 +324328,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -323555,6 +325616,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     cover?: MediaAssetUpdateOneWithoutProfileCoversNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -323621,6 +325683,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -323719,6 +325782,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     avatar?: MediaAssetUpdateOneWithoutProfileAvatarsNestedInput
+    deckSyncMutations?: DeckSyncMutationUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUpdateOneWithoutUserNestedInput
@@ -323785,6 +325849,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    deckSyncMutations?: DeckSyncMutationUncheckedUpdateManyWithoutUserNestedInput
     authLinkCodes?: AuthLinkCodeUncheckedUpdateManyWithoutUserNestedInput
     identityProviderAccounts?: IdentityProviderAccountUncheckedUpdateManyWithoutUserNestedInput
     referralCode?: ReferralCodeUncheckedUpdateOneWithoutUserNestedInput
@@ -323860,7 +325925,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -323881,7 +325948,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     card?: FlashcardVariantUpdateOneRequiredWithoutDeckLinksNestedInput
   }
@@ -323893,7 +325962,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -323904,7 +325975,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -323948,7 +326021,9 @@ export namespace Prisma {
     position: number
     createdAt?: Date | string
     updatedAt?: Date | string
+    rawClientUpdatedAt?: Date | string | null
     clientUpdatedAt?: Date | string | null
+    rawDeletedAt?: Date | string | null
     deletedAt?: Date | string | null
   }
 
@@ -324006,7 +326081,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deck?: DeckUpdateOneRequiredWithoutCardsNestedInput
   }
@@ -324018,7 +326095,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -324029,7 +326108,9 @@ export namespace Prisma {
     position?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    rawClientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     clientUpdatedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    rawDeletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     deletedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
@@ -325171,6 +327252,13 @@ export namespace Prisma {
     grantedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type DeckSyncMutationCreateManyUserInput = {
+    clientMutationId: string
+    requestDeckId: string
+    targetDeckId: string
+    createdAt?: Date | string
+  }
+
   export type AuthLinkCodeCreateManyUserInput = {
     id?: string
     codeHash: string
@@ -325473,6 +327561,27 @@ export namespace Prisma {
   export type DeckAuthorBlockCreateManyBlockedInput = {
     blockerUserId: string
     createdAt?: Date | string
+  }
+
+  export type DeckSyncMutationUpdateWithoutUserInput = {
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckSyncMutationUncheckedUpdateWithoutUserInput = {
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type DeckSyncMutationUncheckedUpdateManyWithoutUserInput = {
+    clientMutationId?: StringFieldUpdateOperationsInput | string
+    requestDeckId?: StringFieldUpdateOperationsInput | string
+    targetDeckId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type AuthLinkCodeUpdateWithoutUserInput = {

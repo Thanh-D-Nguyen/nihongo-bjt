@@ -423,7 +423,9 @@ exports.Prisma.DeckScalarFieldEnum = {
   descriptionJa: 'descriptionJa',
   direction: 'direction',
   clientDeckKey: 'clientDeckKey',
+  rawClientUpdatedAt: 'rawClientUpdatedAt',
   clientUpdatedAt: 'clientUpdatedAt',
+  adminTakedownAt: 'adminTakedownAt',
   visibility: 'visibility',
   status: 'status',
   shareToken: 'shareToken',
@@ -472,7 +474,9 @@ exports.Prisma.DeckCardScalarFieldEnum = {
   position: 'position',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt',
+  rawClientUpdatedAt: 'rawClientUpdatedAt',
   clientUpdatedAt: 'clientUpdatedAt',
+  rawDeletedAt: 'rawDeletedAt',
   deletedAt: 'deletedAt'
 };
 
@@ -517,9 +521,18 @@ exports.Prisma.ClientReviewAttemptScalarFieldEnum = {
   skill: 'skill',
   result: 'result',
   hints: 'hints',
+  rating: 'rating',
   contentVersion: 'contentVersion',
   elapsedMs: 'elapsedMs',
   answeredAt: 'answeredAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.DeckSyncMutationScalarFieldEnum = {
+  userId: 'userId',
+  clientMutationId: 'clientMutationId',
+  requestDeckId: 'requestDeckId',
+  targetDeckId: 'targetDeckId',
   createdAt: 'createdAt'
 };
 
@@ -2614,6 +2627,7 @@ exports.Prisma.ModelName = {
   UserFlashcard: 'UserFlashcard',
   ReviewEvent: 'ReviewEvent',
   ClientReviewAttempt: 'ClientReviewAttempt',
+  DeckSyncMutation: 'DeckSyncMutation',
   CardMediaLink: 'CardMediaLink',
   Bookmark: 'Bookmark',
   BattleConfig: 'BattleConfig',

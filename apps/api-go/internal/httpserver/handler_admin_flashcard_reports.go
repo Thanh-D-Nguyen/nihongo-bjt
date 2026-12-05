@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 )
 
 func adminFlashcardReportsListHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
@@ -151,7 +152,7 @@ func adminFlashcardReportReviewHandler(db *pgxpool.Pool, logger *slog.Logger) ht
 		before, _ := json.Marshal(map[string]string{"status": beforeStatus})
 		if input.Action == "remove" {
 			status = "resolved"
-			if _, err = tx.Exec(r.Context(), `UPDATE learning.deck SET status='archived', updated_at=NOW() WHERE id=$1`, deckID); err != nil {
+			if _, err = tx.Exec(r.Context(), `UPDATE learning.deck SET status='archived', visibility='private', share_token=NULL, admin_takedown_at=NOW() WHERE id=$1`, deckID); err != nil {
 				logger.Error("archive reported deck", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
@@ -176,6 +177,13 @@ func adminFlashcardReportReviewHandler(db *pgxpool.Pool, logger *slog.Logger) ht
 			logger.Error("audit deck report review", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
+		}
+		if input.Action == "remove" {
+			if _, err := flashcarddeck.AdvanceDeckWatermarkTx(r.Context(), tx, "", deckID); err != nil {
+				logger.Error("advance removed deck watermark", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
 		}
 		if err := tx.Commit(r.Context()); err != nil {
 			logger.Error("commit deck report review", "error", err)

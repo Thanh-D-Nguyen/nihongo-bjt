@@ -37,14 +37,15 @@ export async function enqueueReview(item: QueuedReview): Promise<void> {
   db.close();
 }
 
-/** Removes and returns queued reviews for one learner only. */
-export async function drainForUser(userId: string): Promise<QueuedReview[]> {
+async function forEachUserCursor(
+  userId: string,
+  mode: IDBTransactionMode,
+  visit: (row: Stored, cursor: IDBCursorWithValue) => void
+): Promise<void> {
   const db = await openDb();
-  const out: QueuedReview[] = [];
   await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, "readwrite");
-    const store = tx.objectStore(STORE);
-    const r = store.openCursor();
+    const tx = db.transaction(STORE, mode);
+    const r = tx.objectStore(STORE).openCursor();
     r.onerror = () => reject(r.error);
     r.onsuccess = () => {
       const cursor = r.result;
@@ -54,41 +55,58 @@ export async function drainForUser(userId: string): Promise<QueuedReview[]> {
       }
       const row = cursor.value as Stored;
       if (row.userId === userId) {
-        out.push({
-          clientMutationId: row.clientMutationId,
-          elapsedMs: row.elapsedMs,
-          rating: row.rating,
-          userFlashcardId: row.userFlashcardId,
-          userId: row.userId
-        });
-        cursor.delete();
+        visit(row, cursor);
       }
       cursor.continue();
     };
   });
   db.close();
+}
+
+function toQueuedReview(row: Stored): QueuedReview {
+  return {
+    clientMutationId: row.clientMutationId,
+    elapsedMs: row.elapsedMs,
+    rating: row.rating,
+    userFlashcardId: row.userFlashcardId,
+    userId: row.userId
+  };
+}
+
+/** Removes and returns queued reviews for one learner only. */
+export async function drainForUser(userId: string): Promise<QueuedReview[]> {
+  const out: QueuedReview[] = [];
+  await forEachUserCursor(userId, "readwrite", (row, cursor) => {
+    out.push(toQueuedReview(row));
+    cursor.delete();
+  });
   return out;
 }
 
-export async function queueSizeForUser(userId: string): Promise<number> {
-  const db = await openDb();
-  let n = 0;
-  await new Promise<void>((resolve, reject) => {
-    const tx = db.transaction(STORE, "readonly");
-    const r = tx.objectStore(STORE).openCursor();
-    r.onerror = () => reject(r.error);
-    r.onsuccess = () => {
-      const cursor = r.result;
-      if (!cursor) {
-        resolve();
-        return;
-      }
-      if ((cursor.value as Stored).userId === userId) {
-        n += 1;
-      }
-      cursor.continue();
-    };
+/** Reads queued reviews for one learner in FIFO order without removing them from IndexedDB. */
+export async function peekForUser(userId: string): Promise<QueuedReview[]> {
+  const out: QueuedReview[] = [];
+  await forEachUserCursor(userId, "readonly", (row) => {
+    out.push(toQueuedReview(row));
   });
-  db.close();
+  return out;
+}
+
+/** Deletes only the specified acknowledged clientMutationIds for one learner from IndexedDB. */
+export async function removeQueuedReviewsForUser(
+  userId: string,
+  clientMutationIds: ReadonlySet<string>
+): Promise<void> {
+  if (clientMutationIds.size === 0) return;
+  await forEachUserCursor(userId, "readwrite", (row, cursor) => {
+    if (clientMutationIds.has(row.clientMutationId)) cursor.delete();
+  });
+}
+
+export async function queueSizeForUser(userId: string): Promise<number> {
+  let n = 0;
+  await forEachUserCursor(userId, "readonly", () => {
+    n += 1;
+  });
   return n;
 }

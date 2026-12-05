@@ -249,11 +249,14 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 			hints = []string{"reading"}
 		}
 		contentVer := ComputeCardContentVersion(frontText, reading, backText)
+		if err := lockAttemptSeqTx(ctx, tx, userID); err != nil {
+			return fmt.Errorf("flashcardreview: lock web attempt seq: %w", err)
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
-			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9)
+			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, rating, content_version, elapsed_ms, answered_at)
+			VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9, $10)
 			ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
-			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, contentVer, input.ElapsedMs, input.ReviewedAt,
+			userID, "web/"+reviewEventID, deckID, deckCardID, attemptResult, hints, RatingFromGrade(grade), contentVer, input.ElapsedMs, input.ReviewedAt,
 		); err != nil {
 			return fmt.Errorf("flashcardreview: mirror web attempt: %w", err)
 		}

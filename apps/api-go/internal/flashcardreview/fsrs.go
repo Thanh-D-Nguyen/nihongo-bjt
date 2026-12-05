@@ -58,6 +58,40 @@ func GradeFromAttempt(result string, hints []string) (FSRSGrade, bool) {
 	}
 }
 
+// GradeFromAttemptWithRating derives an FSRSGrade from an attempt result, hints, and an
+// optional explicit 4-point rating ("again"|"hard"|"good"|"easy").
+// When rating is empty, it delegates to GradeFromAttempt. When rating is provided, it must
+// be consistent with result/hints so mirrored Easy reviews preserve GradeEasy (8-day initial
+// FSRS-6 interval) while contradictory combinations are rejected.
+func GradeFromAttemptWithRating(result string, hints []string, rating string) (FSRSGrade, bool) {
+	baseGrade, ok := GradeFromAttempt(result, hints)
+	if !ok {
+		return 0, false
+	}
+	if rating == "" {
+		return baseGrade, true
+	}
+	explicitGrade, rok := ParseFSRSGrade(rating)
+	if !rok {
+		return 0, false
+	}
+	switch explicitGrade {
+	case GradeAgain:
+		if baseGrade != GradeAgain {
+			return 0, false
+		}
+	case GradeHard:
+		if baseGrade == GradeAgain {
+			return 0, false
+		}
+	case GradeGood, GradeEasy:
+		if baseGrade != GradeGood {
+			return 0, false
+		}
+	}
+	return explicitGrade, true
+}
+
 // RatingFromGrade maps FSRSGrade back to the canonical review_event rating string.
 func RatingFromGrade(g FSRSGrade) string {
 	switch g {

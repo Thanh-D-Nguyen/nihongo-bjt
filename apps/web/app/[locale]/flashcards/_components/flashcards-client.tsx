@@ -6,16 +6,136 @@ import { Button, EmptyState, ErrorState, LoadingSkeleton } from "@nihongo-bjt/ui
 import Link from "next/link";
 
 import { useGoAuth } from "../../../../lib/go-auth-provider";
-import {
-  drainForUser,
-  enqueueReview,
-  queueSizeForUser
-} from "../../../../lib/offline-review-queue";
+import * as offlineQueue from "../../../../lib/offline-review-queue";
 import { learnerApiFetch, learnerMediaUrl } from "../../../../lib/learner-api";
 import { FlashcardInteractiveCard } from "./flashcard-interactive-card";
 
 const allowedMime = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 const maxBytes = 10 * 1024 * 1024;
+const maxReviewBatchItems = 100;
+const acceptedBatchStatuses = new Set(["applied", "duplicate", "superseded"]);
+const permanentRefusalBatchStatuses = new Set(["invalid", "not_found"]);
+
+function isFinalBatchItemOutcome(
+  result: { ok?: unknown; status?: unknown } | null | undefined
+): boolean {
+  if (!result || typeof result.ok !== "boolean" || typeof result.status !== "string") {
+    return false;
+  }
+  return result.ok
+    ? acceptedBatchStatuses.has(result.status)
+    : permanentRefusalBatchStatuses.has(result.status);
+}
+
+interface BatchFlushOutcome {
+  drained: number;
+  ok: boolean;
+  quotaExceeded: boolean;
+  remaining: number;
+}
+
+const inFlightFlushByUser = new Map<string, Promise<BatchFlushOutcome>>();
+
+export function flushQueuedReviewsInBatches(userId: string): Promise<BatchFlushOutcome> {
+  const existing = inFlightFlushByUser.get(userId);
+  if (existing) {
+    return existing;
+  }
+  const run = (async (): Promise<BatchFlushOutcome> => {
+    let pending: offlineQueue.QueuedReview[];
+    try {
+      pending = await offlineQueue.peekForUser(userId);
+    } catch {
+      const remaining = await offlineQueue.queueSizeForUser(userId).catch(() => 0);
+      return { drained: 0, ok: false, quotaExceeded: false, remaining };
+    }
+    if (pending.length === 0) {
+      return { drained: 0, ok: true, quotaExceeded: false, remaining: 0 };
+    }
+    let acknowledgedTotal = 0;
+    let hadUnacknowledgedItem = false;
+    for (let offset = 0; offset < pending.length; offset += maxReviewBatchItems) {
+      const chunk = pending.slice(offset, offset + maxReviewBatchItems);
+      try {
+        const response = await learnerApiFetch("/api/flashcards/reviews/batch", {
+          body: JSON.stringify({
+            items: chunk.map((p) => ({
+              clientMutationId: p.clientMutationId,
+              elapsedMs: p.elapsedMs,
+              rating: p.rating,
+              userFlashcardId: p.userFlashcardId
+            })),
+            userId
+          }),
+          headers: { "Content-Type": "application/json" },
+          method: "POST"
+        });
+        if (!response.ok) {
+          const remaining = await offlineQueue
+            .queueSizeForUser(userId)
+            .catch(() => pending.length - acknowledgedTotal);
+          return {
+            drained: pending.length,
+            ok: false,
+            quotaExceeded: response.status === 403,
+            remaining
+          };
+        }
+        const data = (await response.json()) as {
+          results?: Array<{
+            clientMutationId?: unknown;
+            error?: unknown;
+            ok?: unknown;
+            status?: unknown;
+          }>;
+        };
+        if (!Array.isArray(data?.results)) {
+          throw new Error("invalid_batch_results");
+        }
+        const byMutationId = new Map<
+          string,
+          { ok?: unknown; status?: unknown } | null
+        >();
+        for (const r of data.results) {
+          if (r && typeof r.clientMutationId === "string") {
+            byMutationId.set(
+              r.clientMutationId,
+              byMutationId.has(r.clientMutationId) ? null : r
+            );
+          }
+        }
+        const acknowledgedIds = new Set<string>();
+        for (const p of chunk) {
+          if (isFinalBatchItemOutcome(byMutationId.get(p.clientMutationId))) {
+            acknowledgedIds.add(p.clientMutationId);
+          } else {
+            hadUnacknowledgedItem = true;
+          }
+        }
+        await offlineQueue.removeQueuedReviewsForUser(userId, acknowledgedIds);
+        acknowledgedTotal += acknowledgedIds.size;
+      } catch {
+        const remaining = await offlineQueue
+          .queueSizeForUser(userId)
+          .catch(() => pending.length - acknowledgedTotal);
+        return { drained: pending.length, ok: false, quotaExceeded: false, remaining };
+      }
+    }
+    const remaining = await offlineQueue
+      .queueSizeForUser(userId)
+      .catch(() => pending.length - acknowledgedTotal);
+    return {
+      drained: pending.length,
+      ok: !hadUnacknowledgedItem && remaining === 0,
+      quotaExceeded: false,
+      remaining
+    };
+  })().finally(() => {
+    inFlightFlushByUser.delete(userId);
+  });
+  inFlightFlushByUser.set(userId, run);
+  return run;
+}
 
 interface DueCard {
   card: {
@@ -252,61 +372,20 @@ export function FlashcardsClient({
       return;
     }
     setQueueStatus(labels.offlineSyncing);
-    let pending: Awaited<ReturnType<typeof drainForUser>>;
-    try {
-      pending = await drainForUser(uid);
-    } catch {
+    const outcome = await flushQueuedReviewsInBatches(uid);
+    setPendingOffline(outcome.remaining);
+    if (outcome.drained === 0) {
       setQueueStatus(null);
       return;
     }
-    if (pending.length === 0) {
-      setPendingOffline(0);
-      setQueueStatus(null);
-      return;
-    }
-    try {
-      const response = await learnerApiFetch("/api/flashcards/reviews/batch", {
-        body: JSON.stringify({
-          items: pending.map((p) => ({
-            clientMutationId: p.clientMutationId,
-            elapsedMs: p.elapsedMs,
-            rating: p.rating,
-            userFlashcardId: p.userFlashcardId
-          })),
-          userId: uid
-        }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST"
-      });
-      if (!response.ok) {
-        for (const p of pending) {
-          await enqueueReview(p);
-        }
-        setQueueStatus(labels.offlineFlushFail);
-        if (response.status === 403) {
-          setError(labels.quotaExceeded);
-        }
-        return;
-      }
-      const data = (await response.json()) as {
-        results: Array<{ clientMutationId: string; error?: string; ok: boolean }>;
-      };
-      for (const r of data.results) {
-        if (!r.ok) {
-          const found = pending.find((p) => p.clientMutationId === r.clientMutationId);
-          if (found) {
-            await enqueueReview(found);
-          }
-        }
-      }
-      setPendingOffline(await queueSizeForUser(uid));
-      setQueueStatus(labels.offlineFlushOk);
-    } catch {
-      for (const p of pending) {
-        await enqueueReview(p);
-      }
+    if (!outcome.ok) {
       setQueueStatus(labels.offlineFlushFail);
+      if (outcome.quotaExceeded) {
+        setError(labels.quotaExceeded);
+      }
+      return;
     }
+    setQueueStatus(labels.offlineFlushOk);
   }, [
     labels.offlineFlushFail,
     labels.offlineFlushOk,
@@ -337,7 +416,7 @@ export function FlashcardsClient({
       if (typeof window === "undefined" || !userId) {
         return;
       }
-      setPendingOffline(await queueSizeForUser(userId));
+      setPendingOffline(await offlineQueue.queueSizeForUser(userId));
     })();
   }, [userId]);
 
@@ -421,7 +500,7 @@ export function FlashcardsClient({
       typeof navigator !== "undefined" && !navigator.onLine && typeof indexedDB !== "undefined";
     if (offline) {
       try {
-        await enqueueReview({
+        await offlineQueue.enqueueReview({
           clientMutationId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${card.id}`,
           rating,
           userFlashcardId: card.id,
@@ -453,7 +532,7 @@ export function FlashcardsClient({
           }
         }
         if (typeof indexedDB !== "undefined") {
-          await enqueueReview({
+          await offlineQueue.enqueueReview({
             clientMutationId: globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${card.id}`,
             rating,
             userFlashcardId: card.id,

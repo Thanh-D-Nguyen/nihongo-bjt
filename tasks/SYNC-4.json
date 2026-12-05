@@ -1,0 +1,1950 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SYNC-4",
+  "title": "fix(sync): resolve Codex review findings across flashcard sync backend and web client",
+  "start_head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef"
+  },
+  "spec": {
+    "problem": "Independent Codex review of Flashcard Sync P1 uncovered 8 behavioral/security bugs across deck sync, attempt-log cursors, cross-endpoint deduplication, Easy grade mirroring, and Web offline batch flushing. Review scope: SYNC-4 changes relative to 2be093b3. Identify any SYNC-4 change that causes or worsens a defect, including interactions with baseline behavior. Report findings confined to unchanged SYNC-1 behavior separately for its follow-up; see tasks/.review/SYNC-1.out.md.\nRound 5 deferred minors:\n- Moderation audit lookup indexing. The legacy lookup accommodates mixed-case target IDs and deck IDs in report payloads. An index would require a migration and query-plan verification on representative audit data.\n- Legacy FSRS replay when rating=hard accompanies remembered with empty hints. Existing clients can send explicit four-point ratings. Compatibility needs a client replay audit before tightening accepted combinations or translating historical attempts.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: Decks archived by admin takedown (report removal or admin deck rejection) cannot be reactivated or made public by learner PUT /api/flashcards/sync/decks/{id}"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: Concurrent per-learner attempt writes assign server_seq in commit visibility order so GET /api/flashcards/reviews/attempts never permanently skips uncommitted rows"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: Concurrent per-learner deck mutations assign monotonic commit-time updated_at watermarks so GET /api/flashcards/sync/changes never permanently misses late-committing decks"
+      },
+      {
+        "id": "AC4",
+        "text": "AC4: Pre-arrival card deletions on PUT /api/flashcards/sync/decks/{id} persist tombstones that prevent older offline creations delivered afterward from inserting deleted cards as active"
+      },
+      {
+        "id": "AC5",
+        "text": "AC5: PUT /api/flashcards/sync/decks/{id} deduplicates clientMutationId durably in PostgreSQL so lost-response retries with omitted or clamped timestamps never overwrite intervening edits"
+      },
+      {
+        "id": "AC6",
+        "text": "AC6: Web FlashcardsClient flushes offline review queues larger than 100 items in <=100-item chunks without failing or requeuing succeeded chunks"
+      },
+      {
+        "id": "AC7",
+        "text": "AC7: Cross-endpoint duplicate mutations between POST /api/flashcards/reviews/attempts:batch and POST /api/flashcards/reviews/batch deduplicate across both tables without applying FSRS twice"
+      },
+      {
+        "id": "AC8",
+        "text": "AC8: Web single reviews and POST /api/flashcards/reviews/batch mirror rating='easy' into learning.client_review_attempt and round-trip 8-day FSRS-6 GradeEasy parity"
+      },
+      {
+        "id": "AC9",
+        "text": "A correctly timed card edit after a clamped tombstone effective deletion can restore the card even if its raw deletion time is still in the future."
+      }
+    ],
+    "expected_behavior": "1) Decks archived by admin moderation (report removal or admin rejection) remain archived and private permanently under learner sync; 2) Per-learner attempt sequence assignment is serialized at commit time so PullReviewAttempts never skips late commits; 3) Per-learner deck watermarks advance monotonically via clock_timestamp() under a commit-time advisory lock so PullSyncChanges never skips late commits; 4) Pre-arrival card deletions persist tombstones that block older offline creations; 5) PUT /sync/decks deduplicates clientMutationId in PostgreSQL so retries never overwrite intervening edits or bump watermarks; 6) Web FlashcardsClient flushes offline queues in chunks of at most 100 items; 7) attempts:batch and reviews/batch deduplicate across both review_event and client_review_attempt and never double-apply FSRS; 8) Single and batch Easy reviews persist and return rating='easy' in client_review_attempt and replay as 8-day FSRS-6 GradeEasy.",
+    "observed_behavior": "1) Learner PUT /sync/decks can reactivate an admin-removed deck with public visibility intact; 2) BIGSERIAL allocation in client_review_attempt can commit out of order per learner, causing PullReviewAttempts to skip uncommitted rows permanently; 3) NOW() transaction-start timestamps on learning.deck.updated_at allow late-committing deck mutations to be permanently missed by PullSyncChanges cursor; 4) Pre-arrival card deletions on PUT /sync/decks are discarded, allowing an older offline card creation arriving later to resurrect a deleted card; 5) PUT /sync/decks ignores clientMutationId, so lost-response retries with omitted or clamped timestamps overwrite intervening edits; 6) Web FlashcardsClient sends >100 offline items in one batch request, hitting the 100-item server cap and requeuing forever; 7) Cross-endpoint mutations hitting attempts:batch and legacy reviews/batch can apply FSRS twice; 8) Web single and batch Easy reviews mirror into client_review_attempt without preserving the Easy rating.",
+    "rollback_plan": "Forward-fix by default. Schema migrations 20261202100000, 20261202110000, and 20261203120000 are additive (admin_takedown_at, raw_client_updated_at, raw_deleted_at, rating, deck_sync_mutation), but rolling back to a pre-SYNC-1 binary requires the verified two-phase transactional runbook in docs/FLASHCARD_SYNC_P1_CONTRACT.md: (1) before starting pre-SYNC-1 binary, record T_rollback=NOW() and atomically DELETE FROM learning.deck_card WHERE deleted_at IS NOT NULL RETURNING * into ops.rollback_deck_card_tombstones (ON CONFLICT (id) DO UPDATE); (2) before re-deploying SYNC-1+, resolve live collisions deterministically (keep newer live rows with live.updated_at > tombstone clock and retire superseded tombstones; convert older/equal colliding live rows in place to tombstones), restore all remaining tombstones leaving 0 rows in ops.rollback_deck_card_tombstones, advance deck watermarks, reset FSRS-6 columns (stability, difficulty, last_reviewed_at = NULL) where updated_at >= T_rollback, and re-run 20261202110000_backfill_user_flashcard_fsrs6."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT",
+      "UI_ONLY",
+      "DATABASE",
+      "GENERATED",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+      "expect": "admin takedown reversed"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+      "expect": "attempt missed after cursor advance"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+      "expect": "late-committing deck missed by sync/changes cursor"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+      "expect": "stale offline creation resurrected pre-tombstoned card"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+      "expect": "lost-response retry overwrote intervening deck edit"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+      "expect": "cross-endpoint duplicate mutation applied FSRS twice"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+      "expect": "mirrored easy review lost easy rating"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx",
+      "test": "FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+      "expect": "expected [ 205 ]"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx",
+      "test": "FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+      "expect": "expected [ 210 ]"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx",
+      "test": "FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+      "expect": "expected []"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx",
+      "test": "FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestFix10ReviewBatchRejectsSwitchedLearner",
+      "expect": "batch accepted a different learner"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-03T13:31:52.783Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-03T13:32:22.662Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-03T13:32:22.807Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-03T13:41:31.437Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-03T13:58:05.073Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-03T14:06:08.381Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-03T14:59:21.377Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-03T15:04:16.438Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-03T15:06:14.312Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-03T15:06:31.279Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-03T15:21:13.205Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-03T15:45:22.713Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-03T15:55:54.465Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-03T16:04:05.156Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T13:05:11.464Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T13:05:56.793Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T13:59:41.232Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-05T18:09:05.793Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-05T18:10:18.783Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-05T18:18:45.197Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-05T18:21:33.157Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-05T18:21:43.438Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-03T13:41:30.536Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:132: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x340b833f47a0) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:257: attempt missed after cursor advance (afterSeq=2): got {Items:[] LastSeq:2 HasMore:false} --- FAIL: TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit (0.17s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:348: late-committing deck missed by sync/changes cursor: got {Decks:[] NextCursor:MjAyNi0xMi0wM1QxMzo0MToyNy44NTg4Wnw3ZTI2MjhlYS02ZGFmLTRiYjctYTI1YS0wZDQyNmE1M2ZiMmM HasMore:false} --- FAIL: TestFix10D…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:412: stale offline creation resurrected pre-tombstoned card: {DeckCardID:1f70b730-b00e-48de-a931-91a220123056 CardID:47c28d52-9c80-4225-90d2-82bafec6cc24 ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:482: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:efbba227-bd83-44a9-985e-cc47c8343454 ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:592: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPreventsD…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:709: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.12s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]"
+      },
+      "fingerprint": "6133f3a5dd736dba29715f617a7479f134ef60ba2dbefad9e9425b414923959d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-03T13:57:09.601Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 10,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:132: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x131df744c350) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:257: attempt missed after cursor advance (afterSeq=2): got {Items:[] LastSeq:2 HasMore:false} --- FAIL: TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit (0.15s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:348: late-committing deck missed by sync/changes cursor: got {Decks:[] NextCursor:MjAyNi0xMi0wM1QxMzo1NzowNS41NjAxMDRafDIzNDAzMjg0LTNiYjktNDlhNy05NDZmLWI4NDEzZjdlNzkzYg HasMore:false} --- FAIL: TestFix…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:412: stale offline creation resurrected pre-tombstoned card: {DeckCardID:3f5975dd-a0c5-47ed-9e28-e95ae7c1a5d1 CardID:45c21811-b4fd-4832-8136-1e7b509d9210 ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:482: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:b93c6036-54b6-42f0-8fc2-53f0d48175ef ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:592: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPreventsD…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:709: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.07s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 150 ] to deeply equal [ 100, 50 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 150 ]"
+      },
+      "fingerprint": "71a284995488f078c638fac39bb76258548673181f243dd825f1c0f5a3659073"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-03T13:58:03.964Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "71a284995488f078c638fac39bb76258548673181f243dd825f1c0f5a3659073"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-03T14:04:29.674Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1914,
+        "executed": 1914,
+        "passed": 1914,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1914 passed, 0 allowed skip(s)",
+      "fingerprint": "71a284995488f078c638fac39bb76258548673181f243dd825f1c0f5a3659073"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-03T14:06:07.397Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 807,
+        "executed": 807,
+        "passed": 807,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "71a284995488f078c638fac39bb76258548673181f243dd825f1c0f5a3659073"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-03T14:42:50.252Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ephemeral -s read-only -",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 7,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:931",
+          "summary": "AC1: Report takedowns depend on resolved report rows, which are cascade-deleted when the last reporter's account is erased. The takedown audit survives but this check ignores it, so learner sync can r…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/flashcards/page.tsx:52",
+          "summary": "AC6: The live route renders FlashcardsPageClient and ReviewSession. ReviewSession enqueues failed reviews, but the only queue drain is in FlashcardsClient, which the new tests mount directly and no pr…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.tsx:307",
+          "summary": "AC6: The queue is deleted from IndexedDB before sending. If an HTTP 200 response has invalid JSON or lacks a results array, parsing or iteration throws outside the retry handling. The current chunk an…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:985",
+          "summary": "AC3: Mutations overwrite the deck's previous updated_at with transaction-start NOW() before the helper reads MAX(updated_at). If this deck held the last published watermark and the database clock move…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go:223",
+          "summary": "AC2 and AC3: The tests block the first writer before sequence allocation or watermark assignment, so both can pass with the advisory locks removed. The fixed sleeps also leave the intended interleavin…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcardreview/sync.go:484",
+          "summary": "AC7 and AC8: When a mutation exists only in review_event, the duplicate path writes a new pullable attempt from the retry payload without matching the original card, grade, or timestamp. A retry can t…"
+        },
+        {
+          "severity": "major",
+          "file": "docs/FLASHCARD_SYNC_P1_CONTRACT.md:395",
+          "summary": "The rollback runbook can destroy tombstones on a second rollback. CREATE TABLE IF NOT EXISTS skips copying when the archive table already exists, but the following DELETE still removes every live tomb…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go:410",
+          "summary": "AC4: The test passes if the response contains zero card rows because it only checks that returned rows have deletedAt and that the normal deck view has no active cards. Assert that both expected tombs…"
+        }
+      ],
+      "package_sha256": "6fecdf1bd348a62f05fa85b44a315305723d30b6edbc1a2e2c906092004116b8",
+      "fingerprint": "71a284995488f078c638fac39bb76258548673181f243dd825f1c0f5a3659073"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-03T15:04:15.186Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 11,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:135: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x44c0063846b0) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:330: timed out waiting for advisory lock waiter (1359020033, -1631370650) {\"time\":\"2026-12-04T00:04:10.335626+09:00\",\"level\":\"ERROR\",\"msg\":\"review attempt batch item failed\",\"user_id\":\"9ec3426…",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"attempt missed after cursor advance\""
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:504: late-committing deck missed by sync/changes cursor (writer #2 published while writer #1 was uncommitted; pullAfter={Decks:[] NextCursor:MjAyNi0xMi0wM1QxNTowNDoxMC40MTAxNjhafDI0NDc4ZjM0LTUzNTAtNDk4…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:600: stale offline creation resurrected pre-tombstoned card: {DeckCardID:0201f8cd-f885-4363-9620-405f442536d7 CardID:b8fb28cc-8837-434a-864a-e57d796b233f ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:680: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:d0f2aa1d-dbc6-432f-ac6d-9d2de4504ee2 ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:790: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPreventsD…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:952: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.11s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 210 ] to deeply equal [ 100, 100 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 210 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route": "expected []"
+      },
+      "fingerprint": "52a080c9286fa88556b16817a4e39b74944c77d84a4fe72f1a3e9184d9cd9152"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-03T15:06:13.028Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 11,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:135: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x6238a6714600) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:367: attempt missed after cursor advance (writer #2 published seq=2 while writer #1 was uncommitted; pullAfter={Items:[] LastSeq:2 HasMore:false}) --- FAIL: TestFix10AttemptLogSequenceNoPerman…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:505: late-committing deck missed by sync/changes cursor (writer #2 published while writer #1 was uncommitted; pullAfter={Decks:[] NextCursor:MjAyNi0xMi0wM1QxNTowNjowOC43Nzk0ODRafDhmYzMwNzZiLWY4YzQtNDdi…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:601: stale offline creation resurrected pre-tombstoned card: {DeckCardID:00634850-39fb-4c1b-a31d-d1b9c5c742d2 CardID:3b6dd447-a530-4e9d-abc8-33cc2c6b71c6 ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:681: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:e920ee27-89a9-4a03-a504-8880348d7df7 ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:791: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPreventsD…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:953: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.12s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 210 ] to deeply equal [ 100, 100 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 210 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route": "expected []"
+      },
+      "fingerprint": "d7ec4c30a5bc4665401dd1269c7779245c53ae02ca5599590c2176bc7d6f8faf"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-03T15:06:30.019Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d7ec4c30a5bc4665401dd1269c7779245c53ae02ca5599590c2176bc7d6f8faf"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-03T15:12:13.980Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1914,
+        "executed": 1914,
+        "passed": 1914,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1914 passed, 0 allowed skip(s)",
+      "fingerprint": "d7ec4c30a5bc4665401dd1269c7779245c53ae02ca5599590c2176bc7d6f8faf"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-03T15:13:10.036Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 808,
+        "executed": 808,
+        "passed": 808,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 64,
+        "lint_warnings": 22,
+        "new_debt": 1
+      },
+      "message": "RATCHET_VIOLATION: 1 new debt item(s), 0 floor drop(s)",
+      "fingerprint": "d7ec4c30a5bc4665401dd1269c7779245c53ae02ca5599590c2176bc7d6f8faf"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-03T15:15:02.458Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2d8a972ea6abaa730f6bd030cf7956d5903c3eb979af5534e5e863f28590dc58"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-03T15:20:10.969Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1914,
+        "executed": 1914,
+        "passed": 1914,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1914 passed, 0 allowed skip(s)",
+      "fingerprint": "2d8a972ea6abaa730f6bd030cf7956d5903c3eb979af5534e5e863f28590dc58"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-03T15:21:12.184Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 808,
+        "executed": 808,
+        "passed": 808,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2d8a972ea6abaa730f6bd030cf7956d5903c3eb979af5534e5e863f28590dc58"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-03T15:25:09.212Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ephemeral -s read-only -",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 7,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:295",
+          "summary": "AC1: The canonical clientDeckKey lookup excludes archived rows. A second device using its own deck UUID and the same stable key can recreate a moderated deck as active and public. The partial unique i…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:571",
+          "summary": "AC4: Clamping timestamps against each request's arrival time can reverse their order. When both offline timestamps are more than 60 seconds ahead, a stale creation delivered after a newer deletion get…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcardreview/sync.go:558",
+          "summary": "AC7 and AC8: Event-only duplicate backfill assigns the current card's content hash to a historical review. If the card text changed after the original review, the pull labels that review as an attempt…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.tsx:36",
+          "summary": "AC6: The live page now deletes the entire queue from IndexedDB before sending the first chunk. Reloading or closing the page mid-flush permanently loses every unacknowledged review, including chunks t…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.tsx:94",
+          "summary": "AC6: A 200 response with a matching mutation ID and any nonempty status is treated as final even when ok is false or missing. An unknown status in a malformed result silently discards the review. Vali…"
+        },
+        {
+          "severity": "major",
+          "file": "docs/FLASHCARD_SYNC_P1_CONTRACT.md:420",
+          "summary": "The rollback restore excludes tombstones whose key or variant now matches a live link, then leaves that link active and the tombstone indefinitely in the backup table. The runbook can finish successfu…"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/SYNC-1.json",
+          "summary": "The working tree removes the CLOSED records for SYNC-1, SYNC-2, and SYNC-3. Their replacements are outside the verified 22-file review fingerprint. Including those edits would leave prior task closure…"
+        }
+      ],
+      "package_sha256": "f8b427e81eced78050dedc6096611d5bb9177894977e641b098f4c56141480fa",
+      "fingerprint": "2d8a972ea6abaa730f6bd030cf7956d5903c3eb979af5534e5e863f28590dc58"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-03T15:55:37.889Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 12,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:139: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x4a7985e0c220) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:420: attempt missed after cursor advance (writer #2 published seq=2 while writer #1 was uncommitted; pullAfter={Items:[] LastSeq:2 HasMore:false}) --- FAIL: TestFix10AttemptLogSequenceNoPerman…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:558: late-committing deck missed by sync/changes cursor (writer #2 published while writer #1 was uncommitted; pullAfter={Decks:[] NextCursor:MjAyNi0xMi0wM1QxNTo1NTozMy40NjY4NTZafGFmYjAwNjAyLWUzYmMtNGM1…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:659: stale offline creation resurrected pre-tombstoned card: {DeckCardID:866b144f-61f2-4cd8-8b9a-518ed957e7d5 CardID:37b74aaf-0574-439f-b3d4-1460faccc852 ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:966: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:6e85dcf0-ac73-4659-a02c-f1873a44c270 ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:1076: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPrevents…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:1258: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.08s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 210 ] to deeply equal [ 100, 100 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "FAIL",
+          "excerpt": "expected [ +0 ] to deeply equal [ 10 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 210 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route": "expected []",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB": "to deeply equal"
+      },
+      "fingerprint": "8b0cb3a8fc8250fd262af931a1d9c661ebecd2a1ca8a6760683e12631b4a7b7c"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-03T15:55:52.669Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8b0cb3a8fc8250fd262af931a1d9c661ebecd2a1ca8a6760683e12631b4a7b7c"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-03T16:02:53.652Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1914,
+        "executed": 1914,
+        "passed": 1914,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1914 passed, 0 allowed skip(s)",
+      "fingerprint": "8b0cb3a8fc8250fd262af931a1d9c661ebecd2a1ca8a6760683e12631b4a7b7c"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-03T16:04:04.147Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 809,
+        "executed": 809,
+        "passed": 809,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "8b0cb3a8fc8250fd262af931a1d9c661ebecd2a1ca8a6760683e12631b4a7b7c"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-05T12:23:49.198Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 7,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:754",
+          "summary": "AC4 still fails when an older creation arrives after it enters the 60-second tolerance window. A deletion timestamped 12:10 and received at 12:00 stores a clamped tombstone at 12:01. A stale creation …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/store.go:711",
+          "summary": "Web PATCH updates the effective clocks while leaving raw_client_updated_at behind on the deck and its edited cards. The new sync comparator can then treat a subsequent edit as older than an unrelated …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/flashcards/_components/flashcards-client.tsx:60",
+          "summary": "A multi-chunk flush can delete learner A's queued reviews after the browser switches to learner B. Each request uses the current session cookie, and the handler ignores the body userId. The next chunk…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcardreview/sync.go:374",
+          "summary": "An exact reviews/batch retry by deckCardId can now return invalid after a shared or canonical card is forked. The recorded attempt still matches that deckCardId, but the check compares the link's curr…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261203120000_flashcard_sync_fix10/migration.sql:23",
+          "summary": "The new deck_sync_mutation table has no learner foreign key or erasure cleanup. Both account deletion and admin-confirmed erasure delete the profile while leaving its user UUID, mutation IDs, and deck…"
+        },
+        {
+          "severity": "major",
+          "file": "docs/FLASHCARD_SYNC_P1_CONTRACT.md:447",
+          "summary": "The rollback restore loses the original deckCardId when a tombstone wins a collision by clientCardKey against a different live ID. It deletes the backup and tombstones the live ID. A stale creation ca…"
+        },
+        {
+          "severity": "blocker",
+          "file": "tasks/SYNC-2.json:109",
+          "summary": "Outside the 23-file fingerprint, the working tree rewrites the CLOSED SYNC-2 and SYNC-3 bugfix records as characterization. If shipped with SYNC-4, those rewrites replace required baseline RED replay …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go:394",
+          "summary": "The AC2 concurrency test uses attempts:batch for both writers. Removing the new sequence lock from either Web mirror path would still pass. Exercise the single-review and legacy batch writers against …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go:1263",
+          "summary": "The AC8 test checks that pulled reviews contain easy and that an independently constructed Easy attempt schedules eight days. It does not feed a pulled record through client replay, so the documented …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go:850",
+          "summary": "Separate SYNC-1 follow-up, excluded from the SYNC-4 blocking count. The existing variant update still reactivates admin-archived custom cards on learner edit. The new deck takedown guard does not cove…"
+        }
+      ],
+      "package_sha256": "ba516f59b73f8593694a23e5865a0a6e6196f5e314203e2fa3157812858a4414",
+      "fingerprint": "8b0cb3a8fc8250fd262af931a1d9c661ebecd2a1ca8a6760683e12631b4a7b7c"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-05T13:05:06.401Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 13,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch|TestFix10ReviewBatchRejectsSwitchedLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:140: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x33ec10e96610) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:421: attempt missed after cursor advance (writer #2 published seq=2 while writer #1 was uncommitted; pullAfter={Items:[] LastSeq:2 HasMore:false}) --- FAIL: TestFix10AttemptLogSequenceNoPerman…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:559: late-committing deck missed by sync/changes cursor (writer #2 published while writer #1 was uncommitted; pullAfter={Decks:[] NextCursor:MjAyNi0xMi0wNVQxMzowNDo1Mi4zMzUxNzlafDU2M2UxODU2LWZjNGQtNDJi…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:660: stale offline creation resurrected pre-tombstoned card: {DeckCardID:a0a079b9-3614-455f-8fdf-fe1e8e1b7ca5 CardID:f3c08db3-cf97-461d-a0b8-449ef5f02add ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:976: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:0208adf2-da36-4234-be98-607216b1e6c6 ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descriptio…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:1086: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPrevents…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:1268: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.22s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 210 ] to deeply equal [ 100, 100 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "FAIL",
+          "excerpt": "expected [ +0 ] to deeply equal [ 10 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10ReviewBatchRejectsSwitchedLearner handler_flashcard_sync_fix10_test.go:1342: batch accepted a different learner: status=200 body={\"results\":[{\"clientMutationId\":\"queued-for-original-learner\",\"ok\":false,\"status\":\"not_found\",\"error\":\"user flashcard not found\"}]} --- FAIL: TestFix10Rev…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 210 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route": "expected []",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB": "to deeply equal",
+        "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner": "batch accepted a different learner"
+      },
+      "fingerprint": "a5a63c8238a219f0fdad273fa7b1b7dd2022b948ea403c45147c43d07edb95a8"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-05T13:05:52.844Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch|TestFix10ReviewBatchRejectsSwitchedLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2e3708a19fa5321af61de6a7446d54a28d4fdb2ebf3b61a3dd762a84fccacce5"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-05T13:23:06.288Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1918,
+        "executed": 1918,
+        "passed": 1918,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1918 passed, 0 allowed skip(s)",
+      "fingerprint": "2e3708a19fa5321af61de6a7446d54a28d4fdb2ebf3b61a3dd762a84fccacce5"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-05T13:59:39.398Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2e3708a19fa5321af61de6a7446d54a28d4fdb2ebf3b61a3dd762a84fccacce5"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-05T14:02:14.572Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "staleRaw (raw_deleted_at vs incoming raw) is applied unconditionally, so a tombstone written by a far-future-clocked device silently drops later correctly-clocked re-creations/edits (200 + stale snaps…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_nhk_news.go",
+          "summary": "NHK deck touch sets client_updated_at=NOW() without resetting raw_client_updated_at, leaving raw/effective clocks inconsistent (same defect fixed for Web PATCH)"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "isDeckAdminTakenDownTx filters admin_audit_log via lower(target_id)/after->>'deckId', defeating idx_admin_audit_target; runs per archived-deck sync and per archived key match"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcardreview/fsrs.go",
+          "summary": "GradeFromAttemptWithRating allows rating 'hard' with remembered+empty hints, persisting a rating inconsistent with result/hints for clients that replay from result/hints"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go",
+          "summary": "waitForSecondWriterBlockedOrDone treats any unrelated ungranted advisory lock as writer #2 blocked; parallel tests can make the RED case pass vacuously"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "Deck clientMutationId dedupe ignores payload; clients reusing an id for distinct edits on the same deck get edits silently dropped; contract should require per-mutation uniqueness"
+        }
+      ],
+      "package_sha256": "15e09dbe7c32158edb75f2d60f916c9fa74ea8ae067878d19c928c08a064caf3",
+      "fingerprint": "2e3708a19fa5321af61de6a7446d54a28d4fdb2ebf3b61a3dd762a84fccacce5"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-05T18:09:54.916Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 13,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch|TestFix10ReviewBatchRejectsSwitchedLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync handler_flashcard_sync_fix10_test.go:140: admin takedown reversed by learner sync: snap=(status=active visibility=public) db=(status=active visibility=public shareToken=0x42451a418ef0) --- FAIL: TestFix10AdminTakedownCannotBeRe…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit handler_flashcard_sync_fix10_test.go:422: attempt missed after cursor advance (writer #2 published seq=2 while writer #1 was uncommitted; pullAfter={Items:[] LastSeq:2 HasMore:false}) --- FAIL: TestFix10AttemptLogSequenceNoPerman…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit handler_flashcard_sync_fix10_test.go:560: late-committing deck missed by sync/changes cursor (writer #2 published while writer #1 was uncommitted; pullAfter={Decks:[] NextCursor:MjAyNi0xMi0wNVQxODowOTo0OS44NDQxNzFafGNlODUxNTI1LTJkOWItNDJk…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation handler_flashcard_sync_fix10_test.go:661: stale offline creation resurrected pre-tombstoned card: {DeckCardID:e8ab92a9-f02b-4595-8623-3097c61387e6 CardID:0dfa71a6-d717-4dd3-8c6f-b92cc4fb1bbb ClientCardKey:<nil> Position:0 FrontText:消…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit handler_flashcard_sync_fix10_test.go:1000: lost-response retry overwrote intervening deck edit (omitted timestamp): {ID:3c26c0a8-37cd-41c6-9062-cde204faf9cc ClientDeckKey:<nil> TitleVi:Initial Title A TitleJa:<nil> Descripti…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS handler_flashcard_sync_fix10_test.go:1110: cross-endpoint duplicate mutation applied FSRS twice in reviews/batch: status=\"applied\" reps=2, want duplicate and reps=1 --- FAIL: TestFix10CrossEndpointSelfRecallDeduplicationPrevents…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch handler_flashcard_sync_fix10_test.go:1292: mirrored easy review lost easy rating: dc1=<nil> dc2=<nil> --- FAIL: TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch (0.07s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 205 ] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 210 ] to deeply equal [ 100, 100 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 100, 100, 5 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "FAIL",
+          "excerpt": "expected [ +0 ] to deeply equal [ 10 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestFix10ReviewBatchRejectsSwitchedLearner handler_flashcard_sync_fix10_test.go:1366: batch accepted a different learner: status=200 body={\"results\":[{\"clientMutationId\":\"queued-for-original-learner\",\"ok\":false,\"status\":\"not_found\",\"error\":\"user flashcard not found\"}]} --- FAIL: TestFix10Rev…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync": "admin takedown reversed",
+        "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit": "attempt missed after cursor advance",
+        "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit": "late-committing deck missed by sync/changes cursor",
+        "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation": "stale offline creation resurrected pre-tombstoned card",
+        "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit": "lost-response retry overwrote intervening deck edit",
+        "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS": "cross-endpoint duplicate mutation applied FSRS twice",
+        "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch": "mirrored easy review lost easy rating",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever": "expected [ 205 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails": "expected [ 210 ]",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route": "expected []",
+        "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB": "to deeply equal",
+        "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner": "batch accepted a different learner"
+      },
+      "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-05T18:10:16.029Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync|TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit|TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit|TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation|TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit|TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS|TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch|TestFix10ReviewBatchRejectsSwitchedLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestFix10AdminTakedownCannotBeReversedOrRepublishedByLearnerSync",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10AttemptLogSequenceNoPermanentGapUnderOutOfOrderCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckDeltaCursorNoPermanentGapUnderLateCommit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10DeckSyncClientMutationIDIdempotencyProtectsInterveningEdit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10CrossEndpointSelfRecallDeduplicationPreventsDoubleFSRS",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10MirroredEasyReviewsPreserveEasyGradeAcrossSingleAndBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > chunks offline queues larger than 100 items instead of failing and requeuing forever",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > re-enqueues only the failed chunk and remaining chunks when a mid-stream chunk fails",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > flushes offline queued reviews in <=100-item chunks on the live FlashcardsPageClient route",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx::FlashcardsClient offline batch flush > validates per-item outcomes by clientMutationId and retains unknown or malformed results in IndexedDB",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestFix10ReviewBatchRejectsSwitchedLearner",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-05T18:17:54.004Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1918,
+        "executed": 1918,
+        "passed": 1918,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1918 passed, 0 allowed skip(s)",
+      "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-05T18:18:43.388Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-05T18:21:29.197Z",
+      "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "isDeckAdminTakenDownTx scans ops.admin_audit_log via lower(target_id) and after->>'deckId' with no usable index; every sync touching an archived deck pays a full audit-log scan (builder-deferred)."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "clientDeckKey lookup prefers a taken-down archived deck over an active deck with the same key, so new-UUID pushes with that key are routed to the moderated deck instead of the learner's active deck (o…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcardreview/sync.go",
+          "summary": "attempts:batch superseded selfRecall attempts now insert review_event rows (previously none), changing review_event-based analytics/streak counts; documented in contract but downstream consumers not a…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcardreview/sync.go",
+          "summary": "If a clientMutationId is reused across a non-selfRecall attempt and a reviews/batch item, the batch item returns 'duplicate' without being applied (requires a client bug)."
+        }
+      ],
+      "package_sha256": "26cd5a7a3e6e066403c21bba85c2ebaf8dd729fdbdaf13da21ef9d4529f5661e",
+      "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-05T18:21:43.421Z",
+    "head": "2be093b3a14d64cc6b197dbbec9f77e97b8d08f4",
+    "fingerprint": "c33e1c4782862994b5bd4cfda977fc37613b78655e18db1e1919e71ff35208a3",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "a7bfa2a008095ae26710dd2e3ab651ae3e2cf27d",
+      "apps/api-go/internal/flashcarddeck/sync.go": "50b421eeceb4584f65fb76ac1e54a10aa77b0e88",
+      "apps/api-go/internal/flashcardreview/fsrs.go": "223589c7418766b543e0227ec936f4a21dffadfb",
+      "apps/api-go/internal/flashcardreview/store.go": "1708a76d2881dec34303bdd58a9f36a233f86510",
+      "apps/api-go/internal/flashcardreview/sync.go": "62c89a89ff594d4b98dd55ae684687146ebc8630",
+      "apps/api-go/internal/httpserver/handler_admin_flashcard_reports.go": "17d3a583b1eaa2cb9dce0b927f14626e3c6868ef",
+      "apps/api-go/internal/httpserver/handler_admin_flashcards.go": "192ff8767dd774bdc0d9fab71a8adfaedf72d514",
+      "apps/api-go/internal/httpserver/handler_cardgen.go": "9cced7f8259319fe2798ecbf294b5e7fb1e7def3",
+      "apps/api-go/internal/httpserver/handler_flashcard_review.go": "0b6ad4eb6c847a9a55255c5f0b0eaf8eaade3c22",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go": "160a2bc00db1cfcbb495fada3e4ff180b1c3ab3c",
+      "apps/api-go/internal/httpserver/handler_nhk_news.go": "8adf93f326faa8281d00eb6c37e1b3f7e25e7923",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-client.batch.test.tsx": "0ab9753eb1cc12dbff9d5a32e52da4b621d8a864",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-client.tsx": "e2db86c655b4982ff485ae16272d1b2bcf8f8194",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.tsx": "6e0de742a44ed9af6316c1e7cd881dbe406009e5",
+      "apps/web/lib/offline-review-queue.ts": "d5e4e3d76a5b07136c55be02264c625e6fad8858",
+      "docs/FLASHCARD_SYNC_P1_CONTRACT.md": "677a2884679c29725b30fa2c6c9bfcf2a7d65b34",
+      "packages/database/generated/client/edge.js": "851ea55e2e224834ee833556dd4e1bd85cb2339f",
+      "packages/database/generated/client/index-browser.js": "7d14f2817f587b081b01092a3500a63411633a6d",
+      "packages/database/generated/client/index.d.ts": "6a9d36bf5f58f71feb76230d0bbcc2270bad311b",
+      "packages/database/generated/client/index.js": "032c308ab61259e7f8a3ef533e9d22d0589862ac",
+      "packages/database/generated/client/package.json": "470ac9b0896d9b414c6671e0e41dfbe2d3ad9db5",
+      "packages/database/generated/client/schema.prisma": "bda48c75298b9d618287de5f565345bbda2f4d7b",
+      "packages/database/prisma/migrations/20261203120000_flashcard_sync_fix10/migration.sql": "35616555af7525057c162ac4b2f612eb21bf8837",
+      "packages/database/prisma/schema.prisma": "8b0f78af3b3735853b07c74c19cd73db868d6f93"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

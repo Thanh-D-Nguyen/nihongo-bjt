@@ -18,6 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 )
 
 // ── P1-A12: Admin Flashcards — Decks + Variants + Styles (15 routes) ────────
@@ -274,7 +275,7 @@ func adminFlashcardDeckTransitionHandler(db *pgxpool.Pool, logger *slog.Logger) 
 		}
 		defer tx.Rollback(r.Context())
 		var beforeStatus string
-		err = tx.QueryRow(r.Context(), "SELECT status FROM learning.deck WHERE id=$1 FOR UPDATE", id).Scan(&beforeStatus)
+		err = tx.QueryRow(r.Context(), "SELECT id::text, status FROM learning.deck WHERE id=$1 FOR UPDATE", id).Scan(&id, &beforeStatus)
 		if err != nil {
 			writeJSONError(w, "deck not found", http.StatusNotFound)
 			return
@@ -287,7 +288,11 @@ func adminFlashcardDeckTransitionHandler(db *pgxpool.Pool, logger *slog.Logger) 
 			actionSuffix = "rejected"
 		}
 
-		_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1, updated_at=NOW() WHERE id=$2", req.Next, id)
+		if req.Next == "archived" {
+			_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1, visibility='private', share_token=NULL, admin_takedown_at=NOW() WHERE id=$2", req.Next, id)
+		} else {
+			_, err = tx.Exec(r.Context(), "UPDATE learning.deck SET status=$1, admin_takedown_at=NULL WHERE id=$2", req.Next, id)
+		}
 		if err != nil {
 			logger.Error("transition deck", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -300,6 +305,11 @@ func adminFlashcardDeckTransitionHandler(db *pgxpool.Pool, logger *slog.Logger) 
 VALUES ($1,$2,$3,'learning.deck',$4,$5,$6,NOW())`,
 			"admin.flashcards.deck."+actionSuffix, identity.ActorID, id, req.Reason, beforeJSON, afterJSON); err != nil {
 			logger.Error("audit deck transition", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		if _, err := flashcarddeck.AdvanceDeckWatermarkTx(r.Context(), tx, "", id); err != nil {
+			logger.Error("advance transitioned deck watermark", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}

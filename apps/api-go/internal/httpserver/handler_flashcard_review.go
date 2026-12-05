@@ -123,7 +123,8 @@ func submitReviewHandler(store *flashcardreview.Store, logger *slog.Logger) http
 
 // batchReviewRequest is the JSON body for POST /api/flashcards/reviews/batch.
 type batchReviewRequest struct {
-	Items []flashcardreview.BatchReviewItem `json:"items"`
+	Items  []flashcardreview.BatchReviewItem `json:"items"`
+	UserID string                            `json:"userId"`
 }
 
 // batchReviewHandler implements POST /api/flashcards/reviews/batch.
@@ -139,6 +140,10 @@ func batchReviewHandler(store *flashcardreview.Store, logger *slog.Logger) http.
 		var req batchReviewRequest
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 			writeJSONError(w, "invalid request body", http.StatusBadRequest)
+			return
+		}
+		if req.UserID != "" && req.UserID != identity.UserID {
+			writeJSONError(w, "review batch learner does not match session", http.StatusConflict)
 			return
 		}
 		if len(req.Items) == 0 || len(req.Items) > flashcardreview.MaxBatchItems {

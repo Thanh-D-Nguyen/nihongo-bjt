@@ -91,6 +91,7 @@ Idempotent batch review ingestion compatible with **both** iOS (`BJTReviewSyncAP
 
 - **Validation:**
   - `items`: `1..100` items (otherwise `400 Bad Request`).
+  - `userId`: optional expected learner ID. Web sends it with each offline queue chunk. A mismatch with the authenticated session returns `409 Conflict` before any item is processed.
   - Per item:
     - `clientMutationId`: required, `1..128` trimmed chars.
     - `deckCardId` or `userFlashcardId`: at least one valid UUID required.
@@ -148,8 +149,9 @@ Append-only multi-skill FSRS attempt log push (all 3 iOS skills: `recognition`, 
   - `typedCorrect | typedIncorrect` → `typedRecall`
   - (`skill` may be omitted and derived server-side; if supplied, it must match `result`.)
 - **FSRS-6 Side Effect for `selfRecall`:**
-  - `needsReview` → `again`; `remembered` with empty `hints` → `good`; `remembered` with non-empty `hints` → `hard`.
-  - Updates `learning.user_flashcard` via FSRS-6 unless `answeredAt < last_reviewed_at` (in which case the attempt is **still saved** to `client_review_attempt` with a new monotonic `serverSeq`, and returns `status: "superseded"`).
+  - `needsReview` → `again`; `remembered` with non-empty `hints` → `hard`; `remembered` with empty `hints` → `good` (or `easy` when optional `rating: "easy"` is supplied). If `rating` (`"again" | "hard" | "good" | "easy"`) is supplied, it must be consistent with `result` and `hints` or the item is rejected as `status: "invalid"`.
+  - Cross-endpoint deduplication checks `(user_id, client_mutation_id)` across **both** `learning.client_review_attempt` and `learning.review_event` so duplicate mutations sent across `attempts:batch` and legacy `reviews/batch` never step FSRS-6 twice.
+  - Updates `learning.user_flashcard` via FSRS-6 unless `answeredAt < last_reviewed_at` (in which case the attempt is **still saved** to `client_review_attempt` and `review_event` with a new monotonic commit-ordered `serverSeq`, and returns `status: "superseded"`).
 - **Ownership:** Owner's own cards accept historical attempts even if the deck/card was archived or soft-deleted; foreign private cards return `ok: false, status: "not_found"`.
 - **Response `200 OK`:**
 
@@ -174,7 +176,7 @@ Append-only multi-skill FSRS attempt log push (all 3 iOS skills: `recognition`, 
 
 ### 3.4 `GET /api/flashcards/reviews/attempts`
 
-Pull learner review attempts ordered monotonically by `server_seq ASC`. Because `server_seq` is server-assigned `BIGSERIAL`, offline devices pushing backdated attempts always receive a fresh higher `serverSeq` and are never missed by other devices.
+Pull learner review attempts ordered monotonically by `server_seq ASC`. Per-learner `server_seq` assignment is serialized immediately prior to transaction commit (`pg_advisory_xact_lock`), so neither backdated offline attempts nor out-of-order concurrent transactions can slip behind an already-advanced pull cursor.
 
 - **Auth:** `LearnerGuard`
 - **Query Params:**
@@ -196,6 +198,7 @@ Pull learner review attempts ordered monotonically by `server_seq ASC`. Because 
       "skill": "selfRecall",
       "result": "remembered",
       "hints": ["reading"],
+      "rating": "hard",
       "contentVersion": "a3f5...",
       "elapsedMs": 2400,
       "answeredAt": "2026-12-02T09:31:10Z"
@@ -206,7 +209,7 @@ Pull learner review attempts ordered monotonically by `server_seq ASC`. Because 
 }
 ```
 
-*(Note: Web reviews submitted via `POST /api/flashcards/reviews/{userFlashcardId}` and batch self-ratings submitted via `POST /api/flashcards/reviews/batch` are mirrored into `client_review_attempt` with `contentVersion = sha256(frontText + "\x1f" + reading + "\x1f" + backText)` matching iOS `StudyCard.contentVersion`, so iOS devices pull Web reviews automatically.)*
+*(Note: Web reviews submitted via `POST /api/flashcards/reviews/{userFlashcardId}` and batch self-ratings submitted via `POST /api/flashcards/reviews/batch` are mirrored into `client_review_attempt` with explicit 4-point `rating` (`"again" | "hard" | "good" | "easy"`) and `contentVersion = sha256(frontText + "\x1f" + reading + "\x1f" + backText)` matching iOS `StudyCard.contentVersion`, so iOS devices pull Web Easy/Good/Hard/Again reviews with exact 8-day FSRS-6 `GradeEasy` schedule parity. Pre-`SYNC-1` historical `review_event`-only duplicates carry no original card content hash and therefore backfill `contentVersion: ""` rather than attributing the historical review to post-edit card text.)*
 
 ---
 
@@ -251,10 +254,12 @@ Idempotent card-level LWW upsert of a learner-owned deck and its cards.
 
 - **Merge & Conflict Rules:**
   1. **Default privacy, partial-update preservation & explicit clearing:** New decks default to `visibility = "private"` (Decision 4) and `direction = "jp_to_vn"`. On updates to existing decks/cards, **omitting** `visibility`, `direction`, `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` preserves the existing server value; explicitly sending `null` or `""` on `titleJa`, `descriptionVi`, `descriptionJa`, `reading`, or `note` clears the column to SQL `NULL`.
-  2. **Clock separation, skew protection & concurrency safety:** `updated_at` is the server watermark clock (`NOW()`, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops. Concurrent initial pushes and multi-device `clientDeckKey` merges serialize via deterministic transaction-scoped advisory locks (`deckId` → `userId`).
+  2. **Clock separation, skew protection, idempotency & concurrency safety:** `updated_at` is the commit-ordered server watermark clock (`clock_timestamp()` monotonically advanced under a per-owner commit-time advisory lock, only bumped when a mutation actually changes state) used exclusively for `GET /api/flashcards/sync/changes?cursor=...`. `client_updated_at` stores the clamped client LWW timestamp (`<= serverNow + 60s`) so sequential offline pushes (`t0 < t1 < serverNow`) and lagging device clocks are compared accurately without silent drops. When `clientMutationId` (`1..128` chars) is supplied, assign a unique ID for each distinct mutation across all decks for the learner. Reuse it only when retrying that mutation. The server durably records `(user_id, client_mutation_id)` in `learning.deck_sync_mutation` and returns the current snapshot on retries without comparing payloads, overwriting intervening edits, or bumping the watermark.
   3. **System deck deduplication:** If `deckId` does not exist yet and `clientDeckKey` matches an existing active deck of the same user, the upsert merges into that canonical `serverDeckId` (returned in `snapshot.id`).
-  4. **Card-level upsert (no accidental deletes):** Cards already on the server that are **omitted** from `cards[]` are kept untouched. Deleting a card requires explicitly sending `deletedAt != null` for that card.
-  5. **Edit-wins resurrection:** If a deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.client_updated_at` (or `> deleted_at`), the deck/card is resurrected to active state.
+  4. **Card-level upsert & pre-arrival tombstones:** Cards already on the server that are **omitted** from `cards[]` are kept untouched. Deleting a card requires explicitly sending `deletedAt != null` for that card; if a card deletion arrives before its older offline creation, a pre-arrival tombstone is persisted so the older creation delivered afterward cannot insert the deleted card as active.
+  5. **Edit-wins resurrection & irreversible admin takedowns:** If a learner-deleted deck was `archived` (or a card was tombstoned) and an incoming active edit has `updatedAt > existing.client_updated_at` (or `> deleted_at`), the deck/card is resurrected to active state. However, a deck archived by **admin moderation takedown** (`admin.flashcards.report.removed` or `admin.flashcards.deck.rejected` without subsequent admin re-approval) is forced `status = "archived"`, `visibility = "private"`, `share_token = NULL` and can **never** be reactivated or made public by learner sync.
+
+     A clamped card tombstone uses raw timestamps to preserve order if the incoming edit is also clamped or the effective deletion time is still ahead of server time. Once the effective deletion time has passed, an unclamped edit newer than the effective deletion and update clocks can restore the card.
   6. **Deterministic ordering:** Active card positions are normalized to `0, 1, 2, ...` ordered by `(position, updated_at, deckCardId)`.
 - **Response `200 OK`:** Canonical `DeckSyncSnapshot` (same shape as items in `GET /api/flashcards/sync/changes`, including both active cards and tombstoned cards with `deletedAt != null`).
 - **Errors:** `400` (invalid UUID / missing `titleVi` or card text), `401`, `403` (foreign deck, foreign `deckCardId`, foreign `primaryImageAssetId`, or CSRF failure).
@@ -376,9 +381,147 @@ Applied idempotently by migration `20261202110000_backfill_user_flashcard_fsrs6/
    - `learning.user_flashcard`: `+scheduler_algorithm`, `+stability`, `+difficulty`, `+last_reviewed_at`.
    - `learning.review_event`: `+client_mutation_id`, partial unique `uq_review_event_user_mutation`.
    - New table `learning.client_review_attempt` (`server_seq BIGSERIAL PRIMARY KEY`, `UNIQUE (user_id, client_mutation_id)`).
-   - *Rollback note:* If rolling back the Go binary after soft-deleted `deck_card` rows (`deleted_at IS NOT NULL`) exist, purge soft-deleted rows (`DELETE FROM learning.deck_card WHERE deleted_at IS NOT NULL`) before starting an older Go binary that does not filter `deleted_at IS NULL`.
 2. `packages/database/prisma/migrations/20261202110000_backfill_user_flashcard_fsrs6/migration.sql`
    - Idempotent SM-2 → FSRS-6 backfill for existing reviewed rows in `learning.user_flashcard`.
+3. `packages/database/prisma/migrations/20261203120000_flashcard_sync_fix10/migration.sql`
+   - `learning.deck`: `+raw_client_updated_at TIMESTAMPTZ(6)`, `+admin_takedown_at TIMESTAMPTZ(6)` so admin takedowns remain permanently non-reversible by learner sync (including across `client_deck_key`) even after reporter account erasure, and skewed offline deck clocks preserve causal order.
+   - `learning.deck_card`: `+raw_client_updated_at TIMESTAMPTZ(6)`, `+raw_deleted_at TIMESTAMPTZ(6)` so arrival-time 60s clamping never reverses causal order between out-of-order offline card creations and deletions.
+   - `learning.client_review_attempt`: `+rating VARCHAR(16)` for lossless 4-point rating (`again | hard | good | easy`) round-tripping.
+   - New table `learning.deck_sync_mutation` (`PRIMARY KEY (user_id, client_mutation_id)`) for durable `PUT /api/flashcards/sync/decks/{deckId}` idempotency. Mutation records cascade when the learner profile is deleted.
+
+### Rollback Runbook (Pre-`SYNC-1` Binary Compatibility)
+
+Migrations `20261202100000`, `20261202110000`, and `20261203120000` are schema-additive, **however a pre-`SYNC-1` Go binary is NOT drop-in compatible with live soft-deleted rows or mixed SM-2/FSRS-6 schedules** because:
+1. Pre-`SYNC-1` SQL queries do not filter `learning.deck_card.deleted_at IS NULL` and would surface soft-deleted tombstones as active cards.
+2. Hard-deleting `WHERE deleted_at IS NOT NULL` without archiving would permanently destroy sync tombstones needed by offline devices.
+3. A pre-`SYNC-1` binary writes SM-2 `interval_days` / `ease_factor` while leaving `stability`, `difficulty`, and `last_reviewed_at` non-null and stale for a later FSRS-6 re-deploy.
+
+Therefore, forward-fix is the default operating posture. If an emergency binary rollback to a pre-`SYNC-1` commit is unavoidable, execute this exact repeatable, transactional two-phase runbook (verified by automated SQL integration test in `apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go`):
+- **Before starting the pre-`SYNC-1` binary (repeatable across multiple rollbacks in one atomic transaction):** record `T_rollback = NOW()` and move all live tombstones into `ops.rollback_deck_card_tombstones` via `DELETE ... RETURNING` so zero tombstones can ever be skipped or lost even if `ops.rollback_deck_card_tombstones` already exists from a prior rollback:
+  ```sql
+  BEGIN;
+  CREATE TABLE IF NOT EXISTS ops.rollback_deck_card_tombstones (
+    LIKE learning.deck_card INCLUDING DEFAULTS,
+    CONSTRAINT rollback_deck_card_tombstones_pkey PRIMARY KEY (id)
+  );
+  ALTER TABLE ops.rollback_deck_card_tombstones
+    ADD COLUMN IF NOT EXISTS raw_client_updated_at TIMESTAMPTZ(6),
+    ADD COLUMN IF NOT EXISTS raw_deleted_at TIMESTAMPTZ(6);
+  WITH moved AS (
+    DELETE FROM learning.deck_card WHERE deleted_at IS NOT NULL RETURNING *
+  )
+  INSERT INTO ops.rollback_deck_card_tombstones
+  SELECT * FROM moved
+  ON CONFLICT (id) DO UPDATE SET
+    card_id = EXCLUDED.card_id,
+    client_card_key = EXCLUDED.client_card_key,
+    position = EXCLUDED.position,
+    updated_at = EXCLUDED.updated_at,
+    raw_client_updated_at = EXCLUDED.raw_client_updated_at,
+    client_updated_at = EXCLUDED.client_updated_at,
+    raw_deleted_at = EXCLUDED.raw_deleted_at,
+    deleted_at = EXCLUDED.deleted_at;
+  COMMIT;
+  ```
+- **Before re-deploying the `SYNC-1+` FSRS-6 binary (atomic transaction with explicit LWW collision policy and zero backup leftovers):**
+  1. **Edit-wins collisions (`live.updated_at > COALESCE(r.client_updated_at, r.deleted_at, r.updated_at)`):** if the learner intentionally re-added/updated the card during the rollback window strictly after the archived tombstone, keep the newer live link active (preserving `client_card_key` if unset) and retire the superseded tombstone from `ops.rollback_deck_card_tombstones`.
+  2. **Tombstone-wins collisions (`COALESCE(r.client_updated_at, r.deleted_at, r.updated_at) >= live.updated_at`):** if a colliding live link is older than or equal to the archived tombstone, tombstone the live link in place and retain the original link ID as a second tombstone when the IDs differ. The live link keeps the shared client key. If both links point to the same variant, restore the original ID with an archived copy so both IDs can block stale creations.
+  3. **Non-colliding tombstones:** move all remaining rows from `ops.rollback_deck_card_tombstones` back into `learning.deck_card` (leaving `0` rows in `ops.rollback_deck_card_tombstones`), advance `learning.deck.updated_at` on affected decks, reset stale FSRS-6 columns on rows touched during rollback (`updated_at >= T_rollback`), and re-run the idempotent `20261202110000_backfill_user_flashcard_fsrs6` SQL:
+  ```sql
+  BEGIN;
+  WITH superseded AS (
+    DELETE FROM ops.rollback_deck_card_tombstones r
+    USING learning.deck_card live
+    WHERE (live.id = r.id
+           OR (live.deck_id = r.deck_id AND live.card_id = r.card_id)
+           OR (live.deck_id = r.deck_id AND r.client_card_key IS NOT NULL AND live.client_card_key = r.client_card_key))
+      AND live.updated_at > COALESCE(r.client_updated_at, r.deleted_at, r.updated_at)
+    RETURNING live.id AS live_id, r.client_card_key AS archived_key
+  )
+  UPDATE learning.deck_card dc
+  SET client_card_key = COALESCE(dc.client_card_key, s.archived_key)
+  FROM superseded s
+  WHERE dc.id = s.live_id AND dc.client_card_key IS NULL AND s.archived_key IS NOT NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM learning.deck_card other
+      WHERE other.deck_id = dc.deck_id AND other.client_card_key = s.archived_key AND other.id <> dc.id
+    );
+
+  WITH tombstoned_collisions AS (
+    SELECT DISTINCT ON (live.id) live.id AS live_id, r.*
+    FROM ops.rollback_deck_card_tombstones r
+    JOIN learning.deck_card live ON (
+      live.id = r.id
+      OR (live.deck_id = r.deck_id AND live.card_id = r.card_id)
+      OR (live.deck_id = r.deck_id AND r.client_card_key IS NOT NULL AND live.client_card_key = r.client_card_key)
+    )
+    WHERE COALESCE(r.client_updated_at, r.deleted_at, r.updated_at) >= live.updated_at
+    ORDER BY live.id, COALESCE(r.client_updated_at, r.deleted_at, r.updated_at) DESC, r.id
+  )
+  UPDATE learning.deck_card live
+  SET raw_deleted_at = tc.raw_deleted_at,
+      deleted_at = tc.deleted_at,
+      raw_client_updated_at = COALESCE(tc.raw_client_updated_at, tc.client_updated_at, tc.deleted_at),
+      client_updated_at = COALESCE(tc.client_updated_at, tc.deleted_at),
+      client_card_key = CASE
+        WHEN live.id = tc.id AND live.client_card_key IS NULL AND NOT EXISTS (
+          SELECT 1 FROM learning.deck_card other
+          WHERE other.deck_id = live.deck_id AND other.client_card_key = tc.client_card_key
+        ) THEN tc.client_card_key ELSE live.client_card_key
+      END,
+      position = -ABS(live.position) - 2000000,
+      updated_at = GREATEST(NOW(), live.updated_at + INTERVAL '1 microsecond')
+  FROM tombstoned_collisions tc
+  WHERE live.id = tc.live_id;
+
+  WITH restored AS (
+    DELETE FROM ops.rollback_deck_card_tombstones RETURNING *
+  ),
+  links AS MATERIALIZED (
+    SELECT r.*,
+      CASE WHEN EXISTS (
+        SELECT 1 FROM learning.deck_card live
+        WHERE live.deck_id = r.deck_id AND live.card_id = r.card_id
+      ) THEN gen_random_uuid() ELSE r.card_id END AS restored_card_id
+    FROM restored r
+    WHERE NOT EXISTS (SELECT 1 FROM learning.deck_card live WHERE live.id = r.id)
+  ),
+  archived_copies AS (
+    INSERT INTO learning.flashcard_variant (id, source_type, source_id, front_text, back_text, reading, note, status, updated_at)
+    SELECT r.restored_card_id, 'custom', r.deck_id, v.front_text, v.back_text, v.reading, v.note, 'archived', NOW()
+    FROM links r JOIN learning.flashcard_variant v ON v.id = r.card_id
+    WHERE r.restored_card_id <> r.card_id
+    RETURNING id
+  ),
+  ins AS (
+    INSERT INTO learning.deck_card (
+      id, deck_id, card_id, client_card_key, position, created_at, updated_at,
+      raw_client_updated_at, client_updated_at, raw_deleted_at, deleted_at
+    )
+    SELECT
+      r.id, r.deck_id, r.restored_card_id,
+      CASE WHEN NOT EXISTS (
+        SELECT 1 FROM learning.deck_card live
+        WHERE live.deck_id = r.deck_id AND live.client_card_key = r.client_card_key
+      ) THEN r.client_card_key END,
+      -(ROW_NUMBER() OVER (PARTITION BY r.deck_id ORDER BY r.id) + 3000000)::int,
+      r.created_at, GREATEST(NOW(), r.updated_at + INTERVAL '1 microsecond'),
+      r.raw_client_updated_at, r.client_updated_at, r.raw_deleted_at, r.deleted_at
+    FROM links r LEFT JOIN archived_copies copy ON copy.id = r.restored_card_id
+    WHERE r.restored_card_id = r.card_id OR copy.id IS NOT NULL
+    RETURNING deck_id
+  )
+  UPDATE learning.deck d
+  SET updated_at = GREATEST(NOW(), d.updated_at + INTERVAL '1 microsecond')
+  WHERE d.id IN (SELECT DISTINCT deck_id FROM ins)
+     OR EXISTS (SELECT 1 FROM learning.deck_card dc WHERE dc.deck_id = d.id AND dc.deleted_at IS NOT NULL AND dc.updated_at > d.updated_at);
+
+  UPDATE learning.user_flashcard
+  SET stability = NULL, difficulty = NULL, last_reviewed_at = NULL
+  WHERE updated_at >= :T_rollback;
+  -- Then apply packages/database/prisma/migrations/20261202110000_backfill_user_flashcard_fsrs6/migration.sql
+  COMMIT;
+  ```
 
 ---
 

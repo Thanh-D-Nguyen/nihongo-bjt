@@ -37,7 +37,7 @@ import { queueSizeForUser } from "../../../../lib/offline-review-queue";
 import { learnerApiFetch } from "../../../../lib/learner-api";
 import { DeckBrowser, type DeckLabels, type LibraryDeckFilter } from "./deck-browser";
 import { FlashcardStylePickerModal } from "./flashcard-style-picker";
-import type { FlashcardLabels } from "./flashcards-client";
+import { flushQueuedReviewsInBatches, type FlashcardLabels } from "./flashcards-client";
 import { ReviewSession, type ReviewSessionLabels } from "./review-session";
 import { AutoGenDialog, type CardgenLabels } from "./auto-gen-dialog";
 
@@ -160,10 +160,39 @@ export function FlashcardsPageClient({
     void refreshDueHero();
   }, [refreshDueHero]);
 
-  useEffect(() => {
+  const syncOfflineReviews = useCallback(async () => {
     if (!userId) return;
-    void queueSizeForUser(userId).then((n) => setHeroPending(n));
-  }, [userId, main, deckFilter, createOpen]);
+    let count: number;
+    try {
+      count = await queueSizeForUser(userId);
+    } catch {
+      return;
+    }
+    if (count === 0 || (typeof navigator !== "undefined" && !navigator.onLine)) {
+      setHeroPending(count);
+      return;
+    }
+    const outcome = await flushQueuedReviewsInBatches(userId);
+    setHeroPending(outcome.remaining);
+    if (outcome.drained > outcome.remaining) {
+      void refreshDueHero();
+    }
+  }, [refreshDueHero, userId]);
+
+  useEffect(() => {
+    void syncOfflineReviews();
+  }, [syncOfflineReviews, main, deckFilter, createOpen]);
+
+  useEffect(() => {
+    if (!userId || typeof window === "undefined") return;
+    const onOnline = () => {
+      void syncOfflineReviews();
+    };
+    window.addEventListener("online", onOnline);
+    return () => {
+      window.removeEventListener("online", onOnline);
+    };
+  }, [syncOfflineReviews, userId]);
 
   const revengeLabels = useMemo<Partial<RevengeModeLabels>>(
     () => ({
@@ -605,6 +634,7 @@ export function FlashcardsPageClient({
           styleConfig={styleConfig}
           onExit={() => {
             setSessionActive(false);
+            void syncOfflineReviews();
             void refreshDueHero();
           }}
         />

@@ -66,6 +66,7 @@ type ReviewAttemptInput struct {
 	Skill            string     `json:"skill,omitempty"`
 	Result           string     `json:"result"`
 	Hints            []string   `json:"hints,omitempty"`
+	Rating           string     `json:"rating,omitempty"`
 	ContentVersion   string     `json:"contentVersion,omitempty"`
 	ElapsedMs        *int       `json:"elapsedMs,omitempty"`
 	AnsweredAt       *time.Time `json:"answeredAt,omitempty"`
@@ -91,6 +92,7 @@ type ReviewAttemptRecord struct {
 	Skill            string    `json:"skill"`
 	Result           string    `json:"result"`
 	Hints            []string  `json:"hints"`
+	Rating           *string   `json:"rating,omitempty"`
 	ContentVersion   string    `json:"contentVersion"`
 	ElapsedMs        *int      `json:"elapsedMs,omitempty"`
 	AnsweredAt       time.Time `json:"answeredAt"`
@@ -176,12 +178,18 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 	}
 	defer tx.Rollback(ctx)
 
-	// Fast idempotency check before touching user_flashcard.
-	var already bool
-	if err := tx.QueryRow(ctx, `SELECT EXISTS (SELECT 1 FROM learning.review_event WHERE user_id=$1 AND client_mutation_id=$2)`, userID, mutID).Scan(&already); err != nil {
+	// Fast cross-endpoint idempotency check across both review_event and client_review_attempt
+	// before locking user_flashcard, rejecting cross-card clientMutationId reuse.
+	exMut, err := lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
+	if err != nil {
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
-	if already {
+	if exMut.inEvent || exMut.attemptSeq != nil {
+		if mismatch, merr := batchMutationTargetsDifferentCardTx(ctx, tx, userID, item, exMut); merr != nil {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		} else if mismatch {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another card"}
+		}
 		return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 	}
 
@@ -245,6 +253,17 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
+	exMut, err = lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
+	if err != nil {
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+	}
+	if exMut.inEvent || exMut.attemptSeq != nil {
+		if (exMut.eventCardID != "" && exMut.eventCardID != cardID) || (exMut.attemptCardID != "" && exMut.attemptCardID != cardID) {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another card"}
+		}
+		return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
+	}
+
 	// Supersession: if the account already has a newer review for this card, keep the newer schedule
 	// while still preserving the historical attempt in client_review_attempt for multi-device FSRS replay.
 	if lastReviewedAt != nil && reviewedAt.Before(*lastReviewedAt) {
@@ -260,8 +279,12 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		if tag.RowsAffected() == 0 {
 			return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 		}
-		if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt); err != nil {
+		inserted, err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt)
+		if err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+		if !inserted {
+			return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 		}
 		if err := tx.Commit(ctx); err != nil {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
@@ -298,8 +321,12 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
-	if err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt); err != nil {
+	inserted, err := insertMirroredSelfRecallAttempt(ctx, tx, userID, mutID, deckID, deckCardID, contentVer, grade, item.ElapsedMs, reviewedAt)
+	if err != nil {
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+	}
+	if !inserted {
+		return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -308,9 +335,74 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 	return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "applied"}
 }
 
-func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mutID, deckID, deckCardID, contentVersion string, grade FSRSGrade, elapsedMs *int, reviewedAt time.Time) error {
+func lockAttemptSeqTx(ctx context.Context, tx pgx.Tx, userID string) error {
+	_, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('flashcard_attempt_seq'), hashtext($1::text))`, userID)
+	return err
+}
+
+type existingMutationInfo struct {
+	inEvent        bool
+	eventCardID    string
+	eventRating    string
+	eventElapsedMs *int
+	eventReviewed  time.Time
+	attemptSeq     *int64
+	attemptDCID    string
+	attemptCardID  string
+}
+
+func lookupExistingReviewMutationTx(ctx context.Context, tx pgx.Tx, userID, mutID string) (existingMutationInfo, error) {
+	var info existingMutationInfo
+	const q = `SELECT re.id IS NOT NULL, COALESCE(uf.card_id::text, ''), COALESCE(re.rating, ''), re.elapsed_ms,
+		COALESCE(re.reviewed_at, TIMESTAMPTZ 'epoch'), ca.server_seq, COALESCE(ca.deck_card_id::text, ''), COALESCE(dc.card_id::text, '')
+	FROM (SELECT 1) one
+	LEFT JOIN LATERAL (SELECT r.id, r.user_flashcard_id, r.rating, r.elapsed_ms, r.reviewed_at FROM learning.review_event r WHERE r.user_id = $1::uuid AND r.client_mutation_id = $2 LIMIT 1) re ON true
+	LEFT JOIN learning.user_flashcard uf ON uf.id = re.user_flashcard_id
+	LEFT JOIN LATERAL (SELECT a.server_seq, a.deck_card_id FROM learning.client_review_attempt a WHERE a.user_id = $1::uuid AND a.client_mutation_id = $2 LIMIT 1) ca ON true
+	LEFT JOIN learning.deck_card dc ON dc.id = ca.deck_card_id`
+	err := tx.QueryRow(ctx, q, userID, mutID).Scan(
+		&info.inEvent, &info.eventCardID, &info.eventRating, &info.eventElapsedMs,
+		&info.eventReviewed, &info.attemptSeq, &info.attemptDCID, &info.attemptCardID,
+	)
+	return info, err
+}
+
+func batchMutationTargetsDifferentCardTx(ctx context.Context, tx pgx.Tx, userID string, item BatchReviewItem, ex existingMutationInfo) (bool, error) {
+	if item.DeckCardID != "" && ex.attemptDCID != "" && (item.DeckCardID != ex.attemptDCID || item.UserFlashcardID == "") {
+		// An exact link retry retains its identity even if a Web edit forked the variant.
+		return item.DeckCardID != ex.attemptDCID, nil
+	}
+	knownCardID := ex.eventCardID
+	if knownCardID == "" {
+		knownCardID = ex.attemptCardID
+	}
+	if knownCardID == "" {
+		return false, nil
+	}
+	var reqCardID string
+	if item.UserFlashcardID != "" {
+		err := tx.QueryRow(ctx, `SELECT card_id::text FROM learning.user_flashcard WHERE id = $1::uuid AND user_id = $2::uuid`, item.UserFlashcardID, userID).Scan(&reqCardID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+	} else if item.DeckCardID != "" {
+		err := tx.QueryRow(ctx, `SELECT card_id::text FROM learning.deck_card WHERE id = $1::uuid`, item.DeckCardID).Scan(&reqCardID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+	}
+	return reqCardID != "" && reqCardID != knownCardID, nil
+}
+
+func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mutID, deckID, deckCardID, contentVersion string, grade FSRSGrade, elapsedMs *int, reviewedAt time.Time) (bool, error) {
 	if deckID == "" || deckCardID == "" {
-		return nil
+		return true, nil
 	}
 	attemptResult := "remembered"
 	hints := []string{}
@@ -319,13 +411,19 @@ func insertMirroredSelfRecallAttempt(ctx context.Context, tx pgx.Tx, userID, mut
 	} else if grade == GradeHard {
 		hints = []string{"reading"}
 	}
-	_, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
-		(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-		VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9)
+	if err := lockAttemptSeqTx(ctx, tx, userID); err != nil {
+		return false, err
+	}
+	tag, err := tx.Exec(ctx, `INSERT INTO learning.client_review_attempt
+		(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, rating, content_version, elapsed_ms, answered_at)
+		VALUES ($1, $2, $3, $4, 'selfRecall', $5, $6, $7, $8, $9, $10)
 		ON CONFLICT (user_id, client_mutation_id) DO NOTHING`,
-		userID, mutID, deckID, deckCardID, attemptResult, hints, contentVersion, elapsedMs, reviewedAt,
+		userID, mutID, deckID, deckCardID, attemptResult, hints, RatingFromGrade(grade), contentVersion, elapsedMs, reviewedAt,
 	)
-	return err
+	if err != nil {
+		return false, err
+	}
+	return tag.RowsAffected() > 0, nil
 }
 
 // PushReviewAttemptsBatch idempotently ingests multi-skill FSRS review attempts and advances
@@ -366,6 +464,15 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 	if hints == nil {
 		hints = []string{}
 	}
+	trimmedRating := strings.TrimSpace(item.Rating)
+	attemptGrade, gok := GradeFromAttemptWithRating(item.Result, hints, trimmedRating)
+	if !gok {
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "invalid rating for attempt result and hints"}
+	}
+	var persistedRating *string
+	if trimmedRating != "" {
+		persistedRating = &trimmedRating
+	}
 
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
@@ -381,6 +488,7 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 	const cardOwnerQ = `SELECT dc.deck_id::text, dc.card_id::text
 		FROM learning.deck_card dc
 		JOIN learning.deck d ON d.id = dc.deck_id
+		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
 		WHERE dc.id = $1 AND (d.owner_user_id = $2 OR (d.visibility = 'public' AND d.status = 'active'))`
 	if err := tx.QueryRow(ctx, cardOwnerQ, item.DeckCardID, userID).Scan(&deckID, &cardID); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -389,79 +497,166 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 
-	var seq int64
-	err = tx.QueryRow(ctx, `INSERT INTO learning.client_review_attempt
-		(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, content_version, elapsed_ms, answered_at)
-		VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-		ON CONFLICT (user_id, client_mutation_id) DO NOTHING
-		RETURNING server_seq`,
-		userID, mutID, deckID, item.DeckCardID, derivedSkill, item.Result, hints, item.ContentVersion, item.ElapsedMs, answeredAt,
-	).Scan(&seq)
-	if errors.Is(err, pgx.ErrNoRows) {
-		var existingSeq int64
-		if qerr := tx.QueryRow(ctx, `SELECT server_seq FROM learning.client_review_attempt WHERE user_id=$1 AND client_mutation_id=$2`, userID, mutID).Scan(&existingSeq); qerr != nil {
+	insertAttemptFieldsCommitLocked := func(retStatus, rowSkill, rowResult string, rowHints []string, rowRating *string, rowContentVer string, rowElapsed *int, rowAnsweredAt time.Time) ReviewAttemptBatchResult {
+		if lerr := lockAttemptSeqTx(ctx, tx, userID); lerr != nil {
 			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: "duplicate", ServerSeq: existingSeq}
+		var seq int64
+		ierr := tx.QueryRow(ctx, `INSERT INTO learning.client_review_attempt
+			(user_id, client_mutation_id, deck_id, deck_card_id, skill, result, hints, rating, content_version, elapsed_ms, answered_at)
+			VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+			ON CONFLICT (user_id, client_mutation_id) DO NOTHING
+			RETURNING server_seq`,
+			userID, mutID, deckID, item.DeckCardID, rowSkill, rowResult, rowHints, rowRating, rowContentVer, rowElapsed, rowAnsweredAt,
+		).Scan(&seq)
+		if errors.Is(ierr, pgx.ErrNoRows) {
+			_ = tx.Rollback(ctx)
+			var existingSeq int64
+			var existingDCID string
+			if qerr := s.db.QueryRow(ctx, `SELECT server_seq, deck_card_id::text FROM learning.client_review_attempt WHERE user_id=$1 AND client_mutation_id=$2`, userID, mutID).Scan(&existingSeq, &existingDCID); qerr != nil {
+				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+			}
+			if existingDCID != item.DeckCardID {
+				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another card"}
+			}
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: "duplicate", ServerSeq: existingSeq}
+		}
+		if ierr != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+		if cerr := tx.Commit(ctx); cerr != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: retStatus, ServerSeq: seq}
 	}
+
+	handleExistingMutation := func(ex existingMutationInfo) (ReviewAttemptBatchResult, bool) {
+		if ex.attemptSeq != nil {
+			if (ex.attemptDCID != "" && ex.attemptDCID != item.DeckCardID) || (ex.attemptCardID != "" && ex.attemptCardID != cardID) {
+				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another card"}, true
+			}
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: "duplicate", ServerSeq: *ex.attemptSeq}, true
+		}
+		if ex.inEvent {
+			// Backfill strictly from the authoritative review_event row (never from unverified retry fields
+			// or post-edit card text; historical review_event rows carry no original content hash -> "").
+			if ex.eventCardID != cardID || derivedSkill != "selfRecall" {
+				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another review"}, true
+			}
+			origGrade, ok := ParseFSRSGrade(ex.eventRating)
+			if !ok {
+				origGrade = GradeGood
+			}
+			origResult := "remembered"
+			origHints := []string{}
+			if origGrade == GradeAgain {
+				origResult = "needsReview"
+			} else if origGrade == GradeHard {
+				origHints = []string{"reading"}
+			}
+			origRatingStr := RatingFromGrade(origGrade)
+			return insertAttemptFieldsCommitLocked(
+				"duplicate", "selfRecall", origResult, origHints, &origRatingStr,
+				"", ex.eventElapsedMs, ex.eventReviewed.UTC(),
+			), true
+		}
+		return ReviewAttemptBatchResult{}, false
+	}
+
+	exMut, err := lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
 	if err != nil {
 		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+	}
+	if dupRes, handled := handleExistingMutation(exMut); handled {
+		return dupRes
 	}
 
 	status := "applied"
 	if derivedSkill == "selfRecall" {
-		if grade, ok := GradeFromAttempt(item.Result, hints); ok {
-			if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)
-				VALUES ($1, $2, 'new', NOW(), NOW()) ON CONFLICT (user_id, card_id) DO NOTHING`, userID, cardID); err != nil {
+		if _, err := tx.Exec(ctx, `INSERT INTO learning.user_flashcard (user_id, card_id, state, due_at, updated_at)
+			VALUES ($1, $2, 'new', NOW(), NOW()) ON CONFLICT (user_id, card_id) DO NOTHING`, userID, cardID); err != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+		var ufID, currentState, algorithm string
+		var easeFactor float64
+		var intervalDays, repetitions, lapses int
+		var previousDue, updatedAt time.Time
+		var stability, difficulty *float64
+		var lastReviewedAt *time.Time
+		const lockUF = `SELECT id::text, state, ease_factor, interval_days, repetitions, lapses, due_at,
+			scheduler_algorithm, stability, difficulty, last_reviewed_at, updated_at
+			FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2 FOR UPDATE`
+		if err := tx.QueryRow(ctx, lockUF, userID, cardID).Scan(
+			&ufID, &currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
+			&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+		); err != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+
+		exMut, err = lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
+		if err != nil {
+			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		}
+		if dupRes, handled := handleExistingMutation(exMut); handled {
+			return dupRes
+		}
+
+		if lastReviewedAt != nil && answeredAt.Before(*lastReviewedAt) {
+			status = "superseded"
+			evTag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
+				(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+				ON CONFLICT (user_id, client_mutation_id) WHERE client_mutation_id IS NOT NULL DO NOTHING`,
+				userID, ufID, mutID, RatingFromGrade(attemptGrade), item.ElapsedMs, previousDue, previousDue, answeredAt,
+			)
+			if err != nil {
 				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 			}
-			var ufID, currentState, algorithm string
-			var easeFactor float64
-			var intervalDays, repetitions, lapses int
-			var previousDue, updatedAt time.Time
-			var stability, difficulty *float64
-			var lastReviewedAt *time.Time
-			const lockUF = `SELECT id::text, state, ease_factor, interval_days, repetitions, lapses, due_at,
-				scheduler_algorithm, stability, difficulty, last_reviewed_at, updated_at
-				FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2 FOR UPDATE`
-			if err := tx.QueryRow(ctx, lockUF, userID, cardID).Scan(
-				&ufID, &currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
-				&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+			if evTag.RowsAffected() == 0 {
+				exAfter, qerr := lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
+				if qerr != nil {
+					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+				}
+				if dupRes, handled := handleExistingMutation(exAfter); handled {
+					return dupRes
+				}
+			}
+		} else {
+			nextState, nextFSRS := stepUserFlashcardFSRS(
+				currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
+				previousDue, updatedAt, stability, difficulty, lastReviewedAt, attemptGrade, answeredAt,
+			)
+			evTag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
+				(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
+				VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+				ON CONFLICT (user_id, client_mutation_id) WHERE client_mutation_id IS NOT NULL DO NOTHING`,
+				userID, ufID, mutID, RatingFromGrade(attemptGrade), item.ElapsedMs, previousDue, nextFSRS.Due, answeredAt,
+			)
+			if err != nil {
+				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+			}
+			if evTag.RowsAffected() == 0 {
+				exAfter, qerr := lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
+				if qerr != nil {
+					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+				}
+				if dupRes, handled := handleExistingMutation(exAfter); handled {
+					return dupRes
+				}
+			}
+			if _, err := tx.Exec(ctx, `UPDATE learning.user_flashcard SET
+				state=$3, interval_days=$4, repetitions=$5, lapses=$6, due_at=$7,
+				scheduler_algorithm=$8, stability=$9, difficulty=$10, last_reviewed_at=$11, updated_at=NOW()
+				WHERE id=$1 AND user_id=$2`,
+				ufID, userID, nextState, nextFSRS.IntervalDays, nextFSRS.Reviews, nextFSRS.Lapses,
+				nextFSRS.Due, nextFSRS.Algorithm, nextFSRS.Stability, nextFSRS.Difficulty, nextFSRS.LastReview,
 			); err != nil {
 				return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
-			}
-			if lastReviewedAt != nil && answeredAt.Before(*lastReviewedAt) {
-				status = "superseded"
-			} else {
-				nextState, nextFSRS := stepUserFlashcardFSRS(
-					currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
-					previousDue, updatedAt, stability, difficulty, lastReviewedAt, grade, answeredAt,
-				)
-				if _, err := tx.Exec(ctx, `UPDATE learning.user_flashcard SET
-					state=$3, interval_days=$4, repetitions=$5, lapses=$6, due_at=$7,
-					scheduler_algorithm=$8, stability=$9, difficulty=$10, last_reviewed_at=$11, updated_at=NOW()
-					WHERE id=$1 AND user_id=$2`,
-					ufID, userID, nextState, nextFSRS.IntervalDays, nextFSRS.Reviews, nextFSRS.Lapses,
-					nextFSRS.Due, nextFSRS.Algorithm, nextFSRS.Stability, nextFSRS.Difficulty, nextFSRS.LastReview,
-				); err != nil {
-					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
-				}
-				if _, err := tx.Exec(ctx, `INSERT INTO learning.review_event
-					(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
-					VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-					ON CONFLICT (user_id, client_mutation_id) WHERE client_mutation_id IS NOT NULL DO NOTHING`,
-					userID, ufID, mutID, RatingFromGrade(grade), item.ElapsedMs, previousDue, nextFSRS.Due, answeredAt,
-				); err != nil {
-					return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
-				}
 			}
 		}
 	}
 
-	if err := tx.Commit(ctx); err != nil {
-		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
-	}
-	return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: true, Status: status, ServerSeq: seq}
+	return insertAttemptFieldsCommitLocked(status, derivedSkill, item.Result, hints, persistedRating, item.ContentVersion, item.ElapsedMs, answeredAt)
 }
 
 // PullReviewAttempts returns learner-owned review attempts ordered monotonically by server_seq ASC.
@@ -476,7 +671,7 @@ func (s *Store) PullReviewAttempts(ctx context.Context, userID string, afterSeq 
 	defer cancel()
 
 	const q = `SELECT a.server_seq, a.client_mutation_id, a.deck_id::text, a.deck_card_id::text,
-		d.client_deck_key, dc.client_card_key, a.skill, a.result, a.hints, a.content_version, a.elapsed_ms, a.answered_at
+		d.client_deck_key, dc.client_card_key, a.skill, a.result, a.hints, a.rating, a.content_version, a.elapsed_ms, a.answered_at
 		FROM learning.client_review_attempt a
 		LEFT JOIN learning.deck d ON d.id = a.deck_id AND d.owner_user_id = $1
 		LEFT JOIN learning.deck_card dc ON dc.id = a.deck_card_id AND dc.deck_id = d.id
@@ -495,7 +690,7 @@ func (s *Store) PullReviewAttempts(ctx context.Context, userID string, afterSeq 
 		if err := rows.Scan(
 			&rec.ServerSeq, &rec.ClientMutationID, &rec.DeckID, &rec.DeckCardID,
 			&rec.ClientDeckKey, &rec.ClientCardKey, &rec.Skill, &rec.Result, &rec.Hints,
-			&rec.ContentVersion, &rec.ElapsedMs, &rec.AnsweredAt,
+			&rec.Rating, &rec.ContentVersion, &rec.ElapsedMs, &rec.AnsweredAt,
 		); err != nil {
 			return nil, fmt.Errorf("flashcardreview: scan attempt: %w", err)
 		}

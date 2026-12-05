@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 )
 
 type nhkArticleResponse struct {
@@ -366,7 +367,7 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 			err = tx.QueryRow(r.Context(), `INSERT INTO learning.deck (owner_user_id,title_vi,description_vi,visibility,status,updated_at)
 				VALUES ($1,$2,$3,'private','active',NOW()) RETURNING id::text`, identity.UserID, deckTitle, marker).Scan(&deckID)
 		} else if err == nil && wholeArticle && req.DeckTitle != nil && strings.TrimSpace(*req.DeckTitle) != "" {
-			_, err = tx.Exec(r.Context(), `UPDATE learning.deck SET title_vi=$1,updated_at=NOW() WHERE id=$2 AND owner_user_id=$3`, deckTitle, deckID, identity.UserID)
+			_, err = tx.Exec(r.Context(), `UPDATE learning.deck SET title_vi=$1 WHERE id=$2 AND owner_user_id=$3`, deckTitle, deckID, identity.UserID)
 		}
 		if err != nil {
 			logger.Error("create NHK flashcard deck", "error", err)
@@ -391,7 +392,7 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 					err = tx.QueryRow(r.Context(), `INSERT INTO learning.flashcard_variant (source_type,source_id,front_text,back_text,reading,status,updated_at)
 						VALUES ('custom',$1,$2,$3,$4,'active',NOW()) RETURNING id::text`, deckID, word.Word, backText, word.Reading).Scan(&cardID)
 					if err == nil {
-						_, err = tx.Exec(r.Context(), `INSERT INTO learning.deck_card (deck_id,card_id,position,client_updated_at,updated_at) VALUES ($1,$2,$3,NOW(),NOW())`, deckID, cardID, position)
+						_, err = tx.Exec(r.Context(), `INSERT INTO learning.deck_card (deck_id,card_id,position,raw_client_updated_at,client_updated_at,updated_at) VALUES ($1,$2,$3,NOW(),NOW(),NOW())`, deckID, cardID, position)
 					}
 				}
 			}
@@ -404,8 +405,13 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 				return
 			}
 		}
-		if _, err := tx.Exec(r.Context(), `UPDATE learning.deck SET client_updated_at=NOW(),updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, identity.UserID); err != nil {
+		if _, err := tx.Exec(r.Context(), `UPDATE learning.deck SET raw_client_updated_at=NOW(),client_updated_at=NOW() WHERE id=$1 AND owner_user_id=$2`, deckID, identity.UserID); err != nil {
 			logger.Error("touch NHK flashcard deck watermark", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		if _, err := flashcarddeck.AdvanceDeckWatermarkTx(r.Context(), tx, identity.UserID, deckID); err != nil {
+			logger.Error("advance NHK flashcard deck watermark", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}

@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 )
 
 type cardgenRequest struct {
@@ -174,6 +175,11 @@ func postCardgenGenerateHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		}
 		if _, err = tx.Exec(r.Context(), `UPDATE learning.flashcard_gen_job SET status='completed',cards_generated=$2,deck_id=$3,completed_at=NOW() WHERE id=$1`, jobID, len(cards), deckID); err != nil {
 			logger.Error("cardgen complete job", "error", err)
+			writeJSONError(w, "unable to generate cards", http.StatusInternalServerError)
+			return
+		}
+		if _, err = flashcarddeck.AdvanceDeckWatermarkTx(r.Context(), tx, identity.UserID, deckID); err != nil {
+			logger.Error("cardgen advance deck watermark", "error", err)
 			writeJSONError(w, "unable to generate cards", http.StatusInternalServerError)
 			return
 		}

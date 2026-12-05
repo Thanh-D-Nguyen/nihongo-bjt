@@ -502,9 +502,11 @@ model Deck {
   titleJa       String?      @map("title_ja")
   descriptionVi String?      @map("description_vi")
   descriptionJa String?      @map("description_ja")
-  direction       String       @default("jp_to_vn") @db.VarChar(16)
-  clientDeckKey   String?      @map("client_deck_key") @db.VarChar(128)
-  clientUpdatedAt DateTime?    @map("client_updated_at") @db.Timestamptz(6)
+  direction          String       @default("jp_to_vn") @db.VarChar(16)
+  clientDeckKey      String?      @map("client_deck_key") @db.VarChar(128)
+  rawClientUpdatedAt DateTime?    @map("raw_client_updated_at") @db.Timestamptz(6)
+  clientUpdatedAt    DateTime?    @map("client_updated_at") @db.Timestamptz(6)
+  adminTakedownAt    DateTime?    @map("admin_takedown_at") @db.Timestamptz(6)
   visibility    String       @default("private") @db.VarChar(32)
   status        String       @default("active") @db.VarChar(32)
   shareToken    String?      @unique @map("share_token") @db.VarChar(64)
@@ -582,10 +584,12 @@ model DeckCard {
   cardId        String           @map("card_id") @db.Uuid
   clientCardKey String?          @map("client_card_key") @db.VarChar(255)
   position      Int
-  createdAt       DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  clientUpdatedAt DateTime?        @map("client_updated_at") @db.Timestamptz(6)
-  deletedAt       DateTime?        @map("deleted_at") @db.Timestamptz(6)
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  rawClientUpdatedAt DateTime?        @map("raw_client_updated_at") @db.Timestamptz(6)
+  clientUpdatedAt    DateTime?        @map("client_updated_at") @db.Timestamptz(6)
+  rawDeletedAt       DateTime?        @map("raw_deleted_at") @db.Timestamptz(6)
+  deletedAt          DateTime?        @map("deleted_at") @db.Timestamptz(6)
   deck          Deck             @relation(fields: [deckId], references: [id], onDelete: Cascade)
   card          FlashcardVariant @relation(fields: [cardId], references: [id], onDelete: Cascade)
 
@@ -649,6 +653,7 @@ model ClientReviewAttempt {
   skill            String   @db.VarChar(24)
   result           String   @db.VarChar(24)
   hints            String[] @default([])
+  rating           String?  @db.VarChar(16)
   contentVersion   String   @default("") @map("content_version") @db.VarChar(64)
   elapsedMs        Int?     @map("elapsed_ms")
   answeredAt       DateTime @map("answered_at") @db.Timestamptz(6)
@@ -658,6 +663,21 @@ model ClientReviewAttempt {
   @@index([userId, serverSeq], map: "idx_client_review_attempt_user_seq")
   @@index([userId, deckCardId, answeredAt], map: "idx_client_review_attempt_user_card")
   @@map("client_review_attempt")
+  @@schema("learning")
+}
+
+model DeckSyncMutation {
+  userId           String   @map("user_id") @db.Uuid
+  clientMutationId String   @map("client_mutation_id") @db.VarChar(128)
+  requestDeckId    String   @map("request_deck_id") @db.Uuid
+  targetDeckId     String   @map("target_deck_id") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user             UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, clientMutationId])
+  @@index([targetDeckId], map: "idx_deck_sync_mutation_target_deck")
+  @@map("deck_sync_mutation")
   @@schema("learning")
 }
 
@@ -1278,6 +1298,7 @@ model UserProfile {
   updatedAt                 DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
   avatar                    MediaAsset?               @relation("profileAvatars", fields: [avatarAssetId], references: [id], onDelete: SetNull)
   cover                     MediaAsset?               @relation("profileCovers", fields: [coverAssetId], references: [id], onDelete: SetNull)
+  deckSyncMutations         DeckSyncMutation[]
   authLinkCodes             AuthLinkCode[]
   identityProviderAccounts  IdentityProviderAccount[]
   referralCode              ReferralCode?
