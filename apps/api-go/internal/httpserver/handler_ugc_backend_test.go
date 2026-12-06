@@ -600,6 +600,9 @@ func TestUGCBackendAccountDeletion(t *testing.T) {
 			if !errors.As(err, &lockErr) || lockErr.Code != "55P03" || strings.Contains(lockErr.Message, "timeout") {
 				t.Fatalf("UGC contract: legacy review should fail immediately on the profile lock: %v", err)
 			}
+			if err := review.Rollback(ctx); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
+				t.Fatal(err)
+			}
 			publish, err := f.db.Begin(ctx)
 			if err != nil {
 				t.Fatal(err)
@@ -614,6 +617,9 @@ func TestUGCBackendAccountDeletion(t *testing.T) {
 			err = publish.Commit(ctx)
 			if !errors.As(err, &lockErr) || lockErr.Code != "55P03" || strings.Contains(lockErr.Message, "timeout") {
 				t.Fatalf("UGC contract: public edit should fail immediately on the erasure lock: %v", err)
+			}
+			if err := publish.Rollback(ctx); err != nil && !errors.Is(err, pgx.ErrTxClosed) {
+				t.Fatal(err)
 			}
 			blockCtx, cancel := context.WithCancel(ctx)
 			defer cancel()
@@ -637,7 +643,7 @@ func TestUGCBackendAccountDeletion(t *testing.T) {
 				_ = erasure.Rollback(ctx)
 				cancel()
 			}()
-			deadline := time.NewTimer(2 * time.Second)
+			deadline := time.NewTimer(4 * time.Second)
 			defer deadline.Stop()
 			ticker := time.NewTicker(20 * time.Millisecond)
 			defer ticker.Stop()
@@ -652,11 +658,14 @@ func TestUGCBackendAccountDeletion(t *testing.T) {
 				case err := <-syncPush:
 					t.Fatalf("UGC contract: sync completed before erasure released the profile: %v", err)
 				case <-ticker.C:
-					if err := f.db.QueryRow(ctx, `SELECT count(*)=3
-						FROM pg_stat_activity WHERE wait_event_type='Lock'
+					pollCtx, pollCancel := context.WithTimeout(blockCtx, 500*time.Millisecond)
+					err := f.db.QueryRow(pollCtx, `SELECT count(*)=3
+						FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'
 						AND (query LIKE '%INSERT INTO ops.deck_author_block%'
-							OR query LIKE 'SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE')`).Scan(&waiting); err != nil {
-						t.Fatal(err)
+							OR query LIKE 'SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE')`).Scan(&waiting)
+					pollCancel()
+					if err != nil {
+						t.Fatalf("UGC contract: poll lock waiters: %v", err)
 					}
 				}
 			}

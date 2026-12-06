@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	neturl "net/url"
 	"os"
 	"strings"
 	"testing"
@@ -34,12 +35,49 @@ func testPool(t *testing.T) *pgxpool.Pool {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	pool, err := pgxpool.New(ctx, url)
+	cfg, err := parseTestPoolConfig(url)
+	if err != nil {
+		t.Fatalf("failed to parse test DB config: %v", err)
+	}
+	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
 		t.Fatalf("failed to connect to test DB: %v", err)
 	}
 	t.Cleanup(pool.Close)
 	return pool
+}
+
+const defaultTestPoolMaxConns int32 = 20
+
+func parseTestPoolConfig(rawURL string) (*pgxpool.Config, error) {
+	cfg, err := pgxpool.ParseConfig(rawURL)
+	if err != nil {
+		return nil, err
+	}
+	applyDefaultTestPoolMaxConns(rawURL, cfg)
+	return cfg, nil
+}
+
+func applyDefaultTestPoolMaxConns(rawURL string, cfg *pgxpool.Config) {
+	// Match production default DB_POOL_MAX_CONNS (20) unless pool_max_conns is
+	// explicitly set in TEST_DATABASE_URL. Without this, pgxpool defaults to
+	// max(4, runtime.NumCPU()), starving multi-connection lock-order tests on
+	// 2- or 4-vCPU CI runners.
+	if !hasExplicitPoolMaxConns(rawURL) && cfg.MaxConns < defaultTestPoolMaxConns {
+		cfg.MaxConns = defaultTestPoolMaxConns
+	}
+}
+
+func hasExplicitPoolMaxConns(connString string) bool {
+	if u, err := neturl.Parse(connString); err == nil && u.Scheme != "" {
+		return u.Query().Has("pool_max_conns")
+	}
+	for _, field := range strings.Fields(connString) {
+		if strings.HasPrefix(field, "pool_max_conns=") {
+			return true
+		}
+	}
+	return false
 }
 
 // newUUID generates a random UUID v4 string for test isolation.
@@ -794,5 +832,54 @@ func TestLearnerMe_PostNotAllowed(t *testing.T) {
 	// chi returns 405 for wrong method on registered route
 	if w.Code != http.StatusMethodNotAllowed && w.Code != http.StatusUnauthorized {
 		t.Errorf("POST /api/auth/me expected 405 or 401, got %d", w.Code)
+	}
+}
+
+func TestParseTestPoolConfig(t *testing.T) {
+	const defaultURI = "postgresql://postgres:postgres@127.0.0.1:15432/nihongo_bjt"
+	cfg, err := parseTestPoolConfig(defaultURI)
+	if err != nil {
+		t.Fatalf("parseTestPoolConfig default URI: %v", err)
+	}
+	if cfg.MaxConns < defaultTestPoolMaxConns {
+		t.Fatalf("default URI MaxConns = %d, want >= %d", cfg.MaxConns, defaultTestPoolMaxConns)
+	}
+
+	// Simulate 2- or 4-vCPU CI runner where pgxpool.ParseConfig sets MaxConns=4.
+	lowCoreCfg, err := pgxpool.ParseConfig(defaultURI)
+	if err != nil {
+		t.Fatalf("pgxpool.ParseConfig: %v", err)
+	}
+	lowCoreCfg.MaxConns = 4
+	applyDefaultTestPoolMaxConns(defaultURI, lowCoreCfg)
+	if lowCoreCfg.MaxConns != defaultTestPoolMaxConns {
+		t.Fatalf("low-core URI MaxConns = %d, want %d", lowCoreCfg.MaxConns, defaultTestPoolMaxConns)
+	}
+
+	explicitURI := defaultURI + "?pool_max_conns=4"
+	explicitCfg, err := parseTestPoolConfig(explicitURI)
+	if err != nil {
+		t.Fatalf("parseTestPoolConfig explicit URI: %v", err)
+	}
+	if explicitCfg.MaxConns != 4 {
+		t.Fatalf("explicit URI MaxConns = %d, want 4", explicitCfg.MaxConns)
+	}
+
+	explicitDSN := "host=127.0.0.1 port=15432 user=postgres dbname=nihongo_bjt pool_max_conns=4"
+	dsnCfg, err := parseTestPoolConfig(explicitDSN)
+	if err != nil {
+		t.Fatalf("parseTestPoolConfig explicit DSN: %v", err)
+	}
+	if dsnCfg.MaxConns != 4 {
+		t.Fatalf("explicit DSN MaxConns = %d, want 4", dsnCfg.MaxConns)
+	}
+
+	defaultDSN := "host=127.0.0.1 port=15432 user=postgres dbname=nihongo_bjt"
+	defaultDSNCfg, err := parseTestPoolConfig(defaultDSN)
+	if err != nil {
+		t.Fatalf("parseTestPoolConfig default DSN: %v", err)
+	}
+	if defaultDSNCfg.MaxConns < defaultTestPoolMaxConns {
+		t.Fatalf("default DSN MaxConns = %d, want >= %d", defaultDSNCfg.MaxConns, defaultTestPoolMaxConns)
 	}
 }

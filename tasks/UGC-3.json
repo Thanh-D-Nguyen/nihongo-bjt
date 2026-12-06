@@ -1,0 +1,172 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "UGC-3",
+  "title": "Prevent testPool 4-vCPU connection starvation in UGC account deletion lock-order test",
+  "start_head": "3a7bf7dcb159247b45a129084f53568ee0da848a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "CI #211 failed go-checks and lifecycle replay on 4-vCPU ubuntu-latest because testPool(t) used pgxpool.New default MaxConns = max(4, runtime.NumCPU()) = 4 while TestUGCBackendAccountDeletion/delete_owned_decks_and_links/writers_allow_erasure_to_lock_the_deck concurrently held erasure, an unclosed aborted review transaction, BlockDeckAuthor, CloneDeck, UpsertSyncDeck, and an unbounded pg_stat_activity poll query (6 connections), stalling until CloneDeck hit its 10s context deadline.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "parseTestPoolConfig raises MaxConns to at least 20 when pool_max_conns is not explicitly set, while honoring explicit pool_max_conns overrides in URI or DSN connection strings (verified by TestParseTestPoolConfig)"
+      },
+      {
+        "id": "AC2",
+        "text": "TestUGCBackendAccountDeletion releases single-shot review/publish lock-test transactions immediately, bounds pg_stat_activity poll queries so select never stalls past deadline, passes under go test and go test -race, and fails with UGC contract assertion under sensitivity mutation"
+      }
+    ],
+    "expected_behavior": "parseTestPoolConfig sets MaxConns >= 20 unless pool_max_conns is explicitly configured (matching production DB_POOL_MAX_CONNS=20), transient lock-check transactions roll back immediately after assertion, pg_stat_activity polling uses a bounded per-tick context, and TestUGCBackendAccountDeletion both passes cleanly and remains sensitive to missing profile lock acquisition.",
+    "observed_behavior": "On 4-connection pool (ubuntu-latest / pool_max_conns=4), TestUGCBackendAccountDeletion/delete_owned_decks_and_links/writers_allow_erasure_to_lock_the_deck stalls for 10.02s and fails with context deadline exceeded in CloneDeck or timeout waiting on erasure profile lock.",
+    "rollback_plan": "Revert the test-only commit on main."
+  },
+  "classification": {
+    "classes": [
+      "TEST_ONLY"
+    ],
+    "change_kind": "characterization",
+    "rationale": "Test-only pool sizing and transaction-cleanup fix for CI runner CPU-count variance; sensitivity proves TestUGCBackendAccountDeletion still catches missing profile lock ordering in CloneDeck."
+  },
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/flashcarddeck/store.go",
+      "find": "SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE",
+      "replace": "SELECT 1 WHERE $1::text IS NOT NULL"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/httpserver",
+        "test": "TestUGCBackendAccountDeletion",
+        "expect": "UGC contract:"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-06T12:45:10.602Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-06T12:45:10.929Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-06T12:45:11.231Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T12:49:07.098Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-06T12:58:25.697Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-06T12:59:01.561Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-06T12:49:02.038Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/flashcarddeck/store.go",
+        "find": "SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE",
+        "replace": "SELECT 1 WHERE $1::text IS NOT NULL"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendAccountDeletion)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCBackendAccountDeletion === RUN TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications --- PASS: TestUGCBackendAccountDeletion/legacy_profile_deletion_also_purges_publications (0.18s) === RUN TestUGCBackendAccountDeletion/preserve_account_when_a_captured_Apple_g…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCBackendAccountDeletion": "UGC contract:"
+      },
+      "fingerprint": "8cc3b61c7e7dba2fbd137fea50701160681a9b156273306673f7af16ff8cbe35"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-06T12:49:06.814Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCBackendAccountDeletion)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCBackendAccountDeletion",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8cc3b61c7e7dba2fbd137fea50701160681a9b156273306673f7af16ff8cbe35"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-06T12:58:25.408Z",
+      "head": "3a7bf7dcb159247b45a129084f53568ee0da848a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2683,
+        "executed": 2683,
+        "passed": 2683,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2683 passed, 0 allowed skip(s)",
+      "fingerprint": "8cc3b61c7e7dba2fbd137fea50701160681a9b156273306673f7af16ff8cbe35"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-06T12:59:01.536Z",
+    "head": "3a7bf7dcb159247b45a129084f53568ee0da848a",
+    "fingerprint": "8cc3b61c7e7dba2fbd137fea50701160681a9b156273306673f7af16ff8cbe35",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_auth_test.go": "3d696df1ffca1c5b3f8292a58740f91b744a9d66",
+      "apps/api-go/internal/httpserver/handler_ugc_backend_test.go": "b28576dea28ddb35a6545a6f5c482d3e1b855442"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}
