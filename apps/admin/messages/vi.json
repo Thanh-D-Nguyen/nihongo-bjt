@@ -1332,6 +1332,9 @@
     "noReferrals": "Chưa có giới thiệu gần đây."
   },
   "flashcardReportsManagement": {
+    "target_deck": "Bộ thẻ công khai",
+    "target_shared_deck": "Bộ thẻ chia sẻ",
+    "target_card": "Thẻ",
     "title": "Duyệt báo cáo bộ thẻ",
     "subtitle": "Xử lý báo cáo từ người dùng, ẩn các bộ thẻ công khai vi phạm. Mọi quyết định được ghi nhật ký.",
     "filterStatus": "Trạng thái báo cáo",

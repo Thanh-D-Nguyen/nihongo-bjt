@@ -237,6 +237,12 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	}
 	defer tx.Rollback(ctx)
 
+	// Erasure locks profile.user_profile FOR UPDATE before deleting learning.deck;
+	// acquire FOR KEY SHARE first so deck_sync_mutation's user_id FK never inverts lock order.
+	if _, err := tx.Exec(ctx, "SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE", userID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: lock sync account: %w", err)
+	}
+
 	// Serialize concurrent initial pushes for the same deckID and simultaneous multi-device
 	// merges for the same user in strict two-tier lock order (deckID -> userID, deadlock-free).
 	if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('flashcard_sync_deck_id'), hashtext($1))`, deckID); err != nil {

@@ -1243,6 +1243,9 @@
     "noReferrals": "No recent referrals."
   },
   "flashcardReportsManagement": {
+    "target_deck": "Public deck",
+    "target_shared_deck": "Shared deck",
+    "target_card": "Card",
     "title": "Deck moderation reports",
     "subtitle": "Review user reports and remove inappropriate public decks. Actions are audited.",
     "filterStatus": "Report status",

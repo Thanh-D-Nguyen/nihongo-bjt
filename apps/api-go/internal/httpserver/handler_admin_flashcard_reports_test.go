@@ -185,11 +185,12 @@ func TestAdminFlashcardReportsListAndDismiss(t *testing.T) {
 	seedAdminActor(t, db, actor, fmt.Sprintf("moderator2-%s@example.test", actor[:8]), "Moderator")
 	grantAdminPermission(t, db, actor, "admin.content.read")
 	readToken := createAdminSession(t, sessions, actor)
-	request := func(method, path, body, token string) *http.Response {
+	request := func(method, path, body, token, evidenceVersion string) *http.Response {
 		t.Helper()
 		req, _ := http.NewRequest(method, srv.URL+path, strings.NewReader(body))
 		req.Header.Set("Origin", "http://localhost:3000")
 		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Report-Evidence-Version", evidenceVersion)
 		req.AddCookie(&http.Cookie{Name: "bjt_admin_session", Value: token})
 		res, err := srv.Client().Do(req)
 		if err != nil {
@@ -197,11 +198,12 @@ func TestAdminFlashcardReportsListAndDismiss(t *testing.T) {
 		}
 		return res
 	}
-	res := request(http.MethodGet, "/api/admin/flashcards/reports?status=pending", "", readToken)
+	res := request(http.MethodGet, "/api/admin/flashcards/reports?reportId="+reportID, "", readToken, "")
 	var listing struct {
 		Items []struct {
-			ID      string `json:"id"`
-			TitleVi string `json:"titleVi"`
+			ID              string `json:"id"`
+			TitleVi         string `json:"titleVi"`
+			EvidenceVersion string `json:"evidenceVersion"`
 		} `json:"items"`
 	}
 	if res.StatusCode != http.StatusOK {
@@ -220,13 +222,43 @@ func TestAdminFlashcardReportsListAndDismiss(t *testing.T) {
 	if !found {
 		t.Fatal("pending report missing from queue")
 	}
-	res = request(http.MethodPost, "/api/admin/flashcards/reports/"+reportID+"/review", `{"action":"dismiss","note":"reviewed and safe"}`, readToken)
+	res = request(http.MethodPost, "/api/admin/flashcards/reports/"+reportID+"/review", `{"action":"dismiss","note":"reviewed and safe"}`, readToken, "")
 	res.Body.Close()
 	if res.StatusCode != http.StatusForbidden {
 		t.Fatalf("read-only actor write status %d", res.StatusCode)
 	}
 	grantAdminPermission(t, db, actor, "admin.content.write")
-	res = request(http.MethodPost, "/api/admin/flashcards/reports/"+reportID+"/review", `{"action":"dismiss","note":"reviewed and safe"}`, readToken)
+	if _, err := db.Exec(context.Background(), `UPDATE learning.deck SET title_vi='New report evidence' WHERE id=$1`, deckID); err != nil {
+		t.Fatal(err)
+	}
+	if err := flashcarddeck.NewStore(db).ReportDeck(context.Background(), reporter, deckID, "abuse"); err != nil {
+		t.Fatal(err)
+	}
+	path := "/api/admin/flashcards/reports/" + reportID + "/review"
+	res = request(http.MethodGet, "/api/admin/flashcards/reports?reportId="+reportID, "", readToken, "")
+	var evidence struct {
+		Items []struct {
+			EvidenceVersion string `json:"evidenceVersion"`
+			Targets         []struct {
+				Snapshot struct{ TitleVi string } `json:"snapshot"`
+			} `json:"targets"`
+		} `json:"items"`
+	}
+	if err := json.NewDecoder(res.Body).Decode(&evidence); err != nil {
+		t.Fatal(err)
+	}
+	res.Body.Close()
+	if res.StatusCode != http.StatusOK || len(evidence.Items) != 1 || len(evidence.Items[0].Targets) != 2 ||
+		evidence.Items[0].Targets[0].Snapshot.TitleVi != "Dismissed report deck" ||
+		evidence.Items[0].Targets[1].Snapshot.TitleVi != "New report evidence" {
+		t.Fatalf("UGC contract: expected both original and changed report snapshots, got %+v", evidence)
+	}
+	res = request(http.MethodPost, path, `{"action":"dismiss","note":"reviewed and safe"}`, readToken, listing.Items[0].EvidenceVersion)
+	res.Body.Close()
+	if res.StatusCode != http.StatusConflict {
+		t.Fatalf("UGC contract: stale dismissal returned %d, want 409", res.StatusCode)
+	}
+	res = request(http.MethodPost, path, `{"action":"dismiss","note":"reviewed and safe"}`, readToken, evidence.Items[0].EvidenceVersion)
 	res.Body.Close()
 	if res.StatusCode != http.StatusOK {
 		t.Fatalf("dismiss status %d", res.StatusCode)

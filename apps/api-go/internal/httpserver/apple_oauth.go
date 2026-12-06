@@ -160,7 +160,8 @@ func (a *appleOAuth) storeRefreshToken(ctx context.Context, tx pgx.Tx, userID st
 		return err
 	}
 	ciphertext := a.cipher.Seal(nonce, nonce, []byte(refresh), appleTokenAssociatedData(userID, identity.Audience))
-	tag, err := tx.Exec(ctx, `UPDATE auth.identity_provider_account SET apple_client_id=$2, apple_refresh_token=$3
+	tag, err := tx.Exec(ctx, `UPDATE auth.identity_provider_account
+		SET apple_refresh_grants=apple_refresh_grants || jsonb_build_object($2::text, encode($3::bytea, 'base64'))
 		WHERE user_id=$1 AND provider='apple' AND provider_subject=$4`, userID, identity.Audience, ciphertext, identity.Subject)
 	if err != nil {
 		return err
@@ -206,9 +207,10 @@ func (a *appleOAuth) revokeRefresh(ctx context.Context, clientID, refresh string
 
 // revokeStored revokes one linked identity or all Apple grants for a locked account.
 func (a *appleOAuth) revokeStored(ctx context.Context, tx pgx.Tx, userID string, identityID *string) error {
-	rows, err := tx.Query(ctx, `SELECT apple_client_id, apple_refresh_token
-		FROM auth.identity_provider_account WHERE user_id=$1 AND provider='apple'
-		AND apple_refresh_token IS NOT NULL AND ($2::uuid IS NULL OR id=$2)`, userID, identityID)
+	rows, err := tx.Query(ctx, `SELECT g.key, decode(g.value, 'base64')
+		FROM auth.identity_provider_account i CROSS JOIN LATERAL jsonb_each_text(i.apple_refresh_grants) g
+		WHERE i.user_id=$1 AND i.provider='apple' AND ($2::uuid IS NULL OR i.id=$2)
+		ORDER BY i.id, g.key`, userID, identityID)
 	if err != nil {
 		return err
 	}
@@ -220,14 +222,23 @@ func (a *appleOAuth) revokeStored(ctx context.Context, tx pgx.Tx, userID string,
 	if err != nil {
 		return err
 	}
+	// Grants are independent and share the account-erasure deadline.
+	results := make(chan error, len(credentials))
 	for _, credential := range credentials {
-		if err := a.revoke(ctx, userID, credential.ClientID, credential.Token); err != nil {
-			return err
+		go func() { results <- a.revoke(ctx, userID, credential.ClientID, credential.Token) }()
+	}
+	var revokeErr error
+	for range credentials {
+		if err := <-results; err != nil {
+			revokeErr = err
 		}
 	}
+	if revokeErr != nil {
+		return revokeErr
+	}
 	if len(credentials) != 0 {
-		_, err = tx.Exec(ctx, `UPDATE auth.identity_provider_account SET apple_client_id=NULL, apple_refresh_token=NULL
-			WHERE user_id=$1 AND provider='apple' AND apple_refresh_token IS NOT NULL AND ($2::uuid IS NULL OR id=$2)`,
+		_, err = tx.Exec(ctx, `UPDATE auth.identity_provider_account SET apple_refresh_grants='{}'
+			WHERE user_id=$1 AND provider='apple' AND apple_refresh_grants <> '{}' AND ($2::uuid IS NULL OR id=$2)`,
 			userID, identityID)
 	}
 	return err

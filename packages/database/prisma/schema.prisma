@@ -546,13 +546,16 @@ model DeckReport {
 }
 
 model DeckReportTarget {
-  reportId   String     @map("report_id") @db.Uuid
-  targetType String     @map("target_type") @db.VarChar(16)
-  targetId   String     @map("target_id") @db.Uuid
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
-  report     DeckReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  reportId      String     @map("report_id") @db.Uuid
+  targetType    String     @map("target_type") @db.VarChar(16)
+  targetId      String     @map("target_id") @db.Uuid
+  linkDigest    String     @default("") @map("link_digest")
+  contentDigest String     @map("content_digest")
+  snapshot      Json
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  report        DeckReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
 
-  @@id([reportId, targetType, targetId])
+  @@id([reportId, targetType, targetId, linkDigest, contentDigest])
   @@map("deck_report_target")
   @@schema("ops")
 }
@@ -2259,15 +2262,14 @@ model AdImpression {
 
 /// Linked social accounts. Apple refresh credentials are encrypted for account deletion.
 model IdentityProviderAccount {
-  id                String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  userId            String      @map("user_id") @db.Uuid
-  provider          String      @db.VarChar(32)
-  providerSubject   String      @map("provider_subject") @db.VarChar(255)
-  emailAtLink       String?     @map("email_at_link") @db.VarChar(255)
-  appleClientId     String?     @map("apple_client_id")
-  appleRefreshToken Bytes?      @map("apple_refresh_token")
-  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
-  user              UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId             String      @map("user_id") @db.Uuid
+  provider           String      @db.VarChar(32)
+  providerSubject    String      @map("provider_subject") @db.VarChar(255)
+  emailAtLink        String?     @map("email_at_link") @db.VarChar(255)
+  appleRefreshGrants Json        @default("{}") @map("apple_refresh_grants")
+  createdAt          DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  user               UserProfile @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([provider, providerSubject], map: "uq_idp_provider_subject")
   @@index([userId], map: "idx_idp_user")

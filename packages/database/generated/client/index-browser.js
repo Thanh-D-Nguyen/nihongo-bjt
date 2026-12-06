@@ -451,6 +451,9 @@ exports.Prisma.DeckReportTargetScalarFieldEnum = {
   reportId: 'reportId',
   targetType: 'targetType',
   targetId: 'targetId',
+  linkDigest: 'linkDigest',
+  contentDigest: 'contentDigest',
+  snapshot: 'snapshot',
   createdAt: 'createdAt'
 };
 
@@ -1564,8 +1567,7 @@ exports.Prisma.IdentityProviderAccountScalarFieldEnum = {
   provider: 'provider',
   providerSubject: 'providerSubject',
   emailAtLink: 'emailAtLink',
-  appleClientId: 'appleClientId',
-  appleRefreshToken: 'appleRefreshToken',
+  appleRefreshGrants: 'appleRefreshGrants',
   createdAt: 'createdAt'
 };
 

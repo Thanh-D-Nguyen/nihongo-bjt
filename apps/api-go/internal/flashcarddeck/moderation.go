@@ -50,41 +50,53 @@ func (s *Store) report(ctx context.Context, reporterID, reason, kind string, dec
 		return fmt.Errorf("flashcarddeck: begin report: %w", err)
 	}
 	defer tx.Rollback(ctx)
+	if _, err := tx.Exec(ctx, `SET LOCAL ugc.api_records_report_targets = 'true'`); err != nil {
+		return fmt.Errorf("flashcarddeck: select report evidence writer: %w", err)
+	}
 	const q = `WITH target AS (
-		SELECT d.id FROM learning.deck d
-		WHERE d.status='active' AND d.owner_user_id<>$1
+		SELECT d.id, learning.ugc_report_content(d,$5) AS snapshot
+		FROM learning.deck d
+		WHERE d.status='active' AND d.owner_user_id IS DISTINCT FROM $1::uuid
 		AND (($4::text IS NOT NULL AND d.share_token=$4) OR ($4 IS NULL AND d.visibility='public'))
 		AND ($3::uuid IS NULL OR d.id=$3)
 		AND ($5::uuid IS NULL OR EXISTS (SELECT 1 FROM learning.deck_card dc
 			JOIN learning.flashcard_variant fv ON fv.id=dc.card_id
 			WHERE dc.deck_id=d.id AND dc.card_id=$5 AND dc.deleted_at IS NULL AND fv.status='active'))
 		ORDER BY d.id LIMIT 1 FOR SHARE OF d
+	), queued AS (
+		INSERT INTO ops.deck_report (reporter_user_id, deck_id, reason)
+		SELECT $1,id,$2 FROM target
+		ON CONFLICT (reporter_user_id, deck_id, reason) DO UPDATE SET reason=EXCLUDED.reason
+		RETURNING id, deck_id
 	)
-	INSERT INTO ops.deck_report (reporter_user_id, deck_id, reason)
-	SELECT $1,id,$2 FROM target
-	ON CONFLICT (reporter_user_id, deck_id, reason) DO UPDATE SET reason=EXCLUDED.reason
-	RETURNING id, COALESCE($5, deck_id)`
+	SELECT q.id,COALESCE($5,q.deck_id),t.snapshot FROM queued q JOIN target t ON t.id=q.deck_id`
 	var reportID, targetID string
-	err = tx.QueryRow(ctx, q, reporterID, reason, deckID, token, cardID).Scan(&reportID, &targetID)
+	var snapshot []byte
+	err = tx.QueryRow(ctx, q, reporterID, reason, deckID, token, cardID).Scan(&reportID, &targetID, &snapshot)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return ErrNotFound
 	}
 	if err != nil {
 		return fmt.Errorf("flashcarddeck: queue report: %w", err)
 	}
-	tag, err := tx.Exec(ctx, `INSERT INTO ops.deck_report_target (report_id,target_type,target_id)
-		VALUES ($1,$2,$3) ON CONFLICT DO NOTHING`, reportID, kind, targetID)
+	_, err = tx.Exec(ctx, `WITH inserted AS (
+		INSERT INTO ops.deck_report_target (report_id,target_type,target_id,link_digest,content_digest,snapshot,created_at)
+		VALUES ($1,$2,$3,COALESCE(encode(sha256(convert_to($4::text,'UTF8')), 'hex'), ''),learning.ugc_report_digest($5::jsonb),$5,clock_timestamp())
+		ON CONFLICT DO NOTHING RETURNING report_id
+	)
+	UPDATE ops.deck_report SET status='pending', reviewed_by=NULL, reviewed_at=NULL, review_note=NULL
+	WHERE id=(SELECT report_id FROM inserted) AND status='dismissed'`, reportID, kind, targetID, token, snapshot)
 	if err != nil {
 		return fmt.Errorf("flashcarddeck: record report target: %w", err)
 	}
-	if tag.RowsAffected() != 0 {
-		// New target evidence can reopen a dismissed report. Repeating an
-		// already-recorded report keeps its current review disposition.
-		if _, err := tx.Exec(ctx, `UPDATE ops.deck_report
-			SET status='pending', reviewed_by=NULL, reviewed_at=NULL, review_note=NULL
-			WHERE id=$1 AND status='dismissed'`, reportID); err != nil {
-			return fmt.Errorf("flashcarddeck: reopen report: %w", err)
-		}
+	// Keep the eight latest revisions of each target. Distinct cards keep their evidence.
+	if _, err := tx.Exec(ctx, `DELETE FROM ops.deck_report_target
+		WHERE report_id=$1 AND target_type=$2 AND target_id=$3 AND (link_digest,content_digest) IN (
+			SELECT link_digest,content_digest FROM ops.deck_report_target
+			WHERE report_id=$1 AND target_type=$2 AND target_id=$3
+			ORDER BY created_at DESC,link_digest,content_digest OFFSET 8
+		)`, reportID, kind, targetID); err != nil {
+		return fmt.Errorf("flashcarddeck: trim report evidence: %w", err)
 	}
 	return tx.Commit(ctx)
 }
@@ -103,10 +115,10 @@ func (s *Store) blockAuthor(ctx context.Context, blockerID string, deckID, token
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 	const q = `WITH target AS (
-		SELECT d.owner_user_id FROM learning.deck d
+		SELECT d.owner_user_id FROM learning.deck d JOIN profile.user_profile p ON p.id=d.owner_user_id
 		WHERE d.status='active' AND d.owner_user_id<>$1
 			AND ((d.id=$2 AND d.visibility='public') OR d.share_token=$3)
-		FOR SHARE OF d
+		FOR KEY SHARE OF p
 	), blocked AS (
 		INSERT INTO ops.deck_author_block (blocker_user_id, blocked_user_id)
 		SELECT $1, owner_user_id FROM target ON CONFLICT DO NOTHING

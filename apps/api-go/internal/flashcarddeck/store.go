@@ -1082,7 +1082,10 @@ func (s *Store) CloneDeck(ctx context.Context, userID, token string) (*Deck, err
 		return nil, fmt.Errorf("flashcarddeck: begin tx: %w", err)
 	}
 	defer tx.Rollback(ctx)
-	// Find source deck by token
+	// Erasure takes the profile lock before locking the user's decks.
+	if _, err := tx.Exec(ctx, `SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE`, userID); err != nil {
+		return nil, fmt.Errorf("flashcarddeck: lock cloning learner: %w", err)
+	}
 	const findQ = `SELECT id, title_vi, description_vi, owner_user_id::text FROM learning.deck WHERE share_token = $1 AND status = 'active' FOR UPDATE`
 	var srcID, srcName string
 	var srcDesc, srcAuthor *string

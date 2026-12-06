@@ -29,12 +29,20 @@ const labels: Record<string, string> = {
   remove: "Remove deck", dismiss: "Dismiss report", cancel: "Cancel", refresh: "Refresh",
   noteRequired: "At least three characters", confirmRemove: "Archive this deck?",
   reviewFailed: "Review failed", loadFailed: "Load failed", readOnly: "Read only",
-  reviewed: "Reviewed", previous: "Previous", next: "Next", page: "Page"
+  reviewed: "Reviewed", previous: "Previous", next: "Next", page: "Page",
+  target_deck: "Public deck", target_card: "Card"
 };
 const report = {
   id: "report-id", deckId: "deck-id", titleVi: "Reported deck", titleJa: null,
   deckStatus: "active", reason: "spam", status: "pending",
-  createdAt: "2026-11-10T00:00:00Z", reviewedAt: null, reviewNote: null
+  createdAt: "2026-11-10T00:00:00Z", reviewedAt: null, reviewNote: null,
+  evidenceVersion: "loaded-evidence-version",
+  targets: [{
+    targetType: "deck", targetId: "deck-id", createdAt: "2026-11-10T00:00:00Z", snapshot: null
+  }, {
+    targetType: "card", targetId: "card-id", createdAt: "2026-11-10T00:00:00Z",
+    snapshot: { titleVi: "Original title", cards: [{ id: "card-id", frontText: "Original card", backText: "Answer" }] }
+  }]
 };
 
 let container: HTMLDivElement;
@@ -89,13 +97,16 @@ describe("flashcard report moderation", () => {
   it("requires a review note and submits a dismissal once", async () => {
     await render();
     await act(async () => click(labels.action));
+    expect(mocks.fetch).toHaveBeenCalledWith("/api/admin/flashcards/reports?reportId=report-id", expect.anything());
+    expect(container.querySelectorAll("details")[1]?.textContent).toContain("Original card");
     await act(async () => click(labels.dismiss));
     expect(container.textContent).toContain(labels.noteRequired);
     expect(reviewCalls()).toHaveLength(0);
     await act(async () => setReviewNote("False report"));
     await act(async () => { click(labels.dismiss); await new Promise((resolve) => setTimeout(resolve, 0)); });
     expect(mocks.fetch).toHaveBeenCalledWith("/api/admin/flashcards/reports/report-id/review", expect.objectContaining({
-      method: "POST", body: JSON.stringify({ action: "dismiss", note: "False report" })
+      method: "POST", headers: expect.objectContaining({ "X-Report-Evidence-Version": "loaded-evidence-version" }),
+      body: JSON.stringify({ action: "dismiss", note: "False report" })
     }));
     expect(reviewCalls()).toHaveLength(1);
   });

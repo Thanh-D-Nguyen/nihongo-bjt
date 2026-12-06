@@ -7076,6 +7076,17 @@
     "/api/admin/flashcards/reports": {
       "get": {
         "operationId": "getApiAdminFlashcardsReports",
+        "parameters": [
+          {
+            "description": "Restricts the list to the given report and includes its captured evidence snapshots.",
+            "in": "query",
+            "name": "reportId",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
@@ -7113,9 +7124,48 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "description": "Evidence version returned when the moderator loaded the report. Required to dismiss reports with multiple targets.",
+            "in": "header",
+            "name": "X-Report-Evidence-Version",
+            "schema": {
+              "type": "string"
+            }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "action": {
+                    "enum": [
+                      "dismiss",
+                      "remove"
+                    ],
+                    "type": "string"
+                  },
+                  "note": {
+                    "maxLength": 500,
+                    "minLength": 3,
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "action",
+                  "note"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
+          "409": {
+            "description": "Report already reviewed or its evidence changed since it was loaded."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }

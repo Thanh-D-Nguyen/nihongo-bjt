@@ -51577,6 +51577,8 @@ export namespace Prisma {
     reportId: string | null
     targetType: string | null
     targetId: string | null
+    linkDigest: string | null
+    contentDigest: string | null
     createdAt: Date | null
   }
 
@@ -51584,6 +51586,8 @@ export namespace Prisma {
     reportId: string | null
     targetType: string | null
     targetId: string | null
+    linkDigest: string | null
+    contentDigest: string | null
     createdAt: Date | null
   }
 
@@ -51591,6 +51595,9 @@ export namespace Prisma {
     reportId: number
     targetType: number
     targetId: number
+    linkDigest: number
+    contentDigest: number
+    snapshot: number
     createdAt: number
     _all: number
   }
@@ -51600,6 +51607,8 @@ export namespace Prisma {
     reportId?: true
     targetType?: true
     targetId?: true
+    linkDigest?: true
+    contentDigest?: true
     createdAt?: true
   }
 
@@ -51607,6 +51616,8 @@ export namespace Prisma {
     reportId?: true
     targetType?: true
     targetId?: true
+    linkDigest?: true
+    contentDigest?: true
     createdAt?: true
   }
 
@@ -51614,6 +51625,9 @@ export namespace Prisma {
     reportId?: true
     targetType?: true
     targetId?: true
+    linkDigest?: true
+    contentDigest?: true
+    snapshot?: true
     createdAt?: true
     _all?: true
   }
@@ -51694,6 +51708,9 @@ export namespace Prisma {
     reportId: string
     targetType: string
     targetId: string
+    linkDigest: string
+    contentDigest: string
+    snapshot: JsonValue
     createdAt: Date
     _count: DeckReportTargetCountAggregateOutputType | null
     _min: DeckReportTargetMinAggregateOutputType | null
@@ -51718,6 +51735,9 @@ export namespace Prisma {
     reportId?: boolean
     targetType?: boolean
     targetId?: boolean
+    linkDigest?: boolean
+    contentDigest?: boolean
+    snapshot?: boolean
     createdAt?: boolean
     report?: boolean | DeckReportDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckReportTarget"]>
@@ -51726,6 +51746,9 @@ export namespace Prisma {
     reportId?: boolean
     targetType?: boolean
     targetId?: boolean
+    linkDigest?: boolean
+    contentDigest?: boolean
+    snapshot?: boolean
     createdAt?: boolean
     report?: boolean | DeckReportDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckReportTarget"]>
@@ -51734,6 +51757,9 @@ export namespace Prisma {
     reportId?: boolean
     targetType?: boolean
     targetId?: boolean
+    linkDigest?: boolean
+    contentDigest?: boolean
+    snapshot?: boolean
     createdAt?: boolean
     report?: boolean | DeckReportDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["deckReportTarget"]>
@@ -51742,10 +51768,13 @@ export namespace Prisma {
     reportId?: boolean
     targetType?: boolean
     targetId?: boolean
+    linkDigest?: boolean
+    contentDigest?: boolean
+    snapshot?: boolean
     createdAt?: boolean
   }
 
-  export type DeckReportTargetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"reportId" | "targetType" | "targetId" | "createdAt", ExtArgs["result"]["deckReportTarget"]>
+  export type DeckReportTargetOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"reportId" | "targetType" | "targetId" | "linkDigest" | "contentDigest" | "snapshot" | "createdAt", ExtArgs["result"]["deckReportTarget"]>
   export type DeckReportTargetInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     report?: boolean | DeckReportDefaultArgs<ExtArgs>
   }
@@ -51765,6 +51794,9 @@ export namespace Prisma {
       reportId: string
       targetType: string
       targetId: string
+      linkDigest: string
+      contentDigest: string
+      snapshot: Prisma.JsonValue
       createdAt: Date
     }, ExtArgs["result"]["deckReportTarget"]>
     composites: {}
@@ -52193,6 +52225,9 @@ export namespace Prisma {
     readonly reportId: FieldRef<"DeckReportTarget", 'String'>
     readonly targetType: FieldRef<"DeckReportTarget", 'String'>
     readonly targetId: FieldRef<"DeckReportTarget", 'String'>
+    readonly linkDigest: FieldRef<"DeckReportTarget", 'String'>
+    readonly contentDigest: FieldRef<"DeckReportTarget", 'String'>
+    readonly snapshot: FieldRef<"DeckReportTarget", 'Json'>
     readonly createdAt: FieldRef<"DeckReportTarget", 'DateTime'>
   }
     
@@ -151800,8 +151835,6 @@ export namespace Prisma {
     provider: string | null
     providerSubject: string | null
     emailAtLink: string | null
-    appleClientId: string | null
-    appleRefreshToken: Bytes | null
     createdAt: Date | null
   }
 
@@ -151811,8 +151844,6 @@ export namespace Prisma {
     provider: string | null
     providerSubject: string | null
     emailAtLink: string | null
-    appleClientId: string | null
-    appleRefreshToken: Bytes | null
     createdAt: Date | null
   }
 
@@ -151822,8 +151853,7 @@ export namespace Prisma {
     provider: number
     providerSubject: number
     emailAtLink: number
-    appleClientId: number
-    appleRefreshToken: number
+    appleRefreshGrants: number
     createdAt: number
     _all: number
   }
@@ -151835,8 +151865,6 @@ export namespace Prisma {
     provider?: true
     providerSubject?: true
     emailAtLink?: true
-    appleClientId?: true
-    appleRefreshToken?: true
     createdAt?: true
   }
 
@@ -151846,8 +151874,6 @@ export namespace Prisma {
     provider?: true
     providerSubject?: true
     emailAtLink?: true
-    appleClientId?: true
-    appleRefreshToken?: true
     createdAt?: true
   }
 
@@ -151857,8 +151883,7 @@ export namespace Prisma {
     provider?: true
     providerSubject?: true
     emailAtLink?: true
-    appleClientId?: true
-    appleRefreshToken?: true
+    appleRefreshGrants?: true
     createdAt?: true
     _all?: true
   }
@@ -151941,8 +151966,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink: string | null
-    appleClientId: string | null
-    appleRefreshToken: Bytes | null
+    appleRefreshGrants: JsonValue
     createdAt: Date
     _count: IdentityProviderAccountCountAggregateOutputType | null
     _min: IdentityProviderAccountMinAggregateOutputType | null
@@ -151969,8 +151993,7 @@ export namespace Prisma {
     provider?: boolean
     providerSubject?: boolean
     emailAtLink?: boolean
-    appleClientId?: boolean
-    appleRefreshToken?: boolean
+    appleRefreshGrants?: boolean
     createdAt?: boolean
     user?: boolean | UserProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["identityProviderAccount"]>
@@ -151981,8 +152004,7 @@ export namespace Prisma {
     provider?: boolean
     providerSubject?: boolean
     emailAtLink?: boolean
-    appleClientId?: boolean
-    appleRefreshToken?: boolean
+    appleRefreshGrants?: boolean
     createdAt?: boolean
     user?: boolean | UserProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["identityProviderAccount"]>
@@ -151993,8 +152015,7 @@ export namespace Prisma {
     provider?: boolean
     providerSubject?: boolean
     emailAtLink?: boolean
-    appleClientId?: boolean
-    appleRefreshToken?: boolean
+    appleRefreshGrants?: boolean
     createdAt?: boolean
     user?: boolean | UserProfileDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["identityProviderAccount"]>
@@ -152005,12 +152026,11 @@ export namespace Prisma {
     provider?: boolean
     providerSubject?: boolean
     emailAtLink?: boolean
-    appleClientId?: boolean
-    appleRefreshToken?: boolean
+    appleRefreshGrants?: boolean
     createdAt?: boolean
   }
 
-  export type IdentityProviderAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "provider" | "providerSubject" | "emailAtLink" | "appleClientId" | "appleRefreshToken" | "createdAt", ExtArgs["result"]["identityProviderAccount"]>
+  export type IdentityProviderAccountOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "provider" | "providerSubject" | "emailAtLink" | "appleRefreshGrants" | "createdAt", ExtArgs["result"]["identityProviderAccount"]>
   export type IdentityProviderAccountInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserProfileDefaultArgs<ExtArgs>
   }
@@ -152032,8 +152052,7 @@ export namespace Prisma {
       provider: string
       providerSubject: string
       emailAtLink: string | null
-      appleClientId: string | null
-      appleRefreshToken: Prisma.Bytes | null
+      appleRefreshGrants: Prisma.JsonValue
       createdAt: Date
     }, ExtArgs["result"]["identityProviderAccount"]>
     composites: {}
@@ -152464,8 +152483,7 @@ export namespace Prisma {
     readonly provider: FieldRef<"IdentityProviderAccount", 'String'>
     readonly providerSubject: FieldRef<"IdentityProviderAccount", 'String'>
     readonly emailAtLink: FieldRef<"IdentityProviderAccount", 'String'>
-    readonly appleClientId: FieldRef<"IdentityProviderAccount", 'String'>
-    readonly appleRefreshToken: FieldRef<"IdentityProviderAccount", 'Bytes'>
+    readonly appleRefreshGrants: FieldRef<"IdentityProviderAccount", 'Json'>
     readonly createdAt: FieldRef<"IdentityProviderAccount", 'DateTime'>
   }
     
@@ -246192,6 +246210,9 @@ export namespace Prisma {
     reportId: 'reportId',
     targetType: 'targetType',
     targetId: 'targetId',
+    linkDigest: 'linkDigest',
+    contentDigest: 'contentDigest',
+    snapshot: 'snapshot',
     createdAt: 'createdAt'
   };
 
@@ -247566,8 +247587,7 @@ export namespace Prisma {
     provider: 'provider',
     providerSubject: 'providerSubject',
     emailAtLink: 'emailAtLink',
-    appleClientId: 'appleClientId',
-    appleRefreshToken: 'appleRefreshToken',
+    appleRefreshGrants: 'appleRefreshGrants',
     createdAt: 'createdAt'
   };
 
@@ -251139,6 +251159,9 @@ export namespace Prisma {
     reportId?: UuidFilter<"DeckReportTarget"> | string
     targetType?: StringFilter<"DeckReportTarget"> | string
     targetId?: UuidFilter<"DeckReportTarget"> | string
+    linkDigest?: StringFilter<"DeckReportTarget"> | string
+    contentDigest?: StringFilter<"DeckReportTarget"> | string
+    snapshot?: JsonFilter<"DeckReportTarget">
     createdAt?: DateTimeFilter<"DeckReportTarget"> | Date | string
     report?: XOR<DeckReportScalarRelationFilter, DeckReportWhereInput>
   }
@@ -251147,26 +251170,35 @@ export namespace Prisma {
     reportId?: SortOrder
     targetType?: SortOrder
     targetId?: SortOrder
+    linkDigest?: SortOrder
+    contentDigest?: SortOrder
+    snapshot?: SortOrder
     createdAt?: SortOrder
     report?: DeckReportOrderByWithRelationInput
   }
 
   export type DeckReportTargetWhereUniqueInput = Prisma.AtLeast<{
-    reportId_targetType_targetId?: DeckReportTargetReportIdTargetTypeTargetIdCompoundUniqueInput
+    reportId_targetType_targetId_linkDigest_contentDigest?: DeckReportTargetReportIdTargetTypeTargetIdLinkDigestContentDigestCompoundUniqueInput
     AND?: DeckReportTargetWhereInput | DeckReportTargetWhereInput[]
     OR?: DeckReportTargetWhereInput[]
     NOT?: DeckReportTargetWhereInput | DeckReportTargetWhereInput[]
     reportId?: UuidFilter<"DeckReportTarget"> | string
     targetType?: StringFilter<"DeckReportTarget"> | string
     targetId?: UuidFilter<"DeckReportTarget"> | string
+    linkDigest?: StringFilter<"DeckReportTarget"> | string
+    contentDigest?: StringFilter<"DeckReportTarget"> | string
+    snapshot?: JsonFilter<"DeckReportTarget">
     createdAt?: DateTimeFilter<"DeckReportTarget"> | Date | string
     report?: XOR<DeckReportScalarRelationFilter, DeckReportWhereInput>
-  }, "reportId_targetType_targetId">
+  }, "reportId_targetType_targetId_linkDigest_contentDigest">
 
   export type DeckReportTargetOrderByWithAggregationInput = {
     reportId?: SortOrder
     targetType?: SortOrder
     targetId?: SortOrder
+    linkDigest?: SortOrder
+    contentDigest?: SortOrder
+    snapshot?: SortOrder
     createdAt?: SortOrder
     _count?: DeckReportTargetCountOrderByAggregateInput
     _max?: DeckReportTargetMaxOrderByAggregateInput
@@ -251180,6 +251212,9 @@ export namespace Prisma {
     reportId?: UuidWithAggregatesFilter<"DeckReportTarget"> | string
     targetType?: StringWithAggregatesFilter<"DeckReportTarget"> | string
     targetId?: UuidWithAggregatesFilter<"DeckReportTarget"> | string
+    linkDigest?: StringWithAggregatesFilter<"DeckReportTarget"> | string
+    contentDigest?: StringWithAggregatesFilter<"DeckReportTarget"> | string
+    snapshot?: JsonWithAggregatesFilter<"DeckReportTarget">
     createdAt?: DateTimeWithAggregatesFilter<"DeckReportTarget"> | Date | string
   }
 
@@ -258286,8 +258321,7 @@ export namespace Prisma {
     provider?: StringFilter<"IdentityProviderAccount"> | string
     providerSubject?: StringFilter<"IdentityProviderAccount"> | string
     emailAtLink?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleClientId?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleRefreshToken?: BytesNullableFilter<"IdentityProviderAccount"> | Bytes | null
+    appleRefreshGrants?: JsonFilter<"IdentityProviderAccount">
     createdAt?: DateTimeFilter<"IdentityProviderAccount"> | Date | string
     user?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
   }
@@ -258298,8 +258332,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerSubject?: SortOrder
     emailAtLink?: SortOrderInput | SortOrder
-    appleClientId?: SortOrderInput | SortOrder
-    appleRefreshToken?: SortOrderInput | SortOrder
+    appleRefreshGrants?: SortOrder
     createdAt?: SortOrder
     user?: UserProfileOrderByWithRelationInput
   }
@@ -258314,8 +258347,7 @@ export namespace Prisma {
     provider?: StringFilter<"IdentityProviderAccount"> | string
     providerSubject?: StringFilter<"IdentityProviderAccount"> | string
     emailAtLink?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleClientId?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleRefreshToken?: BytesNullableFilter<"IdentityProviderAccount"> | Bytes | null
+    appleRefreshGrants?: JsonFilter<"IdentityProviderAccount">
     createdAt?: DateTimeFilter<"IdentityProviderAccount"> | Date | string
     user?: XOR<UserProfileScalarRelationFilter, UserProfileWhereInput>
   }, "id" | "provider_providerSubject">
@@ -258326,8 +258358,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerSubject?: SortOrder
     emailAtLink?: SortOrderInput | SortOrder
-    appleClientId?: SortOrderInput | SortOrder
-    appleRefreshToken?: SortOrderInput | SortOrder
+    appleRefreshGrants?: SortOrder
     createdAt?: SortOrder
     _count?: IdentityProviderAccountCountOrderByAggregateInput
     _max?: IdentityProviderAccountMaxOrderByAggregateInput
@@ -258343,8 +258374,7 @@ export namespace Prisma {
     provider?: StringWithAggregatesFilter<"IdentityProviderAccount"> | string
     providerSubject?: StringWithAggregatesFilter<"IdentityProviderAccount"> | string
     emailAtLink?: StringNullableWithAggregatesFilter<"IdentityProviderAccount"> | string | null
-    appleClientId?: StringNullableWithAggregatesFilter<"IdentityProviderAccount"> | string | null
-    appleRefreshToken?: BytesNullableWithAggregatesFilter<"IdentityProviderAccount"> | Bytes | null
+    appleRefreshGrants?: JsonWithAggregatesFilter<"IdentityProviderAccount">
     createdAt?: DateTimeWithAggregatesFilter<"IdentityProviderAccount"> | Date | string
   }
 
@@ -267121,6 +267151,9 @@ export namespace Prisma {
   export type DeckReportTargetCreateInput = {
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     report: DeckReportCreateNestedOneWithoutTargetsInput
   }
@@ -267129,12 +267162,18 @@ export namespace Prisma {
     reportId: string
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
   export type DeckReportTargetUpdateInput = {
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     report?: DeckReportUpdateOneRequiredWithoutTargetsNestedInput
   }
@@ -267143,6 +267182,9 @@ export namespace Prisma {
     reportId?: StringFieldUpdateOperationsInput | string
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -267150,12 +267192,18 @@ export namespace Prisma {
     reportId: string
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
   export type DeckReportTargetUpdateManyMutationInput = {
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -267163,6 +267211,9 @@ export namespace Prisma {
     reportId?: StringFieldUpdateOperationsInput | string
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -275166,8 +275217,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
     user: UserProfileCreateNestedOneWithoutIdentityProviderAccountsInput
   }
@@ -275178,8 +275228,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -275188,8 +275237,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     user?: UserProfileUpdateOneRequiredWithoutIdentityProviderAccountsNestedInput
   }
@@ -275200,8 +275248,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -275211,8 +275258,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -275221,8 +275267,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -275232,8 +275277,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -284208,16 +284252,21 @@ export namespace Prisma {
     isNot?: DeckReportWhereInput
   }
 
-  export type DeckReportTargetReportIdTargetTypeTargetIdCompoundUniqueInput = {
+  export type DeckReportTargetReportIdTargetTypeTargetIdLinkDigestContentDigestCompoundUniqueInput = {
     reportId: string
     targetType: string
     targetId: string
+    linkDigest: string
+    contentDigest: string
   }
 
   export type DeckReportTargetCountOrderByAggregateInput = {
     reportId?: SortOrder
     targetType?: SortOrder
     targetId?: SortOrder
+    linkDigest?: SortOrder
+    contentDigest?: SortOrder
+    snapshot?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -284225,6 +284274,8 @@ export namespace Prisma {
     reportId?: SortOrder
     targetType?: SortOrder
     targetId?: SortOrder
+    linkDigest?: SortOrder
+    contentDigest?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -284232,6 +284283,8 @@ export namespace Prisma {
     reportId?: SortOrder
     targetType?: SortOrder
     targetId?: SortOrder
+    linkDigest?: SortOrder
+    contentDigest?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -288852,13 +288905,6 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
-  export type BytesNullableFilter<$PrismaModel = never> = {
-    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
-    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    not?: NestedBytesNullableFilter<$PrismaModel> | Bytes | null
-  }
-
   export type IdentityProviderAccountProviderProviderSubjectCompoundUniqueInput = {
     provider: string
     providerSubject: string
@@ -288870,8 +288916,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerSubject?: SortOrder
     emailAtLink?: SortOrder
-    appleClientId?: SortOrder
-    appleRefreshToken?: SortOrder
+    appleRefreshGrants?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -288881,8 +288926,6 @@ export namespace Prisma {
     provider?: SortOrder
     providerSubject?: SortOrder
     emailAtLink?: SortOrder
-    appleClientId?: SortOrder
-    appleRefreshToken?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -288892,19 +288935,7 @@ export namespace Prisma {
     provider?: SortOrder
     providerSubject?: SortOrder
     emailAtLink?: SortOrder
-    appleClientId?: SortOrder
-    appleRefreshToken?: SortOrder
     createdAt?: SortOrder
-  }
-
-  export type BytesNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
-    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    not?: NestedBytesNullableWithAggregatesFilter<$PrismaModel> | Bytes | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBytesNullableFilter<$PrismaModel>
-    _max?: NestedBytesNullableFilter<$PrismaModel>
   }
 
   export type LoginEventCountOrderByAggregateInput = {
@@ -298708,10 +298739,6 @@ export namespace Prisma {
     connect?: UserProfileWhereUniqueInput
   }
 
-  export type NullableBytesFieldUpdateOperationsInput = {
-    set?: Bytes | null
-  }
-
   export type UserProfileUpdateOneRequiredWithoutIdentityProviderAccountsNestedInput = {
     create?: XOR<UserProfileCreateWithoutIdentityProviderAccountsInput, UserProfileUncheckedCreateWithoutIdentityProviderAccountsInput>
     connectOrCreate?: UserProfileCreateOrConnectWithoutIdentityProviderAccountsInput
@@ -301100,23 +301127,6 @@ export namespace Prisma {
     _sum?: NestedBigIntNullableFilter<$PrismaModel>
     _min?: NestedBigIntNullableFilter<$PrismaModel>
     _max?: NestedBigIntNullableFilter<$PrismaModel>
-  }
-
-  export type NestedBytesNullableFilter<$PrismaModel = never> = {
-    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
-    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    not?: NestedBytesNullableFilter<$PrismaModel> | Bytes | null
-  }
-
-  export type NestedBytesNullableWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: Bytes | BytesFieldRefInput<$PrismaModel> | null
-    in?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    notIn?: Bytes[] | ListBytesFieldRefInput<$PrismaModel> | null
-    not?: NestedBytesNullableWithAggregatesFilter<$PrismaModel> | Bytes | null
-    _count?: NestedIntNullableFilter<$PrismaModel>
-    _min?: NestedBytesNullableFilter<$PrismaModel>
-    _max?: NestedBytesNullableFilter<$PrismaModel>
   }
 
   export type ContentRawItemCreateWithoutBatchInput = {
@@ -304610,12 +304620,18 @@ export namespace Prisma {
   export type DeckReportTargetCreateWithoutReportInput = {
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
   export type DeckReportTargetUncheckedCreateWithoutReportInput = {
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -304899,6 +304915,9 @@ export namespace Prisma {
     reportId?: UuidFilter<"DeckReportTarget"> | string
     targetType?: StringFilter<"DeckReportTarget"> | string
     targetId?: UuidFilter<"DeckReportTarget"> | string
+    linkDigest?: StringFilter<"DeckReportTarget"> | string
+    contentDigest?: StringFilter<"DeckReportTarget"> | string
+    snapshot?: JsonFilter<"DeckReportTarget">
     createdAt?: DateTimeFilter<"DeckReportTarget"> | Date | string
   }
 
@@ -309790,8 +309809,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -309800,8 +309818,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -310938,8 +310955,7 @@ export namespace Prisma {
     provider?: StringFilter<"IdentityProviderAccount"> | string
     providerSubject?: StringFilter<"IdentityProviderAccount"> | string
     emailAtLink?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleClientId?: StringNullableFilter<"IdentityProviderAccount"> | string | null
-    appleRefreshToken?: BytesNullableFilter<"IdentityProviderAccount"> | Bytes | null
+    appleRefreshGrants?: JsonFilter<"IdentityProviderAccount">
     createdAt?: DateTimeFilter<"IdentityProviderAccount"> | Date | string
   }
 
@@ -329000,24 +329016,36 @@ export namespace Prisma {
   export type DeckReportTargetCreateManyReportInput = {
     targetType: string
     targetId: string
+    linkDigest?: string
+    contentDigest: string
+    snapshot: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
   export type DeckReportTargetUpdateWithoutReportInput = {
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DeckReportTargetUncheckedUpdateWithoutReportInput = {
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type DeckReportTargetUncheckedUpdateManyWithoutReportInput = {
     targetType?: StringFieldUpdateOperationsInput | string
     targetId?: StringFieldUpdateOperationsInput | string
+    linkDigest?: StringFieldUpdateOperationsInput | string
+    contentDigest?: StringFieldUpdateOperationsInput | string
+    snapshot?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -330281,8 +330309,7 @@ export namespace Prisma {
     provider: string
     providerSubject: string
     emailAtLink?: string | null
-    appleClientId?: string | null
-    appleRefreshToken?: Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: Date | string
   }
 
@@ -330624,8 +330651,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -330634,8 +330660,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -330644,8 +330669,7 @@ export namespace Prisma {
     provider?: StringFieldUpdateOperationsInput | string
     providerSubject?: StringFieldUpdateOperationsInput | string
     emailAtLink?: NullableStringFieldUpdateOperationsInput | string | null
-    appleClientId?: NullableStringFieldUpdateOperationsInput | string | null
-    appleRefreshToken?: NullableBytesFieldUpdateOperationsInput | Bytes | null
+    appleRefreshGrants?: JsonNullValueInput | InputJsonValue
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 

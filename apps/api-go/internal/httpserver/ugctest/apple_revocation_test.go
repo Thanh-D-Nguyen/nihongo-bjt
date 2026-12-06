@@ -65,6 +65,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	t.Cleanup(limiter.Stop)
 
 	const audience = "com.example.ugc"
+	const secondAudience = "com.example.ugc.web"
 	const nonce = "test-nonce"
 	const origin = "https://ugc.example.test"
 	key, err := rsa.GenerateKey(rand.Reader, 2048)
@@ -72,11 +73,11 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 		t.Fatal(err)
 	}
 	encode := base64.RawURLEncoding.EncodeToString
-	sign := func(subject string) string {
+	sign := func(subject, clientID string) string {
 		t.Helper()
 		now := time.Now()
 		claims, err := json.Marshal(map[string]any{
-			"iss": "https://appleid.apple.com", "aud": audience, "sub": subject,
+			"iss": "https://appleid.apple.com", "aud": clientID, "sub": subject,
 			"nonce": fmt.Sprintf("%x", sha256.Sum256([]byte(nonce))),
 			"iat":   now.Unix(), "exp": now.Add(time.Minute).Unix(),
 			"email": subject + "@example.test", "email_verified": true,
@@ -93,9 +94,12 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 		return token + "." + encode(sig)
 	}
 	subject := uuid.NewString()
-	idToken := sign(subject)
-	otherIDToken := sign(uuid.NewString())
+	idToken := sign(subject, audience)
+	secondIDToken := sign(subject, secondAudience)
+	otherIDToken := sign(uuid.NewString(), audience)
 	var revocations atomic.Int32
+	var webRevocations atomic.Int32
+	firstPair := make(chan struct{})
 	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/auth/keys" && r.Method == http.MethodGet {
 			_ = json.NewEncoder(w).Encode(map[string]any{"keys": []map[string]string{
@@ -103,9 +107,18 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 			}})
 			return
 		}
-		if r.Method != http.MethodPost || r.ParseForm() != nil || r.Form.Get("client_id") != audience || r.Form.Get("client_secret") != "provider-secret" {
+		if r.Method != http.MethodPost || r.ParseForm() != nil || r.Form.Get("client_secret") != "provider-secret" {
 			http.Error(w, "invalid OAuth form", 400)
 			return
+		}
+		clientID := r.Form.Get("client_id")
+		if clientID != audience && clientID != secondAudience {
+			http.Error(w, "invalid OAuth audience", 400)
+			return
+		}
+		refreshToken := "provider-refresh-token"
+		if clientID == secondAudience {
+			refreshToken += "-web"
 		}
 		switch r.URL.Path {
 		case "/auth/token":
@@ -114,16 +127,33 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 				return
 			}
 			resultIDToken := idToken
+			if clientID == secondAudience {
+				resultIDToken = secondIDToken
+			}
 			if r.Form.Get("code") == "other-users-code" {
 				resultIDToken = otherIDToken
 			}
-			_ = json.NewEncoder(w).Encode(map[string]string{"refresh_token": "provider-refresh-token", "id_token": resultIDToken})
+			_ = json.NewEncoder(w).Encode(map[string]string{"refresh_token": refreshToken, "id_token": resultIDToken})
 		case "/auth/revoke":
-			if r.Form.Get("token") != "provider-refresh-token" || r.Form.Get("token_type_hint") != "refresh_token" {
+			if r.Form.Get("token") != refreshToken || r.Form.Get("token_type_hint") != "refresh_token" {
 				http.Error(w, "wrong credential", 400)
 				return
 			}
-			if revocations.Add(1) == 1 {
+			if clientID == secondAudience {
+				webRevocations.Add(1)
+			}
+			call := revocations.Add(1)
+			if call == 2 {
+				close(firstPair)
+			}
+			if call <= 2 {
+				select {
+				case <-firstPair:
+				case <-r.Context().Done():
+					return
+				}
+			}
+			if call == 1 {
 				http.Error(w, "temporary outage", 503)
 			}
 		default:
@@ -141,8 +171,8 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	http.DefaultTransport = appleTransport{provider: mockURL, transport: originalTransport}
 	t.Cleanup(func() { http.DefaultTransport = originalTransport })
 	t.Setenv("DATABASE_URL", databaseURL)
-	t.Setenv("APPLE_OAUTH_CLIENT_IDS", audience)
-	t.Setenv("APPLE_OAUTH_CLIENT_SECRETS", `{"com.example.ugc":"provider-secret"}`)
+	t.Setenv("APPLE_OAUTH_CLIENT_IDS", audience+","+secondAudience)
+	t.Setenv("APPLE_OAUTH_CLIENT_SECRETS", `{"com.example.ugc":"provider-secret","com.example.ugc.web":"provider-secret"}`)
 	t.Setenv("APPLE_OAUTH_TOKEN_KEY", base64.StdEncoding.EncodeToString(make([]byte, 32)))
 	t.Setenv("CORS_ORIGINS", origin)
 	cfg, err := config.Load()
@@ -203,7 +233,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 		}
 		t.Cleanup(func() {
 			// Remove fake test-provider credentials even when a preceding assertion failed.
-			if _, err := db.Exec(ctx, `UPDATE auth.identity_provider_account SET apple_client_id=NULL, apple_refresh_token=NULL WHERE user_id=$1`, current.UserID); err != nil {
+			if _, err := db.Exec(ctx, `UPDATE auth.identity_provider_account SET apple_refresh_grants='{}' WHERE user_id=$1`, current.UserID); err != nil {
 				t.Error(err)
 			}
 			if _, err := db.Exec(ctx, `DELETE FROM profile.user_profile WHERE id=$1`, current.UserID); err != nil {
@@ -213,16 +243,19 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 		return current.UserID, result.Token
 	}
 	userID, learnerToken := activate()
+	request("/api/auth/apple", "", fmt.Sprintf(`{"idToken":%q,"nonce":%q,"authorizationCode":"web-code"}`, secondIDToken, nonce), 200).Body.Close()
 	var stored []byte
-	if err := db.QueryRow(ctx, `SELECT apple_refresh_token FROM auth.identity_provider_account WHERE user_id=$1 AND provider='apple'`, userID).Scan(&stored); err != nil || len(stored) == 0 || bytes.Contains(stored, []byte("provider-refresh-token")) {
-		t.Fatalf("Apple refresh token storage is missing or unencrypted: %v", err)
+	var grants int
+	if err := db.QueryRow(ctx, `SELECT apple_refresh_grants, (SELECT count(*) FROM jsonb_object_keys(apple_refresh_grants))
+		FROM auth.identity_provider_account WHERE user_id=$1 AND provider='apple'`, userID).Scan(&stored, &grants); err != nil || grants != 2 || bytes.Contains(stored, []byte("provider-refresh-token")) {
+		t.Fatalf("Apple refresh grants are missing or unencrypted: count=%d, %v", grants, err)
 	}
 	for _, expected := range []int{503, 200, 401} {
 		request("/api/auth/delete", learnerToken, "", expected).Body.Close()
 	}
 	var retained bool
-	if err := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM auth.identity_provider_account WHERE user_id=$1)`, userID).Scan(&retained); err != nil || retained || revocations.Load() != 2 {
-		t.Fatalf("Apple credential retained=%v revoke calls=%d err=%v", retained, revocations.Load(), err)
+	if err := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM auth.identity_provider_account WHERE user_id=$1)`, userID).Scan(&retained); err != nil || retained || revocations.Load() != 4 || webRevocations.Load() != 2 {
+		t.Fatalf("Apple credential retained=%v revoke calls=%d web calls=%d err=%v", retained, revocations.Load(), webRevocations.Load(), err)
 	}
 
 	unlinkUser, unlinkSession := activate()
@@ -232,7 +265,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	}
 	request("/api/auth/identities/"+identityID, unlinkSession, "", 204).Body.Close()
 	request("/api/auth/delete", unlinkSession, "", 200).Body.Close()
-	if revocations.Load() != 3 {
+	if revocations.Load() != 5 {
 		t.Fatalf("Apple unlink must revoke exactly once, total revoke calls=%d", revocations.Load())
 	}
 
@@ -287,7 +320,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	request("/api/admin/privacy/requests/"+requestID+"/erasure-confirm", adminToken,
 		fmt.Sprintf(`{"reason":"Test provider revocation","confirmationToken":%q}`, requestID), 200).Body.Close()
 	request("/api/auth/delete", eraseSession, "", 401).Body.Close()
-	if revocations.Load() != 4 {
+	if revocations.Load() != 6 {
 		t.Fatalf("admin erasure must revoke the Apple grant, total revoke calls=%d", revocations.Load())
 	}
 
@@ -295,7 +328,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	// revoke that unpersisted credential and roll back the new account.
 	constraint := "ugc_reject_grant_" + strings.ReplaceAll(uuid.NewString(), "-", "")
 	if _, err := db.Exec(ctx, fmt.Sprintf(`ALTER TABLE auth.identity_provider_account
-		ADD CONSTRAINT %s CHECK (provider_subject <> '%s' OR apple_refresh_token IS NULL)`, constraint, subject)); err != nil {
+		ADD CONSTRAINT %s CHECK (provider_subject <> '%s' OR apple_refresh_grants = '{}')`, constraint, subject)); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
@@ -306,7 +339,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 	login("correct-code", 500).Body.Close()
 	var retainedProfile bool
 	if err := db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM profile.user_profile WHERE email=$1)`,
-		subject+"@example.test").Scan(&retainedProfile); err != nil || retainedProfile || revocations.Load() != 5 {
+		subject+"@example.test").Scan(&retainedProfile); err != nil || retainedProfile || revocations.Load() != 7 {
 		t.Fatalf("failed capture left profile=%v, revoke calls=%d, err=%v", retainedProfile, revocations.Load(), err)
 	}
 
@@ -349,7 +382,7 @@ func TestAppleAuthorizationCodeRevokedOnAccountDeletion(t *testing.T) {
 			t.Fatalf("Apple revocation contract: %s sign-in with an uncapturable code returned %d, want 200", deployment.name, res.StatusCode)
 		}
 		var stored bool
-		if err := db.QueryRow(ctx, `SELECT apple_refresh_token IS NOT NULL FROM auth.identity_provider_account
+		if err := db.QueryRow(ctx, `SELECT apple_refresh_grants <> '{}' FROM auth.identity_provider_account
 			WHERE provider='apple' AND provider_subject=$1`, subject).Scan(&stored); err != nil || stored {
 			t.Fatalf("Apple revocation contract: %s sign-in stored a grant=%v err=%v", deployment.name, stored, err)
 		}
