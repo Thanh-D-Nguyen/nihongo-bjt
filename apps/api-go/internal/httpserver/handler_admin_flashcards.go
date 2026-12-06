@@ -707,6 +707,9 @@ VALUES ('admin.flashcards.variant.updated',$1,$2,'learning.flashcard_variant',$3
 			return
 		}
 		if err := tx.Commit(r.Context()); err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			logger.Error("commit flashcard variant patch", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
@@ -842,6 +845,9 @@ VALUES ($1,$2,$3,'learning.flashcard_variant',$4,$5,$6,NOW())`,
 		}
 
 		if err := tx.Commit(r.Context()); err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			logger.Error("commit flashcard variant transition", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return

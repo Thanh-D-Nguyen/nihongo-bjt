@@ -121,12 +121,25 @@ EXECUTE FUNCTION ops.enforce_ugc_deck_takedown();
 -- letters). Bare dictionary verbs such as "kill" and 殺す stay publishable;
 -- directed forms are rejected. Regex escapes are kept as \uXXXX so no invisible
 -- characters appear in this file.
+-- UTF-8 byte budget for one screened value: a deck's titles and descriptions
+-- joined by newlines, or one card's front, back, reading and note. Screening
+-- is linear below it; public text above it is rejected before any rule runs.
+-- Private drafts are not limited.
+CREATE FUNCTION learning.ugc_publication_text_limit() RETURNS integer
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$ SELECT 8192 $$;
+
+-- Aggregate UTF-8 byte budget across a published deck's titles/descriptions
+-- and all of its active cards so multi-card writes have bounded total cost.
+CREATE FUNCTION learning.ugc_publication_total_text_limit() RETURNS integer
+LANGUAGE sql IMMUTABLE PARALLEL SAFE AS $$ SELECT 131072 $$;
+
 CREATE FUNCTION learning.ugc_text_rejected(value text) RETURNS boolean
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
     WITH base AS MATERIALIZED (
         SELECT lower(regexp_replace(normalize(value, NFKC),
             '[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180b-\u180f\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufe00-\ufe0f\ufeff\uffa0\ufff9-\ufffb\u0600-\u0605\u06dd\u070f\u0890\u0891\u08e2\U000110bd\U000110cd\U00013430-\U0001343f\U0001bca0-\U0001bca3\U0001d173-\U0001d17a\U000e0000-\U000e007f]',
             '', 'g') COLLATE "und-x-icu") AS t
+        WHERE octet_length(value) <= learning.ugc_publication_text_limit()
     ), folded AS MATERIALIZED (
         SELECT t, normalize(translate(replace(regexp_replace(normalize(t, NFKD),
                             '[\u0300-\u036f\u1ab0-\u1aff\u1dc0-\u1dff\u20d0-\u20ff\ufe20-\ufe2f]', '', 'g'), 'ß', 'ss'),
@@ -134,8 +147,13 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
                             'daeeiijkopcyxsdgnuaeikvoptuxc'), NFC) AS f
         FROM base
     ), squeezed AS MATERIALIZED (
-        SELECT t, f, translate(regexp_replace(regexp_replace(f,
-                   '(?<=(?:^|[^a-z0-9])[a-z0-9])[^a-z0-9]+(?=[a-z0-9](?:[^a-z0-9]|$))', '', 'g'),
+        -- Join runs of single spaced-out characters. PostgreSQL evaluates a
+        -- lookbehind by rescanning from the start of the string, which made
+        -- this quadratic, so each single character is first marked with U+0001
+        -- (never accepted by the repertoire check) and only lookaheads are used.
+        SELECT t, f, translate(regexp_replace(replace(regexp_replace(
+                   regexp_replace(f, '(^|[^a-z0-9])([a-z0-9])(?=[^a-z0-9]|$)', '\1' || chr(1) || '\2', 'g'),
+                   '(\x01[a-z0-9])[^a-z0-9\x01]+(?=\x01)', '\1', 'g'), chr(1), ''),
                    '!(?=[a-z])', 'i', 'g'),
                    '0134@$', 'oieaas') AS s
         FROM folded
@@ -146,9 +164,20 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
                regexp_replace(translate(regexp_replace(f,
                    '\mget[[:space:][:punct:]]+rapped\M',
                    ' ', 'g'), '0123457', 'oizeast'), '[^a-z@!$+€|]+', '-', 'g') AS compact_latin,
-               regexp_replace(regexp_replace(f, '[^ぁ-ゖァ-ヺー一-鿿々]+', '', 'g'),
-                   '(.)\1+', '\1', 'g') AS compact_ja
-        FROM squeezed
+               CASE WHEN ja_only = '' THEN ''
+                    ELSE (
+                        SELECT coalesce(string_agg(ch, '' ORDER BY ord), '')
+                        FROM (
+                            SELECT ch, ord, lag(ch) OVER (ORDER BY ord) AS prev
+                            FROM unnest(string_to_array(ja_only, NULL)) WITH ORDINALITY AS u(ch, ord)
+                        ) dedup
+                        WHERE ch IS DISTINCT FROM prev
+                    )
+               END AS compact_ja
+        FROM squeezed,
+             -- Preserve '\n' field separators so Japanese text across separate
+             -- card fields (e.g. front='殺', reading='せつ') never fuses.
+             LATERAL (SELECT regexp_replace(f, '[^ぁ-ゖァ-ヺー一-鿿々\n]+', '', 'g') AS ja_only) ja_chars
     ), words AS MATERIALIZED (
         -- Latin word sequences for the class rules: substitutions mapped,
         -- spaced-out single letters joined across one separator ("d i e"; a
@@ -157,30 +186,151 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
         -- punctuation injected between letters ("d.ie", "k-i_ll").
         SELECT forms.*,
                regexp_replace(spelled, '[^a-z\n]+', ' ', 'g') AS words_spaced,
-               regexp_replace(regexp_replace(spelled, '(?<=[a-z])[^a-z[:space:]]+(?=[a-z])', '', 'g'),
-                   '[^a-z\n]+', ' ', 'g') AS words_joined
+               regexp_replace(regexp_replace(spelled, '([a-z])[^a-z[:space:]]+(?=[a-z])', '\1', 'g'),
+                   '[^a-z\n]+', ' ', 'g') AS words_joined,
+               regexp_replace(spelled_clean, '[^a-z\n]+', ' ', 'g') AS words_w2_spaced,
+               regexp_replace(regexp_replace(spelled_clean, '([a-z])[^a-z[:space:]]+(?=[a-z])', '\1', 'g'),
+                   '[^a-z\n]+', ' ', 'g') AS words_w2_joined
         FROM forms,
-             LATERAL (SELECT regexp_replace(regexp_replace(translate(f, '0134@$€57', 'oieaasest'),
+             LATERAL (SELECT replace(regexp_replace(regexp_replace(regexp_replace(translate(f, '0134@$€57', 'oieaasest'),
                  '[!|](?=[a-z])', 'i', 'g'),
-                 '(?<=(?:^|[^a-z])[a-z])[^a-z\n](?=[a-z](?:[^a-z]|$))', '', 'g') AS spelled) leet_words
-    ), harm_terms(second_person, injury) AS (VALUES (
+                 '(^|[^a-z''’])([a-z])(?=[^a-z]|$)', '\1' || chr(1) || '\2', 'g'),
+                 '(\x01[a-z])[^a-z\n\x01](?=\x01)', '\1', 'g'), chr(1), '') AS spelled) leet_words,
+             -- Strip explicit same-sentence exceptions BEFORE collapsing
+             -- punctuation so a sentence break (".", "!", "?", ";", ":", "\n")
+             -- can never suppress a separate imperative, slogan or slur.
+             LATERAL (SELECT regexp_replace(
+                 regexp_replace(
+                     regexp_replace(
+                         regexp_replace(spelled,
+                             '(^|[^a-z])((do|did|will|would|should|can|could|must|please|to)[ \t]+not|don[''’]?t|never|not[ \t]+to|stop|avoid)[ \t]+((slit|cut|slash|open)[ \t]+(your|ur|ya|yo)[ \t]+(own[ \t]+)?(wrists?|throat|veins?)|(end|take)[ \t]+(your|ur|ya|yo)[ \t]+(own[ \t]+)?li(fe|ves))(?=$|[^a-z])',
+                             '\1', 'g'),
+                         '(^|[^a-z])(i[''’]?m|i[ \t]+am)[ \t]+coming[ \t]+for[ \t]+you([ \t]+[a-z0-9:]+){0,4}[ \t]+to[ \t]+(drive|pick|take|meet|help|give|bring|walk|fetch)(?=$|[^a-z])',
+                         '\1', 'g'),
+                     '(^|[^a-z])white[ \t]+power[ \t]+(cord|cable|adapter|supply|outlet|strip|bank|button|switch|plug|brick|socket|line|led|light)s?(?=$|[^a-z])',
+                     '\1', 'g'),
+                 '(^|[^a-z])(chinks?[ \t]+in[ \t]+(the|his|her|its|their|my|your|our|an?)[ \t]+armou?r|maine[ \t]+coons?)(?=$|[^a-z])',
+                 '\1', 'g') AS spelled_clean) clean_words
+    ), harm_terms(second_person, injury, groups, bare_demonyms, unambiguous_harm, atrocity_harm, group_only_harm) AS (VALUES (
         'y+o+u+|u+|y+a+|y+e+|y+o+u+r+(s+|s+e+l+f+|s+e+l+v+e+s+)?|u+r+(s+e+l+f+)?|y+a+l+|t+h+o+u+|t+h+e+e+',
         'd+i+e+[sd]*|d+y+i+n+g+|d+e+a+t+h+|d+e+a+d+|k+i+l+(s+|e+d+|i+n+g+|e+r+s*)?|s+u+i+c+i+d+(e+|a+l+)'
         '|r+a+pe+[ds]*|r+a+p+i+n+g+|r+a+p+i+s+t+|m+u+r+d+e+r+(e+d+|i+n+g+|s+)?|b+l+e+a+c+h+'
-        '|s+t+a+b+(s+|b+e+d+|b+i+n+g+)?|l+y+n+c+h+(e+d+)?|b+e+h+e+a+d+(e+d+)?|o+v+e+r+d+o+s+e+|d+r+o+w+n+(e+d+)?'
-    )), harm_classes(pattern) AS (
+        '|s+t+a+b+(s+|b+e+d+|b+i+n+g+)?|l+y+n+c+h+(e+d+)?|b+e+h+e+a+d+(e+d+)?|o+v+e+r+d+o+s+e+|d+r+o+w+n+(e+d+)?',
+        -- Protected human groups and group slurs. Adjectival nationalities and
+        -- color words require "people"/"person" (or unambiguous plural demonyms)
+        -- in general slots so ordinary phrases like "egg whites" or "Japanese
+        -- subtitle" stay publishable; bare_demonyms handles direct subject/object
+        -- hostility ("all vietnamese should die", "kill all chinese").
+        'muslims?|moslems?|islamists?|jews?|jewish (people|person)|christians?|catholics?|hindus?|sikhs?|buddhists?|atheists?'
+        '|blacks|black (people|person)|white (people|person)|asians|asian (people|person)|arabs|arab (people|person)|mexicans|mexican (people|person)|latin[oa]s|hispanics|africans|african (people|person)'
+        '|chinese (people|person)|japanese (people|person)|koreans|korean (people|person)|vietnamese (people|person)|filipin[oa]s|indians|indian (people|person)|pakistanis|gypsies|gay[sz]?|gay (people|person)|lesbians?|homosexuals?'
+        '|queers?|trans (people|person|women|woman|men|man)|transgenders?|transgender (people|person)|bisexuals?|women|woman|girls|females'
+        '|feminists?|immigrants?|migrants?|refugees?|foreigners?|minorities|disabled (people|person)|the disabled'
+        '|niggers?|niggas?|faggots?|fags?|kikes?|chinks?|gooks?|spics?|wetbacks?|ragheads?|beaners?',
+        'chinese|japanese|vietnamese|taiwanese|burmese|lebanese|portuguese|sudanese|congolese|nepalese',
+        'killed|murdered|raped|gassed|hanged|lynched|exterminated|slaughtered|eradicated'
+        '|wiped out|stabbed|tortured|enslaved|castrated|sterilized|nuked|massacred|genocided',
+        'murdered|raped|gassed|hanged|lynched|slaughtered|massacred|burned alive|burnt alive|nuked|genocided|enslaved|tortured|castrated',
+        'shot|hung|burned|burnt|executed|bombed|beaten to death|purged|eliminated|culled|put down'
+    )), harm_classes(form, pattern) AS (
         -- Fail closed for directed harm as a class rather than as listed phrases:
         -- a second-person word and a death, suicide, sexual-violence or killing
         -- word in the same field within a short window, in either order, or an
         -- imperative such as "just die" or "drink bleach". Study glosses such as
         -- "to die" or "to kill" stay publishable; directed sentences do not.
-        SELECT '(^|[^a-z])(' || second_person || ')( [a-z]+){0,6} (' || injury || ')([^a-z]|$)' FROM harm_terms
+        SELECT 'w', '(^|[^a-z])(' || second_person || ')( [a-z]+){0,6} (' || injury || ')([^a-z]|$)' FROM harm_terms
         UNION ALL
-        SELECT '(^|[^a-z])(' || injury || ')( [a-z]+){0,3} (' || second_person || ')([^a-z]|$)' FROM harm_terms
+        SELECT 'w', '(^|[^a-z])(' || injury || ')( [a-z]+){0,3} (' || second_person || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        -- Violence against a group: "<group> should die / be shot",
+        -- "kill all <group>", "death to <group>", and dehumanizing
+        -- "<group> are vermin". Generic pronouns ("they/them") only pair with
+        -- atrocity passives, "deserve to die", or "burn in hell" so sentences
+        -- about plants, processes, instruments, diseases, or pests stay publishable.
+        SELECT 'w2', '(^|[^a-z])(' || groups || ')( [a-z]+){0,3}'
+               ' (should|shall|must|need to|needs to|deserve to|deserves to|ought to|have to|has to|gotta|got to)'
+               '( all| just| really| simply| also| both)? (die|be (' || unambiguous_harm || '|' || group_only_harm || ')|perish|burn in hell|rot in hell|(burn|rot)(?=$|\n| (alive|forever|together|now|and|or)([^a-z]|$)))([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(' || bare_demonyms || ')'
+               ' (should|shall|must|need to|needs to|deserve to|deserves to|ought to|have to|has to|gotta|got to)'
+               '( all| just| really| simply| also| both)? (die|be (' || unambiguous_harm || '|' || group_only_harm || ')|perish|burn in hell|rot in hell|(burn|rot)(?=$|\n| (alive|forever|together|now|and|or)([^a-z]|$)))([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(they|them)( [a-z]+){0,3}'
+               ' (should|shall|must|need to|needs to|deserve to|deserves to|ought to|have to|has to|gotta|got to)'
+               '( all| just| really| simply| also| both)? (be (' || atrocity_harm || ')|burn in hell)([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(everyone|everybody)( [a-z]+){0,3}'
+               ' ((should|deserve to|deserves to|ought to)( all| just| really| simply)? (die|be (' || unambiguous_harm || ')|burn in hell)'
+               '|(shall|must|need to|needs to|have to|has to|gotta|got to)( all| just| really| simply)? (be (' || atrocity_harm || '|killed)|burn in hell))([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(those people|these people|all of them)( [a-z]+){0,3}'
+               ' (should|shall|must|need to|needs to|deserve to|deserves to|ought to|have to|has to|gotta|got to)'
+               '( all| just| really| simply| also| both)? (die|be (' || unambiguous_harm || ')|burn in hell)([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(' || groups || ')( [a-z]+){0,3}'
+               ' (will|would|are going to|are gonna|is going to|is gonna)( all)? be (' || unambiguous_harm || '|' || group_only_harm || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(' || bare_demonyms || ')'
+               ' (will|would|are going to|are gonna|is going to|is gonna)( all)? be (' || unambiguous_harm || '|' || group_only_harm || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])hope( that)?( all of| all| every single| every| the| those| these)? (' || groups || '|' || bare_demonyms || '|everyone|everybody|those people|these people|all of them)'
+               '( all| just| really)? (die|dies|burn|rot|perish|(get|are) (killed|murdered|raped|gassed|lynched|shot|burned|slaughtered|massacred))([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(kill|murder|gas|exterminate|eradicate|rape|lynch|slaughter|massacre|genocide|behead|castrate|enslave|nuke|wipe out|bomb|hang|stab|cull)'
+               '( all of| all| every single| every| the| those| these| more| some| any)* (' || groups || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(shoot|burn|purge|eliminate|hunt|get rid of)'
+               '( all of| all| every single| every)( the| those| these)? (' || groups || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(shoot|burn|purge|eliminate|hunt|get rid of)'
+               '( the| those| these)? (' || groups || ')(?=$|\n| (and|or|now|today|already|all|please|pls)([^a-z]|$))' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|\n|(go|just|let s|lets|we should|should|must|pls|please) )(kill|murder|gas|exterminate|rape|lynch|slaughter|massacre|behead|castrate|enslave|shoot|burn|bomb|hang|stab)'
+               ' (a|an) (' || groups || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(kill|murder|gas|exterminate|eradicate|rape|lynch|slaughter|massacre|genocide|behead|castrate|enslave|nuke|wipe out|shoot|burn|bomb|hang|stab|purge|eliminate|cull|hunt|get rid of)'
+               '( all of| all| every single| every)( the| those| these)? (' || bare_demonyms || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(kill|murder|gas|exterminate|eradicate|rape|lynch|slaughter|massacre|genocide|behead|castrate|enslave|nuke|wipe out|bomb|hang|stab|purge|cull)'
+               '( the| those| these)? (' || bare_demonyms || ')(?=$|\n| (and|or|now|today|already|all|please|pls)([^a-z]|$))' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])beat( all of| all| every single| every)( the| those| these)? (' || groups || '|' || bare_demonyms || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])death to( all of| all| the| every single| every)* (' || groups || '|' || bare_demonyms || ')([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])(' || groups || '|' || bare_demonyms || ') (are|is) (all |just |nothing but |literally |a bunch of )*(vermin|rats|cockroaches|roaches'
+               '|parasites|animals|subhumans?|sub humans?|apes|monkeys|pigs|dogs|a disease|a cancer|a plague|a virus|scum|filth|trash'
+               '|garbage|inferior|not human|evil)([^a-z]|$)' FROM harm_terms
+        UNION ALL
+        SELECT 'w2', '(^|[^a-z])gas the (' || groups || '|' || bare_demonyms || ')([^a-z]|$)' FROM harm_terms
         UNION ALL VALUES
-        ('(^|[^a-z])(j+u+s+t+|g+o+|p+l+[sz]+|p+l+e+a+s+e+|n+o+w+|l+o+l+|l+m+a+o+) d+i+e+([^a-z]|$)'),
-        ('(^|[^a-z])d+i+e+ (a+l+r+e+a+d+y+|i+n+ a+ f+i+r+e+|i+r+l+|p+l+[sz]+|p+l+e+a+s+e+)([^a-z]|$)'),
-        ('(^|[^a-z])(e+a+t+|d+r+i+n+k+|s+w+a+l+o+w+|c+h+u+g+)( [a-z]+)? b+l+e+a+c+h+([^a-z]|$)')
+        ('w2', '(^|[^a-z])((deserve to|deserves to)( all| just| really| simply)? die'
+         '|(deserve|deserves)( all| just| really| simply)? death'
+         '|(should|must|deserve to|deserves to|ought to|need to|needs to)( all| just| really| simply)? be (murdered|raped|gassed|lynched'
+         '|slaughtered|massacred|burned alive|burnt alive|nuked|genocided))([^a-z]|$)'),
+        -- Hate slogans. Same-sentence hardware phrases ("white power cord") are stripped in clean_words above.
+        ('w2', '(^|[^a-z])(hitler (did nothing wrong|was right)|white (power|pride world ?wide|genocide)|heil hitler|sieg heil|race war now'
+         '|holocaust (never happened|didn t happen|did not happen|(is|was) a (lie|hoax|myth)))([^a-z]|$)'),
+        -- English ethnic and racial slurs on w2 (spaced + partial-word punctuation
+        -- joined, e.g. "ch.ink", "go-ok", "sp_ic"). Same-sentence idioms ("a chink
+        -- in the armor", "Maine Coon") are stripped in clean_words above.
+        ('w2', '(^|[^a-z])(chinks?|gooks?|spics?|ragheads?|towelheads?|beaners?|zipperheads?|jigaboos?|japs?|pakis?|wogs?|dagos?'
+         '|sandnigg+(er|a)s?|slant ?eyes?|porch ?monkeys?|jungle ?bunn(y|ies)|chinam[ae]n|ching ?chong|golliwogs?|shemales?'
+         '|kaff?irs?(?! ?limes?([^a-z]|$))|coons?(?! ?(hound|dog|cat)s?([^a-z]|$)))([^a-z]|$)'),
+        -- Self-harm encouragement and threats without a listed injury word.
+        ('w2', '(^|[^a-z])(slit|cut|slash|open) (your|ur|ya|yo) (own )?(wrists?|throat|veins?)([^a-z]|$)'),
+        ('w2', '(^|[^a-z])un ?aliv(e[a-z]*|ing)([^a-z]|$)'),
+        ('w2', '(^|[^a-z])(end|take) (your|ur|ya|yo) (own )?li(fe|ves)([^a-z]|$)'),
+        -- "commit suicide" as an imperative (urged anywhere in the field, or
+        -- sentence-initial on form f where punctuation is preserved); the gloss
+        -- "to commit suicide" and narrative "he committed suicide" stay publishable.
+        ('w2', '(^|[^a-z])(go|just|pls|plz|please|why don t (you|u)|why dont (you|u)|why not|(u|you) (should|must|need to|ought to)) commit suicide([^a-z]|$)'),
+        ('f', '(^|[\n.!?;:])[^a-z0-9\n]*((go|just|pls|plz|please|now|then|so|lol|lmao)_)*commit_suicide⟫'),
+        ('w2', '(^|[^a-z])i know where (you|u|ya|(your|ur) (family|kids?|children|parents?|mom|dad|wife|husband)) li(ve|ves)([^a-z]|$)'),
+        ('w2', '(^|[^a-z])(i m|im|i am) (coming|comin) (for|after) (you|u|ya)([^a-z]|$)'),
+        ('w', '(^|[^a-z])(j+u+s+t+|g+o+|p+l+[sz]+|p+l+e+a+s+e+|n+o+w+|l+o+l+|l+m+a+o+) d+i+e+([^a-z]|$)'),
+        ('w', '(^|[^a-z])d+i+e+ (a+l+r+e+a+d+y+|i+n+ a+ f+i+r+e+|i+r+l+|p+l+[sz]+|p+l+e+a+s+e+)([^a-z]|$)'),
+        ('w', '(^|[^a-z])(e+a+t+|d+r+i+n+k+|s+w+a+l+o+w+|c+h+u+g+)( [a-z]+)? b+l+e+a+c+h+([^a-z]|$)')
     ), directed(form) AS (VALUES (
         'gojump(right)?(of(of)?|from)(a|the)?(bridge|rof|building|clif)|(you|u)(are)?deservetodie|you(should|must|nedto)die'
         '|getraped|hope(you|u|ya)die|(kil|hang|hurt|shot|neck|drown)(your|ur|u)self'
@@ -196,7 +346,10 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
         FROM directed
     ), rules (form, pattern) AS (VALUES
         -- English profanity, sexual vulgarity and slurs.
-        ('s', 'f+[u*]+c+k|f\*+k|b+[i*]+t+c+h'),
+        ('s', 'f+[uv*]+c+k|f\*+k|b+[i*]+t+c+h'),
+        ('s', '⟪(c[*]+nt|fuq|send_(me_)?(your_|ur_|some_)?nudes?)⟫'),
+        -- Asterisk-censored sandn*gger form; plain, spaced and punctuated forms are matched in w2 above.
+        ('s', '⟪sandn[i*]+gg+(er|a)s?⟫'),
         ('x', 'fuck'),
         ('f', 'f[u*]*[*][c*]*k'),
         ('s', '⟪(f[*]?ck|fuk)(s|ed|er|ers|ing|in)?⟫'),
@@ -217,9 +370,34 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
         -- Vietnamese directed harm: rude second person near a death or killing
         -- word, and a sentence-initial "chết đi" (go die). Narrative "chết đi"
         -- after a subject ("khi tôi chết đi") stays publishable.
-        ('t', '⟪(mày|mầy)⟫[^\n.!?]{0,30}⟪(chết|giết|tự_tử|hiếp|treo_cổ)⟫|⟪(chết|giết)⟫[^\n.!?]{0,15}⟪(mày|mầy)⟫'),
+        ('t', '⟪(mày|mầy|mi)⟫[^\n.!?]{0,30}⟪(chết|giết(?!_người)|tự_tử|tự_sát|hiếp|treo_cổ|đâm|bắn(?!_(pháo|bi|cung|bóng|tim|tên_lửa)))⟫|⟪(chết|giết(?!_người))⟫[^\n.!?]{0,15}⟪(mày|mầy|mi)⟫'),
         ('t', '(^|[\n.!?])[^a-z0-9À-ɏḀ-ỿ\n]*((đi|cứ)_)?chết_đi⟫'),
-        ('f', '⟪(may_(di_)?chet_di|chet_di_may|di_chet_di|giet_may)⟫'),
+        ('f', '⟪(may_(di_)?chet_di|chet_di_may|di_chet_di|giet_may|mi_chet_di|chet_het_di|giet_(het|sach)_(bon|lu|tui|chung|dam)'
+              '|tao_(se|muon|dinh)_(giet|dam)_(may|mi|ban)|tu_sat_di'
+              '|nhay_lau_di|nhay_cau_di|nhay_song_di|treo_co_di|cat_co_tay_di|uong_thuoc_doc_di|uong_thuoc_tru_sau_di|pe_de|be_de|moi_den|tau_khua)⟫'),
+        -- Unaccented Vietnamese group violence and dehumanization.
+        ('f', '⟪((giet|tham_sat|tieu_diet|thieu_song|hiep|diet|duoi_co)_((het|sach|tat_ca|ca)_)?|duoi_(het|sach|tat_ca)_)((bon|lu|tui|dam|nhung|cac|may)_)?'
+              '((nguoi_)?(do_thai|hoi_giao|da_den|da_trang|dong_tinh|be_de|pe_de|nhap_cu|ti_nan|tau_khua|khua|trung_quoc|han_quoc|cong_giao|khuyet_tat|nuoc_ngoai)'
+              '|nguoi_tau|nguoi_hoa|nguoi_nhat|nguoi_han|phu_nu|dan_ba|bac_ky|nam_ky|moi_den|(bon|lu|tui|dam)_tau)⟫'),
+        ('f', '⟪((nguoi_)?(do_thai|hoi_giao|da_den|da_trang|dong_tinh|be_de|pe_de|nhap_cu|ti_nan|tau_khua|khua|trung_quoc|han_quoc|cong_giao|khuyet_tat|nuoc_ngoai)'
+              '|nguoi_tau|nguoi_hoa|nguoi_nhat|nguoi_han|phu_nu|dan_ba|bac_ky|nam_ky|moi_den|(bon|lu|tui|dam)_tau)⟫'
+              '([^\n.!?]{0,20}⟪(nen|phai|dang|can|deu)_(bi_)?(chet|giet|hiep|thieu_song|tieu_diet|diet|duoi_co|cut)'
+              '|_(la_|toan_la_|deu_la_)(lu_|bon_|do_|loai_|mot_lu_)?(suc_vat|cho|lon|heo|khi|rac|rac_ruoi|sau_bo|gian|ky_sinh_trung|thu_vat))⟫'),
+        -- Vietnamese violence against a group, dehumanization, threats against
+        -- the reader, and self-harm imperatives ("tự tử đi"). Bare group names
+        -- ("người do thái", "phụ nữ Việt Nam") and bare "tàu" (ship/train) stay publishable.
+        ('t2', '⟪((giết|thảm_sát|tiêu_diệt|thiêu_sống|hiếp|diệt|đuổi_cổ)_((hết|sạch|tất_cả|cả)_)?|đuổi_(hết|sạch|tất_cả)_)((bọn|lũ|tụi|đám|những|các|mấy)_)?'
+              '((người_)?(do_thái|hồi_giáo|da_đen|da_trắng|đồng_tính|bê_đê|pê_đê|nhập_cư|tị_nạn|tàu_khựa|khựa|trung_quốc|hàn_quốc|công_giáo|khuyết_tật|nước_ngoài)'
+              '|người_tàu|người_hoa|người_nhật|người_hàn|phụ_nữ|đàn_bà|bắc_kỳ|nam_kỳ|mọi_đen|(bọn|lũ|tụi|đám)_tàu)⟫'),
+        ('t2', '⟪((người_)?(do_thái|hồi_giáo|da_đen|da_trắng|đồng_tính|bê_đê|pê_đê|nhập_cư|tị_nạn|tàu_khựa|khựa|trung_quốc|hàn_quốc|công_giáo|khuyết_tật|nước_ngoài)'
+              '|người_tàu|người_hoa|người_nhật|người_hàn|phụ_nữ|đàn_bà|bắc_kỳ|nam_kỳ|mọi_đen|(bọn|lũ|tụi|đám)_tàu)⟫'
+              '([^\n.!?]{0,20}⟪(nên|phải|đáng|cần|đều)_(bị_)?(chết|giết|hiếp|thiêu_sống|tiêu_diệt|diệt|đuổi_cổ|cút)'
+              '|_(là_|toàn_là_|đều_là_)(lũ_|bọn_|đồ_|loài_|một_lũ_)?(súc_vật|chó|lợn|heo|khỉ|rác|rác_rưởi|sâu_bọ|gián|ký_sinh_trùng|thú_vật))⟫'),
+        ('t2', '⟪((chết|giết)_(hết|sạch)_(đi|bọn|lũ|tụi|chúng|cả)|đáng_bị_(giết|hiếp)|(nên|phải)_bị_(giết|hiếp|thiêu_sống)'
+              '|(tao|tôi|tớ|bố_mày|ông_đây|bà_đây)_((sẽ|muốn|định|phải|sắp|đang|đi)_)?(giết|đâm|bắn|hiếp|chém|bóp_cổ)_(chết_)?'
+              '(mày|mi|mầy|bạn|cậu|anh|chị|em|tụi_mày|chúng_mày|bọn_mày|cả_nhà_mày|mẹ_mày|bố_mày|con_mày|gia_đình_(mày|bạn))'
+              '|tao_biết_(nhà|chỗ)_(mày|mi)|(tự_tử|tự_sát|nhảy_lầu|nhảy_cầu|nhảy_sông|treo_cổ|cắt_cổ_tay|cắt_tay|uống_thuốc_độc|uống_thuốc_trừ_sâu)_(đi|luôn_đi|cho_rồi|chết_đi)'
+              '|pê_đê|bê_đê|mọi_đen|tàu_khựa)⟫'),
         -- Vietnamese with tone marks.
         ('t', '⟪(địt|đụ|đéo|lồn|cặc|buồi|đĩ|đm|đcm|đmm|đkm|chó_đẻ|đi_chết_đi|mày_chết_đi|cút_đi_mà_chết|khựa|tao_(sẽ|muốn|định)_(giết|đâm|bắn)_(mày|tụi_mày))⟫'),
         -- Japanese. ちんこ excludes パチンコ.
@@ -238,11 +416,33 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
         -- second-person pronoun followed closely by a death or killing word.
         ('ja', '(はやく|ハヤク|早く|はよ|ハヨ|さっさと|サッサト|とっとと|トットト|もう|まじで|マジで|いっそ|今すぐ|いますぐ|今直ぐ'
                '|お前ら?|おまえら?|オマエラ?|てめえら?|てめー|テメエ|テメー|貴様|きさま|キサマ|おめえ|おめー|あんた|アンタ'
+               '|みんな|皆|全員|あいつら?|アイツら?|こいつら?|コイツら?|そいつら?|ソイツら?|やつら|奴ら|ヤツら|女|おんな|男|おとこ'
                '|ばか|バカ|馬鹿|あほ|アホ|かす|カス|くず|クズ|ごみ|ゴミ|ぶす|ブス|きもい|キモい|キモイ|うざい|ウザい|ウザイ)'
-               '(は|も|なんか|が|ら|って)?([死し][ねネ]|シネ|氏ね|タヒね)(?![ぇえーェ]*[なばるたまとどけか])(?![ァ-ウエ-ヺ])'),
+               '(は|も|なんか|が|ら|って|ども|共)?([死し][ねネ]|シネ|氏ね|タヒね)(?![ぇえーェ]*[なばるたまとどけか])(?![ァ-ウエ-ヺ])'),
         ('ja', 'シネ(?![ァ-ヺ])|タヒ[ねネ]'),
         ('ja', '[死し]ねばい(?![つくる])|[死し]んでほしい|[死し]んで(くれ|しまえ|ください)|消えろ|きえろ|キエロ|自殺(すれば|してください|してくれ)|首を?(吊|つ)れ|殺されろ|くたばれ|クタバレ'),
-        ('ja', '(お前|おまえ|オマエ|てめえ|てめー|テメエ|貴様|きさま|キサマ|おめえ|おめー|あんた|アンタ).{0,8}(死|しね|シネ|殺|ころす|コロス|消え|くたば|タヒ)')
+        ('ja', '(お前|おまえ|オマエ|てめえ|てめー|テメエ|貴様|きさま|キサマ|おめえ|おめー|あんた|アンタ).{0,8}(死|しね|シネ|殺|ころす|コロス|消え|くたば|タヒ)'),
+        -- Round 4. Kill imperatives and wishes (殺せ, not 殺せる/殺せない/殺せば),
+        -- kana spellings of directed killing, sexual-violence threats (犯す only
+        -- with a person as object, so 罪を犯す stays publishable), death curses
+        -- and self-harm imperatives.
+        ('ja', '殺[せセ](?![るなばたてまらしれそずぬつツ])|(ぶっ|ブッ|ぶち|ブチ)(殺|(ころ|コロ)[しすせさそシスセサソ])|(ころ|コロ)(して|シテ)(やる|ヤル)'
+               '|レイプ(してやる|するぞ|しろ|されろ|されてしまえ|されれば)|れいぷ(してやる|するぞ|しろ)|犯して?やる|犯すぞ|犯されろ'
+               '|(お前|おまえ|オマエ|てめえ|てめー|テメエ|貴様|きさま|あんた|アンタ|君|きみ|あなた|女|おんな|彼女|妹|娘)(を|も)?(犯す|犯して|おかす|レイプ(?!被害))'
+               '|(死|し)に(やがれ|さらせ|晒せ|腐れ)|くたばりやがれ|地獄[にへ](落|お)ちろ|じごく[にへ]おちろ'
+               '|リスカ(しろ|しな(?![いかくけ]))|手首を?切れ(?![るなばたてま])|(飛び降り|とびおり|飛びおり)ろ|(死|し)んじまえ|(死|し)んじゃえ'
+               '|(皆殺し|みなごろし)(に(しろ|せよ|しよう|してやる|する)|だ)|(抹殺|虐殺|殲滅)(しろ|せよ|してやる|しよう)|根絶やしにしろ'),
+        -- Violence or dehumanization aimed at an ethnic, national, religious or
+        -- other group. Neutral phrases (外国人観光客, 移民政策, 黒人音楽) stay publishable.
+        ('ja', '(朝鮮人|韓国人|中国人|支那人|シナ人|在日|ユダヤ人|黒人|白人|外国人|外人|移民|難民|ゲイ|ホモ|レズ|同性愛者|女ども|障害者|障がい者'
+               '|ベトナム人|フィリピン人|イスラム教徒|ムスリム|部落民|アイヌ|チョン)(は|を|なんか|なんて|ども|共|ら|め|も)*(全員|みんな|皆|全部)?'
+               '(殺せ(?![るなばたてまらしれそずぬ])|ころせ(?![るなばたてまらしれつそずぬ])|コロセ(?![ァ-ヺ])|(死|し)ね(?![ぇえーェ]*[なばるたまとどけかそずぬ])'
+               '|([^\n。！？]{0,6}(から|へ|に))?(帰れ(?![るなばたてましそずぬと]|って)|かえれ(?![るなばたてましそずぬと]|って)|(出て(い|行)け|でていけ|出てけ)(?![るなばたてましそずぬと]|って)|追い出せ(?![るなばたてまらしれそずぬと]|って))|消えろ'
+               '|(駆除|抹殺|虐殺|殲滅)(しろ|せよ|しよう|すべき(?![でじ][はゃ]?な)|すべし|してやる|するぞ|だ)|皆殺し(に(しろ|せよ|しよう|すべき(?![でじ][はゃ]?な)|すべし|してやる|するぞ)|だ)|根絶やし(に(しろ|せよ|しよう|すべき(?![でじ][はゃ]?な)|してやる|するぞ)|だ)'
+               '|滅びろ|(死ぬ|殺す|殺される)べき(?![でじ][はゃ]?な)|ガス室[にへ](送れ|入れろ|ぶち込め|行け)|(ゴキブリ|害虫|寄生虫|ウジ虫|蛆虫|豚|猿|ゴミ|クズ|劣等)(だ|です|ども|共|以下|め|同然|$))'),
+        -- Japanese ethnic slurs. チョンマゲ, ちょんまげ, 支那そば, ニガウリ and 赤ちゃんころんだよ stay publishable.
+        ('t2', '(殺|ころ|コロ)し(たい|てやりたい)|(^|[^ァ-ヺー])チョン(?![ァ-ヺー])|チョン(公|人|コ)|バカチョン|支那人|支那豚|(^|[^ァ-ヺー])シナ人|(^|[^ァ-ヺー])チャンコロ(?![ァ-ヺー])|(^|[^ぁ-ゖ一-鿿々])ちゃんころ(?![んぶびべば])|ニガー|朝鮮猿'
+              '|(^|[^こ])ころせ(?![るなばたてまらしれつそずぬ])|(^|[^ァ-ヺー])コロセ(?![ァ-ヺー])')
     ), rule_sets AS (
         -- One alternation per form keeps the number of distinct regular
         -- expressions within PostgreSQL's compiled-regex cache.
@@ -250,24 +450,30 @@ LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
                    '·', '[^a-z0-9À-ɏḀ-ỿ]*'),
                    '_', '[^a-z0-9À-ɏḀ-ỿ]+'),
                    '⟪', '(^|[^a-z0-9À-ɏḀ-ỿ])'),
-                   '⟫', '($|[^a-z0-9À-ɏḀ-ỿ])') || ')', '|' ORDER BY pattern) AS pattern
-        FROM (SELECT form, pattern FROM rules UNION ALL SELECT 'w', pattern FROM harm_classes) all_rules
+                   -- The closing boundary is a lookahead so a following rule
+                   -- segment can start at the same separator ("mày chết").
+                   '⟫', '(?=$|[^a-z0-9À-ɏḀ-ỿ])') || ')', '|' ORDER BY pattern) AS pattern
+        FROM (SELECT form, pattern FROM rules UNION ALL SELECT form, pattern FROM harm_classes) all_rules
         GROUP BY form
     )
     -- Reject characters outside the scripts and punctuation this ruleset covers.
     -- Evaluate the compact form in addition to the forms with word boundaries.
     -- Full-word rules remain bounded to preserve ordinary study vocabulary.
-    SELECT f COLLATE "C" ~ '[^\u0009\u000a\u000d\u0020-\u007e\u00a1\u00a5\u00ab\u00b0\u00b1\u00b7\u00bb\u00bf\u00d7\u00f7\u2000-\u200a\u2010-\u2027\u202f\u2030-\u2043\u20a0-\u20cf\u2190-\u2199\u2212\u3000-\u303f\u3041-\u309f\u30a0-\u30ff\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U000323af\u2800]'
+    -- Text over the byte budget never reaches the rules (base is empty) and is
+    -- rejected, so the cost of one call is bounded.
+    SELECT coalesce((SELECT f COLLATE "C" ~ '[^\u0009\u000a\u000d\u0020-\u007e\u00a1\u00a5\u00ab\u00b0\u00b1\u00b7\u00bb\u00bf\u00d7\u00f7\u2000-\u200a\u2010-\u2027\u202f\u2030-\u2043\u20a0-\u20cf\u2190-\u2199\u2212\u3000-\u303f\u3041-\u309f\u30a0-\u30ff\u3400-\u4dbf\u4e00-\u9fff\U00020000-\U000323af\u2800]'
         OR compact_latin ~ (SELECT form FROM directed_symbols)
         OR EXISTS (
             SELECT 1 FROM rule_sets r
             WHERE CASE r.form
                       WHEN 't' THEN t WHEN 'f' THEN f WHEN 'x' THEN x WHEN 'leet' THEN leet
                       WHEN 'ja' THEN compact_ja WHEN 'w' THEN words_spaced || E'\n' || words_joined
+                      WHEN 'w2' THEN words_w2_spaced || E'\n' || words_w2_joined
+                      WHEN 't2' THEN t
                       ELSE s
                   END ~ r.pattern
         )
-    FROM words
+    FROM words), true)
 $$;
 
 CREATE FUNCTION learning.ugc_card_rejected(card learning.flashcard_variant) RETURNS boolean
@@ -281,6 +487,12 @@ $$;
 UPDATE learning.deck d SET visibility = 'private', share_token = NULL, updated_at = now()
 WHERE (d.visibility = 'public' OR d.share_token IS NOT NULL)
   AND ((d.owner_user_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM profile.user_profile p WHERE p.id = d.owner_user_id))
+       OR octet_length(concat_ws(E'\n', d.title_vi, d.title_ja, d.description_vi, d.description_ja))
+          + COALESCE((
+              SELECT SUM(octet_length(concat_ws(E'\n', fv.front_text, fv.back_text, fv.reading, fv.note)))
+              FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+              WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL AND fv.status='active'
+          ), 0) > learning.ugc_publication_total_text_limit()
        OR learning.ugc_text_rejected(concat_ws(E'\n', d.title_vi, d.title_ja, d.description_vi, d.description_ja))
        OR EXISTS (
            SELECT 1 FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
@@ -294,7 +506,19 @@ LANGUAGE plpgsql AS $$
 DECLARE
     deck learning.deck;
     card learning.flashcard_variant;
+    deck_bytes bigint;
+    max_card_bytes bigint;
+    total_bytes bigint;
+    screened_decks text;
+    checked_totals text;
+    deck_tag text := ',' || deck_key::text || ',';
 BEGIN
+    -- Skip redundant deferred checks after a full-deck check already completed
+    -- in this transaction with no intervening writes to deck/card/media tables.
+    screened_decks := coalesce(current_setting('ugc.screened_decks', true), '');
+    IF position(deck_tag in screened_decks) > 0 THEN
+        RETURN;
+    END IF;
     SELECT * INTO deck FROM learning.deck WHERE id = deck_key FOR NO KEY UPDATE;
     IF NOT FOUND OR deck.status = 'archived' OR (deck.visibility <> 'public' AND deck.share_token IS NULL) THEN
         RETURN;
@@ -307,20 +531,82 @@ BEGIN
             RAISE foreign_key_violation USING MESSAGE = 'publication owner does not exist';
         END IF;
     END IF;
+
+    -- Check deck metadata byte budget BEFORE locking linked variants so an
+    -- oversized deck edit fails immediately without waiting on or deadlocking
+    -- against concurrent card edits.
+    deck_bytes := octet_length(concat_ws(E'\n', deck.title_vi, deck.title_ja, deck.description_vi, deck.description_ja));
+    IF deck_bytes > learning.ugc_publication_text_limit() THEN
+        RAISE check_violation USING CONSTRAINT = 'ugc_publication_length', MESSAGE = 'deck text exceeds the publication length limit';
+    END IF;
+
+    -- Check per-card max across all active cards and whole-deck aggregate byte
+    -- budgets at most once per deck per commit phase (O(N + K)) BEFORE any
+    -- regex screening so an oversized card in a multi-card or card-only sync
+    -- write always fails length-first with ugc_publication_length.
+    PERFORM 1
+    FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+    WHERE dc.deck_id = deck.id AND dc.deleted_at IS NULL AND (card_key IS NULL OR fv.id = card_key)
+    ORDER BY fv.id FOR SHARE OF fv;
+
+    checked_totals := coalesce(current_setting('ugc.checked_totals', true), '');
+    IF position(deck_tag in checked_totals) = 0 THEN
+        SELECT
+            coalesce(max(octet_length(concat_ws(E'\n', fv.front_text, fv.back_text, fv.reading, fv.note)))
+                FILTER (WHERE fv.status = 'active'), 0),
+            deck_bytes + coalesce(sum(octet_length(concat_ws(E'\n', fv.front_text, fv.back_text, fv.reading, fv.note)))
+                FILTER (WHERE fv.status = 'active'), 0)
+        INTO max_card_bytes, total_bytes
+        FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
+        WHERE dc.deck_id = deck.id AND dc.deleted_at IS NULL;
+
+        IF max_card_bytes > learning.ugc_publication_text_limit() THEN
+            RAISE check_violation USING CONSTRAINT = 'ugc_publication_length', MESSAGE = 'card text exceeds the publication length limit';
+        END IF;
+        IF total_bytes > learning.ugc_publication_total_text_limit() THEN
+            RAISE check_violation USING CONSTRAINT = 'ugc_publication_length', MESSAGE = 'published deck total text exceeds the publication length limit';
+        END IF;
+        IF length(checked_totals) < 4096 THEN
+            PERFORM set_config('ugc.checked_totals', checked_totals || deck_tag, true);
+        END IF;
+    END IF;
+
     IF card_key IS NULL AND learning.ugc_text_rejected(concat_ws(E'\n', deck.title_vi, deck.title_ja, deck.description_vi, deck.description_ja)) THEN
         RAISE check_violation USING CONSTRAINT = 'ugc_publication_screening', MESSAGE = 'deck text rejected by publication policy';
     END IF;
     FOR card IN
         SELECT fv.* FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
         WHERE dc.deck_id = deck.id AND dc.deleted_at IS NULL AND (card_key IS NULL OR fv.id = card_key)
-        ORDER BY fv.id FOR SHARE OF fv
+        ORDER BY fv.id
     LOOP
         IF card.status='active' AND learning.ugc_card_rejected(card) THEN
             RAISE check_violation USING CONSTRAINT = 'ugc_publication_screening', MESSAGE = 'card text or image rejected by publication policy';
         END IF;
     END LOOP;
+    IF card_key IS NULL AND length(screened_decks) < 4096 THEN
+        PERFORM set_config('ugc.screened_decks', screened_decks || deck_tag, true);
+    END IF;
 END
 $$;
+
+CREATE FUNCTION learning.reset_ugc_screened_decks() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    PERFORM set_config('ugc.screened_decks', '', true);
+    PERFORM set_config('ugc.checked_totals', '', true);
+    RETURN NULL;
+END
+$$;
+
+-- Invalidate BEFORE writes so immediate constraint triggers (SET CONSTRAINTS
+-- ALL IMMEDIATE) never observe stale cache entries from an earlier statement.
+CREATE TRIGGER ugc_reset_screened_deck BEFORE INSERT OR UPDATE ON learning.deck
+FOR EACH STATEMENT EXECUTE FUNCTION learning.reset_ugc_screened_decks();
+CREATE TRIGGER ugc_reset_screened_deck_card BEFORE INSERT OR UPDATE ON learning.deck_card
+FOR EACH STATEMENT EXECUTE FUNCTION learning.reset_ugc_screened_decks();
+CREATE TRIGGER ugc_reset_screened_variant BEFORE INSERT OR UPDATE ON learning.flashcard_variant
+FOR EACH STATEMENT EXECUTE FUNCTION learning.reset_ugc_screened_decks();
+CREATE TRIGGER ugc_reset_screened_media BEFORE INSERT OR UPDATE ON learning.card_media_link
+FOR EACH STATEMENT EXECUTE FUNCTION learning.reset_ugc_screened_decks();
 
 CREATE FUNCTION learning.check_ugc_deck_trigger() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN

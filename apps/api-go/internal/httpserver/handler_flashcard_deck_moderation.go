@@ -165,6 +165,13 @@ func unblockAuthorHandler(store *flashcarddeck.Store, logger *slog.Logger) http.
 }
 
 func writePublicationRejection(w http.ResponseWriter, err error) bool {
+	if flashcarddeck.IsPublicationTooLong(err) {
+		writeJSON(w, http.StatusUnprocessableEntity, map[string]string{
+			"code":  "deck_publication_too_long",
+			"error": "Public deck text is limited to 8192 bytes for the titles and descriptions together, 8192 bytes per card, and 131072 bytes across all text in a published deck. Shorten the text or keep the deck private.",
+		})
+		return true
+	}
 	if !flashcarddeck.IsPublicationRejected(err) {
 		return false
 	}

@@ -380,6 +380,11 @@ func (s *Store) CreateDeck(ctx context.Context, input CreateDeckInput) (*Deck, e
 	if visibility != "public" {
 		visibility = "private"
 	}
+	if visibility == "public" {
+		if err := checkPublicDeckInputLength(input.Name, input.TitleJa, input.Description, input.Cards); err != nil {
+			return nil, err
+		}
+	}
 	tx, err := s.db.Begin(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: begin tx: %w", err)

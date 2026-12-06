@@ -11,12 +11,76 @@ import (
 )
 
 // ErrAuthorBlocked is returned when a viewer has blocked a shared deck's author.
-var ErrAuthorBlocked = errors.New("flashcarddeck: author blocked")
+const (
+	// PublicationTextLimit mirrors learning.ugc_publication_text_limit() (8 KiB).
+	PublicationTextLimit = 8192
+	// PublicationTotalTextLimit mirrors learning.ugc_publication_total_text_limit() (128 KiB).
+	PublicationTotalTextLimit = 131072
+)
+
+var (
+	ErrAuthorBlocked      = errors.New("flashcarddeck: author blocked")
+	ErrPublicationTooLong = errors.New("flashcarddeck: publication text exceeds length limit")
+)
 
 // IsPublicationRejected identifies transactional failures from the publication policy.
 func IsPublicationRejected(err error) bool {
+	return isPublicationCheck(err, "ugc_publication_screening")
+}
+
+// IsPublicationTooLong identifies public deck or card text over the
+// publication byte budget (learning.ugc_publication_text_limit /
+// learning.ugc_publication_total_text_limit).
+func IsPublicationTooLong(err error) bool {
+	return errors.Is(err, ErrPublicationTooLong) || isPublicationCheck(err, "ugc_publication_length")
+}
+
+func concatWSByteLen(parts ...*string) int {
+	total := 0
+	count := 0
+	for _, p := range parts {
+		if p == nil {
+			continue
+		}
+		if count > 0 {
+			total++ // '\n' separator matching PostgreSQL concat_ws(E'\n', ...)
+		}
+		total += len(*p)
+		count++
+	}
+	return total
+}
+
+// checkPublicDeckInputLength rejects oversized public deck creations before
+// executing per-card inserts; the deferred PostgreSQL trigger still enforces
+// the same budgets on final committed state.
+func checkPublicDeckInputLength(name string, titleJa, description *string, cards []DeckCardInput) error {
+	deckBytes := concatWSByteLen(&name, titleJa, description)
+	if deckBytes > PublicationTextLimit {
+		return ErrPublicationTooLong
+	}
+	totalBytes := deckBytes
+	for _, c := range cards {
+		if c.CardID != "" {
+			continue
+		}
+		f := c.FrontText
+		b := c.BackText
+		cardBytes := concatWSByteLen(&f, &b, c.Reading, c.Note)
+		if cardBytes > PublicationTextLimit {
+			return ErrPublicationTooLong
+		}
+		totalBytes += cardBytes
+		if totalBytes > PublicationTotalTextLimit {
+			return ErrPublicationTooLong
+		}
+	}
+	return nil
+}
+
+func isPublicationCheck(err error, constraint string) bool {
 	var pgErr *pgconn.PgError
-	return errors.As(err, &pgErr) && pgErr.Code == "23514" && pgErr.ConstraintName == "ugc_publication_screening"
+	return errors.As(err, &pgErr) && pgErr.Code == "23514" && pgErr.ConstraintName == constraint
 }
 
 // ReportDeck queues a currently public deck for moderation.
