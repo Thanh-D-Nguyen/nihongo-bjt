@@ -26,8 +26,13 @@ func TestDueImageMatchesDeckPrivacy(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() {
-		if _, err := db.Exec(ctx, `DELETE FROM learning.user_flashcard WHERE user_id=$1`, other); err != nil {
-			t.Errorf("cleanup: %v", err)
+		for _, q := range []string{
+			`DELETE FROM learning.user_flashcard WHERE user_id=$1`,
+			`DELETE FROM learning.deck WHERE owner_user_id=$1`,
+		} {
+			if _, err := db.Exec(ctx, q, other); err != nil {
+				t.Errorf("cleanup: %v", err)
+			}
 		}
 		for _, q := range []string{
 			`DELETE FROM learning.user_flashcard WHERE user_id=$1`,
@@ -92,15 +97,24 @@ func TestDueImageMatchesDeckPrivacy(t *testing.T) {
 			if !found {
 				t.Fatal("due card missing")
 			}
-			if _, err := db.Exec(ctx, `UPDATE learning.deck SET visibility='public' WHERE id=$1`, deck.ID); err != nil {
+			// Model a previously saved private copy so the other learner can
+			// review the same card without publishing an unscreened image.
+			copied, err := decks.CreateDeck(ctx, flashcarddeck.CreateDeckInput{UserID: other, Name: "Saved copy"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := db.Exec(ctx, `INSERT INTO learning.deck_card (deck_id,card_id,position) VALUES ($1,$2,0)`, copied.ID, detail.Cards[0].Card.ID); err != nil {
 				t.Fatal(err)
 			}
 			if _, err := db.Exec(ctx, `INSERT INTO learning.user_flashcard(user_id,card_id,updated_at) VALUES ($1,$2,NOW())`, other, detail.Cards[0].Card.ID); err != nil {
 				t.Fatal(err)
 			}
-			otherDeck, err := decks.GetDeck(ctx, other, deck.ID)
+			otherDeck, err := decks.GetDeck(ctx, other, copied.ID)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if otherDeck.Cards[0].Card.PrimaryImage != nil {
+				t.Fatal("pending image was exposed to another learner")
 			}
 			otherCards, err := NewStore(db).GetDueFlashcards(ctx, other, 200)
 			if err != nil {

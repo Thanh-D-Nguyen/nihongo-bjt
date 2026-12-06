@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -11,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcarddeck"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
@@ -92,7 +94,7 @@ func TestUploadedDeckImageRequiresRightsClearance(t *testing.T) {
 		_, _ = db.Exec(ctx, `DELETE FROM media.asset WHERE id=$1`, id)
 	})
 	store := flashcarddeck.NewStore(db)
-	deck, err := store.CreateDeck(ctx, flashcarddeck.CreateDeckInput{UserID: owner, Name: "upload", Visibility: "public", Cards: []flashcarddeck.DeckCardInput{{FrontText: "front", BackText: "back", PrimaryImageAssetID: &id}}})
+	deck, err := store.CreateDeck(ctx, flashcarddeck.CreateDeckInput{UserID: owner, Name: "upload", Cards: []flashcarddeck.DeckCardInput{{FrontText: "front", BackText: "back", PrimaryImageAssetID: &id}}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -118,7 +120,9 @@ func TestUploadedDeckImageRequiresRightsClearance(t *testing.T) {
 			t.Fatalf("image visible to %s = %v, want %v", user, detail.Cards[0].Card.PrimaryImage != nil, visible)
 		}
 	}
-	check(viewer, false)
+	if _, err := store.GetDeck(ctx, viewer, deck.ID); !errors.Is(err, flashcarddeck.ErrNotFound) {
+		t.Fatalf("foreign viewer accessed private image deck: %v", err)
+	}
 	check(owner, true)
 	if got := get("/api/media/"+id+"/stream", false); got != 404 {
 		t.Fatalf("pending public stream=%d", got)
@@ -145,13 +149,13 @@ func TestUploadedDeckImageRequiresRightsClearance(t *testing.T) {
 	if _, err = db.Exec(ctx, `UPDATE media.asset SET rights_status='cleared' WHERE id=$1`, id); err != nil {
 		t.Fatal(err)
 	}
-	check(viewer, true)
+	check(owner, true)
 	if got := get("/api/media/"+id+"/stream", false); got != 200 {
 		t.Fatalf("cleared public stream=%d", got)
 	}
 }
 
-func TestPrivatePreviewPublicDeckDoesNotExposePendingAsset(t *testing.T) {
+func TestImagePublicationRejectsPendingAsset(t *testing.T) {
 	db := testPool(t)
 	ctx := context.Background()
 	owner, other := newUUID(t), newUUID(t)
@@ -170,19 +174,16 @@ func TestPrivatePreviewPublicDeckDoesNotExposePendingAsset(t *testing.T) {
 		_, _ = db.Exec(ctx, `DELETE FROM media.asset WHERE id=$1`, asset)
 	})
 	store := flashcarddeck.NewStore(db)
-	deck, err := store.CreateDeck(ctx, flashcarddeck.CreateDeckInput{UserID: owner, Name: "preview", Visibility: "public", Cards: []flashcarddeck.DeckCardInput{{FrontText: "front", BackText: "back", PrimaryImageAssetID: &asset}}})
+	deck, err := store.CreateDeck(ctx, flashcarddeck.CreateDeckInput{UserID: owner, Name: "preview", Cards: []flashcarddeck.DeckCardInput{{FrontText: "front", BackText: "back", PrimaryImageAssetID: &asset}}})
 	if err != nil {
 		t.Fatal(err)
 	}
-	detail, err := store.GetDeck(ctx, other, deck.ID)
-	if err != nil {
-		t.Fatal(err)
+	public := "public"
+	var pgErr *pgconn.PgError
+	if _, err := store.UpdateDeck(ctx, owner, deck.ID, flashcarddeck.UpdateDeckInput{Visibility: &public}); !errors.As(err, &pgErr) || pgErr.ConstraintName != "ugc_publication_screening" {
+		t.Fatalf("publish image deck: %v", err)
 	}
-	data, err := json.Marshal(detail)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if strings.Contains(string(data), asset) || strings.Contains(string(data), "Bob") {
-		t.Fatalf("pending asset exposed in public deck: %s", data)
+	if _, err := store.GetDeck(ctx, other, deck.ID); !errors.Is(err, flashcarddeck.ErrNotFound) {
+		t.Fatalf("pending image deck became public: %v", err)
 	}
 }

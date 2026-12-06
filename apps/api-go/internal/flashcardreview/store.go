@@ -181,6 +181,9 @@ func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInp
 	}
 	defer tx.Rollback(ctx)
 
+	if err := lockReviewOwner(ctx, tx, userID); err != nil {
+		return err
+	}
 	// Load current state with row lock (including latest review_event timestamp to detect
 	// any legacy SM-2 write that occurred between the FSRS backfill and binary reload).
 	const loadQ = `SELECT uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at,
@@ -268,6 +271,14 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 
 	if err := tx.Commit(ctx); err != nil {
 		return fmt.Errorf("flashcardreview: commit: %w", err)
+	}
+	return nil
+}
+
+// Lock the account before review state so review writes and erasure take locks in the same order.
+func lockReviewOwner(ctx context.Context, tx pgx.Tx, userID string) error {
+	if _, err := tx.Exec(ctx, "SELECT id FROM profile.user_profile WHERE id=$1 FOR KEY SHARE", userID); err != nil {
+		return fmt.Errorf("flashcardreview: lock account: %w", err)
 	}
 	return nil
 }

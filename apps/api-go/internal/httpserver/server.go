@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/go-chi/chi/v5"
@@ -173,6 +174,10 @@ func NewRouter(deps Dependencies) http.Handler {
 			))
 		})
 	}
+	appleTokens, appleConfigErr := newAppleOAuth(deps.Config.AppleOAuthClientSecrets, deps.Config.AppleOAuthTokenKey)
+	if appleConfigErr != nil {
+		deps.Logger.Error("Apple OAuth token configuration invalid", "error", appleConfigErr)
+	}
 	// Native Google sign-in has no browser Origin header; accept JSON only,
 	// require a Google-signed token, and rely on the configured CORS policy.
 	if deps.DBPool != nil && deps.SessionStore != nil {
@@ -183,7 +188,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Post("/api/auth/apple", appleLoginHandler(
 			deps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,
 			deps.Config.CookieSecure, deps.Config.AppleOAuthClientIDs,
-			newAppleJWTVerifier("https://appleid.apple.com/auth/keys", &http.Client{Timeout: 5 * time.Second}).Verify,
+			newAppleJWTVerifier("https://appleid.apple.com/auth/keys", &http.Client{Timeout: 5 * time.Second}).Verify, appleTokens,
 		))
 	}
 	if deps.CredentialStore != nil && deps.RBACStore != nil && deps.SessionStore != nil {
@@ -219,7 +224,7 @@ func NewRouter(deps Dependencies) http.Handler {
 				deps.DBPool, deps.SessionStore, deps.RateLimiter, deps.Logger,
 			))
 			lr.With(authn.LearnerGuard(deps.SessionStore, guardCfg)).Post("/api/auth/delete", deleteAccountHandler(
-				deps.DBPool, deps.RateLimiter, deps.Logger,
+				deps.DBPool, deps.RateLimiter, deps.Logger, appleTokens,
 			))
 		})
 	}
@@ -1437,7 +1442,7 @@ func NewRouter(deps Dependencies) http.Handler {
 			ar.With(authz.RequireAnyPermission(deps.RBACStore, privacyManagers), authn.CSRFGuard(csrfCfg)).Patch("/api/admin/privacy/requests/{id}/acknowledge", adminPrivacyRequestAcknowledgeHandler(deps.DBPool, deps.Logger))
 			ar.With(authz.RequireAnyPermission(deps.RBACStore, privacyManagers), authn.CSRFGuard(csrfCfg)).Post("/api/admin/privacy/requests/{id}/fulfill", adminPrivacyRequestFulfillHandler(deps.DBPool, deps.Logger))
 			ar.With(authz.RequireAnyPermission(deps.RBACStore, privacyManagers), authn.CSRFGuard(csrfCfg)).Post("/api/admin/privacy/requests/{id}/reject", adminPrivacyRequestRejectHandler(deps.DBPool, deps.Logger))
-			ar.With(authz.RequireAnyPermission(deps.RBACStore, privacyManagers), authn.CSRFGuard(csrfCfg)).Post("/api/admin/privacy/requests/{id}/erasure-confirm", adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger))
+			ar.With(authz.RequireAnyPermission(deps.RBACStore, privacyManagers), authn.CSRFGuard(csrfCfg)).Post("/api/admin/privacy/requests/{id}/erasure-confirm", adminPrivacyErasureConfirmHandler(deps.DBPool, deps.Logger, appleTokens))
 
 			// P1-A16: Admin Cardgen — Rules + Jobs (7 routes)
 			ar.Get("/api/admin/cardgen/rules", adminCardgenRulesListHandler(deps.DBPool, deps.Logger))
@@ -1565,7 +1570,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Group(func(lr chi.Router) {
 			lr.Use(learnerGuard)
 			lr.Use(authn.CSRFGuard(csrfCfg))
-			lr.Delete("/api/auth/identities/{id}", deleteLearnerIdentityHandler(deps.DBPool, deps.Logger))
+			lr.Delete("/api/auth/identities/{id}", deleteLearnerIdentityHandler(deps.DBPool, deps.Logger, appleTokens))
 		})
 	}
 	// P0-L1: Placement test — learner session-guarded; CSRF for writes.
@@ -1681,6 +1686,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		learnerGuard := authn.LearnerGuard(deps.SessionStore, guardCfg)
 		r.Group(func(lr chi.Router) {
 			lr.Use(learnerGuard)
+			lr.Get("/api/flashcards/author-blocks", listAuthorBlocksHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Get("/api/flashcards/decks", listDecksHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Get("/api/flashcards/decks/{deckId}", getDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Get("/api/flashcards/sync/changes", syncPullChangesHandler(deps.FlashcardDeckStore, deps.Logger))
@@ -1693,6 +1699,10 @@ func NewRouter(deps Dependencies) http.Handler {
 			lr.Put("/api/flashcards/sync/decks/{deckId}", syncUpsertDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Delete("/api/flashcards/decks/{deckId}", archiveDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/archive", archiveDeckHandler(deps.FlashcardDeckStore, deps.Logger))
+			lr.Post("/api/public/decks/{token}/report", reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportSharedDeck))
+			lr.Post("/api/public/decks/{token}/block-author", blockSharedDeckAuthorHandler(deps.FlashcardDeckStore, deps.Logger))
+			lr.Post("/api/flashcards/cards/{cardId}/report", reportUGCHandler(deps.FlashcardDeckStore, deps.Logger, reportCard))
+			lr.Delete("/api/flashcards/author-blocks/{authorId}", unblockAuthorHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/report", reportDeckHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/block-author", blockDeckAuthorHandler(deps.FlashcardDeckStore, deps.Logger))
 			lr.Post("/api/flashcards/decks/{deckId}/share", shareDeckHandler(deps.FlashcardDeckStore, deps.Logger))
@@ -2001,7 +2011,12 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Get("/api/public/shares/{token}", getPublicShareHandler(deps.DBPool, deps.Logger))
 	}
 	if deps.FlashcardDeckStore != nil {
-		r.Get("/api/public/decks/{token}", getPublicDeckHandler(deps.FlashcardDeckStore, deps.Logger))
+		preview := getPublicDeckHandler(deps.FlashcardDeckStore, deps.Logger)
+		if deps.SessionStore != nil {
+			r.With(authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)).Get("/api/public/decks/{token}", preview)
+		} else {
+			r.Get("/api/public/decks/{token}", preview)
+		}
 	}
 
 	// P0-L5 Final Batch: Media search/proxy/presign/complete — learner session-guarded; CSRF for writes.
@@ -2145,9 +2160,16 @@ func slogMiddleware(logger *slog.Logger) func(http.Handler) http.Handler {
 			start := time.Now()
 			ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
 			next.ServeHTTP(ww, r)
+			path := r.URL.Path
+			for _, prefix := range []string{"/api/public/decks/", "/api/flashcards/decks/clone/"} {
+				if strings.HasPrefix(path, prefix) {
+					path = prefix + "{token}"
+					break
+				}
+			}
 			logger.LogAttrs(r.Context(), slog.LevelInfo, "request",
 				slog.String("method", r.Method),
-				slog.String("path", r.URL.Path),
+				slog.String("path", path),
 				slog.Int("status", ww.Status()),
 				slog.Duration("duration", time.Since(start)),
 				slog.Int("bytes", ww.BytesWritten()),

@@ -84,7 +84,7 @@ func TestPublicSharedDeckPreviewMatchesLearnerTokenContract(t *testing.T) {
 			t.Fatalf("sample card %d missing front/reading: %+v", i, sample)
 		}
 	}
-	if strings.Contains(response.Body.String(), "private-answer") || strings.Contains(response.Body.String(), "ownerUserId") || strings.Contains(response.Body.String(), "shareToken") {
+	if strings.Contains(response.Body.String(), "private-answer") || strings.Contains(response.Body.String(), "ownerUserId") || strings.Contains(response.Body.String(), userID) || strings.Contains(response.Body.String(), "authorId") || strings.Contains(response.Body.String(), "shareToken") {
 		t.Fatalf("public preview leaked a private answer or owner field: %s", response.Body.String())
 	}
 

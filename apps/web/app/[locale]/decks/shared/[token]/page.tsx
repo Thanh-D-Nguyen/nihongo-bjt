@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { cookies } from "next/headers";
 import { getServerApiBaseUrl } from "@/lib/server-api-url";
 
 interface DeckPreview {
@@ -19,9 +20,14 @@ interface PageProps {
 async function fetchPreview(token: string): Promise<DeckPreview | null> {
   const base = getServerApiBaseUrl();
   try {
+    const session = (await cookies()).get("bjt_web_session");
     const res = await fetch(
       `${base}/api/public/decks/${encodeURIComponent(token)}`,
-      { cache: "no-store" }
+      {
+        cache: "no-store",
+        redirect: "error",
+        headers: session ? { Cookie: `bjt_web_session=${session.value}` } : undefined,
+      }
     );
     if (!res.ok) return null;
     return (await res.json()) as DeckPreview;

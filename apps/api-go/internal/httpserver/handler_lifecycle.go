@@ -652,7 +652,12 @@ func deleteAccountHandler(
 	db *pgxpool.Pool,
 	rateLimiter *authn.RateLimiter,
 	logger *slog.Logger,
+	tokenServices ...*appleOAuth,
 ) http.HandlerFunc {
+	var oauth *appleOAuth
+	if len(tokenServices) > 0 {
+		oauth = tokenServices[0]
+	}
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodPost {
 			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -673,7 +678,11 @@ func deleteAccountHandler(
 		}
 
 		// Delete user (CASCADE handles sessions/credentials).
-		if err := deleteUserProfile(ctx, db, identity.UserID); err != nil {
+		if err := deleteUserProfile(ctx, db, identity.UserID, oauth); err != nil {
+			if errors.Is(err, errAppleRevocationUnavailable) {
+				writeJSONError(w, "Apple token revocation temporarily unavailable", http.StatusServiceUnavailable)
+				return
+			}
 			logger.Error("delete-account: delete failed", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
@@ -748,23 +757,33 @@ func disableUserProfile(ctx context.Context, db *pgxpool.Pool, userID string) er
 	return nil
 }
 
-func deleteUserProfile(ctx context.Context, db *pgxpool.Pool, userID string) error {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
+func deleteUserProfile(ctx context.Context, db *pgxpool.Pool, userID string, oauth *appleOAuth) error {
+	ctx, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-
 	tx, err := db.Begin(ctx)
 	if err != nil {
-		return fmt.Errorf("begin delete user profile tx: %w", err)
+		return fmt.Errorf("begin account deletion: %w", err)
 	}
 	defer tx.Rollback(ctx)
 
-	if _, err := tx.Exec(ctx, `DELETE FROM learning.client_review_attempt WHERE user_id = $1`, userID); err != nil {
+	var id string
+	err = tx.QueryRow(ctx, `SELECT id FROM profile.user_profile WHERE id=$1 FOR UPDATE`, userID).Scan(&id)
+	if errors.Is(err, pgx.ErrNoRows) {
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("lock account for deletion: %w", err)
+	}
+	if err := oauth.revokeStored(ctx, tx, id, nil); err != nil {
+		return err
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM learning.client_review_attempt WHERE user_id = $1`, id); err != nil {
 		return fmt.Errorf("delete learner review attempts: %w", err)
 	}
-	if _, err := tx.Exec(ctx, `DELETE FROM learning.deck_sync_mutation WHERE user_id = $1`, userID); err != nil {
+	if _, err := tx.Exec(ctx, `DELETE FROM learning.deck_sync_mutation WHERE user_id = $1`, id); err != nil {
 		return fmt.Errorf("delete learner deck sync mutations: %w", err)
 	}
-	if _, err := tx.Exec(ctx, `DELETE FROM profile.user_profile WHERE id = $1`, userID); err != nil {
+	if _, err := tx.Exec(ctx, `DELETE FROM profile.user_profile WHERE id = $1`, id); err != nil {
 		return fmt.Errorf("delete user profile: %w", err)
 	}
 	if err := tx.Commit(ctx); err != nil {

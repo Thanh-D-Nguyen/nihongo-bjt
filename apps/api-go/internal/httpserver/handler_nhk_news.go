@@ -416,6 +416,9 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 			return
 		}
 		if err := tx.Commit(r.Context()); err != nil {
+			if writePublicationRejection(w, err) {
+				return
+			}
 			logger.Error("commit NHK flashcard save", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return

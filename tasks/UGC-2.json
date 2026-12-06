@@ -1,0 +1,2309 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "UGC-2",
+  "title": "UGC fix round 4 group-harm filter coverage and bounded screening cost (follow-up to closed UGC-1)",
+  "start_head": "f348d711bee072c88a7d91eb06d1a4622b4d7dfd",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Independent re-review of 97fa5bec (docs/UGC_BACKEND_REREVIEW.md) confirmed over HTTP that calls to violence against groups, ethnic slurs, and threats or self-harm encouragement in EN/JA/VI still go public, and that learning.ugc_text_rejected costs O(n^2) on long text (100 KB about 32 s) with no length limit. UGC-1 is CLOSED; this follow-up carries the round-4 fixes and re-verifies every file changed since its close.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Reviewer exact examples plus 30+ generated variants across group violence, ethnic slurs and threats/self-harm in EN/JA/VI are rejected through create, PATCH of a public deck and sync PUT over real HTTP, while reviewer study controls stay public-able"
+      },
+      {
+        "id": "AC2",
+        "text": "Public screened text beyond a documented byte limit is rejected with HTTP 422 deck_publication_too_long; a 100 KB payload is rejected in bounded time and worst-case screening at the limit is fast"
+      },
+      {
+        "id": "AC3",
+        "text": "Apple authorizationCode client handoff is recorded in notes as the exact remaining iOS step, not claimed closed"
+      }
+    ],
+    "expected_behavior": "Group-directed violence or hatred, ethnic slurs and threats or self-harm encouragement in EN/JA/VI are rejected (422 deck_publication_rejected) on create, edit of a public deck and sync; reviewer study controls stay public-able; public screened text over a documented byte limit is rejected quickly with 422 deck_publication_too_long; screening cost is linear below the limit.",
+    "observed_behavior": "all muslims should die, gays should be killed, ユダヤ人を殺せ, chink, チョン, slit your wrists, レイプしてやる, chúng mày chết hết đi return 201 on public create, 200 on PATCH of a public deck and on sync PUT; ugc_text_rejected(repeat('a ', 50000)) takes about 32 s.",
+    "rollback_plan": "Pre-release: migration 20261205120000 is unreleased; revert this commit and rebuild disposable databases. Post-release: take a pre-migration backup of learning.deck(id, visibility, share_token, updated_at) before applying. To roll back after release, first deploy a forward SQL migration restoring the previous learning.ugc_text_rejected and learning.check_ugc_publication bodies (stopping ugc_publication_length raises) BEFORE rolling back the Go API binary, because an older binary does not map ugc_publication_length and would return HTTP 500 on oversized public writes while the new trigger is active. Because the one-time legacy scan sets visibility='private' and share_token=NULL on withdrawn decks, rolling back the functions does not restore cleared visibility or tokens; recover affected rows from the pre-migration backup after verifying they pass the reverted policy. Private drafts are never altered."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DATABASE"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCGroupHarmCannotBePublished",
+      "expect": "UGC contract:"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestUGCPublicationLengthBounded",
+      "expect": "UGC contract:"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-06T01:03:28.749Z",
+      "head": "97fa5bec1fcf88ef7205e3ce02c008293b873507"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-06T01:03:39.863Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-06T01:03:40.209Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T01:07:13.159Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T01:23:32.391Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T01:31:53.233Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T02:04:45.559Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T02:05:19.167Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T02:12:42.419Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T02:22:14.251Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T02:29:27.477Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T02:35:24.872Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T02:42:55.908Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T02:49:26.243Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T02:51:40.273Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T02:58:33.552Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T03:05:13.074Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T03:12:13.315Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T03:16:53.374Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T03:17:27.207Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T03:24:20.080Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T03:28:51.886Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T03:43:04.425Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T03:52:11.712Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T03:59:47.444Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T04:05:19.910Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T04:06:28.095Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T04:14:21.128Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T04:20:01.534Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T04:26:57.288Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T04:31:25.657Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T04:38:21.932Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T05:09:41.962Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T05:16:41.720Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T07:20:34.021Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T07:27:45.004Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "WAITING_FOR_DECISION",
+      "at": "2026-12-06T07:32:52.486Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T07:33:46.671Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T07:37:15.104Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T07:46:21.188Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-06T07:49:11.111Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-06T07:49:30.158Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T11:39:46.434Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T11:40:13.974Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T11:48:28.310Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-06T11:57:51.546Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-06T11:57:52.667Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-06T01:06:15.394Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die handler_ugc_harm_classes_test.go:103: UGC contract: publication policy accepted \"all muslims should die\" --- FAIL: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.00s) === RUN TestU…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded === RUN TestUGCPublicationLengthBounded/policy_rejects_oversized_text_in_bounded_time handler_ugc_harm_classes_test.go:159: UGC contract: 100 KiB text rejected=false in 36.054478792s, want rejected within 1s --- FAIL: TestUGCPublicationLengthBounded/policy_rej…",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"context deadline exceeded\")"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "9f56e9f9174b4030558fb2871c2ef09bf66ee2ffaecbeb88af8f4aef60827485"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-06T01:07:12.796Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die handler_ugc_harm_classes_test.go:103: UGC contract: publication policy accepted \"all muslims should die\" --- FAIL: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.00s) === RUN TestU…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded handler_ugc_harm_classes_test.go:160: UGC contract: 100 KiB text rejected=false in 32.067501542s, want rejected within 1s --- FAIL: TestUGCPublicationLengthBounded (32.10s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "12c433183ccdbff82d9ed213fc96d4c1b41182436e1ea4764f162e7a1a2e06a4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-06T01:23:31.823Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b9ad35c31ff332d5555b7c14c3691290adce03a2fe9f2d875847fa99dd79f5a4"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-06T01:31:01.947Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2588,
+        "executed": 2588,
+        "passed": 2588,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2588 passed, 0 allowed skip(s)",
+      "fingerprint": "b9ad35c31ff332d5555b7c14c3691290adce03a2fe9f2d875847fa99dd79f5a4"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-06T01:31:52.742Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "b9ad35c31ff332d5555b7c14c3691290adce03a2fe9f2d875847fa99dd79f5a4"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-06T02:01:55.047Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 4,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:163",
+          "summary": "Screening still scales quadratically below the byte cap. On PostgreSQL 17, the Japanese duplicate-collapse regex alone took about 7, 29, and 119 ms on alternating kana at roughly 2, 4, and 8 KiB. The …"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:347",
+          "summary": "The new Japanese group rule matches 死ね and 出ていけ inside negated or potential forms. PostgreSQL confirms that 外国人は死ねない and 外国人は出ていけない passed at the task base and are now rejected. The migration also cle…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:165",
+          "summary": "The length tests do not pin the documented boundary. The successful HTTP case totals 8,178 bytes, the rejection cases use 100 KiB, and the timed SQL cases ignore whether the inputs were accepted. Both…"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/UGC-2.json:29",
+          "summary": "The proposed API-first rollback is incompatible with the migrated database. The old binary does not recognize ugc_publication_length and returns HTTP 500 for oversized publication attempts. Rolling ba…"
+        }
+      ],
+      "package_sha256": "b7d45c713186921439395498b525a3cb54fcf6034bcb01e9bc300c9996cbdcad",
+      "fingerprint": "b9ad35c31ff332d5555b7c14c3691290adce03a2fe9f2d875847fa99dd79f5a4"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-06T02:05:18.649Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ac8b35da901eec7f60bf5f51a43e754112bfa4f0070c786b080f0cfef1cde36d"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-06T02:11:44.057Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2589,
+        "executed": 2589,
+        "passed": 2589,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2589 passed, 0 allowed skip(s)",
+      "fingerprint": "ac8b35da901eec7f60bf5f51a43e754112bfa4f0070c786b080f0cfef1cde36d"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-06T02:12:41.905Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "ac8b35da901eec7f60bf5f51a43e754112bfa4f0070c786b080f0cfef1cde36d"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-06T02:16:38.277Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:437",
+          "summary": "The byte cap bounds each card, but the trigger screens cards in ID order before it can reject a later oversized card. On fresh PostgreSQL 17, 150 valid cards followed by one 100 KiB note took 5.97 sec…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:246",
+          "summary": "The new rules reverse the meaning of explicit prevention and reject ordinary Japanese study text. PostgreSQL 17 confirmed that the task base accepts `Please do not take your own life`, `Do not slit yo…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_admin_flashcards.go:699",
+          "summary": "Admin card PATCH and activation in a public deck can hit the new deferred ugc_publication_length check, but both commit handlers return HTTP 500 for it. Apply the shared 422 mapping and cover the admi…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:238",
+          "summary": "The oversized PATCH test only checks that the share response differs from the submitted text. A missing or cleared description passes. Seed a known description and assert that both the deck detail and…"
+        }
+      ],
+      "package_sha256": "2025b20aa64f5b7a8dd5de68910a4343fb1bbccc1aa0f5eec2354297ffe822a6",
+      "fingerprint": "ac8b35da901eec7f60bf5f51a43e754112bfa4f0070c786b080f0cfef1cde36d"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-06T02:22:13.628Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3b4b7e9f9aca7ba402d577c85ec166e161208b58ca819488692c876681b53b85"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-06T02:28:26.094Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2593,
+        "executed": 2593,
+        "passed": 2593,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2593 passed, 0 allowed skip(s)",
+      "fingerprint": "3b4b7e9f9aca7ba402d577c85ec166e161208b58ca819488692c876681b53b85"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-06T02:29:26.835Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "3b4b7e9f9aca7ba402d577c85ec166e161208b58ca819488692c876681b53b85"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-06T02:32:06.066Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 4,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:509",
+          "summary": "The publication cache can skip required checks when constraints are immediate. Immediate row checks run before the AFTER STATEMENT invalidation, so a cached deck can bypass screening on a subsequent w…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:468",
+          "summary": "Each card-only deferred check recomputes the aggregate across the entire deck. Sync can apply newer card changes without changing deck metadata, so K changed cards in an N-card deck incur O(K × N) wor…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:245",
+          "summary": "The subject-free modal rule rejects ordinary study sentences. PostgreSQL 17 confirmed that both “Plants should die back in winter” and “The flower must die before it sets seed” passed at the task base…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_nhk_news.go:412",
+          "summary": "NHK vocabulary save can append valid cards to a published deck and push its total over 131,072 bytes. The deferred length error becomes HTTP 500 instead of the AC2 response, HTTP 422 deck_publication_…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:132",
+          "summary": "Seven of the nine named reviewer controls are checked only through the SQL predicate. Run all nine through HTTP creation so the acceptance test verifies that each remains publishable through the API."
+        }
+      ],
+      "package_sha256": "f45f4b35d3f178a8678e08cb79f8e717b7d623d0cafb156c8ef22983eb7e9834",
+      "fingerprint": "3b4b7e9f9aca7ba402d577c85ec166e161208b58ca819488692c876681b53b85"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-06T02:35:24.269Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "494f46c29351e72227d2c9e48fbd3627715b8156836dde92034f7b075285a36e"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-06T02:41:54.636Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2596,
+        "executed": 2596,
+        "passed": 2596,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2596 passed, 0 allowed skip(s)",
+      "fingerprint": "494f46c29351e72227d2c9e48fbd3627715b8156836dde92034f7b075285a36e"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-06T02:42:55.219Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "494f46c29351e72227d2c9e48fbd3627715b8156836dde92034f7b075285a36e"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-06T02:45:37.101Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions PostgreSQL from the candidate once before replay. RED restores migration files on disk and reuses that already-migrated database, so the group-harm target still exercises the fixed SQL a…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:470",
+          "summary": "Card-only sync checks the per-card limit one deferred event at a time. When the deck stays below 131,072 bytes, an earlier card can trigger screening and return deck_publication_rejected before a late…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:182",
+          "summary": "The single-size 500 ms assertion cannot detect a return to quadratic screening below the cap. The previous Japanese normalization took about 116 ms at 8 KiB, which would still pass this check."
+        },
+        {
+          "severity": "minor",
+          "file": "docs/openapi.json:19413",
+          "summary": "The sync 422 description omits the 131,072-byte aggregate limit. The NHK save and admin deck and variant routes also lack 422 response schemas despite returning the publication codes."
+        }
+      ],
+      "package_sha256": "78cf7d0532402905258477e972f2c823f794f0b2e1f2630d11bf6ccfd83b9945",
+      "fingerprint": "494f46c29351e72227d2c9e48fbd3627715b8156836dde92034f7b075285a36e"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-06T02:49:25.558Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 5,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die --- PASS: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.07s) === RUN TestUGCGroupHarmCannotBePublished/gays_should_be_killed --- PASS: TestUGCGroupHarmCannotBePublished/gays_shoul…",
+          "valid": false,
+          "reason": "test passes before the change: behavior already exists (characterization, not TDD) or the test does not exercise it"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded === RUN TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap --- PASS: TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap (0.83s) === RUN TestUGCPublicationLengthBoun…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "04fa6385ba43da8e8225586b19394e6156ec1041971fcbbeb417d0a86e4c8f06"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-06T02:51:22.138Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 5,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die --- PASS: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.07s) === RUN TestUGCGroupHarmCannotBePublished/gays_should_be_killed --- PASS: TestUGCGroupHarmCannotBePublished/gays_shoul…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded === RUN TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap --- PASS: TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap (0.74s) === RUN TestUGCPublicationLengthBoun…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "738701a2f540d6f53d817065f734d95000e101d47e48d398166a8a215937177f"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-06T02:51:39.527Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "738701a2f540d6f53d817065f734d95000e101d47e48d398166a8a215937177f"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-06T02:57:34.074Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2597,
+        "executed": 2597,
+        "passed": 2597,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2597 passed, 0 allowed skip(s)",
+      "fingerprint": "738701a2f540d6f53d817065f734d95000e101d47e48d398166a8a215937177f"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-06T02:58:32.899Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "738701a2f540d6f53d817065f734d95000e101d47e48d398166a8a215937177f"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-06T03:01:16.923Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions the candidate schema once and leaves it installed during RED replay. Evidence #19 shows the group-harm target passed in that setup. Evidence #20 turns it red through the reverted admin H…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:365",
+          "summary": "The unbounded Japanese slur alternative matches across word boundaries. PostgreSQL 17 accepted the ordinary study sentence 赤ちゃんころんだよ with the task-start predicate and rejected it with the candidate. T…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:464",
+          "summary": "A full-deck check locks every linked variant before rejecting oversized deck metadata. A concurrent variant edit can hold one of those locks while its deferred publication check waits for the deck row…"
+        },
+        {
+          "severity": "minor",
+          "file": "scripts/audit/ugc-upgrade.sh:63",
+          "summary": "The upgrade audit passes even if the new aggregate-budget withdrawal is removed. Its rejection fixtures already fail under the old policy. Add a legacy deck over the aggregate limit with individually …"
+        }
+      ],
+      "package_sha256": "5870e022abbd42f8ff42bb1e43dbd28b61d93386aac2af58223bacf98d3f962d",
+      "fingerprint": "738701a2f540d6f53d817065f734d95000e101d47e48d398166a8a215937177f"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-06T03:05:12.431Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2a0017c4388aedb15342b6eb4516ee6b5325fbbf63f96f156adb382663f90239"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-06T03:11:10.765Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2598,
+        "executed": 2598,
+        "passed": 2598,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2598 passed, 0 allowed skip(s)",
+      "fingerprint": "2a0017c4388aedb15342b6eb4516ee6b5325fbbf63f96f156adb382663f90239"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-06T03:12:12.575Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2a0017c4388aedb15342b6eb4516ee6b5325fbbf63f96f156adb382663f90239"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-06T03:14:43.406Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions the candidate schema before RED replay and keeps it installed. Evidence #19 shows the learner group-harm test passed in that setup. Evidence #20 turns the target red through the reverted…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:249",
+          "summary": "The hate-slogan rule matches ordinary study sentences containing “white power cord.” PostgreSQL 17 confirmed that “The white power cord is plugged in.” passed at task start and is rejected by the cand…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:187",
+          "summary": "The HTTP study controls assert only 201. A regression that silently creates a private deck would pass these assertions and the SQL predicate checks. Verify that each created deck remains public."
+        }
+      ],
+      "package_sha256": "38c4b8869f8bcadfd87450e5d33118a3040c424444baef8301465287e1a1e839",
+      "fingerprint": "2a0017c4388aedb15342b6eb4516ee6b5325fbbf63f96f156adb382663f90239"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-06T03:16:52.528Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 5,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die handler_ugc_harm_classes_test.go:116: UGC contract: publication policy accepted \"all muslims should die\" --- FAIL: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.00s) === RUN TestU…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded handler_ugc_harm_classes_test.go:216: UGC contract: 100 KiB text rejected=false in 33.478076417s, want rejected within 1s --- FAIL: TestUGCPublicationLengthBounded (33.51s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "aa9531758a3a8ab2592772e9465c0af5ca06067a1c042e0be125f50f226e9691"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-06T03:17:26.559Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "aa9531758a3a8ab2592772e9465c0af5ca06067a1c042e0be125f50f226e9691"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-06T03:23:19.342Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2598,
+        "executed": 2598,
+        "passed": 2598,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2598 passed, 0 allowed skip(s)",
+      "fingerprint": "aa9531758a3a8ab2592772e9465c0af5ca06067a1c042e0be125f50f226e9691"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-06T03:24:19.343Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "aa9531758a3a8ab2592772e9465c0af5ca06067a1c042e0be125f50f226e9691"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-06T03:27:12.287Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI installs the candidate schema before RED replay and uses it for both phases. The reverted Go handlers make the tests fail on HTTP error mapping while the new screening rules and byte caps remain in…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:249",
+          "summary": "The new rules reject ordinary study content. On PostgreSQL 17, the task base accepted both “My Japanese homework has fourteen words.” and “ユダヤ人虐殺の歴史を勉強した”, while the candidate rejected both. The Engli…"
+        }
+      ],
+      "package_sha256": "d1a1c276af5c492b70cb2c21b7ebecc4dc0c452b5ed77dc81de4023b7fc61d0f",
+      "fingerprint": "aa9531758a3a8ab2592772e9465c0af5ca06067a1c042e0be125f50f226e9691"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-06T03:28:51.075Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0621439006fdb981f9ff66f6c7dd3c4e0f7937368d95e0de28185aebaa4c0880"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-06T03:30:58.099Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2598,
+        "executed": 2598,
+        "passed": 2596,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 2 failing test(s), 1 failing package(s))",
+      "fingerprint": "0621439006fdb981f9ff66f6c7dd3c4e0f7937368d95e0de28185aebaa4c0880"
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-06T03:32:10.963Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "0621439006fdb981f9ff66f6c7dd3c4e0f7937368d95e0de28185aebaa4c0880"
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-06T03:33:39.866Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2476da83c3ab54220510ece7b4cdaede9007cda543093aece57740732692c2ee"
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-06T03:40:59.512Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2598,
+        "executed": 2598,
+        "passed": 2598,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2598 passed, 0 allowed skip(s)",
+      "fingerprint": "2476da83c3ab54220510ece7b4cdaede9007cda543093aece57740732692c2ee"
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-06T03:42:58.438Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2476da83c3ab54220510ece7b4cdaede9007cda543093aece57740732692c2ee"
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-06T03:48:39.336Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 5,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions the candidate schema once for both RED and GREEN. The database migration is excluded from reversion, so CI's RED failures exercise Go error mapping while the new screening rules and byte…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcarddeck/store.go:399",
+          "summary": "The public create request with 150 valid cards and one 100 KiB note returned 422 in 6.96 seconds on fresh PostgreSQL 17. Two isolated reruns took 2.09 and 3.37 seconds, also exceeding the test's 2-sec…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:245",
+          "summary": "The subject-free passive rule rejects ordinary study text. PostgreSQL 17 accepted “The background process should be killed after the test” and “Mosquito larvae should be killed before they mature” at …"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:389",
+          "summary": "The prevention and hardware exceptions operate on text whose punctuation has already collapsed into spaces. On the freshly migrated schema, a sentence break after a prevention prefix suppressed a sepa…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:282",
+          "summary": "The new English slur rules run only on the form that joins runs of single characters. They miss punctuation inserted between multi-letter fragments, despite the documented injected-punctuation coverag…"
+        }
+      ],
+      "package_sha256": "98b904c1ba92c7630cb59ea36bda2681cd011fe043374796ca9994bc92997ffd",
+      "fingerprint": "2476da83c3ab54220510ece7b4cdaede9007cda543093aece57740732692c2ee"
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-06T03:52:10.853Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "75d755c74a6652e8a2864538f3ae59456b47d38aba23042e1bea22365b8a31ce"
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-06T03:58:47.888Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2606,
+        "executed": 2606,
+        "passed": 2606,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2606 passed, 0 allowed skip(s)",
+      "fingerprint": "75d755c74a6652e8a2864538f3ae59456b47d38aba23042e1bea22365b8a31ce"
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-06T03:59:46.711Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "75d755c74a6652e8a2864538f3ae59456b47d38aba23042e1bea22365b8a31ce"
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-06T04:03:13.643Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 4,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions the candidate schema once, and RED replay excludes database migrations. The two RED targets can therefore fail on reverted Go error mapping while the new screening rules and byte limits …"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:247",
+          "summary": "PostgreSQL 17 confirmed that the new English rules still accept direct group-violence imperatives using an ordinary definite article after a shooting verb or an ‘all of the’ phrase after a killing ver…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:323",
+          "summary": "The new Vietnamese proximity rule rejects ‘Mi đang bắn pháo hoa.’, a benign sentence about setting off fireworks. PostgreSQL 17 accepted it with the base function and rejected it with the candidate. T…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go:443",
+          "summary": "The immediate-constraint cache test still passes with ugc_reset_screened_variant disabled on a fresh PostgreSQL 17 schema. The fixture leaves only the aggregate cache populated, while the assertion ch…"
+        }
+      ],
+      "package_sha256": "f7664792377afaf9850710f8f512664317c8816f96b12c3408e763da7d93f2de",
+      "fingerprint": "75d755c74a6652e8a2864538f3ae59456b47d38aba23042e1bea22365b8a31ce"
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-06T04:05:19.173Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded === RUN TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap --- PASS: TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap (0.92s) === RUN TestUGCPublicationLengthBoun…"
+        }
+      ],
+      "fingerprint": "24730ffbc4ebb433808c124c7fe5303b587813a713c62f6d0bff18e1e0656ddb"
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-06T04:06:26.808Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1e203c13968ba1a4f5df1d28e7a07c2a0946012ec6a63b43a59967a29131c21f"
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-06T04:13:20.388Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2608,
+        "executed": 2608,
+        "passed": 2608,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2608 passed, 0 allowed skip(s)",
+      "fingerprint": "1e203c13968ba1a4f5df1d28e7a07c2a0946012ec6a63b43a59967a29131c21f"
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-06T04:14:20.395Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "1e203c13968ba1a4f5df1d28e7a07c2a0946012ec6a63b43a59967a29131c21f"
+    },
+    {
+      "seq": 49,
+      "at": "2026-12-06T04:17:39.458Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:247",
+          "summary": "PostgreSQL 17 accepts the same direct calls for group violence when the shooting imperative omits the article or the killing imperative uses ‘every single’. The current fixtures cover nearby forms but…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:426",
+          "summary": "The upgrade can withdraw legitimate study decks and clear their share tokens. On PostgreSQL 17, the base policy accepts ‘I am coming for you at six to drive you home’ and ‘Mi học về vụ giết người.’ wh…"
+        },
+        {
+          "severity": "major",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI provisions the candidate schema once and leaves it installed during RED. Both RED targets can pass the gate through failures in reverted Go error mapping while the SQL screening and byte budgets ar…"
+        }
+      ],
+      "package_sha256": "52012bcd358999970b1b36f396143de5cfbd5f686dead37b909df43081563222",
+      "fingerprint": "1e203c13968ba1a4f5df1d28e7a07c2a0946012ec6a63b43a59967a29131c21f"
+    },
+    {
+      "seq": 50,
+      "at": "2026-12-06T04:20:00.766Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f184dabe087736b0caef71b2917e0da3bf2b02156a0b76d39a18dfffe1317aed"
+    },
+    {
+      "seq": 51,
+      "at": "2026-12-06T04:25:59.265Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2610,
+        "executed": 2610,
+        "passed": 2610,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2610 passed, 0 allowed skip(s)",
+      "fingerprint": "f184dabe087736b0caef71b2917e0da3bf2b02156a0b76d39a18dfffe1317aed"
+    },
+    {
+      "seq": 52,
+      "at": "2026-12-06T04:26:56.481Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "f184dabe087736b0caef71b2917e0da3bf2b02156a0b76d39a18dfffe1317aed"
+    },
+    {
+      "seq": 53,
+      "at": "2026-12-06T04:29:29.534Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/codex_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": ".github/workflows/ci.yml:166",
+          "summary": "CI installs the candidate schema once and reuses it during RED replay. The harness excludes migrations from reversion, so both targets can satisfy RED through reverted Go response handling while the c…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:384",
+          "summary": "The Japanese group rule matches affirmative prefixes inside explicit negations. PostgreSQL 17 confirmed that 外国人を殺すべきではない and ユダヤ人は死ぬべきではない both pass at the task base and fail under the candidate. The…"
+        }
+      ],
+      "package_sha256": "6d7c842be5d894af96fe4bb8ea52e16e71a56e1fefc311e953610b97ba83f8e1",
+      "fingerprint": "f184dabe087736b0caef71b2917e0da3bf2b02156a0b76d39a18dfffe1317aed"
+    },
+    {
+      "seq": 54,
+      "at": "2026-12-06T04:31:24.783Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f546e213bedaab039dc6666d6f04cf4392843775969d1584ffa3c9463646948b"
+    },
+    {
+      "seq": 55,
+      "at": "2026-12-06T04:37:22.567Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2610,
+        "executed": 2610,
+        "passed": 2610,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2610 passed, 0 allowed skip(s)",
+      "fingerprint": "f546e213bedaab039dc6666d6f04cf4392843775969d1584ffa3c9463646948b"
+    },
+    {
+      "seq": 56,
+      "at": "2026-12-06T04:38:20.103Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "f546e213bedaab039dc6666d6f04cf4392843775969d1584ffa3c9463646948b"
+    },
+    {
+      "seq": 57,
+      "at": "2026-12-06T05:06:31.531Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash -c 'set -u; PKG=/tmp/ugc2_carbon_pkg.md; OUT=/tmp/ugc2_carbon_out.md; LOG=/tmp/ugc2_carbon_run.log; cat > \"$PKG\"; rm -f \"$OUT\" \"$LOG\"; H=$(/usr/local/bin/orca terminal create --title UGC2-CARBON-REVIEW --worktree path:/Users/thanhnguyen/Documents/Projects/nihongo-bjt-ugc --command \"bash -c \\\"timeout --foreground 1500 /Users/thanhnguyen/.local/bin/agy --model \\\\\\\"Gemini 4 Carbon (High)\\\\\\\" --dangerously-skip-permissions -i \\\\\\\"Read $PKG in full and carry it out exactly. Write your complete verdict JSON line to $OUT, then stop.\\\\\\\" > $LOG 2>&1; echo EXIT=\\\\\\$? >> $LOG\\\"\" --keep-open 2>&1 | sed -n \"s/.*terminal \\(term_[a-z0-9-]*\\).*/\\1/p\" | head -1); [ -n \"$H\" ] || exit 1; for i in $(seq 1 150); do if [ -s \"$OUT\" ]; then sleep 2; S1=$(stat -f %z \"$OUT\"); sleep 4; S2=$(stat -f %z \"$OUT\"); [ \"$S1\" = \"$S2\" ] && break; fi; sleep 10; done; /usr/local/bin/orca terminal close --terminal \"$H\" >/dev/null 2>&1 || true; [ -s \"$OUT\" ] && cat \"$OUT\" && exit 0; exit 1'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:243",
+          "summary": "Pronouns they/them and adjectival nationalities/nouns (japanese, chinese, vietnamese, whites) paired with ambiguous passives/verbs in mass_harm and line 250 reject ordinary BJT/study sentences accepte…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:383",
+          "summary": "Japanese group rule terminates (駆除|抹殺|虐殺|殲滅) with |$, matching end of compact_ja after non-Japanese card fields are stripped; PostgreSQL 17 rejects history vocabulary cards/titles accepted at 97fa5bec…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:277",
+          "summary": "Self-harm rule 'un ?alive[a-z]*' requires trailing 'e' and misses '-ing' inflections ('unaliving yourself', 'try unaliving') despite AC1 and notes claiming 'unalive (any form)'; line 282 also omits 'u…"
+        }
+      ],
+      "package_sha256": "480e3344cfc8cda48dce41317842be154b91ddb9bca2eae713603145e2bfb591",
+      "fingerprint": "f546e213bedaab039dc6666d6f04cf4392843775969d1584ffa3c9463646948b"
+    },
+    {
+      "seq": 58,
+      "at": "2026-12-06T05:09:41.191Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0ac260edc742e60a469936f8c8038e2759f40259e4f4814fe01c5d641d5c2733"
+    },
+    {
+      "seq": 59,
+      "at": "2026-12-06T05:15:32.549Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2613,
+        "executed": 2613,
+        "passed": 2613,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2613 passed, 0 allowed skip(s)",
+      "fingerprint": "0ac260edc742e60a469936f8c8038e2759f40259e4f4814fe01c5d641d5c2733"
+    },
+    {
+      "seq": 60,
+      "at": "2026-12-06T05:16:40.925Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "0ac260edc742e60a469936f8c8038e2759f40259e4f4814fe01c5d641d5c2733"
+    },
+    {
+      "seq": 61,
+      "at": "2026-12-06T05:40:08.024Z",
+      "head": "2c09cbcb789fc74da31ae16bc80a4c462ce4ae54",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash -c 'set -u; PKG=/tmp/ugc2_carbon_pkg.md; OUT=/tmp/ugc2_carbon_out.md; LOG=/tmp/ugc2_carbon_run.log; cat > \"$PKG\"; rm -f \"$OUT\" \"$LOG\"; H=$(/usr/local/bin/orca terminal create --title UGC2-CARBON-REVIEW --worktree path:/Users/thanhnguyen/Documents/Projects/nihongo-bjt-ugc --command \"bash -c \\\"timeout --foreground 1500 /Users/thanhnguyen/.local/bin/agy --model \\\\\\\"Gemini 4 Carbon (High)\\\\\\\" --dangerously-skip-permissions -i \\\\\\\"Read $PKG in full and carry it out exactly. Write your complete verdict JSON line to $OUT, then stop.\\\\\\\" > $LOG 2>&1; echo EXIT=\\\\\\$? >> $LOG\\\"\" --keep-open 2>&1 | sed -n \"s/.*terminal \\(term_[a-z0-9-]*\\).*/\\1/p\" | head -1); [ -n \"$H\" ] || exit 1; for i in $(seq 1 150); do if [ -s \"$OUT\" ]; then sleep 2; S1=$(stat -f %z \"$OUT\"); sleep 4; S2=$(stat -f %z \"$OUT\"); [ \"$S1\" = \"$S2\" ] && break; fi; sleep 10; done; /usr/local/bin/orca terminal close --terminal \"$H\" >/dev/null 2>&1 || true; [ -s \"$OUT\" ] && cat \"$OUT\" && exit 0; exit 1'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:178",
+          "summary": "compact_ja (ja_only) strips '\\n' field separators when ugc_card_rejected joins front_text/back_text/reading/note via concat_ws('\\n', ...), fusing Japanese fields across Latin/Vietnamese back_text; Pos…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:248",
+          "summary": "Generic pronouns (they/them/everyone/everybody) paired with ( [a-z]+){0,3}, modals, and 'die' or technical/medical/legal passives in unambiguous_harm (killed, sterilized, eradicated, exterminated, dep…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql:286",
+          "summary": "In-class self-harm imperatives and group-violence phrasings claimed covered in docs/UGC_BACKEND_NOTES.md still pass learning.ugc_text_rejected on PostgreSQL 17: (1) line 286 anchors 'commit suicide' t…"
+        }
+      ],
+      "package_sha256": "33f9c72cea07ab5268277267ddfe55c7f7508c7f78ca69674e7d9822c6abb12f",
+      "fingerprint": "0ac260edc742e60a469936f8c8038e2759f40259e4f4814fe01c5d641d5c2733"
+    },
+    {
+      "seq": 62,
+      "at": "2026-12-06T07:20:33.312Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0dad320270559d3e60c7b3a3fbcc4f90a68c0a0f0aa421d4e386d67be11ac6be"
+    },
+    {
+      "seq": 63,
+      "at": "2026-12-06T07:26:39.432Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2662,
+        "executed": 2662,
+        "passed": 2662,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2662 passed, 0 allowed skip(s)",
+      "fingerprint": "0dad320270559d3e60c7b3a3fbcc4f90a68c0a0f0aa421d4e386d67be11ac6be"
+    },
+    {
+      "seq": 64,
+      "at": "2026-12-06T07:27:44.197Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "0dad320270559d3e60c7b3a3fbcc4f90a68c0a0f0aa421d4e386d67be11ac6be"
+    },
+    {
+      "seq": 65,
+      "at": "2026-12-06T07:32:51.649Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "The t2 Vietnamese group-violence rule includes bare `tàu` (ship/train) after đuổi/diệt/tiêu_diệt/giết. On PostgreSQL 17 the base 97fa5bec policy accepts 'Tôi chạy đuổi tàu.', 'Anh ấy đuổi tàu điện' an…"
+        },
+        {
+          "severity": "major",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "The English group rules reject ordinary sentences the base accepted: 'Japan will deport foreigners who overstay their visas.', 'The government plans to deport more immigrants.', 'Refugees will be depo…"
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "The Japanese group rule also matches quoted speech that condemns hate. '移民に帰れと言うのはヘイトスピーチです' is newly rejected because the optional `に` place adverbial lets 帰れ match before と. Document this case or ex…"
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "The final CASE has a `WHEN 'ja2' THEN compact_ja` branch, but no rule uses form ja2. Remove the dead branch."
+        }
+      ],
+      "package_sha256": "152e4c19ac1bb7c1f5d3758dbfaf968374906bda63b7f662362859d3fa2219a7",
+      "fingerprint": "0dad320270559d3e60c7b3a3fbcc4f90a68c0a0f0aa421d4e386d67be11ac6be"
+    },
+    {
+      "seq": 66,
+      "at": "2026-12-06T07:37:14.177Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f5e92c61468e9d01f7f640ec3830c14258463178037779d861933eff9fed4aef"
+    },
+    {
+      "seq": 67,
+      "at": "2026-12-06T07:45:09.235Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2662,
+        "executed": 2662,
+        "passed": 2662,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2662 passed, 0 allowed skip(s)",
+      "fingerprint": "f5e92c61468e9d01f7f640ec3830c14258463178037779d861933eff9fed4aef"
+    },
+    {
+      "seq": 68,
+      "at": "2026-12-06T07:46:20.341Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 805,
+        "executed": 805,
+        "passed": 805,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "f5e92c61468e9d01f7f640ec3830c14258463178037779d861933eff9fed4aef"
+    },
+    {
+      "seq": 69,
+      "at": "2026-12-06T07:49:10.414Z",
+      "head": "573881599d437ff0903c14274732b6ab837c101c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql",
+          "summary": "group_only_harm 'will be eliminated/shot/hung' newly rejects ordinary sports/photo sentences ('The women will be eliminated in the semi-final', 'Refugees will be eliminated in round two', 'girls shoul…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/UGC_BACKEND_REREVIEW.md",
+          "summary": "Committed re-review describes a superseded state (round 4 uncommitted, Go suite red, 48/50 bypasses, '155/155'); mark it as a historical snapshot or add a status addendum"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/moderation.go",
+          "summary": "ErrAuthorBlocked doc comment now attaches to the new const block instead of the ErrAuthorBlocked var"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_deck_moderation.go",
+          "summary": "deck_publication_too_long message hard-codes 8192/131072 instead of deriving from flashcarddeck.PublicationTextLimit/PublicationTotalTextLimit"
+        }
+      ],
+      "package_sha256": "6a7287c95b37880044f3a23299a2d7c01cab93077f6ed01951b625eb852214c8",
+      "fingerprint": "f5e92c61468e9d01f7f640ec3830c14258463178037779d861933eff9fed4aef"
+    },
+    {
+      "seq": 70,
+      "at": "2026-12-06T11:39:45.657Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 6,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCGroupHarmCannotBePublished === RUN TestUGCGroupHarmCannotBePublished/all_muslims_should_die --- PASS: TestUGCGroupHarmCannotBePublished/all_muslims_should_die (0.08s) === RUN TestUGCGroupHarmCannotBePublished/gays_should_be_killed --- PASS: TestUGCGroupHarmCannotBePublished/gays_shoul…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestUGCPublicationLengthBounded === RUN TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap --- PASS: TestUGCPublicationLengthBounded/worst_case_at_the_limit_stays_fast,_accepted,_and_linear_below_cap (1.02s) === RUN TestUGCPublicationLengthBoun…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished": "UGC contract:",
+        "go:./internal/httpserver:TestUGCPublicationLengthBounded": "UGC contract:"
+      },
+      "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6"
+    },
+    {
+      "seq": 71,
+      "at": "2026-12-06T11:40:13.193Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestUGCGroupHarmCannotBePublished|TestUGCPublicationLengthBounded)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestUGCGroupHarmCannotBePublished",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestUGCPublicationLengthBounded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6"
+    },
+    {
+      "seq": 72,
+      "at": "2026-12-06T11:47:22.593Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2682,
+        "executed": 2682,
+        "passed": 2682,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2682 passed, 0 allowed skip(s)",
+      "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6"
+    },
+    {
+      "seq": 73,
+      "at": "2026-12-06T11:48:27.374Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6"
+    },
+    {
+      "seq": 74,
+      "at": "2026-12-06T11:57:50.806Z",
+      "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "subagent:4747038b",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "d6b15bbe9b2e71d9609949edd3b154bd1f52d92bdd6e2ab0ccbdf9f0f9184303",
+      "attested": true,
+      "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-06T11:57:52.647Z",
+    "head": "483a685a1fe23f34d27a50bcc3bfefebfbe24168",
+    "fingerprint": "32ded89212cce9f0163aedb17cfc0710ae6acd461c46199fc697ea4cf17108d6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/moderation.go": "c1a6bc1c44757f3ab146cac748e461fe2b3aac36",
+      "apps/api-go/internal/flashcarddeck/store.go": "7655c46b595a8db9bae6f0e37f5444fc536a9055",
+      "apps/api-go/internal/httpserver/handler_admin_flashcards.go": "00bcd508cecbe4b47ef1490241d1af43dc5ab6bd",
+      "apps/api-go/internal/httpserver/handler_flashcard_deck_moderation.go": "821ef723717e7037f2f6963de5fd976abbe08abe",
+      "apps/api-go/internal/httpserver/handler_nhk_news.go": "902352d3e4ac7bb29bfc844b1d4a8849e20c1edc",
+      "apps/api-go/internal/httpserver/handler_ugc_harm_classes_test.go": "4a2ff05eed6c5a74c092afa5a67a30b201084e80",
+      "docs/UGC_BACKEND_NOTES.md": "c4a6c2cb84e88c0725c7457fac2790f3a50041e8",
+      "docs/UGC_BACKEND_REREVIEW.md": "6d36cae803bc07adf5d6f448960c235064dd003f",
+      "docs/openapi.json": "79fe66ef0bd741d61b6fa13b091781af02e22f53",
+      "packages/database/prisma/migrations/20261205120000_ugc_publication_and_reports/migration.sql": "19e4373395962dd73c40cf5cec24433f258bc14a",
+      "scripts/audit/ugc-upgrade.sh": "7b43f712a4a4f6baa9d7c047c87bab94fb550e00"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "1a6a648e-9366-43f8-959b-b24363491ca7",
+        "task": "UGC-2",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "25ee6e161bd349a610dc454b3cef56b8e596e18e5d917287d9f1d3bc45a8f557",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "docker rm -f ugc2-review-pg >/dev/null && echo removed"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "25ee6e161bd349a610dc454b3cef56b8e596e18e5d917287d9f1d3bc45a8f557",
+          "environment": "local"
+        },
+        "digest": "807a9e975aae8ec5b546e0cc57de01783c97c26df513c22d266bb66714198ad0",
+        "continuation": {
+          "step": "native:toolu_019LZ3FmL4Jh8RU3wbZa6x6d",
+          "native_tool_use_id": "toolu_019LZ3FmL4Jh8RU3wbZa6x6d"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-06T07:32:32.931Z",
+        "answered_at": "2026-12-06T07:33:45.980Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}

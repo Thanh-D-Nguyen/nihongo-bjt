@@ -178,6 +178,9 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 	}
 	defer tx.Rollback(ctx)
 
+	if err := lockReviewOwner(ctx, tx, userID); err != nil {
+		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+	}
 	// Fast cross-endpoint idempotency check across both review_event and client_review_attempt
 	// before locking user_flashcard, rejecting cross-card clientMutationId reuse.
 	exMut, err := lookupExistingReviewMutationTx(ctx, tx, userID, mutID)
@@ -490,6 +493,10 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 	defer tx.Rollback(ctx)
+
+	if err := lockReviewOwner(ctx, tx, userID); err != nil {
+		return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+	}
 
 	// Verify ownership (owner's archived/deleted cards still accept historical attempt logs; foreign private decks rejected).
 	var deckID, cardID string

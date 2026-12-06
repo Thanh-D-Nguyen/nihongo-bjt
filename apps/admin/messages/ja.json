@@ -1221,6 +1221,9 @@
     "noReferrals": "最近の紹介はありません。"
   },
   "flashcardReportsManagement": {
+    "target_deck": "公開デッキ",
+    "target_shared_deck": "共有デッキ",
+    "target_card": "カード",
     "title": "デッキ通報の審査",
     "subtitle": "ユーザーからの通報を確認し、不適切な公開デッキを非公開化します。操作は監査ログに記録されます。",
     "filterStatus": "通報状況",

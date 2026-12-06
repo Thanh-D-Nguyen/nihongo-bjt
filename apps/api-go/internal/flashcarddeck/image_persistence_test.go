@@ -176,12 +176,13 @@ func TestDeckImagePersistence(t *testing.T) {
 	if _, err := store.UpdateDeck(ctx, other, deck.ID, UpdateDeckInput{Cards: &updated}); !errors.Is(err, ErrNotOwner) {
 		t.Fatalf("foreign deck update: got %v, want ErrNotOwner", err)
 	}
-	token, err := store.ShareDeck(ctx, user, deck.ID)
+	// Seed a second private deck sharing the same card to exercise copy-on-write
+	// independently of the publication policy for image attachments.
+	clone, err := store.CreateDeck(ctx, CreateDeckInput{UserID: user, Name: "Private copy"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	clone, err := store.CloneDeck(ctx, user, *token)
-	if err != nil {
+	if _, err := db.Exec(ctx, `INSERT INTO learning.deck_card (deck_id,card_id,position) VALUES ($1,$2,0)`, clone.ID, cardID); err != nil {
 		t.Fatal(err)
 	}
 	updated = []DeckCardInput{{CardID: cardID, FrontText: "after clone", BackText: "back"}}
@@ -305,6 +306,14 @@ func testCloneEditKeepsReviewProgress(t *testing.T, keepOriginal bool) {
 			if _, err := db.Exec(ctx, q, owner, learner); err != nil {
 				t.Errorf("cleanup: %v", err)
 			}
+		}
+	})
+	if _, err := db.Exec(ctx, `INSERT INTO profile.user_profile (id, display_name, email, updated_at) VALUES ($1::uuid,'Clone owner',$1::uuid::text || '@example.test',now())`, owner); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := db.Exec(ctx, `DELETE FROM profile.user_profile WHERE id=$1`, owner); err != nil {
+			t.Error(err)
 		}
 	})
 	store := NewStore(db)
