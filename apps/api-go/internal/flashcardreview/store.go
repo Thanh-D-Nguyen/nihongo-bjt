@@ -181,9 +181,11 @@ func (s *Store) SubmitReview(ctx context.Context, userID string, input ReviewInp
 	}
 	defer tx.Rollback(ctx)
 
-	// Load current state with row lock
+	// Load current state with row lock (including latest review_event timestamp to detect
+	// any legacy SM-2 write that occurred between the FSRS backfill and binary reload).
 	const loadQ = `SELECT uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at,
-	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at
+	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at,
+	(SELECT MAX(re.reviewed_at) FROM learning.review_event re WHERE re.user_flashcard_id = uf.id)
 FROM learning.user_flashcard uf JOIN learning.flashcard_variant fv ON fv.id=uf.card_id AND fv.status='active'
 WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	SELECT 1 FROM learning.deck_card dc JOIN learning.deck d ON d.id=dc.deck_id
@@ -194,10 +196,10 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	var intervalDays, repetitions, lapses int
 	var previousDue, updatedAt time.Time
 	var stability, difficulty *float64
-	var lastReviewedAt *time.Time
+	var lastReviewedAt, latestEventAt *time.Time
 	err = tx.QueryRow(ctx, loadQ, input.UserFlashcardID, userID).Scan(
 		&currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
-		&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+		&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt, &latestEventAt,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -208,7 +210,7 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 
 	nextState, nextFSRS := stepUserFlashcardFSRS(
 		currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
-		previousDue, updatedAt, stability, difficulty, lastReviewedAt, grade, input.ReviewedAt,
+		previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt, grade, input.ReviewedAt,
 	)
 
 	// Update user flashcard state with FSRS-6 DSR fields (keeping legacy columns updated for backward compat).
@@ -270,39 +272,73 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 	return nil
 }
 
+// resolveEffectiveFSRSBaseline returns the authoritative prior FSRS-6 state and effective
+// last-reviewed timestamp, detecting stale backfilled FSRS columns left behind if a legacy
+// SM-2 binary updated the row during the migrate-before-reload deployment window.
+func resolveEffectiveFSRSBaseline(
+	currentState, algorithm string,
+	easeFactor float64,
+	intervalDays, repetitions, lapses int,
+	previousDue, updatedAt time.Time,
+	stability, difficulty *float64,
+	lastReviewedAt, latestEventAt *time.Time,
+) (*FSRSState, *time.Time) {
+	var effectiveLastRev *time.Time
+	if lastReviewedAt != nil {
+		t := lastReviewedAt.UTC()
+		effectiveLastRev = &t
+	}
+	if latestEventAt != nil && (effectiveLastRev == nil || latestEventAt.After(*effectiveLastRev)) {
+		t := latestEventAt.UTC()
+		effectiveLastRev = &t
+	}
+
+	stale := stability == nil || difficulty == nil || *stability <= 0 || algorithm != FSRS6Algorithm || lastReviewedAt == nil
+	if !stale && latestEventAt != nil && latestEventAt.After(*lastReviewedAt) {
+		stale = true
+	}
+	// Only treat an interval mismatch as a legacy SM-2 cutover write when intervalDays > 0,
+	// so admin force_reintroduce (which sets state='relearning', interval_days=0 without
+	// inserting a review_event) preserves stored FSRS stability/difficulty.
+	if !stale && intervalDays > 0 && updatedAt.After(*lastReviewedAt) && NewDefaultFSRSScheduler().IntervalDays(*stability) != intervalDays {
+		stale = true
+	}
+
+	if !stale {
+		return &FSRSState{
+			Algorithm:    FSRS6Algorithm,
+			Stability:    *stability,
+			Difficulty:   *difficulty,
+			Due:          previousDue,
+			LastReview:   lastReviewedAt.UTC(),
+			Reviews:      repetitions,
+			Lapses:       lapses,
+			IntervalDays: intervalDays,
+		}, effectiveLastRev
+	}
+
+	var lastRev time.Time
+	if effectiveLastRev != nil {
+		lastRev = *effectiveLastRev
+	}
+	prev := ConvertSM2ToFSRS6(currentState, easeFactor, intervalDays, repetitions, lapses, previousDue, lastRev, updatedAt)
+	return prev, effectiveLastRev
+}
+
 func stepUserFlashcardFSRS(
 	currentState, algorithm string,
 	easeFactor float64,
 	intervalDays, repetitions, lapses int,
 	previousDue, updatedAt time.Time,
 	stability, difficulty *float64,
-	lastReviewedAt *time.Time,
+	lastReviewedAt, latestEventAt *time.Time,
 	grade FSRSGrade,
 	reviewedAt time.Time,
 ) (string, FSRSState) {
-	var prev *FSRSState
-	if stability != nil && difficulty != nil && *stability > 0 && algorithm == FSRS6Algorithm {
-		lastRev := updatedAt
-		if lastReviewedAt != nil {
-			lastRev = *lastReviewedAt
-		}
-		prev = &FSRSState{
-			Algorithm:    FSRS6Algorithm,
-			Stability:    *stability,
-			Difficulty:   *difficulty,
-			Due:          previousDue,
-			LastReview:   lastRev,
-			Reviews:      repetitions,
-			Lapses:       lapses,
-			IntervalDays: intervalDays,
-		}
-	} else {
-		var lastRev time.Time
-		if lastReviewedAt != nil {
-			lastRev = *lastReviewedAt
-		}
-		prev = ConvertSM2ToFSRS6(currentState, easeFactor, intervalDays, repetitions, lapses, previousDue, lastRev, updatedAt)
-	}
+	prev, _ := resolveEffectiveFSRSBaseline(
+		currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
+		previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt,
+	)
 	next := NewDefaultFSRSScheduler().Next(prev, grade, reviewedAt)
 	nextCardState := "review"
 	if grade == GradeAgain {

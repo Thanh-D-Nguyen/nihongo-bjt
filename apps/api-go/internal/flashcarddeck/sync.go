@@ -580,6 +580,8 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		deletedAt          *time.Time
 		sourceType         string
 		sourceID           string
+		variantStatus      string
+		adminTakedownAt    *time.Time
 		frontText          string
 		backText           string
 		reading            *string
@@ -592,7 +594,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 
 	cRows, err := tx.Query(ctx, `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, dc.updated_at,
 		dc.raw_client_updated_at, dc.client_updated_at, dc.raw_deleted_at, dc.deleted_at,
-		fv.source_type, fv.source_id::text, fv.front_text, fv.back_text, fv.reading, fv.note, img.asset_id::text
+		fv.source_type, fv.source_id::text, fv.status, fv.admin_takedown_at, fv.front_text, fv.back_text, fv.reading, fv.note, img.asset_id::text
 		FROM learning.deck_card dc
 		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id
 		LEFT JOIN LATERAL (
@@ -608,7 +610,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		ec := &existingCard{}
 		if err := cRows.Scan(&ec.dcID, &ec.cardID, &ec.clientCardKey, &ec.position, &ec.updatedAt,
 			&ec.rawClientUpdatedAt, &ec.clientUpdatedAt, &ec.rawDeletedAt, &ec.deletedAt,
-			&ec.sourceType, &ec.sourceID, &ec.frontText, &ec.backText, &ec.reading, &ec.note, &ec.primaryImageID); err != nil {
+			&ec.sourceType, &ec.sourceID, &ec.variantStatus, &ec.adminTakedownAt, &ec.frontText, &ec.backText, &ec.reading, &ec.note, &ec.primaryImageID); err != nil {
 			cRows.Close()
 			return nil, fmt.Errorf("flashcarddeck: scan sync deck card: %w", err)
 		}
@@ -623,6 +625,172 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		return nil, fmt.Errorf("flashcarddeck: iterate sync deck cards: %w", err)
 	}
 	cRows.Close()
+
+	// Cache admin moderation status for any non-active variants loaded in this deck so both
+	// target-position precomputation and card mutations make consistent decisions.
+	variantModerated := make(map[string]bool)
+	isCardModerated := func(ec *existingCard) (bool, error) {
+		if ec.variantStatus == "active" {
+			return false, nil
+		}
+		if ec.adminTakedownAt != nil {
+			return true, nil
+		}
+		if cached, ok := variantModerated[ec.cardID]; ok {
+			return cached, nil
+		}
+		m, err := isVariantAdminModeratedTx(ctx, tx, ec.cardID)
+		if err != nil {
+			return false, err
+		}
+		variantModerated[ec.cardID] = m
+		return m, nil
+	}
+
+	// Shared LWW + moderation decision helper used by both normalized target-position
+	// precomputation and the main card mutation loop so their branching can never drift.
+	type cardSyncDecision struct {
+		ex               *existingCard
+		clientCardKey    *string
+		cardUpdatedAt    time.Time
+		rawCardUpdatedAt time.Time
+		clampedDeletedAt *time.Time
+		rawDeletedAt     *time.Time
+		cardCmp          int
+		skip             bool
+	}
+	decideSyncCard := func(item SyncCardInput) (cardSyncDecision, error) {
+		cardUpdatedAt, rawCardUpdatedAt, cardWasClamped := resolveClientClock(item.UpdatedAt, serverNow)
+		var clampedDeletedAt *time.Time
+		var rawDeletedAt *time.Time
+		if item.DeletedAt != nil {
+			clampedDel, rawDel, delClamped := resolveClientClock(item.DeletedAt, serverNow)
+			clampedDeletedAt = &clampedDel
+			rawDeletedAt = &rawDel
+			if item.UpdatedAt == nil || item.UpdatedAt.IsZero() || rawDel.After(rawCardUpdatedAt) {
+				cardUpdatedAt = clampedDel
+				rawCardUpdatedAt = rawDel
+				cardWasClamped = delClamped
+			}
+		}
+		clientCardKey := trimmedNullableString(item.ClientCardKey)
+		var ex *existingCard
+		if found, ok := existingByID[item.DeckCardID]; ok {
+			ex = found
+		} else if clientCardKey != nil {
+			if found, ok := existingByKey[*clientCardKey]; ok {
+				ex = found
+			}
+		}
+		dec := cardSyncDecision{
+			ex:               ex,
+			clientCardKey:    clientCardKey,
+			cardUpdatedAt:    cardUpdatedAt,
+			rawCardUpdatedAt: rawCardUpdatedAt,
+			clampedDeletedAt: clampedDeletedAt,
+			rawDeletedAt:     rawDeletedAt,
+		}
+		if ex == nil {
+			return dec, nil
+		}
+		existingCardLWW := ex.updatedAt
+		if ex.clientUpdatedAt != nil {
+			existingCardLWW = *ex.clientUpdatedAt
+		}
+		dec.cardCmp = compareClampedClock(cardUpdatedAt, rawCardUpdatedAt, cardWasClamped, existingCardLWW, ex.rawClientUpdatedAt, ex.clientUpdatedAt)
+		if ex.deletedAt != nil && clampedDeletedAt == nil {
+			// Preserve raw ordering while the effective tombstone is still in the future,
+			// including when a stale creation just entered the allowed clock window.
+			delCmp := compareClampedClock(cardUpdatedAt, rawCardUpdatedAt, cardWasClamped || ex.deletedAt.After(serverNow), *ex.deletedAt, ex.rawDeletedAt, ex.deletedAt)
+			if delCmp <= 0 || dec.cardCmp <= 0 {
+				dec.skip = true
+				return dec, nil
+			}
+		} else if dec.cardCmp < 0 {
+			dec.skip = true
+			return dec, nil
+		}
+		if dec.cardCmp > 0 && !dec.cardUpdatedAt.After(existingCardLWW) {
+			dec.cardUpdatedAt = existingCardLWW.Add(time.Microsecond)
+			if dec.clampedDeletedAt != nil && !dec.clampedDeletedAt.After(existingCardLWW) {
+				d := dec.cardUpdatedAt
+				dec.clampedDeletedAt = &d
+			}
+		} else if dec.cardCmp == 0 && dec.cardUpdatedAt.Before(existingCardLWW) {
+			dec.cardUpdatedAt = existingCardLWW
+		}
+		if dec.clampedDeletedAt != nil {
+			if ex.deletedAt != nil && dec.cardCmp <= 0 {
+				dec.skip = true
+			}
+			return dec, nil
+		}
+		// Preserve admin variant moderation: never allow learner sync to reactivate or fork an
+		// admin-moderated (or non-active linked/canonical) variant.
+		if ex.variantStatus != "active" {
+			moderated, merr := isCardModerated(ex)
+			if merr != nil {
+				return cardSyncDecision{}, merr
+			}
+			if moderated || ex.deletedAt == nil || ex.sourceType != "custom" || ex.sourceID != targetDeckID {
+				dec.skip = true
+				return dec, nil
+			}
+		}
+		return dec, nil
+	}
+
+	// Precompute normalized post-LWW target positions (0..N-1) so keyless exact retries carrying
+	// sparse client positions (e.g. 10, 25 -> normalized 0, 1) compare equal to stored positions
+	// and skip unnecessary rewrites / watermark advances.
+	type sortableCard struct {
+		id        string
+		pos       int
+		updatedAt time.Time
+	}
+	simActive := make(map[string]sortableCard, len(existingByID)+len(cards))
+	for _, ec := range existingByID {
+		if ec.deletedAt == nil && ec.variantStatus == "active" {
+			simActive[ec.dcID] = sortableCard{id: ec.dcID, pos: ec.position, updatedAt: ec.updatedAt}
+		}
+	}
+	for _, item := range cards {
+		dec, derr := decideSyncCard(item)
+		if derr != nil {
+			return nil, derr
+		}
+		if dec.skip {
+			continue
+		}
+		if dec.ex == nil {
+			if dec.clampedDeletedAt == nil {
+				simActive[item.DeckCardID] = sortableCard{id: item.DeckCardID, pos: item.Position, updatedAt: serverNow}
+			}
+			continue
+		}
+		if dec.clampedDeletedAt != nil {
+			delete(simActive, dec.ex.dcID)
+			continue
+		}
+		simActive[dec.ex.dcID] = sortableCard{id: dec.ex.dcID, pos: item.Position, updatedAt: dec.ex.updatedAt}
+	}
+	simOrdered := make([]sortableCard, 0, len(simActive))
+	for _, sc := range simActive {
+		simOrdered = append(simOrdered, sc)
+	}
+	sort.Slice(simOrdered, func(i, j int) bool {
+		if simOrdered[i].pos != simOrdered[j].pos {
+			return simOrdered[i].pos < simOrdered[j].pos
+		}
+		if !simOrdered[i].updatedAt.Equal(simOrdered[j].updatedAt) {
+			return simOrdered[i].updatedAt.Before(simOrdered[j].updatedAt)
+		}
+		return simOrdered[i].id < simOrdered[j].id
+	})
+	normalizedTargetPos := make(map[string]int, len(simOrdered))
+	for i, sc := range simOrdered {
+		normalizedTargetPos[sc.id] = i
+	}
 
 	// Process incoming cards first; only shift/normalize positions when any card actually mutates.
 	cardMutated := false
@@ -640,29 +808,20 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 
 	nextTempPos := -2000000
 	for _, item := range cards {
-		cardUpdatedAt, rawCardUpdatedAt, cardWasClamped := resolveClientClock(item.UpdatedAt, serverNow)
-		var clampedDeletedAt *time.Time
-		var rawDeletedAt *time.Time
-		if item.DeletedAt != nil {
-			clampedDel, rawDel, delClamped := resolveClientClock(item.DeletedAt, serverNow)
-			clampedDeletedAt = &clampedDel
-			rawDeletedAt = &rawDel
-			if item.UpdatedAt == nil || item.UpdatedAt.IsZero() || rawDel.After(rawCardUpdatedAt) {
-				cardUpdatedAt = clampedDel
-				rawCardUpdatedAt = rawDel
-				cardWasClamped = delClamped
-			}
+		dec, derr := decideSyncCard(item)
+		if derr != nil {
+			return nil, derr
 		}
-		clientCardKey := trimmedNullableString(item.ClientCardKey)
-
-		var ex *existingCard
-		if found, ok := existingByID[item.DeckCardID]; ok {
-			ex = found
-		} else if clientCardKey != nil {
-			if found, ok := existingByKey[*clientCardKey]; ok {
-				ex = found
-			}
+		if dec.skip {
+			continue
 		}
+		ex := dec.ex
+		clientCardKey := dec.clientCardKey
+		cardUpdatedAt := dec.cardUpdatedAt
+		rawCardUpdatedAt := dec.rawCardUpdatedAt
+		clampedDeletedAt := dec.clampedDeletedAt
+		rawDeletedAt := dec.rawDeletedAt
+		cardCmp := dec.cardCmp
 
 		if ex == nil {
 			// Verify client-supplied deckCardId is not already owned by another deck.
@@ -738,7 +897,11 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: create sync user flashcard: %w", err)
 			}
-			newEC := &existingCard{dcID: item.DeckCardID, clientCardKey: clientCardKey, position: item.Position, updatedAt: serverNow}
+			newEC := &existingCard{
+				dcID: item.DeckCardID, cardID: variantID, clientCardKey: clientCardKey,
+				position: item.Position, updatedAt: serverNow,
+				sourceType: "custom", sourceID: targetDeckID, variantStatus: "active",
+			}
 			existingByID[item.DeckCardID] = newEC
 			if clientCardKey != nil {
 				existingByKey[*clientCardKey] = newEC
@@ -748,36 +911,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			continue
 		}
 
-		// Existing card matched: compare incoming client LWW clock against stored client LWW clock.
-		existingCardLWW := ex.updatedAt
-		if ex.clientUpdatedAt != nil {
-			existingCardLWW = *ex.clientUpdatedAt
-		}
-		cardCmp := compareClampedClock(cardUpdatedAt, rawCardUpdatedAt, cardWasClamped, existingCardLWW, ex.rawClientUpdatedAt, ex.clientUpdatedAt)
-		if ex.deletedAt != nil && clampedDeletedAt == nil {
-			// Preserve raw ordering while the effective tombstone is still in the future,
-			// including when a stale creation just entered the allowed clock window.
-			delCmp := compareClampedClock(cardUpdatedAt, rawCardUpdatedAt, cardWasClamped || ex.deletedAt.After(serverNow), *ex.deletedAt, ex.rawDeletedAt, ex.deletedAt)
-			if delCmp <= 0 || cardCmp <= 0 {
-				continue
-			}
-		} else if cardCmp < 0 {
-			continue
-		}
-		if cardCmp > 0 && !cardUpdatedAt.After(existingCardLWW) {
-			cardUpdatedAt = existingCardLWW.Add(time.Microsecond)
-			if clampedDeletedAt != nil && !clampedDeletedAt.After(existingCardLWW) {
-				d := cardUpdatedAt
-				clampedDeletedAt = &d
-			}
-		} else if cardCmp == 0 && cardUpdatedAt.Before(existingCardLWW) {
-			cardUpdatedAt = existingCardLWW
-		}
-
 		if clampedDeletedAt != nil {
-			if ex.deletedAt != nil && cardCmp <= 0 {
-				continue
-			}
 			if err := ensureShifted(); err != nil {
 				return nil, err
 			}
@@ -834,9 +968,13 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 		}
 
 		contentChanged := front != ex.frontText || back != ex.backText || !equalReading(reading, ex.reading) || !equalReading(note, ex.note) || imageChanged
-		stateChanged := ex.deletedAt != nil || desiredPos[ex.dcID] != item.Position || (clientCardKey != nil && ex.clientCardKey == nil)
+		targetNormPos, hasTargetNormPos := normalizedTargetPos[ex.dcID]
+		posChanged := !hasTargetNormPos || targetNormPos != ex.position
+		stateChanged := ex.deletedAt != nil || posChanged || (clientCardKey != nil && ex.clientCardKey == nil)
 		if !contentChanged && !stateChanged && cardCmp <= 0 {
-			// Exact idempotent retry of unchanged card: skip mutation.
+			// Exact idempotent retry of unchanged card: record requested sparse position so any
+			// sibling mutation normalizes relative order consistently, then skip DB mutation.
+			desiredPos[ex.dcID] = item.Position
 			continue
 		}
 
@@ -914,6 +1052,7 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 			}
 		}
 		ex.cardID = targetCardID
+		ex.variantStatus = "active"
 		ex.rawDeletedAt = nil
 		ex.deletedAt = nil
 		if ex.clientCardKey == nil && clientCardKey != nil {
@@ -934,33 +1073,41 @@ func (s *Store) UpsertSyncDeck(ctx context.Context, userID, deckID string, input
 	}
 
 	if shifted {
-		// Normalize positions of all active cards deterministically (0, 1, 2, ...).
-		type sortableCard struct {
-			id        string
-			pos       int
-			updatedAt time.Time
-		}
+		// Normalize positions of all live cards deterministically (0, 1, 2, ...), placing any
+		// non-active (admin-moderated) links afterward so every deleted_at IS NULL row holds a
+		// non-negative position compatible with subsequent shifts.
 		var activeCards []sortableCard
+		var inactiveLinks []sortableCard
 		for _, ec := range existingByID {
 			if ec.deletedAt != nil {
 				continue
 			}
-			activeCards = append(activeCards, sortableCard{
+			sc := sortableCard{
 				id:        ec.dcID,
 				pos:       desiredPos[ec.dcID],
 				updatedAt: ec.updatedAt,
+			}
+			if ec.variantStatus != "active" {
+				inactiveLinks = append(inactiveLinks, sc)
+				continue
+			}
+			activeCards = append(activeCards, sc)
+		}
+		sortCards := func(list []sortableCard) {
+			sort.Slice(list, func(i, j int) bool {
+				if list[i].pos != list[j].pos {
+					return list[i].pos < list[j].pos
+				}
+				if !list[i].updatedAt.Equal(list[j].updatedAt) {
+					return list[i].updatedAt.Before(list[j].updatedAt)
+				}
+				return list[i].id < list[j].id
 			})
 		}
-		sort.Slice(activeCards, func(i, j int) bool {
-			if activeCards[i].pos != activeCards[j].pos {
-				return activeCards[i].pos < activeCards[j].pos
-			}
-			if !activeCards[i].updatedAt.Equal(activeCards[j].updatedAt) {
-				return activeCards[i].updatedAt.Before(activeCards[j].updatedAt)
-			}
-			return activeCards[i].id < activeCards[j].id
-		})
-		for i, ac := range activeCards {
+		sortCards(activeCards)
+		sortCards(inactiveLinks)
+		ordered := append(activeCards, inactiveLinks...)
+		for i, ac := range ordered {
 			if _, err := tx.Exec(ctx, `UPDATE learning.deck_card SET position=$2 WHERE id=$1 AND deck_id=$3`, ac.id, i, targetDeckID); err != nil {
 				return nil, fmt.Errorf("flashcarddeck: normalize sync card position: %w", err)
 			}
@@ -1020,6 +1167,25 @@ func isClientDeckKeyAdminTakenDownTx(ctx context.Context, tx pgx.Tx, userID, key
 		}
 	}
 	return false, nil
+}
+
+func isVariantAdminModeratedTx(ctx context.Context, tx pgx.Tx, variantID string) (bool, error) {
+	var moderated bool
+	const q = `WITH latest_moderation AS (
+		SELECT a.action FROM ops.admin_audit_log a
+		WHERE a.target_type = 'learning.flashcard_variant'
+		  AND a.target_id IN ($1::text, upper($1::text))
+		  AND a.action IN ('admin.flashcards.variant.archived', 'admin.flashcards.variant.drafted', 'admin.flashcards.variant.published')
+		ORDER BY a.created_at DESC, a.id DESC LIMIT 1
+	)
+	SELECT (
+		EXISTS (SELECT 1 FROM learning.flashcard_variant fv WHERE fv.id = $1::uuid AND fv.admin_takedown_at IS NOT NULL)
+		OR COALESCE((SELECT action IN ('admin.flashcards.variant.archived', 'admin.flashcards.variant.drafted') FROM latest_moderation), false)
+	)`
+	if err := tx.QueryRow(ctx, q, variantID).Scan(&moderated); err != nil {
+		return false, fmt.Errorf("flashcarddeck: check variant admin moderation: %w", err)
+	}
+	return moderated, nil
 }
 
 func isDeckAdminTakenDownTx(ctx context.Context, tx pgx.Tx, deckID string) (bool, error) {
@@ -1112,7 +1278,13 @@ func loadDeckSyncSnapshotTx(ctx context.Context, tx pgx.Tx, userID, deckID strin
 		snap.ClientUpdatedAt = &u
 	}
 	snap.Cards = []SyncCardSnapshot{}
-	const cardsQ = `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, COALESCE(dc.client_updated_at, dc.updated_at), dc.deleted_at,
+	const cardsQ = `SELECT dc.id::text, dc.card_id::text, dc.client_card_key, dc.position,
+		COALESCE(dc.client_updated_at, dc.updated_at),
+		CASE
+			WHEN dc.deleted_at IS NOT NULL THEN dc.deleted_at
+			WHEN fv.status <> 'active' THEN GREATEST(COALESCE(dc.client_updated_at, dc.updated_at), fv.updated_at)
+			ELSE NULL
+		END,
 		fv.front_text, fv.back_text, fv.reading, fv.note,
 		img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 		FROM learning.deck_card dc
@@ -1125,7 +1297,7 @@ func loadDeckSyncSnapshotTx(ctx context.Context, tx pgx.Tx, userID, deckID strin
 			ORDER BY ml.created_at, ml.id LIMIT 1
 		) img ON true
 		WHERE dc.deck_id = $1
-		ORDER BY (dc.deleted_at IS NOT NULL) ASC, dc.position ASC, dc.id ASC`
+		ORDER BY (dc.deleted_at IS NOT NULL OR fv.status <> 'active') ASC, dc.position ASC, dc.id ASC`
 	rows, err := tx.Query(ctx, cardsQ, deckID, userID)
 	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: load sync snapshot cards: %w", err)
@@ -1266,7 +1438,13 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 			deckIDs[i] = d.ID
 			idxByDeck[d.ID] = i
 		}
-		const batchCardsQ = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text, dc.client_card_key, dc.position, COALESCE(dc.client_updated_at, dc.updated_at), dc.deleted_at,
+		const batchCardsQ = `SELECT dc.deck_id::text, dc.id::text, dc.card_id::text, dc.client_card_key, dc.position,
+			COALESCE(dc.client_updated_at, dc.updated_at),
+			CASE
+				WHEN dc.deleted_at IS NOT NULL THEN dc.deleted_at
+				WHEN fv.status <> 'active' THEN GREATEST(COALESCE(dc.client_updated_at, dc.updated_at), fv.updated_at)
+				ELSE NULL
+			END,
 			fv.front_text, fv.back_text, fv.reading, fv.note,
 			img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 			FROM learning.deck_card dc
@@ -1279,7 +1457,7 @@ func (s *Store) PullSyncChanges(ctx context.Context, userID, cursor string, limi
 				ORDER BY ml.created_at, ml.id LIMIT 1
 			) img ON true
 			WHERE dc.deck_id = ANY($1::uuid[])
-			ORDER BY dc.deck_id ASC, (dc.deleted_at IS NOT NULL) ASC, dc.position ASC, dc.id ASC`
+			ORDER BY dc.deck_id ASC, (dc.deleted_at IS NOT NULL OR fv.status <> 'active') ASC, dc.position ASC, dc.id ASC`
 		cRows, err := s.db.Query(ctx, batchCardsQ, deckIDs, userID)
 		if err != nil {
 			return nil, fmt.Errorf("flashcarddeck: load pull sync cards: %w", err)

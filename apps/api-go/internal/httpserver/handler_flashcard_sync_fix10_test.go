@@ -800,33 +800,64 @@ func TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation(t *testing.T) {
 		t.Fatalf("rbSeed PUT status=%d body=%s", rr.Code, rr.Body.String())
 	}
 
-	// Phase 1: Archive tombstones into ops.rollback_deck_card_tombstones (scoped to rbDeckID so concurrent tests stay isolated).
-	const phase1SQL = `
-	CREATE TABLE IF NOT EXISTS ops.rollback_deck_card_tombstones (
-		LIKE learning.deck_card INCLUDING DEFAULTS,
-		CONSTRAINT rollback_deck_card_tombstones_pkey PRIMARY KEY (id)
-	);
-	ALTER TABLE ops.rollback_deck_card_tombstones
-		ADD COLUMN IF NOT EXISTS raw_client_updated_at TIMESTAMPTZ(6),
-		ADD COLUMN IF NOT EXISTS raw_deleted_at TIMESTAMPTZ(6)`
-	if _, err := db.Exec(ctx, phase1SQL); err != nil {
-		t.Fatalf("rollback phase1 DDL: %v", err)
+	// Phase 1: Parse and execute Phase 1 SQL directly from docs/FLASHCARD_SYNC_P1_CONTRACT.md
+	// (scoped to rbDeckID into temp backup tables so concurrent package tests stay isolated).
+	contract, err := os.ReadFile("../../../../docs/FLASHCARD_SYNC_P1_CONTRACT.md")
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := db.Exec(ctx, `WITH moved AS (
-		DELETE FROM learning.deck_card WHERE deck_id = $1 AND deleted_at IS NOT NULL RETURNING *
+	extractContractSQL := func(marker string) string {
+		t.Helper()
+		_, section, ok := strings.Cut(string(contract), marker)
+		if !ok {
+			t.Fatalf("rollback section %q missing from contract", marker)
+		}
+		_, section, ok = strings.Cut(section, "  BEGIN;")
+		body, _, closed := strings.Cut(section, "  COMMIT;")
+		if !ok || !closed {
+			t.Fatalf("rollback SQL block for %q missing from contract", marker)
+		}
+		return body
+	}
+	phase1SQL := extractContractSQL("**Before starting the pre-")
+	phase2SQL := extractContractSQL("**Before re-deploying")
+
+	// Scope Phase 1 to rbDeckID and isolated tables so parallel package tests never collide.
+	// Guard every literal replacement so doc wording drift fails immediately rather than running unscoped.
+	const (
+		p1TombClause = "WHERE deleted_at IS NOT NULL RETURNING *"
+		p1LiveClause = "WHERE deleted_at IS NULL"
 	)
-	INSERT INTO ops.rollback_deck_card_tombstones
-	SELECT * FROM moved
-	ON CONFLICT (id) DO UPDATE SET
-		card_id = EXCLUDED.card_id,
-		client_card_key = EXCLUDED.client_card_key,
-		position = EXCLUDED.position,
-		updated_at = EXCLUDED.updated_at,
-		raw_client_updated_at = EXCLUDED.raw_client_updated_at,
-		client_updated_at = EXCLUDED.client_updated_at,
-		raw_deleted_at = EXCLUDED.raw_deleted_at,
-		deleted_at = EXCLUDED.deleted_at`, rbDeckID); err != nil {
-		t.Fatalf("rollback phase1 archive: %v", err)
+	if !strings.Contains(phase1SQL, p1TombClause) || !strings.Contains(phase1SQL, p1LiveClause) {
+		t.Fatalf("contract Phase 1 SQL missing expected scoping predicates")
+	}
+	tombTable := "ops.test_rb_tomb_" + strings.ReplaceAll(rbDeckID, "-", "_")
+	liveTable := "ops.test_rb_live_" + strings.ReplaceAll(rbDeckID, "-", "_")
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, "DROP TABLE IF EXISTS "+tombTable+", "+liveTable)
+	})
+	scopedPhase1 := strings.ReplaceAll(phase1SQL, "ops.rollback_deck_card_tombstones", tombTable)
+	scopedPhase1 = strings.ReplaceAll(scopedPhase1, "ops.rollback_deck_card_live_snapshot", liveTable)
+	scopedPhase1 = strings.ReplaceAll(scopedPhase1, "rollback_deck_card_tombstones_pkey", "pk_tomb_"+strings.ReplaceAll(rbDeckID, "-", "_"))
+	scopedPhase1 = strings.ReplaceAll(scopedPhase1, "rollback_deck_card_live_snapshot_pkey", "pk_live_"+strings.ReplaceAll(rbDeckID, "-", "_"))
+	scopedPhase1 = strings.ReplaceAll(scopedPhase1, p1TombClause, fmt.Sprintf("WHERE deck_id = '%s' AND deleted_at IS NOT NULL RETURNING *", rbDeckID))
+	scopedPhase1 = strings.ReplaceAll(scopedPhase1, p1LiveClause, fmt.Sprintf("WHERE deck_id = '%s' AND deleted_at IS NULL", rbDeckID))
+	if strings.Contains(scopedPhase1, "ops.rollback_deck_card_") {
+		t.Fatalf("contract Phase 1 SQL still references production rollback tables after scoping")
+	}
+	if _, err := db.Exec(ctx, scopedPhase1); err != nil {
+		t.Fatalf("rollback phase1 contract SQL: %v", err)
+	}
+	var archivedTombs, archivedLives int
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM "+tombTable).Scan(&archivedTombs); err != nil || archivedTombs != 4 {
+		t.Fatalf("rollback phase1 archived tombstones=%d (err=%v); want 4", archivedTombs, err)
+	}
+	if err := db.QueryRow(ctx, "SELECT count(*) FROM "+liveTable).Scan(&archivedLives); err != nil || archivedLives != 0 {
+		t.Fatalf("rollback phase1 archived live rows=%d (err=%v); want 0", archivedLives, err)
+	}
+	var deckCardRemainingAfterP1 int
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM learning.deck_card WHERE deck_id=$1`, rbDeckID).Scan(&deckCardRemainingAfterP1); err != nil || deckCardRemainingAfterP1 != 0 {
+		t.Fatalf("rollback phase1 left %d tombstones in learning.deck_card (err=%v); want 0", deckCardRemainingAfterP1, err)
 	}
 
 	// Simulate two live links inserted while rolled back:
@@ -851,60 +882,41 @@ func TestFix10PreArrivalCardTombstoneBlocksStaleOfflineCreation(t *testing.T) {
 	}
 
 	liveSharedVariantID := uuid.NewString()
-	if _, err := db.Exec(ctx, `INSERT INTO learning.deck_card (id, deck_id, card_id, position, updated_at)
-		SELECT $1, deck_id, card_id, 2, $2 FROM ops.rollback_deck_card_tombstones WHERE id=$3`,
+	if _, err := db.Exec(ctx, fmt.Sprintf(`INSERT INTO learning.deck_card (id, deck_id, card_id, position, updated_at)
+		SELECT $1, deck_id, card_id, 2, $2 FROM %s WHERE id=$3`, tombTable),
 		liveSharedVariantID, tCreate, rbSharedVariantID); err != nil {
 		t.Fatalf("insert rollback link for same variant: %v", err)
 	}
 
-	// Phase 2: Execute deterministic collision resolution + restore in one transaction.
+	// Phase 2: Execute deterministic collision resolution + restore parsed from contract in one transaction.
 	rbTx, err := db.Begin(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer rbTx.Rollback(ctx)
-	// Execute the documented restore against only this fixture's backup rows.
-	if _, err := rbTx.Exec(ctx, `CREATE TEMP TABLE test_rollback_tombstones
-		(LIKE ops.rollback_deck_card_tombstones INCLUDING ALL) ON COMMIT DROP`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := rbTx.Exec(ctx, `WITH moved AS (
-		DELETE FROM ops.rollback_deck_card_tombstones WHERE deck_id=$1 RETURNING *
-	) INSERT INTO test_rollback_tombstones SELECT * FROM moved`, rbDeckID); err != nil {
-		t.Fatal(err)
-	}
-	contract, err := os.ReadFile("../../../../docs/FLASHCARD_SYNC_P1_CONTRACT.md")
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, restoreSection, ok := strings.Cut(string(contract), "**Before re-deploying")
-	if !ok {
-		t.Fatal("rollback restore section missing from contract")
-	}
-	_, restoreSection, ok = strings.Cut(restoreSection, "  BEGIN;")
-	restoreSQL, _, closed := strings.Cut(restoreSection, "  COMMIT;")
-	if !ok || !closed {
-		t.Fatal("rollback restore SQL missing from contract")
-	}
-	restoreSQL = strings.ReplaceAll(restoreSQL, "ops.rollback_deck_card_tombstones", "test_rollback_tombstones")
+	restoreSQL := strings.ReplaceAll(phase2SQL, "ops.rollback_deck_card_tombstones", tombTable)
+	restoreSQL = strings.ReplaceAll(restoreSQL, "ops.rollback_deck_card_live_snapshot", liveTable)
 	restoreSQL = strings.ReplaceAll(restoreSQL, ":T_rollback", "'infinity'")
 	if _, err := rbTx.Exec(ctx, restoreSQL); err != nil {
 		t.Fatalf("rollback phase2 restore: %v", err)
 	}
-	var remainingBackup int
-	if err := rbTx.QueryRow(ctx, `SELECT count(*) FROM test_rollback_tombstones`).Scan(&remainingBackup); err != nil || remainingBackup != 0 {
-		t.Fatalf("rollback restore left %d backups: %v", remainingBackup, err)
+	var remainingBackup, remainingLive int
+	if err := rbTx.QueryRow(ctx, "SELECT count(*) FROM "+tombTable).Scan(&remainingBackup); err != nil || remainingBackup != 0 {
+		t.Fatalf("rollback restore left %d tombstone backups: %v", remainingBackup, err)
+	}
+	if err := rbTx.QueryRow(ctx, "SELECT count(*) FROM "+liveTable).Scan(&remainingLive); err != nil || remainingLive != 0 {
+		t.Fatalf("rollback restore left %d live snapshot backups: %v", remainingLive, err)
 	}
 	if err := rbTx.Commit(ctx); err != nil {
 		t.Fatalf("rollback phase2 commit: %v", err)
 	}
 
 	var leftoverCount int
-	if err := db.QueryRow(ctx, `SELECT COUNT(*) FROM ops.rollback_deck_card_tombstones WHERE deck_id = $1`, rbDeckID).Scan(&leftoverCount); err != nil {
+	if err := db.QueryRow(ctx, fmt.Sprintf(`SELECT COUNT(*) FROM %s WHERE deck_id = $1`, tombTable), rbDeckID).Scan(&leftoverCount); err != nil {
 		t.Fatal(err)
 	}
 	if leftoverCount != 0 {
-		t.Fatalf("expected 0 stranded rows in ops.rollback_deck_card_tombstones, got %d", leftoverCount)
+		t.Fatalf("expected 0 stranded rows in rollback tombstones table, got %d", leftoverCount)
 	}
 
 	var preservedIDs int
