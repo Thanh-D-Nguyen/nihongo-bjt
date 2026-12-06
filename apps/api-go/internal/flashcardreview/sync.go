@@ -242,13 +242,14 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 	var intervalDays, repetitions, lapses int
 	var previousDue, updatedAt time.Time
 	var stability, difficulty *float64
-	var lastReviewedAt *time.Time
-	const lockQ = `SELECT state, ease_factor, interval_days, repetitions, lapses, due_at,
-		scheduler_algorithm, stability, difficulty, last_reviewed_at, updated_at
-		FROM learning.user_flashcard WHERE id=$1 AND user_id=$2 FOR UPDATE`
+	var lastReviewedAt, latestEventAt *time.Time
+	const lockQ = `SELECT uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at,
+		uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at,
+		(SELECT MAX(re.reviewed_at) FROM learning.review_event re WHERE re.user_flashcard_id = uf.id)
+		FROM learning.user_flashcard uf WHERE uf.id=$1 AND uf.user_id=$2 FOR UPDATE OF uf`
 	if err := tx.QueryRow(ctx, lockQ, ufID, userID).Scan(
 		&currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
-		&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+		&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt, &latestEventAt,
 	); err != nil {
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
@@ -258,15 +259,22 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 		return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 	}
 	if exMut.inEvent || exMut.attemptSeq != nil {
-		if (exMut.eventCardID != "" && exMut.eventCardID != cardID) || (exMut.attemptCardID != "" && exMut.attemptCardID != cardID) {
+		if mismatch, merr := batchMutationTargetsDifferentCardTx(ctx, tx, userID, item, exMut); merr != nil {
+			return BatchReviewResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
+		} else if mismatch {
 			return BatchReviewResult{ClientMutationID: mutID, OK: false, Status: "invalid", Error: "clientMutationId already used for another card"}
 		}
 		return BatchReviewResult{ClientMutationID: mutID, OK: true, Status: "duplicate"}
 	}
 
+	_, effectiveLastRev := resolveEffectiveFSRSBaseline(
+		currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
+		previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt,
+	)
+
 	// Supersession: if the account already has a newer review for this card, keep the newer schedule
 	// while still preserving the historical attempt in client_review_attempt for multi-device FSRS replay.
-	if lastReviewedAt != nil && reviewedAt.Before(*lastReviewedAt) {
+	if effectiveLastRev != nil && reviewedAt.Before(*effectiveLastRev) {
 		tag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
 			(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
 			VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
@@ -294,7 +302,7 @@ func (s *Store) ApplyBatchReviewItem(ctx context.Context, userID string, item Ba
 
 	nextState, nextFSRS := stepUserFlashcardFSRS(
 		currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
-		previousDue, updatedAt, stability, difficulty, lastReviewedAt, grade, reviewedAt,
+		previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt, grade, reviewedAt,
 	)
 
 	tag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
@@ -582,13 +590,14 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 		var intervalDays, repetitions, lapses int
 		var previousDue, updatedAt time.Time
 		var stability, difficulty *float64
-		var lastReviewedAt *time.Time
-		const lockUF = `SELECT id::text, state, ease_factor, interval_days, repetitions, lapses, due_at,
-			scheduler_algorithm, stability, difficulty, last_reviewed_at, updated_at
-			FROM learning.user_flashcard WHERE user_id=$1 AND card_id=$2 FOR UPDATE`
+		var lastReviewedAt, latestEventAt *time.Time
+		const lockUF = `SELECT uf.id::text, uf.state, uf.ease_factor, uf.interval_days, uf.repetitions, uf.lapses, uf.due_at,
+			uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at,
+			(SELECT MAX(re.reviewed_at) FROM learning.review_event re WHERE re.user_flashcard_id = uf.id)
+			FROM learning.user_flashcard uf WHERE uf.user_id=$1 AND uf.card_id=$2 FOR UPDATE OF uf`
 		if err := tx.QueryRow(ctx, lockUF, userID, cardID).Scan(
 			&ufID, &currentState, &easeFactor, &intervalDays, &repetitions, &lapses, &previousDue,
-			&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt,
+			&algorithm, &stability, &difficulty, &lastReviewedAt, &updatedAt, &latestEventAt,
 		); err != nil {
 			return ReviewAttemptBatchResult{ClientMutationID: mutID, OK: false, Error: "internal error"}
 		}
@@ -601,7 +610,12 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 			return dupRes
 		}
 
-		if lastReviewedAt != nil && answeredAt.Before(*lastReviewedAt) {
+		_, effectiveLastRev := resolveEffectiveFSRSBaseline(
+			currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
+			previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt,
+		)
+
+		if effectiveLastRev != nil && answeredAt.Before(*effectiveLastRev) {
 			status = "superseded"
 			evTag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
 				(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)
@@ -624,7 +638,7 @@ func (s *Store) pushSingleReviewAttempt(ctx context.Context, userID string, item
 		} else {
 			nextState, nextFSRS := stepUserFlashcardFSRS(
 				currentState, algorithm, easeFactor, intervalDays, repetitions, lapses,
-				previousDue, updatedAt, stability, difficulty, lastReviewedAt, attemptGrade, answeredAt,
+				previousDue, updatedAt, stability, difficulty, lastReviewedAt, latestEventAt, attemptGrade, answeredAt,
 			)
 			evTag, err := tx.Exec(ctx, `INSERT INTO learning.review_event
 				(user_id, user_flashcard_id, client_mutation_id, rating, elapsed_ms, previous_due_at, next_due_at, reviewed_at)

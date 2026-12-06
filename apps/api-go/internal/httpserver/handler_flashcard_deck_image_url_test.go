@@ -90,7 +90,7 @@ func TestDeckHandlersRejectDirectImageURL(t *testing.T) {
 			t.Errorf("patch %s: got %d %s, want 200", card, response.Code, response.Body)
 		}
 	}
-	if err := db.QueryRow(ctx, `SELECT count(*) FROM learning.card_media_link ml JOIN learning.deck_card dc ON dc.card_id=ml.card_id WHERE dc.deck_id=$1 AND ml.asset_id=$2`, deck.ID, asset).Scan(&links); err != nil || links != 1 {
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM learning.card_media_link ml JOIN learning.deck_card dc ON dc.card_id=ml.card_id WHERE dc.deck_id=$1 AND dc.deleted_at IS NULL AND ml.asset_id=$2`, deck.ID, asset).Scan(&links); err != nil || links != 1 {
 		t.Errorf("asset link after accepted PATCH: got %d, err=%v, want 1", links, err)
 	}
 }

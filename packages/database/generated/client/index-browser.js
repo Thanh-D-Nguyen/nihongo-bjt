@@ -462,6 +462,7 @@ exports.Prisma.FlashcardVariantScalarFieldEnum = {
   reading: 'reading',
   note: 'note',
   status: 'status',
+  adminTakedownAt: 'adminTakedownAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

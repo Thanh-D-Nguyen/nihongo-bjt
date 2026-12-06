@@ -396,9 +396,20 @@ func mutateAdminPrivacyRequest(db *pgxpool.Pool, logger *slog.Logger, action str
 				return
 			}
 			// Preserve the request and its audit trail while removing its link to the
-			// learner. The profile delete applies the schema's ON DELETE actions.
+			// learner. Purge non-FK learner sync tables explicitly before deleting the
+			// profile row (which also applies the schema's ON DELETE actions).
 			if _, err = tx.Exec(r.Context(), `UPDATE profile.privacy_request SET user_id=gen_random_uuid() WHERE user_id=$1`, userID); err != nil {
 				logger.Error("anonymize privacy requests for erasure", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+			if _, err = tx.Exec(r.Context(), `DELETE FROM learning.client_review_attempt WHERE user_id=$1`, userID); err != nil {
+				logger.Error("erase learner review attempts", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+			if _, err = tx.Exec(r.Context(), `DELETE FROM learning.deck_sync_mutation WHERE user_id=$1`, userID); err != nil {
+				logger.Error("erase learner deck sync mutations", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}

@@ -388,16 +388,20 @@ Applied idempotently by migration `20261202110000_backfill_user_flashcard_fsrs6/
    - `learning.deck_card`: `+raw_client_updated_at TIMESTAMPTZ(6)`, `+raw_deleted_at TIMESTAMPTZ(6)` so arrival-time 60s clamping never reverses causal order between out-of-order offline card creations and deletions.
    - `learning.client_review_attempt`: `+rating VARCHAR(16)` for lossless 4-point rating (`again | hard | good | easy`) round-tripping.
    - New table `learning.deck_sync_mutation` (`PRIMARY KEY (user_id, client_mutation_id)`) for durable `PUT /api/flashcards/sync/decks/{deckId}` idempotency. Mutation records cascade when the learner profile is deleted.
+4. `packages/database/prisma/migrations/20261206120000_flashcard_sync1_followup/migration.sql`
+   - `learning.flashcard_variant`: `+admin_takedown_at TIMESTAMPTZ(6)` (plus idempotent backfill from `ops.admin_audit_log`) so learner sync and `PATCH /api/flashcards/decks/{id}` cannot reactivate or fork admin-moderated variants.
+   - Idempotent at-rest FSRS-6 cutover reconciliation for any `learning.user_flashcard` row updated by legacy SM-2 between `20261202110000_backfill_user_flashcard_fsrs6` and API reload.
 
 ### Rollback Runbook (Pre-`SYNC-1` Binary Compatibility)
 
-Migrations `20261202100000`, `20261202110000`, and `20261203120000` are schema-additive, **however a pre-`SYNC-1` Go binary is NOT drop-in compatible with live soft-deleted rows or mixed SM-2/FSRS-6 schedules** because:
+Migrations `20261202100000`, `20261202110000`, `20261203120000`, and `20261206120000` are schema-additive, **however a pre-`SYNC-1` Go binary is NOT drop-in compatible with live soft-deleted rows, stable `deck_card.id` identity, or mixed SM-2/FSRS-6 schedules** because:
 1. Pre-`SYNC-1` SQL queries do not filter `learning.deck_card.deleted_at IS NULL` and would surface soft-deleted tombstones as active cards.
 2. Hard-deleting `WHERE deleted_at IS NOT NULL` without archiving would permanently destroy sync tombstones needed by offline devices.
-3. A pre-`SYNC-1` binary writes SM-2 `interval_days` / `ease_factor` while leaving `stability`, `difficulty`, and `last_reviewed_at` non-null and stale for a later FSRS-6 re-deploy.
+3. Pre-`SYNC-1` `UpdateDeck` executes `DELETE FROM learning.deck_card WHERE deck_id = $1` and re-inserts retained cards with brand-new UUIDs and `NULL` `client_card_key`, losing `deck_card.id` identity and orphaning `learning.client_review_attempt.deck_card_id` plus deleted-card tombstones.
+4. A pre-`SYNC-1` binary writes SM-2 `interval_days` / `ease_factor` while leaving `stability`, `difficulty`, and `last_reviewed_at` non-null and stale for a later FSRS-6 re-deploy.
 
-Therefore, forward-fix is the default operating posture. If an emergency binary rollback to a pre-`SYNC-1` commit is unavoidable, execute this exact repeatable, transactional two-phase runbook (verified by automated SQL integration test in `apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go`):
-- **Before starting the pre-`SYNC-1` binary (repeatable across multiple rollbacks in one atomic transaction):** record `T_rollback = NOW()` and move all live tombstones into `ops.rollback_deck_card_tombstones` via `DELETE ... RETURNING` so zero tombstones can ever be skipped or lost even if `ops.rollback_deck_card_tombstones` already exists from a prior rollback:
+Therefore, forward-fix is the default operating posture. If an emergency binary rollback to a pre-`SYNC-1` commit is unavoidable, execute this exact repeatable, transactional two-phase runbook (verified by automated SQL integration tests parsing both phases directly from this document in `apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go` and `apps/api-go/internal/httpserver/handler_flashcard_sync_followup_test.go`):
+- **Before starting the pre-`SYNC-1` binary (repeatable across multiple rollbacks in one atomic transaction):** record `T_rollback = NOW()`, move all live tombstones into `ops.rollback_deck_card_tombstones` via `DELETE ... RETURNING`, and snapshot all live `learning.deck_card` rows (`WHERE deleted_at IS NULL`) into `ops.rollback_deck_card_live_snapshot` so Phase 2 can reconcile legacy `UpdateDeck` delete-and-recreate UUID replacements and hard deletions:
   ```sql
   BEGIN;
   CREATE TABLE IF NOT EXISTS ops.rollback_deck_card_tombstones (
@@ -421,14 +425,89 @@ Therefore, forward-fix is the default operating posture. If an emergency binary 
     client_updated_at = EXCLUDED.client_updated_at,
     raw_deleted_at = EXCLUDED.raw_deleted_at,
     deleted_at = EXCLUDED.deleted_at;
+
+  CREATE TABLE IF NOT EXISTS ops.rollback_deck_card_live_snapshot (
+    LIKE learning.deck_card INCLUDING DEFAULTS,
+    CONSTRAINT rollback_deck_card_live_snapshot_pkey PRIMARY KEY (id)
+  );
+  ALTER TABLE ops.rollback_deck_card_live_snapshot
+    ADD COLUMN IF NOT EXISTS raw_client_updated_at TIMESTAMPTZ(6),
+    ADD COLUMN IF NOT EXISTS raw_deleted_at TIMESTAMPTZ(6);
+  INSERT INTO ops.rollback_deck_card_live_snapshot
+  SELECT * FROM learning.deck_card WHERE deleted_at IS NULL
+  ON CONFLICT (id) DO UPDATE SET
+    deck_id = EXCLUDED.deck_id,
+    card_id = EXCLUDED.card_id,
+    client_card_key = EXCLUDED.client_card_key,
+    position = EXCLUDED.position,
+    created_at = EXCLUDED.created_at,
+    updated_at = EXCLUDED.updated_at,
+    raw_client_updated_at = EXCLUDED.raw_client_updated_at,
+    client_updated_at = EXCLUDED.client_updated_at,
+    raw_deleted_at = EXCLUDED.raw_deleted_at,
+    deleted_at = EXCLUDED.deleted_at;
   COMMIT;
   ```
-- **Before re-deploying the `SYNC-1+` FSRS-6 binary (atomic transaction with explicit LWW collision policy and zero backup leftovers):**
-  1. **Edit-wins collisions (`live.updated_at > COALESCE(r.client_updated_at, r.deleted_at, r.updated_at)`):** if the learner intentionally re-added/updated the card during the rollback window strictly after the archived tombstone, keep the newer live link active (preserving `client_card_key` if unset) and retire the superseded tombstone from `ops.rollback_deck_card_tombstones`.
-  2. **Tombstone-wins collisions (`COALESCE(r.client_updated_at, r.deleted_at, r.updated_at) >= live.updated_at`):** if a colliding live link is older than or equal to the archived tombstone, tombstone the live link in place and retain the original link ID as a second tombstone when the IDs differ. The live link keeps the shared client key. If both links point to the same variant, restore the original ID with an archived copy so both IDs can block stale creations.
-  3. **Non-colliding tombstones:** move all remaining rows from `ops.rollback_deck_card_tombstones` back into `learning.deck_card` (leaving `0` rows in `ops.rollback_deck_card_tombstones`), advance `learning.deck.updated_at` on affected decks, reset stale FSRS-6 columns on rows touched during rollback (`updated_at >= T_rollback`), and re-run the idempotent `20261202110000_backfill_user_flashcard_fsrs6` SQL:
+- **Before re-deploying the `SYNC-1+` FSRS-6 binary (atomic transaction with live-link reconciliation, explicit LWW collision policy, and zero backup leftovers):**
+  1. **Reconcile live links replaced by pre-`SYNC-1` `UpdateDeck`:** for each `(snap.deck_id, snap.card_id)` in `ops.rollback_deck_card_live_snapshot` matching a current live `learning.deck_card` row with `live.id <> snap.id` (where `snap.id` is absent), restore `id = snap.id` and `client_card_key` in place, re-point any rollback-window `learning.client_review_attempt` rows from `live.id` to `snap.id`, and advance `learning.deck.updated_at`. *Limitation:* reconciliation matches on `(deck_id, card_id)`; if a pre-`SYNC-1` `UpdateDeck` edit forked a canonical/shared card into a new variant (`card_id` changed), the original link becomes a tombstone in Step 2 below and the forked variant remains live as a new card (zero data loss, deterministic sync convergence).
+  2. **Convert live links deleted during rollback into tombstones:** move any remaining `ops.rollback_deck_card_live_snapshot` rows whose `snap.id` is absent from `learning.deck_card` into `ops.rollback_deck_card_tombstones` with `deleted_at = GREATEST(NOW(), snap.updated_at + INTERVAL '1 microsecond')`, then drain `ops.rollback_deck_card_live_snapshot` (`0` rows left).
+  3. **Edit-wins collisions (`live.updated_at > COALESCE(r.client_updated_at, r.deleted_at, r.updated_at)`):** if the learner intentionally re-added/updated the card during the rollback window strictly after the archived tombstone, keep the newer live link active (preserving `client_card_key` if unset) and retire the superseded tombstone from `ops.rollback_deck_card_tombstones`.
+  4. **Tombstone-wins collisions (`COALESCE(r.client_updated_at, r.deleted_at, r.updated_at) >= live.updated_at`):** if a colliding live link is older than or equal to the archived tombstone, tombstone the live link in place and retain the original link ID as a second tombstone when the IDs differ. The live link keeps the shared client key. If both links point to the same variant, restore the original ID with an archived copy so both IDs can block stale creations.
+  5. **Non-colliding tombstones:** move all remaining rows from `ops.rollback_deck_card_tombstones` back into `learning.deck_card` (leaving `0` rows in both `ops.rollback_*` tables), advance `learning.deck.updated_at` on affected decks, reset stale FSRS-6 columns on rows touched during rollback (`updated_at >= T_rollback`), and re-run the idempotent `20261202110000_backfill_user_flashcard_fsrs6` SQL:
   ```sql
   BEGIN;
+  WITH replaced AS (
+    SELECT live.id AS old_live_id, snap.id AS orig_id, snap.deck_id, snap.client_card_key AS snap_key
+    FROM ops.rollback_deck_card_live_snapshot snap
+    JOIN learning.deck_card live
+      ON live.deck_id = snap.deck_id
+     AND live.card_id = snap.card_id
+     AND live.deleted_at IS NULL
+     AND live.id <> snap.id
+    WHERE NOT EXISTS (SELECT 1 FROM learning.deck_card other WHERE other.id = snap.id)
+  ),
+  reconciled_links AS (
+    UPDATE learning.deck_card live
+    SET id = r.orig_id,
+        client_card_key = COALESCE(
+          live.client_card_key,
+          CASE WHEN r.snap_key IS NOT NULL AND NOT EXISTS (
+            SELECT 1 FROM learning.deck_card other
+            WHERE other.deck_id = live.deck_id AND other.client_card_key = r.snap_key AND other.id <> live.id
+          ) THEN r.snap_key END
+        )
+    FROM replaced r
+    WHERE live.id = r.old_live_id
+    RETURNING r.old_live_id, r.orig_id, r.deck_id
+  ),
+  repointed_attempts AS (
+    UPDATE learning.client_review_attempt a
+    SET deck_card_id = rl.orig_id
+    FROM reconciled_links rl
+    WHERE a.deck_card_id = rl.old_live_id
+  )
+  UPDATE learning.deck d
+  SET updated_at = GREATEST(NOW(), d.updated_at + INTERVAL '1 microsecond')
+  WHERE d.id IN (SELECT DISTINCT deck_id FROM reconciled_links);
+
+  WITH drained_live AS (
+    DELETE FROM ops.rollback_deck_card_live_snapshot RETURNING *
+  )
+  INSERT INTO ops.rollback_deck_card_tombstones (
+    id, deck_id, card_id, client_card_key, position, created_at, updated_at,
+    raw_client_updated_at, client_updated_at, raw_deleted_at, deleted_at
+  )
+  SELECT
+    snap.id, snap.deck_id, snap.card_id, snap.client_card_key, snap.position, snap.created_at,
+    GREATEST(NOW(), snap.updated_at + INTERVAL '1 microsecond'),
+    GREATEST(NOW(), COALESCE(snap.raw_client_updated_at, snap.updated_at) + INTERVAL '1 microsecond'),
+    GREATEST(NOW(), COALESCE(snap.client_updated_at, snap.updated_at) + INTERVAL '1 microsecond'),
+    GREATEST(NOW(), snap.updated_at + INTERVAL '1 microsecond'),
+    GREATEST(NOW(), snap.updated_at + INTERVAL '1 microsecond')
+  FROM drained_live snap
+  WHERE NOT EXISTS (SELECT 1 FROM learning.deck_card live WHERE live.id = snap.id)
+  ON CONFLICT (id) DO NOTHING;
+
   WITH superseded AS (
     DELETE FROM ops.rollback_deck_card_tombstones r
     USING learning.deck_card live
@@ -529,5 +608,5 @@ Therefore, forward-fix is the default operating posture. If an emergency binary 
 
 1. **Unified FSRS-6 instead of SM-2 bridge (Owner Decision 1):** `learning.user_flashcard` is scheduled directly with FSRS-6 (`fsrs6-default`) across Web `/flashcards`, `POST /api/flashcards/reviews/batch`, and `POST /api/flashcards/reviews/attempts:batch`, rather than keeping an SM-2 bridge. Legacy SM-2 columns (`ease_factor`, `interval_days`, `repetitions`, `lapses`) remain present and non-breaking.
 2. **Unified `POST /api/flashcards/reviews/batch` response wrapper (`{"results": [...]}`):** Previously Go returned a bare JSON array `[...]`, which broke both iOS (`BJTReviewSyncAPI.swift`) and Web (`flashcards-client.tsx`). The endpoint now returns `{"results": [...]}` and accepts both `deckCardId` (iOS) and `userFlashcardId` (Web) with full `clientMutationId` idempotency.
-3. **`learning.client_review_attempt.user_id` without hard FK to `profile.user_profile`:** Consistent with `learning.deck`, `learning.user_flashcard`, and `learning.review_event` in the `learning` schema (which also carry `user_id UUID NOT NULL` without cross-schema FK constraints), keeping store-level isolation tests uniform. Account deletion cleanup (Phase 2) will delete from `learning.client_review_attempt` explicitly alongside `learning.deck` and `learning.user_flashcard`.
+3. **`learning.client_review_attempt.user_id` without hard FK to `profile.user_profile`:** Consistent with `learning.deck`, `learning.user_flashcard`, and `learning.review_event` in the `learning` schema (which also carry `user_id UUID NOT NULL` without cross-schema FK constraints), keeping store-level isolation tests uniform. Both `POST /api/auth/delete` (`deleteUserProfile`) and `POST /api/admin/privacy/requests/{id}/erasure-confirm` (`adminPrivacyErasureConfirmHandler`) transactionally purge `learning.client_review_attempt` and `learning.deck_sync_mutation` before deleting `profile.user_profile`.
 4. **Web single reviews mirrored into `learning.client_review_attempt`:** `POST /api/flashcards/reviews/{userFlashcardId}` inserts a corresponding `selfRecall` row (`client_mutation_id = "web/<reviewEventId>"`) so iOS clients pulling `GET /api/flashcards/reviews/attempts` stay synchronized with Web review activity.

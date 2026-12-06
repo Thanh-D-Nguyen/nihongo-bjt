@@ -752,10 +752,23 @@ func deleteUserProfile(ctx context.Context, db *pgxpool.Pool, userID string) err
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	const q = `DELETE FROM profile.user_profile WHERE id = $1`
-	_, err := db.Exec(ctx, q, userID)
+	tx, err := db.Begin(ctx)
 	if err != nil {
+		return fmt.Errorf("begin delete user profile tx: %w", err)
+	}
+	defer tx.Rollback(ctx)
+
+	if _, err := tx.Exec(ctx, `DELETE FROM learning.client_review_attempt WHERE user_id = $1`, userID); err != nil {
+		return fmt.Errorf("delete learner review attempts: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM learning.deck_sync_mutation WHERE user_id = $1`, userID); err != nil {
+		return fmt.Errorf("delete learner deck sync mutations: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `DELETE FROM profile.user_profile WHERE id = $1`, userID); err != nil {
 		return fmt.Errorf("delete user profile: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return fmt.Errorf("commit delete user profile tx: %w", err)
 	}
 	return nil
 }

@@ -718,10 +718,12 @@ func adminFlashcardVariantTransitionHandler(db *pgxpool.Pool, logger *slog.Logge
 			writeJSONError(w, "variant id required", http.StatusBadRequest)
 			return
 		}
-		if _, err := uuid.Parse(id); err != nil {
+		parsedID, err := uuid.Parse(id)
+		if err != nil {
 			writeJSONError(w, "invalid variant id", http.StatusBadRequest)
 			return
 		}
+		id = parsedID.String()
 		var req struct {
 			Next   string `json:"next"`
 			Reason string `json:"reason"`
@@ -766,7 +768,11 @@ func adminFlashcardVariantTransitionHandler(db *pgxpool.Pool, logger *slog.Logge
 			actionSuffix = "archived"
 		}
 
-		_, err = tx.Exec(r.Context(), "UPDATE learning.flashcard_variant SET status=$1, updated_at=NOW() WHERE id=$2", req.Next, id)
+		if req.Next == "active" {
+			_, err = tx.Exec(r.Context(), "UPDATE learning.flashcard_variant SET status=$1, admin_takedown_at=NULL, updated_at=NOW() WHERE id=$2", req.Next, id)
+		} else {
+			_, err = tx.Exec(r.Context(), "UPDATE learning.flashcard_variant SET status=$1, admin_takedown_at=NOW(), updated_at=NOW() WHERE id=$2", req.Next, id)
+		}
 		if err != nil {
 			logger.Error("transition variant", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -782,6 +788,48 @@ VALUES ($1,$2,$3,'learning.flashcard_variant',$4,$5,$6,NOW())`,
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
+
+		// Advance watermarks on every deck referencing this variant so delta-sync cursors
+		// observe the moderation transition.
+		type affectedDeck struct {
+			ownerID string
+			deckID  string
+		}
+		deckRows, err := tx.Query(r.Context(), `SELECT DISTINCT COALESCE(d.owner_user_id::text, '') AS owner_id, d.id::text AS deck_id
+			FROM learning.deck_card dc
+			JOIN learning.deck d ON d.id = dc.deck_id
+			WHERE dc.card_id = $1::uuid
+			ORDER BY 1, 2`, id)
+		if err != nil {
+			logger.Error("query affected decks for variant transition", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		var affected []affectedDeck
+		for deckRows.Next() {
+			var ad affectedDeck
+			if err := deckRows.Scan(&ad.ownerID, &ad.deckID); err != nil {
+				deckRows.Close()
+				logger.Error("scan affected deck for variant transition", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+			affected = append(affected, ad)
+		}
+		deckRows.Close()
+		if err := deckRows.Err(); err != nil {
+			logger.Error("iterate affected decks for variant transition", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		for _, ad := range affected {
+			if _, err := flashcarddeck.AdvanceDeckWatermarkTx(r.Context(), tx, ad.ownerID, ad.deckID); err != nil {
+				logger.Error("advance deck watermark for variant transition", "error", err)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+		}
+
 		if err := tx.Commit(r.Context()); err != nil {
 			logger.Error("commit flashcard variant transition", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)

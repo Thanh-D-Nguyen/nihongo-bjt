@@ -565,6 +565,7 @@ model FlashcardVariant {
   reading              String?
   note                 String?
   status               String          @default("active") @db.VarChar(32)
+  adminTakedownAt      DateTime?       @map("admin_takedown_at") @db.Timestamptz(6)
   createdAt            DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt            DateTime        @updatedAt @map("updated_at") @db.Timestamptz(6)
   deckLinks            DeckCard[]

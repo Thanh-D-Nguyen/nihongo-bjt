@@ -1,0 +1,683 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SYNC-5",
+  "title": "fix(sync): resolve remaining SYNC-1 review findings",
+  "start_head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef",
+    "apps/web/tsconfig.tsbuildinfo": "6aa428833c01d870d8f6786166ce7c1d59050f87"
+  },
+  "spec": {
+    "problem": "Resolve all remaining open review findings from SYNC-1 (tasks/.review/SYNC-1.out.md F-1 through F-8) on top of shipped SYNC-2/3/4 (e8462dc5): (F-1) properly classified bugfix task with replayable VALID_RED; (F-2) preserve admin variant moderation across learner sync, PATCH, and sync snapshots while advancing deck watermarks; (F-3) protect FSRS-6 scheduling and supersession from stale backfilled columns after a legacy SM-2 review during the migrate-before-reload deployment window, plus at-rest heal; (F-4) extend the pre-SYNC-1 rollback runbook to snapshot and reconcile live deck_card links and verify both Phase 1 and Phase 2 SQL parsed from the contract doc against an actual legacy UpdateDeck edit; (F-5) make keyless PUT /sync/decks idempotent on exact retries with sparse card positions; (F-6) align post-lock deduplication in ApplyBatchReviewItem with deckCardId retry identity after variant forks; (F-7) preserve primary image links across soft-deletion and resurrection via both PATCH and sync; (F-8) purge learning.client_review_attempt and learning.deck_sync_mutation transactionally in both account deletion and privacy erasure confirmation.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1 (F-2): Admin-archived custom variants cannot be reactivated by learner PUT /api/flashcards/sync/decks/{id} or PATCH /api/flashcards/decks/{id}, appear tombstoned (never live) in DeckSyncSnapshot and PullSyncChanges, and admin variant transition advances affected deck watermarks."
+      },
+      {
+        "id": "AC2",
+        "text": "AC2 (F-3): A legacy SM-2 review written after 20261202110000_backfill_user_flashcard_fsrs6 is detected at runtime by SubmitReview, ApplyBatchReviewItem, and PushReviewAttemptsBatch so FSRS-6 schedules from the post-cutover SM-2 state and supersedes older offline reviews, and 20261206120000_flashcard_sync1_followup heals affected rows at rest."
+      },
+      {
+        "id": "AC3",
+        "text": "AC3 (F-5 & F-6): Keyless PUT /api/flashcards/sync/decks/{id} with sparse card positions is idempotent on exact retry without advancing deck updated_at or sync cursor, and ApplyBatchReviewItem post-lock deduplication honors deckCardId across variant forks."
+      },
+      {
+        "id": "AC4",
+        "text": "AC4 (F-7): Soft-deleting an image-bearing custom card preserves its card_media_link so reviving it via PATCH or PUT /sync/decks without primaryImageAssetId retains the primary image while removePrimaryImage still clears it."
+      },
+      {
+        "id": "AC5",
+        "text": "AC5 (F-8): Both POST /api/auth/delete and POST /api/admin/privacy/requests/{id}/erasure-confirm transactionally purge learning.client_review_attempt and learning.deck_sync_mutation for the erased learner."
+      },
+      {
+        "id": "AC6",
+        "text": "AC6 (F-4 & F-1): Rollback runbook in docs/FLASHCARD_SYNC_P1_CONTRACT.md snapshots and reconciles live deck_card links across an actual pre-SYNC-1 UpdateDeck delete-and-recreate edit, verified by an integration test parsing both Phase 1 and Phase 2 SQL from the contract doc, and SYNC-5 closes cleanly with replayable VALID_RED."
+      }
+    ],
+    "expected_behavior": "1) Admin-archived/drafted custom variants remain moderated across learner PUT /sync/decks and PATCH /decks, appear tombstoned (never live) in DeckSyncSnapshot and PullSyncChanges, and admin variant transitions advance affected deck watermarks; 2) FSRS-6 scheduling and supersession detect stale backfilled rows written by legacy SM-2 after backfill and reconcile from the newer SM-2/review_event state, plus an idempotent migration heals rows at rest; 3) Rollback runbook Phase 1 snapshots live deck_card links and Phase 2 reconciles legacy UpdateDeck UUID replacements and deletions with both phases parsed from docs/FLASHCARD_SYNC_P1_CONTRACT.md in integration tests; 4) Keyless PUT /sync/decks with sparse positions compares normalized positions so exact retries are no-ops that keep updated_at and sync cursor unchanged; 5) Post-lock deduplication in ApplyBatchReviewItem delegates to batchMutationTargetsDifferentCardTx; 6) Soft-deleting a custom card preserves its card_media_link so resurrecting via PATCH or sync retains its primary image; 7) Both POST /api/auth/delete and POST /api/admin/privacy/requests/{id}/erasure-confirm transactionally delete all rows from learning.client_review_attempt and learning.deck_sync_mutation.",
+    "observed_behavior": "1) Learner PUT /sync/decks and PATCH /decks unconditionally reactivate admin-archived custom variants, sync snapshot/changes queries return archived variants as live cards, and admin variant transitions do not advance deck watermarks; 2) A legacy SM-2 review during the migrate-before-reload window leaves backfilled FSRS stability/difficulty/last_reviewed_at stale and trusted by the new scheduler and supersession checks; 3) Rollback runbook Phase 1/2 only saves tombstones and cannot reconcile live deck_card UUIDs replaced by pre-SYNC-1 UpdateDeck, and tests copy Phase 1 SQL instead of parsing it from the contract; 4) Keyless PUT /sync/decks with sparse positions rewrites cards and advances deck updated_at/cursor on every exact retry; 5) Post-lock check in ApplyBatchReviewItem compares eventCardID directly instead of honoring recorded deckCardId after variant fork; 6) archiveOrphanedCustomCards deletes card_media_link on tombstoned cards, permanently losing primary images on resurrection; 7) Account deletion and confirmed privacy erasure leave rows in learning.client_review_attempt (and do not explicitly purge sync tables transactionally).",
+    "rollback_plan": "Forward-fix by default. Migration 20261206120000_flashcard_sync1_followup is strictly additive (ADD COLUMN IF NOT EXISTS admin_takedown_at on learning.flashcard_variant plus an idempotent one-time FSRS at-rest reconciliation UPDATE; no triggers, no destructive DDL, no changes to previously deployed migrations). Reverting application code leaves the nullable admin_takedown_at column safely unused. If an emergency binary rollback to a pre-SYNC-1 binary is unavoidable, execute the updated transactional two-phase runbook in docs/FLASHCARD_SYNC_P1_CONTRACT.md which atomically snapshots both tombstones (ops.rollback_deck_card_tombstones) and live deck_card links (ops.rollback_deck_card_live_snapshot) before rollback and reconciles legacy UpdateDeck UUID replacements, deletions, collisions, watermarks, and FSRS-6 state before re-deploying SYNC-1+."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT",
+      "DATABASE",
+      "GENERATED",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+      "expect": "admin-archived variant"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/flashcardreview",
+      "test": "TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+      "expect": "stale pre-cutover FSRS state"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+      "expect": "keyless sparse-position retry advanced deck watermark"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+      "expect": "tombstoned card resurrection lost primary image"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+      "expect": "client_review_attempt retained after erasure"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork",
+      "expect": "post-lock review batch dedupe rejected forked variant retry"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-06T05:56:37.404Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-06T05:57:04.250Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-06T05:57:04.609Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T06:02:04.441Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T06:10:24.794Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T06:19:05.825Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-06T06:38:27.732Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-06T06:38:40.192Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-06T06:46:12.667Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-06T06:48:37.140Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-06T06:48:52.929Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-06T06:00:55.191Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots handler_flashcard_sync_followup_test.go:131: admin-archived variant did not advance deck delta watermark: got 0 decks ([]) --- FAIL: TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots (0.40s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/flashcardreview [github.com/kiokoto/nihongo-bjt/api-go/internal/flashcardreview.test] internal/flashcardreview/sm2_migration_test.go:406:21: cannot use tOlderThanCutover.Format(time.RFC3339Nano) (value of type string) as *\"time\".Time value in struct l…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent handler_flashcard_sync_followup_test.go:270: keyless sparse-position retry advanced deck watermark: before=2026-12-06T06:00:53.820013Z after=2026-12-06T06:00:53.91695Z --- FAIL: TestSync1FollowupKeylessSyncPutSparsePositionRetryIde…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage handler_flashcard_sync_followup_test.go:372: tombstoned card resurrection lost primary image on PATCH: [{ID:d1de2201-fe3e-42c1-b865-05cf74ef0d9a Position:0 Card:{ID:6ad5e6f8-8c21-400d-ae4f-370c6f76222b FrontText:写真 BackText:pho…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables handler_flashcard_sync_followup_test.go:550: POST /api/auth/delete status=404 body=404 page not found --- FAIL: TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables (0.21s)",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"client_review_attempt retained after erasure\""
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots": "admin-archived variant",
+        "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation": "stale pre-cutover FSRS state",
+        "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent": "keyless sparse-position retry advanced deck watermark",
+        "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage": "tombstoned card resurrection lost primary image",
+        "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables": "client_review_attempt retained after erasure"
+      },
+      "fingerprint": "faf4d5a2ffe7bfca57709b5834436e50a2eb7c0ae7c10609ea0fe92c1ba1b629"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-06T06:02:04.062Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots handler_flashcard_sync_followup_test.go:132: admin-archived variant did not advance deck delta watermark: got 0 decks ([]) --- FAIL: TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots (0.16s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation sm2_migration_test.go:396: SubmitReview trusted stale pre-cutover FSRS state: got S=42.472638 D=4.990228 interval=42; want reconciled S=21.895350 D=4.640578 interval=22 --- FAIL: TestSync1FollowupLegacySM2ReviewBetweenBackfillAndAc…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent handler_flashcard_sync_followup_test.go:271: keyless sparse-position retry advanced deck watermark: before=2026-12-06T06:02:01.758298Z after=2026-12-06T06:02:01.794445Z --- FAIL: TestSync1FollowupKeylessSyncPutSparsePositionRetryId…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage handler_flashcard_sync_followup_test.go:373: tombstoned card resurrection lost primary image on PATCH: [{ID:1251859c-dd3d-459e-81f2-dba946542073 Position:0 Card:{ID:61509bd0-00d0-444f-8268-45d7dc5404a3 FrontText:写真 BackText:pho…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables handler_flashcard_sync_followup_test.go:577: client_review_attempt retained after erasure (account-delete): count=1; want 0 --- FAIL: TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables (0.24s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots": "admin-archived variant",
+        "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation": "stale pre-cutover FSRS state",
+        "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent": "keyless sparse-position retry advanced deck watermark",
+        "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage": "tombstoned card resurrection lost primary image",
+        "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables": "client_review_attempt retained after erasure"
+      },
+      "fingerprint": "543db27a4c14b66f1e6006e87722cfe546f655f36eaec439bd6ef175892d6999"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-06T06:10:23.040Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6d85f5a73f1539c6701787374ef70d67d37e16d8ee7ce5864d2d3c62a1a08790"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-06T06:11:53.980Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8c595a22df6703e35af17959ba662d0da09749465f5c3b25a26f6b843fedbc86"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-06T06:18:05.387Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1925,
+        "executed": 1925,
+        "passed": 1925,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1925 passed, 0 allowed skip(s)",
+      "fingerprint": "8c595a22df6703e35af17959ba662d0da09749465f5c3b25a26f6b843fedbc86"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-06T06:19:03.980Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "8c595a22df6703e35af17959ba662d0da09749465f5c3b25a26f6b843fedbc86"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-06T06:33:55.675Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/flashcardreview/sync.go",
+          "summary": "AC3 F-6 (post-lock dedupe in ApplyBatchReviewItem now delegating to batchMutationTargetsDifferentCardTx) has no test and no red target; reverting it would not fail any test, so the acceptance criterio…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/flashcardreview/store.go",
+          "summary": "New stale heuristic (updatedAt>lastReviewedAt && IntervalDays(S)!=max(1,interval_days)) also fires after admin force_reintroduce (interval_days=0), silently discarding stored FSRS stability/difficulty…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/sync.go",
+          "summary": "Position precompute duplicates the main loop's LWW/moderation branching; divergence would cause spurious rewrites/watermark advances. Extract a shared decision helper."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_flashcard_sync_followup_test.go",
+          "summary": "Phase 1 SQL is scoped via literal string replacement; doc wording drift would execute it unscoped against the shared test DB before assertions fail."
+        },
+        {
+          "severity": "minor",
+          "file": "docs/FLASHCARD_SYNC_P1_CONTRACT.md",
+          "summary": "Phase 2 reconciliation matches on (deck_id, card_id) only; legacy UpdateDeck edits that create new variants degrade to tombstone+new card. Document the limitation."
+        },
+        {
+          "severity": "minor",
+          "file": "packages/database/prisma/migrations/20261206120000_flashcard_sync1_followup/migration.sql",
+          "summary": "Heal UPDATE aggregates all review_event rows in one statement; assess lock/runtime on production volume."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/tsconfig.tsbuildinfo",
+          "summary": "Build artifact included in task-owned change set; out of scope."
+        }
+      ],
+      "package_sha256": "955a52e197eb5b6b4f953cc3daa57418a765370725c80d7b0f3c7b160e8a35f6",
+      "fingerprint": "8c595a22df6703e35af17959ba662d0da09749465f5c3b25a26f6b843fedbc86"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-06T06:38:25.355Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 7,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables|TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots handler_flashcard_sync_followup_test.go:133: admin-archived variant did not advance deck delta watermark: got 0 decks ([]) --- FAIL: TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots (0.20s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation sm2_migration_test.go:396: SubmitReview trusted stale pre-cutover FSRS state: got S=42.472638 D=4.990228 interval=42; want reconciled S=21.895350 D=4.640578 interval=22 --- FAIL: TestSync1FollowupLegacySM2ReviewBetweenBackfillAndAc…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent handler_flashcard_sync_followup_test.go:272: keyless sparse-position retry advanced deck watermark: before=2026-12-06T06:38:22.14556Z after=2026-12-06T06:38:22.168505Z --- FAIL: TestSync1FollowupKeylessSyncPutSparsePositionRetryIde…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage handler_flashcard_sync_followup_test.go:374: tombstoned card resurrection lost primary image on PATCH: [{ID:fa961aca-87eb-4e15-a5d0-82d68b1aa5ed Position:0 Card:{ID:c2e30d19-9141-4bf9-8a79-31a72163cdcd FrontText:写真 BackText:pho…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables handler_flashcard_sync_followup_test.go:578: client_review_attempt retained after erasure (account-delete): count=1; want 0 --- FAIL: TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables (0.26s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork handler_flashcard_sync_followup_test.go:967: post-lock review batch dedupe rejected forked variant retry: got {ClientMutationID:f6-postlock-fork-retry OK:false Status:invalid Error:clientMutationId already used for another card}; …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots": "admin-archived variant",
+        "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation": "stale pre-cutover FSRS state",
+        "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent": "keyless sparse-position retry advanced deck watermark",
+        "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage": "tombstoned card resurrection lost primary image",
+        "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables": "client_review_attempt retained after erasure",
+        "go:./internal/httpserver:TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork": "post-lock review batch dedupe rejected forked variant retry"
+      },
+      "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-06T06:38:38.472Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots|TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent|TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage|TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables|TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation)$ ./internal/flashcardreview"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAdminArchivedVariantPreservedAcrossSyncAndSnapshots",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/flashcardreview:TestSync1FollowupLegacySM2ReviewBetweenBackfillAndActivation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupKeylessSyncPutSparsePositionRetryIdempotent",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupTombstonedCardResurrectionPreservesPrimaryImage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupAccountDeletionAndPrivacyErasurePurgeSyncTables",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestSync1FollowupReviewBatchPostLockDedupeSurvivesVariantFork",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-06T06:45:05.311Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1927,
+        "executed": 1927,
+        "passed": 1927,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "1927 passed, 0 allowed skip(s)",
+      "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-06T06:46:10.953Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 945,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-06T06:48:35.264Z",
+      "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/claude_review_cmd.sh",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcardreview/store.go",
+          "summary": "SubmitReview has no supersession guard for a back-dated reviewedAt; it can leave last_reviewed_at older than an existing review_event, and the new staleness detection plus the heal migration then perm…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcardreview/store.go",
+          "summary": "The interval-mismatch staleness check (intervalDays>0 && updatedAt>lastReviewedAt && IntervalDays(S)!=interval_days) is redundant with review_event detection and can reset FSRS state for any non-revie…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/flashcarddeck/store.go",
+          "summary": "archiveOrphanedCustomCards now keeps card_media_link while any deck_card (including permanent tombstones) references the variant, so links and assets of deleted cards are retained indefinitely (ON DEL…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/FLASHCARD_SYNC_P1_CONTRACT.md",
+          "summary": "Rollback rationale says pre-SYNC-1 UpdateDeck always deletes and recreates every link with new UUIDs; the pre-90644d14 code keeps retained link IDs via keptDeckCardIDs. The runbook is still correct (s…"
+        }
+      ],
+      "package_sha256": "6ee5471dd52ca37adf4ecdfbd748564322bbd494c067f624fa94fc823ada27cd",
+      "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-06T06:48:52.911Z",
+    "head": "e8462dc582b4613e641cb3d3e9daea42d3d6e049",
+    "fingerprint": "9b2bf6b7a2ddbe240045e7d5342bc2bd6dc7b79bd87c042c524ea8b06d17e124",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "f40b7239ec54ece541f635965334c27253d5a6ab",
+      "apps/api-go/internal/flashcarddeck/sync.go": "69cb56b0636e3f4340e9bdd5fc18796658223eb4",
+      "apps/api-go/internal/flashcardreview/sm2_migration_test.go": "a584d6832fc492e416996b5a09166f8f46835834",
+      "apps/api-go/internal/flashcardreview/store.go": "11a3b256a9d7e2c0723c652316a03692fcd50894",
+      "apps/api-go/internal/flashcardreview/sync.go": "03d8e435801108a3b5ac1fc928e7973a31494f2e",
+      "apps/api-go/internal/httpserver/handler_admin_flashcards.go": "197a13f09ff2869e2f1545208eabf1bc09b76134",
+      "apps/api-go/internal/httpserver/handler_flashcard_deck_image_url_test.go": "d1b0243a3a4cc651522207823491e42fbd6c0c81",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_fix10_test.go": "0528d6c8754eeaa8c8cfa84674b55651f92d6cb1",
+      "apps/api-go/internal/httpserver/handler_flashcard_sync_followup_test.go": "5dbb0487ff7f4124cd0c92352723a9f76abd87b0",
+      "apps/api-go/internal/httpserver/handler_lifecycle.go": "677bb9881714eaf931ebe88dc66326c3895b4f3f",
+      "apps/api-go/internal/httpserver/handler_privacy.go": "92482e85a2f18a2de609f7b36d485652342fe06d",
+      "docs/FLASHCARD_SYNC_P1_CONTRACT.md": "3dbd0b96624face18cacd99dfe3742c1e32089e3",
+      "packages/database/generated/client/edge.js": "2ed62ccd5b473d01f4320d93b86a32c61d1f2672",
+      "packages/database/generated/client/index-browser.js": "cd0cfd932841b28a6da4e512a7fec8a66abd257a",
+      "packages/database/generated/client/index.d.ts": "79a4c6636b42b19a2f11c4d8a0eaebf558419da6",
+      "packages/database/generated/client/index.js": "026fa7b9c4d7110a17c20d14b7e0a6b11a1e2249",
+      "packages/database/generated/client/package.json": "1645fb43f814d8540194077302b5ad47f64419be",
+      "packages/database/generated/client/schema.prisma": "4f815eea36b46f8c232b7ab16ce34ebc7d6e64ee",
+      "packages/database/prisma/migrations/20261206120000_flashcard_sync1_followup/migration.sql": "0ec6204a14ed9ba54a0c2f09b4e3cfd0209a6877",
+      "packages/database/prisma/schema.prisma": "4fb0bcead6e7b52523c50aaddf2f410c2ef2e893"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

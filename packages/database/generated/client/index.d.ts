@@ -52384,6 +52384,7 @@ export namespace Prisma {
     reading: string | null
     note: string | null
     status: string | null
+    adminTakedownAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -52397,6 +52398,7 @@ export namespace Prisma {
     reading: string | null
     note: string | null
     status: string | null
+    adminTakedownAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -52410,6 +52412,7 @@ export namespace Prisma {
     reading: number
     note: number
     status: number
+    adminTakedownAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -52425,6 +52428,7 @@ export namespace Prisma {
     reading?: true
     note?: true
     status?: true
+    adminTakedownAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -52438,6 +52442,7 @@ export namespace Prisma {
     reading?: true
     note?: true
     status?: true
+    adminTakedownAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -52451,6 +52456,7 @@ export namespace Prisma {
     reading?: true
     note?: true
     status?: true
+    adminTakedownAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -52537,6 +52543,7 @@ export namespace Prisma {
     reading: string | null
     note: string | null
     status: string
+    adminTakedownAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: FlashcardVariantCountAggregateOutputType | null
@@ -52567,6 +52574,7 @@ export namespace Prisma {
     reading?: boolean
     note?: boolean
     status?: boolean
+    adminTakedownAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     deckLinks?: boolean | FlashcardVariant$deckLinksArgs<ExtArgs>
@@ -52585,6 +52593,7 @@ export namespace Prisma {
     reading?: boolean
     note?: boolean
     status?: boolean
+    adminTakedownAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["flashcardVariant"]>
@@ -52598,6 +52607,7 @@ export namespace Prisma {
     reading?: boolean
     note?: boolean
     status?: boolean
+    adminTakedownAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["flashcardVariant"]>
@@ -52611,11 +52621,12 @@ export namespace Prisma {
     reading?: boolean
     note?: boolean
     status?: boolean
+    adminTakedownAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FlashcardVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceType" | "sourceId" | "frontText" | "backText" | "reading" | "note" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["flashcardVariant"]>
+  export type FlashcardVariantOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "sourceType" | "sourceId" | "frontText" | "backText" | "reading" | "note" | "status" | "adminTakedownAt" | "createdAt" | "updatedAt", ExtArgs["result"]["flashcardVariant"]>
   export type FlashcardVariantInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     deckLinks?: boolean | FlashcardVariant$deckLinksArgs<ExtArgs>
     mediaLinks?: boolean | FlashcardVariant$mediaLinksArgs<ExtArgs>
@@ -52643,6 +52654,7 @@ export namespace Prisma {
       reading: string | null
       note: string | null
       status: string
+      adminTakedownAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["flashcardVariant"]>
@@ -53080,6 +53092,7 @@ export namespace Prisma {
     readonly reading: FieldRef<"FlashcardVariant", 'String'>
     readonly note: FieldRef<"FlashcardVariant", 'String'>
     readonly status: FieldRef<"FlashcardVariant", 'String'>
+    readonly adminTakedownAt: FieldRef<"FlashcardVariant", 'DateTime'>
     readonly createdAt: FieldRef<"FlashcardVariant", 'DateTime'>
     readonly updatedAt: FieldRef<"FlashcardVariant", 'DateTime'>
   }
@@ -243913,6 +243926,7 @@ export namespace Prisma {
     reading: 'reading',
     note: 'note',
     status: 'status',
+    adminTakedownAt: 'adminTakedownAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -248876,6 +248890,7 @@ export namespace Prisma {
     reading?: StringNullableFilter<"FlashcardVariant"> | string | null
     note?: StringNullableFilter<"FlashcardVariant"> | string | null
     status?: StringFilter<"FlashcardVariant"> | string
+    adminTakedownAt?: DateTimeNullableFilter<"FlashcardVariant"> | Date | string | null
     createdAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     deckLinks?: DeckCardListRelationFilter
@@ -248893,6 +248908,7 @@ export namespace Prisma {
     reading?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
     status?: SortOrder
+    adminTakedownAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     deckLinks?: DeckCardOrderByRelationAggregateInput
@@ -248913,6 +248929,7 @@ export namespace Prisma {
     reading?: StringNullableFilter<"FlashcardVariant"> | string | null
     note?: StringNullableFilter<"FlashcardVariant"> | string | null
     status?: StringFilter<"FlashcardVariant"> | string
+    adminTakedownAt?: DateTimeNullableFilter<"FlashcardVariant"> | Date | string | null
     createdAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeFilter<"FlashcardVariant"> | Date | string
     deckLinks?: DeckCardListRelationFilter
@@ -248930,6 +248947,7 @@ export namespace Prisma {
     reading?: SortOrderInput | SortOrder
     note?: SortOrderInput | SortOrder
     status?: SortOrder
+    adminTakedownAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FlashcardVariantCountOrderByAggregateInput
@@ -248949,6 +248967,7 @@ export namespace Prisma {
     reading?: StringNullableWithAggregatesFilter<"FlashcardVariant"> | string | null
     note?: StringNullableWithAggregatesFilter<"FlashcardVariant"> | string | null
     status?: StringWithAggregatesFilter<"FlashcardVariant"> | string
+    adminTakedownAt?: DateTimeNullableWithAggregatesFilter<"FlashcardVariant"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FlashcardVariant"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FlashcardVariant"> | Date | string
   }
@@ -264743,6 +264762,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardCreateNestedManyWithoutCardInput
@@ -264760,6 +264780,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardUncheckedCreateNestedManyWithoutCardInput
@@ -264777,6 +264798,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUpdateManyWithoutCardNestedInput
@@ -264794,6 +264816,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUncheckedUpdateManyWithoutCardNestedInput
@@ -264811,6 +264834,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -264824,6 +264848,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -264837,6 +264862,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -281717,6 +281743,7 @@ export namespace Prisma {
     reading?: SortOrder
     note?: SortOrder
     status?: SortOrder
+    adminTakedownAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -281730,6 +281757,7 @@ export namespace Prisma {
     reading?: SortOrder
     note?: SortOrder
     status?: SortOrder
+    adminTakedownAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -281743,6 +281771,7 @@ export namespace Prisma {
     reading?: SortOrder
     note?: SortOrder
     status?: SortOrder
+    adminTakedownAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -303064,6 +303093,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mediaLinks?: CardMediaLinkCreateNestedManyWithoutCardInput
@@ -303080,6 +303110,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     mediaLinks?: CardMediaLinkUncheckedCreateNestedManyWithoutCardInput
@@ -303167,6 +303198,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mediaLinks?: CardMediaLinkUpdateManyWithoutCardNestedInput
@@ -303183,6 +303215,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     mediaLinks?: CardMediaLinkUncheckedUpdateManyWithoutCardNestedInput
@@ -303199,6 +303232,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardCreateNestedManyWithoutCardInput
@@ -303215,6 +303249,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardUncheckedCreateNestedManyWithoutCardInput
@@ -303279,6 +303314,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUpdateManyWithoutCardNestedInput
@@ -303295,6 +303331,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUncheckedUpdateManyWithoutCardNestedInput
@@ -303722,6 +303759,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardCreateNestedManyWithoutCardInput
@@ -303738,6 +303776,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardUncheckedCreateNestedManyWithoutCardInput
@@ -303815,6 +303854,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUpdateManyWithoutCardNestedInput
@@ -303831,6 +303871,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUncheckedUpdateManyWithoutCardNestedInput
@@ -304940,6 +304981,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardCreateNestedManyWithoutCardInput
@@ -304956,6 +304998,7 @@ export namespace Prisma {
     reading?: string | null
     note?: string | null
     status?: string
+    adminTakedownAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     deckLinks?: DeckCardUncheckedCreateNestedManyWithoutCardInput
@@ -305113,6 +305156,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUpdateManyWithoutCardNestedInput
@@ -305129,6 +305173,7 @@ export namespace Prisma {
     reading?: NullableStringFieldUpdateOperationsInput | string | null
     note?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
+    adminTakedownAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     deckLinks?: DeckCardUncheckedUpdateManyWithoutCardNestedInput
