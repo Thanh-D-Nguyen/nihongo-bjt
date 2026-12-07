@@ -1,10 +1,16 @@
 # Kanji illustration — technique-test asset record
 
-**Status: TECHNIQUE TEST ONLY.** This asset proves the Phase 2 illustration
-pipeline (assetId → API `illustrationUrl` → web + iOS rendering with
-placeholder fallback) for the first card 卵. It is **not** production art:
-production illustrations are original watercolor artwork per SPEC 2.4, and
-this entry must be replaced before any production release.
+> **Update (2026-12-07):** All 20 kanji group cards now use verified Microsoft
+> Fluent Emoji 3D (MIT) assets under `fluent-emoji-3d/*`; see
+> [FLUENT-EMOJI-MIT-ASSETS.md](./FLUENT-EMOJI-MIT-ASSETS.md) and
+> [KANJI_ART_REPORT.md](./KANJI_ART_REPORT.md). The `test/fluent-emoji-3d/egg`
+> entry remains in the Go registry as a legacy compatibility alias for existing
+> tests while production database rows use `fluent-emoji-3d/egg`.
+
+**Status: LEGACY TECHNIQUE-TEST ALIAS.** This asset originally proved the Phase
+2 illustration pipeline (assetId → API `illustrationUrl` → web + iOS rendering
+with placeholder fallback) for the first card 卵. Production illustrations will
+eventually be replaced with original watercolor artwork per SPEC 2.4.
 
 ## Asset
 

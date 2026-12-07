@@ -1,0 +1,272 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KANJI-1",
+  "title": "Add Fluent Emoji 3D illustrations for all 20 kanji group cards",
+  "start_head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "GET /api/content/kanji/groups serves 20 kanji cards across 2 groups (an-uong, dong-vat), none of which have illustration_asset_id assigned or registered in production (only the technique-test entry test/fluent-emoji-3d/egg exists).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 20 kanji cards (米 水 茶 酒 肉 卵 魚 塩 豆 麦 猫 犬 鳥 牛 馬 羊 豚 兎 熊 鶏) are registered in kanji_illustration_assets.go under fluent-emoji-3d/<slug> with verified HTTP 200 raw.githubusercontent.com URLs pinned at commit e8a613a0baedbca8f144fa70950714f2583318a8 and MIT provenance/license metadata, retaining test/fluent-emoji-3d/egg for compatibility."
+      },
+      {
+        "id": "AC2",
+        "text": "An idempotent Prisma migration assigns illustration_asset_id on content.kanji_group_member by joining content.kanji.character for all 20 cards and is safe to re-run."
+      },
+      {
+        "id": "AC3",
+        "text": "Go unit and handler integration tests verify registered assets return illustrationUrl, absent/unknown assets omit illustrationUrl (placeholder contract), and the migration SQL is idempotent."
+      },
+      {
+        "id": "AC4",
+        "text": "docs/kanji-illustrations/ documents MIT license attribution, full provenance, and KANJI_ART_REPORT.md with card->asset->URL verification."
+      }
+    ],
+    "expected_behavior": "All 20 kanji cards have semantically matched Microsoft Fluent Emoji 3D (MIT) assets pinned at commit e8a613a0baedbca8f144fa70950714f2583318a8, registered in kanji_illustration_assets.go, assigned via an idempotent Prisma migration, and served with illustrationUrl by GET /api/content/kanji/groups while unregistered/absent IDs preserve the placeholder contract.",
+    "observed_behavior": "GET /api/content/kanji/groups on production returns 0/20 cards with illustrationUrl.",
+    "rollback_plan": "Additive data-only UPDATE migration on existing nullable content.kanji_group_member.illustration_asset_id (no DDL). Rollback by reverting the commit (unregistered asset IDs resolve to nil so clients fall back to the Phase 1 radical placeholder) and optionally clearing illustration_asset_id WHERE illustration_asset_id LIKE 'fluent-emoji-3d/%'."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DATABASE"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestKanjiIllustrationAllTwentyAssetsRegistered",
+      "expect": "expected registered URL for"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestKanjiGroupsIllustrationAndPlaceholderContract",
+      "expect": "expected illustrationUrl for registered asset fluent-emoji-3d/cooked-rice"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-07T08:09:37.362Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-07T08:09:37.628Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-07T08:09:37.909Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-07T08:11:22.526Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-07T08:14:27.050Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-07T08:25:53.019Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-07T08:32:54.545Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-07T08:32:55.468Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-07T08:11:22.278Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiIllustrationAllTwentyAssetsRegistered|TestKanjiGroupsIllustrationAndPlaceholderContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiIllustrationAllTwentyAssetsRegistered",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestKanjiIllustrationAllTwentyAssetsRegistered kanji_illustration_assets_test.go:66: expected registered URL for fluent-emoji-3d/teacup-without-handle, got nil --- FAIL: TestKanjiIllustrationAllTwentyAssetsRegistered (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestKanjiGroupsIllustrationAndPlaceholderContract",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestKanjiGroupsIllustrationAndPlaceholderContract handler_kanji_groups_test.go:223: expected illustrationUrl for registered asset fluent-emoji-3d/cooked-rice, got <nil> --- FAIL: TestKanjiGroupsIllustrationAndPlaceholderContract (0.06s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestKanjiIllustrationAllTwentyAssetsRegistered": "expected registered URL for",
+        "go:./internal/httpserver:TestKanjiGroupsIllustrationAndPlaceholderContract": "expected illustrationUrl for registered asset fluent-emoji-3d/cooked-rice"
+      },
+      "fingerprint": "c4c0ee01c128ab654035782d5237f464a4c8c35d7afa8440fa9c4f8556d66c42"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-07T08:14:26.412Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiIllustrationAllTwentyAssetsRegistered|TestKanjiGroupsIllustrationAndPlaceholderContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiIllustrationAllTwentyAssetsRegistered",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestKanjiGroupsIllustrationAndPlaceholderContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7cee17cf14670b0f206b76085913566024f735464036e610edf9c79efe3a8b02"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-07T08:15:38.327Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiIllustrationAllTwentyAssetsRegistered|TestKanjiGroupsIllustrationAndPlaceholderContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiIllustrationAllTwentyAssetsRegistered",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestKanjiGroupsIllustrationAndPlaceholderContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "214cfb4e38f90b19220828a94041885c811fb4358e014206e749cde903407df6"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-07T08:24:56.328Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2686,
+        "executed": 2686,
+        "passed": 2686,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2686 passed, 0 allowed skip(s)",
+      "fingerprint": "214cfb4e38f90b19220828a94041885c811fb4358e014206e749cde903407df6"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-07T08:25:52.491Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "214cfb4e38f90b19220828a94041885c811fb4358e014206e749cde903407df6"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-07T08:32:54.049Z",
+      "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "subagent:1920f1b2",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "5f97c412045652748427e59ee56baeeac3f8051cfa825f15208f082097146783",
+      "attested": true,
+      "fingerprint": "214cfb4e38f90b19220828a94041885c811fb4358e014206e749cde903407df6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-07T08:32:55.448Z",
+    "head": "1206e4953c5306bd58e99e1b27941df72fce7e8c",
+    "fingerprint": "214cfb4e38f90b19220828a94041885c811fb4358e014206e749cde903407df6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_kanji_groups_test.go": "a547a92cf5ae2c1017789cbded840318af9eeb6f",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets.go": "aa8d06b664832b630245370c695136bd9ee3e61e",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets_test.go": "e90acd75f0964e64dafe51eb73fb0ea2730012d1",
+      "docs/kanji-illustrations/FLUENT-EMOJI-MIT-ASSETS.md": "73d240da7e57179ccd41d2441a3877c93da2e79e",
+      "docs/kanji-illustrations/KANJI_ART_REPORT.md": "c7df167a14cd561780cb2a5e5ce780ac24919c85",
+      "docs/kanji-illustrations/TEST-ASSET-FLUENT-EMOJI.md": "67ddadbc86d551ebe5367e536275edebea0758de",
+      "packages/database/prisma/migrations/20261207120000_kanji_group_member_illustrations/migration.sql": "fbcbc319a8f1c0bd65b3e99a6873f06c4cb61700"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}
