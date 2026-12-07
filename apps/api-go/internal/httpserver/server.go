@@ -289,6 +289,9 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Get("/api/media/{id}/stream", streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger))
 	}
 
+	// Self-hosted original Kanji illustrations — public, static WebP files from persistent media volume.
+	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
+
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler
 	if deps.SessionStore != nil {
@@ -1776,15 +1779,15 @@ func NewRouter(deps Dependencies) http.Handler {
 
 	// P0-L5: Kanji — public routes (no auth required).
 	if deps.DBPool != nil {
-		r.Get("/api/kanji", listKanjiHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/kanji/search", searchKanjiHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/kanji/{id}", getKanjiDetailHandler(deps.DBPool, deps.Logger))
+		r.Get("/api/kanji", listKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
+		r.Get("/api/kanji/search", searchKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
+		r.Get("/api/kanji/{id}", getKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
 		r.Get("/api/kanji/{id}/stroke", getKanjiStrokeHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/kanji/words/{id}", getKanjiWordsHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/kanji/by-word/{wordId}", getKanjiByWordHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/kanji", listContentKanjiHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/kanji/groups", listKanjiGroupsHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/kanji/{id}", getContentKanjiDetailHandler(deps.DBPool, deps.Logger))
+		r.Get("/api/content/kanji", listContentKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
+		r.Get("/api/content/kanji/groups", listKanjiGroupsHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
+		r.Get("/api/content/kanji/{id}", getContentKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
 	}
 
 	// P0-L5: Monetization — mixed public/auth routes.

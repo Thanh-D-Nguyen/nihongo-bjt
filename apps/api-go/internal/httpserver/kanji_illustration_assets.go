@@ -1,5 +1,15 @@
 package httpserver
 
+import (
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/kanjiart"
+)
+
 // Kanji illustration asset registry (SPEC 2.4 / 4.2): the single place that
 // turns an illustrationAssetId stored on kanji_group_member into the public
 // URL clients load. Every entry carries provenance (source, license, pinned
@@ -159,16 +169,154 @@ var kanjiIllustrationAssets = map[string]kanjiIllustrationAsset{
 	},
 }
 
+// kanjiOriginalIllustrations is an optional character-keyed static registry
+// for original self-hosted illustrations (character -> kanjiIllustrationAsset).
+// Production live switches use content.kanji.image_path (populated by the
+// idempotent ingestion CLI only after WebP files are verified on host storage)
+// so the API never advertises 404 URLs before files exist on disk.
+var kanjiOriginalIllustrations = map[string]kanjiIllustrationAsset{}
+
+// kanjiIllustrationBaseURL returns the public URL prefix (no trailing slash)
+// used when turning a portable content.kanji.image_path value
+// ("kanji-illustrations/u7c73.webp") into a client-loadable illustrationUrl.
+//
+// Precedence:
+//  1. KANJI_ILLUSTRATION_BASE_URL (explicit CDN / Cloudflare R2 / custom host)
+//  2. WEB_PUBLIC_URL + "/api/media/kanji-illustrations" (same-origin absolute
+//     HTTPS URL so both Web and native iOS/Android clients load it directly)
+//  3. "/api/media/kanji-illustrations" (same-origin relative fallback for local
+//     dev and tests without WEB_PUBLIC_URL)
+func kanjiIllustrationBaseURL(cfg *config.Config) string {
+	var explicit, webPublic string
+	if cfg != nil {
+		explicit = strings.TrimSpace(cfg.KanjiIllustrationBaseURL)
+		webPublic = strings.TrimSpace(cfg.WebPublicURL)
+	}
+	if explicit == "" {
+		explicit = strings.TrimSpace(os.Getenv("KANJI_ILLUSTRATION_BASE_URL"))
+	}
+	if explicit != "" {
+		return strings.TrimRight(explicit, "/")
+	}
+	if webPublic == "" {
+		webPublic = strings.TrimSpace(os.Getenv("WEB_PUBLIC_URL"))
+	}
+	if webPublic != "" {
+		return strings.TrimRight(webPublic, "/") + kanjiart.RoutePrefix
+	}
+	return kanjiart.RoutePrefix
+}
+
+// kanjiIllustrationDirectory returns the filesystem directory containing
+// self-hosted original Kanji WebP illustrations.
+func kanjiIllustrationDirectory(cfg *config.Config) string {
+	if cfg != nil && strings.TrimSpace(cfg.KanjiIllustrationDir) != "" {
+		return strings.TrimSpace(cfg.KanjiIllustrationDir)
+	}
+	if env := strings.TrimSpace(os.Getenv("KANJI_ILLUSTRATION_DIR")); env != "" {
+		return env
+	}
+	if cfg != nil && strings.TrimSpace(cfg.MediaBasePath) != "" {
+		return filepath.Join(strings.TrimSpace(cfg.MediaBasePath), "kanji-illustrations")
+	}
+	if mediaBase := strings.TrimSpace(os.Getenv("MEDIA_BASE_PATH")); mediaBase != "" {
+		return filepath.Join(mediaBase, "kanji-illustrations")
+	}
+	return "/srv/kotobawork/data/media/kanji-illustrations"
+}
+
+func isTemporaryEmojiAssetID(assetID string) bool {
+	return strings.HasPrefix(assetID, "fluent-emoji-3d/") ||
+		strings.HasPrefix(assetID, "test/fluent-emoji-3d/")
+}
+
+// resolveKanjiImagePathURL turns a stored content.kanji.image_path (or custom
+// self-hosted asset reference) into a public URL. Fails closed (returns nil) on
+// empty, malformed, or path-traversal values.
+func resolveKanjiImagePathURL(imagePath *string, baseURL string) *string {
+	if imagePath == nil {
+		return nil
+	}
+	raw := strings.TrimSpace(*imagePath)
+	if raw == "" {
+		return nil
+	}
+	if strings.HasPrefix(raw, kanjiart.PathPrefix) {
+		filename := strings.TrimPrefix(raw, kanjiart.PathPrefix)
+		if !kanjiart.IsValidFilename(filename) {
+			return nil
+		}
+		prefix := strings.TrimRight(strings.TrimSpace(baseURL), "/")
+		if prefix == "" {
+			prefix = kanjiart.RoutePrefix
+		}
+		resolved := prefix + "/" + filename
+		return &resolved
+	}
+	if asset, ok := kanjiIllustrationAssets[raw]; ok && asset.URL != "" {
+		resolved := asset.URL
+		return &resolved
+	}
+	if strings.HasPrefix(raw, "https://") {
+		u, err := url.Parse(raw)
+		if err == nil && u.Scheme == "https" && u.Host != "" && u.User == nil {
+			resolved := u.String()
+			return &resolved
+		}
+	}
+	return nil
+}
+
+// resolveKanjiIllustrationURL resolves the illustrationUrl for a kanji item or
+// theme-group card, always prioritizing original self-hosted artwork over
+// temporary Fluent Emoji 3D fallbacks:
+//  1. Original content.kanji.image_path (e.g. "kanji-illustrations/u7c73.webp")
+//  2. Non-emoji member illustration_asset_id override on kanji_group_member
+//  3. Static character-keyed original registry entry (kanjiOriginalIllustrations)
+//  4. Temporary Fluent Emoji 3D fallback via groupAssetID
+//  5. nil (clients fall back to the Phase 1 radical placeholder)
+func resolveKanjiIllustrationURL(character string, imagePath *string, groupAssetID *string, baseURL string) *string {
+	if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil {
+		return resolved
+	}
+	if groupAssetID != nil {
+		id := strings.TrimSpace(*groupAssetID)
+		if id != "" && !isTemporaryEmojiAssetID(id) {
+			if resolved := resolveKanjiImagePathURL(&id, baseURL); resolved != nil {
+				return resolved
+			}
+		}
+	}
+	if character != "" {
+		if asset, ok := kanjiOriginalIllustrations[character]; ok && asset.URL != "" {
+			if strings.HasPrefix(asset.URL, kanjiart.PathPrefix) {
+				p := asset.URL
+				if resolved := resolveKanjiImagePathURL(&p, baseURL); resolved != nil {
+					return resolved
+				}
+			} else {
+				resolved := asset.URL
+				return &resolved
+			}
+		}
+	}
+	return kanjiIllustrationURL(groupAssetID)
+}
+
 // kanjiIllustrationURL resolves an assetId to its public URL, or nil when
 // the id is empty or unknown (clients fall back to the placeholder).
 func kanjiIllustrationURL(assetID *string) *string {
 	if assetID == nil || *assetID == "" {
 		return nil
 	}
-	asset, ok := kanjiIllustrationAssets[*assetID]
+	raw := strings.TrimSpace(*assetID)
+	if strings.HasPrefix(raw, kanjiart.PathPrefix) {
+		return resolveKanjiImagePathURL(&raw, kanjiIllustrationBaseURL(nil))
+	}
+	asset, ok := kanjiIllustrationAssets[raw]
 	if !ok {
 		return nil
 	}
-	url := asset.URL
-	return &url
+	resolved := asset.URL
+	return &resolved
 }

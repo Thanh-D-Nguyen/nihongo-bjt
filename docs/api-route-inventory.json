@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 658,
-  "openAPIOperations": 658,
+  "sourceRegisteredOperations": 659,
+  "openAPIOperations": 659,
   "verifiedContracts": 0,
   "testEvidencedContracts": 13,
-  "sourceOnlyContracts": 645,
-  "unverifiedContracts": 658,
+  "sourceOnlyContracts": 646,
+  "unverifiedContracts": 659,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -239,7 +239,7 @@
       "testEvidencedContracts": 3
     },
     "Media": {
-      "routes": 10,
+      "routes": 11,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -25830,7 +25830,7 @@
     {
       "method": "GET",
       "path": "/api/content/kanji",
-      "handler": "listContentKanjiHandler(deps.DBPool, deps.Logger)",
+      "handler": "listContentKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -25877,7 +25877,7 @@
     {
       "method": "GET",
       "path": "/api/content/kanji/groups",
-      "handler": "listKanjiGroupsHandler(deps.DBPool, deps.Logger)",
+      "handler": "listKanjiGroupsHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -25924,7 +25924,7 @@
     {
       "method": "GET",
       "path": "/api/content/kanji/{id}",
-      "handler": "getContentKanjiDetailHandler(deps.DBPool, deps.Logger)",
+      "handler": "getContentKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -30030,7 +30030,7 @@
     {
       "method": "GET",
       "path": "/api/kanji",
-      "handler": "listKanjiHandler(deps.DBPool, deps.Logger)",
+      "handler": "listKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "kanji",
       "guards": null,
       "runtimeConditions": [
@@ -30124,7 +30124,7 @@
     {
       "method": "GET",
       "path": "/api/kanji/search",
-      "handler": "searchKanjiHandler(deps.DBPool, deps.Logger)",
+      "handler": "searchKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "kanji",
       "guards": null,
       "runtimeConditions": [
@@ -30218,7 +30218,7 @@
     {
       "method": "GET",
       "path": "/api/kanji/{id}",
-      "handler": "getKanjiDetailHandler(deps.DBPool, deps.Logger)",
+      "handler": "getKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "kanji",
       "guards": null,
       "runtimeConditions": [
@@ -32116,6 +32116,49 @@
         "sourceConditions": [
           "deps.DBPool != nil && deps.SessionStore != nil"
         ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/kanji-illustrations/{filename}",
+      "handler": "getKanjiIllustrationHandler(deps.Config, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/media/kanji-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
         "status": "not-runtime-verified"
       }
     },

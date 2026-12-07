@@ -22,7 +22,9 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o bootstrap-admin ./cmd/bootstrap-admin && \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o life-feed-sync ./cmd/life-feed-sync
+    go build -trimpath -ldflags="-s -w" -o life-feed-sync ./cmd/life-feed-sync && \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags="-s -w" -o kanji-illustrations-ingest ./cmd/kanji-illustrations-ingest
 
 # Runtime stage — minimal Alpine with only CA certs and timezone data.
 FROM alpine:3.21.3
@@ -37,6 +39,7 @@ COPY --from=builder /build/api-server .
 # One-off first-operator provisioning: docker exec -e BOOTSTRAP_ADMIN_* oci-api-1 ./bootstrap-admin
 COPY --from=builder /build/bootstrap-admin .
 COPY --from=builder /build/life-feed-sync .
+COPY --from=builder /build/kanji-illustrations-ingest .
 
 USER appuser
 

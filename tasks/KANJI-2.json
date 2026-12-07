@@ -1,0 +1,330 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KANJI-2",
+  "title": "Self-hosted kanji illustration delivery, API resolution, and idempotent ingest CLI",
+  "start_head": "784d3fcfff5247b58b0c868319d0f18ebdd26fc1",
+  "preexisting_changes": {
+    "apps/api-go/internal/httpserver/handler_kanji_illustration_test.go": "dde72e74b6e0b6329789d3768630f0833b413c4d",
+    "apps/api-go/internal/kanjiart/webp_test.go": "3bf437a816d115eb19e68362bfbbdf58e3c4d2b6"
+  },
+  "spec": {
+    "problem": "Original watercolor kanji WebP illustrations need durable OCI self-hosting, API illustrationUrl resolution with precedence over temporary Fluent Emoji 3D placeholders, and an idempotent validation/ingestion CLI without mutating production DB.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "GET /api/media/kanji-illustrations/{filename} streams validated WebP files with path/symlink confinement, security headers, ETag/304, and Cache-Control, synchronized to docs/openapi.json and docs/api-route-inventory.json."
+      },
+      {
+        "id": "AC2",
+        "text": "GET /api/content/kanji, /api/content/kanji/{id}, and /api/content/kanji/groups resolve illustrationUrl with strict precedence (original image_path > custom group asset > Fluent Emoji 3D fallback > nil placeholder contract) and fail closed on unsafe or legacy bare image_path strings."
+      },
+      {
+        "id": "AC3",
+        "text": "kanji-illustrations-ingest CLI validates WebP dimensions/bounds/QC, copies atomically to target dir, updates registry.json, and updates content.kanji.image_path idempotently with --dry-run safety, packaged in apps/api-go/Dockerfile."
+      },
+      {
+        "id": "AC4",
+        "text": "Go formatting, vet, unit + PostgreSQL integration tests with zero unbaselined skips, race detector, and ARM64 builds pass cleanly with zero production DB mutations."
+      }
+    ],
+    "expected_behavior": "Self-hosted WebP files under MEDIA_BASE_PATH/kanji-illustrations/ are streamed via GET /api/media/kanji-illustrations/{filename} with strict filename/symlink/WebP validation and caching, API endpoints resolve illustrationUrl with original image_path taking priority over Fluent Emoji 3D, and kanji-illustrations-ingest copies WebPs and updates content.kanji.image_path idempotently.",
+    "observed_behavior": "Production serves only 20 external Fluent Emoji 3D URLs on /api/content/kanji/groups; /api/content/kanji and /api/content/kanji/{id} omit illustrationUrl and there is no public self-hosted kanji WebP route or ingest CLI.",
+    "rollback_plan": "Additive route, CLI binary, and config env vars with zero schema DDL and zero production DB writes; revert the commit to restore prior behavior (legacy bare image_path tokens already fail closed)."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "new_component",
+    "reason": "Introduces new internal/kanjiart package, GET /api/media/kanji-illustrations/{filename} handler, and cmd/kanji-illustrations-ingest CLI whose tests reference new exported symbols absent at main; sensitivity mutation proves assertion power.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/httpserver/kanji_illustration_assets.go",
+      "find": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil {",
+      "replace": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil && false {"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/httpserver",
+        "test": "TestResolveKanjiIllustrationURLPriorityAndSafety",
+        "expect": "original image_path must beat emoji"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [
+    {
+      "finding": "test_skip_added:apps/api-go/cmd/kanji-illustrations-ingest/main_test.go",
+      "reason": "TestIngestDatabaseIdempotentAgainstTestDB guards on TEST_DATABASE_URL matching handler_auth_test.go; CI verify-go.sh and with-test-db.sh always provision PostgreSQL 17 and enforce zero skips via check-go-test-report.mjs."
+    }
+  ],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-07T12:05:22.684Z",
+      "head": "784d3fcfff5247b58b0c868319d0f18ebdd26fc1"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-07T12:05:23.809Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-07T12:05:24.862Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-07T12:07:09.953Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-07T12:10:57.410Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-07T12:11:01.253Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-07T12:17:19.194Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-07T12:22:51.735Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-07T12:22:53.030Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-07T12:06:59.389Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/kanji_illustration_assets.go",
+        "find": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil {",
+        "replace": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil && false {"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestResolveKanjiIllustrationURLPriorityAndSafety)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestResolveKanjiIllustrationURLPriorityAndSafety kanji_illustration_assets_test.go:97: original image_path must beat emoji, got 0x335451c98400 --- FAIL: TestResolveKanjiIllustrationURLPriorityAndSafety (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety": "original image_path must beat emoji"
+      },
+      "fingerprint": "80a1b52c47a7b8f19bf1337d0947b78c0e1a08d097a024796e469058128eea6d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-07T12:07:08.928Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestResolveKanjiIllustrationURLPriorityAndSafety)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "80a1b52c47a7b8f19bf1337d0947b78c0e1a08d097a024796e469058128eea6d"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-07T12:07:24.092Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c python3 deploy/oci/deploy-release.test.py && cd apps/api-go && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/api && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/kanji-illustrations-ingest",
+      "exit_code": 0,
+      "fingerprint": "80a1b52c47a7b8f19bf1337d0947b78c0e1a08d097a024796e469058128eea6d"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-07T12:09:54.855Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2713,
+        "executed": 2713,
+        "passed": 2711,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 2 failing test(s), 1 failing package(s))",
+      "fingerprint": "80a1b52c47a7b8f19bf1337d0947b78c0e1a08d097a024796e469058128eea6d"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-07T12:10:56.337Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/kanji_illustration_assets.go",
+        "find": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil {",
+        "replace": "if resolved := resolveKanjiImagePathURL(imagePath, baseURL); resolved != nil && false {"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestResolveKanjiIllustrationURLPriorityAndSafety)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestResolveKanjiIllustrationURLPriorityAndSafety kanji_illustration_assets_test.go:97: original image_path must beat emoji, got 0x4d5f317c63c0 --- FAIL: TestResolveKanjiIllustrationURLPriorityAndSafety (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety": "original image_path must beat emoji"
+      },
+      "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-07T12:11:00.032Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestResolveKanjiIllustrationURLPriorityAndSafety)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestResolveKanjiIllustrationURLPriorityAndSafety",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-07T12:11:14.614Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c python3 deploy/oci/deploy-release.test.py && cd apps/api-go && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/api && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -o /dev/null ./cmd/kanji-illustrations-ingest",
+      "exit_code": 0,
+      "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-07T12:17:18.081Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2713,
+        "executed": 2713,
+        "passed": 2713,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2713 passed, 0 allowed skip(s)",
+      "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-07T12:22:50.766Z",
+      "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "subagent:780a7606",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "29364316fd4675d685c65f4326479bb86161a542463bfb508ab470a6afd8865b",
+      "attested": true,
+      "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-07T12:22:53.008Z",
+    "head": "a5cf33c59dac00595b2ed9ecbc0ee9406541c532",
+    "fingerprint": "4d5bdff991f70c905e73ae65d4392754ffe8c8eb43059286aea9b78b4ea80d9c",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      ".env.example": "eb5fdd2b5428804d634a8f4b517f71f62b1ef916",
+      "apps/api-go/Dockerfile": "f14ed0d4bf040eed7d0962d728e57b934cfca6e5",
+      "apps/api-go/cmd/kanji-illustrations-ingest/main.go": "3aa6ae835954ebf62167409326df020f82dd276a",
+      "apps/api-go/cmd/kanji-illustrations-ingest/main_test.go": "a3762aa4c90accc18655a2476043174013133bcb",
+      "apps/api-go/internal/config/config.go": "b2ec5418dfd58e0da8f340e986a3cea0d0166d21",
+      "apps/api-go/internal/config/config_test.go": "b8ed245b9c03143d2415c045a14f590db4aee28c",
+      "apps/api-go/internal/httpserver/handler_kanji.go": "918e5a40b8da77a921cc21e4d8b21acc3a53735f",
+      "apps/api-go/internal/httpserver/handler_kanji_groups.go": "45a0cf6e49779c209bf894ef318c87a0d00daf5b",
+      "apps/api-go/internal/httpserver/handler_kanji_illustration.go": "513340c39d07f022dec7d2336519a77e5d04f593",
+      "apps/api-go/internal/httpserver/handler_kanji_illustration_test.go": "dde72e74b6e0b6329789d3768630f0833b413c4d",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets.go": "4753af7aa7d667b5a4ad6fc7c50e775ef040b709",
+      "apps/api-go/internal/httpserver/kanji_illustration_assets_test.go": "534863729ef2ee736bf32265806a33e69cf2c0af",
+      "apps/api-go/internal/httpserver/server.go": "ad7dffcff3990b9c22a3b2e820f245abf1a9a2b4",
+      "apps/api-go/internal/kanjiart/webp.go": "f201eaf0315abee89b60225ef14504d8c99dce79",
+      "apps/api-go/internal/kanjiart/webp_test.go": "3bf437a816d115eb19e68362bfbbdf58e3c4d2b6",
+      "docs/api-route-inventory.json": "c0c6dd1f502f0521ee93fac740f87eda14930ec6",
+      "docs/kanji-illustrations/KANJI_HOST_REPORT.md": "4997e764ec84270749d8a5a17d44674ddb4cd444",
+      "docs/kanji-illustrations/REVIEW-kanjihost.md": "58986fccfc12c34f01ab2f84e399f49058ea468b",
+      "docs/openapi.json": "48b80157566b1228765f346753768fddc0d88856",
+      "scripts/ingest-kanji-illustrations.sh": "4a1a22a894bdbe455ea930a692cf288218761897"
+    }
+  },
+  "claimed": [
+    "apps/api-go/internal/httpserver/handler_kanji_illustration_test.go",
+    "apps/api-go/internal/kanjiart/webp_test.go"
+  ]
+}
