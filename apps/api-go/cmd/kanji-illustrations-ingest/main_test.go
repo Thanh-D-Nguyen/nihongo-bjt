@@ -213,7 +213,9 @@ func TestIngestDatabaseIdempotentAgainstTestDB(t *testing.T) {
 	if err != nil {
 		t.Fatalf("connect test db: %v", err)
 	}
-	defer pool.Close()
+	// Register pool.Close via t.Cleanup BEFORE row-delete cleanups so LIFO order
+	// deletes fixture rows while the pool is still open.
+	t.Cleanup(pool.Close)
 
 	// Insert isolated test kanji rows with unique characters and clean up afterwards.
 	suffix := uuid.NewString()[:2]
@@ -226,7 +228,11 @@ func TestIngestDatabaseIdempotentAgainstTestDB(t *testing.T) {
 			t.Fatalf("insert kanji fixture %s: %v", ch, err)
 		}
 		id := ids[i]
-		t.Cleanup(func() { _, _ = pool.Exec(context.Background(), `DELETE FROM content.kanji WHERE id=$1`, id) })
+		t.Cleanup(func() {
+			if _, err := pool.Exec(context.Background(), `DELETE FROM content.kanji WHERE id=$1`, id); err != nil {
+				t.Errorf("cleanup kanji fixture %s: %v", id, err)
+			}
+		})
 	}
 
 	src := t.TempDir()

@@ -242,7 +242,9 @@ func TestKanjiGroupsPrioritizesOriginalArtOverFluentEmoji(t *testing.T) {
 		VALUES ($1, $2, 'Nhóm ưu tiên ảnh gốc', 'テスト', 96, 96, 'active', NOW(), NOW())`, groupID, slug); err != nil {
 		t.Fatalf("insert group: %v", err)
 	}
-	t.Cleanup(func() { _, _ = db.Exec(context.Background(), `DELETE FROM content.kanji_theme_group WHERE id=$1`, groupID) })
+	t.Cleanup(func() {
+		_, _ = db.Exec(context.Background(), `DELETE FROM content.kanji_theme_group WHERE id=$1`, groupID)
+	})
 
 	kOriginalID := newUUID(t)
 	kEmojiID := newUUID(t)
