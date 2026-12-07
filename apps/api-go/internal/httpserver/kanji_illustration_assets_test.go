@@ -3,6 +3,8 @@ package httpserver
 import (
 	"strings"
 	"testing"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 )
 
 // TestKanjiIllustrationURLResolution covers the Phase 2 asset registry:
@@ -78,5 +80,55 @@ func TestKanjiIllustrationAllTwentyAssetsRegistered(t *testing.T) {
 		if !strings.Contains(meta.Source, "e8a613a0baedbca8f144fa70950714f2583318a8") {
 			t.Fatalf("asset %s Source must pin commit e8a613a0baedbca8f144fa70950714f2583318a8, got %q", id, meta.Source)
 		}
+	}
+}
+
+func TestResolveKanjiIllustrationURLPriorityAndSafety(t *testing.T) {
+	base := "https://kiokoto.com/api/media/kanji-illustrations"
+	orig := "kanji-illustrations/u7c73.webp"
+	emoji := "fluent-emoji-3d/cooked-rice"
+	traversal := "kanji-illustrations/../etc/passwd.webp"
+	badExt := "kanji-illustrations/u7c73.png"
+	httpsDirect := "https://cdn.kiokoto.com/kanji/u7c73.webp"
+
+	// Original image_path beats temporary Fluent Emoji 3D.
+	got := resolveKanjiIllustrationURL("米", &orig, &emoji, base)
+	if got == nil || *got != base+"/u7c73.webp" {
+		t.Fatalf("original image_path must beat emoji, got %v", got)
+	}
+
+	// Absent image_path falls back to Fluent Emoji 3D.
+	got = resolveKanjiIllustrationURL("米", nil, &emoji, base)
+	if got == nil || !strings.Contains(*got, "cooked_rice_3d.png") {
+		t.Fatalf("expected Fluent Emoji fallback, got %v", got)
+	}
+
+	// Traversal or non-webp image_path fails closed and falls back cleanly.
+	if res := resolveKanjiImagePathURL(&traversal, base); res != nil {
+		t.Fatalf("traversal path must resolve to nil, got %q", *res)
+	}
+	if res := resolveKanjiImagePathURL(&badExt, base); res != nil {
+		t.Fatalf("non-webp path must resolve to nil, got %q", *res)
+	}
+
+	// Direct https URL in image_path is accepted safely.
+	if res := resolveKanjiImagePathURL(&httpsDirect, base); res == nil || *res != httpsDirect {
+		t.Fatalf("direct https URL mismatch: got %v", res)
+	}
+
+	// Base URL resolution precedence: explicit > WEB_PUBLIC_URL > relative.
+	t.Setenv("KANJI_ILLUSTRATION_BASE_URL", "")
+	t.Setenv("WEB_PUBLIC_URL", "")
+	if got := kanjiIllustrationBaseURL(nil); got != "/api/media/kanji-illustrations" {
+		t.Fatalf("default base URL=%q want /api/media/kanji-illustrations", got)
+	}
+	if got := kanjiIllustrationBaseURL(&config.Config{WebPublicURL: "https://kiokoto.com/"}); got != "https://kiokoto.com/api/media/kanji-illustrations" {
+		t.Fatalf("web public base URL=%q", got)
+	}
+	if got := kanjiIllustrationBaseURL(&config.Config{
+		WebPublicURL:             "https://kiokoto.com",
+		KanjiIllustrationBaseURL: "https://assets.kiokoto.com/kanji/",
+	}); got != "https://assets.kiokoto.com/kanji" {
+		t.Fatalf("explicit CDN base URL=%q", got)
 	}
 }

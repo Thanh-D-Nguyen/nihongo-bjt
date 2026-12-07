@@ -410,3 +410,46 @@ func TestLoad_RejectsInvalidAppleOAuthTokenConfig(t *testing.T) {
 		t.Fatalf("absent Apple OAuth token config must stay optional: %v", err)
 	}
 }
+
+func TestLoad_KanjiIllustrationConfigDefaultsAndValidation(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/test")
+	t.Setenv("MEDIA_BASE_PATH", "/tmp/media-root")
+	t.Setenv("KANJI_ILLUSTRATION_DIR", "")
+	t.Setenv("KANJI_ILLUSTRATION_BASE_URL", "")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.KanjiIllustrationDir != "/tmp/media-root/kanji-illustrations" {
+		t.Fatalf("KanjiIllustrationDir=%q want /tmp/media-root/kanji-illustrations", cfg.KanjiIllustrationDir)
+	}
+	if cfg.KanjiIllustrationBaseURL != "" {
+		t.Fatalf("KanjiIllustrationBaseURL=%q want empty", cfg.KanjiIllustrationBaseURL)
+	}
+
+	t.Setenv("KANJI_ILLUSTRATION_DIR", "/custom/kanji")
+	t.Setenv("KANJI_ILLUSTRATION_BASE_URL", "https://cdn.kiokoto.com/kanji-illustrations/")
+	cfg, err = Load()
+	if err != nil {
+		t.Fatalf("unexpected error with custom overrides: %v", err)
+	}
+	if cfg.KanjiIllustrationDir != "/custom/kanji" {
+		t.Fatalf("KanjiIllustrationDir=%q want /custom/kanji", cfg.KanjiIllustrationDir)
+	}
+	if cfg.KanjiIllustrationBaseURL != "https://cdn.kiokoto.com/kanji-illustrations" {
+		t.Fatalf("KanjiIllustrationBaseURL=%q want trimmed https://cdn.kiokoto.com/kanji-illustrations", cfg.KanjiIllustrationBaseURL)
+	}
+
+	for _, bad := range []string{
+		"ftp://cdn.kiokoto.com/kanji",
+		"https://user:pass@cdn.kiokoto.com/kanji",
+		"https://cdn.kiokoto.com/kanji?foo=bar",
+		"https://cdn.kiokoto.com/kanji#frag",
+	} {
+		t.Setenv("KANJI_ILLUSTRATION_BASE_URL", bad)
+		if _, err := Load(); err == nil {
+			t.Fatalf("expected error for invalid KANJI_ILLUSTRATION_BASE_URL %q", bad)
+		}
+	}
+}

@@ -10,11 +10,17 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 )
 
 // listKanjiHandler implements GET /api/kanji.
 // Public route — supports q, limit, offset query params.
 func listKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+	return listKanjiHandlerWithConfig(db, nil, logger)
+}
+
+func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query().Get("q")
 		limit, offset := 50, 0
@@ -36,25 +42,26 @@ func listKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 		}
 
 		type Kanji struct {
-			ID          string  `json:"id"`
-			Character   string  `json:"character"`
-			MeaningVi   *string `json:"meaningVi,omitempty"`
-			Onyomi      *string `json:"onyomi,omitempty"`
-			Kunyomi     *string `json:"kunyomi,omitempty"`
-			StrokeCount *int    `json:"strokeCount,omitempty"`
-			Level       *int    `json:"level,omitempty"`
-			Frequency   *int    `json:"frequency,omitempty"`
+			ID              string  `json:"id"`
+			Character       string  `json:"character"`
+			MeaningVi       *string `json:"meaningVi,omitempty"`
+			Onyomi          *string `json:"onyomi,omitempty"`
+			Kunyomi         *string `json:"kunyomi,omitempty"`
+			StrokeCount     *int    `json:"strokeCount,omitempty"`
+			Level           *int    `json:"level,omitempty"`
+			Frequency       *int    `json:"frequency,omitempty"`
+			IllustrationURL *string `json:"illustrationUrl,omitempty"`
 		}
 
 		var query string
 		var args []interface{}
 		if q != "" {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency
+			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
 				FROM content.kanji WHERE status = 'active' AND (character LIKE $1 OR meaning_vi ILIKE $1 OR onyomi ILIKE $1 OR kunyomi ILIKE $1)
 				ORDER BY frequency ASC NULLS LAST LIMIT $2 OFFSET $3`
 			args = []interface{}{"%" + q + "%", limit, offset}
 		} else {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency
+			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
 				FROM content.kanji WHERE status = 'active'
 				ORDER BY frequency ASC NULLS LAST LIMIT $1 OFFSET $2`
 			args = []interface{}{limit, offset}
@@ -68,14 +75,17 @@ func listKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 		}
 		defer rows.Close()
 
+		baseURL := kanjiIllustrationBaseURL(cfg)
 		var kanjis []Kanji
 		for rows.Next() {
 			var k Kanji
-			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency); err != nil {
+			var imagePath *string
+			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency, &imagePath); err != nil {
 				logger.Error("scan kanji", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}
+			k.IllustrationURL = resolveKanjiIllustrationURL(k.Character, imagePath, nil, baseURL)
 			kanjis = append(kanjis, k)
 		}
 		if err := rows.Err(); err != nil {
@@ -95,6 +105,10 @@ func listKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 // getKanjiDetailHandler implements GET /api/kanji/{id}.
 // Public route — returns full kanji detail with examples.
 func getKanjiDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+	return getKanjiDetailHandlerWithConfig(db, nil, logger)
+}
+
+func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := extractPathParam(r.URL.Path, "kanji", 1)
 		if id == "" {
@@ -120,21 +134,22 @@ func getKanjiDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFu
 			Position  int     `json:"position"`
 		}
 		type KanjiDetail struct {
-			ID            string      `json:"id"`
-			Character     string      `json:"character"`
-			MeaningVi     *string     `json:"meaningVi,omitempty"`
-			Onyomi        *string     `json:"onyomi,omitempty"`
-			Kunyomi       *string     `json:"kunyomi,omitempty"`
-			StrokeCount   *int        `json:"strokeCount,omitempty"`
-			Level         *int        `json:"level,omitempty"`
-			Frequency     *int        `json:"frequency,omitempty"`
-			Detail        *string     `json:"detail,omitempty"`
-			Tip           *string     `json:"tip,omitempty"`
-			ImagePath     *string     `json:"imagePath,omitempty"`
-			StrokeSvgPath *string     `json:"strokeSvgPath,omitempty"`
-			StrokeSvgHash *string     `json:"strokeSvgHash,omitempty"`
-			Examples      []Example   `json:"examples"`
-			Components    []Component `json:"components"`
+			ID              string      `json:"id"`
+			Character       string      `json:"character"`
+			MeaningVi       *string     `json:"meaningVi,omitempty"`
+			Onyomi          *string     `json:"onyomi,omitempty"`
+			Kunyomi         *string     `json:"kunyomi,omitempty"`
+			StrokeCount     *int        `json:"strokeCount,omitempty"`
+			Level           *int        `json:"level,omitempty"`
+			Frequency       *int        `json:"frequency,omitempty"`
+			Detail          *string     `json:"detail,omitempty"`
+			Tip             *string     `json:"tip,omitempty"`
+			ImagePath       *string     `json:"imagePath,omitempty"`
+			IllustrationURL *string     `json:"illustrationUrl,omitempty"`
+			StrokeSvgPath   *string     `json:"strokeSvgPath,omitempty"`
+			StrokeSvgHash   *string     `json:"strokeSvgHash,omitempty"`
+			Examples        []Example   `json:"examples"`
+			Components      []Component `json:"components"`
 		}
 
 		const q = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
@@ -150,6 +165,7 @@ func getKanjiDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFu
 			}
 			return
 		}
+		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
 
 		const exQ = `SELECT id::text, word, reading, meaning_vi, han_viet FROM content.kanji_example WHERE kanji_id = $1 ORDER BY position ASC LIMIT 20`
 		eRows, err := db.Query(r.Context(), exQ, id)
@@ -254,6 +270,10 @@ func getKanjiStrokeHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFu
 // Public route — search by query param q.
 func searchKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return listKanjiHandler(db, logger) // reuses same logic
+}
+
+func searchKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
+	return listKanjiHandlerWithConfig(db, cfg, logger)
 }
 
 // getKanjiWordsHandler implements GET /api/kanji/words/{id}.
@@ -384,8 +404,16 @@ func listContentKanjiHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handler
 	return listKanjiHandler(db, logger) // same underlying data
 }
 
+func listContentKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
+	return listKanjiHandlerWithConfig(db, cfg, logger)
+}
+
 // getContentKanjiDetailHandler implements GET /api/content/kanji/{id}.
 // Public route — same as /api/kanji/{id}.
 func getContentKanjiDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return getKanjiDetailHandler(db, logger)
+}
+
+func getContentKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
+	return getKanjiDetailHandlerWithConfig(db, cfg, logger)
 }

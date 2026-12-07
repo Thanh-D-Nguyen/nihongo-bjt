@@ -6,6 +6,8 @@ import (
 	"net/http"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 )
 
 // listKanjiGroupsHandler implements GET /api/content/kanji/groups.
@@ -18,12 +20,15 @@ import (
 // first listed reading when cardReading is null. Radical is the first
 // KanjiComponent character (lowest position) and powers the Phase 1
 // typographic illustration placeholder (SPEC 6.1); it is null when the
-// kanji has no component rows. IllustrationURL is resolved from
-// IllustrationAssetID through the asset registry
-// (kanji_illustration_assets.go) and omitted when the id is empty or
-// unknown, so older clients are unaffected and newer ones fall back to
-// the placeholder.
+// kanji has no component rows. IllustrationURL prioritizes original self-hosted
+// artwork (content.kanji.image_path) over temporary Fluent Emoji 3D placeholders
+// stored on kanji_group_member, and is omitted when neither resolves so older
+// clients are unaffected and newer ones fall back to the placeholder.
 func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+	return listKanjiGroupsHandlerWithConfig(db, nil, logger)
+}
+
+func listKanjiGroupsHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		type Card struct {
 			ID                  string  `json:"id"`
@@ -83,7 +88,7 @@ func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 		if len(groups) > 0 {
 			const memberQuery = `SELECT m.group_id::text, k.id::text, k.character, m.position,
 					m.card_reading, m.gloss_vi, k.meaning_vi, k.onyomi, k.kunyomi,
-					m.illustration_asset_id, k.level,
+					m.illustration_asset_id, k.image_path, k.level,
 					(SELECT c.character FROM content.kanji_component c
 					 WHERE c.kanji_id = k.id ORDER BY c.position ASC LIMIT 1) AS radical
 				FROM content.kanji_group_member m
@@ -97,17 +102,19 @@ func listKanjiGroupsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 				return
 			}
 			defer memberRows.Close()
+			baseURL := kanjiIllustrationBaseURL(cfg)
 			for memberRows.Next() {
 				var groupID string
 				var card Card
+				var imagePath *string
 				if err := memberRows.Scan(&groupID, &card.ID, &card.Character, &card.Position,
 					&card.CardReading, &card.GlossVi, &card.MeaningVi, &card.Onyomi, &card.Kunyomi,
-					&card.IllustrationAssetID, &card.Level, &card.Radical); err != nil {
+					&card.IllustrationAssetID, &imagePath, &card.Level, &card.Radical); err != nil {
 					logger.Error("scan kanji group member", "error", err)
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
 					return
 				}
-				card.IllustrationURL = kanjiIllustrationURL(card.IllustrationAssetID)
+				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, card.IllustrationAssetID, baseURL)
 				if idx, ok := groupIndex[groupID]; ok {
 					groups[idx].Members = append(groups[idx].Members, card)
 				}

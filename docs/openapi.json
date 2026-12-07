@@ -17339,7 +17339,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "listContentKanjiHandler(deps.DBPool, deps.Logger)",
+          "handler": "listContentKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -17364,7 +17364,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "listKanjiGroupsHandler(deps.DBPool, deps.Logger)",
+          "handler": "listKanjiGroupsHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -17400,7 +17400,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getContentKanjiDetailHandler(deps.DBPool, deps.Logger)",
+          "handler": "getContentKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -20379,7 +20379,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "listKanjiHandler(deps.DBPool, deps.Logger)",
+          "handler": "listKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -20440,7 +20440,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "searchKanjiHandler(deps.DBPool, deps.Logger)",
+          "handler": "searchKanjiHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -20512,7 +20512,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getKanjiDetailHandler(deps.DBPool, deps.Logger)",
+          "handler": "getKanjiDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -21700,6 +21700,40 @@
           "runtimeConditions": [
             "deps.DBPool != nil && deps.SessionStore != nil"
           ]
+        }
+      }
+    },
+    "/api/media/kanji-illustrations/{filename}": {
+      "get": {
+        "operationId": "getApiMediaKanjiIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Path token; application-level format and validation are unverified.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by getKanjiIllustrationHandler(deps.Config, deps.Logger)",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getKanjiIllustrationHandler(deps.Config, deps.Logger)",
+          "runtimeConditions": null
         }
       }
     },

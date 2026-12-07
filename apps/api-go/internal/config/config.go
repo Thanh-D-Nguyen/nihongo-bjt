@@ -8,6 +8,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"time"
@@ -43,6 +44,18 @@ type Config struct {
 	// MediaBasePath is the filesystem path for media file storage.
 	// Sourced from MEDIA_BASE_PATH env var. Defaults to /srv/kotobawork/data/media.
 	MediaBasePath string
+
+	// KanjiIllustrationDir is the filesystem directory storing self-hosted
+	// original Kanji WebP illustrations. Sourced from KANJI_ILLUSTRATION_DIR;
+	// defaults to filepath.Join(MediaBasePath, "kanji-illustrations").
+	KanjiIllustrationDir string
+
+	// KanjiIllustrationBaseURL is an optional public URL prefix (without
+	// trailing slash) for self-hosted Kanji illustrations (e.g. a Cloudflare R2
+	// or CDN base URL). Sourced from KANJI_ILLUSTRATION_BASE_URL. When empty,
+	// handlers resolve self-hosted paths against WEB_PUBLIC_URL +
+	// "/api/media/kanji-illustrations" or relative "/api/media/kanji-illustrations".
+	KanjiIllustrationBaseURL string
 
 	// MeilisearchURL is the base URL for the Meilisearch instance.
 	// Sourced from MEILISEARCH_URL env var. Empty disables search endpoints (503).
@@ -177,6 +190,14 @@ func Load() (*Config, error) {
 	}
 
 	mediaBasePath := getEnv("MEDIA_BASE_PATH", "/srv/kotobawork/data/media")
+	kanjiIllustrationDir := strings.TrimSpace(os.Getenv("KANJI_ILLUSTRATION_DIR"))
+	if kanjiIllustrationDir == "" {
+		kanjiIllustrationDir = filepath.Join(mediaBasePath, "kanji-illustrations")
+	}
+	kanjiIllustrationBaseURL, err := parseOptionalBaseURL(os.Getenv("KANJI_ILLUSTRATION_BASE_URL"))
+	if err != nil {
+		return nil, fmt.Errorf("config: KANJI_ILLUSTRATION_BASE_URL %w", err)
+	}
 	smtpAddress := os.Getenv("SMTP_ADDRESS")
 	webPublicURL := strings.TrimSpace(os.Getenv("WEB_PUBLIC_URL"))
 	smtpRequireStartTLS := strings.ToLower(getEnv("SMTP_REQUIRE_STARTTLS", "true")) != "false"
@@ -213,6 +234,8 @@ func Load() (*Config, error) {
 		CORSOrigins:                  corsOrigins,
 		TrustedProxyCIDRs:            trustedProxyCIDRs,
 		MediaBasePath:                mediaBasePath,
+		KanjiIllustrationDir:         kanjiIllustrationDir,
+		KanjiIllustrationBaseURL:     kanjiIllustrationBaseURL,
 		MeilisearchURL:               os.Getenv("MEILISEARCH_URL"),
 		MeilisearchAPIKey:            os.Getenv("MEILISEARCH_API_KEY"),
 		StripeWebhookSecret:          os.Getenv("STRIPE_WEBHOOK_SECRET"),
@@ -396,4 +419,24 @@ func splitAppleClientIDs(raw string) []string {
 		}
 	}
 	return ids
+}
+
+// parseOptionalBaseURL validates an optional public base URL (http/https,
+// non-empty host, no credentials/query/fragment) and strips trailing slashes.
+func parseOptionalBaseURL(raw string) (string, error) {
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return "", nil
+	}
+	u, err := url.Parse(raw)
+	if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+		return "", fmt.Errorf("must be a valid http(s) URL")
+	}
+	if u.User != nil {
+		return "", fmt.Errorf("must not contain credentials")
+	}
+	if u.RawQuery != "" || u.Fragment != "" {
+		return "", fmt.Errorf("must not contain query or fragment")
+	}
+	return strings.TrimRight(raw, "/"), nil
 }
