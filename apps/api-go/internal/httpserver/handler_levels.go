@@ -194,7 +194,20 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 	}
 }
 
-func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind string) http.HandlerFunc {
+type levelKanjiCard struct {
+	ID              string          `json:"id"`
+	Character       string          `json:"character"`
+	MeaningVi       *string         `json:"meaningVi"`
+	GlossVi         *string         `json:"glossVi"`
+	Onyomi          *string         `json:"onyomi"`
+	Kunyomi         *string         `json:"kunyomi"`
+	Level           int             `json:"level"`
+	Components      json.RawMessage `json:"components"`
+	Examples        json.RawMessage `json:"examples"`
+	IllustrationURL *string         `json:"illustrationUrl,omitempty"`
+}
+
+func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
 		jlpt, kanjiLevel, ok := levelFilters(code)
@@ -216,9 +229,9 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind string) h
 				FROM content.lexeme l WHERE l.status='active' AND string_to_array(l.jlpt_level, ',') && $1::text[]
 				AND ($2='' OR l.headword ILIKE '%'||$2||'%' OR l.reading ILIKE '%'||$2||'%' OR l.short_meaning_vi ILIKE '%'||$2||'%') ORDER BY l.headword,l.id LIMIT $3 OFFSET $4`
 		case "kanji":
-			sql = `SELECT jsonb_build_object('id',k.id,'character',k.character,'meaningVi',k.meaning_vi,'onyomi',k.onyomi,'kunyomi',k.kunyomi,'level',k.level,
-					'components',COALESCE((SELECT jsonb_agg(jsonb_build_object('component',c.character,'meaningVi',c.han_viet) ORDER BY c.position) FROM (SELECT * FROM content.kanji_component WHERE kanji_id=k.id ORDER BY position LIMIT 4) c),'[]'::jsonb),
-					'examples',COALESCE((SELECT jsonb_agg(jsonb_build_object('word',e.word,'reading',e.reading,'meaningVi',e.meaning_vi) ORDER BY e.position) FROM (SELECT * FROM content.kanji_example WHERE kanji_id=k.id ORDER BY position LIMIT 4) e),'[]'::jsonb))
+			sql = `SELECT k.id, k.character, k.meaning_vi, k.onyomi, k.kunyomi, k.level, k.image_path,
+					COALESCE((SELECT jsonb_agg(jsonb_build_object('component',c.character,'meaningVi',c.han_viet) ORDER BY c.position) FROM (SELECT * FROM content.kanji_component WHERE kanji_id=k.id ORDER BY position LIMIT 4) c),'[]'::jsonb),
+					COALESCE((SELECT jsonb_agg(jsonb_build_object('word',e.word,'reading',e.reading,'meaningVi',e.meaning_vi) ORDER BY e.position) FROM (SELECT * FROM content.kanji_example WHERE kanji_id=k.id ORDER BY position LIMIT 4) e),'[]'::jsonb)
 				FROM content.kanji k WHERE k.status='active' AND k.level=$1
 				AND ($2='' OR k.character=$2 OR k.meaning_vi ILIKE '%'||$2||'%' OR k.onyomi ILIKE '%'||$2||'%' OR k.kunyomi ILIKE '%'||$2||'%') ORDER BY k.frequency NULLS LAST,k.character LIMIT $3 OFFSET $4`
 		case "grammar":
@@ -241,11 +254,25 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind string) h
 			return
 		}
 		defer rows.Close()
-		items := make([]json.RawMessage, 0)
+		items := make([]any, 0)
 		for rows.Next() {
-			var item json.RawMessage
-			if err := rows.Scan(&item); err != nil {
-				logger.Error("scan BJT level reference", "kind", kind, "error", err)
+			var item any
+			var scanErr error
+			if kind == "kanji" {
+				var card levelKanjiCard
+				var imagePath *string
+				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &card.Onyomi, &card.Kunyomi,
+					&card.Level, &imagePath, &card.Components, &card.Examples)
+				card.GlossVi = card.MeaningVi
+				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
+				item = card
+			} else {
+				var raw json.RawMessage
+				scanErr = rows.Scan(&raw)
+				item = raw
+			}
+			if scanErr != nil {
+				logger.Error("scan BJT level reference", "kind", kind, "error", scanErr)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}

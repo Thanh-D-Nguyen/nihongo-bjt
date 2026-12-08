@@ -383,9 +383,10 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Method(http.MethodGet, "/api/levels", levelReadRateLimit(
 			levelReadLimiter, "list", deps.Logger, trustedProxyCIDRs, levelListHandler(deps.DBPool, deps.Logger),
 		))
+		illustrationBaseURL := kanjiIllustrationBaseURL(deps.Config)
 		for _, kind := range []string{"vocabulary", "kanji", "grammar"} {
 			r.Method(http.MethodGet, "/api/levels/{code}/"+kind, levelReadRateLimit(
-				levelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),
+				levelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),
 			))
 		}
 		levelDetail := http.Handler(levelDetailHandler(deps.DBPool, deps.Logger))

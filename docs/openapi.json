@@ -21261,7 +21261,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"
@@ -21274,36 +21274,173 @@
         "operationId": "getApiLevelsbyCodeKanji",
         "parameters": [
           {
-            "description": "Path token; application-level format and validation are unverified.",
-            "in": "path",
-            "name": "code",
-            "required": true,
+            "$ref": "#/components/parameters/LevelCode"
+          },
+          {
+            "in": "query",
+            "name": "q",
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 30,
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "type": "integer"
             }
           }
         ],
         "responses": {
-          "default": {
-            "description": "Response schema is not yet verified; see the route inventory."
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "character": {
+                        "type": "string"
+                      },
+                      "components": {
+                        "items": {
+                          "properties": {
+                            "component": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "meaningVi": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "component",
+                            "meaningVi"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "examples": {
+                        "items": {
+                          "properties": {
+                            "meaningVi": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "reading": {
+                              "nullable": true,
+                              "type": "string"
+                            },
+                            "word": {
+                              "nullable": true,
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "word",
+                            "reading",
+                            "meaningVi"
+                          ],
+                          "type": "object"
+                        },
+                        "type": "array"
+                      },
+                      "glossVi": {
+                        "description": "Vietnamese gloss from the canonical kanji meaning.",
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "id": {
+                        "format": "uuid",
+                        "type": "string"
+                      },
+                      "illustrationUrl": {
+                        "description": "Resolved public illustration URL. Omitted when no artwork resolves.",
+                        "type": "string"
+                      },
+                      "kunyomi": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "level": {
+                        "type": "integer"
+                      },
+                      "meaningVi": {
+                        "nullable": true,
+                        "type": "string"
+                      },
+                      "onyomi": {
+                        "nullable": true,
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "character",
+                      "meaningVi",
+                      "glossVi",
+                      "onyomi",
+                      "kunyomi",
+                      "level",
+                      "components",
+                      "examples"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Page of active kanji with their readings, gloss and optional illustration."
+          },
+          "400": {
+            "$ref": "#/components/responses/Error400"
+          },
+          "404": {
+            "$ref": "#/components/responses/Error404"
+          },
+          "429": {
+            "$ref": "#/components/responses/Error429"
+          },
+          "500": {
+            "$ref": "#/components/responses/Error500"
+          },
+          "503": {
+            "description": "Public read rate limiter is unavailable."
           }
         },
-        "summary": "Source-discovered route handled by levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+        "summary": "List canonical kanji for a BJT level",
         "tags": [
           "Levels"
         ],
         "x-contract-verification": {
-          "scope": "route/method/handler coverage only; request and response schemas are unverified",
-          "status": "unverified"
+          "scope": "named handler test exists; request/response schemas and validation are not independently verified",
+          "status": "test-evidenced"
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"
           ]
-        }
+        },
+        "x-verification": [
+          "apps/api-go/internal/httpserver/handler_levels_test.go"
+        ]
       }
     },
     "/api/levels/{code}/lessons": {
@@ -21386,7 +21523,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"

@@ -458,6 +458,7 @@ func TestLevelLessonsExposePublishedRowsAndLearnerProgress(t *testing.T) {
 }
 
 func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing.T) {
+	t.Setenv("KANJI_ILLUSTRATION_BASE_URL", "")
 	db := testPool(t)
 	lexemeID, kanjiID, grammarID := newUUID(t), newUUID(t), newUUID(t)
 	lexemeWord := "監査レベル" + lexemeID[:6]
@@ -469,7 +470,7 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 	}{
 		{`INSERT INTO content.lexeme (id,headword,reading,jlpt_level,short_meaning_vi,status,created_at,updated_at) VALUES ($1,$2,'かんさ','N2,N1','từ kiểm thử','active',now(),now())`, []any{lexemeID, lexemeWord}},
 		{`INSERT INTO content.lexeme_sense (lexeme_id,position,part_of_speech,meaning_vi) VALUES ($1,1,'noun','nghĩa kiểm thử')`, []any{lexemeID}},
-		{`INSERT INTO content.kanji (id,character,meaning_vi,onyomi,level,frequency,status,created_at,updated_at) VALUES ($1,$2,'kanji kiểm thử','カン',1,1,'active',now(),now())`, []any{kanjiID, kanjiChar}},
+		{`INSERT INTO content.kanji (id,character,meaning_vi,onyomi,level,frequency,image_path,status,created_at,updated_at) VALUES ($1,$2,'kanji kiểm thử','カン',1,1,'kanji-illustrations/u20000.webp','active',now(),now())`, []any{kanjiID, kanjiChar}},
 		{`INSERT INTO content.kanji_component (kanji_id,position,han_viet,character) VALUES ($1,1,'nhân','人')`, []any{kanjiID}},
 		{`INSERT INTO content.kanji_example (kanji_id,position,word,reading,meaning_vi) VALUES ($1,1,'日本','にほん','Nhật Bản')`, []any{kanjiID}},
 		{`INSERT INTO content.grammar_point (id,pattern,meaning_vi,jlpt_level,status,created_at,updated_at) VALUES ($1,$2,'ngữ pháp kiểm thử','N1','active',now(),now())`, []any{grammarID, grammarPattern}},
@@ -487,7 +488,7 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 			}
 		}
 	})
-	router := NewRouter(withLevelReadLimiter(Dependencies{Config: &config.Config{}, Logger: testLogger(), DBPool: db}, levelTestRateLimiter(t)))
+	router := NewRouter(withLevelReadLimiter(Dependencies{Config: &config.Config{WebPublicURL: "https://study.example"}, Logger: testLogger(), DBPool: db}, levelTestRateLimiter(t)))
 	for _, endpoint := range []struct {
 		path, query, expected string
 		nested                []string
@@ -505,6 +506,18 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 		}
 		if !strings.Contains(rr.Body.String(), endpoint.expected) {
 			t.Fatalf("GET %s did not return its active canonical fixture: %s", endpoint.path, rr.Body.String())
+		}
+		if endpoint.path == "kanji" {
+			var cards []struct {
+				GlossVi         string `json:"glossVi"`
+				IllustrationURL string `json:"illustrationUrl"`
+			}
+			if err := json.Unmarshal(rr.Body.Bytes(), &cards); err != nil || len(cards) != 1 {
+				t.Fatalf("GET %s decoded %v (%v), want one kanji card", req.URL, cards, err)
+			}
+			if cards[0].GlossVi != "kanji kiểm thử" || cards[0].IllustrationURL != "https://study.example/api/media/kanji-illustrations/u20000.webp" {
+				t.Errorf("GET %s card = %+v, want canonical gloss and hosted illustration", req.URL, cards[0])
+			}
 		}
 		for _, expected := range endpoint.nested {
 			if !strings.Contains(rr.Body.String(), expected) {
@@ -531,5 +544,13 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 		if invalid.Code != http.StatusBadRequest {
 			t.Fatalf("GET %s with negative offset: expected 400, got %d: %s", endpoint.path, invalid.Code, invalid.Body.String())
 		}
+	}
+	if _, err := db.Exec(context.Background(), `UPDATE content.kanji SET image_path = NULL, meaning_vi = NULL WHERE id = $1`, kanjiID); err != nil {
+		t.Fatal(err)
+	}
+	withoutArt := httptest.NewRecorder()
+	router.ServeHTTP(withoutArt, httptest.NewRequest(http.MethodGet, "/api/levels/J1/kanji?q="+url.QueryEscape(kanjiChar), nil))
+	if withoutArt.Code != http.StatusOK || !strings.Contains(withoutArt.Body.String(), `"glossVi":null`) || strings.Contains(withoutArt.Body.String(), `"illustrationUrl"`) {
+		t.Errorf("GET level kanji without artwork or meaning = %d %s, want 200 with null gloss and omitted illustration URL", withoutArt.Code, withoutArt.Body.String())
 	}
 }

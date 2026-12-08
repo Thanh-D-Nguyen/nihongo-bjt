@@ -1,0 +1,384 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KANJI-3",
+  "title": "Expose and stage original kanji art by level",
+  "start_head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Level kanji JSON adds a Vietnamese gloss from canonical meanings and resolves optional original-art URLs with hosting config while preserving pagination and nested fields."
+      },
+      {
+        "id": "AC2",
+        "text": "The ingest wrapper accepts generation results and validates available WebPs through the existing idempotent registry and hosting flow. Lane runs are dry-run and never connect to production PostgreSQL."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Read-only projection over existing columns. Revert the API commit to restore its earlier response. There is no schema migration or production mutation in this lane. A later hosting apply can restore prior image_path values and media from its own rollout backup."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+      "expect": "want canonical gloss and hosted illustration"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/kanji-illustrations-ingest",
+      "test": "TestIngestGenerationResultsUseStagedQCApprovedFiles",
+      "expect": "want successful preview using staged QC-approved files"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/kanji-illustrations-ingest",
+      "test": "TestIngestGenerationResultsRejectMismatchedStagedWebP",
+      "expect": "want an error identifying the generation manifest mismatch"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-08T09:11:10.480Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-08T09:11:22.929Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-08T09:11:23.188Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-08T09:13:40.845Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-08T09:16:02.859Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-08T09:17:31.473Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-08T09:17:41.212Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-08T09:21:03.782Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-08T09:21:40.097Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-08T09:25:35.679Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-08T09:25:42.752Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-08T09:13:40.602Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIngestGenerationResultsUseStagedQCApprovedFiles)$ ./cmd/kanji-illustrations-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination handler_levels_test.go:518: GET /api/levels/J1/kanji?q=%F0%A0%80%80&limit=1&offset=0 card = {GlossVi: IllustrationURL:}, want canonical gloss and hosted illustration handler_levels_test.go:553: GET level kanji without artwork o…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIngestGenerationResultsUseStagedQCApprovedFiles main_test.go:201: ingest generation results: item[1] (水): source webp not found (tried [/var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/TestIngestGenerationResultsUseStagedQCApprovedFiles675708703/001/u6c34.webp]), want successful preview …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination": "want canonical gloss and hosted illustration",
+        "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles": "want successful preview using staged QC-approved files"
+      },
+      "fingerprint": "17732195fdba082603759b2cc0b7c06556c50bf336b37826b0e0aa4b5e8e54b5"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-08T09:16:02.298Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIngestGenerationResultsUseStagedQCApprovedFiles)$ ./cmd/kanji-illustrations-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2596c62d7e781eda950b05ce2d7ac74250677c1a7016b3362114d2ed278d8887"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-08T09:17:30.953Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2709,
+        "executed": 2706,
+        "passed": 2705,
+        "failed": 1,
+        "skipped": 3,
+        "expected_skips": 0,
+        "unexpected_skips": 3,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "e5a9d20fc55dc4cc752c1d4bf4e7e89ebe8fdd0b7a91ecb698e9b5a08b5f99ab"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-08T09:17:40.676Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIngestGenerationResultsUseStagedQCApprovedFiles)$ ./cmd/kanji-illustrations-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e5a9d20fc55dc4cc752c1d4bf4e7e89ebe8fdd0b7a91ecb698e9b5a08b5f99ab"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-08T09:21:03.157Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 143,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 2714,
+        "executed": 2714,
+        "passed": 2714,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "e5a9d20fc55dc4cc752c1d4bf4e7e89ebe8fdd0b7a91ecb698e9b5a08b5f99ab"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-08T09:21:30.298Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 5,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIngestGenerationResultsUseStagedQCApprovedFiles|TestIngestGenerationResultsRejectMismatchedStagedWebP)$ ./cmd/kanji-illustrations-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination handler_levels_test.go:519: GET /api/levels/J1/kanji?q=%F0%A0%80%80&limit=1&offset=0 card = {GlossVi: IllustrationURL:}, want canonical gloss and hosted illustration handler_levels_test.go:554: GET level kanji without artwork o…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIngestGenerationResultsUseStagedQCApprovedFiles main_test.go:201: ingest generation results: item[1] (水): source webp not found (tried [/var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/TestIngestGenerationResultsUseStagedQCApprovedFiles2540164683/001/u6c34.webp]), want successful preview…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsRejectMismatchedStagedWebP",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIngestGenerationResultsRejectMismatchedStagedWebP === RUN TestIngestGenerationResultsRejectMismatchedStagedWebP/bytes main_test.go:229: ingest generation results with mismatched bytes = <nil>, want an error identifying the generation manifest mismatch --- FAIL: TestIngestGenerationResult…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination": "want canonical gloss and hosted illustration",
+        "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles": "want successful preview using staged QC-approved files",
+        "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsRejectMismatchedStagedWebP": "want an error identifying the generation manifest mismatch"
+      },
+      "fingerprint": "b455c35790714749ae34618c7772cbc5e75d8cb074206601612cedf6c0a1ad86"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-08T09:21:39.434Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination)$ ./internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIngestGenerationResultsUseStagedQCApprovedFiles|TestIngestGenerationResultsRejectMismatchedStagedWebP)$ ./cmd/kanji-illustrations-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsUseStagedQCApprovedFiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/kanji-illustrations-ingest:TestIngestGenerationResultsRejectMismatchedStagedWebP",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b455c35790714749ae34618c7772cbc5e75d8cb074206601612cedf6c0a1ad86"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-08T09:21:40.814Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Codex-independent-review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "b455c35790714749ae34618c7772cbc5e75d8cb074206601612cedf6c0a1ad86"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-08T09:25:35.098Z",
+      "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2717,
+        "executed": 2717,
+        "passed": 2717,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2717 passed, 0 allowed skip(s)",
+      "fingerprint": "b455c35790714749ae34618c7772cbc5e75d8cb074206601612cedf6c0a1ad86"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-08T09:25:42.737Z",
+    "head": "464b6b86025370d09c0d481052fb2a2839025b6a",
+    "fingerprint": "b455c35790714749ae34618c7772cbc5e75d8cb074206601612cedf6c0a1ad86",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/kanji-illustrations-ingest/main.go": "d06290894de53685871bdcea6bcd848ff0479b13",
+      "apps/api-go/cmd/kanji-illustrations-ingest/main_test.go": "e16063d86a1588c22666761ad2111464b3e9b601",
+      "apps/api-go/cmd/route-contract/main.go": "ec1a7f3e53036f554ac37f3d0af8a50598dfd467",
+      "apps/api-go/internal/httpserver/handler_levels.go": "397cb326a8168c9d8b8d529e2e7d71930aea668b",
+      "apps/api-go/internal/httpserver/handler_levels_test.go": "4098033b71f7dd77ce1444a9725ec3ac821378dc",
+      "apps/api-go/internal/httpserver/server.go": "f95cb990ef1781ccd3046612046841d6f4128da3",
+      "docs/api-route-inventory.json": "833512cc6d22d443f56e7434faa6d5b32808b134",
+      "docs/kanji-illustrations/INGEST_REPORT.md": "d84a8b8a3e24d0d130d675108d304aba0572b9ec",
+      "docs/openapi.json": "be00d978c8e516defadfabbfef1df086d286e327",
+      "scripts/ingest-kanji-illustrations.sh": "676dca8d90fce1a1ba9b39565d7613c222f473ac"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

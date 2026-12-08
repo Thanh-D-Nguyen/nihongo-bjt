@@ -271,6 +271,7 @@ var verifiedOperations = map[string]struct{ file, test string }{
 	"GET /api/auth/me":                          {"handler_profile_test.go", "TestLearnerGetMe_Success"},
 	"GET /api/levels":                           {"handler_levels_test.go", "TestLevelListReturnsLocalizedCanonicalLevels"},
 	"GET /api/levels/{code}":                    {"handler_levels_test.go", "TestLevelDetailReturnsEstablishedBJTDefinition"},
+	"GET /api/levels/{code}/kanji":              {"handler_levels_test.go", "TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination"},
 	"GET /api/levels/{code}/lessons":            {"handler_levels_test.go", "TestLevelLessonsExposePublishedRowsAndLearnerProgress"},
 	"GET /api/search":                           {"handler_search_test.go", "TestSearchReturnsClientCompatibleScopedArray"},
 	"GET /api/scenarios":                        {"handler_scenario_test.go", "TestScenarioLearnerHTTPContract"},

@@ -54,13 +54,17 @@ type options struct {
 }
 
 type manifestItem struct {
-	Character  string `json:"character"`
-	Codepoint  string `json:"codepoint,omitempty"`
-	File       string `json:"file,omitempty"`
-	FileStem   string `json:"fileStem,omitempty"`
-	QCStatus   string `json:"qcStatus,omitempty"`
-	Prompt     string `json:"prompt,omitempty"`
-	Checkpoint string `json:"checkpoint,omitempty"`
+	Character        string `json:"character"`
+	Codepoint        string `json:"codepoint,omitempty"`
+	File             string `json:"file,omitempty"`
+	FileStem         string `json:"fileStem,omitempty"`
+	QCStatus         string `json:"qcStatus,omitempty"`
+	Prompt           string `json:"prompt,omitempty"`
+	Checkpoint       string `json:"checkpoint,omitempty"`
+	Bytes            *int   `json:"bytes,omitempty"`
+	Width            *int   `json:"width,omitempty"`
+	Height           *int   `json:"height,omitempty"`
+	generationResult bool
 }
 
 type validatedAsset struct {
@@ -255,7 +259,7 @@ func run(ctx context.Context, opts options) (*ingestSummary, error) {
 			return nil, fmt.Errorf("item[%d]: duplicate character %q (previously mapped to %s)", idx, ch, prev)
 		}
 
-		if status := strings.TrimSpace(item.QCStatus); status != "" && !strings.EqualFold(status, "PASS") {
+		if status := strings.TrimSpace(item.QCStatus); (item.generationResult || status != "") && !strings.EqualFold(status, "PASS") {
 			if opts.strictQC {
 				return nil, fmt.Errorf("item[%d] (%s): qcStatus=%q failed strict QC gate", idx, ch, status)
 			}
@@ -350,6 +354,7 @@ func parseManifest(raw []byte) ([]manifestItem, string, error) {
 	// Format 2: Object with "items" array (pilot_manifest.json / kanji-art pipeline format)
 	var envelope struct {
 		Mode       string          `json:"mode"`
+		Pipeline   string          `json:"pipeline"`
 		Checkpoint string          `json:"checkpoint"`
 		Items      json.RawMessage `json:"items"`
 	}
@@ -357,6 +362,11 @@ func parseManifest(raw []byte) ([]manifestItem, string, error) {
 		var list []manifestItem
 		if err := json.Unmarshal(envelope.Items, &list); err != nil {
 			return nil, "", fmt.Errorf("decode manifest.items: %w", err)
+		}
+		if strings.TrimSpace(envelope.Pipeline) != "" {
+			for i := range list {
+				list[i].generationResult = true
+			}
 		}
 		defaultSource := ""
 		if envelope.Checkpoint != "" {
@@ -389,6 +399,23 @@ func parseManifest(raw []byte) ([]manifestItem, string, error) {
 }
 
 func resolveSourceFile(sourceDir string, item manifestItem) (string, error) {
+	if item.generationResult {
+		// Generator paths describe the machine that created the artwork. Read
+		// the canonical file from the staged batch on this machine instead.
+		filename, err := kanjiart.CanonicalFilename(strings.TrimSpace(item.Character))
+		if err != nil {
+			return "", err
+		}
+		path := filepath.Join(sourceDir, filename)
+		info, err := os.Lstat(path)
+		if err != nil {
+			return "", fmt.Errorf("inspect staged WebP: %w", err)
+		}
+		if !info.Mode().IsRegular() {
+			return "", fmt.Errorf("staged WebP %s must be a regular file", path)
+		}
+		return path, nil
+	}
 	candidates := make([]string, 0, 3)
 	fileRef := strings.TrimSpace(item.File)
 	if fileRef != "" {
@@ -445,6 +472,21 @@ func validateSourceAsset(ch, srcPath string, item manifestItem, opts options, de
 	webpInfo, err := kanjiart.ParseWebP(data)
 	if err != nil {
 		return validatedAsset{}, fmt.Errorf("invalid WebP %s: %w", srcPath, err)
+	}
+	if item.generationResult {
+		for _, field := range []struct {
+			name   string
+			actual int
+			want   *int
+		}{
+			{name: "bytes", actual: len(data), want: item.Bytes},
+			{name: "width", actual: webpInfo.Width, want: item.Width},
+			{name: "height", actual: webpInfo.Height, want: item.Height},
+		} {
+			if field.want != nil && field.actual != *field.want {
+				return validatedAsset{}, fmt.Errorf("%s: staged WebP %s is %d, generation manifest records %d", srcPath, field.name, field.actual, *field.want)
+			}
+		}
 	}
 	if webpInfo.Width < opts.minDim || webpInfo.Height < opts.minDim {
 		return validatedAsset{}, fmt.Errorf("%s dimensions %dx%d < min %d", srcPath, webpInfo.Width, webpInfo.Height, opts.minDim)

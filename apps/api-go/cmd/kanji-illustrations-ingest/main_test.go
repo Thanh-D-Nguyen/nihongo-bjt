@@ -170,6 +170,68 @@ func TestIngestManifestFormatsAndQCGate(t *testing.T) {
 	}
 }
 
+func TestIngestGenerationResultsUseStagedQCApprovedFiles(t *testing.T) {
+	src, outside, dst := t.TempDir(), t.TempDir(), t.TempDir()
+	local := filepath.Join(src, "u7c73.webp")
+	stale := filepath.Join(outside, "u7c73.webp")
+	if err := os.WriteFile(local, makeSyntheticWebP(8192, 768, 768), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(stale, makeSyntheticWebP(4096, 768, 768), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"pipeline": "kanji-art", "checkpoint": "test-model", "items": []manifestItem{
+			{Character: "米", File: stale, QCStatus: "PASS"},
+			{Character: "水"},
+			{Character: "山", QCStatus: "PENDING_VISUAL_QC"},
+		},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	manifest := filepath.Join(src, "results_manifest.json")
+	if err := os.WriteFile(manifest, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	opts := defaultTestOpts(src, manifest, dst)
+	opts.dryRun = true
+	summary, err := run(context.Background(), opts)
+	if err != nil {
+		t.Fatalf("ingest generation results: %v, want successful preview using staged QC-approved files", err)
+	}
+	if summary.Validated != 1 || summary.SkippedQC != 2 || summary.Items[0].SourceFile != local || summary.Items[0].Source != "kiokoto-watercolor/test-model" {
+		t.Fatalf("ingest generation results = %+v, want one staged, provenance-labeled file and two QC skips", summary)
+	}
+}
+
+func TestIngestGenerationResultsRejectMismatchedStagedWebP(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		metadata string
+	}{
+		{name: "bytes", metadata: `"bytes":4096,"width":768,"height":768`},
+		{name: "dimensions", metadata: `"bytes":8192,"width":512,"height":512`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			src, dst := t.TempDir(), t.TempDir()
+			if err := os.WriteFile(filepath.Join(src, "u7c73.webp"), makeSyntheticWebP(8192, 768, 768), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			manifest := filepath.Join(src, "results_manifest.json")
+			raw := `{"pipeline":"kanji-art","items":[{"character":"米","qcStatus":"PASS",` + tc.metadata + `}]}`
+			if err := os.WriteFile(manifest, []byte(raw), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			opts := defaultTestOpts(src, manifest, dst)
+			opts.dryRun = true
+			if _, err := run(context.Background(), opts); err == nil || !strings.Contains(err.Error(), "generation manifest") {
+				t.Errorf("ingest generation results with mismatched %s = %v, want an error identifying the generation manifest mismatch", tc.name, err)
+			}
+		})
+	}
+}
+
 func TestIngestValidationRejectsInvalidAssets(t *testing.T) {
 	ctx := context.Background()
 	cases := []struct {

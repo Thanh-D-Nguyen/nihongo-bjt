@@ -3,8 +3,8 @@
   "sourceRegisteredOperations": 659,
   "openAPIOperations": 659,
   "verifiedContracts": 0,
-  "testEvidencedContracts": 13,
-  "sourceOnlyContracts": 646,
+  "testEvidencedContracts": 14,
+  "sourceOnlyContracts": 645,
   "unverifiedContracts": 659,
   "runtimeVerifiedOperations": 0,
   "families": {
@@ -236,7 +236,7 @@
     "Levels": {
       "routes": 8,
       "verifiedContracts": 0,
-      "testEvidencedContracts": 3
+      "testEvidencedContracts": 4
     },
     "Media": {
       "routes": 11,
@@ -31442,7 +31442,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/grammar",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
@@ -31491,7 +31491,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/kanji",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
@@ -31520,14 +31520,16 @@
         "subject": "handler validation"
       },
       "tests": {
-        "evidence": [],
-        "status": "unverified",
+        "evidence": [
+          "apps/api-go/internal/httpserver/handler_levels_test.go"
+        ],
+        "status": "test-evidenced",
         "subject": "handler integration tests"
       },
       "contract": {
         "method": "get",
         "openAPIPath": "/api/levels/{code}/kanji",
-        "status": "unverified"
+        "status": "test-evidenced"
       },
       "runtimeAvailability": {
         "sourceConditions": [
@@ -31589,7 +31591,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/vocabulary",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
