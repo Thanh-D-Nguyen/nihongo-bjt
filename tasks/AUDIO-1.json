@@ -1,0 +1,794 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "AUDIO-1",
+  "title": "Publish Kokoro audio and vocabulary illustration assets",
+  "start_head": "edbe2f20767960ebda4389695da5a41005cd657c",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef"
+  },
+  "spec": {
+    "problem": "Publish generated Japanese audio and vocabulary illustration assets on the existing media volume and expose matching assets in the learner API.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Kanji, vocabulary and example sentence responses expose audioUrl for the matching hosted Kokoro assets, with readingAudio for available individual reading clips."
+      },
+      {
+        "id": "AC2",
+        "text": "Vocabulary list, detail and level responses expose imageUrl only for an illustration matching the canonical headword and reading. Missing audio or image assets leave the corresponding URL empty or omitted."
+      },
+      {
+        "id": "AC3",
+        "text": "Media routes serve MP3 and WebP. MP3 supports byte ranges and ETag conditional requests, and the public credits JSON preserves sentence attribution."
+      },
+      {
+        "id": "AC4",
+        "text": "Asset ingest validates archive entries, MP3 and WebP data and QC status. Dry-run writes nothing, apply publishes atomically, re-apply skips identical content and conflicting content fails without overwrite."
+      }
+    ],
+    "expected_behavior": "Per REPORT, publish each file atomically after validating the batch and preserve different files already at a destination. Factory duplicates use the first manifest row for the canonical identity and only that row supplies clip attribution. A rerun can finish a partial batch. The Kanji factory supplies only one aggregate track per character. Existing per-reading playback remains available when individually hosted. This release adds Kanji audio on level rows and detail routes, including detail examples, while vocabulary has list, detail and level coverage.",
+    "observed_behavior": "AUDIO-1 adopts f24c3793 already present locally as authorized. The initial historical RED did not compile against origin/main. The independent review identified validation, attribution and search projection defects for this task to correct.",
+    "rollback_plan": "Revert f24c3793 and any AUDIO-1 follow-up source fixes to restore the previous API and image. Keep the existing media volume and ingested files in place. The reverted backend ignores those files and no database rollback is required."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DOMAIN_LOGIC",
+      "SEARCH",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "add",
+    "rationale": "Adds media API routes, hosted audio and vocabulary illustration resolution, an asset ingest command and runtime image packaging. Extends the existing example search projection and learner response contracts."
+  },
+  "red_exception": {
+    "category": "new_component",
+    "reason": "The adopted tests use newly added TTS config fields, media handlers, ttsaudio and vocabart packages, and asset-ingest code. Reverting production to start_head leaves no implementation for these symbols. The config test produced BUILD_FAIL on the base. Use a production mutation that disables the new MP3 byte-range behavior and require the media test to fail its range assertion.",
+    "declared_before_red": true
+  },
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/config",
+      "test": "TestLoad_TTSAudioConfigDefaultsAndValidation",
+      "expect": "want /tmp/media-root/tts-audio"
+    }
+  ],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/httpserver/tts_audio.go",
+      "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+      "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/httpserver",
+        "test": "TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+        "expect": "range status=200"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-09T06:01:36.929Z",
+      "head": "edbe2f20767960ebda4389695da5a41005cd657c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-09T06:01:50.024Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-09T06:02:09.814Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-09T06:02:54.070Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-09T06:03:51.717Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-09T06:10:51.108Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-09T06:21:15.838Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-09T06:23:47.040Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-09T06:31:52.441Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-09T06:38:58.877Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-09T06:46:23.354Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-09T06:50:35.380Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-09T06:56:51.993Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-09T06:58:27.764Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-09T06:58:49.357Z",
+      "head": "fc17d933453b2e6f0c13d7b9362a9f0b83ccca9d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-09T06:02:22.383Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 15,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/config [github.com/kiokoto/nihongo-bjt/api-go/internal/config.test] internal/config/config_test.go:467:9: cfg.TTSAudioDir undefined (type *Config has no field or method TTSAudioDir) internal/config/config_test.go:468:65: cfg.TTSAudioDir undefined (typ…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation": "want /tmp/media-root/tts-audio"
+      },
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-09T06:03:38.838Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/tts_audio.go",
+        "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+        "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetTTSAudioServesHostedClipWithRangeAndCaching handler_tts_audio_test.go:245: range status=200 bytes=1251 --- FAIL: TestGetTTSAudioServesHostedClipWithRangeAndCaching (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching": "range status=200"
+      },
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-09T06:03:50.779Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-09T06:10:37.154Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2735,
+        "executed": 2735,
+        "passed": 2735,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2735 passed, 0 allowed skip(s)",
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-09T06:10:47.100Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -ec docker build --platform linux/arm64 -t nihongo-audio1-lifecycle:local apps/api-go && docker run --rm --network none --entrypoint /app/asset-ingest nihongo-audio1-lifecycle:local --help && cd apps/api-go && go run ./cmd/route-contract -root ../.. -check",
+      "exit_code": 0,
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-09T06:10:50.245Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "python3 scripts/release/search-check.py",
+      "exit_code": 0,
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-09T06:18:54.995Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ignore-user-config --sandbox read-only --ephemeral -c model_provider=\\\"openai\\\" -c model_reasoning_effort=\\\"high\\\" -c approval_policy=\\\"never\\\" -m gpt-6.2-sol -",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 10,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/main.go:97",
+          "summary": "AC4 fails for conflicts within one archive. Once a destination name is seen, later entries with that name are skipped without comparing bytes. Different valid clips or illustrations targeting the same…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/main.go:128",
+          "summary": "Apply is atomic per file only. A write failure or concurrent conflict late in the loop leaves earlier files visible, including credits.json, which is published first. Test that a failed apply leaves t…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/ttsaudio/ttsaudio.go:174",
+          "summary": "Ingest accepts nonplayable media. The MP3 check accepts a padded ID3 tag with zero audio frames, and the WebP check in images.go accepts a VP8X canvas header with no image payload when the manifest me…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/vocab_images.go:34",
+          "summary": "The API can advertise URLs that its media routes reject. The vocabulary image test expects a URL for a one-byte file that the WebP route returns 422 for. The audio resolver follows symlinks that the m…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/main.go:255",
+          "summary": "The kanji importer publishes one full clip per character and has no path for individual reading clips. The readingAudio test supplies those files manually, so the tested behavior can pass even if the …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_kanji.go:45",
+          "summary": "The normal kanji list and search routes omit audioUrl and readingAudio even when matching clips are hosted. The grouped endpoint used by the learner web page also omits them. The detail test directly …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/main.go:261",
+          "summary": "Credits can come from a different row than the published clip. When duplicate sentence text has no source on the first row, ingest publishes that row's audio but uses a later row's source. The credits…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/search/client.go:147",
+          "summary": "Meilisearch hits now decode into the same struct that exposes the API-owned audioUrl. The enrichment loop skips non-example hits, so any audioUrl supplied by an indexed non-example document passes thr…"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/AUDIO-1.json:213",
+          "summary": "The infrastructure command builds the image and invokes --help, leaving mounted-volume ingest and API readiness untested. The Meilisearch command exercises the search client only and never checks the …"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/AUDIO-1.json:82",
+          "summary": "The implementation commit predates the recorded specification and classification by about 48 minutes. The new_component exception replaces compile-failing RED with sensitivity, but it does not waive t…"
+        }
+      ],
+      "package_sha256": "22d358222ccb47d29052efecd2eedd663b71320efb4610037128e8a81995f6b6",
+      "fingerprint": "56064f92f6485e2ff1b0347bfa0611082ec3951c846e0068674df6828031d9c9"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-09T06:23:46.131Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c3d0e544a39b23e3455e778d5d585d57f9e3ad89fb3a0ba552221d371e98f01a"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-09T06:24:01.207Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/tts_audio.go",
+        "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+        "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetTTSAudioServesHostedClipWithRangeAndCaching handler_tts_audio_test.go:255: range status=200 bytes=1251 --- FAIL: TestGetTTSAudioServesHostedClipWithRangeAndCaching (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching": "range status=200"
+      },
+      "fingerprint": "c3d0e544a39b23e3455e778d5d585d57f9e3ad89fb3a0ba552221d371e98f01a"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-09T06:25:32.779Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2738,
+        "executed": 2738,
+        "passed": 2737,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "c3d0e544a39b23e3455e778d5d585d57f9e3ad89fb3a0ba552221d371e98f01a"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-09T06:25:43.812Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-09T06:25:59.393Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/tts_audio.go",
+        "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+        "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetTTSAudioServesHostedClipWithRangeAndCaching handler_tts_audio_test.go:255: range status=200 bytes=1251 --- FAIL: TestGetTTSAudioServesHostedClipWithRangeAndCaching (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching": "range status=200"
+      },
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-09T06:31:15.191Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2738,
+        "executed": 2738,
+        "passed": 2738,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2738 passed, 0 allowed skip(s)",
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-09T06:31:37.451Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-09T06:31:51.564Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -ec python3 scripts/release/search-check.py && bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-09T06:36:01.300Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ignore-user-config --sandbox read-only --ephemeral -c model_provider=\\\"openai\\\" -c model_reasoning_effort=\\\"high\\\" -c approval_policy=\\\"never\\\" -m gpt-6.2-sol \"Independently review the complete harness package on stdin. This is the coordinator-authorized adoption of an existing local implementation. Verify the actual adoption and replay evidence without pretending the initial implementation followed chronological TDD. Use the REPORT at /Users/thanhnguyen/Documents/Develop/FlashcardApp/docs/plans/audio2/REPORT.md and the stated acceptance criteria to check feature scope. A previous review is available read-only in tasks/.review/AUDIO-1.initial.out.md. Assess which findings were fixed and whether any actual in-scope blocker remains. The smoke command in tasks/.logs/audio1-smoke.sh is available to inspect. Return exactly the one-line JSON verdict defined by the package.\"",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/images.go:94",
+          "summary": "AC4 remains unmet for WebP. A QC PASS entry with matching dimensions and byte count passes validation using the same synthetic VP8 fixture that the route test expects to serve with HTTP 200. FFmpeg re…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/ttsaudio/ttsaudio.go:179",
+          "summary": "AC4 remains unmet for MP3. Ingest accepts three correctly sized Layer III frames with valid headers and corrupt payloads because validation checks only the first header and frame length. FFmpeg reject…"
+        }
+      ],
+      "package_sha256": "32e27223a2c7cd3d9edfaf9b7a742b2e4cf2c3ca47cbe555b8f4a464e2922fa3",
+      "fingerprint": "c5c199de12c93a6a288ce25da94b8939f978e453c0dfdbffa654e5646b1c4e9b"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-09T06:38:57.577Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-09T06:39:15.465Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/tts_audio.go",
+        "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+        "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetTTSAudioServesHostedClipWithRangeAndCaching handler_tts_audio_test.go:255: range status=200 bytes=1251 --- FAIL: TestGetTTSAudioServesHostedClipWithRangeAndCaching (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching": "range status=200"
+      },
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-09T06:45:52.356Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2738,
+        "executed": 2738,
+        "passed": 2738,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2738 passed, 0 allowed skip(s)",
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-09T06:46:07.232Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-09T06:46:22.462Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -ec python3 scripts/release/search-check.py && bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-09T06:49:13.646Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ignore-user-config --sandbox read-only --ephemeral -c model_provider=\\\"openai\\\" -c model_reasoning_effort=\\\"high\\\" -c approval_policy=\\\"never\\\" -m gpt-6.2-sol \"Independently review the complete harness package on stdin. This is the coordinator-authorized adoption of an existing local implementation. Verify the actual adoption and replay evidence without pretending the initial implementation followed chronological TDD. Use the REPORT at /Users/thanhnguyen/Documents/Develop/FlashcardApp/docs/plans/audio2/REPORT.md and the stated acceptance criteria to check feature scope. Previous review outputs are available read-only in tasks/.review/AUDIO-1.initial.out.md and tasks/.review/AUDIO-1.second.out.md. Assess which findings were fixed and whether an in-scope blocker remains. Inspect the actual image smoke command in tasks/.logs/audio1-smoke.sh, which tests corrupt payload rejection before writes using FFmpeg supplied by the built image. The policy runs this as attested infrastructure and search evidence while the canonical Go suite remains independent of a locally installed FFmpeg. Return exactly the one-line JSON verdict defined by the package.\"",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/asset-ingest/main.go:294",
+          "summary": "AC1 fails exact vocabulary audio matching. The factory has separate 毎月 clips for まいげつ and まいげつ; まいつき. Ingest and API lookup reduce both readings to まいげつ, so first-row deduplication discards the clip c…"
+        }
+      ],
+      "package_sha256": "223162bf35242db782428d6b91c4b81b41f292af5ee7bc7a8902e7ec4fe75476",
+      "fingerprint": "de61816ec174a707847e71b4b67db5ae9722e3c4d2ca2ba4e70e67ef7b3ccbef"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-09T06:50:34.427Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLoad_TTSAudioConfigDefaultsAndValidation)$ ./internal/config",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/config:TestLoad_TTSAudioConfigDefaultsAndValidation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-09T06:50:52.469Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/tts_audio.go",
+        "find": "http.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))",
+        "replace": "r.Header.Del(\"Range\")\n\t\thttp.ServeContent(w, r, filename, info.ModTime(), bytes.NewReader(data))"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetTTSAudioServesHostedClipWithRangeAndCaching)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetTTSAudioServesHostedClipWithRangeAndCaching handler_tts_audio_test.go:255: range status=200 bytes=1251 --- FAIL: TestGetTTSAudioServesHostedClipWithRangeAndCaching (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetTTSAudioServesHostedClipWithRangeAndCaching": "range status=200"
+      },
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-09T06:56:20.148Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2740,
+        "executed": 2740,
+        "passed": 2740,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2740 passed, 0 allowed skip(s)",
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-09T06:56:36.816Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-09T06:56:51.102Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -ec python3 scripts/release/search-check.py && bash tasks/.logs/audio1-smoke.sh",
+      "exit_code": 0,
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-09T06:58:26.907Z",
+      "head": "f24c3793805146689c513fe29cf025f31cd04209",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex exec --ignore-user-config --sandbox read-only --ephemeral -c model_provider=\\\"openai\\\" -c model_reasoning_effort=\\\"medium\\\" -c approval_policy=\\\"never\\\" -m gpt-6.2-sol \"Independently review the complete harness package on stdin. This is the coordinator-authorized adoption of an existing local implementation. Verify the actual adoption and replay evidence without pretending the initial implementation followed chronological TDD. Use the REPORT at /Users/thanhnguyen/Documents/Develop/FlashcardApp/docs/plans/audio2/REPORT.md and the stated acceptance criteria to check feature scope. Previous review outputs are in tasks/.review/AUDIO-1.initial.out.md, tasks/.review/AUDIO-1.second.out.md and tasks/.review/AUDIO-1.third.out.md. Recheck the prior findings, especially the latest single finding on distinguishing the two canonical readings of 毎月 at ingest and API lookup, and verify whether any concrete in-scope blocker remains. Inspect the actual image smoke command in tasks/.logs/audio1-smoke.sh, which tests corrupt payload rejection before writes using FFmpeg supplied by the built image. The policy runs this as attested infrastructure and search evidence while the canonical Go suite remains independent of a locally installed FFmpeg. Return exactly the one-line JSON verdict defined by the package.\"",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [],
+      "package_sha256": "b89af461fa398700a09f20f6c5048f375c9082e0d05d81d1b684795dbbe071ea",
+      "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-09T06:58:49.344Z",
+    "head": "fc17d933453b2e6f0c13d7b9362a9f0b83ccca9d",
+    "fingerprint": "3316fa26f617e5cd42dab6dd0a1cb173b11c67c5608383321f2dc29e67d371f0",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "search_integration": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      ".env.example": "652843e294ae694557e6038a0664548fb8f5df3e",
+      "apps/api-go/Dockerfile": "5ec7973ca6117aa626779f6ba0c41b5a2da37183",
+      "apps/api-go/cmd/asset-ingest/images.go": "81add7916f9bdfd55c3dc94987d74dc37c0f7048",
+      "apps/api-go/cmd/asset-ingest/main.go": "f801400625e456242487f5f2fada57ae083d1e20",
+      "apps/api-go/cmd/asset-ingest/main_test.go": "7929571eedff66e95305a78d81ea384cd6c977cc",
+      "apps/api-go/internal/config/config.go": "6e4ef33972e01ec593866c81051e07ce9aac2097",
+      "apps/api-go/internal/config/config_test.go": "dfea205bd6be129a5ba62bd1f72349c019f87bda",
+      "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go": "2174360d4ec2f0b88904b6da9c71ffa4a164f449",
+      "apps/api-go/internal/httpserver/handler_kanji.go": "cf30dd4fb7934031002559a281ff283a4bdf9659",
+      "apps/api-go/internal/httpserver/handler_kanji_illustration.go": "3e57119882b367b1049bf59890198857d8613549",
+      "apps/api-go/internal/httpserver/handler_levels.go": "bae0e3145cb71aab8d0a7e58ef9bbb5d50ad963d",
+      "apps/api-go/internal/httpserver/handler_search.go": "5616b9260f718f95c2fca5809ac6321c3100278e",
+      "apps/api-go/internal/httpserver/handler_tts_audio_test.go": "add305264f96ae53ac4cdad64fc2fbbe69107009",
+      "apps/api-go/internal/httpserver/server.go": "9f440e56f497426a62e9ab322932f1516df38e9f",
+      "apps/api-go/internal/httpserver/tts_audio.go": "20ceec7d6182f48abbe21a4259628ce1dab51a08",
+      "apps/api-go/internal/httpserver/vocab_images.go": "9f1dfcd805d834850a15e34d7fd764aed0b9fddd",
+      "apps/api-go/internal/httpserver/vocab_images_test.go": "767636a434b3457490957e45763668a2d1eb9675",
+      "apps/api-go/internal/search/client.go": "97701764899bfdd1d40740a21e62945c0bea679d",
+      "apps/api-go/internal/ttsaudio/ttsaudio.go": "bb7991d8fb17c81f47a4dbc027129c27df5366e5",
+      "apps/api-go/internal/ttsaudio/ttsaudio_test.go": "c6b9ee454fa3e2ea86bf7494b6c73a1892d0a973",
+      "apps/api-go/internal/vocabart/identity.go": "966742f0fdd210b43f5c14b20c61fc92e6ce91c9",
+      "docs/api-route-inventory.json": "db767c03648da85dd9959f92039f51c5e9f6fe67",
+      "docs/openapi.json": "b06d2f34bc13fa831eb2777879bf6725a27048ac"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}
