@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/search"
 )
 
@@ -29,6 +30,16 @@ const (
 func searchHandler(
 	db *pgxpool.Pool,
 	searchClient *search.Client,
+	logger *slog.Logger,
+) http.HandlerFunc {
+	return searchHandlerWithConfig(db, searchClient, nil, logger)
+}
+
+// searchHandlerWithConfig also attaches hosted TTS clip URLs to example results.
+func searchHandlerWithConfig(
+	db *pgxpool.Pool,
+	searchClient *search.Client,
+	cfg *config.Config,
 	logger *slog.Logger,
 ) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -107,6 +118,7 @@ func searchHandler(
 			writeJSONError(w, "search failed", http.StatusInternalServerError)
 			return
 		}
+		attachExampleSearchAudio(ttsAudioResolver(cfg), resp.Results)
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

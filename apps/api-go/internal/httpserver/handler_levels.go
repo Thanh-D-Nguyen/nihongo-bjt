@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"log/slog"
 	"net"
 	"net/http"
@@ -204,10 +205,22 @@ type levelKanjiCard struct {
 	Level           int             `json:"level"`
 	Components      json.RawMessage `json:"components"`
 	Examples        json.RawMessage `json:"examples"`
+	AudioURL        *string         `json:"audioUrl"`
 	IllustrationURL *string         `json:"illustrationUrl,omitempty"`
 }
 
-func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string) http.HandlerFunc {
+type levelVocabularyCard struct {
+	ID             string          `json:"id"`
+	Headword       string          `json:"headword"`
+	Reading        *string         `json:"reading"`
+	ShortMeaningVi *string         `json:"shortMeaningVi"`
+	JLPTLevel      *string         `json:"jlptLevel"`
+	Senses         json.RawMessage `json:"senses"`
+	AudioURL       *string         `json:"audioUrl"`
+	ImageURL       *string         `json:"imageUrl"`
+}
+
+func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
 		jlpt, kanjiLevel, ok := levelFilters(code)
@@ -255,6 +268,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 		}
 		defer rows.Close()
 		items := make([]any, 0)
+		audio := ttsAudioResolver(cfg)
 		for rows.Next() {
 			var item any
 			var scanErr error
@@ -264,12 +278,20 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &card.Onyomi, &card.Kunyomi,
 					&card.Level, &imagePath, &card.Components, &card.Examples)
 				card.GlossVi = card.MeaningVi
+				card.AudioURL = audio.KokoroURL("kanji", card.Character)
 				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
 				item = card
 			} else {
 				var raw json.RawMessage
 				scanErr = rows.Scan(&raw)
 				item = raw
+				if scanErr == nil && kind == "vocabulary" {
+					var card levelVocabularyCard
+					scanErr = json.Unmarshal(raw, &card)
+					card.ImageURL = vocabImageURL(cfg, card.Headword, card.Reading)
+					card.AudioURL = audio.WordURL(card.Headword, card.Reading)
+					item = card
+				}
 			}
 			if scanErr != nil {
 				logger.Error("scan BJT level reference", "kind", kind, "error", scanErr)

@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 )
 
 // ── Story Arcs ──────────────────────────────────────────────────────────────
@@ -154,6 +155,10 @@ func getStoryArcDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handle
 
 // listLexemesHandler implements GET /api/content/lexemes.
 func listLexemesHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+	return listLexemesHandlerWithConfig(db, nil, logger)
+}
+
+func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit := 50
 		offset := 0
@@ -177,6 +182,8 @@ func listLexemesHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 		jlpt := r.URL.Query().Get("jlptLevel")
 
 		type Lexeme struct {
+			ImageURL       *string `json:"imageUrl"`
+			AudioURL       *string `json:"audioUrl"`
 			ID             string  `json:"id"`
 			Headword       string  `json:"headword"`
 			Reading        *string `json:"reading,omitempty"`
@@ -237,6 +244,8 @@ func listLexemesHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 					offset--
 					continue
 				}
+				l.ImageURL = vocabImageURL(cfg, l.Headword, l.Reading)
+				l.AudioURL = ttsAudioResolver(cfg).WordURL(l.Headword, l.Reading)
 				lexemes = append(lexemes, l)
 				if len(lexemes) == limit {
 					break
@@ -261,6 +270,12 @@ func listLexemesHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 
 // getLexemeDetailHandler implements GET /api/content/lexemes/{id}.
 func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+	return getLexemeDetailHandlerWithConfig(db, nil, logger)
+}
+
+// getLexemeDetailHandlerWithConfig adds hosted TTS clip URLs (audioUrl) for the
+// lexeme and its example sentences; a nil cfg falls back to env settings.
+func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := extractPathParam(r.URL.Path, "lexemes", 1)
 		if id == "" {
@@ -273,6 +288,7 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			JapaneseText  string  `json:"japaneseText"`
 			Reading       *string `json:"reading"`
 			TranslationVi *string `json:"translationVi"`
+			AudioURL      *string `json:"audioUrl,omitempty"`
 		}
 		type ExampleLink struct {
 			ExampleSentence *ExampleSentence `json:"exampleSentence"`
@@ -285,6 +301,7 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			ExampleLinks []ExampleLink `json:"exampleLinks"`
 		}
 		type LexemeDetail struct {
+			ImageURL       *string         `json:"imageUrl"`
 			ID             string          `json:"id"`
 			Headword       string          `json:"headword"`
 			Reading        *string         `json:"reading,omitempty"`
@@ -292,6 +309,7 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			JLPTLevel      *string         `json:"jlptLevel,omitempty"`
 			ShortMeaningVi *string         `json:"shortMeaningVi,omitempty"`
 			Pronunciation  json.RawMessage `json:"pronunciation,omitempty"`
+			AudioURL       *string         `json:"audioUrl,omitempty"`
 			Senses         []Sense         `json:"senses"`
 		}
 
@@ -310,6 +328,9 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 		if !dictionaryGlossUsable(ld.Headword, ld.KanjiMeaningVi) {
 			ld.KanjiMeaningVi = nil
 		}
+		audio := ttsAudioResolver(cfg)
+		ld.AudioURL = audio.WordURL(ld.Headword, ld.Reading)
+		ld.ImageURL = vocabImageURL(cfg, ld.Headword, ld.Reading)
 
 		const senseQ = `SELECT id::text, position, meaning_vi, part_of_speech FROM content.lexeme_sense
 			WHERE lexeme_id = $1 ORDER BY position ASC LIMIT 20`
@@ -357,6 +378,7 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
 					return
 				}
+				example.AudioURL = audio.SentenceURL(example.JapaneseText, example.Reading)
 				s.ExampleLinks = append(s.ExampleLinks, ExampleLink{ExampleSentence: &example})
 			}
 			if err := eRows.Err(); err != nil {

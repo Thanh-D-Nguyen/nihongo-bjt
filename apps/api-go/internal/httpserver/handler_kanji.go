@@ -126,6 +126,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Reading   *string `json:"reading"`
 			MeaningVi *string `json:"meaningVi"`
 			HanViet   *string `json:"hanViet"`
+			AudioURL  *string `json:"audioUrl,omitempty"`
 		}
 		type Component struct {
 			ID        string  `json:"id"`
@@ -134,22 +135,25 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Position  int     `json:"position"`
 		}
 		type KanjiDetail struct {
-			ID              string      `json:"id"`
-			Character       string      `json:"character"`
-			MeaningVi       *string     `json:"meaningVi,omitempty"`
-			Onyomi          *string     `json:"onyomi,omitempty"`
-			Kunyomi         *string     `json:"kunyomi,omitempty"`
-			StrokeCount     *int        `json:"strokeCount,omitempty"`
-			Level           *int        `json:"level,omitempty"`
-			Frequency       *int        `json:"frequency,omitempty"`
-			Detail          *string     `json:"detail,omitempty"`
-			Tip             *string     `json:"tip,omitempty"`
-			ImagePath       *string     `json:"imagePath,omitempty"`
-			IllustrationURL *string     `json:"illustrationUrl,omitempty"`
-			StrokeSvgPath   *string     `json:"strokeSvgPath,omitempty"`
-			StrokeSvgHash   *string     `json:"strokeSvgHash,omitempty"`
-			Examples        []Example   `json:"examples"`
-			Components      []Component `json:"components"`
+			ID              string  `json:"id"`
+			Character       string  `json:"character"`
+			MeaningVi       *string `json:"meaningVi,omitempty"`
+			Onyomi          *string `json:"onyomi,omitempty"`
+			Kunyomi         *string `json:"kunyomi,omitempty"`
+			StrokeCount     *int    `json:"strokeCount,omitempty"`
+			Level           *int    `json:"level,omitempty"`
+			Frequency       *int    `json:"frequency,omitempty"`
+			Detail          *string `json:"detail,omitempty"`
+			Tip             *string `json:"tip,omitempty"`
+			ImagePath       *string `json:"imagePath,omitempty"`
+			IllustrationURL *string `json:"illustrationUrl,omitempty"`
+			StrokeSvgPath   *string `json:"strokeSvgPath,omitempty"`
+			StrokeSvgHash   *string `json:"strokeSvgHash,omitempty"`
+			// ReadingAudio lists hosted TTS clips per raw reading token.
+			AudioURL     *string             `json:"audioUrl"`
+			ReadingAudio []kanjiReadingAudio `json:"readingAudio,omitempty"`
+			Examples     []Example           `json:"examples"`
+			Components   []Component         `json:"components"`
 		}
 
 		const q = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
@@ -166,6 +170,9 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			return
 		}
 		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
+		audio := ttsAudioResolver(cfg)
+		kd.AudioURL = audio.KokoroURL("kanji", kd.Character)
+		kd.ReadingAudio = kanjiReadingAudioList(audio, kd.Onyomi, kd.Kunyomi)
 
 		const exQ = `SELECT id::text, word, reading, meaning_vi, han_viet FROM content.kanji_example WHERE kanji_id = $1 ORDER BY position ASC LIMIT 20`
 		eRows, err := db.Query(r.Context(), exQ, id)
@@ -182,6 +189,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 				writeJSONError(w, "unable to load kanji examples", http.StatusInternalServerError)
 				return
 			}
+			ex.AudioURL = audio.WordURL(ex.Word, ex.Reading)
 			kd.Examples = append(kd.Examples, ex)
 		}
 		if err := eRows.Err(); err != nil {

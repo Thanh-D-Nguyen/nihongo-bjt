@@ -453,3 +453,36 @@ func TestLoad_KanjiIllustrationConfigDefaultsAndValidation(t *testing.T) {
 		}
 	}
 }
+
+func TestLoad_TTSAudioConfigDefaultsAndValidation(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://localhost/test")
+	t.Setenv("MEDIA_BASE_PATH", "/tmp/media-root")
+	t.Setenv("TTS_AUDIO_DIR", "")
+	t.Setenv("TTS_AUDIO_BASE_URL", "")
+
+	cfg, err := Load()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if cfg.TTSAudioDir != "/tmp/media-root/tts-audio" {
+		t.Fatalf("TTSAudioDir=%q want /tmp/media-root/tts-audio", cfg.TTSAudioDir)
+	}
+	if cfg.TTSAudioBaseURL != "" {
+		t.Fatalf("TTSAudioBaseURL=%q want empty", cfg.TTSAudioBaseURL)
+	}
+
+	t.Setenv("TTS_AUDIO_DIR", "/custom/audio")
+	t.Setenv("TTS_AUDIO_BASE_URL", "https://cdn.kiokoto.com/tts-audio/")
+	cfg, err = Load()
+	if err != nil {
+		t.Fatalf("unexpected error with overrides: %v", err)
+	}
+	if cfg.TTSAudioDir != "/custom/audio" || cfg.TTSAudioBaseURL != "https://cdn.kiokoto.com/tts-audio" {
+		t.Fatalf("overrides not applied: dir=%q base=%q", cfg.TTSAudioDir, cfg.TTSAudioBaseURL)
+	}
+
+	t.Setenv("TTS_AUDIO_BASE_URL", "ftp://cdn.kiokoto.com/audio")
+	if _, err := Load(); err == nil {
+		t.Fatal("expected error for non-http TTS_AUDIO_BASE_URL")
+	}
+}

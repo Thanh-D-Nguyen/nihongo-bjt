@@ -24,7 +24,9 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o life-feed-sync ./cmd/life-feed-sync && \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o kanji-illustrations-ingest ./cmd/kanji-illustrations-ingest
+    go build -trimpath -ldflags="-s -w" -o kanji-illustrations-ingest ./cmd/kanji-illustrations-ingest && \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags="-s -w" -o asset-ingest ./cmd/asset-ingest
 
 # Runtime stage — minimal Alpine with only CA certs and timezone data.
 FROM alpine:3.21.3
@@ -40,6 +42,7 @@ COPY --from=builder /build/api-server .
 COPY --from=builder /build/bootstrap-admin .
 COPY --from=builder /build/life-feed-sync .
 COPY --from=builder /build/kanji-illustrations-ingest .
+COPY --from=builder /build/asset-ingest .
 
 USER appuser
 

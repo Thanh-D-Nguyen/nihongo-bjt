@@ -291,6 +291,8 @@ func NewRouter(deps Dependencies) http.Handler {
 
 	// Self-hosted original Kanji illustrations — public, static WebP files from persistent media volume.
 	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
+	r.Get("/api/media/tts-audio/{filename}", getTTSAudioHandler(deps.Config, deps.Logger))
+	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger))
 
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler
@@ -386,7 +388,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		illustrationBaseURL := kanjiIllustrationBaseURL(deps.Config)
 		for _, kind := range []string{"vocabulary", "kanji", "grammar"} {
 			r.Method(http.MethodGet, "/api/levels/{code}/"+kind, levelReadRateLimit(
-				levelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),
+				levelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),
 			))
 		}
 		levelDetail := http.Handler(levelDetailHandler(deps.DBPool, deps.Logger))
@@ -459,7 +461,7 @@ func NewRouter(deps Dependencies) http.Handler {
 
 	// M8: Public search reads the active content projection; reindex is admin-only.
 	if deps.SearchClient != nil {
-		r.Get("/api/search", searchHandler(deps.DBPool, deps.SearchClient, deps.Logger))
+		r.Get("/api/search", searchHandlerWithConfig(deps.DBPool, deps.SearchClient, deps.Config, deps.Logger))
 	}
 	if deps.SearchClient != nil && deps.SessionStore != nil {
 		adminGuard := authn.AdminGuard(deps.SessionStore, guardCfg)
@@ -1859,8 +1861,8 @@ func NewRouter(deps Dependencies) http.Handler {
 	// P0-L5: Content Lexemes & Grammar — public routes.
 	if deps.DBPool != nil {
 		r.Get("/api/content/summary", contentSummaryHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/lexemes", listLexemesHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/lexemes/{id}", getLexemeDetailHandler(deps.DBPool, deps.Logger))
+		r.Get("/api/content/lexemes", listLexemesHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
+		r.Get("/api/content/lexemes/{id}", getLexemeDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
 		r.Get("/api/content/grammar", listGrammarHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/content/grammar/{id}", getGrammarDetailHandler(deps.DBPool, deps.Logger))
 	}

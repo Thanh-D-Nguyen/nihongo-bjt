@@ -1,0 +1,275 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strings"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
+)
+
+var safePart = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_-]*$`)
+
+type audioItem struct {
+	ID        string `json:"item_id"`
+	Folder    string `json:"subdir"`
+	Character string `json:"character"`
+	Word      string `json:"word_ja"`
+	Reading   string `json:"reading_ja"`
+	Example   struct {
+		Sentence string          `json:"sentence_ja"`
+		Source   json.RawMessage `json:"source"`
+	} `json:"example"`
+}
+
+type asset struct {
+	member, name string
+	validate     func([]byte) bool
+	max          uint64
+	generated    []byte
+}
+
+func main() {
+	archive := flag.String("zip", "", "factory ZIP")
+	target := flag.String("target", "", "hosting directory")
+	vocab := flag.String("vocab-zip", "", "approved audio-vocab ZIP supplying exact image item identities")
+	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
+	flag.Parse()
+	if *archive == "" || *target == "" {
+		flag.Usage()
+		os.Exit(2)
+	}
+	if err := ingest(*archive, *vocab, *target, *apply); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+}
+
+func ingest(archive, vocab, target string, apply bool) error {
+	z, err := zip.OpenReader(archive)
+	if err != nil {
+		return err
+	}
+	defer z.Close()
+	members := make(map[string]*zip.File, len(z.File))
+	for _, file := range z.File {
+		if _, exists := members[file.Name]; exists {
+			return fmt.Errorf("duplicate ZIP entry %q", file.Name)
+		}
+		members[file.Name] = file
+	}
+	var assets []asset
+	if vocab == "" {
+		assets, err = audioAssets(members)
+	} else {
+		assets, err = imageAssets(members, vocab)
+	}
+	if err != nil {
+		return err
+	}
+	pending := make([]asset, 0, len(assets))
+	seen := make(map[string]bool, len(assets))
+	unmatched := 0
+	for _, a := range assets {
+		data, err := a.read(members)
+		if err != nil {
+			return fmt.Errorf("%s: %w", a.member, err)
+		}
+		if !a.validate(data) {
+			return fmt.Errorf("invalid media: %q", a.member)
+		}
+		if a.name == "" {
+			unmatched++
+			continue
+		}
+		// Multiple source rows can refer to the same dictionary content.
+		// Manifest order determines the winner for every replay of the batch.
+		if seen[a.name] {
+			continue
+		}
+		seen[a.name] = true
+		dst := filepath.Join(target, a.name)
+		info, err := os.Lstat(dst)
+		if err == nil {
+			if !info.Mode().IsRegular() || info.Size() > int64(a.max) {
+				return fmt.Errorf("invalid destination: %s", dst)
+			}
+			existing, err := os.ReadFile(dst)
+			if err != nil {
+				return err
+			}
+			if bytes.Equal(data, existing) {
+				continue
+			}
+			return fmt.Errorf("different media already exists: %s", dst)
+		}
+		if !errors.Is(err, os.ErrNotExist) {
+			return err
+		}
+		pending = append(pending, a)
+	}
+	fmt.Printf("entries=%d unique=%d unmatched=%d pending=%d apply=%t\n", len(assets), len(seen), unmatched, len(pending), apply)
+	if !apply || len(pending) == 0 {
+		return nil
+	}
+	if err := os.MkdirAll(target, 0755); err != nil {
+		return err
+	}
+	for _, a := range pending {
+		data, err := a.read(members)
+		if err != nil {
+			return err
+		}
+		if err := publish(target, a.name, data); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func publish(target, name string, data []byte) error {
+	f, err := os.CreateTemp(target, ".ingest-")
+	if err != nil {
+		return err
+	}
+	defer os.Remove(f.Name())
+	if err = f.Chmod(0644); err == nil {
+		_, err = f.Write(data)
+	}
+	closeErr := f.Close()
+	if err != nil {
+		return err
+	}
+	if closeErr != nil {
+		return closeErr
+	}
+	dst := filepath.Join(target, name)
+	err = os.Link(f.Name(), dst)
+	if errors.Is(err, os.ErrExist) {
+		if info, statErr := os.Lstat(dst); statErr == nil && info.Mode().IsRegular() && info.Size() == int64(len(data)) {
+			if existing, readErr := os.ReadFile(dst); readErr == nil && bytes.Equal(existing, data) {
+				return nil
+			}
+		}
+	}
+	return err
+}
+
+func (a asset) read(members map[string]*zip.File) ([]byte, error) {
+	if a.generated != nil {
+		return a.generated, nil
+	}
+	return readMember(members[a.member], a.max)
+}
+
+func readMember(file *zip.File, max uint64) ([]byte, error) {
+	if file == nil || !file.Mode().IsRegular() || file.UncompressedSize64 > max {
+		return nil, errors.New("ZIP entry missing, oversized or not a regular file")
+	}
+	r, err := file.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	data, err := io.ReadAll(io.LimitReader(r, int64(max)+1))
+	if err == nil && uint64(len(data)) > max {
+		err = errors.New("oversized ZIP entry")
+	}
+	return data, err
+}
+
+func audioAssets(members map[string]*zip.File) ([]asset, error) {
+	batch, items, err := readAudioManifest(members)
+	if err != nil {
+		return nil, err
+	}
+	return audioClips(batch, items)
+}
+
+func readAudioManifest(members map[string]*zip.File) (string, []audioItem, error) {
+	raw, err := readMember(members["manifest.json"], 16<<20)
+	if err != nil {
+		return "", nil, err
+	}
+	settings, err := readMember(members["generation.json"], 64<<10)
+	if err != nil {
+		return "", nil, err
+	}
+	var generation struct {
+		Voice       string `json:"voice"`
+		Mode        string `json:"mode"`
+		Model       string `json:"model"`
+		ManifestSHA string `json:"manifest_sha256"`
+	}
+	sum := sha256.Sum256(raw)
+	if err := json.Unmarshal(settings, &generation); err != nil {
+		return "", nil, err
+	}
+	if generation.Voice != "jf_alpha" || generation.Mode != "full" ||
+		generation.Model != "hexgrad/Kokoro-82M" || generation.ManifestSHA != hex.EncodeToString(sum[:]) {
+		return "", nil, errors.New("expected approved Kokoro jf_alpha full batch and matching manifest checksum")
+	}
+	var manifest struct {
+		Batch string      `json:"batch_id"`
+		Items []audioItem `json:"items"`
+	}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		return "", nil, err
+	}
+	count := map[string]int{"audio-kanji": 2207, "audio-vocab": 4800}[manifest.Batch]
+	if count == 0 || len(manifest.Items) != count {
+		return "", nil, errors.New("unexpected audio batch or item count")
+	}
+
+	return manifest.Batch, manifest.Items, nil
+}
+
+func audioClips(batch string, items []audioItem) ([]asset, error) {
+	var assets []asset
+	seen := make(map[string]bool, len(items))
+	credits := make(map[string]json.RawMessage)
+	add := func(member, name string) {
+		assets = append(assets, asset{member: member, name: name, validate: func(data []byte) bool {
+			return len(data) >= ttsaudio.MinBytes && ttsaudio.LooksLikeMP3(data)
+		}, max: ttsaudio.MaxServeBytes})
+	}
+	for _, item := range items {
+		if !safePart.MatchString(item.ID) || !safePart.MatchString(item.Folder) || seen[item.ID] {
+			return nil, fmt.Errorf("unsafe or duplicate audio item %q", item.ID)
+		}
+		seen[item.ID] = true
+		if strings.TrimSpace(item.Character) == "" && batch == "audio-kanji" {
+			return nil, fmt.Errorf("missing kanji identity: %s", item.ID)
+		}
+		path := "audio/" + item.Folder + "/" + item.ID
+		if batch == "audio-kanji" {
+			add(path+".mp3", ttsaudio.KokoroFilename("kanji", item.Character))
+		} else {
+			add(path+"-word.mp3", ttsaudio.KokoroFilename("word", item.Word, ttsaudio.SpokenWord(item.Word, &item.Reading)))
+			sentenceName := ttsaudio.KokoroFilename("sentence", item.Example.Sentence)
+			add(path+"-sentence.mp3", sentenceName)
+			if _, exists := credits[sentenceName]; sentenceName != "" && !exists && len(item.Example.Source) > 0 {
+				credits[sentenceName] = item.Example.Source
+			}
+		}
+	}
+	if batch == "audio-vocab" {
+		data, err := json.MarshalIndent(credits, "", "  ")
+		if err != nil {
+			return nil, err
+		}
+		assets = append([]asset{{member: "generated sentence credits", name: ttsaudio.CreditsFilename,
+			generated: data, max: ttsaudio.MaxCreditsBytes, validate: json.Valid}}, assets...)
+	}
+	return assets, nil
+}

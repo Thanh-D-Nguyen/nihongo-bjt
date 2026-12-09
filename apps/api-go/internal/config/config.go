@@ -57,6 +57,17 @@ type Config struct {
 	// "/api/media/kanji-illustrations" or relative "/api/media/kanji-illustrations".
 	KanjiIllustrationBaseURL string
 
+	// TTSAudioDir holds pre-generated, content-addressed Japanese TTS clips
+	// ("<sha256>.mp3"). Sourced from TTS_AUDIO_DIR; defaults to
+	// filepath.Join(MediaBasePath, "tts-audio").
+	TTSAudioDir string
+
+	// TTSAudioBaseURL is an optional public URL prefix (without trailing
+	// slash) for TTS clips (e.g. a CDN). Sourced from TTS_AUDIO_BASE_URL. When
+	// empty, handlers use WEB_PUBLIC_URL + "/api/media/tts-audio" or the
+	// relative "/api/media/tts-audio".
+	TTSAudioBaseURL string
+
 	// MeilisearchURL is the base URL for the Meilisearch instance.
 	// Sourced from MEILISEARCH_URL env var. Empty disables search endpoints (503).
 	MeilisearchURL string
@@ -198,6 +209,14 @@ func Load() (*Config, error) {
 	if err != nil {
 		return nil, fmt.Errorf("config: KANJI_ILLUSTRATION_BASE_URL %w", err)
 	}
+	ttsAudioDir := strings.TrimSpace(os.Getenv("TTS_AUDIO_DIR"))
+	if ttsAudioDir == "" {
+		ttsAudioDir = filepath.Join(mediaBasePath, "tts-audio")
+	}
+	ttsAudioBaseURL, err := parseOptionalBaseURL(os.Getenv("TTS_AUDIO_BASE_URL"))
+	if err != nil {
+		return nil, fmt.Errorf("config: TTS_AUDIO_BASE_URL %w", err)
+	}
 	smtpAddress := os.Getenv("SMTP_ADDRESS")
 	webPublicURL := strings.TrimSpace(os.Getenv("WEB_PUBLIC_URL"))
 	smtpRequireStartTLS := strings.ToLower(getEnv("SMTP_REQUIRE_STARTTLS", "true")) != "false"
@@ -236,6 +255,8 @@ func Load() (*Config, error) {
 		MediaBasePath:                mediaBasePath,
 		KanjiIllustrationDir:         kanjiIllustrationDir,
 		KanjiIllustrationBaseURL:     kanjiIllustrationBaseURL,
+		TTSAudioDir:                  ttsAudioDir,
+		TTSAudioBaseURL:              ttsAudioBaseURL,
 		MeilisearchURL:               os.Getenv("MEILISEARCH_URL"),
 		MeilisearchAPIKey:            os.Getenv("MEILISEARCH_API_KEY"),
 		StripeWebhookSecret:          os.Getenv("STRIPE_WEBHOOK_SECRET"),

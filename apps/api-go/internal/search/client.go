@@ -27,6 +27,9 @@ type SearchResult struct {
 	Kind        string  `json:"kind"`
 	Reading     *string `json:"reading"`
 	Title       string  `json:"title"`
+	// AudioURL is set by the API (never indexed) for example sentences whose
+	// kana reading has a hosted TTS clip.
+	AudioURL *string `json:"audioUrl,omitempty"`
 }
 
 // SearchResponse is the envelope returned by GET /api/search.

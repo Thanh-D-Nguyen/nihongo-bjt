@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 659,
-  "openAPIOperations": 659,
+  "sourceRegisteredOperations": 661,
+  "openAPIOperations": 661,
   "verifiedContracts": 0,
   "testEvidencedContracts": 14,
-  "sourceOnlyContracts": 645,
-  "unverifiedContracts": 659,
+  "sourceOnlyContracts": 647,
+  "unverifiedContracts": 661,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -239,7 +239,7 @@
       "testEvidencedContracts": 4
     },
     "Media": {
-      "routes": 11,
+      "routes": 13,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -25971,7 +25971,7 @@
     {
       "method": "GET",
       "path": "/api/content/lexemes",
-      "handler": "listLexemesHandler(deps.DBPool, deps.Logger)",
+      "handler": "listLexemesHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -26022,7 +26022,7 @@
     {
       "method": "GET",
       "path": "/api/content/lexemes/{id}",
-      "handler": "getLexemeDetailHandler(deps.DBPool, deps.Logger)",
+      "handler": "getLexemeDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -31442,7 +31442,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/grammar",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
@@ -31491,7 +31491,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/kanji",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
@@ -31591,7 +31591,7 @@
     {
       "method": "GET",
       "path": "/api/levels/{code}/vocabulary",
-      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+      "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
       "family": "Levels",
       "guards": null,
       "runtimeConditions": [
@@ -32324,6 +32324,49 @@
       }
     },
     {
+      "method": "GET",
+      "path": "/api/media/tts-audio/{filename}",
+      "handler": "getTTSAudioHandler(deps.Config, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/media/tts-audio/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
       "method": "POST",
       "path": "/api/media/upload",
       "handler": "uploadMediaHandler(\n\tdeps.MediaStore, deps.MediaBucket, deps.RateLimiter, deps.Logger,\n)",
@@ -32426,6 +32469,49 @@
         "sourceConditions": [
           "deps.DBPool != nil && deps.MediaStore != nil && deps.MediaBucket != nil && deps.SessionStore != nil"
         ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/media/vocab-illustrations/{filename}",
+      "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/media/vocab-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
         "status": "not-runtime-verified"
       }
     },
@@ -35059,7 +35145,7 @@
     {
       "method": "GET",
       "path": "/api/search",
-      "handler": "searchHandler(deps.DBPool, deps.SearchClient, deps.Logger)",
+      "handler": "searchHandlerWithConfig(deps.DBPool, deps.SearchClient, deps.Config, deps.Logger)",
       "family": "Search",
       "guards": null,
       "runtimeConditions": [

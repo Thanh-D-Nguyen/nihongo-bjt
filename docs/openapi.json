@@ -17449,7 +17449,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "listLexemesHandler(deps.DBPool, deps.Logger)",
+          "handler": "listLexemesHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -17492,7 +17492,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getLexemeDetailHandler(deps.DBPool, deps.Logger)",
+          "handler": "getLexemeDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -21261,7 +21261,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"
@@ -21432,7 +21432,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"
@@ -21523,7 +21523,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL),\n)",
+          "handler": "levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind, illustrationBaseURL, deps.Config),\n)",
           "runtimeConditions": [
             "deps.DBPool != nil",
             "range: literal"
@@ -21958,6 +21958,40 @@
         }
       }
     },
+    "/api/media/tts-audio/{filename}": {
+      "get": {
+        "operationId": "getApiMediaTtsAudiobyFilename",
+        "parameters": [
+          {
+            "description": "Path token; application-level format and validation are unverified.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by getTTSAudioHandler(deps.Config, deps.Logger)",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getTTSAudioHandler(deps.Config, deps.Logger)",
+          "runtimeConditions": null
+        }
+      }
+    },
     "/api/media/upload": {
       "post": {
         "operationId": "postApiMediaUpload",
@@ -22022,6 +22056,40 @@
           "runtimeConditions": [
             "deps.DBPool != nil && deps.MediaStore != nil && deps.MediaBucket != nil && deps.SessionStore != nil"
           ]
+        }
+      }
+    },
+    "/api/media/vocab-illustrations/{filename}": {
+      "get": {
+        "operationId": "getApiMediaVocabIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Path token; application-level format and validation are unverified.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "default": {
+            "description": "Response schema is not yet verified; see the route inventory."
+          }
+        },
+        "summary": "Source-discovered route handled by getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger)",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger)",
+          "runtimeConditions": null
         }
       }
     },
@@ -24200,7 +24268,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "searchHandler(deps.DBPool, deps.SearchClient, deps.Logger)",
+          "handler": "searchHandlerWithConfig(deps.DBPool, deps.SearchClient, deps.Config, deps.Logger)",
           "runtimeConditions": [
             "deps.SearchClient != nil"
           ]
