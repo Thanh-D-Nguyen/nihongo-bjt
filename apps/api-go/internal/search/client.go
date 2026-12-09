@@ -152,6 +152,9 @@ func (c *Client) Search(ctx context.Context, query, scope string, limit, offset 
 	if result.Hits == nil {
 		result.Hits = []SearchResult{}
 	}
+	for i := range result.Hits {
+		result.Hits[i].AudioURL = nil // The API resolves hosted clips after reading the projection.
+	}
 	return &SearchResponse{Query: query, Type: scope, Total: result.EstimatedTotalHits, Limit: limit, Offset: offset, Results: result.Hits}, nil
 }
 

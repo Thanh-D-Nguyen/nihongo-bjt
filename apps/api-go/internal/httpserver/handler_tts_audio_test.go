@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -69,6 +70,11 @@ func TestKanjiDetailEmitsHostedReadingAndExampleAudio(t *testing.T) {
 	beiURL := hostClip(t, audioDir, "ベイ")
 	komeURL := hostClip(t, audioDir, "こめ")
 	yoneURL := hostClip(t, audioDir, "よね")
+	kanjiKey := sha256.Sum256([]byte("kokoro-jf_alpha-v1\x00kanji\x00" + character))
+	kanjiFile := hex.EncodeToString(kanjiKey[:]) + ".mp3"
+	if err := os.WriteFile(filepath.Join(audioDir, kanjiFile), testMP3(), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	// Env, not config fields: handlers fall back to TTS_AUDIO_DIR like KANJI_ILLUSTRATION_DIR.
 	t.Setenv("TTS_AUDIO_DIR", audioDir)
@@ -81,6 +87,7 @@ func TestKanjiDetailEmitsHostedReadingAndExampleAudio(t *testing.T) {
 			t.Fatalf("%s status=%d body=%s", path, w.Code, w.Body.String())
 		}
 		var detail struct {
+			AudioURL     string `json:"audioUrl"`
 			ReadingAudio []struct {
 				Reading  string `json:"reading"`
 				AudioURL string `json:"audioUrl"`
@@ -89,6 +96,9 @@ func TestKanjiDetailEmitsHostedReadingAndExampleAudio(t *testing.T) {
 		}
 		if err := json.Unmarshal(w.Body.Bytes(), &detail); err != nil {
 			t.Fatalf("decode: %v", err)
+		}
+		if want := "https://kiokoto.com/api/media/tts-audio/" + kanjiFile; detail.AudioURL != want {
+			t.Errorf("%s kanji audioUrl=%q want %q", path, detail.AudioURL, want)
 		}
 		// Only hosted readings are listed, keyed by the raw token clients display.
 		want := map[string]string{"ベイ": beiURL, "こめ": komeURL, "よね-": yoneURL}
@@ -318,6 +328,22 @@ func TestAttachExampleSearchAudioOnlyForHostedKanaSentences(t *testing.T) {
 	encoded, _ := json.Marshal(results[1])
 	if strings.Contains(string(encoded), "audioUrl") {
 		t.Fatalf("absent audio must be omitted from JSON: %s", encoded)
+	}
+}
+
+func TestSearchClientDiscardsProjectedAudioURL(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if _, err := io.WriteString(w, `{"hits":[{"id":"1","kind":"lexeme","title":"会う","audioUrl":"https://example.invalid/clip.mp3"}]}`); err != nil {
+			t.Error(err)
+		}
+	}))
+	t.Cleanup(server.Close)
+	response, err := search.NewClient(server.URL, "").Search(context.Background(), "会う", "", 1, 0)
+	if err != nil || len(response.Results) != 1 {
+		t.Fatalf("search returned %+v, err=%v, want one result", response, err)
+	}
+	if url := response.Results[0].AudioURL; url != nil {
+		t.Errorf("search projection supplied audioUrl %q, want no projected URL", *url)
 	}
 }
 

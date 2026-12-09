@@ -3,6 +3,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -11,9 +12,11 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"time"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 )
@@ -37,6 +40,7 @@ type asset struct {
 	validate     func([]byte) bool
 	max          uint64
 	generated    []byte
+	format       string
 }
 
 func main() {
@@ -79,6 +83,7 @@ func ingest(archive, vocab, target string, apply bool) error {
 	}
 	pending := make([]asset, 0, len(assets))
 	seen := make(map[string]bool, len(assets))
+	decoded := make(map[[sha256.Size]byte]bool)
 	unmatched := 0
 	for _, a := range assets {
 		data, err := a.read(members)
@@ -116,6 +121,15 @@ func ingest(archive, vocab, target string, apply bool) error {
 		if !errors.Is(err, os.ErrNotExist) {
 			return err
 		}
+		if a.format != "" {
+			digest := sha256.Sum256(data)
+			if !decoded[digest] {
+				if err := decodeMedia(a.format, data); err != nil {
+					return fmt.Errorf("cannot decode %q: %w", a.member, err)
+				}
+				decoded[digest] = true
+			}
+		}
 		pending = append(pending, a)
 	}
 	fmt.Printf("entries=%d unique=%d unmatched=%d pending=%d apply=%t\n", len(assets), len(seen), unmatched, len(pending), apply)
@@ -133,6 +147,27 @@ func ingest(archive, vocab, target string, apply bool) error {
 		if err := publish(target, a.name, data); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// Decode candidate files during preflight, before any writes to the media volume.
+func decodeMedia(format string, data []byte) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	stream := "0:a:0"
+	if format == "webp_pipe" {
+		stream = "0:v:0"
+	}
+	cmd := exec.CommandContext(ctx, "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-xerror",
+		"-max_alloc", "67108864", "-protocol_whitelist", "pipe", "-threads", "1", "-err_detect", "explode",
+		"-f", format, "-i", "pipe:0", "-map", stream, "-f", "null", "-")
+	cmd.Stdin = bytes.NewReader(data)
+	if output, err := cmd.CombinedOutput(); err != nil {
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		return fmt.Errorf("ffmpeg: %w: %s", err, strings.TrimSpace(string(output)))
 	}
 	return nil
 }
@@ -238,10 +273,11 @@ func audioClips(batch string, items []audioItem) ([]asset, error) {
 	var assets []asset
 	seen := make(map[string]bool, len(items))
 	credits := make(map[string]json.RawMessage)
+	seenSentences := make(map[string]bool)
 	add := func(member, name string) {
 		assets = append(assets, asset{member: member, name: name, validate: func(data []byte) bool {
 			return len(data) >= ttsaudio.MinBytes && ttsaudio.LooksLikeMP3(data)
-		}, max: ttsaudio.MaxServeBytes})
+		}, max: ttsaudio.MaxServeBytes, format: "mp3"})
 	}
 	for _, item := range items {
 		if !safePart.MatchString(item.ID) || !safePart.MatchString(item.Folder) || seen[item.ID] {
@@ -255,11 +291,14 @@ func audioClips(batch string, items []audioItem) ([]asset, error) {
 		if batch == "audio-kanji" {
 			add(path+".mp3", ttsaudio.KokoroFilename("kanji", item.Character))
 		} else {
-			add(path+"-word.mp3", ttsaudio.KokoroFilename("word", item.Word, ttsaudio.SpokenWord(item.Word, &item.Reading)))
+			add(path+"-word.mp3", ttsaudio.KokoroWordFilename(item.Word, &item.Reading))
 			sentenceName := ttsaudio.KokoroFilename("sentence", item.Example.Sentence)
 			add(path+"-sentence.mp3", sentenceName)
-			if _, exists := credits[sentenceName]; sentenceName != "" && !exists && len(item.Example.Source) > 0 {
-				credits[sentenceName] = item.Example.Source
+			if sentenceName != "" && !seenSentences[sentenceName] {
+				seenSentences[sentenceName] = true
+				if len(item.Example.Source) > 0 {
+					credits[sentenceName] = item.Example.Source
+				}
 			}
 		}
 	}

@@ -27,10 +27,13 @@ const (
 // persistent media directory with path confinement, symlink escape checks,
 // WebP container validation, ETag/Cache-Control, and safe response headers.
 func getKanjiIllustrationHandler(cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
-	return getHostedWebPHandler(kanjiIllustrationDirectory(cfg), kanjiart.RoutePrefix, kanjiart.IsValidFilename, logger)
+	return getHostedWebPHandler(kanjiIllustrationDirectory(cfg), kanjiart.RoutePrefix, kanjiart.IsValidFilename, func(data []byte) bool {
+		_, err := kanjiart.ParseWebP(data)
+		return err == nil
+	}, logger)
 }
 
-func getHostedWebPHandler(dir, route string, validFilename func(string) bool, logger *slog.Logger) http.HandlerFunc {
+func getHostedWebPHandler(dir, route string, validFilename func(string) bool, validPayload func([]byte) bool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
@@ -101,7 +104,7 @@ func getHostedWebPHandler(dir, route string, validFilename func(string) bool, lo
 			writeJSONError(w, "invalid illustration", http.StatusUnprocessableEntity)
 			return
 		}
-		if _, err := kanjiart.ParseWebP(data); err != nil {
+		if !validPayload(data) {
 			writeJSONError(w, "invalid illustration", http.StatusUnprocessableEntity)
 			return
 		}

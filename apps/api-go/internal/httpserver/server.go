@@ -292,7 +292,7 @@ func NewRouter(deps Dependencies) http.Handler {
 	// Self-hosted original Kanji illustrations — public, static WebP files from persistent media volume.
 	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/tts-audio/{filename}", getTTSAudioHandler(deps.Config, deps.Logger))
-	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger))
+	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger))
 
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler

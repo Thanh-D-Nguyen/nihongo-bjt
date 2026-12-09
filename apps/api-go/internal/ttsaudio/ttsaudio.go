@@ -17,6 +17,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -170,16 +171,61 @@ func SpokenSentence(reading *string) string {
 	return text
 }
 
-// LooksLikeMP3 accepts an ID3v2 tag or an MPEG audio frame sync at the start.
+// LooksLikeMP3 requires a complete Layer III frame after any leading ID3v2 tag.
 func LooksLikeMP3(data []byte) bool {
-	if len(data) < 4 {
+	return hasMP3Frame(bytes.NewReader(data), int64(len(data)))
+}
+
+func hasMP3Frame(file io.ReaderAt, size int64) bool {
+	var header [10]byte
+	if _, err := file.ReadAt(header[:], 0); err != nil {
 		return false
 	}
-	if bytes.HasPrefix(data, []byte("ID3")) {
-		return data[3] >= 2 && data[3] <= 4
+	var offset int64
+	if string(header[:3]) == "ID3" {
+		if header[3] < 2 || header[3] > 4 {
+			return false
+		}
+		for _, digit := range header[6:] {
+			if digit > 0x7f {
+				return false
+			}
+			offset = offset<<7 | int64(digit)
+		}
+		offset += int64(len(header))
+		if header[3] == 4 && header[5]&0x10 != 0 {
+			offset += 10 // optional ID3v2.4 footer
+		}
+		if _, err := file.ReadAt(header[:4], offset); err != nil {
+			return false
+		}
 	}
-	// 11-bit frame sync, MPEG version != reserved, layer != reserved.
-	return data[0] == 0xFF && data[1]&0xE0 == 0xE0 && data[1]&0x18 != 0x08 && data[1]&0x06 != 0x00
+	return validLayerIIIFrame(header[:4], size-offset)
+}
+
+func validLayerIIIFrame(header []byte, remaining int64) bool {
+	version := header[1] >> 3 & 3
+	bitrate := header[2] >> 4
+	frequency := header[2] >> 2 & 3
+	if header[0] != 0xff || header[1]&0xe6 != 0xe2 || version == 1 || bitrate == 0 || bitrate == 15 || frequency == 3 {
+		return false
+	}
+	// Layer III frame length uses bitrate, version-specific sample rate and padding.
+	sampleRate := [3]int64{44100, 48000, 32000}[frequency]
+	var frameLength int64
+	if version == 3 {
+		kbps := [15]int64{0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320}[bitrate]
+		frameLength = 144000 * kbps / sampleRate
+	} else {
+		kbps := [15]int64{0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160}[bitrate]
+		if version == 0 {
+			sampleRate /= 4
+		} else {
+			sampleRate /= 2
+		}
+		frameLength = 72000 * kbps / sampleRate
+	}
+	return frameLength+int64(header[2]>>1&1) <= remaining
 }
 
 // Resolver advertises URLs only for clips present in Dir.
@@ -213,12 +259,24 @@ func (r Resolver) KokoroURL(kind string, fields ...string) *string {
 	return r.fileURL(KokoroFilename(kind, fields...))
 }
 
+// KokoroWordFilename binds a factory clip to its entire dictionary reading.
+// The individual fallback engine can still read a single spoken token.
+func KokoroWordFilename(headword string, reading *string) string {
+	canonical := SpokenWord(headword, reading)
+	if canonical == "" {
+		return ""
+	}
+	if reading != nil && strings.TrimSpace(*reading) != "" {
+		canonical = *reading
+	}
+	return KokoroFilename("word", headword, canonical)
+}
+
 func (r Resolver) WordURL(headword string, reading *string) *string {
-	spoken := SpokenWord(headword, reading)
-	if url := r.KokoroURL("word", headword, spoken); url != nil {
+	if url := r.fileURL(KokoroWordFilename(headword, reading)); url != nil {
 		return url
 	}
-	return r.URL(spoken)
+	return r.URL(SpokenWord(headword, reading))
 }
 
 func (r Resolver) SentenceURL(text string, reading *string) *string {
@@ -235,8 +293,17 @@ func (r Resolver) fileURL(name string) *string {
 	if name == "" {
 		return nil
 	}
-	info, err := os.Stat(filepath.Join(r.Dir, name))
+	path := filepath.Join(r.Dir, name)
+	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() < MinBytes || info.Size() > MaxServeBytes {
+		return nil
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer file.Close()
+	if !hasMP3Frame(file, info.Size()) {
 		return nil
 	}
 	url := r.BaseURL + "/" + name

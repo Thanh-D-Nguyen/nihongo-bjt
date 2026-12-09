@@ -28,10 +28,10 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o asset-ingest ./cmd/asset-ingest
 
-# Runtime stage — minimal Alpine with only CA certs and timezone data.
+# Runtime includes FFmpeg for validating assets before ingest publishes them.
 FROM alpine:3.21.3
 
-RUN apk add --no-cache ca-certificates tzdata && \
+RUN apk add --no-cache ca-certificates tzdata ffmpeg && \
     addgroup -S appgroup && \
     adduser -S appuser -G appgroup
 

@@ -22088,7 +22088,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger)",
+          "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger)",
           "runtimeConditions": null
         }
       }

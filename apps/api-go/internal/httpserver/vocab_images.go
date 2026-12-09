@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -16,6 +17,10 @@ const vocabImageRoute = "/api/media/" + vocabart.DirName
 var vocabImageName = regexp.MustCompile(`^[0-9a-f]{64}\.webp$`)
 
 func validVocabImageFilename(name string) bool { return vocabImageName.MatchString(name) }
+
+func validVocabImagePayload(data []byte) bool {
+	return vocabart.HasWebPImage(bytes.NewReader(data), int64(len(data)))
+}
 
 func vocabImageDirectory(cfg *config.Config) string {
 	base := strings.TrimSpace(os.Getenv("MEDIA_BASE_PATH"))
@@ -33,8 +38,17 @@ func vocabImageURL(cfg *config.Config, headword string, reading *string) *string
 	if name == "" {
 		return nil
 	}
-	info, err := os.Lstat(filepath.Join(vocabImageDirectory(cfg), name))
+	path := filepath.Join(vocabImageDirectory(cfg), name)
+	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > kanjiart.MaxServeBytes {
+		return nil
+	}
+	file, err := os.Open(path)
+	if err != nil {
+		return nil
+	}
+	defer file.Close()
+	if !vocabart.HasWebPImage(file, info.Size()) {
 		return nil
 	}
 	origin := strings.TrimRight(strings.TrimSpace(os.Getenv("WEB_PUBLIC_URL")), "/")

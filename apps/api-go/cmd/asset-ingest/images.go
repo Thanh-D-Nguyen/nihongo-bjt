@@ -2,6 +2,7 @@ package main
 
 import (
 	"archive/zip"
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"path"
@@ -81,7 +82,7 @@ func imageAssets(members map[string]*zip.File, vocab string) ([]asset, error) {
 			if !found || name == "" || !imagePath.MatchString(result.Path) || path.Ext(result.Path) != ".webp" {
 				return nil, fmt.Errorf("unmapped or unsafe approved image: %s %q", result.ID, result.Path)
 			}
-			assets = append(assets, asset{member: "images/" + result.Path, name: name, validate: result.valid, max: kanjiart.MaxServeBytes})
+			assets = append(assets, asset{member: "images/" + result.Path, name: name, validate: result.valid, max: kanjiart.MaxServeBytes, format: "webp_pipe"})
 		}
 	}
 	if len(assets) == 0 {
@@ -92,5 +93,6 @@ func imageAssets(members map[string]*zip.File, vocab string) ([]asset, error) {
 
 func (r imageResult) valid(data []byte) bool {
 	info, err := kanjiart.ParseWebP(data)
-	return err == nil && len(data) == r.Bytes && info.Width == r.Width && info.Height == r.Height
+	return err == nil && len(data) == r.Bytes && info.Width == r.Width && info.Height == r.Height &&
+		vocabart.HasWebPImage(bytes.NewReader(data), int64(len(data)))
 }

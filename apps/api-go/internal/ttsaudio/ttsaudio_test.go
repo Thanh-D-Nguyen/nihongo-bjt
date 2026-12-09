@@ -111,15 +111,20 @@ func TestIsValidFilenameRejectsUnsafeNames(t *testing.T) {
 }
 
 func TestLooksLikeMP3(t *testing.T) {
-	if !LooksLikeMP3([]byte{'I', 'D', '3', 4, 0, 0}) {
-		t.Fatal("ID3v2.4 rejected")
+	frame := make([]byte, 417)
+	copy(frame, []byte{0xFF, 0xFB, 0x90, 0x64})
+	tag := []byte("ID3\x04\x00\x00\x00\x00\x00\x02xx")
+	if !LooksLikeMP3(append(tag, frame...)) {
+		t.Fatal("MPEG-1 Layer III frame after ID3v2.4 was rejected")
 	}
-	if !LooksLikeMP3([]byte{0xFF, 0xF3, 0x64, 0xC4}) {
+	mpeg2 := make([]byte, 156)
+	copy(mpeg2, []byte{0xFF, 0xF3, 0x64, 0xC4})
+	if !LooksLikeMP3(mpeg2) {
 		t.Fatal("MPEG-2 layer III frame rejected")
 	}
-	for _, bad := range [][]byte{nil, []byte("RIFF"), []byte("<svg"), {0xFF, 0x00, 0, 0}, {'I', 'D', '3', 9}} {
+	for _, bad := range [][]byte{nil, []byte("RIFF"), []byte("<svg"), {0xFF, 0x00, 0, 0}, {'I', 'D', '3', 9}, tag, frame[:256]} {
 		if LooksLikeMP3(bad) {
-			t.Errorf("non-mp3 accepted: %v", bad)
+			t.Errorf("accepted %d bytes without a complete Layer III frame", len(bad))
 		}
 	}
 }
@@ -130,7 +135,8 @@ func TestResolverAdvertisesOnlyHostedClips(t *testing.T) {
 	if r.URL("たべる") != nil {
 		t.Fatal("missing clip must resolve to nil")
 	}
-	clip := append([]byte("ID3\x04\x00\x00\x00\x00\x00\x00"), make([]byte, MinBytes)...)
+	clip := make([]byte, 417)
+	copy(clip, []byte{0xFF, 0xFB, 0x90, 0x64})
 	if err := os.WriteFile(filepath.Join(dir, Filename("たべる")), clip, 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -141,7 +147,7 @@ func TestResolverAdvertisesOnlyHostedClips(t *testing.T) {
 	if r.URL("食べる") != nil {
 		t.Fatal("non-kana text must never resolve")
 	}
-	if err := os.WriteFile(filepath.Join(dir, Filename("たべた")), []byte("ID3"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(dir, Filename("たべた")), clip[:MinBytes], 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if r.URL("たべた") != nil {
@@ -149,5 +155,27 @@ func TestResolverAdvertisesOnlyHostedClips(t *testing.T) {
 	}
 	if (Resolver{BaseURL: "x"}).URL("たべる") != nil || (Resolver{Dir: dir}).URL("たべる") != nil {
 		t.Fatal("unconfigured resolver must resolve nil")
+	}
+}
+
+func TestWordURLUsesEntireCanonicalReadingForKokoroClips(t *testing.T) {
+	dir := t.TempDir()
+	const prefix = "https://kiokoto.com/api/media/tts-audio"
+	resolver := Resolver{Dir: dir, BaseURL: prefix}
+	const word = "毎月"
+	frame := make([]byte, 417)
+	copy(frame, []byte{0xFF, 0xFB, 0x90, 0x64})
+	for _, reading := range []string{"まいげつ", "まいげつ; まいつき"} {
+		name := KokoroFilename("word", word, reading)
+		if err := os.WriteFile(filepath.Join(dir, name), frame, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got, want := resolver.WordURL(word, &reading), prefix+"/"+name; got == nil || *got != want {
+			t.Errorf("WordURL(%q, %q) = %v, want %q", word, reading, got, want)
+		}
+	}
+	missing := "まいげつ; まいごと"
+	if got := resolver.WordURL(word, &missing); got != nil {
+		t.Errorf("WordURL(%q, %q) = %q, want nil", word, missing, *got)
 	}
 }

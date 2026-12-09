@@ -32475,7 +32475,7 @@
     {
       "method": "GET",
       "path": "/api/media/vocab-illustrations/{filename}",
-      "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, deps.Logger)",
+      "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger)",
       "family": "Media",
       "guards": null,
       "runtimeConditions": null,
