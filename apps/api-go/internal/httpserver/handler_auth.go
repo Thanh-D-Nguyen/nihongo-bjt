@@ -75,6 +75,7 @@ func learnerLogoutHandler(sessionStore *session.Store, logger *slog.Logger, cook
 
 		// Clear the session cookie.
 		clearSessionCookie(w, cookieName)
+		clearSessionCookie(w, cookieName+"_expiry")
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)

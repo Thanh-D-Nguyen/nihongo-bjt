@@ -16419,7 +16419,7 @@
         },
         "x-route-source": {
           "guards": [
-            "learnerGuard",
+            "authn.LearnerGuard(deps.SessionStore, logoutGuardCfg)",
             "authn.CSRFGuardBearerOnlyLogout(csrfCfg, guardCfg.LearnerCookieName)"
           ],
           "handler": "learnerLogoutHandler(deps.SessionStore, deps.Logger, guardCfg.LearnerCookieName)",

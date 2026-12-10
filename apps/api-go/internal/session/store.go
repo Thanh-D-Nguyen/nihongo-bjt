@@ -11,6 +11,11 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
+// LearnerTTL is the lifetime of a new or renewed learner session.
+const LearnerTTL = 90 * 24 * time.Hour
+
+const learnerRenewalWindow = LearnerTTL / 2
+
 // ErrSessionNotFound is returned when no active session matches the provided token.
 var ErrSessionNotFound = errors.New("session: not found or inactive")
 
@@ -100,6 +105,7 @@ VALUES ($1, $2, $3, $4, $5)`
 }
 
 // LookupLearnerSession finds an active (non-revoked, non-expired) learner session by raw token.
+// Sessions with less than half their lifetime remaining are renewed on use.
 // The parent user_profile must have status='active'; disabled accounts return ErrSessionNotFound.
 // Invalid or malformed tokens return ErrSessionNotFound to avoid leaking format details.
 func (s *Store) LookupLearnerSession(ctx context.Context, rawToken string) (*LearnerSession, error) {
@@ -107,13 +113,36 @@ func (s *Store) LookupLearnerSession(ctx context.Context, rawToken string) (*Lea
 		return nil, ErrSessionNotFound
 	}
 	digest := HashToken(rawToken)
-	return s.lookupLearnerByDigest(ctx, digest)
-}
-
-func (s *Store) lookupLearnerByDigest(ctx context.Context, digest string) (*LearnerSession, error) {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
+	sess, err := s.lookupLearnerByDigest(ctx, digest)
+	if err != nil || time.Until(sess.ExpiresAt) >= learnerRenewalWindow {
+		return sess, err
+	}
+
+	// The SQL predicate is rechecked after concurrent updates. A successful
+	// renewal leaves 90 days remaining, so the row cannot qualify again for
+	// 45 days and requires no separate last-renewed column.
+	const renew = `UPDATE auth.session AS s
+SET expires_at = now() + make_interval(secs => $2)
+FROM profile.user_profile AS u
+WHERE s.token_digest = $1 AND s.user_id = u.id AND u.status = 'active'
+  AND s.revoked_at IS NULL AND s.expires_at > now()
+  AND s.expires_at < now() + make_interval(secs => $3)
+RETURNING s.expires_at`
+	err = s.db.QueryRow(ctx, renew, digest, LearnerTTL.Seconds(), learnerRenewalWindow.Seconds()).Scan(&sess.ExpiresAt)
+	if errors.Is(err, pgx.ErrNoRows) {
+		// Another request may have renewed or revoked the session after lookup.
+		return s.lookupLearnerByDigest(ctx, digest)
+	}
+	if err != nil {
+		return nil, fmt.Errorf("session: renew learner: %w", err)
+	}
+	return sess, nil
+}
+
+func (s *Store) lookupLearnerByDigest(ctx context.Context, digest string) (*LearnerSession, error) {
 	const q = `SELECT s.id, s.user_id, s.expires_at, s.created_at, COALESCE(s.user_agent,''), COALESCE(s.ip_address,''), u.display_name
 FROM auth.session s
 JOIN profile.user_profile u ON u.id = s.user_id

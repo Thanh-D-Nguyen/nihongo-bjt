@@ -95,7 +95,7 @@ func googleLoginHandler(db *pgxpool.Pool, sessions *session.Store, limiter *auth
 			writeJSONError(w, "invalid Google credentials", http.StatusUnauthorized)
 			return
 		}
-		expiresAt := time.Now().Add(sessionTTL)
+		expiresAt := time.Now().Add(session.LearnerTTL)
 		token, err := sessions.CreateLearnerSession(r.Context(), userID, r.UserAgent(), peerIP, expiresAt)
 		if err != nil {
 			logger.Error("google login: session error", "error", err)

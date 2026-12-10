@@ -119,6 +119,10 @@ func NewRouter(deps Dependencies) http.Handler {
 
 	// Guard configuration.
 	guardCfg := authn.DefaultGuardConfig(deps.Logger)
+	guardCfg.SetLearnerCookie = func(w http.ResponseWriter, name, value string, expiresAt time.Time) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		setSessionCookie(w, name, value, expiresAt, deps.Config.CookieSecure)
+	}
 	csrfCfg := authn.CSRFConfig{
 		Logger:         deps.Logger,
 		TrustedOrigins: deps.Config.CORSOrigins,
@@ -142,7 +146,9 @@ func NewRouter(deps Dependencies) http.Handler {
 		})
 
 		r.Group(func(lr chi.Router) {
-			lr.Use(learnerGuard)
+			logoutGuardCfg := guardCfg
+			logoutGuardCfg.SetLearnerCookie = nil
+			lr.Use(authn.LearnerGuard(deps.SessionStore, logoutGuardCfg))
 			lr.Use(authn.CSRFGuardBearerOnlyLogout(csrfCfg, guardCfg.LearnerCookieName))
 			lr.Post("/api/auth/logout", learnerLogoutHandler(deps.SessionStore, deps.Logger, guardCfg.LearnerCookieName))
 		})

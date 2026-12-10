@@ -1,21 +1,26 @@
-import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 import { getServerApiBaseUrl } from "@/lib/server-api-url";
 
 export const dynamic = "force-dynamic";
 
+function sessionCookies(req: Request) {
+  const cookies = req.headers.get("cookie")?.split(";").map((cookie) => cookie.trim()) ?? [];
+  const session = cookies.find((cookie) => cookie.startsWith("bjt_web_session="));
+  const expiry = cookies.find((cookie) => cookie.startsWith("bjt_web_session_expiry="));
+  return session ? [session, expiry].filter(Boolean).join("; ") : undefined;
+}
+
 /**
  * BFF: GET /api/auth/me — proxies to Go API GET /api/auth/me.
  * Forwards the bjt_web_session cookie from the browser request to the Go API
  * so the Go session middleware can authenticate the learner.
  */
-export async function GET() {
+export async function GET(req: Request) {
   const apiBase = getServerApiBaseUrl();
-  const jar = await cookies();
-  const sessionCookie = jar.get("bjt_web_session");
+  const sessionCookie = sessionCookies(req);
 
-  if (!sessionCookie?.value) {
+  if (!sessionCookie) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
@@ -24,7 +29,7 @@ export async function GET() {
     upstream = await fetch(`${apiBase}/api/auth/me`, {
       cache: "no-store",
       headers: {
-        Cookie: `bjt_web_session=${sessionCookie.value}`
+        Cookie: sessionCookie
       }
     });
   } catch {
@@ -39,20 +44,20 @@ export async function GET() {
 
   const body = await upstream.text();
   const contentType = upstream.headers.get("content-type") ?? "application/json; charset=utf-8";
-  return new NextResponse(body, {
+  const response = new NextResponse(body, {
     status: upstream.status,
-    headers: { "content-type": contentType }
+    headers: { "content-type": contentType, "cache-control": "private, no-store" }
   });
+  for (const cookie of upstream.headers.getSetCookie()) {
+    response.headers.append("Set-Cookie", cookie);
+  }
+  return response;
 }
 
 /** BFF: PUT /api/auth/me — forwards the learner session and request Origin to Go. */
 export async function PUT(req: Request) {
   const apiBase = getServerApiBaseUrl();
-  const sessionCookie = req.headers
-    .get("cookie")
-    ?.split(";")
-    .map((cookie) => cookie.trim())
-    .find((cookie) => cookie.startsWith("bjt_web_session="));
+  const sessionCookie = sessionCookies(req);
   if (!sessionCookie) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
@@ -67,10 +72,17 @@ export async function PUT(req: Request) {
       },
       body: await req.text()
     });
-    return new NextResponse(await upstream.text(), {
+    const response = new NextResponse(await upstream.text(), {
       status: upstream.status,
-      headers: { "content-type": upstream.headers.get("content-type") ?? "application/json" }
+      headers: {
+        "content-type": upstream.headers.get("content-type") ?? "application/json",
+        "cache-control": "private, no-store"
+      }
     });
+    for (const cookie of upstream.headers.getSetCookie()) {
+      response.headers.append("Set-Cookie", cookie);
+    }
+    return response;
   } catch {
     return NextResponse.json({ error: "api_unreachable" }, { status: 502 });
   }

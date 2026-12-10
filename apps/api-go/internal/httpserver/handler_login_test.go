@@ -202,6 +202,13 @@ func TestLearnerLogin_Success_SetsSecureCookie(t *testing.T) {
 			if sess.UserID != userID {
 				t.Errorf("session UserID = %q, want %q", sess.UserID, userID)
 			}
+			const ttl = 90 * 24 * time.Hour
+			if remaining := time.Until(sess.ExpiresAt); remaining < ttl-time.Minute || remaining > ttl {
+				t.Errorf("login session lifetime = %s, want approximately %s", remaining, ttl)
+			}
+			if !c.Expires.Equal(sess.ExpiresAt.Truncate(time.Second)) {
+				t.Errorf("login cookie expiry = %v, want %v", c.Expires, sess.ExpiresAt.Truncate(time.Second))
+			}
 		}
 	}
 	if !found {
@@ -819,5 +826,70 @@ func TestLogin_NamespaceIsolation_LearnerCookieNotAdmin(t *testing.T) {
 
 	if aw.Code != http.StatusUnauthorized {
 		t.Errorf("learner cookie on admin route expected 401, got %d", aw.Code)
+	}
+}
+
+func TestLearnerMeSlidingSessionCookieAndBearer(t *testing.T) {
+	db := testPool(t)
+	router := buildLoginRouter(t, []string{"https://app.example.com"})
+	store := session.NewStore(db)
+	userID := newUUID(t)
+	seedActiveUser(t, db, userID, "Sliding Session", userID+"@example.com", "")
+	ctx := context.Background()
+
+	for _, transport := range []string{"cookie", "bearer"} {
+		t.Run(transport, func(t *testing.T) {
+			token, err := store.CreateLearnerSession(ctx, userID, "", "", time.Now().Add(time.Hour))
+			if err != nil {
+				t.Fatal(err)
+			}
+			req := httptest.NewRequest(http.MethodGet, "/api/auth/me", nil)
+			if transport == "cookie" {
+				req.AddCookie(&http.Cookie{Name: learnerCookieName, Value: token})
+			} else {
+				req.Header.Set("Authorization", "Bearer "+token)
+			}
+			w := httptest.NewRecorder()
+			router.ServeHTTP(w, req)
+			if w.Code != http.StatusOK {
+				t.Fatalf("/me over %s = %d, want 200", transport, w.Code)
+			}
+
+			var expiresAt time.Time
+			if err := db.QueryRow(ctx, `SELECT expires_at FROM auth.session WHERE token_digest = $1`, session.HashToken(token)).Scan(&expiresAt); err != nil {
+				t.Fatal(err)
+			}
+			const ttl = 90 * 24 * time.Hour
+			if remaining := time.Until(expiresAt); remaining < ttl-time.Minute || remaining > ttl {
+				t.Errorf("/me over %s left %s remaining, want about %s", transport, remaining, ttl)
+			}
+			cookies := w.Result().Cookies()
+			if transport == "bearer" {
+				if len(cookies) != 0 {
+					t.Error("/me over bearer set a cookie")
+				}
+				return
+			}
+			if len(cookies) != 2 || cookies[1].Name != learnerCookieName+"_expiry" {
+				t.Fatalf("/me over cookie did not return the session and its expiry marker")
+			}
+			c := cookies[0]
+			if c.Name != learnerCookieName || c.Value != token || c.Path != "/" || !c.HttpOnly || !c.Secure || c.SameSite != http.SameSiteLaxMode {
+				t.Error("renewed session cookie did not preserve its token or security attributes")
+			}
+			if !c.Expires.Equal(expiresAt.Truncate(time.Second)) || c.MaxAge < int((ttl-time.Minute).Seconds()) {
+				t.Errorf("renewed cookie expiry = %v, MaxAge = %d, want expiry %v and a new 90-day MaxAge", c.Expires, c.MaxAge, expiresAt)
+			}
+			repeat := httptest.NewRequest(http.MethodGet, "/api/auth/me", nil)
+			for _, cookie := range cookies {
+				repeat.AddCookie(cookie)
+			}
+			next := httptest.NewRecorder()
+			router.ServeHTTP(next, repeat)
+			if next.Code != http.StatusOK || len(next.Result().Cookies()) != 0 {
+				t.Errorf("repeat /me status = %d, Set-Cookie count = %d, want 200 and no cookie writes", next.Code, len(next.Result().Cookies()))
+			}
+
+		})
 	}
 }

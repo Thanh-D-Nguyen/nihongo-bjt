@@ -108,7 +108,7 @@ func appleLoginHandler(db *pgxpool.Pool, sessions *session.Store, limiter *authn
 			writeJSONError(w, "invalid Apple credentials", 401)
 			return
 		}
-		expires := time.Now().Add(sessionTTL)
+		expires := time.Now().Add(session.LearnerTTL)
 		token, err := sessions.CreateLearnerSession(r.Context(), id, r.UserAgent(), peerIP, expires)
 		if err != nil {
 			logger.Error("apple login: session error", "error", err)

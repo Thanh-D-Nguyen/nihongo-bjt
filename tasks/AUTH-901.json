@@ -1,0 +1,412 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "AUTH-901",
+  "title": "Renew learner sessions for 90 days",
+  "start_head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All learner issuance paths use the same 90-day lifetime"
+      },
+      {
+        "id": "AC2",
+        "text": "Active learner sessions under 45 days remaining renew, at most once per day, without reviving revoked or expired sessions"
+      },
+      {
+        "id": "AC3",
+        "text": "Cookie security attributes and admin session lifetime are preserved"
+      }
+    ],
+    "expected_behavior": "Learner sessions start at 90 days and renew to 90 days from use below 45 days remaining",
+    "observed_behavior": "Learner sessions expire after 24 hours of wall time",
+    "rollback_plan": "Revert the Go and web changes together. The schema is identical. Existing rows retain their expires_at and remain revocable through normal DB-backed revocation."
+  },
+  "classification": {
+    "classes": [
+      "AUTH_SECURITY",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/session",
+      "test": "TestLearnerSessionSlidingExpiry",
+      "expect": "want approximately 90 days"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestLearnerLogin_Success_SetsSecureCookie",
+      "expect": "login session lifetime"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-10T15:31:46.542Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-10T15:32:03.363Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-10T15:32:03.602Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-10T15:32:46.040Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-10T15:33:53.694Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-10T15:34:25.837Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-10T15:35:14.418Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-10T15:37:13.988Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-10T15:39:51.654Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-10T15:46:16.960Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-10T15:46:37.696Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-10T15:46:38.597Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-10T15:32:45.808Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerSessionSlidingExpiry)$ ./internal/session"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/session:TestLearnerSessionSlidingExpiry",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLearnerSessionSlidingExpiry === RUN TestLearnerSessionSlidingExpiry/outside_window --- PASS: TestLearnerSessionSlidingExpiry/outside_window (0.01s) === RUN TestLearnerSessionSlidingExpiry/inside_window renewal_test.go:38: lookup expiry has 1055h59m59.99851s remaining, want approximately …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/session:TestLearnerSessionSlidingExpiry": "want approximately 90 days"
+      },
+      "fingerprint": "22342aa86fefa90c0b17a033ca531ed5aa0f68d54d8c6b6186a61b95a58d45c1"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-10T15:32:57.597Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerSessionSlidingExpiry)$ ./internal/session",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerLogin_Success_SetsSecureCookie)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/session:TestLearnerSessionSlidingExpiry",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLearnerSessionSlidingExpiry === RUN TestLearnerSessionSlidingExpiry/outside_window --- PASS: TestLearnerSessionSlidingExpiry/outside_window (0.01s) === RUN TestLearnerSessionSlidingExpiry/inside_window renewal_test.go:38: lookup expiry has 1055h59m59.998787s remaining, want approximately…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestLearnerLogin_Success_SetsSecureCookie",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLearnerLogin_Success_SetsSecureCookie handler_login_test.go:207: login session lifetime = 23h59m59.992149s, want approximately 2160h0m0s --- FAIL: TestLearnerLogin_Success_SetsSecureCookie (0.21s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/session:TestLearnerSessionSlidingExpiry": "want approximately 90 days",
+        "go:./internal/httpserver:TestLearnerLogin_Success_SetsSecureCookie": "login session lifetime"
+      },
+      "fingerprint": "22342aa86fefa90c0b17a033ca531ed5aa0f68d54d8c6b6186a61b95a58d45c1"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-10T15:33:53.170Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerSessionSlidingExpiry)$ ./internal/session",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerLogin_Success_SetsSecureCookie)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/session:TestLearnerSessionSlidingExpiry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestLearnerLogin_Success_SetsSecureCookie",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2e886c8e57a0a8ee011625e9438ae0ed0f4a625652cb0bc42b7689221f7a6786"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-10T15:35:13.894Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerSessionSlidingExpiry)$ ./internal/session",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerLogin_Success_SetsSecureCookie)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/session:TestLearnerSessionSlidingExpiry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestLearnerLogin_Success_SetsSecureCookie",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "809e19a22c7a7816c4159d4b552357af0f38a42bd872dbe695d9a1e6084c36df"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-10T15:37:13.393Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /tmp/session-browser.sh",
+      "exit_code": -1,
+      "fingerprint": "809e19a22c7a7816c4159d4b552357af0f38a42bd872dbe695d9a1e6084c36df"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-10T15:38:49.082Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 2747,
+        "executed": 2747,
+        "passed": 2741,
+        "failed": 6,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "904df2f92c0a5c9152b9bab3dae9b556da75ca14b54a359ed490c6c494dce356"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-10T15:39:46.513Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "68af4a9536a3ec29f225498ecc5832bfbca36ecbe0c05c2c329b12a50e3c6045"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-10T15:39:51.008Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerSessionSlidingExpiry)$ ./internal/session",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLearnerLogin_Success_SetsSecureCookie)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/session:TestLearnerSessionSlidingExpiry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestLearnerLogin_Success_SetsSecureCookie",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-10T15:40:01.583Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /tmp/session-browser.sh",
+      "exit_code": 0,
+      "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-10T15:45:31.436Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2747,
+        "executed": 2747,
+        "passed": 2747,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2747 passed, 0 allowed skip(s)",
+      "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-10T15:46:16.311Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 810,
+        "executed": 810,
+        "passed": 810,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-10T15:46:37.008Z",
+      "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "session_review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "b333b0124c63780dcf6f2dab1eabb27888752cbdc08b4c646fc0b057fe967a8a",
+      "attested": true,
+      "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-10T15:46:38.585Z",
+    "head": "cab4811e352eeaa359ae5f057e194baa6d1f5c4b",
+    "fingerprint": "6692b462ffd76a94a41201e82e99374de13d6124684b937a0b6c540021ebd79b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "browser_e2e": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/authn/guard.go": "52ba681dd6c9c6bac8cb2898ac15c18fb523297e",
+      "apps/api-go/internal/httpserver/handler_apple_login.go": "fce4625a62135aed0b2dedb9984e132c8b7213aa",
+      "apps/api-go/internal/httpserver/handler_auth.go": "e32e98b6b63705e30fb342c9886816235c654640",
+      "apps/api-go/internal/httpserver/handler_google_login.go": "bbf3739fd5c68b53208c7bd41cbd4dc7d28712f7",
+      "apps/api-go/internal/httpserver/handler_lifecycle.go": "6c8359573c8ba689f9b0a8597829dc3b5f3dc012",
+      "apps/api-go/internal/httpserver/handler_login.go": "57d9d57feb12730af8d1010d2945c2d16da15e27",
+      "apps/api-go/internal/httpserver/handler_login_test.go": "9a3e062abe86e51fe6ba5cb9f5eddda4c95a95a3",
+      "apps/api-go/internal/httpserver/server.go": "7bcc33263ef3393391b987c0e14cdad1f5addf49",
+      "apps/api-go/internal/session/renewal_test.go": "78c84da350df8a117dede8f91cfb6a84f07ac72f",
+      "apps/api-go/internal/session/store.go": "4bd7045e181b7904072820e82968927fa192d631",
+      "apps/web/app/api/auth/me/route.ts": "5c0bb107236ebd4d146598f68412d5876d321e19",
+      "docs/api-route-inventory.json": "259a1e4e544e334d58ca6042c3eb53636df3c135",
+      "docs/openapi.json": "1ae65827ddaf86d5c1e668de6089b3a1c199a284"
+    }
+  }
+}

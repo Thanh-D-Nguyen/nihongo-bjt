@@ -203,7 +203,7 @@ func registerHandler(
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
-		expiresAt := time.Now().Add(sessionTTL)
+		expiresAt := time.Now().Add(session.LearnerTTL)
 		if _, err := tx.Exec(ctx, `INSERT INTO auth.session (user_id, token_digest, expires_at) VALUES ($1, $2, $3)`, userID, digest, expiresAt); err != nil {
 			logger.Error("register: create session failed", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)

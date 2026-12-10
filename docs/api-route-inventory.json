@@ -24242,7 +24242,7 @@
       "handler": "learnerLogoutHandler(deps.SessionStore, deps.Logger, guardCfg.LearnerCookieName)",
       "family": "Authentication",
       "guards": [
-        "learnerGuard",
+        "authn.LearnerGuard(deps.SessionStore, logoutGuardCfg)",
         "authn.CSRFGuardBearerOnlyLogout(csrfCfg, guardCfg.LearnerCookieName)"
       ],
       "runtimeConditions": [
@@ -24251,7 +24251,7 @@
       "sourceRegistrationCount": 1,
       "authentication": {
         "guards": [
-          "learnerGuard",
+          "authn.LearnerGuard(deps.SessionStore, logoutGuardCfg)",
           "authn.CSRFGuardBearerOnlyLogout(csrfCfg, guardCfg.LearnerCookieName)"
         ],
         "status": "source-inferred"

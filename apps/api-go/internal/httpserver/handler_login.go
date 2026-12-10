@@ -24,8 +24,8 @@ const (
 	// maxLoginBodyBytes bounds JSON body size to prevent memory exhaustion.
 	maxLoginBodyBytes = 4096
 
-	// sessionTTL aligns cookie MaxAge with DB session expiry.
-	sessionTTL = 24 * time.Hour
+	// adminSessionTTL is the fixed lifetime for privileged sessions.
+	adminSessionTTL = 24 * time.Hour
 
 	// learnerCookieName and adminCookieName are separate to enforce namespace isolation.
 	learnerCookieName = "bjt_web_session"
@@ -164,7 +164,7 @@ func learnerLoginHandler(
 		}
 
 		// Create new session (opaque token, digest persisted).
-		expiresAt := time.Now().Add(sessionTTL)
+		expiresAt := time.Now().Add(session.LearnerTTL)
 		rawToken, err := sessionStore.CreateLearnerSession(r.Context(), p.ID, r.UserAgent(), peerIP, expiresAt)
 		if err != nil {
 			logger.Error("learner login: create session failed", "error", err)
@@ -304,7 +304,7 @@ func adminLoginHandler(
 		}
 
 		// Create new admin session.
-		expiresAt := time.Now().Add(sessionTTL)
+		expiresAt := time.Now().Add(adminSessionTTL)
 		rawToken, err := sessionStore.CreateAdminSession(r.Context(), actorID, r.UserAgent(), peerIP, expiresAt)
 		if err != nil {
 			logger.Error("admin login: create session failed", "error", err)

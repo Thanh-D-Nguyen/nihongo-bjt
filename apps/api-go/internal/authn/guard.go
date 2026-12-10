@@ -9,7 +9,9 @@ import (
 	"errors"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
+	"time"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/session"
 )
@@ -46,6 +48,8 @@ type GuardConfig struct {
 	LearnerCookieName string // default: "bjt_web_session"
 	AdminCookieName   string // default: "bjt_admin_session"
 	Logger            *slog.Logger
+	// SetLearnerCookie synchronizes browser expiry after renewal, including renewal on another request.
+	SetLearnerCookie func(w http.ResponseWriter, name, value string, expiresAt time.Time)
 }
 
 // DefaultGuardConfig returns sensible defaults matching canonical spec cookie naming.
@@ -79,7 +83,8 @@ func LearnerGuard(store SessionLookup, cfg GuardConfig) func(http.Handler) http.
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			raw := extractCookie(r, cookieName)
+			cookie := extractCookie(r, cookieName)
+			raw := cookie
 			if raw == "" {
 				// Fallback: accept session token via Authorization: Bearer header for
 				// non-browser clients (e.g., Flutter mobile) that cannot persist cookies.
@@ -101,6 +106,7 @@ func LearnerGuard(store SessionLookup, cfg GuardConfig) func(http.Handler) http.
 				return
 			}
 
+			syncLearnerCookie(w, r, cfg, cookieName, cookie, sess)
 			ctx := context.WithValue(r.Context(), learnerIdentityKey, LearnerIdentity{
 				SessionID: sess.ID,
 				UserID:    sess.UserID,
@@ -124,7 +130,8 @@ func OptionalLearnerGuard(store SessionLookup, cfg GuardConfig) func(http.Handle
 
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			raw := extractCookie(r, cookieName)
+			cookie := extractCookie(r, cookieName)
+			raw := cookie
 			if raw == "" {
 				raw = extractBearerToken(r)
 			}
@@ -144,6 +151,7 @@ func OptionalLearnerGuard(store SessionLookup, cfg GuardConfig) func(http.Handle
 				return
 			}
 
+			syncLearnerCookie(w, r, cfg, cookieName, cookie, sess)
 			ctx := context.WithValue(r.Context(), learnerIdentityKey, LearnerIdentity{
 				SessionID: sess.ID,
 				UserID:    sess.UserID,
@@ -210,6 +218,23 @@ func GetLearnerIdentity(ctx context.Context) (LearnerIdentity, bool) {
 func GetAdminIdentity(ctx context.Context) (AdminIdentity, bool) {
 	id, ok := ctx.Value(adminIdentityKey).(AdminIdentity)
 	return id, ok
+}
+
+// syncLearnerCookie only reissues a cookie whose browser expiry is stale.
+func syncLearnerCookie(w http.ResponseWriter, r *http.Request, cfg GuardConfig, name, raw string, sess *session.LearnerSession) {
+	if cfg.SetLearnerCookie == nil || raw == "" || !sess.ExpiresAt.After(sess.CreatedAt.Add(session.LearnerTTL)) {
+		return
+	}
+
+	// The marker is scoped to this session and expiry. It is only a hint
+	// for cookie delivery and is never used to authenticate a request.
+	markerName := name + "_expiry"
+	marker := sess.ID + "." + strconv.FormatInt(sess.ExpiresAt.Unix(), 10)
+	if extractCookie(r, markerName) == marker {
+		return
+	}
+	cfg.SetLearnerCookie(w, name, raw, sess.ExpiresAt)
+	cfg.SetLearnerCookie(w, markerName, marker, sess.ExpiresAt)
 }
 
 func extractCookie(r *http.Request, name string) string {
