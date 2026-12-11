@@ -92,10 +92,19 @@ suite_go: PASS {"discovered":2758,"executed":2758,"passed":2758,"failed":0,"skip
 - Gate cục bộ: `pnpm quality green` PASS 2/2 target. `pnpm quality verify` báo `suite_go` PASS, executed 2759, passed 2759, skipped 0, `ALL GO GATES PASSED` (gồm ARM64 Linux build).
 - Kỳ vọng dry-run sau khi sửa: `grammar rows=2163 matched=2149 publishable=2096 flagged=54 missing=14`, rồi `entries=2164 unique=2097 unmatched=67 pending=2097`. `publishable` = 2163 − 54 flagged − 13 pass vắng. `entries`/`unique` tính thêm 1 file provenance. `unmatched` = 54 flagged + 13 pass vắng.
 
+### CI/Deploy/ingest sau `GRAMIMG-302` (commit `b75f1ff0`)
+
+Số liệu dưới đây do coordinator chạy và kiểm độc lập 2026-12-12 02:12–02:37 JST; lane `fc-perf-jank` chỉ chép lại và tự kiểm lại trạng thái hai run bằng `gh run view`.
+
+- [CI #221](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48833715559): SUCCESS, head `b75f1ff0`.
+- [Deploy Oracle production #86](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48835272321): SUCCESS, head `b75f1ff0`; image Production là `b75f1ff0`.
+- Dry-run trên `complete.zip` thật: `grammar rows=2163 matched=2149 publishable=2096 flagged=54 missing=14`, `entries=2164 unique=2097 unmatched=67 pending=2097` — khớp đúng kỳ vọng ở mục trên.
+- Apply: `INGEST_EXIT=0`. Dry-run lại sau apply: `pending=0`.
+- API J1–J5 (phân trang): tổng 2149 mục, 2096 mục có `imageUrl` — J1 351/361, J2 532/551, J3 599/614, J4 428/433, J5 186/190.
+- 5 ảnh mẫu, mỗi cấp một ảnh: HTTP 200, `Content-Type: image/webp`.
+
 ### NOT_VERIFIED
 
-- Chưa ingest ảnh lên Production; coordinator sẽ tự chạy dry-run/apply sau deploy `GRAMIMG-302`. Do đó chưa có URL ảnh mẫu, mã HTTP ảnh thật hay tỉ lệ mục có `imageUrl` trên Production.
-- Số dry-run thật sau khi sửa (kỳ vọng `publishable=2096`) chưa được chạy trên archive thật; lane này không chạy ingest.
-- Ảnh `example-scenes-20261210` chưa được làm trong lane này.
-- Ingest `complete.zip` (coordinator đã stage) chưa chạy; coordinator tự ingest sau deploy. Lane này không ingest. Do đó chưa có số `publishable`, URL ảnh mẫu hay `HEAD` trả `image/webp` trên Production.
-- Việc FFmpeg có trong container `oci-api-1` chỉ suy ra từ Dockerfile; chưa chạy `ffmpeg -version` trong container Production.
+- Ảnh `example-scenes-20261210` chưa được làm.
+- Việc FFmpeg có trong container `oci-api-1` chỉ suy ra từ Dockerfile và từ việc apply decode thành công; chưa chạy `ffmpeg -version` trực tiếp trong container Production.
+- Hiển thị ảnh trên client iOS/Android thật chưa được owner kiểm.
