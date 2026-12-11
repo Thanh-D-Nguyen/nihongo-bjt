@@ -34,7 +34,7 @@ func TestGrammarSceneIngest(t *testing.T) {
 		return string(out), err
 	}
 	out, err := run(zipPath)
-	if err == nil || !strings.Contains(out, "unknown or inactive grammar item") || !strings.Contains(out, "grammar-2163") {
+	if err == nil || !strings.Contains(out, "unknown or inactive grammar item") || !strings.Contains(out, grammarTestID(2163)) {
 		t.Fatalf("ingest must report unknown grammar IDs, got %v\n%s", err, out)
 	}
 	expect := func(t *testing.T, zipPath, want string, opts ...string) {
@@ -112,14 +112,16 @@ func grammarTestZIP(t *testing.T, dir string, change func([]imageResult) []image
 	}
 	items := make([]imageResult, 0, 2163)
 	for i := 1; i <= 2163; i++ {
-		id := fmt.Sprintf("grammar-%d", i)
-		if i == 2 {
+		id := grammarTestID(i)
+		switch i {
+		case 2:
 			id = "2"
-		}
-		if i == 3 {
+		case 3:
 			id = "00000000-0000-4000-8000-000000000003"
+		case 4:
+			id = "grammar-4"
 		}
-		name := "n5/" + id + ".webp"
+		name := "grammar/" + id + ".webp"
 		add("images/"+name, data)
 		items = append(items, imageResult{ID: id, Path: name, QC: "PASS", Bytes: len(data), Width: 2, Height: 2})
 	}
@@ -138,4 +140,32 @@ func grammarTestZIP(t *testing.T, dir string, change func([]imageResult) []image
 		t.Fatal(err)
 	}
 	return file.Name()
+}
+
+// grammarTestID returns the image factory item ID for source key n:
+// grammar-n<level>-<source key>, as emitted in results_manifest.json.
+func grammarTestID(n int) string {
+	return fmt.Sprintf("grammar-n%d-%d", n%5+1, n)
+}
+
+func TestGrammarItemKey(t *testing.T) {
+	const uuid = "00000000-0000-4000-8000-000000000003"
+	for id, want := range map[string]string{
+		"grammar-n2-5248": "5248", "grammar-n1-1": "1", "grammar-n5-2163": "2163",
+		"5248": "5248", "grammar-5248": "5248", uuid: uuid, "grammar-" + uuid: uuid,
+		"grammar-n0-5248": "", "grammar-n6-5248": "", "grammar-N2-5248": "", "grammar-n2-0": "",
+		"grammar-n2-05248": "", "grammar-n2-": "", "grammar-n2": "", "grammar-n2-5248-1": "",
+		"grammar-n2-5248.webp": "", "grammar-n2-" + uuid: "", "n2-5248": "", "0": "", "": "",
+		"grammar-n2-99999999999999999999": "",
+	} {
+		if got := grammarItemKey(id); got != want {
+			t.Errorf("grammarItemKey(%q) = %q, want %q", id, got, want)
+		}
+	}
+	if _, err := readGrammarIndex(strings.NewReader("grammar-n2-5248\t" + uuid + "\n")); err == nil {
+		t.Error("index must reject level-prefixed source keys")
+	}
+	if index, err := readGrammarIndex(strings.NewReader("5248\t" + uuid + "\n")); err != nil || index["5248"] != uuid {
+		t.Errorf("index must accept numeric source keys: %v %v", index, err)
+	}
 }

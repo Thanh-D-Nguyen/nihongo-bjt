@@ -10,6 +10,7 @@ import (
 	"maps"
 	"os"
 	"path"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -164,11 +165,27 @@ func validScenePath(item imageResult) bool {
 	return item.Path == basename || (imagePath.MatchString(item.Path) && path.Base(item.Path) == basename)
 }
 
+// grammarLevelItemID matches the image factory item ID
+// grammar-n<JLPT level>-<source key>; the source key is the captured number.
+var grammarLevelItemID = regexp.MustCompile(`^grammar-n[1-5]-([0-9]+)$`)
+
+// grammarItemKey returns the index key for a factory item ID: the numeric
+// source key for grammar-n<level>-<n>, <n> or grammar-<n>, or the canonical
+// UUID for <uuid> or grammar-<uuid>. It returns "" for any other form.
 func grammarItemKey(itemID string) string {
+	if match := grammarLevelItemID.FindStringSubmatch(itemID); match != nil {
+		return grammarSourceNumber(match[1])
+	}
 	key := strings.TrimPrefix(itemID, "grammar-")
 	if grammarart.Filename(key) != "" {
 		return key
 	}
+	return grammarSourceNumber(key)
+}
+
+// grammarSourceNumber returns key if it is a canonical positive integer
+// (no sign, no leading zero, fits uint64), otherwise "".
+func grammarSourceNumber(key string) string {
 	if number, err := strconv.ParseUint(key, 10, 64); err == nil && number > 0 && strconv.FormatUint(number, 10) == key {
 		return key
 	}

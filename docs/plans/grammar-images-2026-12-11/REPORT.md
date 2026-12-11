@@ -7,8 +7,8 @@ Task `GRAMIMG-301`. Nhánh `fc-grammar-img`, base `ef72ce06`.
 - Client iOS ở `603ad27` đọc `imageUrl` tùy chọn từ chi tiết ngữ pháp và danh sách ngữ pháp theo cấp. Go trả trường này trên cả `/api/content/grammar`, `/api/content/grammar/{id}` và `/api/levels/{code}/grammar`. API bỏ trường khi ảnh vắng mặt hoặc WebP không hợp lệ. Test HTTP so sánh toàn bộ nội dung cũ và kiểm tra trường mới.
 - Ảnh từ vựng và audio đợt AUDIO-1 dùng `asset-ingest`, thư mục staging trên volume OCI và các URL dưới `/api/media/`. Ảnh kanji dùng chung bộ phục vụ WebP, với tên ảnh và đường dẫn có thể truy về mục gốc. Lane này mở rộng `/app/asset-ingest` và dùng lại bộ phục vụ WebP cho `GET` và `HEAD /api/media/grammar-illustrations/{uuid}.webp`. OCI lưu file ở `/srv/kotobawork/data/media/grammar-illustrations`. `WEB_PUBLIC_URL` cung cấp origin HTTPS. Luồng phát hành đi từ CI của push `main` sang Deploy Oracle.
 - Notebook Asset Factory đóng gói `results_manifest.json` và `images/<relFile>`. Ingest kiểm tra batch, 2.163 dòng hoàn thành, số QC, ID và đường dẫn duy nhất, thông tin byte/kích thước WebP, rồi giải mã ảnh đủ điều kiện bằng FFmpeg. Bản ghi `FLAGGED_REVIEW` được nêu theo ID. Sidecar provenance ghi batch, giấy phép, SHA-256 của manifest và ánh xạ ảnh đã duyệt. Dry-run mặc định. Apply xuất bản từng file nguyên tử, giữ file giống byte ở lần chạy lại và báo lỗi nếu có file khác byte trùng tên.
-- Cột đầu của TSV là `source_key` từ provenance import và cột hai là UUID của hàng grammar active. Tên ảnh hosting dùng UUID. Ingest hỗ trợ source key số hoặc UUID, có thể kèm tiền tố `grammar-`. PostgreSQL chỉ được đọc khi tạo TSV. Đối chiếu source key theo mã định danh chính xác.
-- Tệp gốc `grammar.json` có 2.163 ID duy nhất. Truy vấn đọc Production trả 2.149 mục active và 2.149 source key trùng tệp gốc. 14 source key vắng trong Production là `5101,5243,5251,5269,5318,5450,5457,5469,5494,5497,5553,5629,5642,5651`. Ingest báo từng ID vắng và chỉ tiếp tục khi tập đó khớp chính xác `-grammar-missing`. Nếu archive dùng những source key này và toàn bộ ảnh qua QC thì dự kiến xuất bản 2.149 ảnh. Số chênh lệch của chính archive còn chờ dry-run.
+- Cột đầu của TSV là `source_key` từ provenance import và cột hai là UUID của hàng grammar active. Tên ảnh hosting dùng UUID. Ingest hỗ trợ source key số hoặc UUID, có thể kèm tiền tố `grammar-`, và từ `GRAMIMG-302` cả dạng ID thật của nhà máy `grammar-n<1–5>-<source key>`. PostgreSQL chỉ được đọc khi tạo TSV. Đối chiếu source key theo mã định danh chính xác.
+- Tệp gốc `grammar.json` có 2.163 ID duy nhất. Truy vấn đọc Production trả 2.149 mục active và 2.149 source key trùng tệp gốc. 14 source key vắng trong Production là `5101,5243,5251,5269,5318,5450,5457,5469,5494,5497,5553,5629,5642,5651`. Ingest báo từng ID vắng và chỉ tiếp tục khi tập đó khớp chính xác `-grammar-missing`. Kỳ vọng cũ “xuất bản 2.149 ảnh” giả định mọi ảnh qua QC; manifest thật có 54 ảnh `FLAGGED_REVIEW`, nên kỳ vọng đúng là 2.096 ảnh (xem mục `GRAMIMG-302` bên dưới).
 
 ## BLOCKED-DATA
 
@@ -79,10 +79,23 @@ suite_go: PASS {"discovered":2758,"executed":2758,"passed":2758,"failed":0,"skip
   - `GET /api/levels/J4/grammar` → HTTP 200 `application/json`, mảng 30 mục, khóa `details,id,jlptLevel,meaningVi,pattern`, không mục nào có `imageUrl`.
   - Vắng `imageUrl` là đúng kỳ vọng vì chưa ingest.
 
+### Dry-run thật thất bại vì định dạng ID nhà máy (task `GRAMIMG-302`)
+
+- 2026-12-12 01:24 JST, coordinator chạy lệnh dry-run ở mục BLOCKED-DATA trên Production với `complete.zip` thật đã stage (không ghi gì). Kết quả: `unrecognized grammar item ID "grammar-n2-5248"`, exit 1.
+- Đối chiếu của coordinator trên manifest thật:
+  - `results_manifest.json`: batch `grammar-scenes-20261210`, total/completed 2163, `passCount` 2109 (`PASS` 1745 + `PASS_RETRY` 364), `flaggedCount` 54.
+  - Mọi `itemId` có dạng `grammar-n[1-5]-<số>` (n1 361, n2 555, n3 618, n4 436, n5 193). Số đuôi duy nhất 2163/2163; `relFile` là `grammar/grammar-n<level>-<số>.webp`.
+  - Số đuôi chính là `source_key` Production. Đối chiếu index active 2149 hàng: level trong `itemId` khớp `jlpt_level` 2149/2149, mismatch 0. 14 số vắng đúng bằng tập `-grammar-missing`. Trong đó `5101` là `FLAGGED_REVIEW`, 13 số còn lại là `PASS`/`PASS_RETRY`.
+- Nguyên nhân: `grammarItemKey` chỉ bỏ tiền tố `grammar-` rồi chấp nhận số hoặc UUID. Phần còn lại `n2-5248` không phải số, nên ingest dừng ở dòng đầu tiên.
+- Cách sửa (`apps/api-go/cmd/asset-ingest/grammar.go`): `grammarItemKey` nhận thêm `^grammar-n[1-5]-([0-9]+)$` và trả số đuôi làm source key. Số này phải là số nguyên dương chuẩn: không bằng 0, không có số 0 đứng đầu, không tràn `uint64`. Các dạng cũ (số, UUID, `grammar-<số>`, `grammar-<uuid>`) giữ nguyên. Các dạng `n0`/`n6`/`N2`, thiếu số, thừa đoạn và `grammar-n2-<uuid>` đều bị từ chối. `readGrammarIndex` không đổi: source key trong index phải ở dạng chuẩn (`grammarItemKey(source) == source`). Vì vậy `5248` vẫn hợp lệ, còn `grammar-n2-5248` trong index vẫn bị chặn (có test). Ingest không đối chiếu level trong ID với `jlpt_level`, vì index TSV không có cột level. Coordinator đã đối chiếu thủ công là khớp 2149/2149.
+- Test: fixture `TestGrammarSceneIngest` giờ dùng ID thật `grammar-n<level>-<số>` với path `grammar/<id>.webp`. Fixture vẫn giữ ba dạng cũ `2`, UUID và `grammar-4`. Test mới `TestGrammarItemKey` kiểm tra bảng dạng nhận/từ chối và kiểm tra index. RED trên code cũ đúng lỗi thật: `unrecognized grammar item ID "grammar-n2-1"` và `grammarItemKey("grammar-n2-5248") = "", want "5248"`. Sau khi sửa thì GREEN. Gate QC, missing-ID, path và số lượng không đổi.
+- Gate cục bộ: `pnpm quality green` PASS 2/2 target. `pnpm quality verify` báo `suite_go` PASS, executed 2759, passed 2759, skipped 0, `ALL GO GATES PASSED` (gồm ARM64 Linux build).
+- Kỳ vọng dry-run sau khi sửa: `grammar rows=2163 matched=2149 publishable=2096 flagged=54 missing=14`, rồi `entries=2164 unique=2097 unmatched=67 pending=2097`. `publishable` = 2163 − 54 flagged − 13 pass vắng. `entries`/`unique` tính thêm 1 file provenance. `unmatched` = 54 flagged + 13 pass vắng.
+
 ### NOT_VERIFIED
 
-- Chưa ingest ảnh lên Production: chờ coordinator cung cấp `complete.zip` (BLOCKED-DATA ở trên). Do đó chưa có URL ảnh mẫu, mã HTTP ảnh thật hay tỉ lệ mục có `imageUrl` trên Production.
-- Số `publishable` thật (dự kiến 2.149 nếu mọi ảnh qua QC) chỉ biết sau dry-run trên archive thật.
+- Chưa ingest ảnh lên Production; coordinator sẽ tự chạy dry-run/apply sau deploy `GRAMIMG-302`. Do đó chưa có URL ảnh mẫu, mã HTTP ảnh thật hay tỉ lệ mục có `imageUrl` trên Production.
+- Số dry-run thật sau khi sửa (kỳ vọng `publishable=2096`) chưa được chạy trên archive thật; lane này không chạy ingest.
 - Ảnh `example-scenes-20261210` chưa được làm trong lane này.
 - Ingest `complete.zip` (coordinator đã stage) chưa chạy; coordinator tự ingest sau deploy. Lane này không ingest. Do đó chưa có số `publishable`, URL ảnh mẫu hay `HEAD` trả `image/webp` trên Production.
 - Việc FFmpeg có trong container `oci-api-1` chỉ suy ra từ Dockerfile; chưa chạy `ffmpeg -version` trong container Production.

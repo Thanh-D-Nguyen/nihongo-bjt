@@ -1,0 +1,285 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "GRAMIMG-302",
+  "title": "Accept factory grammar-n<level>-<source key> item IDs in asset-ingest",
+  "start_head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Production dry-run of asset-ingest on the staged grammar-scenes-20261210 complete.zip exits 1 with: unrecognized grammar item ID \"grammar-n2-5248\"",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "grammarItemKey maps factory item IDs grammar-n[1-5]-<positive number without leading zero> to the numeric source key"
+      },
+      {
+        "id": "AC2",
+        "text": "Legacy forms keep working: bare positive number, canonical UUID, grammar-<number>, grammar-<uuid>"
+      },
+      {
+        "id": "AC3",
+        "text": "Malformed IDs are rejected: level outside n1-n5, zero or leading-zero number, extra segments, uppercase level, missing number"
+      },
+      {
+        "id": "AC4",
+        "text": "readGrammarIndex still rejects non-canonical source keys such as grammar-n2-5248 and accepts bare numeric source keys"
+      },
+      {
+        "id": "AC5",
+        "text": "TestGrammarSceneIngest uses real grammar-n<level>-<number> item IDs under grammar/ paths; QC, missing-ID and path gates unchanged"
+      },
+      {
+        "id": "AC6",
+        "text": "REPORT.md records the real ID failure, evidence, fix, CI/deploy results and corrected dry-run expectations (publishable 2096) with honest NOT_VERIFIED ingest status"
+      }
+    ],
+    "expected_behavior": "Dry-run maps grammar-n2-5248 to source key 5248 and reports grammar rows=2163 matched=2149 publishable=2096 flagged=54 missing=14",
+    "observed_behavior": "asset-ingest exits 1: unrecognized grammar item ID \"grammar-n2-5248\"",
+    "rollback_plan": "Revert the GRAMIMG-302 commit; asset-ingest returns to rejecting level-prefixed IDs (no data was written)"
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestGrammarSceneIngest",
+      "expect": "unrecognized grammar item ID \"grammar-n2-1\""
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestGrammarItemKey",
+      "expect": "grammarItemKey(\"grammar-n2-5248\") = \"\", want \"5248\""
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-11T16:42:13.604Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-11T16:42:27.815Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-11T16:42:28.080Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T16:42:50.784Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T16:43:14.879Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-11T16:50:22.453Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T16:50:59.473Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-11T16:57:00.356Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-11T16:57:00.944Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-11T16:42:50.602Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarSceneIngest grammar_test.go:38: ingest must report unknown grammar IDs, got exit status 1 unrecognized grammar item ID \"grammar-n2-1\" --- FAIL: TestGrammarSceneIngest (0.31s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestGrammarSceneIngest": "unrecognized grammar item ID \"grammar-n2-1\""
+      },
+      "fingerprint": "24bcd3e23827c7a83072e9865eac9da2817ca1d740382b108c3cfe41d28c504e"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-11T16:42:51.714Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest|TestGrammarItemKey)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarSceneIngest grammar_test.go:38: ingest must report unknown grammar IDs, got exit status 1 unrecognized grammar item ID \"grammar-n2-1\" --- FAIL: TestGrammarSceneIngest (0.32s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarItemKey",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarItemKey grammar_test.go:162: grammarItemKey(\"grammar-n5-2163\") = \"\", want \"2163\" grammar_test.go:162: grammarItemKey(\"grammar-n2-5248\") = \"\", want \"5248\" grammar_test.go:162: grammarItemKey(\"grammar-n1-1\") = \"\", want \"1\" --- FAIL: TestGrammarItemKey (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestGrammarSceneIngest": "unrecognized grammar item ID \"grammar-n2-1\"",
+        "go:./cmd/asset-ingest:TestGrammarItemKey": "grammarItemKey(\"grammar-n2-5248\") = \"\", want \"5248\""
+      },
+      "fingerprint": "24bcd3e23827c7a83072e9865eac9da2817ca1d740382b108c3cfe41d28c504e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-11T16:43:14.600Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest|TestGrammarItemKey)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarItemKey",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6f2e7ac824decf6d6e289d573af8a127efe11548137d792dddc93f7088b118b6"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-11T16:50:22.200Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2759,
+        "executed": 2759,
+        "passed": 2759,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2759 passed, 0 allowed skip(s)",
+      "fingerprint": "6f2e7ac824decf6d6e289d573af8a127efe11548137d792dddc93f7088b118b6"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-11T16:50:59.194Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest|TestGrammarItemKey)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarItemKey",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f063845f5d7279032eff2789097ee0947d64780db539a1e38ad8999ff38cd6c3"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-11T16:57:00.049Z",
+      "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2759,
+        "executed": 2759,
+        "passed": 2759,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2759 passed, 0 allowed skip(s)",
+      "fingerprint": "f063845f5d7279032eff2789097ee0947d64780db539a1e38ad8999ff38cd6c3"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-11T16:57:00.927Z",
+    "head": "2ed8b42b672141554f2ba58f22d2cde67a6ab7d2",
+    "fingerprint": "f063845f5d7279032eff2789097ee0947d64780db539a1e38ad8999ff38cd6c3",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/grammar.go": "6464b7284d7a323fc6129c7e845f2758d64c91f2",
+      "apps/api-go/cmd/asset-ingest/grammar_test.go": "3a059097596433fbc6e718614dd78eef0efced48",
+      "docs/plans/grammar-images-2026-12-11/REPORT.md": "0f37951dd11796ef0bab692f34b97a26762c91aa"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}
