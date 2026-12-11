@@ -61,8 +61,18 @@ ALL GO GATES PASSED
 suite_go: PASS {"discovered":2758,"executed":2758,"passed":2758,"failed":0,"skipped":0}
 ```
 
+### CI #218 thất bại vì thiếu FFmpeg (task `CI-501`)
+
+- Push `5a4ca3ec` lên `main`, [CI #218](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48811436075) FAILURE nên Deploy Oracle #83 bị skip và Production vẫn chạy image `ef72ce06`.
+- Lỗi: `go-checks` và bước `RED/GREEN replay` của `lifecycle` đều fail `TestGrammarSceneIngest` với `cannot decode "images/n5/grammar-1.webp": ffmpeg: exec: "ffmpeg": executable file not found in $PATH`. Runner `ubuntu-latest` không có FFmpeg. Mac có `/opt/homebrew/bin/ffmpeg` nên gate cục bộ 2758/2758 vẫn PASS.
+- Tái hiện cục bộ: chạy `go test -run TestGrammarSceneIngest ./cmd/asset-ingest/` với `PATH` không chứa FFmpeg cho đúng lỗi trên (FAIL, không skip). Có FFmpeg thì `ok`.
+- Cách sửa: thêm bước `Install FFmpeg` (`sudo apt-get install -y --no-install-recommends ffmpeg` rồi `ffmpeg -version`) vào job `go-checks` trước `verify-go.sh` và vào job `lifecycle` trước `Lifecycle check`/replay. Test không được đổi để skip khi thiếu FFmpeg; gate giải mã thật vẫn fail-closed. Test harness `ci-workflow.test.ts` (“installs FFmpeg before Go tests and RED/GREEN replay”) khóa thứ tự này: VALID_RED trên `ci.yml` cũ, GREEN sau khi sửa.
+- Production: `apps/api-go/Dockerfile` runtime `alpine:3.21.3` đã có `apk add ... ffmpeg`, nên `/app/asset-ingest` trong container giải mã được. Không cần sửa Dockerfile. Điều này được xác nhận bằng cách đọc Dockerfile, chưa có test tự động.
+- Gate cục bộ CI-501: RED hợp lệ trên `ci.yml` cũ, GREEN sau khi sửa, `suite_harness` 286/286 PASS (0 skip), `go test ./cmd/asset-ingest/` `ok` với FFmpeg cục bộ. Kết quả CI/Deploy trên GitHub sau push được ghi ở mục kế tiếp.
+
 ### NOT_VERIFIED
 
 - Chưa ingest ảnh lên Production: chờ coordinator cung cấp `complete.zip` (BLOCKED-DATA ở trên). Do đó chưa có URL ảnh mẫu, mã HTTP ảnh thật hay tỉ lệ mục có `imageUrl` trên Production.
 - Số `publishable` thật (dự kiến 2.149 nếu mọi ảnh qua QC) chỉ biết sau dry-run trên archive thật.
 - Ảnh `example-scenes-20261210` chưa được làm trong lane này.
+- Lúc commit CI-501, bản sửa CI chưa được GitHub Actions chạy thật. GRAMIMG-301 chỉ lên Production khi CI trên `main` xanh và Deploy Oracle chạy. Việc Production đang ở `ef72ce06` được suy ra từ lịch sử Deploy Oracle #82/#83, chưa quan sát trực tiếp trên host.

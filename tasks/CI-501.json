@@ -1,0 +1,412 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "CI-501",
+  "title": "Install FFmpeg in CI go-checks and lifecycle jobs for asset-ingest decode tests",
+  "start_head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "CI run 48811436075 (#218) failed on 5a4ca3ec: ubuntu-latest has no ffmpeg, so asset-ingest decode preflight cannot run",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "go-checks installs FFmpeg via apt-get and verifies ffmpeg -version before scripts/quality/verify-go.sh runs"
+      },
+      {
+        "id": "AC2",
+        "text": "lifecycle installs FFmpeg via apt-get and verifies ffmpeg -version before the RED/GREEN replay step runs"
+      },
+      {
+        "id": "AC3",
+        "text": "TestGrammarSceneIngest is not skipped when FFmpeg is absent; the real decode gate stays fail-closed"
+      },
+      {
+        "id": "AC4",
+        "text": "apps/api-go/Dockerfile runtime image keeps ffmpeg installed so production asset-ingest can decode"
+      },
+      {
+        "id": "AC5",
+        "text": "REPORT.md records CI #218 ffmpeg failure, the fix and honest NOT_VERIFIED ingest status"
+      }
+    ],
+    "expected_behavior": "Both CI jobs install FFmpeg before Go tests/replay so TestGrammarSceneIngest exercises the real WebP decode and passes",
+    "observed_behavior": "go-checks and lifecycle GREEN replay fail TestGrammarSceneIngest: cannot decode images/n5/grammar-1.webp: ffmpeg: exec: ffmpeg: executable file not found in PATH; Deploy Oracle skipped",
+    "rollback_plan": "Revert the CI-501 commit; the CI workflow returns to the prior job steps"
+  },
+  "classification": {
+    "classes": [
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/ci-workflow.test.ts",
+      "test": "CI workflow hygiene > installs FFmpeg before Go tests and RED/GREEN replay",
+      "expect": "go-checks must apt-get install ffmpeg"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-11T15:43:37.282Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-11T15:43:37.534Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-11T15:43:48.791Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T15:44:01.238Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T15:44:29.373Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T15:47:07.134Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "WAITING_FOR_DECISION",
+      "at": "2026-12-11T15:53:40.801Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T15:53:47.142Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T15:54:01.169Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-11T15:56:34.621Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-11T16:03:38.443Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-11T16:03:42.494Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-11T15:44:01.045Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/ci-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/ci-workflow.test.ts::CI workflow hygiene > installs FFmpeg before Go tests and RED/GREEN replay",
+          "outcome": "FAIL",
+          "excerpt": "go-checks must apt-get install ffmpeg: expected -1 to be greater than or equal to 0",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/ci-workflow.test.ts::CI workflow hygiene > installs FFmpeg before Go tests and RED/GREEN replay": "go-checks must apt-get install ffmpeg"
+      },
+      "fingerprint": "670510ac6a8c10fdb2b0f77561ee882772a86a06deaa7751c056ad95c4d67f60"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-11T15:44:29.120Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/ci-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/ci-workflow.test.ts::CI workflow hygiene > installs FFmpeg before Go tests and RED/GREEN replay",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9132f125f1b5a16db5dee6ba9bace38ddce6d7f54c9f888ffef0ad19dd708242"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-11T15:47:06.863Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 286,
+        "executed": 286,
+        "passed": 286,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "e4e5287bd0ada1506924f4e7895a86e625c90d2b396ffe790133224fc9172d93"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-11T15:53:40.495Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "scripts/quality/harness/ci-workflow.test.ts",
+          "summary": "FFmpeg install/version regexes match YAML comment lines and ignore step if: conditions, so a commented-out or if:false install step still passes; AC1/AC2 only partially pinned, contrary to invariants.…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/plans/grammar-images-2026-12-11/REPORT.md",
+          "summary": "NOT_VERIFIED omits that the CI-501 fix is not yet proven by a GitHub Actions run (ubuntu-26.04) and that GRAMIMG-301 remains undeployed until main CI is green; 'Production vẫn chạy ef72ce06' is inferr…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/Dockerfile",
+          "summary": "AC3/AC4 have no new test: AC3 relies on existing skip audit (allowed_skips empty) and runners.mjs SKIP handling; AC4 (runtime apk ffmpeg) verified by inspection only with no automated guard, though it…"
+        }
+      ],
+      "package_sha256": "4394a0b4cbcb3b3d58618d69ee508af8fd150b66e984e6aac794e6417d7f33d2",
+      "fingerprint": "e4e5287bd0ada1506924f4e7895a86e625c90d2b396ffe790133224fc9172d93"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-11T15:54:00.877Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/ci-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/ci-workflow.test.ts::CI workflow hygiene > installs FFmpeg before Go tests and RED/GREEN replay",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "cf55b8261353a7dd11a5237c3326cf15bcdf32a7b7c4209517aa179f9084a6a0"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-11T15:56:34.353Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 286,
+        "executed": 286,
+        "passed": 286,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "cf55b8261353a7dd11a5237c3326cf15bcdf32a7b7c4209517aa179f9084a6a0"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-11T16:03:38.168Z",
+      "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "scripts/quality/harness/ci-workflow.test.ts",
+          "summary": "Textual guard still passes when the Install FFmpeg steps carry `if: false` or the install line is only echoed (mutation-verified); the prior review's finding was only partially fixed (comments now bla…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/Dockerfile",
+          "summary": "AC4 (runtime `apk add ... ffmpeg` at line 34) has no automated guard and is UNTESTED per policy §12; REPORT.md honestly labels it inspection-only, and a regression would fail closed at operator-run in…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/plans/grammar-images-2026-12-11/REPORT.md",
+          "summary": "Line 67 says the lifecycle RED/GREEN replay failed with the exact `cannot decode ... executable file not found` text, but the CI #218 lifecycle log shows only `GRAMIMG-301 green: ...TestGrammarSceneIn…"
+        }
+      ],
+      "package_sha256": "06270fbdf5fb4b2d4efca0ff5eaff43d5bd2b0e6e0be1f34f53851fb6152b6f2",
+      "fingerprint": "cf55b8261353a7dd11a5237c3326cf15bcdf32a7b7c4209517aa179f9084a6a0"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-11T16:03:42.477Z",
+    "head": "5a4ca3ec9303a17ee8b4d9af8c8ec326dcbaa69c",
+    "fingerprint": "cf55b8261353a7dd11a5237c3326cf15bcdf32a7b7c4209517aa179f9084a6a0",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_harness": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      ".github/workflows/ci.yml": "60a81f9b3e1d159206a07659d736572667cf584f",
+      "docs/plans/grammar-images-2026-12-11/REPORT.md": "612f24d55803ec36ab0d8e56754cab79b5378bbe",
+      "scripts/quality/harness/ci-workflow.test.ts": "5809d437b94a35a442b8e5ed464aca5eaa3e55e5"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "991f935c-3514-46ca-9212-069707edba5c",
+        "task": "CI-501",
+        "action": {
+          "kind": "privileged_configuration",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "d9252c0bf3f78e7e59a6ab923d82b495523800b0cbd56d153075278c85d36bb0",
+            "environment": "local"
+          },
+          "impact": "Privileged or untrusted installation/configuration",
+          "command": "python3 - <<'EOF'\np='.github/workflows/ci.yml'\ns=open(p).read()\nstep='''      # asset-ingest decodes media through FFmpeg before publishing (CI-501);\n      # ubuntu-latest does not ship it and the decode tests must not skip.\n      - name: Install FFmpeg\n        run: |\n          sudo apt-get update\n          sudo apt-get install -y --no-install-recommends ffmpeg\n          ffmpeg -version\n'''\na='''      - name: Provision canonical schema (Prisma migrations + Go SQL migrations)'''\nb='''      # Static: quality-system invariants, ownership, classification, gates, evidence identity, risk findings.'''\nassert s.count(a)==1 and s.count(b)==1\ns=s.replace(a,step+a).replace(b,step+b)\nopen(p,'w').write(s)\nEOF\ngit diff .github/workflows/ci.yml"
+        },
+        "impact": "Privileged or untrusted installation/configuration",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "d9252c0bf3f78e7e59a6ab923d82b495523800b0cbd56d153075278c85d36bb0",
+          "environment": "local"
+        },
+        "digest": "34c61b836a1a836b7510858a8e7da72563acad7192350e4c1c5c68d38a6aed75",
+        "continuation": {
+          "step": "native:toolu_01So8rkF5YDqe1691vZUhU4S",
+          "native_tool_use_id": "toolu_01So8rkF5YDqe1691vZUhU4S"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "alternative",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-11T15:44:06.702Z",
+        "answered_at": "2026-12-11T15:44:18.731Z",
+        "execution": "alternative"
+      },
+      {
+        "id": "6d4658bd-2e2d-4332-a4a6-48662c613cdc",
+        "task": "CI-501",
+        "action": {
+          "kind": "privileged_configuration",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "6b837b3c09c92a5374cacf81d1ec298059e2c182102050fca38c4080a5d0f399",
+            "environment": "local"
+          },
+          "impact": "Privileged or untrusted installation/configuration",
+          "command": "node -e '\nconst fs=require(\"fs\");\nconst base=fs.readFileSync(\".github/workflows/ci.yml\",\"utf8\");\nfunction verdict(text){\n  const lines=text.split(\"\\n\");\n  const jobLines=(job)=>{const s=lines.indexOf(`  ${job}:`); if(s<0) return null; let e=s+1; while(e<lines.length && !/^ {2}[A-Za-z0-9_-]+:\\s*$/.test(lines[e])) e++; return lines.slice(s,e);};\n  for (const [job,consumer] of [[\"go-checks\",\"scripts/quality/verify-go.sh\"],[\"lifecycle\",\"cli.mjs replay\"]]) {\n    const b=jobLines(job); if(!b) return `FAIL(${job} missing)`;\n    const i=b.findIndex(l=>/apt-get install\\b.*\\bffmpeg\\b/.test(l)), c=b.findIndex(l=>/\\bffmpeg -version\\b/.test(l)), u=b.findIndex(l=>l.includes(consumer));\n    if(!(i>=0)) return `FAIL(${job}: no install)`; if(!(c>i)) return `FAIL(${job}: no -version after install)`; if(!(u>=0)) return `FAIL(${job}: no consumer)`; if(!(c<u)) return `FAIL(${job}: install after consumer)`;\n  }\n  return \"PASS\";\n}\nconst step = \"      - name: Install FFmpeg\\n        run: |\\n          sudo apt-get update\\n          sudo apt-get install -y --no-install-recommends ffmpeg\\n          ffmpeg -version\\n\";\nconst commented = step.split(\"\\n\").map(l=>l? \"      # \"+l.trim():l).join(\"\\n\");\nconst muts = {\n  \"unchanged\": base,\n  \"commented-out steps\": base.split(step).join(commented),\n  \"step gated if:false\": base.split(\"      - name: Install FFmpeg\\n\").join(\"      - name: Install FFmpeg\\n        if: false\\n\"),\n  \"go-checks step moved after verify-go\": (()=>{const t=base.replace(step,\"\"); return t.replace(\"      - run: bash scripts/quality/verify-go.sh\\n\",\"      - run: bash scripts/quality/verify-go.sh\\n\"+step);})(),\n  \"drop -version lines\": base.split(\"          ffmpeg -version\\n\").join(\"\"),\n  \"lifecycle step removed\": (()=>{const k=base.lastIndexOf(step); return base.slice(0,k)+base.slice(k+step.length);})(),\n};\nfor (const [k,v] of Object.entries(muts)) console.log(k.padEnd(40), v===base && k!==\"unchanged\" ? \"(mutation did not apply)\" : verdict(v));\n'"
+        },
+        "impact": "Privileged or untrusted installation/configuration",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "6b837b3c09c92a5374cacf81d1ec298059e2c182102050fca38c4080a5d0f399",
+          "environment": "local"
+        },
+        "digest": "b7c7464509c65d9a22589044a3793a660f55ec0a6ad04f22b7aab72a114159c0",
+        "continuation": {
+          "step": "native:toolu_01PPm5X8hsfF9pqdudGPVj14",
+          "native_tool_use_id": "toolu_01PPm5X8hsfF9pqdudGPVj14"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-11T15:51:54.152Z",
+        "answered_at": "2026-12-11T15:53:46.865Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}

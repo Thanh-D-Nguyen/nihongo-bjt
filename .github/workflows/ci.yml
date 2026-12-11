@@ -98,6 +98,13 @@ jobs:
         with:
           go-version: '1.23'
           cache-dependency-path: apps/api-go/go.sum
+      # asset-ingest decodes media through FFmpeg before publishing (CI-501);
+      # ubuntu-latest does not ship it and the decode tests must not skip.
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
       - name: Provision canonical schema (Prisma migrations + Go SQL migrations)
         run: bash scripts/quality/provision-test-schema.sh "$TEST_DATABASE_URL"
       # gofmt · vet · go test with PostgreSQL integration + skip audit · race · ARM64 build
@@ -152,6 +159,13 @@ jobs:
         with:
           go-version: '1.23'
           cache-dependency-path: apps/api-go/go.sum
+      # asset-ingest decodes media through FFmpeg before publishing (CI-501);
+      # the RED/GREEN replay re-runs those decode tests.
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          ffmpeg -version
       # Static: quality-system invariants, ownership, classification, gates, evidence identity, risk findings.
       - name: Lifecycle check
         env:
