@@ -64,15 +64,25 @@ suite_go: PASS {"discovered":2758,"executed":2758,"passed":2758,"failed":0,"skip
 ### CI #218 thất bại vì thiếu FFmpeg (task `CI-501`)
 
 - Push `5a4ca3ec` lên `main`, [CI #218](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48811436075) FAILURE nên Deploy Oracle #83 bị skip và Production vẫn chạy image `ef72ce06`.
-- Lỗi: `go-checks` và bước `RED/GREEN replay` của `lifecycle` đều fail `TestGrammarSceneIngest` với `cannot decode "images/n5/grammar-1.webp": ffmpeg: exec: "ffmpeg": executable file not found in $PATH`. Runner `ubuntu-latest` không có FFmpeg. Mac có `/opt/homebrew/bin/ffmpeg` nên gate cục bộ 2758/2758 vẫn PASS.
+- Lỗi: `go-checks` fail `TestGrammarSceneIngest` với `cannot decode "images/n5/grammar-1.webp": ffmpeg: exec: "ffmpeg": executable file not found in $PATH`. Bước `RED/GREEN replay` của `lifecycle` chỉ in `GRAMIMG-301 green: go:./cmd/asset-ingest:TestGrammarSceneIngest: FAIL`; cùng nguyên nhân là suy luận (cùng test, cùng runner), log không in thông điệp chi tiết. Runner `ubuntu-latest` không có FFmpeg. Mac có `/opt/homebrew/bin/ffmpeg` nên gate cục bộ 2758/2758 vẫn PASS.
 - Tái hiện cục bộ: chạy `go test -run TestGrammarSceneIngest ./cmd/asset-ingest/` với `PATH` không chứa FFmpeg cho đúng lỗi trên (FAIL, không skip). Có FFmpeg thì `ok`.
 - Cách sửa: thêm bước `Install FFmpeg` (`sudo apt-get install -y --no-install-recommends ffmpeg` rồi `ffmpeg -version`) vào job `go-checks` trước `verify-go.sh` và vào job `lifecycle` trước `Lifecycle check`/replay. Test không được đổi để skip khi thiếu FFmpeg; gate giải mã thật vẫn fail-closed. Test harness `ci-workflow.test.ts` (“installs FFmpeg before Go tests and RED/GREEN replay”) khóa thứ tự này: VALID_RED trên `ci.yml` cũ, GREEN sau khi sửa.
 - Production: `apps/api-go/Dockerfile` runtime `alpine:3.21.3` đã có `apk add ... ffmpeg`, nên `/app/asset-ingest` trong container giải mã được. Không cần sửa Dockerfile. Điều này được xác nhận bằng cách đọc Dockerfile, chưa có test tự động.
 - Gate cục bộ CI-501: RED hợp lệ trên `ci.yml` cũ, GREEN sau khi sửa, `suite_harness` 286/286 PASS (0 skip), `go test ./cmd/asset-ingest/` `ok` với FFmpeg cục bộ. Kết quả CI/Deploy trên GitHub sau push được ghi ở mục kế tiếp.
+
+### CI/Deploy sau sửa (commit `95aee667`)
+
+- [CI #219](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48820907467): SUCCESS cả `checks`, `go-checks`, `lifecycle`. Bước `Install FFmpeg` in `ffmpeg version 8.0.1-3ubuntu2` ở cả hai job. `verify-go.sh`: `RESULT: PASS — 2758 passed, 0 allowed skip(s)`. Lifecycle check `CI-501: VERIFIED` PASS; harness self-test PASS; replay `CI-501 red/green` PASS.
+- [Deploy Oracle #84](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/48822638508): SUCCESS, health `{"checks":{"postgres":"ok","redis":"ok"},"status":"ok","version":"95aee667e485e00c3844c97099efe5a2bf0100ef"}`, `Oracle release ready: 95aee667…`. Deploy GCP #173 skipped (như thường lệ).
+- Production sau deploy (curl không xác thực, 2026-12-12 ~01:25 JST):
+  - `GET /api/content/grammar?limit=1` → HTTP 200 `application/json`, mảng 50 mục, khóa `category,id,jlptLevel,meaningVi,pattern`, không mục nào có `imageUrl`. Handler bỏ qua `limit` và luôn trả 50 mục; hành vi này có từ `ef72ce06`, không phải regression.
+  - `GET /api/levels/J4/grammar` → HTTP 200 `application/json`, mảng 30 mục, khóa `details,id,jlptLevel,meaningVi,pattern`, không mục nào có `imageUrl`.
+  - Vắng `imageUrl` là đúng kỳ vọng vì chưa ingest.
 
 ### NOT_VERIFIED
 
 - Chưa ingest ảnh lên Production: chờ coordinator cung cấp `complete.zip` (BLOCKED-DATA ở trên). Do đó chưa có URL ảnh mẫu, mã HTTP ảnh thật hay tỉ lệ mục có `imageUrl` trên Production.
 - Số `publishable` thật (dự kiến 2.149 nếu mọi ảnh qua QC) chỉ biết sau dry-run trên archive thật.
 - Ảnh `example-scenes-20261210` chưa được làm trong lane này.
-- Lúc commit CI-501, bản sửa CI chưa được GitHub Actions chạy thật. GRAMIMG-301 chỉ lên Production khi CI trên `main` xanh và Deploy Oracle chạy. Việc Production đang ở `ef72ce06` được suy ra từ lịch sử Deploy Oracle #82/#83, chưa quan sát trực tiếp trên host.
+- Ingest `complete.zip` (coordinator đã stage) chưa chạy; coordinator tự ingest sau deploy. Lane này không ingest. Do đó chưa có số `publishable`, URL ảnh mẫu hay `HEAD` trả `image/webp` trên Production.
+- Việc FFmpeg có trong container `oci-api-1` chỉ suy ra từ Dockerfile; chưa chạy `ffmpeg -version` trong container Production.
