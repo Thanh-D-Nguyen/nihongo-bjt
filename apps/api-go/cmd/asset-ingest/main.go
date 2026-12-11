@@ -47,19 +47,22 @@ func main() {
 	archive := flag.String("zip", "", "factory ZIP")
 	target := flag.String("target", "", "hosting directory")
 	vocab := flag.String("vocab-zip", "", "approved audio-vocab ZIP supplying exact image item identities")
+	grammarIndex := flag.String("grammar-index", "", "active grammar source key and UUID TSV (use - for stdin)")
+	grammarMissing := flag.String("grammar-missing", "", "comma-separated reviewed grammar IDs absent from the active index")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
-	if *archive == "" || *target == "" {
+	if *archive == "" || *target == "" || (*grammarIndex != "" && *vocab != "") ||
+		(*grammarIndex == "" && *grammarMissing != "") {
 		flag.Usage()
 		os.Exit(2)
 	}
-	if err := ingest(*archive, *vocab, *target, *apply); err != nil {
+	if err := ingest(*archive, *vocab, *grammarIndex, *grammarMissing, *target, *apply); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func ingest(archive, vocab, target string, apply bool) error {
+func ingest(archive, vocab, grammarIndex, grammarMissing, target string, apply bool) error {
 	z, err := zip.OpenReader(archive)
 	if err != nil {
 		return err
@@ -73,10 +76,13 @@ func ingest(archive, vocab, target string, apply bool) error {
 		members[file.Name] = file
 	}
 	var assets []asset
-	if vocab == "" {
-		assets, err = audioAssets(members)
-	} else {
+	switch {
+	case grammarIndex != "":
+		assets, err = grammarSceneAssets(members, grammarIndex, grammarMissing)
+	case vocab != "":
 		assets, err = imageAssets(members, vocab)
+	default:
+		assets, err = audioAssets(members)
 	}
 	if err != nil {
 		return err

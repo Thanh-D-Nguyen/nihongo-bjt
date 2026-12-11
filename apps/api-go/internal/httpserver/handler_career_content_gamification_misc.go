@@ -405,7 +405,7 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 // ── Content Grammar ─────────────────────────────────────────────────────────
 
 // listGrammarHandler implements GET /api/content/grammar.
-func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit := 50
 		offset := 0
@@ -418,6 +418,7 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 			MeaningVi string  `json:"meaningVi"`
 			JLPTLevel *string `json:"jlptLevel,omitempty"`
 			Category  *string `json:"category,omitempty"`
+			ImageURL  *string `json:"imageUrl,omitempty"`
 		}
 
 		var query string
@@ -458,6 +459,7 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 			if err := rows.Scan(&g.ID, &g.Pattern, &g.MeaningVi, &g.JLPTLevel, &g.Category); err != nil {
 				continue
 			}
+			g.ImageURL = grammarImageURL(cfg, g.ID)
 			items = append(items, g)
 		}
 		if items == nil {
@@ -470,7 +472,7 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc 
 }
 
 // getGrammarDetailHandler implements GET /api/content/grammar/{id}.
-func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
+func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := extractPathParam(r.URL.Path, "grammar", 1)
 		if id == "" {
@@ -492,6 +494,7 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handler
 			JLPTLevel *string  `json:"jlptLevel,omitempty"`
 			Category  *string  `json:"category,omitempty"`
 			Details   []Detail `json:"details"`
+			ImageURL  *string  `json:"imageUrl,omitempty"`
 		}
 
 		var gd GrammarDetail
@@ -501,6 +504,7 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handler
 			writeJSONError(w, "grammar not found", http.StatusNotFound)
 			return
 		}
+		gd.ImageURL = grammarImageURL(cfg, gd.ID)
 
 		const detQ = `SELECT position, meaning_vi, explanation, note, synopsis
 			FROM content.grammar_point_detail WHERE grammar_point_id = $1 ORDER BY position ASC`

@@ -298,7 +298,9 @@ func NewRouter(deps Dependencies) http.Handler {
 	// Self-hosted original Kanji illustrations — public, static WebP files from persistent media volume.
 	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/tts-audio/{filename}", getTTSAudioHandler(deps.Config, deps.Logger))
-	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger))
+	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validHostedWebPPayload, deps.Logger))
+	r.Get("/api/media/grammar-illustrations/{filename}", getGrammarImageHandler(deps.Config, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/grammar-illustrations/{filename}", getGrammarImageHandler(deps.Config, deps.Logger))
 
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler
@@ -1869,8 +1871,8 @@ func NewRouter(deps Dependencies) http.Handler {
 		r.Get("/api/content/summary", contentSummaryHandler(deps.DBPool, deps.Logger))
 		r.Get("/api/content/lexemes", listLexemesHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
 		r.Get("/api/content/lexemes/{id}", getLexemeDetailHandlerWithConfig(deps.DBPool, deps.Config, deps.Logger))
-		r.Get("/api/content/grammar", listGrammarHandler(deps.DBPool, deps.Logger))
-		r.Get("/api/content/grammar/{id}", getGrammarDetailHandler(deps.DBPool, deps.Logger))
+		r.Get("/api/content/grammar", listGrammarHandler(deps.DBPool, deps.Logger, deps.Config))
+		r.Get("/api/content/grammar/{id}", getGrammarDetailHandler(deps.DBPool, deps.Logger, deps.Config))
 	}
 
 	// P0-L5: Gamification study-goal, login-bonus, mystery-box — learner session-guarded; CSRF for writes.

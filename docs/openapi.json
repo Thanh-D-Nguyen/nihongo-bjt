@@ -17264,11 +17264,30 @@
       "get": {
         "operationId": "getApiContentGrammar",
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "imageUrl": {
+                        "description": "Public WebP URL. Omitted when the entry has no published image.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Grammar entries."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
         },
-        "summary": "Source-discovered route handled by listGrammarHandler(deps.DBPool, deps.Logger)",
+        "summary": "List grammar entries",
         "tags": [
           "Content"
         ],
@@ -17278,7 +17297,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "listGrammarHandler(deps.DBPool, deps.Logger)",
+          "handler": "listGrammarHandler(deps.DBPool, deps.Logger, deps.Config)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -17300,11 +17319,27 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "imageUrl": {
+                      "description": "Public WebP URL. Omitted when the entry has no published image.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Grammar entry."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
         },
-        "summary": "Source-discovered route handled by getGrammarDetailHandler(deps.DBPool, deps.Logger)",
+        "summary": "Get a grammar entry",
         "tags": [
           "Content"
         ],
@@ -17314,7 +17349,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarDetailHandler(deps.DBPool, deps.Logger)",
+          "handler": "getGrammarDetailHandler(deps.DBPool, deps.Logger, deps.Config)",
           "runtimeConditions": [
             "deps.DBPool != nil"
           ]
@@ -21247,11 +21282,30 @@
           }
         ],
         "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "imageUrl": {
+                        "description": "Public WebP URL. Omitted when the entry has no published image.",
+                        "type": "string"
+                      }
+                    },
+                    "type": "object"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Grammar entries."
+          },
           "default": {
             "description": "Response schema is not yet verified; see the route inventory."
           }
         },
-        "summary": "Source-discovered route handled by levelReadRateLimit(\n\tlevelReadLimiter, kind, deps.Logger, trustedProxyCIDRs, levelReferenceHandler(deps.DBPool, deps.Logger, kind),\n)",
+        "summary": "List grammar entries for a BJT level",
         "tags": [
           "Levels"
         ],
@@ -21812,6 +21866,94 @@
         }
       }
     },
+    "/api/media/grammar-illustrations/{filename}": {
+      "get": {
+        "operationId": "getApiMediaGrammarIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical grammar UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "WebP image."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          }
+        },
+        "summary": "Get a grammar illustration",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+          "runtimeConditions": null
+        }
+      },
+      "head": {
+        "operationId": "headApiMediaGrammarIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical grammar UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image headers."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          }
+        },
+        "summary": "Get grammar illustration headers",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+          "runtimeConditions": null
+        }
+      }
+    },
     "/api/media/image-selections": {
       "post": {
         "operationId": "postApiMediaImageSelections",
@@ -22088,7 +22230,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger)",
+          "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validHostedWebPPayload, deps.Logger)",
           "runtimeConditions": null
         }
       }

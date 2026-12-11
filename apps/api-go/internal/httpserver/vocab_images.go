@@ -18,11 +18,15 @@ var vocabImageName = regexp.MustCompile(`^[0-9a-f]{64}\.webp$`)
 
 func validVocabImageFilename(name string) bool { return vocabImageName.MatchString(name) }
 
-func validVocabImagePayload(data []byte) bool {
+func validHostedWebPPayload(data []byte) bool {
 	return vocabart.HasWebPImage(bytes.NewReader(data), int64(len(data)))
 }
 
 func vocabImageDirectory(cfg *config.Config) string {
+	return hostedImageDirectory(cfg, vocabart.DirName)
+}
+
+func hostedImageDirectory(cfg *config.Config, dirname string) string {
 	base := strings.TrimSpace(os.Getenv("MEDIA_BASE_PATH"))
 	if cfg != nil && cfg.MediaBasePath != "" {
 		base = cfg.MediaBasePath
@@ -30,15 +34,18 @@ func vocabImageDirectory(cfg *config.Config) string {
 	if base == "" {
 		base = "/srv/kotobawork/data/media"
 	}
-	return filepath.Join(base, vocabart.DirName)
+	return filepath.Join(base, dirname)
 }
 
 func vocabImageURL(cfg *config.Config, headword string, reading *string) *string {
-	name := vocabart.Filename(headword, reading)
+	return hostedImageURL(cfg, vocabart.DirName, vocabart.Filename(headword, reading))
+}
+
+func hostedImageURL(cfg *config.Config, dirname, name string) *string {
 	if name == "" {
 		return nil
 	}
-	path := filepath.Join(vocabImageDirectory(cfg), name)
+	path := filepath.Join(hostedImageDirectory(cfg, dirname), name)
 	info, err := os.Lstat(path)
 	if err != nil || !info.Mode().IsRegular() || info.Size() <= 0 || info.Size() > kanjiart.MaxServeBytes {
 		return nil
@@ -55,6 +62,6 @@ func vocabImageURL(cfg *config.Config, headword string, reading *string) *string
 	if cfg != nil && cfg.WebPublicURL != "" {
 		origin = strings.TrimRight(cfg.WebPublicURL, "/")
 	}
-	url := origin + vocabImageRoute + "/" + name
+	url := origin + "/api/media/" + dirname + "/" + name
 	return &url
 }

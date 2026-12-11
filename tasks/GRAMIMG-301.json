@@ -1,0 +1,307 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "GRAMIMG-301",
+  "title": "Publish grammar scene images through the existing media volume",
+  "start_head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Asset ingest validates the complete factory ZIP and active grammar identity mapping before writing, reports all excluded IDs, defaults to dry-run, and safely replays."
+      },
+      {
+        "id": "AC2",
+        "text": "Public grammar lists and detail preserve their current JSON and omit optional imageUrl unless the matched WebP exists."
+      },
+      {
+        "id": "AC3",
+        "text": "Hosted grammar image URLs support GET and HEAD with image/webp and reuse existing static media safeguards."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestGrammarSceneIngest",
+      "expect": "ingest must report unknown grammar IDs"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPublicGrammarImageContract",
+      "expect": "imageUrl for installed grammar"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-11T14:10:46.103Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-11T14:10:46.350Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-11T14:10:46.593Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T14:12:26.139Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T14:17:37.477Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-11T14:40:15.016Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-11T14:48:33.179Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-11T14:54:44.939Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-11T14:54:55.736Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-11T14:12:25.880Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarSceneIngest grammar_test.go:38: ingest must report unknown grammar IDs, got exit status 2 flag provided but not defined: -grammar-index Usage of /var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/TestGrammarSceneIngest1538909868/001/asset-ingest: -apply write validated files (defaul…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestGrammarSceneIngest": "ingest must report unknown grammar IDs"
+      },
+      "fingerprint": "fee365e0027a7a6bc8a3e2c159ea3048c2c9ab812d59acc9e3b466781f0ba364"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-11T14:12:38.965Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicGrammarImageContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarSceneIngest grammar_test.go:38: ingest must report unknown grammar IDs, got exit status 2 flag provided but not defined: -grammar-index Usage of /var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/TestGrammarSceneIngest25822050/001/asset-ingest: -apply write validated files (default:…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicGrammarImageContract",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPublicGrammarImageContract === RUN TestPublicGrammarImageContract//api/content/grammar?q=grammar-image-test-ac9b942d-4110-46f2-be50-f442f7d52592 grammar_images_test.go:101: imageUrl for installed grammar = <nil>, want \"https://kiokoto.com/api/media/grammar-illustrations/ac9b942d-4110-46f…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestGrammarSceneIngest": "ingest must report unknown grammar IDs",
+        "go:./internal/httpserver:TestPublicGrammarImageContract": "imageUrl for installed grammar"
+      },
+      "fingerprint": "fee365e0027a7a6bc8a3e2c159ea3048c2c9ab812d59acc9e3b466781f0ba364"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-11T14:17:36.729Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicGrammarImageContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicGrammarImageContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6bc97cc5e8361137efe45c19ae04c0439ae3ff2a5a01dde3ccd558d64988e808"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-11T14:40:14.257Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicGrammarImageContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicGrammarImageContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3dca493f1e3c7eed9e5e1f317576d2a6114c380b89e9817e5944f240d9e3f399"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-11T14:47:47.010Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2758,
+        "executed": 2758,
+        "passed": 2758,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2758 passed, 0 allowed skip(s)",
+      "fingerprint": "8da773b45c63f833378c0d75627e6e296c051f4cc810f2e40d16c3c485599a25"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-11T14:48:32.269Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarSceneIngest)$ ./cmd/asset-ingest",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicGrammarImageContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestGrammarSceneIngest",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicGrammarImageContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "276396b34a4d5557f4d15622374a89585b4f584509653b2847e24a2717f65c26"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-11T14:54:44.131Z",
+      "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2758,
+        "executed": 2758,
+        "passed": 2758,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2758 passed, 0 allowed skip(s)",
+      "fingerprint": "276396b34a4d5557f4d15622374a89585b4f584509653b2847e24a2717f65c26"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-11T14:54:55.720Z",
+    "head": "ef72ce065ce5c49b07c19872c2c882b6b6675ca4",
+    "fingerprint": "276396b34a4d5557f4d15622374a89585b4f584509653b2847e24a2717f65c26",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/grammar.go": "91fe63cf00b2eae87d375f94ed44de8f8950dac9",
+      "apps/api-go/cmd/asset-ingest/grammar_test.go": "5c57c2433bd1677f0d852ea697668f3961fa52fb",
+      "apps/api-go/cmd/asset-ingest/main.go": "b33280c4544d2bbcc2712ff28ac39d5bd9d1b1aa",
+      "apps/api-go/internal/grammarart/identity.go": "0145414916894c52f8c1d3dea0ec0714e3791ebb",
+      "apps/api-go/internal/httpserver/grammar_images.go": "57100c0d93842fd171a2388667ddab5ce05415d0",
+      "apps/api-go/internal/httpserver/grammar_images_test.go": "ffc9c7694a26fb9879b69e3794698df8d83b0a6b",
+      "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go": "ca787edc597a801d2a016987ca1e33858b29df4e",
+      "apps/api-go/internal/httpserver/handler_levels.go": "edbecd84269d09934c277ef7e00e0cfa5ea1e955",
+      "apps/api-go/internal/httpserver/server.go": "85e95460986c399946ae498030b0ef0e9fc0225f",
+      "apps/api-go/internal/httpserver/vocab_images.go": "6dfe41a6df17329e27bf45e75ed03c94766488d3",
+      "docs/api-route-inventory.json": "da7858590940fe83148e86ae9be19160b9488cfc",
+      "docs/openapi.json": "b5e17b9c3fcf3a6346968bb401a1d545da637f65",
+      "docs/plans/grammar-images-2026-12-11/REPORT.md": "cf461426f43f67afc0b235619b119a031600240e"
+    }
+  }
+}

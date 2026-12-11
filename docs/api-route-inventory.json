@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 661,
-  "openAPIOperations": 661,
+  "sourceRegisteredOperations": 663,
+  "openAPIOperations": 663,
   "verifiedContracts": 0,
   "testEvidencedContracts": 14,
-  "sourceOnlyContracts": 647,
-  "unverifiedContracts": 661,
+  "sourceOnlyContracts": 649,
+  "unverifiedContracts": 663,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -239,7 +239,7 @@
       "testEvidencedContracts": 4
     },
     "Media": {
-      "routes": 13,
+      "routes": 15,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -25736,7 +25736,7 @@
     {
       "method": "GET",
       "path": "/api/content/grammar",
-      "handler": "listGrammarHandler(deps.DBPool, deps.Logger)",
+      "handler": "listGrammarHandler(deps.DBPool, deps.Logger, deps.Config)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -25783,7 +25783,7 @@
     {
       "method": "GET",
       "path": "/api/content/grammar/{id}",
-      "handler": "getGrammarDetailHandler(deps.DBPool, deps.Logger)",
+      "handler": "getGrammarDetailHandler(deps.DBPool, deps.Logger, deps.Config)",
       "family": "Content",
       "guards": null,
       "runtimeConditions": [
@@ -32069,6 +32069,92 @@
       }
     },
     {
+      "method": "GET",
+      "path": "/api/media/grammar-illustrations/{filename}",
+      "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/media/grammar-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/media/grammar-illustrations/{filename}",
+      "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "head",
+        "openAPIPath": "/api/media/grammar-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
       "method": "POST",
       "path": "/api/media/image-selections",
       "handler": "selectionHandler",
@@ -32475,7 +32561,7 @@
     {
       "method": "GET",
       "path": "/api/media/vocab-illustrations/{filename}",
-      "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validVocabImagePayload, deps.Logger)",
+      "handler": "getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validHostedWebPPayload, deps.Logger)",
       "family": "Media",
       "guards": null,
       "runtimeConditions": null,

@@ -220,6 +220,15 @@ type levelVocabularyCard struct {
 	ImageURL       *string         `json:"imageUrl"`
 }
 
+type levelGrammarCard struct {
+	ID        string          `json:"id"`
+	Pattern   string          `json:"pattern"`
+	MeaningVi string          `json:"meaningVi"`
+	JLPTLevel *string         `json:"jlptLevel"`
+	Details   json.RawMessage `json:"details"`
+	ImageURL  *string         `json:"imageUrl,omitempty"`
+}
+
 func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
@@ -290,6 +299,12 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = vocabImageURL(cfg, card.Headword, card.Reading)
 					card.AudioURL = audio.WordURL(card.Headword, card.Reading)
+					item = card
+				}
+				if scanErr == nil && kind == "grammar" {
+					var card levelGrammarCard
+					scanErr = json.Unmarshal(raw, &card)
+					card.ImageURL = grammarImageURL(cfg, card.ID)
 					item = card
 				}
 			}
