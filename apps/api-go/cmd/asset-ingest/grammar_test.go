@@ -136,9 +136,15 @@ func sceneTestZIP(t *testing.T, dir, kind, batch string, count int, itemID func(
 	if change != nil {
 		items = change(items)
 	}
+	flagged := 0
+	for _, item := range items {
+		if item.QC == "FLAGGED_REVIEW" {
+			flagged++
+		}
+	}
 	manifest, err := json.Marshal(map[string]any{
 		"batchId": batch, "totalCount": count, "completedCount": len(items),
-		"passCount": len(items), "flaggedCount": 0, "items": items,
+		"passCount": len(items) - flagged, "flaggedCount": flagged, "items": items,
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -231,4 +237,98 @@ func TestExampleSceneIngest(t *testing.T) {
 		t.Fatalf("canonical UUID file is missing or differs from source: %v", err)
 	}
 	expect(t, zipPath, "entries=2162 unique=2161 unmatched=1 pending=0 apply=true", true, "-example-missing", "2161", "-apply")
+}
+
+func TestIncludeFlaggedScenes(t *testing.T) {
+	dir := t.TempDir()
+	binary := filepath.Join(dir, "asset-ingest")
+	if out, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build asset-ingest: %v\n%s", err, out)
+	}
+	for _, tc := range []struct {
+		kind  string
+		count int
+	}{
+		{"grammar", 2163},
+		{"example", 2161},
+	} {
+		t.Run(tc.kind, func(t *testing.T) {
+			batch := tc.kind + "-scenes-20261210"
+			itemID := func(i int) string { return fmt.Sprintf("%s-n%d-%d", tc.kind, i%5+1, i) }
+			fixture := func(qc string) string {
+				return sceneTestZIP(t, t.TempDir(), tc.kind, batch, tc.count, itemID, func(items []imageResult) []imageResult {
+					items[0].QC = qc
+					return items
+				})
+			}
+			target := filepath.Join(t.TempDir(), "media")
+			index := filepath.Join(t.TempDir(), "active-grammar.tsv")
+			var rows strings.Builder
+			for i := 1; i <= tc.count; i++ {
+				fmt.Fprintf(&rows, "%d\t00000000-0000-4000-8000-%012d\n", i, i)
+			}
+			if err := os.WriteFile(index, []byte(rows.String()), 0600); err != nil {
+				t.Fatal(err)
+			}
+			run := func(zipPath string, options ...string) (string, error) {
+				args := []string{"-zip", zipPath, "-target", target, "-" + tc.kind + "-index", index, "-apply"}
+				out, err := exec.Command(binary, append(args, options...)...).CombinedOutput()
+				return string(out), err
+			}
+			readRegistry := func(suffix string) sceneRegistry {
+				t.Helper()
+				data, err := os.ReadFile(filepath.Join(target, batch+suffix))
+				if err != nil {
+					t.Fatal(err)
+				}
+				var registry sceneRegistry
+				if err := json.Unmarshal(data, &registry); err != nil {
+					t.Fatal(err)
+				}
+				return registry
+			}
+			zipPath := fixture("FLAGGED_REVIEW")
+			const uuid = "00000000-0000-4000-8000-000000000001"
+			name := uuid + ".webp"
+			imagePath := filepath.Join(target, name)
+			out, err := run(zipPath)
+			if err != nil || !strings.Contains(out, fmt.Sprintf("publishable=%d flagged=1", tc.count-1)) {
+				t.Fatalf("default ingest = %v\n%s", err, out)
+			}
+			if _, err := os.Stat(imagePath); !os.IsNotExist(err) {
+				t.Fatalf("default ingest must withhold flagged scene, stat error = %v", err)
+			}
+			for _, entry := range readRegistry(".registry.json").Entries {
+				if entry.File == name || entry.QC == "FLAGGED_REVIEW" {
+					t.Fatalf("default registry includes flagged scene: %+v", entry)
+				}
+			}
+			out, err = run(zipPath, "-include-flagged")
+			if err != nil || !strings.Contains(out, fmt.Sprintf("publishable=%d flagged=1", tc.count)) || strings.Contains(out, "withheld by factory QC") {
+				t.Fatalf("opt-in ingest = %v\n%s", err, out)
+			}
+			data, err := os.ReadFile(imagePath)
+			if err != nil || hex.EncodeToString(data) != grammarFixtureWebP {
+				t.Fatalf("opt-in WebP is missing or differs from source: %v", err)
+			}
+			registry := readRegistry(".include-flagged.registry.json")
+			if len(registry.Entries) != tc.count {
+				t.Fatalf("opt-in registry has %d entries, want %d", len(registry.Entries), tc.count)
+			}
+			if entry := registry.Entries[0]; entry.File != name || entry.GrammarID != uuid || entry.ID != itemID(1) || entry.QC != "FLAGGED_REVIEW" {
+				t.Fatalf("opt-in registry does not preserve flagged scene provenance: %+v", entry)
+			}
+			out, err = run(zipPath, "-include-flagged")
+			if err != nil || !strings.Contains(out, "pending=0") {
+				t.Fatalf("replayed opt-in ingest = %v\n%s", err, out)
+			}
+			unknownZIP := fixture("UNKNOWN")
+			for _, option := range []string{"-include-flagged=false", "-include-flagged"} {
+				out, err := run(unknownZIP, option)
+				if err == nil || !strings.Contains(out, `unrecognized QC status "UNKNOWN"`) {
+					t.Fatalf("ingest with %s must reject unknown QC, got %v\n%s", option, err, out)
+				}
+			}
+		})
+	}
 }

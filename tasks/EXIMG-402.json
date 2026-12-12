@@ -1,0 +1,166 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "EXIMG-402",
+  "title": "Publish flagged scene illustrations on explicit opt-in",
+  "start_head": "0af87022b02d0ca1086520649b73f72e7a42939d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "With -include-flagged, publish mapped FLAGGED_REVIEW grammar and example WebPs and record their original QC status in provenance, including when the default ingest has run."
+      },
+      {
+        "id": "AC2",
+        "text": "By default FLAGGED_REVIEW scenes are withheld. Flagged counts, QC totals validation, and rejection of unknown QC values are preserved."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestIncludeFlaggedScenes",
+      "expect": "flag provided but not defined: -include-flagged"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-12T09:08:36.824Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-12T09:08:59.240Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-12T09:08:59.645Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-12T09:09:58.193Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-12T09:10:49.344Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-12T09:21:03.962Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-12T09:21:10.786Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-12T09:09:57.926Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIncludeFlaggedScenes)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestIncludeFlaggedScenes",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestIncludeFlaggedScenes === RUN TestIncludeFlaggedScenes/grammar grammar_test.go:308: opt-in ingest = exit status 2 flag provided but not defined: -include-flagged Usage of /var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/TestIncludeFlaggedScenes1933984677/001/asset-ingest: -apply write val…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestIncludeFlaggedScenes": "flag provided but not defined: -include-flagged"
+      },
+      "fingerprint": "f37a19fc3fb900e076b3fb03d8c392ab8d58b67d281de3c9a8f1a9e6eb13916c"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-12T09:10:48.937Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestIncludeFlaggedScenes)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestIncludeFlaggedScenes",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "078eaebba92a0c42bdcbf5565344f5afeffdd246fae2d3973a1da7e5c8351aaa"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-12T09:21:02.948Z",
+      "head": "0af87022b02d0ca1086520649b73f72e7a42939d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2766,
+        "executed": 2766,
+        "passed": 2766,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2766 passed, 0 allowed skip(s)",
+      "fingerprint": "078eaebba92a0c42bdcbf5565344f5afeffdd246fae2d3973a1da7e5c8351aaa"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-12T09:21:10.760Z",
+    "head": "0af87022b02d0ca1086520649b73f72e7a42939d",
+    "fingerprint": "078eaebba92a0c42bdcbf5565344f5afeffdd246fae2d3973a1da7e5c8351aaa",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/grammar.go": "db1acc1e8e7ae63af2da35b20a28b71f00e6d480",
+      "apps/api-go/cmd/asset-ingest/grammar_test.go": "c4e61de22eb3ca6ac0dac84da7c21ada490eae4b",
+      "apps/api-go/cmd/asset-ingest/main.go": "4ccd9615171e26d8c9f20c0dd4fa2353f16e1d90",
+      "docs/plans/example-images-2026-12-12/REPORT.md": "87a9846a443af965a3b3aa01b9d24043a7374448"
+    }
+  }
+}

@@ -51,6 +51,7 @@ func main() {
 	grammarMissing := flag.String("grammar-missing", "", "comma-separated reviewed grammar IDs absent from the active index")
 	exampleIndex := flag.String("example-index", "", "active grammar source key and UUID TSV for example scenes (use - for stdin)")
 	exampleMissing := flag.String("example-missing", "", "comma-separated reviewed example source keys absent from the active index")
+	includeFlagged := flag.Bool("include-flagged", false, "include FLAGGED_REVIEW grammar and example scenes")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
 	if *archive == "" || *target == "" ||
@@ -65,13 +66,13 @@ func main() {
 	if *exampleIndex != "" {
 		kind, index, missing = exampleScenes, *exampleIndex, *exampleMissing
 	}
-	if err := ingest(*archive, *vocab, *target, kind, index, missing, *apply); err != nil {
+	if err := ingest(*archive, *vocab, *target, kind, index, missing, *includeFlagged, *apply); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func ingest(archive, vocab, target string, kind sceneKind, index, missing string, apply bool) error {
+func ingest(archive, vocab, target string, kind sceneKind, index, missing string, includeFlagged, apply bool) error {
 	z, err := zip.OpenReader(archive)
 	if err != nil {
 		return err
@@ -87,7 +88,7 @@ func ingest(archive, vocab, target string, kind sceneKind, index, missing string
 	var assets []asset
 	switch {
 	case index != "":
-		assets, err = sceneAssets(kind, members, index, missing)
+		assets, err = sceneAssets(kind, members, index, missing, includeFlagged)
 	case vocab != "":
 		assets, err = imageAssets(members, vocab)
 	default:

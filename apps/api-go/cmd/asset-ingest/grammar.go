@@ -48,7 +48,7 @@ type sceneRegistry struct {
 	Entries        []sceneRegistryEntry `json:"entries"`
 }
 
-func sceneAssets(kind sceneKind, members map[string]*zip.File, indexPath, reviewedMissing string) ([]asset, error) {
+func sceneAssets(kind sceneKind, members map[string]*zip.File, indexPath, reviewedMissing string, includeFlagged bool) ([]asset, error) {
 	raw, err := readMember(members["results_manifest.json"], 16<<20)
 	if err != nil {
 		return nil, fmt.Errorf("read results_manifest.json: %w", err)
@@ -84,10 +84,10 @@ func sceneAssets(kind sceneKind, members map[string]*zip.File, indexPath, review
 			expectedMissing[key] = true
 		}
 	}
-	return mapScenes(kind, manifest, members, index, expectedMissing, sha256.Sum256(raw))
+	return mapScenes(kind, manifest, members, index, expectedMissing, sha256.Sum256(raw), includeFlagged)
 }
 
-func mapScenes(kind sceneKind, manifest sceneManifest, members map[string]*zip.File, index map[string]string, expectedMissing map[string]bool, digest [sha256.Size]byte) ([]asset, error) {
+func mapScenes(kind sceneKind, manifest sceneManifest, members map[string]*zip.File, index map[string]string, expectedMissing map[string]bool, digest [sha256.Size]byte, includeFlagged bool) ([]asset, error) {
 	registry := sceneRegistry{Batch: manifest.Batch, License: "Kiokoto Original (All Rights Reserved)", ManifestSHA256: fmt.Sprintf("%x", digest)}
 	assets := make([]asset, 0, len(manifest.Items)+1)
 	seenKeys, seenIDs, imageMembers := make(map[string]bool), make(map[string]bool), make(map[string]bool)
@@ -119,15 +119,17 @@ func mapScenes(kind sceneKind, manifest sceneManifest, members map[string]*zip.F
 		switch item.QC {
 		case "PASS", "PASS_RETRY":
 			pass++
-			if id != "" {
-				entry.name = grammarart.Filename(id)
-				registry.Entries = append(registry.Entries, sceneRegistryEntry{GrammarID: id, File: entry.name, imageResult: item})
-			}
 		case "FLAGGED_REVIEW":
 			flagged++
-			fmt.Printf("%s item withheld by factory QC: %q\n", kind, item.ID)
+			if !includeFlagged {
+				fmt.Printf("%s item withheld by factory QC: %q\n", kind, item.ID)
+			}
 		default:
 			return nil, fmt.Errorf("unrecognized QC status %q for %s item %q", item.QC, kind, item.ID)
+		}
+		if id != "" && (item.QC != "FLAGGED_REVIEW" || includeFlagged) {
+			entry.name = grammarart.Filename(id)
+			registry.Entries = append(registry.Entries, sceneRegistryEntry{GrammarID: id, File: entry.name, imageResult: item})
 		}
 		assets = append(assets, entry)
 	}
@@ -152,7 +154,12 @@ func mapScenes(kind sceneKind, manifest sceneManifest, members map[string]*zip.F
 	if err != nil {
 		return nil, fmt.Errorf("encode %s image provenance: %w", kind, err)
 	}
-	provenance := asset{member: fmt.Sprintf("generated %s scene provenance", kind), name: manifest.Batch + ".registry.json",
+	registryName := manifest.Batch + ".registry.json"
+	if includeFlagged {
+		// Keep the opt-in provenance alongside any registry from the default ingest.
+		registryName = manifest.Batch + ".include-flagged.registry.json"
+	}
+	provenance := asset{member: fmt.Sprintf("generated %s scene provenance", kind), name: registryName,
 		generated: data, max: 16 << 20, validate: json.Valid}
 	return append([]asset{provenance}, assets...), nil
 }

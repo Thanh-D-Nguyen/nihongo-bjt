@@ -18,6 +18,12 @@ FlashcardApp decodes the optional scene URL on grammar detail and level grammar 
 
 ## Coordinator ingest
 
+### Flagged scenes
+
+The owner approved the 780 `FLAGGED_REVIEW` rows for inclusion. Pass `-include-flagged` to publish mapped flagged scenes in either example or grammar mode. Their original QC status stays in the registry and the `flagged` log count, and the CLI still validates manifest QC totals and the reviewed missing list. The default CLI run withholds flagged scenes.
+
+The opt-in example run writes `example-scenes-20261210.include-flagged.registry.json` alongside the existing registry. It reuses matching WebPs from the previous ingest and rejects conflicting files. Review `publishable`, `flagged`, `missing`, and `pending` on the dry run before applying.
+
 After deploying the new binary, stage the Drive package **example-scenes-20261210/complete.zip** in **/srv/kotobawork/data/media/staging/example-scenes-20261210/complete.zip** and keep a local copy of that same ZIP. The function below follows **ingest-grammar.sh**, including the same active grammar provenance query and API container. It intersects the 14 reviewed production absences with the actual example manifest. The example lot has two fewer rows than the grammar lot, so the grammar missing list should not be passed through unchanged. The Go preflight will reject any drift from the resulting set.
 
 ```bash
@@ -58,7 +64,7 @@ if [[ $mode == apply ]]; then set -- -apply; fi
 printf '%s\n' "$index" | docker exec -i oci-api-1 /app/asset-ingest \
   -zip /srv/kotobawork/data/media/staging/example-scenes-20261210/complete.zip \
   -target /srv/kotobawork/data/media/example-illustrations \
-  -example-index - -example-missing "$missing" "$@"
+  -example-index - -example-missing "$missing" -include-flagged "$@"
 REMOTE
 }
 ```
@@ -123,6 +129,7 @@ The two fixture screenshots are **/tmp/fc-example-img-evidence/grammar-with-exam
 
 ## NOT_VERIFIED
 
+- Production dry run and apply with `-include-flagged` (coordinator).
 - Real example ZIP and production ingestion, including publishable counts and the exact missing-list intersection.
 - Live API and media responses after deployment.
 - Physical iOS device rendering.
