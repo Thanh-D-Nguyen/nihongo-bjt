@@ -40,7 +40,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -66,6 +66,16 @@
       "state": "VERIFYING",
       "at": "2026-12-12T13:57:19.306Z",
       "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-12T15:03:47.654Z",
+      "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-12T15:04:45.043Z",
+      "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5"
     }
   ],
   "evidence": [
@@ -125,7 +135,96 @@
       "accounting": null,
       "message": "suite produced no execution accounting",
       "fingerprint": "8d1e0ed81a7e300ee27eeb82812377065f45f0c9b891a1840fe569364224acb8"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-12T14:46:34.825Z",
+      "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicExampleSentenceImageRoute)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPublicExampleSentenceImageRoute",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "61f722f2678df2c43adc3aee0ad2a7ef449b4e3f55c8c4afc3e0bd921eca41a8"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-12T14:52:15.707Z",
+      "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2768,
+        "executed": 2768,
+        "passed": 2767,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "61f722f2678df2c43adc3aee0ad2a7ef449b4e3f55c8c4afc3e0bd921eca41a8"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-12T15:03:47.036Z",
+      "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2768,
+        "executed": 2768,
+        "passed": 2768,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2768 passed, 0 allowed skip(s)",
+      "fingerprint": "61f722f2678df2c43adc3aee0ad2a7ef449b4e3f55c8c4afc3e0bd921eca41a8"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-12T15:04:45.026Z",
+    "head": "4973f5a2d3aa4cf7970f782df3a4e3bc4375aef5",
+    "fingerprint": "61f722f2678df2c43adc3aee0ad2a7ef449b4e3f55c8c4afc3e0bd921eca41a8",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+      ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef",
+      "apps/api-go/internal/httpserver/example_sentence_images_test.go": "0e3c2e815e81444956f849e74851e81fe97d74a1",
+      "apps/api-go/internal/httpserver/grammar_images.go": "4ff90921007ca0781eaa52ad9aa72b36a33611af",
+      "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go": "f7dcef063af8e229dd67d71c4915809f220cf034",
+      "apps/api-go/internal/httpserver/handler_search.go": "c77ccc96d5f3f9e79d83b3b769b6201d0e4a8d3c",
+      "apps/api-go/internal/httpserver/handler_tts_audio_test.go": "aeab0a129c90839819efbea93a5f6ddea263b3a7",
+      "apps/api-go/internal/httpserver/server.go": "4327db3b2cfc87b45b1b02a41d19ff0f3306cdf5",
+      "docs/api-route-inventory.json": "f9ebeef74a887b25c81c4bb9ba20f091371dad54",
+      "docs/openapi.json": "3f083abd60e296dfaf800debd180e1e7ebbdc351"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }
