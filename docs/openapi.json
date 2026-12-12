@@ -724,6 +724,44 @@
       },
       "LexemeSense": {
         "properties": {
+          "exampleLinks": {
+            "items": {
+              "properties": {
+                "exampleSentence": {
+                  "properties": {
+                    "id": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "imageUrl": {
+                      "description": "Hosted WebP illustration for this exact sentence, when published.",
+                      "format": "uri-reference",
+                      "type": "string"
+                    },
+                    "japaneseText": {
+                      "type": "string"
+                    },
+                    "reading": {
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "translationVi": {
+                      "nullable": true,
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "japaneseText"
+                  ],
+                  "type": "object"
+                }
+              },
+              "type": "object"
+            },
+            "nullable": true,
+            "type": "array"
+          },
           "glossVi": {
             "type": "string"
           },
@@ -748,6 +786,12 @@
           },
           "id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "imageUrl": {
+            "description": "Hosted vocabulary illustration for the exact headword and reading, when published.",
+            "format": "uri-reference",
+            "nullable": true,
             "type": "string"
           },
           "jlptLevel": {
@@ -1615,6 +1659,11 @@
           },
           "id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "imageUrl": {
+            "description": "Hosted WebP illustration for an example result, when published.",
+            "format": "uri-reference",
             "type": "string"
           },
           "jlptLevel": {
@@ -21922,7 +21971,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+          "handler": "getUUIDIllustrationHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
           "runtimeConditions": null
         }
       },
@@ -21961,7 +22010,101 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+          "handler": "getUUIDIllustrationHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+          "runtimeConditions": null
+        }
+      }
+    },
+    "/api/media/example-sentence-illustrations/{filename}": {
+      "get": {
+        "operationId": "getApiMediaExampleSentenceIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical example sentence UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "WebP image."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          },
+          "422": {
+            "description": "Published file is not a valid bounded WebP illustration."
+          }
+        },
+        "summary": "Get an example sentence illustration",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getUUIDIllustrationHandler(deps.Config, exampleSentenceIllustrationDir, deps.Logger)",
+          "runtimeConditions": null
+        }
+      },
+      "head": {
+        "operationId": "headApiMediaExampleSentenceIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical example sentence UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image headers."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          },
+          "422": {
+            "description": "Published file is not a valid bounded WebP illustration."
+          }
+        },
+        "summary": "Get example sentence illustration headers",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getUUIDIllustrationHandler(deps.Config, exampleSentenceIllustrationDir, deps.Logger)",
           "runtimeConditions": null
         }
       }
@@ -22010,7 +22153,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
+          "handler": "getUUIDIllustrationHandler(deps.Config, grammarart.DirName, deps.Logger)",
           "runtimeConditions": null
         }
       },
@@ -22049,7 +22192,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
+          "handler": "getUUIDIllustrationHandler(deps.Config, grammarart.DirName, deps.Logger)",
           "runtimeConditions": null
         }
       }

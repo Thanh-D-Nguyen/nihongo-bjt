@@ -35,7 +35,7 @@ func searchHandler(
 	return searchHandlerWithConfig(db, searchClient, nil, logger)
 }
 
-// searchHandlerWithConfig also attaches hosted TTS clip URLs to example results.
+// searchHandlerWithConfig attaches hosted audio and illustrations to example results.
 func searchHandlerWithConfig(
 	db *pgxpool.Pool,
 	searchClient *search.Client,
@@ -122,8 +122,25 @@ func searchHandlerWithConfig(
 
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
-		_ = json.NewEncoder(w).Encode(resp.Results)
+		_ = json.NewEncoder(w).Encode(withExampleSearchImages(cfg, resp.Results))
 	}
+}
+
+// Only the API's hosted media collection can supply an illustration URL.
+type publicSearchResult struct {
+	search.SearchResult
+	ImageURL *string `json:"imageUrl,omitempty"`
+}
+
+func withExampleSearchImages(cfg *config.Config, results []search.SearchResult) []publicSearchResult {
+	public := make([]publicSearchResult, len(results))
+	for i, result := range results {
+		public[i].SearchResult = result
+		if result.Kind == "example" {
+			public[i].ImageURL = sentenceIllustrationURL(cfg, result.ID)
+		}
+	}
+	return public
 }
 
 func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]search.SearchResult) error {

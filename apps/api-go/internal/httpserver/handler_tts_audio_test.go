@@ -136,7 +136,7 @@ func TestKanjiDetailEmitsHostedReadingAndExampleAudio(t *testing.T) {
 	}
 }
 
-func TestLexemeDetailEmitsHostedWordAndSentenceAudio(t *testing.T) {
+func TestLexemeDetailEmitsHostedWordAndSentenceMedia(t *testing.T) {
 	db := testPool(t)
 	ctx := context.Background()
 	audioDir := t.TempDir()
@@ -176,9 +176,12 @@ func TestLexemeDetailEmitsHostedWordAndSentenceAudio(t *testing.T) {
 
 	wordURL := hostClip(t, audioDir, "たべる")
 	sentenceURL := hostClip(t, audioDir, "たべるな。")
+	cfg := &config.Config{MediaBasePath: t.TempDir(), WebPublicURL: "https://kiokoto.com"}
+	publishTestExampleSentenceImage(t, cfg, kanaSentenceID)
+	imageURL := cfg.WebPublicURL + exampleSentenceImageTestRoute + kanaSentenceID + ".webp"
 
 	w := httptest.NewRecorder()
-	getLexemeDetailHandler(db, testLogger())(w, httptest.NewRequest(http.MethodGet, "/api/content/lexemes/"+lexemeID, nil))
+	getLexemeDetailHandlerWithConfig(db, cfg, testLogger())(w, httptest.NewRequest(http.MethodGet, "/api/content/lexemes/"+lexemeID, nil))
 	if w.Code != http.StatusOK {
 		t.Fatalf("status=%d body=%s", w.Code, w.Body.String())
 	}
@@ -205,6 +208,12 @@ func TestLexemeDetailEmitsHostedWordAndSentenceAudio(t *testing.T) {
 	}
 	if _, exists := links[1].ExampleSentence["audioUrl"]; exists {
 		t.Fatalf("sentence without kana reading must omit audioUrl: %v", links[1].ExampleSentence)
+	}
+	if got := links[0].ExampleSentence["imageUrl"]; got != imageURL {
+		t.Errorf("linked sentence imageUrl = %v, want %q", got, imageURL)
+	}
+	if _, exists := links[1].ExampleSentence["imageUrl"]; exists {
+		t.Errorf("sentence without published art must omit imageUrl: %v", links[1].ExampleSentence)
 	}
 }
 

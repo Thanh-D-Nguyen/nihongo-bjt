@@ -1,0 +1,131 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "FCEX-1201",
+  "title": "Expose published example-sentence images to dictionary and study",
+  "start_head": "271e408b0c05f812d3c38232c0d694216059cec1",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A valid WebP stored by the exact canonical sentence UUID is served over GET and HEAD and linked in both public iOS API responses."
+      },
+      {
+        "id": "AC2",
+        "text": "Absent, corrupt or grammar-only media leaves the sentence imageUrl absent."
+      }
+    ],
+    "expected_behavior": "A canonical sentence with a valid published image has an optional imageUrl in both responses.",
+    "observed_behavior": "Linked lexeme examples and example search omit published sentence illustration URLs.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPublicExampleSentenceImageRoute",
+      "expect": "published sentence image: GET = HTTP 404"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-12T13:52:11.974Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-12T13:52:34.554Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-12T13:52:46.478Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-12T13:54:15.146Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-12T13:57:19.306Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-12T13:54:14.970Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicExampleSentenceImageRoute)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPublicExampleSentenceImageRoute",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPublicExampleSentenceImageRoute example_sentence_images_test.go:49: published sentence image: GET = HTTP 404 \"text/plain; charset=utf-8\", want 200 image/webp example_sentence_images_test.go:52: unexpected GET body length: 19 example_sentence_images_test.go:49: published sentence image: H…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestPublicExampleSentenceImageRoute": "published sentence image: GET = HTTP 404"
+      },
+      "fingerprint": "d65602e40f16ef3ea1f85ecb2af888aa2886e1e6ebce40608fa394ebda1c2b15"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-12T13:57:18.165Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicExampleSentenceImageRoute)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPublicExampleSentenceImageRoute",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8d1e0ed81a7e300ee27eeb82812377065f45f0c9b891a1840fe569364224acb8"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-12T13:58:00.890Z",
+      "head": "271e408b0c05f812d3c38232c0d694216059cec1",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "8d1e0ed81a7e300ee27eeb82812377065f45f0c9b891a1840fe569364224acb8"
+    }
+  ],
+  "closed": null
+}

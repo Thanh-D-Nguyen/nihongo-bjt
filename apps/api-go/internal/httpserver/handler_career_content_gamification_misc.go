@@ -273,8 +273,8 @@ func getLexemeDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 	return getLexemeDetailHandlerWithConfig(db, nil, logger)
 }
 
-// getLexemeDetailHandlerWithConfig adds hosted TTS clip URLs (audioUrl) for the
-// lexeme and its example sentences; a nil cfg falls back to env settings.
+// getLexemeDetailHandlerWithConfig resolves hosted media for the lexeme and
+// its linked examples; a nil cfg falls back to env settings.
 func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		id := extractPathParam(r.URL.Path, "lexemes", 1)
@@ -289,6 +289,7 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 			Reading       *string `json:"reading"`
 			TranslationVi *string `json:"translationVi"`
 			AudioURL      *string `json:"audioUrl,omitempty"`
+			ImageURL      *string `json:"imageUrl,omitempty"`
 		}
 		type ExampleLink struct {
 			ExampleSentence *ExampleSentence `json:"exampleSentence"`
@@ -379,6 +380,7 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 					return
 				}
 				example.AudioURL = audio.SentenceURL(example.JapaneseText, example.Reading)
+				example.ImageURL = sentenceIllustrationURL(cfg, example.ID)
 				s.ExampleLinks = append(s.ExampleLinks, ExampleLink{ExampleSentence: &example})
 			}
 			if err := eRows.Err(); err != nil {

@@ -300,10 +300,12 @@ func NewRouter(deps Dependencies) http.Handler {
 	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/tts-audio/{filename}", getTTSAudioHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validHostedWebPPayload, deps.Logger))
-	r.Get("/api/media/grammar-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger))
-	r.Method(http.MethodHead, "/api/media/grammar-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger))
-	r.Get("/api/media/example-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
-	r.Method(http.MethodHead, "/api/media/example-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
+	r.Get("/api/media/grammar-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, grammarart.DirName, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/grammar-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, grammarart.DirName, deps.Logger))
+	r.Get("/api/media/example-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/example-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
+	r.Get("/api/media/example-sentence-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, exampleSentenceIllustrationDir, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/example-sentence-illustrations/{filename}", getUUIDIllustrationHandler(deps.Config, exampleSentenceIllustrationDir, deps.Logger))
 
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler
