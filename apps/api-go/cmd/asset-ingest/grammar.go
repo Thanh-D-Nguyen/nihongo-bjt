@@ -19,9 +19,11 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/kanjiart"
 )
 
+type sceneKind string
+
 const (
-	grammarSceneBatch = "grammar-scenes-20261210"
-	grammarSceneCount = 2163
+	grammarScenes sceneKind = "grammar"
+	exampleScenes sceneKind = "example"
 )
 
 type sceneManifest struct {
@@ -46,7 +48,7 @@ type sceneRegistry struct {
 	Entries        []sceneRegistryEntry `json:"entries"`
 }
 
-func grammarSceneAssets(members map[string]*zip.File, indexPath, reviewedMissing string) ([]asset, error) {
+func sceneAssets(kind sceneKind, members map[string]*zip.File, indexPath, reviewedMissing string) ([]asset, error) {
 	raw, err := readMember(members["results_manifest.json"], 16<<20)
 	if err != nil {
 		return nil, fmt.Errorf("read results_manifest.json: %w", err)
@@ -55,10 +57,15 @@ func grammarSceneAssets(members map[string]*zip.File, indexPath, reviewedMissing
 	if err := json.Unmarshal(raw, &manifest); err != nil {
 		return nil, fmt.Errorf("decode results_manifest.json: %w", err)
 	}
-	if manifest.Batch != grammarSceneBatch || manifest.Total != grammarSceneCount ||
-		manifest.Completed != grammarSceneCount || len(manifest.Items) != grammarSceneCount {
+	batch := string(kind) + "-scenes-20261210"
+	count := 2163
+	if kind == exampleScenes {
+		count = 2161
+	}
+	if manifest.Batch != batch || manifest.Total != count ||
+		manifest.Completed != count || len(manifest.Items) != count {
 		return nil, fmt.Errorf("expected %d completed images for %s, got batch=%q total=%d completed=%d rows=%d",
-			grammarSceneCount, grammarSceneBatch, manifest.Batch, manifest.Total, manifest.Completed, len(manifest.Items))
+			count, batch, manifest.Batch, manifest.Total, manifest.Completed, len(manifest.Items))
 	}
 	index, err := loadGrammarIndex(indexPath)
 	if err != nil {
@@ -68,34 +75,37 @@ func grammarSceneAssets(members map[string]*zip.File, indexPath, reviewedMissing
 	if reviewedMissing != "" {
 		for _, entry := range strings.Split(reviewedMissing, ",") {
 			key := grammarItemKey(entry)
+			if kind == exampleScenes {
+				key = grammarSourceNumber(entry)
+			}
 			if key == "" || expectedMissing[key] {
-				return nil, fmt.Errorf("invalid or duplicate reviewed missing grammar ID %q", entry)
+				return nil, fmt.Errorf("invalid or duplicate reviewed missing %s ID %q", kind, entry)
 			}
 			expectedMissing[key] = true
 		}
 	}
-	return mapGrammarScenes(manifest, members, index, expectedMissing, sha256.Sum256(raw))
+	return mapScenes(kind, manifest, members, index, expectedMissing, sha256.Sum256(raw))
 }
 
-func mapGrammarScenes(manifest sceneManifest, members map[string]*zip.File, index map[string]string, expectedMissing map[string]bool, digest [sha256.Size]byte) ([]asset, error) {
+func mapScenes(kind sceneKind, manifest sceneManifest, members map[string]*zip.File, index map[string]string, expectedMissing map[string]bool, digest [sha256.Size]byte) ([]asset, error) {
 	registry := sceneRegistry{Batch: manifest.Batch, License: "Kiokoto Original (All Rights Reserved)", ManifestSHA256: fmt.Sprintf("%x", digest)}
 	assets := make([]asset, 0, len(manifest.Items)+1)
 	seenKeys, seenIDs, imageMembers := make(map[string]bool), make(map[string]bool), make(map[string]bool)
 	missing := make(map[string]bool)
 	pass, flagged := 0, 0
 	for _, item := range manifest.Items {
-		key := grammarItemKey(item.ID)
+		key := kind.itemKey(item.ID)
 		if key == "" {
-			return nil, fmt.Errorf("unrecognized grammar item ID %q", item.ID)
+			return nil, fmt.Errorf("unrecognized %s item ID %q", kind, item.ID)
 		}
 		id := index[key]
 		if seenKeys[key] || (id != "" && seenIDs[id]) {
-			return nil, fmt.Errorf("duplicate grammar item or target UUID: %q", item.ID)
+			return nil, fmt.Errorf("duplicate %s item or target UUID: %q", kind, item.ID)
 		}
 		seenKeys[key] = true
 		if id == "" {
 			missing[key] = true
-			fmt.Printf("unknown or inactive grammar item: %q\n", item.ID)
+			fmt.Printf("unknown or inactive %s item: %q\n", kind, item.ID)
 		} else {
 			seenIDs[id] = true
 		}
@@ -115,34 +125,34 @@ func mapGrammarScenes(manifest sceneManifest, members map[string]*zip.File, inde
 			}
 		case "FLAGGED_REVIEW":
 			flagged++
-			fmt.Printf("grammar item withheld by factory QC: %q\n", item.ID)
+			fmt.Printf("%s item withheld by factory QC: %q\n", kind, item.ID)
 		default:
-			return nil, fmt.Errorf("unrecognized QC status %q for grammar item %q", item.QC, item.ID)
+			return nil, fmt.Errorf("unrecognized QC status %q for %s item %q", item.QC, kind, item.ID)
 		}
 		assets = append(assets, entry)
 	}
 	if pass != manifest.Pass || flagged != manifest.Flagged {
-		return nil, fmt.Errorf("grammar manifest QC totals differ: observed %d approved, %d flagged", pass, flagged)
+		return nil, fmt.Errorf("%s manifest QC totals differ: observed %d approved, %d flagged", kind, pass, flagged)
 	}
 	if !maps.Equal(missing, expectedMissing) {
-		return nil, fmt.Errorf("missing IDs differ from -grammar-missing: unreviewed=%v not-missing=%v",
+		return nil, fmt.Errorf("missing IDs differ from -%s-missing: unreviewed=%v not-missing=%v", kind,
 			keysOnlyIn(missing, expectedMissing), keysOnlyIn(expectedMissing, missing))
 	}
 	if len(registry.Entries) == 0 {
-		return nil, fmt.Errorf("no approved grammar images mapped to active content")
+		return nil, fmt.Errorf("no approved %s images mapped to active content", kind)
 	}
 	for name, file := range members {
 		if strings.HasPrefix(name, "images/") && !file.FileInfo().IsDir() && !imageMembers[name] {
 			return nil, fmt.Errorf("unlisted image ZIP member %q", name)
 		}
 	}
-	fmt.Printf("grammar rows=%d matched=%d publishable=%d flagged=%d missing=%d\n",
-		len(manifest.Items), len(seenIDs), len(registry.Entries), flagged, len(missing))
+	fmt.Printf("%s rows=%d matched=%d publishable=%d flagged=%d missing=%d\n",
+		kind, len(manifest.Items), len(seenIDs), len(registry.Entries), flagged, len(missing))
 	data, err := json.MarshalIndent(registry, "", "  ")
 	if err != nil {
-		return nil, fmt.Errorf("encode grammar image provenance: %w", err)
+		return nil, fmt.Errorf("encode %s image provenance: %w", kind, err)
 	}
-	provenance := asset{member: "generated grammar scene provenance", name: manifest.Batch + ".registry.json",
+	provenance := asset{member: fmt.Sprintf("generated %s scene provenance", kind), name: manifest.Batch + ".registry.json",
 		generated: data, max: 16 << 20, validate: json.Valid}
 	return append([]asset{provenance}, assets...), nil
 }
@@ -168,6 +178,18 @@ func validScenePath(item imageResult) bool {
 // grammarLevelItemID matches the image factory item ID
 // grammar-n<JLPT level>-<source key>; the source key is the captured number.
 var grammarLevelItemID = regexp.MustCompile(`^grammar-n[1-5]-([0-9]+)$`)
+
+var exampleLevelItemID = regexp.MustCompile(`^example-n[1-5]-([0-9]+)$`)
+
+func (kind sceneKind) itemKey(id string) string {
+	if kind == grammarScenes {
+		return grammarItemKey(id)
+	}
+	if match := exampleLevelItemID.FindStringSubmatch(id); match != nil {
+		return grammarSourceNumber(match[1])
+	}
+	return ""
+}
 
 // grammarItemKey returns the index key for a factory item ID: the numeric
 // source key for grammar-n<level>-<n>, <n> or grammar-<n>, or the canonical

@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 663,
-  "openAPIOperations": 663,
+  "sourceRegisteredOperations": 665,
+  "openAPIOperations": 665,
   "verifiedContracts": 0,
   "testEvidencedContracts": 14,
-  "sourceOnlyContracts": 649,
-  "unverifiedContracts": 663,
+  "sourceOnlyContracts": 651,
+  "unverifiedContracts": 665,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -239,7 +239,7 @@
       "testEvidencedContracts": 4
     },
     "Media": {
-      "routes": 15,
+      "routes": 17,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -32070,8 +32070,94 @@
     },
     {
       "method": "GET",
+      "path": "/api/media/example-illustrations/{filename}",
+      "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/media/example-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/media/example-illustrations/{filename}",
+      "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "head",
+        "openAPIPath": "/api/media/example-illustrations/{filename}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
       "path": "/api/media/grammar-illustrations/{filename}",
-      "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+      "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
       "family": "Media",
       "guards": null,
       "runtimeConditions": null,
@@ -32114,7 +32200,7 @@
     {
       "method": "HEAD",
       "path": "/api/media/grammar-illustrations/{filename}",
-      "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+      "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
       "family": "Media",
       "guards": null,
       "runtimeConditions": null,

@@ -17270,6 +17270,10 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageUrl": {
+                        "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
                       "imageUrl": {
                         "description": "Public WebP URL. Omitted when the entry has no published image.",
                         "type": "string"
@@ -17324,6 +17328,10 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "exampleImageUrl": {
+                      "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                      "type": "string"
+                    },
                     "imageUrl": {
                       "description": "Public WebP URL. Omitted when the entry has no published image.",
                       "type": "string"
@@ -21288,6 +21296,10 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageUrl": {
+                        "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
                       "imageUrl": {
                         "description": "Public WebP URL. Omitted when the entry has no published image.",
                         "type": "string"
@@ -21866,6 +21878,94 @@
         }
       }
     },
+    "/api/media/example-illustrations/{filename}": {
+      "get": {
+        "operationId": "getApiMediaExampleIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical grammar UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/webp": {
+                "schema": {
+                  "format": "binary",
+                  "type": "string"
+                }
+              }
+            },
+            "description": "WebP image."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          }
+        },
+        "summary": "Get a grammar example scene illustration",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+          "runtimeConditions": null
+        }
+      },
+      "head": {
+        "operationId": "headApiMediaExampleIllustrationsbyFilename",
+        "parameters": [
+          {
+            "description": "Canonical grammar UUID with a .webp suffix.",
+            "in": "path",
+            "name": "filename",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f-]{36}\\.webp$",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "WebP image headers."
+          },
+          "403": {
+            "description": "Invalid illustration filename."
+          },
+          "404": {
+            "description": "Illustration not found."
+          }
+        },
+        "summary": "Get grammar example scene illustration headers",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger)",
+          "runtimeConditions": null
+        }
+      }
+    },
     "/api/media/grammar-illustrations/{filename}": {
       "get": {
         "operationId": "getApiMediaGrammarIllustrationsbyFilename",
@@ -21910,7 +22010,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+          "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
           "runtimeConditions": null
         }
       },
@@ -21949,7 +22049,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getGrammarImageHandler(deps.Config, deps.Logger)",
+          "handler": "getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger)",
           "runtimeConditions": null
         }
       }

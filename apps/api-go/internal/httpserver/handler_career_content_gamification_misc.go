@@ -413,12 +413,13 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 		jlpt := r.URL.Query().Get("jlptLevel")
 
 		type Grammar struct {
-			ID        string  `json:"id"`
-			Pattern   string  `json:"pattern"`
-			MeaningVi string  `json:"meaningVi"`
-			JLPTLevel *string `json:"jlptLevel,omitempty"`
-			Category  *string `json:"category,omitempty"`
-			ImageURL  *string `json:"imageUrl,omitempty"`
+			ID              string  `json:"id"`
+			Pattern         string  `json:"pattern"`
+			MeaningVi       string  `json:"meaningVi"`
+			JLPTLevel       *string `json:"jlptLevel,omitempty"`
+			Category        *string `json:"category,omitempty"`
+			ImageURL        *string `json:"imageUrl,omitempty"`
+			ExampleImageURL *string `json:"exampleImageUrl,omitempty"`
 		}
 
 		var query string
@@ -460,6 +461,7 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 				continue
 			}
 			g.ImageURL = grammarImageURL(cfg, g.ID)
+			g.ExampleImageURL = exampleImageURL(cfg, g.ID)
 			items = append(items, g)
 		}
 		if items == nil {
@@ -488,13 +490,14 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.
 			Synopsis    *string `json:"synopsis,omitempty"`
 		}
 		type GrammarDetail struct {
-			ID        string   `json:"id"`
-			Pattern   string   `json:"pattern"`
-			MeaningVi string   `json:"meaningVi"`
-			JLPTLevel *string  `json:"jlptLevel,omitempty"`
-			Category  *string  `json:"category,omitempty"`
-			Details   []Detail `json:"details"`
-			ImageURL  *string  `json:"imageUrl,omitempty"`
+			ID              string   `json:"id"`
+			Pattern         string   `json:"pattern"`
+			MeaningVi       string   `json:"meaningVi"`
+			JLPTLevel       *string  `json:"jlptLevel,omitempty"`
+			Category        *string  `json:"category,omitempty"`
+			Details         []Detail `json:"details"`
+			ImageURL        *string  `json:"imageUrl,omitempty"`
+			ExampleImageURL *string  `json:"exampleImageUrl,omitempty"`
 		}
 
 		var gd GrammarDetail
@@ -505,6 +508,7 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.
 			return
 		}
 		gd.ImageURL = grammarImageURL(cfg, gd.ID)
+		gd.ExampleImageURL = exampleImageURL(cfg, gd.ID)
 
 		const detQ = `SELECT position, meaning_vi, explanation, note, synopsis
 			FROM content.grammar_point_detail WHERE grammar_point_id = $1 ORDER BY position ASC`

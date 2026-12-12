@@ -221,12 +221,13 @@ type levelVocabularyCard struct {
 }
 
 type levelGrammarCard struct {
-	ID        string          `json:"id"`
-	Pattern   string          `json:"pattern"`
-	MeaningVi string          `json:"meaningVi"`
-	JLPTLevel *string         `json:"jlptLevel"`
-	Details   json.RawMessage `json:"details"`
-	ImageURL  *string         `json:"imageUrl,omitempty"`
+	ID              string          `json:"id"`
+	Pattern         string          `json:"pattern"`
+	MeaningVi       string          `json:"meaningVi"`
+	JLPTLevel       *string         `json:"jlptLevel"`
+	Details         json.RawMessage `json:"details"`
+	ImageURL        *string         `json:"imageUrl,omitempty"`
+	ExampleImageURL *string         `json:"exampleImageUrl,omitempty"`
 }
 
 func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
@@ -305,6 +306,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelGrammarCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = grammarImageURL(cfg, card.ID)
+					card.ExampleImageURL = exampleImageURL(cfg, card.ID)
 					item = card
 				}
 			}

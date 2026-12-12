@@ -28,6 +28,7 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcardreview"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/flashcardstyle"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/gamification"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/grammarart"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/loto"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/notification"
@@ -299,8 +300,10 @@ func NewRouter(deps Dependencies) http.Handler {
 	r.Get("/api/media/kanji-illustrations/{filename}", getKanjiIllustrationHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/tts-audio/{filename}", getTTSAudioHandler(deps.Config, deps.Logger))
 	r.Get("/api/media/vocab-illustrations/{filename}", getHostedWebPHandler(vocabImageDirectory(deps.Config), vocabImageRoute, validVocabImageFilename, validHostedWebPPayload, deps.Logger))
-	r.Get("/api/media/grammar-illustrations/{filename}", getGrammarImageHandler(deps.Config, deps.Logger))
-	r.Method(http.MethodHead, "/api/media/grammar-illustrations/{filename}", getGrammarImageHandler(deps.Config, deps.Logger))
+	r.Get("/api/media/grammar-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/grammar-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.DirName, deps.Logger))
+	r.Get("/api/media/example-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
+	r.Method(http.MethodHead, "/api/media/example-illustrations/{filename}", getGrammarArtHandler(deps.Config, grammarart.ExampleDirName, deps.Logger))
 
 	// M12: Realtime WebSocket endpoints — battle and presence namespaces.
 	var battleRealtime *realtime.BattleHandler

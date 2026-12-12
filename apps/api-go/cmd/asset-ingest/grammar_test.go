@@ -90,6 +90,22 @@ const grammarFixtureWebP = "524946463c000000574542505650382030000000d001009d012a
 
 func grammarTestZIP(t *testing.T, dir string, change func([]imageResult) []imageResult) string {
 	t.Helper()
+	return sceneTestZIP(t, dir, "grammar", "grammar-scenes-20261210", 2163, func(i int) string {
+		switch i {
+		case 2:
+			return "2"
+		case 3:
+			return "00000000-0000-4000-8000-000000000003"
+		case 4:
+			return "grammar-4"
+		default:
+			return grammarTestID(i)
+		}
+	}, change)
+}
+
+func sceneTestZIP(t *testing.T, dir, kind, batch string, count int, itemID func(int) string, change func([]imageResult) []imageResult) string {
+	t.Helper()
 	data, err := hex.DecodeString(grammarFixtureWebP)
 	if err != nil {
 		t.Fatal(err)
@@ -110,18 +126,10 @@ func grammarTestZIP(t *testing.T, dir string, change func([]imageResult) []image
 			t.Fatal(err)
 		}
 	}
-	items := make([]imageResult, 0, 2163)
-	for i := 1; i <= 2163; i++ {
-		id := grammarTestID(i)
-		switch i {
-		case 2:
-			id = "2"
-		case 3:
-			id = "00000000-0000-4000-8000-000000000003"
-		case 4:
-			id = "grammar-4"
-		}
-		name := "grammar/" + id + ".webp"
+	items := make([]imageResult, 0, count)
+	for i := 1; i <= count; i++ {
+		id := itemID(i)
+		name := kind + "/" + id + ".webp"
 		add("images/"+name, data)
 		items = append(items, imageResult{ID: id, Path: name, QC: "PASS", Bytes: len(data), Width: 2, Height: 2})
 	}
@@ -129,7 +137,7 @@ func grammarTestZIP(t *testing.T, dir string, change func([]imageResult) []image
 		items = change(items)
 	}
 	manifest, err := json.Marshal(map[string]any{
-		"batchId": "grammar-scenes-20261210", "totalCount": 2163, "completedCount": len(items),
+		"batchId": batch, "totalCount": count, "completedCount": len(items),
 		"passCount": len(items), "flaggedCount": 0, "items": items,
 	})
 	if err != nil {
@@ -156,7 +164,7 @@ func TestGrammarItemKey(t *testing.T) {
 		"grammar-n0-5248": "", "grammar-n6-5248": "", "grammar-N2-5248": "", "grammar-n2-0": "",
 		"grammar-n2-05248": "", "grammar-n2-": "", "grammar-n2": "", "grammar-n2-5248-1": "",
 		"grammar-n2-5248.webp": "", "grammar-n2-" + uuid: "", "n2-5248": "", "0": "", "": "",
-		"grammar-n2-99999999999999999999": "",
+		"grammar-n2-99999999999999999999": "", "example-n2-5248": "",
 	} {
 		if got := grammarItemKey(id); got != want {
 			t.Errorf("grammarItemKey(%q) = %q, want %q", id, got, want)
@@ -168,4 +176,59 @@ func TestGrammarItemKey(t *testing.T) {
 	if index, err := readGrammarIndex(strings.NewReader("5248\t" + uuid + "\n")); err != nil || index["5248"] != uuid {
 		t.Errorf("index must accept numeric source keys: %v %v", index, err)
 	}
+}
+
+func TestExampleSceneIngest(t *testing.T) {
+	dir := t.TempDir()
+	binary := filepath.Join(dir, "asset-ingest")
+	if out, err := exec.Command("go", "build", "-o", binary, ".").CombinedOutput(); err != nil {
+		t.Fatalf("build asset-ingest: %v\n%s", err, out)
+	}
+	index := filepath.Join(dir, "active-grammar.tsv")
+	var rows strings.Builder
+	for i := 1; i < 2161; i++ {
+		fmt.Fprintf(&rows, "%d\t00000000-0000-4000-8000-%012d\n", i, i)
+	}
+	if err := os.WriteFile(index, []byte(rows.String()), 0600); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, "example-illustrations")
+	itemID := func(i int) string { return fmt.Sprintf("example-n%d-%d", i%5+1, i) }
+	zipPath := sceneTestZIP(t, dir, "example", "example-scenes-20261210", 2161, itemID, nil)
+	expect := func(t *testing.T, zipPath, want string, success bool, options ...string) {
+		t.Helper()
+		args := []string{"-zip", zipPath, "-target", target, "-example-index", index}
+		out, err := exec.Command(binary, append(args, options...)...).CombinedOutput()
+		if (err == nil) != success || !strings.Contains(string(out), want) {
+			t.Fatalf("example ingest %v = %v\n%s, want %q", options, err, out, want)
+		}
+	}
+	t.Run("unknown key", func(t *testing.T) {
+		expect(t, zipPath, "unknown or inactive example item: \""+itemID(2161)+"\"", false)
+		expect(t, zipPath, "unreviewed=[2161] not-missing=[]", false)
+	})
+	t.Run("missing-list must match exactly", func(t *testing.T) {
+		expect(t, zipPath, "unreviewed=[] not-missing=[2160]", false, "-example-missing", "2160,2161", "-apply")
+	})
+	t.Run("strict factory IDs", func(t *testing.T) {
+		for _, invalid := range []string{"grammar-n2-1", "example-n6-1", "example-n2-01", "1"} {
+			bad := sceneTestZIP(t, t.TempDir(), "example", "example-scenes-20261210", 2161, func(i int) string {
+				if i == 1 {
+					return invalid
+				}
+				return itemID(i)
+			}, nil)
+			expect(t, bad, fmt.Sprintf("unrecognized example item ID %q", invalid), false, "-example-missing", "2161")
+		}
+	})
+	expect(t, zipPath, "entries=2162 unique=2161 unmatched=1 pending=2161 apply=false", true, "-example-missing", "2161")
+	if _, err := os.Stat(target); !os.IsNotExist(err) {
+		t.Fatalf("preflight must leave target absent, stat error = %v", err)
+	}
+	expect(t, zipPath, "entries=2162 unique=2161 unmatched=1 pending=2161 apply=true", true, "-example-missing", "2161", "-apply")
+	data, err := os.ReadFile(filepath.Join(target, "00000000-0000-4000-8000-000000000001.webp"))
+	if err != nil || hex.EncodeToString(data) != grammarFixtureWebP {
+		t.Fatalf("canonical UUID file is missing or differs from source: %v", err)
+	}
+	expect(t, zipPath, "entries=2162 unique=2161 unmatched=1 pending=0 apply=true", true, "-example-missing", "2161", "-apply")
 }
