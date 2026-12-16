@@ -1,0 +1,403 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-464",
+  "title": "Flashcard review session fixes (report #54, #56-#58, #60-#67)",
+  "start_head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The flashcard review session asked to start twice, gave no next-review hint, could not undo, switched to typing without saying what to type, let Enter fall on a rating, showed the reading on the front, ended without a summary when left early, printed 1của50, let the page scroll behind it, used the serif theme font for Vietnamese, kept the streak after wrong answers and showed the flip hint in every mode (report #54, #56-#58, #60-#67).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The review session starts once, previews intervals, supports undo, explains type mode, guards Enter, hides the front reading, summarises on exit, counts 1 / N, locks page scroll, keeps the theme font to Japanese, resets the streak on wrong answers and switches the hint by mode"
+      }
+    ],
+    "expected_behavior": "One start, rating buttons show the next interval, the last rating can be undone before it is sent, type mode says what to type, focus moves to the result, reading hidden until asked, leaving shows a summary, counter 1 / 50, page locked, theme font only on Japanese, wrong answers reset the streak, hint follows the mode.",
+    "observed_behavior": "Two start screens, bare rating buttons, no undo, hidden type prompt, focus left free after checking, reading on the front, onExit straight away, 1của50, scrollable page, serif Vietnamese, combo kept after a wrong answer, 'Space: lật' in type mode.",
+    "rollback_plan": "Revert the commit; the review session goes back to its previous behaviour."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > counts the session as 1 / 5 with spaces (report #63)",
+      "expect": "to contain '1 / 5'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > goes straight to the first card when opened from a start button (report #54)",
+      "expect": "no second start button"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > shows when the card comes back under each rating button (report #56)",
+      "expect": "to contain '8 ngày'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > undoes the last rating before it is sent (report #57)",
+      "expect": "the rating waits while it can still be undone"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > shows a summary when leaving after rating cards (report #62)",
+      "expect": "to not be called at all"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > stops the page behind the session from scrolling (report #64)",
+      "expect": "to be 'hidden'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > keeps the theme font for Japanese text only (report #65)",
+      "expect": "review card"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > hides the reading on the front of a flip card until asked (report #61)",
+      "expect": "not to contain 'のうき'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > explains type mode, keeps Enter away from the rating buttons, and switches the hint (reports #58, #60, #67)",
+      "expect": "expected undefined to be"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx",
+      "test": "ReviewSession report fixes (WEB-464) > resets the streak after a wrong typed answer (report #66)",
+      "expect": "not to contain 'x3'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T11:25:31.633Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T11:25:31.828Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T11:25:32.018Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:25:47.035Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:25:55.906Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T11:29:13.050Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T11:29:54.866Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T11:25:46.817Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > counts the session as 1 / 5 with spaces (report #63)",
+          "outcome": "FAIL",
+          "excerpt": "expected '1của5Tập trung納期のうきChạm hoặc nhấn Spa…' to contain '1 / 5'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > goes straight to the first card when opened from a start button (report #54)",
+          "outcome": "FAIL",
+          "excerpt": "no second start button: expected <button …(2)></button> to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows when the card comes back under each rating button (report #56)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tốt 👍' to contain '8 ngày'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > undoes the last rating before it is sent (report #57)",
+          "outcome": "FAIL",
+          "excerpt": "the rating waits while it can still be undone: expected [ { …(2) } ] to have a length of +0 but got 1",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows a summary when leaving after rating cards (report #62)",
+          "outcome": "FAIL",
+          "excerpt": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times Received: 1st vi.fn() call: Array [ SyntheticBaseEvent { \"_reactName\": \"onClick\", \"_targetInst\": null, \"altKey\": false, \"bubbles\": true, \"button\": 0, \"buttons\": 0, \"cancelable\": true, \"clientX\": 0, \"clientY\": 0, \"ctrlKey\": …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > stops the page behind the session from scrolling (report #64)",
+          "outcome": "FAIL",
+          "excerpt": "expected '' to be 'hidden' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > keeps the theme font for Japanese text only (report #65)",
+          "outcome": "FAIL",
+          "excerpt": "review card: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > hides the reading on the front of a flip card until asked (report #61)",
+          "outcome": "FAIL",
+          "excerpt": "expected '1của5Tập trung納期のうきChạm hoặc nhấn Spa…' not to contain 'のうき'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > explains type mode, keeps Enter away from the rating buttons, and switches the hint (reports #58, #60, #67)",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Gõ nghĩa hoặc đọc' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > resets the streak after a wrong typed answer (report #66)",
+          "outcome": "FAIL",
+          "excerpt": "expected '5của5🔥x3Tập trung社員しゃいんChạm hoặc nhấ…' not to contain 'x3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > counts the session as 1 / 5 with spaces (report #63)": "to contain '1 / 5'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > goes straight to the first card when opened from a start button (report #54)": "no second start button",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows when the card comes back under each rating button (report #56)": "to contain '8 ngày'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > undoes the last rating before it is sent (report #57)": "the rating waits while it can still be undone",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows a summary when leaving after rating cards (report #62)": "to not be called at all",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > stops the page behind the session from scrolling (report #64)": "to be 'hidden'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > keeps the theme font for Japanese text only (report #65)": "review card",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > hides the reading on the front of a flip card until asked (report #61)": "not to contain 'のうき'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > explains type mode, keeps Enter away from the rating buttons, and switches the hint (reports #58, #60, #67)": "expected undefined to be",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > resets the streak after a wrong typed answer (report #66)": "not to contain 'x3'"
+      },
+      "fingerprint": "274f4a365ec8645e49f705e25eac22a943c24094d1d814522f3496e9923f76a4"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T11:25:55.060Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > counts the session as 1 / 5 with spaces (report #63)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > goes straight to the first card when opened from a start button (report #54)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows when the card comes back under each rating button (report #56)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > undoes the last rating before it is sent (report #57)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows a summary when leaving after rating cards (report #62)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > stops the page behind the session from scrolling (report #64)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > keeps the theme font for Japanese text only (report #65)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > hides the reading on the front of a flip card until asked (report #61)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > explains type mode, keeps Enter away from the rating buttons, and switches the hint (reports #58, #60, #67)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > resets the streak after a wrong typed answer (report #66)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "535b557913f3622b4693c3085a6fc9de56a73d1d60d51f9cb1bc524ed9c4dba4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T11:26:22.726Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > counts the session as 1 / 5 with spaces (report #63)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > goes straight to the first card when opened from a start button (report #54)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows when the card comes back under each rating button (report #56)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > undoes the last rating before it is sent (report #57)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > shows a summary when leaving after rating cards (report #62)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > stops the page behind the session from scrolling (report #64)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > keeps the theme font for Japanese text only (report #65)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > hides the reading on the front of a flip card until asked (report #61)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > explains type mode, keeps Enter away from the rating buttons, and switches the hint (reports #58, #60, #67)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx::ReviewSession report fixes (WEB-464) > resets the streak after a wrong typed answer (report #66)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9f894a0a07707ecc25de276fe8d39785704e2b4da5da2d8afea412d74a4c4a00"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T11:29:12.174Z",
+      "head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 842,
+        "executed": 842,
+        "passed": 842,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 948,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "9f894a0a07707ecc25de276fe8d39785704e2b4da5da2d8afea412d74a4c4a00"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T11:29:54.858Z",
+    "head": "b7808d93f1873ff62ab853597cef59707917ccb0",
+    "fingerprint": "9f894a0a07707ecc25de276fe8d39785704e2b4da5da2d8afea412d74a4c4a00",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.tsx": "efccb04e8cac49fb68093198f43132f0ffb38b59",
+      "apps/web/app/[locale]/flashcards/_components/review-session.report-fixes.test.tsx": "9df80de58351fb6659f07f1ea91fef99e37ef70e",
+      "apps/web/app/[locale]/flashcards/_components/review-session.tsx": "028d8c115b7b7336e6fc60d0b2ff2812f331cf6d",
+      "apps/web/app/globals.css": "ccb4805cc8b7bafcd913f90274d004b99faa90e5",
+      "apps/web/messages/en.json": "f0aaa4b0b3cc4eec4e64796b0af749107946cf45",
+      "apps/web/messages/ja.json": "e5c7b93d41803d37b90f14353568e8afd2c21370",
+      "apps/web/messages/vi.json": "522c33f4853fba030f739a8df2710e94fab2f1a0"
+    }
+  }
+}
