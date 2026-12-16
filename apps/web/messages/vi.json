@@ -2603,7 +2603,11 @@
     "reviewUnitLabel": "Ôn tập",
     "checkpointUnitLabel": "Checkpoint",
     "minutesLabel": "phút",
-    "activitiesLabel": "hoạt động"
+    "activitiesLabel": "hoạt động",
+    "itemsLabel": "nội dung",
+    "startLesson": "Bắt đầu Bài 1 →",
+    "continueLesson": "Học tiếp: Bài {n} →",
+    "reviewFromStart": "Ôn lại từ Bài 1 →"
   },
   "lessonDetail": {
     "pageTitle": "Bài học",
@@ -2621,7 +2625,7 @@
     "prevLesson": "Bài trước",
     "practiceQuiz": "Luyện đề BJT",
     "itemsInLesson": "nội dung",
-    "breadcrumbLevels": "Cấp độ",
+    "breadcrumbLevels": "Trình độ BJT",
     "collapseSection": "Thu gọn",
     "expandSection": "Mở rộng",
     "completed": "Đã hoàn thành",

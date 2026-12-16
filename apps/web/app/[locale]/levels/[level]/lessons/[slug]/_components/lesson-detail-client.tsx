@@ -8,6 +8,7 @@ import {
   speakJapaneseWithBrowserTts
 } from "@/app/[locale]/quiz/_components/bjt-audio-player";
 import { learnerApiFetchOptional } from "../../../../../../../lib/learner-api";
+import { FuriganaText, type FuriganaSegment } from "../../../../../../../components/furigana-text";
 import {
   GrammarRichText,
   grammarTextPreview
@@ -28,6 +29,7 @@ interface LessonData {
   sortOrder: number;
   titleVi: string;
   titleJa: string;
+  titleJaFurigana?: FuriganaSegment[];
   descriptionVi: string | null;
   descriptionJa: string | null;
   weekNumber: number;
@@ -253,6 +255,24 @@ export function LessonDetailClient({
     }
   }, [isCompleted, slug]);
 
+  // Finishing every practice question counts as finishing the lesson, so the
+  // level page shows it as learned without a separate tap.
+  const handleAllActivitiesChecked = useCallback(async () => {
+    if (!canSaveProgress || isCompleted) return;
+    try {
+      const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
+        method: "PUT",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ completed: true })
+      });
+      if (!res.ok) return;
+      const data: { isCompleted: boolean } = await res.json();
+      setIsCompleted(data.isCompleted);
+    } catch {
+      // The learner can still mark the lesson done with the button.
+    }
+  }, [canSaveProgress, isCompleted, slug]);
+
   if (loading) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8">
@@ -361,8 +381,8 @@ export function LessonDetailClient({
                 <h1 className="text-2xl font-black tracking-tight text-ink">
                   {lesson.titleVi}
                 </h1>
-                <p className="mt-0.5 text-sm text-muted" lang="ja">
-                  {lesson.titleJa}
+                <p className="mt-0.5 text-sm leading-loose text-muted" lang="ja">
+                  <FuriganaText segments={lesson.titleJaFurigana} text={lesson.titleJa} />
                 </p>
                 {lesson.descriptionVi ? (
                   <p className="mt-3 text-sm leading-6 text-ink">{lesson.descriptionVi}</p>
@@ -434,7 +454,11 @@ export function LessonDetailClient({
         </div>
 
         {lesson.lessonContent?.schemaVersion ? (
-          <RichLessonSections content={lesson.lessonContent} labels={labels} />
+          <RichLessonSections
+            content={lesson.lessonContent}
+            labels={labels}
+            onAllActivitiesChecked={handleAllActivitiesChecked}
+          />
         ) : null}
 
         {/* ── Collapsible Content Sections ── */}
@@ -707,11 +731,31 @@ function localizeLessonTextVi(text: string): string {
 
 function RichLessonSections({
   content,
-  labels
+  labels,
+  onAllActivitiesChecked
 }: {
   content: ProductionLessonContent;
   labels: Labels;
+  onAllActivitiesChecked?: () => void;
 }) {
+  const [checkedActivities, setCheckedActivities] = useState<Set<string>>(() => new Set());
+  const reportedAllChecked = useRef(false);
+  const handleActivityChecked = useCallback((id: string) => {
+    setCheckedActivities((previous) => {
+      if (previous.has(id)) return previous;
+      const next = new Set(previous);
+      next.add(id);
+      return next;
+    });
+  }, []);
+  useEffect(() => {
+    const total = content.activities.length;
+    if (total === 0 || reportedAllChecked.current) return;
+    if (content.activities.every((activity) => checkedActivities.has(activity.id))) {
+      reportedAllChecked.current = true;
+      onAllActivitiesChecked?.();
+    }
+  }, [checkedActivities, content.activities, onAllActivitiesChecked]);
   return (
     <div className="mt-6 space-y-5">
       <section className="rounded-2xl border border-border bg-surface p-5">
@@ -823,7 +867,13 @@ function RichLessonSections({
         <h2 className="text-lg font-bold text-ink">{labels.practiceSection}</h2>
         <div className="mt-3 space-y-4">
           {content.activities.map((activity, index) => (
-            <ActivityCard activity={activity} index={index} key={activity.id} labels={labels} />
+            <ActivityCard
+              activity={activity}
+              index={index}
+              key={activity.id}
+              labels={labels}
+              onChecked={handleActivityChecked}
+            />
           ))}
         </div>
       </section>
@@ -846,11 +896,13 @@ function RichLessonSections({
 function ActivityCard({
   activity,
   index,
-  labels
+  labels,
+  onChecked
 }: {
   activity: LessonActivity;
   index: number;
   labels: Labels;
+  onChecked?: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
@@ -909,7 +961,10 @@ function ActivityCard({
       <button
         className="mt-4 min-h-12 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-border disabled:text-muted"
         disabled={!selected || checked}
-        onClick={() => setChecked(true)}
+        onClick={() => {
+          setChecked(true);
+          onChecked?.(activity.id);
+        }}
         type="button"
       >
         {selected ? labels.checkAnswer : labels.chooseAnswer}

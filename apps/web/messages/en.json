@@ -2675,7 +2675,11 @@
     "reviewUnitLabel": "Review",
     "checkpointUnitLabel": "Checkpoint",
     "minutesLabel": "minutes",
-    "activitiesLabel": "activities"
+    "activitiesLabel": "activities",
+    "itemsLabel": "items",
+    "startLesson": "Start lesson 1 →",
+    "continueLesson": "Continue: lesson {n} →",
+    "reviewFromStart": "Review from lesson 1 →"
   },
   "lessonDetail": {
     "pageTitle": "lesson",
@@ -2693,7 +2697,7 @@
     "prevLesson": "previous lesson",
     "practiceQuiz": "BJT practice test",
     "itemsInLesson": "Item",
-    "breadcrumbLevels": "level",
+    "breadcrumbLevels": "BJT level",
     "collapseSection": "fold",
     "expandSection": "expand",
     "completed": "Completed",

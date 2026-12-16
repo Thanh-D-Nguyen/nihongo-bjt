@@ -14,28 +14,29 @@ import (
 )
 
 type lessonDetailResponse struct {
-	ID                   string          `json:"id"`
-	Slug                 string          `json:"slug"`
-	LevelCode            string          `json:"levelCode"`
-	SortOrder            int             `json:"sortOrder"`
-	TitleVi              string          `json:"titleVi"`
-	TitleJa              string          `json:"titleJa"`
-	DescriptionVi        *string         `json:"descriptionVi"`
-	DescriptionJa        *string         `json:"descriptionJa"`
-	WeekNumber           int             `json:"weekNumber"`
-	UnitType             string          `json:"unitType"`
-	UnitOrder            int             `json:"unitOrder"`
-	EstimatedDurationMin int             `json:"estimatedDurationMin"`
-	Difficulty           string          `json:"difficulty"`
-	SkillTags            []string        `json:"skillTags"`
-	BusinessTopics       []string        `json:"businessTopics"`
-	ContentVersion       string          `json:"contentVersion"`
-	LessonContent        json.RawMessage `json:"lessonContent"`
-	PrevLesson           *lessonNav      `json:"prevLesson"`
-	NextLesson           *lessonNav      `json:"nextLesson"`
-	Contents             []lessonContent `json:"contents"`
-	IsCompleted          bool            `json:"isCompleted"`
-	CanSaveProgress      bool            `json:"canSaveProgress"`
+	ID                   string            `json:"id"`
+	Slug                 string            `json:"slug"`
+	LevelCode            string            `json:"levelCode"`
+	SortOrder            int               `json:"sortOrder"`
+	TitleVi              string            `json:"titleVi"`
+	TitleJa              string            `json:"titleJa"`
+	TitleJaFurigana      []furiganaSegment `json:"titleJaFurigana,omitempty"`
+	DescriptionVi        *string           `json:"descriptionVi"`
+	DescriptionJa        *string           `json:"descriptionJa"`
+	WeekNumber           int               `json:"weekNumber"`
+	UnitType             string            `json:"unitType"`
+	UnitOrder            int               `json:"unitOrder"`
+	EstimatedDurationMin int               `json:"estimatedDurationMin"`
+	Difficulty           string            `json:"difficulty"`
+	SkillTags            []string          `json:"skillTags"`
+	BusinessTopics       []string          `json:"businessTopics"`
+	ContentVersion       string            `json:"contentVersion"`
+	LessonContent        json.RawMessage   `json:"lessonContent"`
+	PrevLesson           *lessonNav        `json:"prevLesson"`
+	NextLesson           *lessonNav        `json:"nextLesson"`
+	Contents             []lessonContent   `json:"contents"`
+	IsCompleted          bool              `json:"isCompleted"`
+	CanSaveProgress      bool              `json:"canSaveProgress"`
 }
 
 type lessonNav struct {
@@ -97,6 +98,13 @@ func getLessonDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			return
 		}
 		lesson.CanSaveProgress = userID != nil
+		if levelShowsFurigana(lesson.LevelCode) {
+			if furigana, err := japaneseFurigana(r.Context(), db, []string{lesson.TitleJa}); err != nil {
+				logger.Error("furigana for lesson title", "slug", slug, "error", err)
+			} else {
+				lesson.TitleJaFurigana = furigana[0]
+			}
+		}
 		if len(previous) > 0 && string(previous) != "null" {
 			var nav lessonNav
 			if err := json.Unmarshal(previous, &nav); err == nil {

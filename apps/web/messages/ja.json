@@ -2603,7 +2603,11 @@
     "reviewUnitLabel": "復習",
     "checkpointUnitLabel": "チェックポイント",
     "minutesLabel": "分",
-    "activitiesLabel": "練習"
+    "activitiesLabel": "練習",
+    "itemsLabel": "項目",
+    "startLesson": "第1課から始める →",
+    "continueLesson": "続きから：第{n}課 →",
+    "reviewFromStart": "第1課から復習 →"
   },
   "lessonDetail": {
     "pageTitle": "レッスン",
@@ -2621,7 +2625,7 @@
     "prevLesson": "前のレッスン",
     "practiceQuiz": "BJT練習テスト",
     "itemsInLesson": "項目",
-    "breadcrumbLevels": "レベル",
+    "breadcrumbLevels": "BJTレベル",
     "collapseSection": "折りたたむ",
     "expandSection": "展開する",
     "completed": "完了",
