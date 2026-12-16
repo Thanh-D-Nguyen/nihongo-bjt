@@ -74,7 +74,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -145,6 +145,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-16T01:35:14.052Z",
       "head": "7156f643666578b9995c7c2e5ba2554a3ecbc3c3"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T02:44:21.411Z",
+      "head": "c0deb3580661dc7b383f38bbc639b6112c7c4c9f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T02:44:22.289Z",
+      "head": "c0deb3580661dc7b383f38bbc639b6112c7c4c9f"
     }
   ],
   "evidence": [
@@ -778,7 +788,113 @@
         }
       ],
       "fingerprint": "2100fe8d43be5c5f3a068e9b76e65314796bf747e59de0ea2ce53f093d732790"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-16T02:29:08.468Z",
+      "head": "d4ed09b22c9a778d8a3304ca88b04ba128dd4f70",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/report-regressions.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #33 error_correction shows a plain-form sentence that differs from the corrected answer",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #37 no two questions in a week ask for the same answer with the same text and choices",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "079cb9c9cd386ca65b25bb81f993308024f821767786a1edd9f33d043bd63910"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-16T02:37:06.187Z",
+      "head": "c0deb3580661dc7b383f38bbc639b6112c7c4c9f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/report-regressions.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #33 error_correction shows a plain-form sentence that differs from the corrected answer",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #37 no two questions in a week ask for the same answer with the same text and choices",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "06035e4e6a4502744662afae65872eda3e7a77b6b46d5de3a96c37752149cd7d"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-16T02:44:20.727Z",
+      "head": "c0deb3580661dc7b383f38bbc639b6112c7c4c9f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "fresh-subagent-review11",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "45c163686bf1d9f2c22438434b92f778591f96c278a850bb584c35f729939063",
+      "attested": true,
+      "fingerprint": "06035e4e6a4502744662afae65872eda3e7a77b6b46d5de3a96c37752149cd7d"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-16T02:44:22.284Z",
+    "head": "c0deb3580661dc7b383f38bbc639b6112c7c4c9f",
+    "fingerprint": "06035e4e6a4502744662afae65872eda3e7a77b6b46d5de3a96c37752149cd7d",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/levels/j1/curriculum.ts": "0447ffcf32bd460b37a5c447e42b2edf16e1c406",
+      "database/scripts/seeds/bjt-lessons/levels/j1plus/curriculum.ts": "70c606fdbcbd0d09ace9263e50c366552319cbbb",
+      "database/scripts/seeds/bjt-lessons/levels/j2/curriculum.ts": "386463a77ffb1c7cd14aa89888e420d141f341a2",
+      "database/scripts/seeds/bjt-lessons/levels/j3/curriculum.ts": "82f762073dc0b3db270ded02ee3e745fc3025eae",
+      "database/scripts/seeds/bjt-lessons/levels/j4/curriculum.ts": "b0cd4c21be9ba885e7f347b0fd54f9dec7634490",
+      "database/scripts/seeds/bjt-lessons/levels/j5/curriculum.ts": "6cc2f825fd831ccbab7dda831875c954533f0ada",
+      "database/scripts/seeds/bjt-lessons/report-regressions.test.ts": "fd4859967bfe438cec0b8939e16584a90567840c",
+      "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "df61cd36d87d777efa41a9d08b7f59eb258e53fe",
+      "database/scripts/seeds/bjt-lessons/shared/constants.ts": "e29f12f9fe51ce7c21eec3ce7f1874398dc4ec0d",
+      "database/scripts/seeds/bjt-lessons/shared/helpers.ts": "b893e1e3cda44f5b215c8edef4b470b4b3d381fc",
+      "database/scripts/seeds/bjt-lessons/shared/text.ts": "a585fb49e7946c4cc19c88cfe07a6d3feb6321e7",
+      "database/scripts/seeds/bjt-lessons/types.ts": "80e43340b24476f8a90ba7724d97c6b49f16f231"
+    }
+  }
 }
