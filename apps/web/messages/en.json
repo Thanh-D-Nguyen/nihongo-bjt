@@ -2101,6 +2101,7 @@
     "contactTitle": "Contact us",
     "contactDesc": "If you can't find your answer, please contact us through our feedback page.",
     "contactLink": "Send feedback",
+    "contactEmailLabel": "Or email us at",
     "faq5q": "What do levels J5 to J1+ mean?",
     "faq5a": "The BJT reports results in six bands, from J5 (lowest) to J1+ (highest). The BJT levels page groups lessons by these bands so you can start at the right one.",
     "faq6q": "What are due cards?",

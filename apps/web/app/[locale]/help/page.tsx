@@ -1,6 +1,7 @@
 import { isSupportedLocale } from "@nihongo-bjt/config";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SUPPORT_EMAIL } from "../../../lib/support-contact";
 import en from "../../../messages/en.json";
 import ja from "../../../messages/ja.json";
 import vi from "../../../messages/vi.json";
@@ -81,6 +82,15 @@ export default async function HelpPage({
         >
           {t.contactLink}
         </Link>
+        <p className="mt-4 text-sm text-muted">
+          {t.contactEmailLabel}{" "}
+          <a
+            className="break-all font-medium text-action underline underline-offset-2 hover:text-action-hover dark:text-accent"
+            href={`mailto:${SUPPORT_EMAIL}`}
+          >
+            {SUPPORT_EMAIL}
+          </a>
+        </p>
       </section>
     </main>
   );
