@@ -1,0 +1,163 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-460",
+  "title": "Vietnamese search prefers exact tone marks (report #4)",
+  "start_head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Searching in Vietnamese ignores tone marks, so 'họp' (meeting) returns box and fit words and no meeting words (report #4).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A query with tone marks returns exact-mark matches ranked by meaning, and a query without marks keeps the folded results"
+      }
+    ],
+    "expected_behavior": "When the query has tone marks, words whose meaning carries exactly those marks come first; folded search is used only when none match.",
+    "observed_behavior": "Meilisearch folds tone marks; the top 100 results for họp hold one example about meetings.",
+    "rollback_plan": "Revert the commit; search goes back to Meilisearch only."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestSearchVietnameseQueryPrefersExactToneMarks",
+      "expect": "first result must be the meeting word"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T09:39:27.353Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T09:39:27.582Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T09:39:27.815Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T09:39:33.550Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T09:40:17.089Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T09:46:31.833Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T09:48:40.016Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T09:39:33.303Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSearchVietnameseQueryPrefersExactToneMarks)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSearchVietnameseQueryPrefersExactToneMarks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestSearchVietnameseQueryPrefersExactToneMarks handler_search_vietnamese_test.go:58: q=Họp: first result must be the meeting word, got [{Description:0x220f77d605f0 ID:17cfb903-661e-419f-aa87-f79b74405184 JLPTLevel:<nil> Kind:lexeme Reading:0x220f77d60600 Title:匣 vi-exact fixture AudioURL:<ni…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestSearchVietnameseQueryPrefersExactToneMarks": "first result must be the meeting word"
+      },
+      "fingerprint": "bceb5cc952bb5967521ab5cd9cf03c600146daeb3439bacac162607c38651284"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T09:40:16.342Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestSearchVietnameseQueryPrefersExactToneMarks)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestSearchVietnameseQueryPrefersExactToneMarks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2ff9e67c08664fb14859c7c0ca8ae3fe3d483ff1b14fcd049a93da3c46ca9509"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T09:46:31.223Z",
+      "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2771,
+        "executed": 2771,
+        "passed": 2771,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2771 passed, 0 allowed skip(s)",
+      "fingerprint": "2ff9e67c08664fb14859c7c0ca8ae3fe3d483ff1b14fcd049a93da3c46ca9509"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T09:48:40.004Z",
+    "head": "1824e78969ffda2692d0a93ddbc3f205ce07ff7c",
+    "fingerprint": "2ff9e67c08664fb14859c7c0ca8ae3fe3d483ff1b14fcd049a93da3c46ca9509",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_search.go": "36eddcff35bf05367613543c2c53e28ac2d1d2af",
+      "apps/api-go/internal/httpserver/handler_search_vietnamese_test.go": "a0278dd244655b0bd61781b619782a77a6d328e9",
+      "apps/api-go/internal/httpserver/search_vietnamese.go": "e0deaf0d5eee5c1fb8b645b88d5e0e54413fdb5d",
+      "apps/api-go/internal/vietnamese/match.go": "3c9244320c0381fb5dce8d606d5f055116a09bbb",
+      "apps/api-go/internal/vietnamese/match_test.go": "29c593eb989bc0e396102b190c86931ec880748e"
+    }
+  }
+}
