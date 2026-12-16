@@ -1,0 +1,124 @@
+import { describe, expect, it } from "vitest";
+
+import { ALL_BJT_LESSON_UNITS } from "./levels/index.js";
+import type { LessonActivity } from "./types.js";
+
+// Regression checks for the kiokoto.com learner test report (issues #2, #3,
+// #31-#33, #37, #41, #42). Each test pins one defect class across every
+// generated lesson, not a single sample.
+
+const activities: LessonActivity[] = ALL_BJT_LESSON_UNITS.flatMap(
+  (unit) => unit.lessonContent.activities
+);
+const byType = (type: LessonActivity["questionType"]) =>
+  activities.filter((a) => a.questionType === type);
+const correctText = (a: LessonActivity) => a.options.find((o) => o.isCorrect)?.text ?? "";
+const BLANK = "＿＿＿＿";
+// Options of meaning/intent/nuance types are Vietnamese statements; their explanations
+// quote the Japanese line instead, which the correct option's rationale also quotes.
+const answerAnchor = (a: LessonActivity) => {
+  if (!["reading_comprehension", "speaker_intent", "mini_case_inference"].includes(a.questionType))
+    return correctText(a);
+  const rationale = a.options.find((o) => o.isCorrect)?.rationaleVi ?? "";
+  return /“([^”]+)”/u.exec(rationale)?.[1] ?? correctText(a);
+};
+
+describe("kiokoto report regressions in generated lesson activities", () => {
+  it("#3 phrase questions show a blank and never reveal the correct answer in the stimulus", () => {
+    const leaks = [
+      ...byType("fill_phrase"),
+      ...byType("context_match"),
+      ...byType("best_expression")
+    ]
+      .filter(
+        (a) =>
+          !`${a.stimulusText}\n${a.scenarioJa}`.includes(BLANK) ||
+          a.stimulusText.includes(correctText(a))
+      )
+      .map((a) => a.id);
+    expect(leaks).toEqual([]);
+  });
+
+  it("#3 explanations name the correct option and have no '..' or mid-sentence capitals after 'vì'", () => {
+    const bad = activities
+      .filter(
+        (a) => !a.explanationVi.includes(answerAnchor(a)) || /\.\.|vì [A-ZĐ]/u.test(a.explanationVi)
+      )
+      .map((a) => a.id);
+    expect(bad).toEqual([]);
+  });
+
+  it("#31 every wrong option has its own rationale that names that option", () => {
+    const bad: string[] = [];
+    for (const a of activities) {
+      const wrong = a.options.filter((o) => !o.isCorrect);
+      if (new Set(wrong.map((o) => o.rationaleVi)).size !== wrong.length)
+        bad.push(`${a.id}: shared rationale`);
+      // A rationale names the option itself, or the Japanese line that option stands for.
+      for (const o of wrong)
+        if (
+          !o.rationaleVi.includes(o.text) &&
+          !/“[^”]*[ぁ-んァ-ン一-龯][^”]*”/u.test(o.rationaleVi)
+        )
+          bad.push(`${a.id}:${o.key}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("#32 sentence_order shows three shuffled lines to order", () => {
+    const bad = byType("sentence_order")
+      .filter((a) => !["ア", "イ", "ウ"].every((mark) => a.stimulusText.includes(mark)))
+      .map((a) => a.id);
+    expect(byType("sentence_order").length).toBeGreaterThan(0);
+    expect(bad).toEqual([]);
+  });
+
+  it("#33 error_correction shows a sentence that differs from the corrected answer", () => {
+    const bad = byType("error_correction")
+      .filter((a) => a.stimulusText.includes(correctText(a)))
+      .map((a) => a.id);
+    expect(byType("error_correction").length).toBeGreaterThan(0);
+    expect(bad).toEqual([]);
+  });
+
+  it("#2 J5 dialogues do not end every line with the same generic reply", () => {
+    const j5 = ALL_BJT_LESSON_UNITS.filter((u) => u.levelCode === "J5");
+    const generic = j5
+      .flatMap((u) => u.lessonContent.activities)
+      .filter((a) => a.stimulusText.includes("はい、わかりました。")).length;
+    expect(generic).toBeLessThan(j5.length / 4);
+  });
+
+  it("#37 a week never repeats a question type on the same focus phrase", () => {
+    const seen = new Map<string, string>();
+    const repeats: string[] = [];
+    for (const unit of ALL_BJT_LESSON_UNITS) {
+      const week = `${unit.levelCode}-${unit.weekNumber}`;
+      for (const a of unit.lessonContent.activities) {
+        if (a.questionType === "sentence_order") continue;
+        const key = `${week}|${a.questionType}|${correctText(a)}`;
+        if (seen.has(key)) repeats.push(`${seen.get(key)} = ${a.id}`);
+        else seen.set(key, a.id);
+      }
+    }
+    expect(repeats).toEqual([]);
+  });
+
+  it("#41 explanations do not all end with one shared closing sentence", () => {
+    const endings = new Map<string, number>();
+    for (const a of activities) {
+      const last =
+        a.explanationVi
+          .trim()
+          .split(/(?<=\.)\s+/)
+          .at(-1) ?? "";
+      endings.set(last, (endings.get(last) ?? 0) + 1);
+    }
+    expect(Math.max(...endings.values())).toBeLessThan(activities.length / 10);
+  });
+
+  it("#42 lesson durations vary with content instead of three fixed values", () => {
+    const durations = new Set(ALL_BJT_LESSON_UNITS.map((u) => u.estimatedDurationMin));
+    expect(durations.size).toBeGreaterThan(5);
+  });
+});

@@ -5,26 +5,149 @@
   "start_head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
   "preexisting_changes": {},
   "spec": {
-    "problem": "",
-    "acceptance": [],
-    "expected_behavior": "",
-    "observed_behavior": "",
-    "rollback_plan": ""
+    "problem": "The kiokoto.com learner test report (2026-12-15) found that generated BJT lesson activities give away or contradict their own answers: phrase questions show the answer in the dialogue and have no blank, explanations name the wrong option and end with a shared sentence, wrong options share three positional rationales, sentence_order has nothing to order, error_correction has no error, J5 dialogues always reply はい、わかりました。, questions repeat within a week, the chat clock is always 10:18 and every lesson lasts 25/30/35 minutes.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Gap questions (best_expression, fill_phrase, context_match) show the blank and never contain the correct option in the stimulus or scene (report #3)"
+      },
+      {
+        "id": "AC2",
+        "text": "Explanations name the correct option, have no '..' or capital after 'vì', and do not share one closing sentence (report #3, #41)"
+      },
+      {
+        "id": "AC3",
+        "text": "Every wrong option has its own rationale that names that option or its Japanese line (report #31)"
+      },
+      {
+        "id": "AC4",
+        "text": "sentence_order shows three shuffled lines ア/イ/ウ and error_correction shows a sentence that differs from the corrected answer (report #32, #33)"
+      },
+      {
+        "id": "AC5",
+        "text": "Within a week no question type repeats on the same focus, J5 dialogues no longer use a generic reply, and durations take more than five values (report #2, #37, #42)"
+      },
+      {
+        "id": "AC6",
+        "text": "The full BJT curriculum still validates with no errors or warnings (bjt-lessons.test.ts)"
+      }
+    ],
+    "expected_behavior": "Gap questions show ＿＿＿＿ and never reveal the answer in the stimulus or scene; explanations name the correct option and end with a focus-specific tip; each wrong option has its own rationale naming it; sentence_order shows three shuffled lines ア/イ/ウ; error_correction shows a plain-form error to fix; J5 lines have natural replies; a week never repeats a question type on the same focus; durations vary with content.",
+    "observed_behavior": "Report issues #2, #3, #31-#38, #41, #42: e.g. J5-01 fill_phrase shows おはようございます in the dialogue above the question; 3 wrong-option rationales reused 7,740 times; sentence_order shows a finished sentence; error_correction shows a correct sentence.",
+    "rollback_plan": "Revert the commits on database/scripts/seeds/bjt-lessons and re-run pnpm seed:bjt-lessons; rows are upserted by slug and contentHash, and CONTENT_VERSION returns to 2026.07.2, so the previous content is restored without data loss."
   },
-  "classification": null,
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
   "red_exception": null,
-  "red_targets": [],
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/report-regressions.test.ts",
+      "test": "kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/report-regressions.test.ts",
+      "test": "kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/report-regressions.test.ts",
+      "test": "kiokoto report regressions in generated lesson activities > #33 error_correction shows a sentence that differs from the corrected answer",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/report-regressions.test.ts",
+      "test": "kiokoto report regressions in generated lesson activities > #37 a week never repeats a question type on the same focus phrase",
+      "expect": "expected"
+    }
+  ],
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "CREATED",
+  "state": "RED_REQUIRED",
   "history": [
     {
       "state": "CREATED",
       "at": "2026-12-16T00:35:20.005Z",
       "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T01:00:01.037Z",
+      "head": "be27f0aa1165d971e31f8b0a521f5a25c7485484"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-16T01:00:04.738Z",
+      "head": "be27f0aa1165d971e31f8b0a521f5a25c7485484"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T01:00:14.172Z",
+      "head": "be27f0aa1165d971e31f8b0a521f5a25c7485484"
     }
   ],
-  "evidence": [],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T01:00:08.652Z",
+      "head": "be27f0aa1165d971e31f8b0a521f5a25c7485484",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/report-regressions.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus",
+          "outcome": "PASS",
+          "excerpt": "",
+          "valid": false,
+          "reason": "test passes before the change: behavior already exists (characterization, not TDD) or the test does not exercise it"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option",
+          "outcome": "PASS",
+          "excerpt": "",
+          "valid": false,
+          "reason": "test passes before the change: behavior already exists (characterization, not TDD) or the test does not exercise it"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #33 error_correction shows a sentence that differs from the corrected answer",
+          "outcome": "PASS",
+          "excerpt": "",
+          "valid": false,
+          "reason": "test passes before the change: behavior already exists (characterization, not TDD) or the test does not exercise it"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #37 a week never repeats a question type on the same focus phrase",
+          "outcome": "PASS",
+          "excerpt": "",
+          "valid": false,
+          "reason": "test passes before the change: behavior already exists (characterization, not TDD) or the test does not exercise it"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus": "expected",
+        "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option": "expected",
+        "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #33 error_correction shows a sentence that differs from the corrected answer": "expected",
+        "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #37 a week never repeats a question type on the same focus phrase": "expected"
+      },
+      "fingerprint": "e3ef7918eaf5332985e444df7c039ab18b6f44af3a1957a33dce5ddd6df1dbd0"
+    }
+  ],
   "closed": null
 }

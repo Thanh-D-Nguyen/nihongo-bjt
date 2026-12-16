@@ -106,6 +106,23 @@ interface StimulusLines {
   reply: string | null;
 }
 
+/**
+ * A reply that echoes the focus phrase (おはようございます → おはようございます。…)
+ * would reveal the answer of a gap question, so the echoed part is dropped.
+ */
+function replyWithoutAnswer(focus: FocusSeed): string | null {
+  const reply = focus.replyJa ?? null;
+  if (reply === null) return null;
+  const core = focus.phraseJa.replace(/[。！？]$/u, "");
+  if (!reply.includes(core)) return reply;
+  const rest = reply
+    .replace(`${core}。`, "")
+    .replace(core, "")
+    .replace(/^[、。\s]+/u, "")
+    .trim();
+  return rest.length > 0 ? rest : null;
+}
+
 function buildStimulusText(
   blueprint: LevelBlueprint,
   week: WeekSeed,
@@ -236,7 +253,10 @@ interface ActivityPlan {
   focusIndex: number;
   /** Focus indexes in their natural order, for sentence_order. */
   triple: number[] | null;
-  /** How many earlier activities in the week already used this type and focus. */
+  /**
+   * For sentence_order, the week's running count of order questions; otherwise how many
+   * earlier activities in the week already used this type and focus.
+   */
   variant: number;
 }
 
@@ -245,50 +265,87 @@ interface ActivityPlan {
  * question type on the same focus, and register questions only use lines that have a
  * plain-form error to correct.
  */
+const GAP_TYPES = new Set<ActivityType>(["best_expression", "fill_phrase", "context_match"]);
+
 function planWeek(week: WeekSeed): ActivityPlan[][] {
   const used = new Set<string>();
   const repeats = new Map<string, number>();
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
-  for (let unitOrder = 1; unitOrder <= UNITS_PER_WEEK; unitOrder += 1) {
-    const unitPlans: ActivityPlan[] = [];
-    for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
-      const type = activityTypeAt(unitOrder, index);
-      const preferred =
-        unitOrder <= CORE_LESSONS_PER_WEEK
-          ? (unitOrder - 1 + index) % focusCount
-          : index % focusCount;
-      if (type === "sentence_order") {
-        const ranked = [
-          ...triples.filter((triple) => triple.includes(preferred)),
-          ...triples.filter((triple) => !triple.includes(preferred))
-        ];
-        const triple = ranked.find((candidate) => !used.has(`${type}:${candidate.join("")}`)) ??
-          ranked[0] ?? [0, 1, 2];
-        used.add(`${type}:${triple.join("")}`);
-        unitPlans.push({ type, focusIndex: triple[0] ?? preferred, triple, variant: 0 });
-        continue;
-      }
-      const candidates = Array.from(
-        { length: focusCount },
-        (_, step) => (preferred + step) % focusCount
-      ).filter((candidate) => {
+  let orderCount = 0;
+  const rankedTriples = (preferred: number) => [
+    ...triples.filter((triple) => triple.includes(preferred)),
+    ...triples.filter((triple) => !triple.includes(preferred))
+  ];
+  const candidatesFor = (type: ActivityType, preferred: number) =>
+    Array.from({ length: focusCount }, (_, step) => (preferred + step) % focusCount).filter(
+      (candidate) => {
         const item = week.focuses[candidate] as FocusSeed;
         if (type === "error_correction") return hasRegisterVariant(item);
         // Lines the other person says (an instruction from a senior, a caller's request) are
         // heard, not produced, so only listening and reading types may test them.
         if (item.saidBy === "counterpart") return LEARNER_HEARS_TYPES.has(type);
+        // A gap question cannot test a line that the scene description already spells out.
+        if (
+          GAP_TYPES.has(type) &&
+          week.scenarioJa.includes(item.phraseJa.replace(/[。！？]$/u, ""))
+        )
+          return false;
         return true;
-      });
-      const pool = candidates.length > 0 ? candidates : [preferred];
-      const focusIndex =
-        pool.find((candidate) => !used.has(`${type}:${candidate}`)) ?? pool[0] ?? preferred;
-      const key = `${type}:${focusIndex}`;
-      const variant = repeats.get(key) ?? 0;
-      repeats.set(key, variant + 1);
-      used.add(key);
-      unitPlans.push({ type, focusIndex, triple: null, variant });
+      }
+    );
+  const freshPlan = (type: ActivityType, preferred: number): ActivityPlan | null => {
+    if (type === "sentence_order") {
+      const triple = rankedTriples(preferred).find(
+        (candidate) => !used.has(`${type}:${candidate.join("")}`)
+      );
+      if (!triple) return null;
+      used.add(`${type}:${triple.join("")}`);
+      orderCount += 1;
+      return { type, focusIndex: triple[0] ?? preferred, triple, variant: orderCount };
+    }
+    const focusIndex = candidatesFor(type, preferred).find(
+      (candidate) => !used.has(`${type}:${candidate}`)
+    );
+    if (focusIndex === undefined) return null;
+    used.add(`${type}:${focusIndex}`);
+    repeats.set(`${type}:${focusIndex}`, 1);
+    return { type, focusIndex, triple: null, variant: 0 };
+  };
+  // Only reached when every type has tested every eligible focus of the week.
+  const repeatPlan = (type: ActivityType, preferred: number): ActivityPlan => {
+    if (type === "sentence_order") {
+      const triple = rankedTriples(preferred)[0] ?? [0, 1, 2];
+      return { type, focusIndex: triple[0] ?? preferred, triple, variant: 0 };
+    }
+    const focusIndex = candidatesFor(type, preferred)[0] ?? preferred;
+    const key = `${type}:${focusIndex}`;
+    const variant = repeats.get(key) ?? 0;
+    repeats.set(key, variant + 1);
+    return { type, focusIndex, triple: null, variant };
+  };
+  for (let unitOrder = 1; unitOrder <= UNITS_PER_WEEK; unitOrder += 1) {
+    const unitPlans: ActivityPlan[] = [];
+    for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
+      const scheduled = activityTypeAt(unitOrder, index);
+      const preferred =
+        unitOrder <= CORE_LESSONS_PER_WEEK
+          ? (unitOrder - 1 + index) % focusCount
+          : index % focusCount;
+      // Keep the scheduled type when it still has an untested focus; otherwise move to the
+      // next type that does, so a review or checkpoint never re-asks a lesson question.
+      const rotation = ACTIVITY_TYPES.map(
+        (_, step) =>
+          ACTIVITY_TYPES[(ACTIVITY_TYPES.indexOf(scheduled) + step) % ACTIVITY_TYPES.length]!
+      );
+      let plan: ActivityPlan | null = null;
+      for (const type of rotation) {
+        plan = freshPlan(type, preferred);
+        if (plan) break;
+      }
+      plan ??= repeatPlan(scheduled, preferred);
+      unitPlans.push(plan);
     }
     plans.push(unitPlans);
   }
@@ -358,7 +415,7 @@ function draftActivity(
     blueprint,
     week,
     focus,
-    { phrase: BLANK, reply: focus.replyJa ?? null },
+    { phrase: BLANK, reply: replyWithoutAnswer(focus) },
     ordinal
   );
   const phraseOptions = rest.slice(0, 3).map((item) => phraseDistractor(focus, item));
@@ -399,7 +456,7 @@ function draftActivity(
         correct: phraseCorrect,
         distractors: phraseOptions,
         explanationJa: `「${focus.phraseJa}」が、この${channelJa}の流れと意味に合います。ほかの表現は意味が違います。`,
-        explanationVi: `“${focus.phraseJa}” mang đúng nghĩa “${meaning}” và hợp với ${channelVi} này. Các câu kia mang nghĩa khác nên không khớp chỗ trống.`
+        explanationVi: `“${focus.phraseJa}” mang đúng nghĩa “${meaning}” và hợp với ${channelVi} này. Ghi nhớ: ${sentence(focus.nuanceVi)}`
       };
     case "politeness_check": {
       const casual = focus.saidBy === "counterpart" ? null : casualForm(focus.phraseJa);
@@ -494,7 +551,7 @@ function draftActivity(
             rationaleVi: `“${item.replyJa}” là câu đáp cho “${item.phraseJa}”, không khớp với câu vừa nói.`
           })),
           explanationJa: `「${focus.phraseJa}」には「${focus.replyJa}」と返すのが自然です。ほかの返事は別の発言への答えです。`,
-          explanationVi: `Khi nghe “${focus.phraseJa}” (${meaning}), câu đáp tự nhiên là “${focus.replyJa}” (nghĩa: “${sentence(focus.replyVi ?? "")}”). Các câu còn lại đáp cho những câu nói khác.`
+          explanationVi: `Khi nghe “${focus.phraseJa}” (${meaning}), câu đáp tự nhiên là “${focus.replyJa}” (nghĩa: “${sentence(focus.replyVi ?? "")}”). Ghi nhớ: ${sentence(focus.nuanceVi)}`
         };
       }
       return {
@@ -523,7 +580,7 @@ function draftActivity(
           rationaleVi: `Đây là mục đích của câu “${item.phraseJa}” (${clause(item.meaningVi)}), không phải câu vừa nghe.`
         })),
         explanationJa: `「${focus.phraseJa}」は、${owners.phraseJa}が目的をはっきり伝えるための発言です。言葉の意味から目的を考えましょう。`,
-        explanationVi: `Câu “${focus.phraseJa}” nghĩa là “${meaning}”, nên mục đích là: ${sentence(focus.intentVi)} Hãy suy ra mục đích từ nghĩa của câu, không chỉ từ từ khóa.`
+        explanationVi: `Câu “${focus.phraseJa}” nghĩa là “${meaning}”, nên mục đích là: ${sentence(focus.intentVi)} Ghi nhớ: ${sentence(focus.nuanceVi)}`
       };
     case "mini_case_inference":
       return {
@@ -540,7 +597,7 @@ function draftActivity(
           rationaleVi: `Lưu ý này dành cho câu “${item.phraseJa}” (${clause(item.meaningVi)}), không phải câu đang xét.`
         })),
         explanationJa: `「${focus.phraseJa}」を使うときのポイントを確認する問題です。場面と相手に合わせて使い分けましょう。`,
-        explanationVi: `Với “${focus.phraseJa}” (${meaning}), điểm cần nhớ là: ${sentence(focus.nuanceVi)} Các nhận xét còn lại nói về những câu khác trong bài.`
+        explanationVi: `Với “${focus.phraseJa}” (${meaning}), điểm cần nhớ là: ${sentence(focus.nuanceVi)} Câu này được dùng để ${clause(focus.intentVi)}.`
       };
     case "reading_comprehension":
       return {
@@ -557,13 +614,15 @@ function draftActivity(
           rationaleVi: `${channelVi[0]?.toUpperCase()}${channelVi.slice(1)} không có ý này; đây là nghĩa của câu “${item.phraseJa}”.`
         })),
         explanationJa: `本文の「${focus.phraseJa}」の意味を読み取る問題です。本文にない内容は選ばないようにしましょう。`,
-        explanationVi: `Trong ${channelVi}, ${clause(owners.phraseVi)} viết/nói “${focus.phraseJa}”, nghĩa là “${meaning}”. Các lựa chọn khác là nghĩa của những câu không xuất hiện ở đây.`
+        explanationVi: `Trong ${channelVi}, ${clause(owners.phraseVi)} viết/nói “${focus.phraseJa}”, nghĩa là “${meaning}”. Ghi nhớ: ${sentence(focus.nuanceVi)}`
       };
     case "sentence_order": {
       const triple = plan.triple ?? [0, 1, 2];
       const items = triple.map((index) => week.focuses[index] as FocusSeed);
       // Show the lines out of order: rotate by one or two places so the shown order is never the answer.
-      const shift = ordinal % 2 === 0 ? 1 : 2;
+      // The week's running count of order questions alternates the shift, so two order
+      // questions in one unit never show the same shuffle and the same choices.
+      const shift = (ordinal + plan.variant) % 2 === 0 ? 1 : 2;
       const shown = items.map(
         (_, position) => items[(position + shift) % items.length] as FocusSeed
       );
@@ -603,7 +662,7 @@ function draftActivity(
           const placed = order[position] as FocusSeed;
           return {
             text: orderText(order),
-            rationaleVi: `Sai ở vị trí ${position + 1}: cần “${expected.phraseJa}” (${clause(expected.intentVi)}) trước “${placed.phraseJa}”.`
+            rationaleVi: `Thứ tự ${orderText(order)} sai ở vị trí ${position + 1}: cần “${expected.phraseJa}” (${clause(expected.intentVi)}) trước “${placed.phraseJa}”.`
           };
         }),
         explanationJa: `正しい順番は${items.map((item) => `「${item.phraseJa}」`).join("→")}です。`,
