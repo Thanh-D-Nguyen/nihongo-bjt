@@ -23,7 +23,9 @@ const LINE_TYPES = new Set([
   "speaker_intent"
 ]);
 const lineOf = (a: LessonActivity) =>
-  ["reading_comprehension", "speaker_intent"].includes(a.questionType)
+  ["reading_comprehension", "speaker_intent", "mini_case_inference", "role_response"].includes(
+    a.questionType
+  )
     ? (a.explanationVi.match(/“([^”]+)”/u)?.[1] ?? "")
     : correctText(a);
 const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
@@ -341,6 +343,25 @@ describe("kiokoto report regressions in generated lesson activities", () => {
         .filter((a) => LINE_TYPES.has(a.questionType))
         .map(lineOf);
       if (new Set(lines).size !== lines.length) bad.push(unit.slug);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it("#37 an order question's explanation never answers a later intent question in a lesson", () => {
+    const bad: string[] = [];
+    for (const unit of ALL_BJT_LESSON_UNITS) {
+      if (unit.unitOrder > 5) continue;
+      const ordered = new Set<string>();
+      for (const a of unit.lessonContent.activities) {
+        if (a.questionType === "sentence_order")
+          for (const row of a.stimulusText.split("\n"))
+            ordered.add(row.replace(/^[アイウ][：:．.\s　]*/u, ""));
+        if (
+          (a.questionType === "speaker_intent" && ordered.has(lineOf(a))) ||
+          (a.questionType === "best_expression" && ordered.has(correctText(a)))
+        )
+          bad.push(a.id);
+      }
     }
     expect(bad).toEqual([]);
   });

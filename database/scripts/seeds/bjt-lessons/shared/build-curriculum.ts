@@ -333,7 +333,9 @@ const PHRASE_TYPES = new Set<ActivityType>([
 const LESSON_LINE_TYPES = new Set<ActivityType>([
   ...PHRASE_TYPES,
   "reading_comprehension",
-  "speaker_intent"
+  "speaker_intent",
+  "mini_case_inference",
+  "role_response"
 ]);
 
 const GAP_TYPES = new Set<ActivityType>([
@@ -386,8 +388,14 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   // Relaxed to PHRASE_TYPES for a lesson question only when the strict rule leaves it no new
   // question, so a lesson never falls back to repeating one.
   let strictLines = true;
+  let orderedInUnit = new Set<number>();
   const usesLine = (type: ActivityType) =>
     (unitKind === "lesson" && strictLines ? LESSON_LINE_TYPES : PHRASE_TYPES).has(type);
+  const lineTaken = (type: ActivityType, index: number) =>
+    gapInUnit.has(index) ||
+    (strictLines &&
+      (type === "speaker_intent" || type === "best_expression") &&
+      orderedInUnit.has(index));
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
@@ -446,9 +454,9 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
     // checkpoint (ten questions on five lines) a line may come back once.
     const ordered = usesLine(type)
       ? [
-          ...fresh.filter((candidate) => !gapInUnit.has(candidate)),
+          ...fresh.filter((candidate) => !lineTaken(type, candidate)),
           ...(unitKind === "checkpoint"
-            ? fresh.filter((candidate) => gapInUnit.has(candidate))
+            ? fresh.filter((candidate) => lineTaken(type, candidate))
             : [])
         ]
       : fresh;
@@ -476,7 +484,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       if (type === "sentence_order") continue;
       for (const focusIndex of candidatesFor(type, preferred)) {
         if (inUnit.has(`${type}:${focusIndex}`)) continue;
-        if (usesLine(type) && gapInUnit.has(focusIndex)) continue;
+        if (usesLine(type) && lineTaken(type, focusIndex)) continue;
         const variant = [1, 2, 3, 4].find(
           (candidate) =>
             !shown.has(choiceKey(type, focusIndex, candidate)) &&
@@ -506,6 +514,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
     const unitPlans: ActivityPlan[] = [];
     inUnit = new Set<string>();
     gapInUnit = new Set<number>();
+    orderedInUnit = new Set<number>();
     unitKind = unitTypeAt(unitOrder);
     for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
       const scheduled = activityTypeAt(unitOrder, index);
@@ -534,6 +543,10 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       plan ??= repeatPlan(rotation, preferred);
       if (plan.type !== "sentence_order") inUnit.add(`${plan.type}:${plan.focusIndex}`);
       if (usesLine(plan.type)) gapInUnit.add(plan.focusIndex);
+      // An order question's explanation gives its three lines and their purposes, which a
+      // later intent or best-expression question in the lesson would ask for.
+      if (plan.triple && unitKind === "lesson")
+        for (const index of plan.triple) orderedInUnit.add(index);
       unitPlans.push(plan);
     }
     plans.push(unitPlans);

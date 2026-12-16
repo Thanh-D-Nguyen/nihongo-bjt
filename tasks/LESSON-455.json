@@ -25,7 +25,7 @@
       },
       {
         "id": "AC5",
-        "text": "The five lessons of a week never ask a question twice, and a lesson or review never asks for one line in two phrase or correction questions; a review or checkpoint goes back to a line only once the week's new questions are used up, and never with the same text, choices and answer. Open limit: each week has five authored lines and needs 43 activities, so checkpoints are about half revision and reviews in a few small weeks repeat up to five of eight; fixing that needs more lines per week or checkpoints that draw on earlier weeks. J5 dialogues no longer use a generic reply, and durations take more than five values (report #2, #37, #42)"
+        "text": "The five lessons of a week never ask a question twice, and no question in a lesson is answered by an earlier one's explanation (one line per phrase, correction, reading, intent, usage-note or reply question; no intent or best-expression question on a line an earlier order question explained). A review or checkpoint goes back to a line only once the week's new questions are used up, never with the same text, choices and answer, and a review never asks for one line in two phrase or correction questions. Open limit: each week has five authored lines and needs 43 activities, so checkpoints are about half revision, reviews in a few small weeks repeat up to four of eight, and inside reviews and checkpoints an earlier explanation can answer a later question on a line the lessons already explained; fixing that needs more lines per week or checkpoints that draw on earlier weeks. J5 dialogues no longer use a generic reply, and durations take more than five values (report #2, #37, #42)"
       },
       {
         "id": "AC6",
@@ -745,6 +745,39 @@
         }
       ],
       "fingerprint": "d137997295a068a70b20ebe812f1b43e9b9bdb00aaf3bca1c4ea7f0e5220c91c"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-16T02:21:52.583Z",
+      "head": "4cb706ba3cbf2b8778e36123e7c5914324c567b2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/report-regressions.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #3 phrase questions show a blank and never reveal the correct answer in the stimulus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #31 every wrong option has its own rationale that names that option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #33 error_correction shows a plain-form sentence that differs from the corrected answer",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/report-regressions.test.ts::kiokoto report regressions in generated lesson activities > #37 no two questions in a week ask for the same answer with the same text and choices",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2100fe8d43be5c5f3a068e9b76e65314796bf747e59de0ea2ce53f093d732790"
     }
   ],
   "closed": null
