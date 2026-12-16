@@ -127,21 +127,39 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			}
 			dayCount = parsed
 		}
-		// Return aggregated learner analytics
+		// Daily activity for the selected period, keyed by UTC day so it lines
+		// up with the calendar the web client draws. Flashcard reviews and
+		// finished quizzes and exercises count as study, not only timed
+		// sessions, so a learner who only reviewed cards still sees their day.
 		type DailyStats struct {
 			Date       string `json:"date"`
 			Minutes    int    `json:"minutes"`
 			XPEarned   int    `json:"xpEarned"`
 			LessonsCnt int    `json:"lessonsCount"`
+			Reviews    int    `json:"reviews"`
+			Quizzes    int    `json:"quizzes"`
 		}
-		const q = `SELECT date_trunc('day', started_at)::date as day,
-			COALESCE(SUM(duration_minutes), 0) as minutes,
-			COALESCE(SUM(xp_earned), 0) as xp,
-			COUNT(*) as lessons
-			FROM learning.study_session
-			WHERE user_id = $1 AND started_at >= NOW() - ($2::int * INTERVAL '1 day')
-			GROUP BY day ORDER BY day ASC`
-		rows, err := db.Query(r.Context(), q, userID, dayCount)
+		now := time.Now().UTC()
+		rangeEnd := now
+		rangeStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC).AddDate(0, 0, -(dayCount - 1))
+		previousStart := rangeStart.AddDate(0, 0, -dayCount)
+		const q = `WITH activity AS (
+				SELECT (started_at AT TIME ZONE 'UTC')::date AS day, COALESCE(duration_minutes, 0) AS minutes,
+					COALESCE(xp_earned, 0) AS xp, 1 AS lessons, 0 AS reviews, 0 AS quizzes
+				FROM learning.study_session WHERE user_id = $1 AND started_at >= $2
+				UNION ALL
+				SELECT (reviewed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 1, 0
+				FROM learning.review_event WHERE user_id = $1 AND reviewed_at >= $2
+				UNION ALL
+				SELECT (completed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 0, 1
+				FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2
+				UNION ALL
+				SELECT (completed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 0, 1
+				FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2
+			)
+			SELECT day, SUM(minutes)::int, SUM(xp)::int, SUM(lessons)::int, SUM(reviews)::int, SUM(quizzes)::int
+			FROM activity GROUP BY day ORDER BY day ASC`
+		rows, err := db.Query(r.Context(), q, userID, rangeStart)
 		if err != nil {
 			logger.Error("get learner analytics", "error", err)
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
@@ -152,7 +170,7 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		for rows.Next() {
 			var s DailyStats
 			var day time.Time
-			if err := rows.Scan(&day, &s.Minutes, &s.XPEarned, &s.LessonsCnt); err != nil {
+			if err := rows.Scan(&day, &s.Minutes, &s.XPEarned, &s.LessonsCnt, &s.Reviews, &s.Quizzes); err != nil {
 				logger.Error("scan learner analytics", "error", err)
 				writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 				return
@@ -162,6 +180,18 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		}
 		if err := rows.Err(); err != nil {
 			logger.Error("iterate learner analytics", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		rangeTotals, err := learnerRangeTotals(r.Context(), db, userID, rangeStart, rangeEnd)
+		if err != nil {
+			logger.Error("get learner range totals", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		previousTotals, err := learnerRangeTotals(r.Context(), db, userID, previousStart, rangeStart)
+		if err != nil {
+			logger.Error("get learner previous totals", "error", err)
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 			return
 		}
@@ -204,9 +234,12 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"dailyStats": stats,
-			"userId":     userID,
-			"insight":    "",
+			"dailyStats":     stats,
+			"userId":         userID,
+			"insight":        "",
+			"range":          map[string]any{"days": dayCount, "start": rangeStart.Format(time.RFC3339), "end": rangeEnd.Format(time.RFC3339)},
+			"rangeTotals":    rangeTotals,
+			"previousTotals": previousTotals,
 			"totals": map[string]interface{}{
 				"bjtAccuracyPct":            bjtAccuracyPct,
 				"completedBjtSessions":      completedBjtSessions,
@@ -219,6 +252,37 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			},
 		})
 	}
+}
+
+// learnerRangeTotals sums the learner's study in [from, to): flashcard
+// reviews, finished BJT quizzes, and answer accuracy across quizzes and
+// exercises, matching how the all-time totals are counted.
+func learnerRangeTotals(ctx context.Context, db *pgxpool.Pool, userID string, from, to time.Time) (map[string]any, error) {
+	var reviewCount, quizSessions, correct, questions int
+	err := db.QueryRow(ctx, `SELECT
+		(SELECT count(*)::int FROM learning.review_event WHERE user_id = $1 AND reviewed_at >= $2 AND reviewed_at < $3),
+		(SELECT count(*)::int FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3),
+		(SELECT COALESCE(SUM(correct_count), 0)::int FROM (
+			SELECT correct_count FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3
+			UNION ALL
+			SELECT correct_count FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3) answered),
+		(SELECT COALESCE(SUM(total_questions), 0)::int FROM (
+			SELECT total_questions FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3
+			UNION ALL
+			SELECT total_questions FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3) answered)`,
+		userID, from, to).Scan(&reviewCount, &quizSessions, &correct, &questions)
+	if err != nil {
+		return nil, err
+	}
+	accuracy := 0.0
+	if questions > 0 {
+		accuracy = math.Round((100.0*float64(correct)/float64(questions))*10) / 10
+	}
+	return map[string]any{
+		"bjtAccuracyPct":       accuracy,
+		"completedBjtSessions": quizSessions,
+		"reviewCount":          reviewCount,
+	}, nil
 }
 
 // getAnalyticsHandler implements GET /api/analytics.

@@ -7,6 +7,8 @@ interface ActivityHeatmapProps {
     minutes: number;
     xpEarned: number;
     lessonsCount: number;
+    quizzes?: number;
+    reviews?: number;
   }>;
   label: string;
   minuteLabel: string;
@@ -21,8 +23,9 @@ export function ActivityHeatmap({ dailyStats, label, minuteLabel }: ActivityHeat
   const activityMap = new Map<string, number>();
   let maxActivity = 1;
   for (const d of dailyStats) {
-    activityMap.set(d.date, d.minutes);
-    if (d.minutes > maxActivity) maxActivity = d.minutes;
+    const count = (d.reviews ?? 0) + (d.quizzes ?? 0) + d.lessonsCount;
+    activityMap.set(d.date, count);
+    if (count > maxActivity) maxActivity = count;
   }
 
   const days = dailyStats.map((day) => ({

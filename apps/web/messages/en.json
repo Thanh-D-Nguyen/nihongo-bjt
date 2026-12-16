@@ -282,7 +282,9 @@
     "localeJa": "日本語",
     "localeEn": "English",
     "themeToggleToDark": "Switch to dark theme",
-    "themeToggleToLight": "Switch to light theme"
+    "themeToggleToLight": "Switch to light theme",
+    "myProgress": "My progress",
+    "myPlan": "My plan"
   },
   "practiceModes": {
     "ariaLabel": "Exam prep modes",
@@ -1827,7 +1829,12 @@
     "delete": "Request account deletion",
     "listTitle": "recent requests",
     "empty": "There are no requests yet.",
-    "load": "Load list"
+    "load": "Load list",
+    "publicProfileTitle": "Public profile",
+    "publicProfileHint": "When on, anyone with your profile link can see your name, learning purpose, streak, achievements and battle results. When off, only you and your friends can.",
+    "publicProfileToggle": "Let everyone see my profile",
+    "publicProfileSave": "Save profile setting",
+    "publicProfileSaved": "Profile setting saved."
   },
   "profilePage": {
     "metaTitle": "Profile — Kiokoto",
@@ -2024,7 +2031,10 @@
     "heatmapLabel": "Activity heatmap",
     "shareProgress": "Share progress",
     "viewAchievements": "View achievements",
-    "trendVsPrevious": "Compared to previous {n} days"
+    "trendVsPrevious": "Compared to previous {n} days",
+    "activityCountShort": "Activities",
+    "activityReviewsShort": "Reviews",
+    "activityQuizzesShort": "Tests"
   },
   "helpPage": {
     "metaTitle": "Help — Kiokoto",
@@ -2234,10 +2244,10 @@
     },
     "categories": {
       "learning": "Learning",
-      "social": "social",
-      "streak": "continuous",
-      "mastery": "mastery",
-      "battle": "battle"
+      "social": "Social",
+      "streak": "Streaks",
+      "mastery": "Mastery",
+      "battle": "Battles"
     },
     "error": "An error has occurred. Please try again.",
     "recentlyEarned": "Recently Earned",
@@ -2286,10 +2296,10 @@
       "achievement.battle_warrior.platinum": "Undefeated — 500 wins",
       "achievement.quiz_ace.name": "BJT Ace",
       "achievement.quiz_ace.description": "Complete BJT practice quizzes",
-      "achievement.quiz_ace.bronze": "Warm-up — 5 passed",
-      "achievement.quiz_ace.silver": "Consistent — 20 passed",
-      "achievement.quiz_ace.gold": "Excellent — 50 passed",
-      "achievement.quiz_ace.platinum": "BJT Legend — 150 passed",
+      "achievement.quiz_ace.bronze": "Warm-up — 5 completed",
+      "achievement.quiz_ace.silver": "Consistent — 20 completed",
+      "achievement.quiz_ace.gold": "Excellent — 50 completed",
+      "achievement.quiz_ace.platinum": "BJT Legend — 150 completed",
       "achievement.review_diligent.name": "Diligent Reviewer",
       "achievement.review_diligent.description": "Review regularly with the SRS system",
       "achievement.review_diligent.bronze": "Dedicated — 100 reviews",
@@ -2302,7 +2312,8 @@
       "achievement.daily_explorer.silver": "Good habit — 30 sessions",
       "achievement.daily_explorer.gold": "Never give up — 90 sessions",
       "achievement.daily_explorer.platinum": "One step every day — 365 sessions"
-    }
+    },
+    "categoryFilterLabel": "Filter achievements by category"
   },
   "cardgen": {
     "title": "Auto-generate cards",
@@ -3070,7 +3081,7 @@
     "errorTitle": "Something went wrong",
     "errorDesc": "Please try again later.",
     "privateProfile": "Private Profile",
-    "privateProfileDesc": "This user has set their profile to private.",
+    "privateProfileDesc": "This learner has not made their profile public.",
     "memberSince": "Member since",
     "targetBand": "BJT Target",
     "online": "Online",
@@ -3084,7 +3095,8 @@
       "battles": "Battles",
       "winRate": "Win Rate",
       "days": "days",
-      "wins": "W"
+      "wins": "W",
+      "battleWins": "· {n} wins"
     },
     "achievements": {
       "title": "Featured Achievements",
@@ -3114,7 +3126,9 @@
     "relativeDaysAgo": "{count} days ago",
     "selfPreview": "This is how others see your profile",
     "copyUrl": "Copy URL",
-    "editProfile": "Edit"
+    "editProfile": "Edit",
+    "hiddenFromOthers": "Your profile is hidden from other people.",
+    "hiddenFromOthersCta": "Make profile public"
   },
   "scenarios": {
     "list": {

@@ -23,6 +23,7 @@ import { CompanionBot, type CompanionBotLabels } from "./companion-bot";
 import { LocaleSwitcher, type LocaleSwitcherLabels } from "./locale-switcher";
 import { ThemeToggle } from "./theme-toggle";
 import {
+  IconAnalytics,
   IconDocument,
   IconHelp,
   IconHome,
@@ -84,6 +85,8 @@ export type LearnerNavLabels = {
   learn: string;
   levelsNav: string;
   magazine: string;
+  myPlan: string;
+  myProgress: string;
   quiz: string;
   review: string;
   saved: string;
@@ -550,6 +553,24 @@ export function LearnerAppFrame({
                     </Link>
                     <div className="p-1.5">
                       {/* Quick links */}
+                      <Link
+                        className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                        href={`${base}/me?tab=progress`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <IconAnalytics aria-hidden size={16} />
+                        {nav.myProgress}
+                      </Link>
+                      <Link
+                        className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                        href={`${base}/settings/subscription`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <IconSpark aria-hidden size={16} />
+                        {nav.myPlan}
+                      </Link>
                       <Link
                         className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                         href={`${base}/me?tab=settings`}

@@ -1,0 +1,756 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-467",
+  "title": "Fix the me page, progress, achievements and public profile issues from the test report",
+  "start_head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The me page hero overlapped the cover, the avatar showed two letters, stats ran into their units, profile completion ignored a learning purpose, the progress quick action did nothing, the progress page counted only timed sessions and had no period totals, achievement progress never moved, the achievement filter was labelled in English, the account menu had no link to progress or the plan, and public profiles showed raw purpose codes, cramped battle wins and gave owners no way to make the profile public.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The WEB-467 Go and vitest report-fix tests fail on base and pass after; Go and web suites pass."
+      }
+    ],
+    "expected_behavior": "Reviews and quizzes count as daily activity with range, rangeTotals and previousTotals for the selected period; achievement progress is recomputed from study history on read; the me page shows one initial, spaced stats, completion counting a purpose, a working progress action and embedded tabs; the filter, menu and public profile use the page's words; owners see their profile is hidden and can turn it public in privacy settings.",
+    "observed_behavior": "Report items #126-#141: progress page empty after reviews, achievements stuck at 0, 'NB' avatar, '3ngày', 67% completion with a goal, dead 'Xem tiến độ' button, 'Filter by category' aria label, 'reading_news' on the public profile, '3(1thắng)'.",
+    "rollback_plan": "Revert the WEB-467 commit; the daily-explorer category migration only changes a category label and can stay."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAchievementProgressFollowsStudyHistory",
+      "expect": "want 2 reviews"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+      "expect": "daily reviews in the last 7 days"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx",
+      "test": "MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+      "expect": "-mt-10"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx",
+      "test": "MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx",
+      "test": "MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx",
+      "test": "MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx",
+      "test": "MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+      "expect": "Progress tab body"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx",
+      "test": "Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx",
+      "test": "Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx",
+      "test": "Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+      "expect": "3 trận · 1 thắng"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx",
+      "test": "Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+      "expect": "expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx",
+      "test": "Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+      "expect": "Filter by category"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T11:52:21.032Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T11:52:21.227Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T11:52:21.427Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:53:21.762Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-16T11:54:03.717Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:54:20.389Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:54:59.739Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:55:12.723Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T12:03:43.483Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T12:04:05.624Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T11:52:57.175Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAchievementProgressFollowsStudyHistory|TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAchievementProgressFollowsStudyHistory handler_learner_progress_report_fixes_test.go:100: tier bronze progress = <nil>, want 2 reviews handler_learner_progress_report_fixes_test.go:100: tier silver progress = <nil>, want 2 reviews --- FAIL: TestAchievementProgressFollowsStudyHistory (0.0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod handler_learner_progress_report_fixes_test.go:154: daily reviews in the last 7 days = 0, want 2: {\"dailyStats\":[],\"insight\":\"\",\"totals\":{\"bjtAccuracyPct\":0,\"completedBjtSessions\":0,\"completedExerciseSessions\":0,\"completedSessions\":0,\"exerc…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+          "outcome": "FAIL",
+          "excerpt": "expected '-mt-10 flex flex-col gap-3 px-4 pb-4 …' not to contain '-mt-10'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'TH' to be 'T' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+          "outcome": "FAIL",
+          "excerpt": "expected '3ngày' to be '3 ngày' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' not to contain 'Thêm mục tiêu BJT để nhận gợi ý phù h…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' to contain 'Progress tab body'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to include undefined",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to contain 'Đọc hiểu tin tức NHK'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+          "outcome": "FAIL",
+          "excerpt": "Cannot read properties of undefined (reading 'replace')",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Filter by category' not to be 'Filter by category' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory": "want 2 reviews",
+        "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod": "daily reviews in the last 7 days",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)": "-mt-10",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)": "Progress tab body",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)": "expected",
+        "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)": "Filter by category"
+      },
+      "fingerprint": "1750659f5019eb93a9f4e87ec7444df2e2d4dcdcfe4a0b5630ba6c37c0aaea49"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T11:53:20.976Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAchievementProgressFollowsStudyHistory|TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAchievementProgressFollowsStudyHistory handler_learner_progress_report_fixes_test.go:100: tier bronze progress = <nil>, want 2 reviews handler_learner_progress_report_fixes_test.go:100: tier silver progress = <nil>, want 2 reviews --- FAIL: TestAchievementProgressFollowsStudyHistory (0.0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod handler_learner_progress_report_fixes_test.go:154: daily reviews in the last 7 days = 0, want 2: {\"dailyStats\":[],\"insight\":\"\",\"totals\":{\"bjtAccuracyPct\":0,\"completedBjtSessions\":0,\"completedExerciseSessions\":0,\"completedSessions\":0,\"exerc…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+          "outcome": "FAIL",
+          "excerpt": "expected '-mt-10 flex flex-col gap-3 px-4 pb-4 …' not to contain '-mt-10'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'TH' to be 'T' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+          "outcome": "FAIL",
+          "excerpt": "expected '3ngày' to be '3 ngày' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' not to contain 'Thêm mục tiêu BJT để nhận gợi ý phù h…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' to contain 'Progress tab body'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to include undefined",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to contain 'Đọc hiểu tin tức NHK'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+          "outcome": "FAIL",
+          "excerpt": "expected '🔥2ngàyStreak🏆4ngàyStreak dài nhất📚…' to contain '3 trận · 1 thắng'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Filter by category' not to be 'Filter by category' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory": "want 2 reviews",
+        "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod": "daily reviews in the last 7 days",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)": "-mt-10",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)": "Progress tab body",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)": "3 trận · 1 thắng",
+        "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)": "Filter by category"
+      },
+      "fingerprint": "e85ede76be98ca058394b25c05b82d073f80a77119b6c80e39f785d6cc2f1205"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T11:53:33.784Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAchievementProgressFollowsStudyHistory|TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAchievementProgressFollowsStudyHistory handler_learner_progress_report_fixes_test.go:100: tier bronze progress = <nil>, want 2 reviews handler_learner_progress_report_fixes_test.go:100: tier silver progress = <nil>, want 2 reviews --- FAIL: TestAchievementProgressFollowsStudyHistory (0.0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod handler_learner_progress_report_fixes_test.go:154: daily reviews in the last 7 days = 0, want 2: {\"dailyStats\":[],\"insight\":\"\",\"totals\":{\"bjtAccuracyPct\":0,\"completedBjtSessions\":0,\"completedExerciseSessions\":0,\"completedSessions\":0,\"exerc…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+          "outcome": "FAIL",
+          "excerpt": "expected '-mt-10 flex flex-col gap-3 px-4 pb-4 …' not to contain '-mt-10'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'TH' to be 'T' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+          "outcome": "FAIL",
+          "excerpt": "expected '3ngày' to be '3 ngày' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' not to contain 'Thêm mục tiêu BJT để nhận gợi ý phù h…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đổi ảnh bìaTHthanhlearner@example.tes…' to contain 'Progress tab body'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to include undefined",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Đây là cách người khác nhìn thấy hồ s…' to contain 'Đọc hiểu tin tức NHK'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+          "outcome": "FAIL",
+          "excerpt": "expected '🔥2ngàyStreak🏆4ngàyStreak dài nhất📚…' to contain '3 trận · 1 thắng'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Filter by category' not to be 'Filter by category' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory": "want 2 reviews",
+        "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod": "daily reviews in the last 7 days",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)": "-mt-10",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)": "expected",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)": "Progress tab body",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)": "expected",
+        "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)": "3 trận · 1 thắng",
+        "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)": "expected",
+        "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)": "Filter by category"
+      },
+      "fingerprint": "e85ede76be98ca058394b25c05b82d073f80a77119b6c80e39f785d6cc2f1205"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T11:54:00.945Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAchievementProgressFollowsStudyHistory|TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "512a9c643c0cc8ea7f747cf5802d07ed4ade5ed11a8fcce95d973aba7083b1cc"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T11:55:10.088Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestAchievementProgressFollowsStudyHistory|TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestAchievementProgressFollowsStudyHistory",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestAnalyticsLearnerCountsReviewsInTheSelectedPeriod",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > keeps the name below the cover and lifts only the avatar (report #126)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > shows the same single initial as the top bar (report #129)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > separates a stat from its unit (report #130)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > counts a learning purpose as a goal in profile completion (report #131)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx::MePageClient report fixes (WEB-467) > opens the progress tab from the progress quick action (report #134)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > tells the owner their profile is hidden and where to share it (report #137)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > shows the learning purpose in words, not its code (report #138)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx::Public profile report fixes (WEB-467) > writes battle wins as a readable phrase (report #141)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx::Privacy settings report fixes (WEB-467) > lets the learner turn their public profile on (report #137)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx::Achievement category filter report fixes (WEB-467) > names the filter in the page's language (report #133)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "31a7061af0cc0cd99f18829a7e817af661471c4325314bd28b0b09b37865d4f4"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-16T12:00:49.028Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2780,
+        "executed": 2780,
+        "passed": 2780,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2780 passed, 0 allowed skip(s)",
+      "fingerprint": "31a7061af0cc0cd99f18829a7e817af661471c4325314bd28b0b09b37865d4f4"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-16T12:03:40.001Z",
+      "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 860,
+        "executed": 860,
+        "passed": 860,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 952,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "31a7061af0cc0cd99f18829a7e817af661471c4325314bd28b0b09b37865d4f4"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T12:04:05.609Z",
+    "head": "9b739f13074eedfff328b64a3c7b7e374e30d42b",
+    "fingerprint": "31a7061af0cc0cd99f18829a7e817af661471c4325314bd28b0b09b37865d4f4",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/gamification/achievement_sync.go": "440b44a917ef731bcd308b7e98a1763df2b8a6c7",
+      "apps/api-go/internal/gamification/store.go": "48c19be198b0304e96fce7aa5d1db966863a15c0",
+      "apps/api-go/internal/httpserver/handler_final_batch.go": "0445207b9bc7ae43c57c309612e0beb033728eb9",
+      "apps/api-go/internal/httpserver/handler_learner_progress_report_fixes_test.go": "abad650918217092c155c85f20ee8dc2560c388f",
+      "apps/web/app/[locale]/achievements/_components/achievements-page-client.tsx": "ef14cac920510062821cba366b0c47e2c7583679",
+      "apps/web/app/[locale]/achievements/_components/category-filter.report-fixes.test.tsx": "d7200edb7822ec89d3e37770ca5b22df1d9dc7b1",
+      "apps/web/app/[locale]/achievements/_components/category-filter.tsx": "4c3a52acc83eaf37aaeefb654fb0a604b4610148",
+      "apps/web/app/[locale]/analytics/_components/activity-bar-chart.tsx": "09465357af5dba3f19f1a6c41e568d89b3eca51f",
+      "apps/web/app/[locale]/analytics/_components/activity-heatmap.tsx": "38a925f290ef74a1c75ae0cc01f9f64fff3fb979",
+      "apps/web/app/[locale]/analytics/analytics-client-api-contract.test.tsx": "c1b6ce84e1bbb86e5a2d537bc9f33cfd4ac09fe1",
+      "apps/web/app/[locale]/analytics/analytics-client.tsx": "88f5a06420d3f5bfba86bf2889e2774a32676d3a",
+      "apps/web/app/[locale]/me/_components/me-page-client.report-fixes.test.tsx": "ae8ad78446728e087356d86001e682460d951f99",
+      "apps/web/app/[locale]/me/_components/me-page-client.tsx": "fcfe324b0fc616b3e1d84e30eae6b8b0cd508282",
+      "apps/web/app/[locale]/me/_components/me-tab-achievements.tsx": "5e967dc44ff83f735c02a307043af122529d9429",
+      "apps/web/app/[locale]/me/_components/me-tab-progress.tsx": "b291b09ec0e52dfa5f4ac582dcb6cc549eaafdb9",
+      "apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.report-fixes.test.tsx": "dbbaddc88021438006ba7edcaf8bcaefd45e48d1",
+      "apps/web/app/[locale]/settings/privacy/_components/privacy-settings-client.tsx": "80f3bb36d4575b1c4263d7ced1314ffd5eefc0b0",
+      "apps/web/app/[locale]/u/[userId]/_components/profile-stats.tsx": "80274988acf724f856709c744375dd81e96270e9",
+      "apps/web/app/[locale]/u/[userId]/_components/public-profile-client.report-fixes.test.tsx": "fc4e0f2711aeafece36870678b0130170894384d",
+      "apps/web/app/[locale]/u/[userId]/_components/public-profile-client.tsx": "0c851fb60fc7cbbe8fdb3f6ff3c81c093e7238b3",
+      "apps/web/app/[locale]/u/[userId]/page.tsx": "daf17d88cee2b8a1e09f8a30991082eb5a24d204",
+      "apps/web/app/_components/learner-app-frame.nav.test.tsx": "f95a58ca6bbc68356eeb268984cf1cfab49bafbe",
+      "apps/web/app/_components/learner-app-frame.tsx": "31d11cbd5597c8d319ffb8ac5401940448be2bbe",
+      "apps/web/messages/en.json": "daf10266bb3a71544fc8742f830fe83d69d9edcb",
+      "apps/web/messages/ja.json": "099e5247e2d8ed8ad057a836718fd1951741786e",
+      "apps/web/messages/vi.json": "a5fc4fbd84e6cbd3e156f8cdaeb6509bba0730ce"
+    }
+  }
+}

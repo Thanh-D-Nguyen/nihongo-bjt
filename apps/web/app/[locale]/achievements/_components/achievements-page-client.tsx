@@ -128,6 +128,7 @@ export interface GamificationLabels {
   // New keys
   recentlyEarned?: string;
   browseAll?: string;
+  categoryFilterLabel?: string;
   myProgress?: string;
   share?: string;
   celebration?: string;
@@ -187,9 +188,12 @@ function resolveAchievementKey(key: string | null | undefined, names?: Record<st
 /* ── Component ─────────────────────────────────────────────────────────── */
 
 export function AchievementsPageClient({
+  embedded = false,
   labels,
   locale: _locale
 }: {
+  /** Rendered inside another page (the Me page): that page owns the h1. */
+  embedded?: boolean;
   labels: GamificationLabels;
   locale: string;
 }) {
@@ -326,7 +330,7 @@ export function AchievementsPageClient({
         />
       )}
 
-      <PageHeader eyebrow={labels.eyebrow} title={labels.title} />
+      {!embedded && <PageHeader eyebrow={labels.eyebrow} title={labels.title} />}
 
       {/* ── Summary Stats Bar ──────────────────────────────────────── */}
       <div className="mt-5 grid grid-cols-3 gap-3">
@@ -353,7 +357,7 @@ export function AchievementsPageClient({
       {/* Tabs */}
       <TabsList className="mt-6">
         <TabButton active={tab === "achievements"} onClick={() => setTab("achievements")}>
-          {labels.achievements}
+          {labels.browseAll ?? labels.achievements}
         </TabButton>
         <TabButton active={tab === "streaks"} onClick={() => setTab("streaks")}>
           {labels.streaks}
@@ -389,6 +393,7 @@ export function AchievementsPageClient({
             selected={categoryFilter}
             onSelect={setCategoryFilter}
             allLabel={labels.allCategories ?? "Tất cả"}
+            ariaLabel={labels.categoryFilterLabel}
           />
 
           {/* Achievement bento grid */}
