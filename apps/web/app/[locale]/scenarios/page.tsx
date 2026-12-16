@@ -17,7 +17,7 @@ export default async function ScenariosPage({ params }: { params: Promise<{ loca
   const { locale } = await params;
   const t = messages[locale as keyof typeof messages] ?? vi;
   return (
-    <RequireAuth locale={locale}>
+    <RequireAuth locale={locale} title={t.scenarios.list.title}>
       <ScenarioListClient locale={locale} copy={t.scenarios.list} studyTrackLabels={t.studyTracks} />
     </RequireAuth>
   );

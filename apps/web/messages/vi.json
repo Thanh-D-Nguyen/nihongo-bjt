@@ -212,7 +212,8 @@
     "themeToggleToDark": "Chuyển sang giao diện tối",
     "themeToggleToLight": "Chuyển sang giao diện sáng",
     "myProgress": "Tiến độ học tập",
-    "myPlan": "Gói của tôi"
+    "myPlan": "Gói của tôi",
+    "pageLoading": "Đang mở trang…"
   },
   "practiceModes": {
     "ariaLabel": "Chế độ luyện thi",
@@ -580,7 +581,8 @@
           "desc": "Tăng tốc cho mục tiêu BJT"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto: học tiếng Nhật thương mại và luyện thi BJT"
   },
   "nhkDetail": {
     "backToHome": "← Trang chủ",

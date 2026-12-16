@@ -45,7 +45,10 @@ export default async function FlashcardsPage({
         : ("library" as const);
 
   return (
-    <RequireAuth locale={locale}>
+    <RequireAuth
+      locale={locale}
+      title={initialMain === "review" ? t.flashcards.title : t.decks.libraryPageTitle}
+    >
       <Suspense
         fallback={
           <div

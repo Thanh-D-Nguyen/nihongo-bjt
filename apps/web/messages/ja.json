@@ -212,7 +212,8 @@
     "themeToggleToDark": "ダークテーマに切り替える",
     "themeToggleToLight": "ライトテーマに切り替える",
     "myProgress": "学習の進捗",
-    "myPlan": "マイプラン"
+    "myPlan": "マイプラン",
+    "pageLoading": "ページを開いています…"
   },
   "practiceModes": {
     "ariaLabel": "試験対策モード",
@@ -580,7 +581,8 @@
           "desc": "BJT目標に向けて短期集中"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto：ビジネス日本語とBJT対策"
   },
   "nhkDetail": {
     "backToHome": "← ホーム",

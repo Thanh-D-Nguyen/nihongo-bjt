@@ -100,7 +100,7 @@ export function LevelsClient({
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <StudyTrackTabs activeTrack="levels" className="mb-6" labels={studyTrackLabels} locale={locale} />
-        <div className="h-8 w-48 animate-pulse rounded bg-[var(--color-border)]" />
+        <h1 className="text-h1 mt-2 text-ink">{labels.title}</h1>
         <div className="mt-8 space-y-6">
           {[1, 2, 3, 4].map((i) => (
             <div className="flex gap-4" key={i}>

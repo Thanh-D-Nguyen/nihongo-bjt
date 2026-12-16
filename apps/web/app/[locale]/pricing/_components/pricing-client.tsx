@@ -151,8 +151,8 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
   if (loading) {
     return (
       <main className="mx-auto w-full max-w-4xl px-4 py-12">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-48 rounded bg-border" />
+        <h1 className="mb-4 text-2xl font-bold text-ink sm:text-3xl">{labels.title}</h1>
+        <div aria-busy="true" className="animate-pulse space-y-4">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-64 rounded-2xl border border-border bg-surface" />)}
           </div>

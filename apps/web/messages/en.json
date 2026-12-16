@@ -284,7 +284,8 @@
     "themeToggleToDark": "Switch to dark theme",
     "themeToggleToLight": "Switch to light theme",
     "myProgress": "My progress",
-    "myPlan": "My plan"
+    "myPlan": "My plan",
+    "pageLoading": "Opening the page…"
   },
   "practiceModes": {
     "ariaLabel": "Exam prep modes",
@@ -652,7 +653,8 @@
           "desc": "Intensive BJT preparation"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto: business Japanese and BJT preparation"
   },
   "nhkDetail": {
     "backToHome": "← Home",
