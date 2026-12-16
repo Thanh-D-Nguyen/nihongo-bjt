@@ -280,7 +280,7 @@
       "reviewTitle": "{count}枚のカードを復習",
       "reviewEmptyTitle": "復習待ちはありません",
       "reviewSub": "現在、復習期限のカードはありません",
-      "reviewSubWithCount": "約8分・長期記憶を保つ",
+      "reviewSubWithCount": "今回 {session} 枚・約 {minutes} 分",
       "remediationTitle": "最近のミスを直す",
       "remediationSub": "間違いを練習問題に変える",
       "mistakeReviewTitle": "BJTのミス復習",
@@ -308,7 +308,14 @@
       "weakAreasSubtitle": "改善が必要なスキル",
       "readinessTitle": "模擬試験準備",
       "readinessSubtitle": "最近の成績に基づく",
-      "readinessCta": "模擬試験を受ける"
+      "readinessCta": "模擬試験を受ける",
+      "readinessNoRecent": "直近7日間の解答はありません",
+      "dailyPhraseMeanings": {
+        "おはようございます": "朝のあいさつ。10〜11時ごろまで、社内でも社外でも使います。",
+        "こんにちは": "日中のあいさつ。社外の人に使い、社内では「お疲れさまです」が一般的です。",
+        "お疲れさまです": "終業時や社内で顔を合わせたときの同僚へのあいさつ。",
+        "こんばんは": "夜のあいさつ。勤務時間後に社外の人に使います。"
+      }
     },
     "readingStripTitle": "NHK Easy やさしい読解",
     "readingStripSub": "毎日最大3本の短いニュースで読解リズムを保ちましょう。",

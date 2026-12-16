@@ -137,6 +137,9 @@ function SnapshotRow({
   );
 }
 
+const REVIEW_SESSION_CARDS = 50;
+const SECONDS_PER_CARD = 9;
+
 export function TodayPlanHub({
   analytics,
   analyticsError,
@@ -233,15 +236,26 @@ export function TodayPlanHub({
       (analytics?.totals.completedBjtSessions ?? 0) > 0 ||
       (analytics?.totals.completedExerciseSessions ?? 0) > 0
   );
-  const accuracyPct =
-    (analytics?.totals.bjtAccuracyPct ?? 0) > 0
+  // The card carries a 7-day badge, so it reads the 7-day window when the
+  // server sends one rather than every quiz ever taken (report #50).
+  const recent = analytics?.rangeTotals;
+  const hasRecentAnswers = Boolean(recent && (recent.completedBjtSessions > 0 || recent.bjtAccuracyPct > 0));
+  const accuracyPct = recent
+    ? recent.bjtAccuracyPct
+    : (analytics?.totals.bjtAccuracyPct ?? 0) > 0
       ? (analytics?.totals.bjtAccuracyPct ?? 0)
       : (analytics?.totals.exerciseAccuracyPct ?? 0);
+  const showsAccuracy = recent ? hasRecentAnswers : hasCompletedSessions;
   const readiness = analyticsError
     ? copy.analyticsUnavailable
-    : hasCompletedSessions
+    : showsAccuracy
       ? `${Math.round(accuracyPct)}%`
-      : copy.readinessUnavailable;
+      : recent && hasCompletedSessions
+        ? (copy.readinessNoRecent ?? copy.readinessUnavailable)
+        : copy.readinessUnavailable;
+  // One review session takes up to 50 cards at roughly 9 seconds each (reports #47, #48).
+  const sessionCards = Math.min(dueCount, REVIEW_SESSION_CARDS);
+  const sessionMinutes = Math.max(1, Math.ceil((sessionCards * SECONDS_PER_CARD) / 60));
   const streak = analytics?.totals.streakDays ?? 0;
 
   if (!hubReady) {
@@ -415,10 +429,10 @@ export function TodayPlanHub({
           <div className="grid gap-3 sm:grid-cols-2">
             <ActionCard
               accentClassName="bg-srs-review"
-              description={(dueCount > 0 ? copy.reviewSubWithCount : copy.reviewSub).replace(
-                "{count}",
-                String(dueCount)
-              )}
+              description={(dueCount > 0 ? copy.reviewSubWithCount : copy.reviewSub)
+                .replace("{count}", String(dueCount))
+                .replace("{session}", String(sessionCards))
+                .replace("{minutes}", String(sessionMinutes))}
               href={`/${locale}/flashcards?tab=review`}
               title={
                 dueCount > 0
@@ -464,7 +478,7 @@ export function TodayPlanHub({
                 <p
                   className={cn(
                     "font-bold tabular-nums text-brand-navy",
-                    hasCompletedSessions && !analyticsError ? "text-3xl" : "text-lg leading-snug"
+                    showsAccuracy && !analyticsError ? "text-3xl" : "text-lg leading-snug"
                   )}
                 >
                   {readiness}
@@ -489,7 +503,9 @@ export function TodayPlanHub({
                 hub.greeting.japanese
               )}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted">{copy.dailyPhraseMeaning}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              {copy.dailyPhraseMeanings?.[hub.greeting.japanese] ?? copy.dailyPhraseMeaning}
+            </p>
           </SnapshotRow>
         </aside>
       </div>

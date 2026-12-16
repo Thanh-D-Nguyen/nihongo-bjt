@@ -198,11 +198,15 @@ func dailyHomeHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 			return
 		}
 		now := time.Now().In(location)
+		// Morning, daytime, end of the working day, night (report #51).
 		japanese := "こんばんは"
 		var reading *string
-		if now.Hour() >= 5 && now.Hour() < 11 {
+		switch hour := now.Hour(); {
+		case hour >= 5 && hour < 11:
 			japanese = "おはようございます"
-		} else if now.Hour() >= 11 && now.Hour() < 18 {
+		case hour >= 11 && hour < 17:
+			japanese = "こんにちは"
+		case hour >= 17 && hour < 22:
 			japanese = "お疲れさまです"
 			kana := "おつかれさまです"
 			reading = &kana

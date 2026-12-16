@@ -352,7 +352,7 @@
       "reviewTitle": "Review {count} due cards",
       "reviewEmptyTitle": "Your review queue is clear",
       "reviewSub": "No cards are due right now",
-      "reviewSubWithCount": "~8 minutes · protect long-term memory",
+      "reviewSubWithCount": "This session: {session} cards · about {minutes} min",
       "remediationTitle": "Fix recent mistakes",
       "remediationSub": "Turn misses into practice prompts",
       "mistakeReviewTitle": "BJT mistake review",
@@ -380,7 +380,14 @@
       "weakAreasSubtitle": "Skills needing attention",
       "readinessTitle": "Mock Exam Readiness",
       "readinessSubtitle": "Based on recent performance",
-      "readinessCta": "Take Mock Exam"
+      "readinessCta": "Take Mock Exam",
+      "readinessNoRecent": "Nothing answered in the last 7 days",
+      "dailyPhraseMeanings": {
+        "おはようございます": "Good morning, used until about 10–11 a.m., with colleagues and clients alike.",
+        "こんにちは": "Daytime hello for clients and people outside the company; colleagues usually say お疲れさまです.",
+        "お疲れさまです": "Said to colleagues at the end of the working day or when you meet at work.",
+        "こんばんは": "Good evening, for people outside the company after working hours."
+      }
     },
     "readingStripTitle": "Quick NHK Easy reading",
     "readingStripSub": "Keep up daily reading fluency with up to three short news stories.",

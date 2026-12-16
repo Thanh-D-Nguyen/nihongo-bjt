@@ -1,0 +1,317 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-472",
+  "title": "Trang chủ: sửa các lỗi trong báo cáo kiểm thử",
+  "start_head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang chủ: số thẻ ôn và thời gian ước lượng không khớp phiên ôn, độ chính xác lấy ngoài 7 ngày cạnh nhãn 7 ngày, câu chào không theo giờ và thiếu giải thích, chuỗi ngày học chỉ đếm ngày làm đề BJT, lời mời bật thông báo hiện ngay cả khi chưa học (#47-#52).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test Go streak/greeting và test vitest today-plan-hub, push-prompt-banner report-fixes pass."
+      }
+    ],
+    "expected_behavior": "Số thẻ một phiên và thời gian theo số thẻ, độ chính xác 7 ngày, chào theo giờ kèm giải thích, chuỗi ngày tính mọi ngày có học, chỉ mời bật thông báo sau khi đã học.",
+    "observed_behavior": "Người kiểm thử thấy số thẻ, thời gian và chuỗi ngày sai, câu chào お疲れさまです lúc chiều sớm, banner thông báo hiện cho người mới.",
+    "rollback_plan": "Revert commit WEB-472."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestGetAnalyticsLearner_StreakCountsAnyStudyDay",
+      "expect": "want 2"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestDailyHomeGreetingFollowsTheHour",
+      "expect": "want こんにちは"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx",
+      "test": "TodayPlanHub report fixes > #47 says how many due cards one review session takes",
+      "expect": "Phiên này 50 thẻ"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx",
+      "test": "TodayPlanHub report fixes > #48 estimates time from the cards in the session",
+      "expect": "khoảng 3 phút"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx",
+      "test": "TodayPlanHub report fixes > #50 only shows accuracy from the last 7 days next to the 7-day badge",
+      "expect": "48%"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx",
+      "test": "TodayPlanHub report fixes > #51 explains when to use the greeting shown",
+      "expect": "Chào ban ngày"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx",
+      "test": "PushPromptBanner report fixes > #52 waits until the learner has finished a session before asking",
+      "expect": "Nhận thông báo Kanji"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:00:35.298Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:00:35.539Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:00:35.766Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:01:13.951Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:01:41.169Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:12:30.425Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:12:41.022Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:01:13.284Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetAnalyticsLearner_StreakCountsAnyStudyDay|TestDailyHomeGreetingFollowsTheHour)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetAnalyticsLearner_StreakCountsAnyStudyDay",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetAnalyticsLearner_StreakCountsAnyStudyDay handler_analytics_streak_test.go:47: streakDays = 0 after studying yesterday and today; want 2 --- FAIL: TestGetAnalyticsLearner_StreakCountsAnyStudyDay (0.05s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestDailyHomeGreetingFollowsTheHour",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDailyHomeGreetingFollowsTheHour handler_daily_greeting_hours_test.go:49: greeting at 11:00 (Etc/GMT+2) = お疲れさまです; want こんにちは --- FAIL: TestDailyHomeGreetingFollowsTheHour (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #47 says how many due cards one review session takes",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section class=\"mx-auto w-full max-w-…' to contain 'Phiên này 50 thẻ'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #48 estimates time from the cards in the session",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section class=\"mx-auto w-full max-w-…' to contain 'khoảng 3 phút'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #50 only shows accuracy from the last 7 days next to the 7-day badge",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section class=\"mx-auto w-full max-w-…' not to contain '48%'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #51 explains when to use the greeting shown",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section class=\"mx-auto w-full max-w-…' to contain 'Chào ban ngày'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx::PushPromptBanner report fixes > #52 waits until the learner has finished a session before asking",
+          "outcome": "FAIL",
+          "excerpt": "expected '🔔Nhận thông báo Kanji mỗi ngày?Bật✕' not to contain 'Nhận thông báo Kanji mỗi ngày?'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGetAnalyticsLearner_StreakCountsAnyStudyDay": "want 2",
+        "go:./internal/httpserver:TestDailyHomeGreetingFollowsTheHour": "want こんにちは",
+        "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #47 says how many due cards one review session takes": "Phiên này 50 thẻ",
+        "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #48 estimates time from the cards in the session": "khoảng 3 phút",
+        "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #50 only shows accuracy from the last 7 days next to the 7-day badge": "48%",
+        "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #51 explains when to use the greeting shown": "Chào ban ngày",
+        "vitest:apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx::PushPromptBanner report fixes > #52 waits until the learner has finished a session before asking": "Nhận thông báo Kanji"
+      },
+      "fingerprint": "baf39951866f5262b373c4e48d0ef789f08cb672d5222bb30ef09e1a3e7bd5cb"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:01:39.263Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetAnalyticsLearner_StreakCountsAnyStudyDay|TestDailyHomeGreetingFollowsTheHour)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGetAnalyticsLearner_StreakCountsAnyStudyDay",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestDailyHomeGreetingFollowsTheHour",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #47 says how many due cards one review session takes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #48 estimates time from the cards in the session",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #50 only shows accuracy from the last 7 days next to the 7-day badge",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx::TodayPlanHub report fixes > #51 explains when to use the greeting shown",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx::PushPromptBanner report fixes > #52 waits until the learner has finished a session before asking",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d1eb0ca5aa9b488e5966ac447af61c697000e8e7d5c3ab8471e145eed2d6c29a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:09:02.545Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2785,
+        "executed": 2785,
+        "passed": 2785,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2785 passed, 0 allowed skip(s)",
+      "fingerprint": "d1eb0ca5aa9b488e5966ac447af61c697000e8e7d5c3ab8471e145eed2d6c29a"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T13:12:28.502Z",
+      "head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 895,
+        "executed": 895,
+        "passed": 895,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 962,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d1eb0ca5aa9b488e5966ac447af61c697000e8e7d5c3ab8471e145eed2d6c29a"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:12:41.013Z",
+    "head": "f8f16488b786cdefd7c655dba19320bd87b14878",
+    "fingerprint": "d1eb0ca5aa9b488e5966ac447af61c697000e8e7d5c3ab8471e145eed2d6c29a",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_analytics_streak_test.go": "1a568057f34d41c953b8acc1c44539e89cf5350a",
+      "apps/api-go/internal/httpserver/handler_bug263_test.go": "bf7806b91f8b4122fecf1d654e360ee55c9fed6b",
+      "apps/api-go/internal/httpserver/handler_daily_greeting_hours_test.go": "6255c42b4b6923d16df15fd13b51a062e53ab0ec",
+      "apps/api-go/internal/httpserver/handler_final_batch.go": "f231d2193504b3a85de97e9040a99015237f9388",
+      "apps/api-go/internal/httpserver/handler_public_content.go": "517cc10b07b9179c95efbf1cac44147343602780",
+      "apps/web/app/[locale]/_components/homepage/homepage-client.tsx": "d6ffa1b09b38f8691f244b6b010c570804e9240b",
+      "apps/web/app/[locale]/_components/homepage/push-prompt-banner.report-fixes.test.tsx": "2b801bf09b64caac251dac3e0bed92c768f3d068",
+      "apps/web/app/[locale]/_components/homepage/push-prompt-banner.tsx": "00f96841048b7760bb9b5944747b638dba5cef66",
+      "apps/web/app/[locale]/_components/homepage/today-plan-hub.report-fixes.test.tsx": "f7bcab53886f963ffe934e2e51028959f2ee2209",
+      "apps/web/app/[locale]/_components/homepage/today-plan-hub.tsx": "40ed74b686f2321f2cd43abfefffe6c0fd507aae",
+      "apps/web/app/[locale]/_components/homepage/types.ts": "82e571e241ffe6acf97094ae708bdad352a39636",
+      "apps/web/messages/en.json": "dadd2587f43b3f55b1443e4b07e03f10bb96b03e",
+      "apps/web/messages/ja.json": "a0c51b8117622e64cf498868d247637e9a03cd43",
+      "apps/web/messages/vi.json": "ec10d9a0a77f343dcf5251ea53860bd5aeb3f36a"
+    }
+  }
+}

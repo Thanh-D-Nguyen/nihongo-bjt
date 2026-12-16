@@ -225,6 +225,16 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 			return
 		}
+		// The streak table is only touched by a few activities, so a learner who
+		// reviewed cards or played a scenario still saw 0 days. Count any study
+		// day in the learner's own time zone as well (report #49).
+		activityStreak, err := learnerActivityStreak(r.Context(), db, userID)
+		if err != nil {
+			logger.Error("get learner activity streak", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		streakDays = max(streakDays, activityStreak)
 		totalQuestions := bjtQuestions + exerciseAnswers
 		if totalQuestions > 0 {
 			bjtAccuracyPct = math.Round((100.0*float64(bjtCorrect+exerciseCorrect)/float64(totalQuestions))*10) / 10
@@ -252,6 +262,38 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			},
 		})
 	}
+}
+
+// learnerActivityStreakSQL counts the run of consecutive study days that ends
+// today or yesterday in the learner's time zone. Any study counts: a card
+// review, an exercise answer, a finished quiz or scenario, or a study session.
+const learnerActivityStreakSQL = `WITH tz AS (
+		SELECT COALESCE((SELECT n.name FROM profile.user_profile p
+			JOIN pg_timezone_names n ON n.name = p.timezone WHERE p.id = $1 LIMIT 1), 'UTC') AS name
+	), activity AS (
+		SELECT reviewed_at AS at FROM learning.review_event WHERE user_id = $1
+		UNION ALL
+		SELECT a.answered_at FROM exercise.exercise_answer a
+			JOIN exercise.exercise_session s ON s.id = a.session_id WHERE s.user_id = $1
+		UNION ALL
+		SELECT completed_at FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed'
+		UNION ALL
+		SELECT completed_at FROM content.user_scenario_attempt WHERE user_id = $1
+		UNION ALL
+		SELECT started_at FROM learning.study_session WHERE user_id = $1
+	), study_day AS (
+		SELECT DISTINCT (activity.at AT TIME ZONE tz.name)::date AS day FROM activity, tz WHERE activity.at IS NOT NULL
+	), run AS (
+		SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS grp FROM study_day
+	), streak AS (
+		SELECT count(*)::int AS length, max(day) AS last_day FROM run GROUP BY grp
+	)
+	SELECT COALESCE((SELECT max(length) FROM streak, tz WHERE last_day >= (NOW() AT TIME ZONE tz.name)::date - 1), 0)`
+
+func learnerActivityStreak(ctx context.Context, db *pgxpool.Pool, userID string) (int, error) {
+	var streak int
+	err := db.QueryRow(ctx, learnerActivityStreakSQL, userID).Scan(&streak)
+	return streak, err
 }
 
 // learnerRangeTotals sums the learner's study in [from, to): flashcard

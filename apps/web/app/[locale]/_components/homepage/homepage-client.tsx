@@ -157,8 +157,6 @@ export function HomepageClient({
           onComplete={() => setShowOnboarding(false)}
         />
       )}
-      <PushPromptBanner labels={pushBannerLabels} />
-
       <div className="hp-enter">
         <TodayPlanHub
           analytics={analytics}
@@ -174,6 +172,14 @@ export function HomepageClient({
           onRetry={loadData}
         />
       </div>
+
+      <PushPromptBanner
+        hasStudied={Boolean(
+          (analytics?.totals.completedSessions ?? analytics?.totals.completedBjtSessions ?? 0) > 0 ||
+            (analytics?.totals.reviewCount ?? 0) > 0
+        )}
+        labels={pushBannerLabels}
+      />
 
       <section
         aria-labelledby="homepage-reading-heading"
