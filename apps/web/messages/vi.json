@@ -223,7 +223,7 @@
   "studyTracks": {
     "ariaLabel": "Lộ trình học tập",
     "levelsTab": "Lộ trình BJT",
-    "scenariosTab": "Tình huống công sở",
+    "scenariosTab": "Tình huống giao tiếp",
     "readingTab": "Đọc NHK"
   },
   "home": {
@@ -285,7 +285,7 @@
       "remediationSub": "Biến lỗi sai thành câu luyện",
       "mistakeReviewTitle": "Ôn lỗi sai BJT",
       "mistakeReviewSub": "Luyện lại dạng câu dễ nhầm để tăng độ chính xác",
-      "scenariosTitle": "Tình huống công sở thực tế",
+      "scenariosTitle": "Tình huống giao tiếp thực tế",
       "scenariosSub": "Luyện hội thoại báo cáo, họp và trao đổi với đồng nghiệp Nhật",
       "dailyPhraseLabel": "Lời chào theo thời điểm",
       "dailyPhraseMeaning": "Cách chào lịch sự phù hợp với thời điểm hiện tại trong môi trường công việc.",
@@ -3110,7 +3110,16 @@
       "attemptsOne": "🎮 {count} lượt chơi",
       "empty": "Chưa có tình huống nào.",
       "loadError": "Chưa tải được danh sách tình huống.",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "searchLabel": "Tìm tình huống",
+      "searchPlaceholder": "Tìm theo tên, ví dụ: email, ngân hàng",
+      "groupLabel": "Nhóm tình huống",
+      "groupAll": "Tất cả",
+      "groupWork": "Công sở",
+      "groupLife": "Đời sống",
+      "difficultyLabel": "Cấp độ",
+      "difficultyAll": "Mọi cấp độ",
+      "noMatch": "Không có tình huống phù hợp. Bạn thử bỏ bớt bộ lọc nhé."
     },
     "play": {
       "loadError": "Không thể tải tình huống. Hãy thử tải lại trang.",
@@ -3118,7 +3127,7 @@
       "completeError": "Chưa lưu được kết quả. Hãy thử lại.",
       "notFound": "Không tìm thấy tình huống.",
       "score": "{total}/{max} điểm",
-      "replay": "Chơi lại",
+      "replay": "Làm lại",
       "back": "Quay lại",
       "step": "Bước {current}/{total}",
       "stepLabel": "Bước {step}:",
@@ -3129,7 +3138,12 @@
       "showResult": "Xem kết quả",
       "continue": "Tiếp tục →",
       "retry": "Thử lại",
-      "focusMode": "Tập trung"
+      "focusMode": "Tập trung",
+      "allScenarios": "Tất cả tình huống",
+      "bestChoice": "Lựa chọn tốt nhất",
+      "retryStep": "Làm lại bước này",
+      "modelAnswerTitle": "Bài mẫu",
+      "modelAnswerHint": "Ghép từ lựa chọn tốt nhất của từng bước."
     }
   },
   "systemPages": {

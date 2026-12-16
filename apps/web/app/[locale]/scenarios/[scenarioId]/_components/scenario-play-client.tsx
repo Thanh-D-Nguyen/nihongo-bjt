@@ -2,6 +2,7 @@
 
 import { cn } from "@nihongo-bjt/ui";
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useGoAuth } from "../../../../../lib/go-auth-provider";
 import { learnerApiFetch } from "../../../../../lib/learner-api";
@@ -39,6 +40,7 @@ interface ChoiceResult {
   points: number;
   isOptimal: boolean;
   feedbackVi: string | null;
+  optimalChoiceKey: string | null;
 }
 
 interface AttemptResult { id: string; totalPoints: number; maxPoints: number }
@@ -47,6 +49,8 @@ interface ScenarioPlayCopy {
   score: string; replay: string; back: string; step: string; stepLabel: string;
   optimal: string; optimalAnswer: string; suboptimalAnswer: string; points: string;
   showResult: string; continue: string; retry: string; focusMode?: string;
+  allScenarios?: string; bestChoice?: string; retryStep?: string;
+  modelAnswerTitle?: string; modelAnswerHint?: string;
 }
 
 export function ScenarioPlayClient({
@@ -69,6 +73,7 @@ export function ScenarioPlayClient({
     isOptimal: boolean;
     feedbackVi: string | null;
     pointsAwarded: number;
+    optimalChoiceKey?: string | null;
   } | null>(null);
   const [results, setResults] = useState<ChoiceResult[]>([]);
   const [finished, setFinished] = useState(false);
@@ -116,13 +121,21 @@ export function ScenarioPlayClient({
       if (!r.ok) throw new Error("answer");
       const data = await r.json();
       setFeedback(data);
-      setResults((prev) => [...prev, { stepOrder: step.stepOrder, choiceKey, points: data.pointsAwarded, isOptimal: data.isOptimal, feedbackVi: data.feedbackVi }]);
+      setResults((prev) => [...prev, { stepOrder: step.stepOrder, choiceKey, points: data.pointsAwarded, isOptimal: data.isOptimal, feedbackVi: data.feedbackVi, optimalChoiceKey: data.optimalChoiceKey ?? (data.isOptimal ? choiceKey : null) }]);
     } catch {
       setSelectedChoice(null);
       setError(copy.answerError);
     } finally {
       setSubmitting(false);
     }
+  };
+
+  // Report #99: after a weaker answer the learner can try the same step again.
+  const retryStep = (step: Step) => {
+    setResults((prev) => prev.filter((r) => r.stepOrder !== step.stepOrder));
+    setSelectedChoice(null);
+    setFeedback(null);
+    setError(null);
   };
 
   const handleNext = async () => {
@@ -193,6 +206,14 @@ export function ScenarioPlayClient({
     const maxPossible = attempt?.maxPoints ?? 0;
     const pct = maxPossible > 0 ? Math.round((totalPoints / maxPossible) * 100) : 0;
     const optimal = results.filter((r) => r.isOptimal).length;
+    const choiceText = (stepOrder: number, key: string | null) => {
+      const choice = scenario.steps.find((s) => s.stepOrder === stepOrder)?.choices.find((c) => c.choiceKey === key);
+      return choice ? choice.textJa || choice.textVi : null;
+    };
+    // Report #105: the best line of every step, put together as the finished piece.
+    const modelLines = results
+      .map((r) => choiceText(r.stepOrder, r.optimalChoiceKey))
+      .filter((line): line is string => Boolean(line));
 
     return (
       <div className="mx-auto max-w-2xl p-4">
@@ -226,9 +247,26 @@ export function ScenarioPlayClient({
                 <span className="font-bold">{copy.stepLabel.replace("{step}", String(r.stepOrder))}</span>{" "}
                 {r.feedbackVi}
                 <span className="ml-2 font-bold">+{r.points}</span>
+                {!r.isOptimal && choiceText(r.stepOrder, r.optimalChoiceKey) && (
+                  <p className="mt-1 text-ink">
+                    {copy.bestChoice ?? "Lựa chọn tốt nhất"}: {choiceText(r.stepOrder, r.optimalChoiceKey)}
+                  </p>
+                )}
               </div>
             ))}
           </div>
+
+          {modelLines.length > 0 && (
+            <section className="mt-6 rounded-xl border border-border bg-paper p-4 text-left" aria-labelledby="scenario-model-answer">
+              <h3 id="scenario-model-answer" className="text-sm font-bold text-ink">
+                {copy.modelAnswerTitle ?? "Bài mẫu"}
+              </h3>
+              {copy.modelAnswerHint && <p className="mt-1 text-xs text-muted">{copy.modelAnswerHint}</p>}
+              <p className="mt-2 whitespace-pre-line text-sm leading-[1.8] text-ink" lang="ja">
+                {modelLines.join("\n")}
+              </p>
+            </section>
+          )}
 
           <div className="mt-6 flex gap-3 justify-center">
             <button
@@ -268,6 +306,12 @@ export function ScenarioPlayClient({
 
   return (
     <div className="mx-auto max-w-2xl p-4">
+      <Link
+        href={`/${locale}/scenarios`}
+        className="mb-3 inline-flex min-h-11 items-center text-sm font-medium text-muted hover:text-ink"
+      >
+        ← {copy.allScenarios ?? copy.back}
+      </Link>
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-4">
         <h2 className="text-sm font-bold text-ink">{scenarioTitle}</h2>
@@ -341,6 +385,10 @@ export function ScenarioPlayClient({
           } else if (selectedChoice === c.choiceKey) {
             choiceStyle = "border-accent bg-surface cursor-wait";
           }
+          const isBestChoice = Boolean(feedback) && !feedback?.isOptimal && feedback?.optimalChoiceKey === c.choiceKey;
+          if (isBestChoice) {
+            choiceStyle = "border-matcha-strong bg-matcha/10 cursor-default";
+          }
           const displayLabel = idx < 26 ? String.fromCharCode(65 + idx) : String(idx + 1);
           // Choices are what the learner is practising, so they show in Japanese.
           // The Vietnamese meaning would give the answer away, so it appears only
@@ -369,6 +417,11 @@ export function ScenarioPlayClient({
                 {displayLabel}.
               </span>
               <span className="text-ink">{primaryChoiceText}</span>
+              {isBestChoice && (
+                <span className="ml-2 rounded-full bg-matcha-soft px-2 py-0.5 text-[10px] font-bold text-matcha-strong">
+                  ✓ {copy.bestChoice ?? "Lựa chọn tốt nhất"}
+                </span>
+              )}
               {showChoiceSubline && (
                 <p className="mt-1 text-xs text-muted">{c.textVi}</p>
               )}
@@ -412,6 +465,17 @@ export function ScenarioPlayClient({
           {currentStep >= scenario.steps.length - 1
             ? copy.showResult
             : copy.continue}
+        </button>
+      )}
+
+      {feedback && !feedback.isOptimal && (
+        <button
+          type="button"
+          disabled={submitting}
+          onClick={() => retryStep(step)}
+          className="mt-2 min-h-12 w-full rounded-xl border border-border bg-surface py-3 text-sm font-semibold text-ink hover:bg-ink/5"
+        >
+          {copy.retryStep ?? copy.retry}
         </button>
       )}
     </div>

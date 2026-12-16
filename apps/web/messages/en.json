@@ -295,7 +295,7 @@
   "studyTracks": {
     "ariaLabel": "Study tracks",
     "levelsTab": "BJT Roadmap",
-    "scenariosTab": "Workplace Scenarios",
+    "scenariosTab": "Conversation Scenarios",
     "readingTab": "NHK Reading"
   },
   "home": {
@@ -357,7 +357,7 @@
       "remediationSub": "Turn misses into practice prompts",
       "mistakeReviewTitle": "BJT mistake review",
       "mistakeReviewSub": "Revisit tricky BJT question patterns to raise accuracy",
-      "scenariosTitle": "Real workplace scenarios",
+      "scenariosTitle": "Real conversation scenarios",
       "scenariosSub": "Practice reporting, meetings, and daily communication at work",
       "dailyPhraseLabel": "Time-appropriate greeting",
       "dailyPhraseMeaning": "A polite greeting suited to the current time in a Japanese workplace.",
@@ -3182,7 +3182,16 @@
       "attemptsOne": "🎮 {count} play",
       "empty": "No scenarios yet.",
       "loadError": "Couldn't load scenarios.",
-      "retry": "Retry"
+      "retry": "Retry",
+      "searchLabel": "Search scenarios",
+      "searchPlaceholder": "Search by name, e.g. email, bank",
+      "groupLabel": "Scenario group",
+      "groupAll": "All",
+      "groupWork": "Workplace",
+      "groupLife": "Daily life",
+      "difficultyLabel": "Level",
+      "difficultyAll": "All levels",
+      "noMatch": "No scenarios match. Try removing a filter."
     },
     "play": {
       "loadError": "Could not load this scenario. Please reload and try again.",
@@ -3190,7 +3199,7 @@
       "completeError": "Your result was not saved. Please try again.",
       "notFound": "Scenario not found.",
       "score": "{total}/{max} points",
-      "replay": "Play again",
+      "replay": "Try again",
       "back": "Back",
       "step": "Step {current}/{total}",
       "stepLabel": "Step {step}:",
@@ -3201,7 +3210,12 @@
       "showResult": "View result",
       "continue": "Continue →",
       "retry": "Try again",
-      "focusMode": "Focus"
+      "focusMode": "Focus",
+      "allScenarios": "All scenarios",
+      "bestChoice": "Best choice",
+      "retryStep": "Try this step again",
+      "modelAnswerTitle": "Model answer",
+      "modelAnswerHint": "Built from the best choice of each step."
     }
   },
   "systemPages": {

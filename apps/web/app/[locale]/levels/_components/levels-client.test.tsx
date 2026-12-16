@@ -175,7 +175,7 @@ describe("LevelsClient", () => {
     expect(scenariosTab!.getAttribute("aria-current")).toBeNull();
     expect(readingTab!.getAttribute("aria-current")).toBeNull();
     expect(levelsTab!.textContent?.trim()).toBe("Lộ trình BJT");
-    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống công sở");
+    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống giao tiếp");
     expect(readingTab!.textContent?.trim()).toBe("Đọc NHK");
   });
 

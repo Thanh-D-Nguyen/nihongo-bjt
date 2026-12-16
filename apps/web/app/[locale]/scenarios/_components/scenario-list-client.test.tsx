@@ -89,7 +89,7 @@ describe("scenario list", () => {
     expect(container.textContent).toContain("お詫びメール");
     expect(container.textContent).toContain("Beginner");
     expect(container.textContent).not.toContain("Mô tả");
-    await act(async () => container.querySelector("button")?.click());
+    await act(async () => container.querySelector<HTMLButtonElement>("section button")?.click());
     expect(state.push).toHaveBeenCalledWith("/en/scenarios/scenario-1");
 
     act(() => root.unmount());
@@ -153,7 +153,7 @@ describe("scenario list", () => {
     act(() => errMount.root.unmount());
   });
 
-  it("renders StudyTrackTabs with Tình huống công sở active and navigation links to /levels and /news", async () => {
+  it("renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news", async () => {
     state.fetch.mockResolvedValueOnce(new Response(JSON.stringify(scenarios), { status: 200 }));
     const { container, root } = await mount("vi");
 
@@ -168,7 +168,7 @@ describe("scenario list", () => {
     expect(levelsTab!.getAttribute("aria-current")).toBeNull();
     expect(readingTab!.getAttribute("aria-current")).toBeNull();
     expect(levelsTab!.textContent?.trim()).toBe("Lộ trình BJT");
-    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống công sở");
+    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống giao tiếp");
     expect(readingTab!.textContent?.trim()).toBe("Đọc NHK");
 
     act(() => root.unmount());
