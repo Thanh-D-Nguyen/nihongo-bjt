@@ -7,8 +7,11 @@ export const J4_BLUEPRINT: LevelBlueprint = {
   difficulty: "elementary",
   register: "です／ます nhất quán, biết xin phép và xác nhận phạm vi công việc",
   speakerRoleJa: "若手社員",
+  speakerRoleVi: "Nhân viên trẻ",
   counterpartRoleJa: "主任",
+  counterpartRoleVi: "Tổ trưởng",
   acknowledgementJa: "承知しました。確認します。",
+  acknowledgementVi: "Tôi đã rõ. Tôi sẽ kiểm tra.",
   closingJa: "ご確認をお願いします。",
   weeks: [
     defineWeek({

@@ -10,6 +10,15 @@ import {
 } from "./constants.js";
 import { answerKeyAt, placeCorrectOption, previousSeedKey, rotate } from "./helpers.js";
 import { stableContentHash, stableUuid } from "./id-factory.js";
+import {
+  BLANK,
+  casualForm,
+  clause,
+  hasRegisterVariant,
+  lineOwners,
+  sceneRoles,
+  sentence
+} from "./text.js";
 import type {
   ActivityType,
   FocusSeed,
@@ -24,65 +33,13 @@ import type {
 } from "../types.js";
 import { ACTIVITY_TYPES } from "../types.js";
 
-const REPLY_SETS: Record<LevelBlueprint["difficulty"], string[]> = {
-  foundation: [
-    "はい、わかりました。",
-    "はい、確認します。",
-    "はい、少し待ってください。",
-    "すみません、もう一度お願いします。"
-  ],
-  elementary: [
-    "承知しました。確認します。",
-    "わかりました。後ほど連絡します。",
-    "確認してから進めます。",
-    "念のため、もう一度伺います。"
-  ],
-  intermediate: [
-    "承知しました。確認のうえ、改めてご連絡します。",
-    "かしこまりました。担当者にも共有します。",
-    "内容を整理してから対応いたします。",
-    "認識に相違がないか確認させてください。"
-  ],
-  "upper-intermediate": [
-    "承知しました。影響範囲を確認したうえで対応方針をご連絡します。",
-    "かしこまりました。優先順位を整理して関係者に共有します。",
-    "現時点の前提を確認してから着手いたします。",
-    "代替案も含めて検討し、改めてご相談します。"
-  ],
-  advanced: [
-    "承知いたしました。論点とリスクを整理したうえで、判断材料をご提示します。",
-    "かしこまりました。関係部門との合意形成を進め、結果をご報告します。",
-    "前提条件を再確認し、実行可能性を精査いたします。",
-    "影響を最小化する代替策を比較し、改めてご提案します。"
-  ],
-  executive: [
-    "承知いたしました。利害関係者への影響と中長期的な含意を整理して付議します。",
-    "かしこまりました。意思決定に必要な前提と不確実性を明示いたします。",
-    "ガバナンス上の論点を精査し、実行責任を含めて再提案します。",
-    "複数のシナリオを比較し、撤退基準も含めてご説明します。"
-  ]
-};
-
-const UNIT_STAGES = [
-  { ja: "表現の意味と場面を見分ける段階", vi: "nhận diện ý nghĩa và tình huống" },
-  { ja: "相手の発言に応答する段階", vi: "phản hồi lời của đối phương" },
-  { ja: "口頭表現を文書へ移す段階", vi: "chuyển biểu đạt nói sang văn viết" },
-  { ja: "不自然な表現を修正する段階", vi: "sửa biểu đạt chưa tự nhiên" },
-  { ja: "複数条件を含む実務ケースの段階", vi: "xử lý case thực tế có nhiều điều kiện" },
-  { ja: "一週間の表現を比較して定着させる復習段階", vi: "so sánh và củng cố biểu đạt cả tuần" },
-  {
-    ja: "時間と役割を意識して判断するチェック段階",
-    vi: "ra quyết định theo thời gian và vai trò trong checkpoint"
-  }
-] as const;
-
 const STIMULUS_LABELS_JA: Record<StimulusType, string> = {
   dialogue: "会話",
   email: "メール",
   internal_chat: "社内チャット",
   memo: "業務メモ",
-  telephone: "電話応対",
-  meeting: "会議での発言",
+  telephone: "電話",
+  meeting: "会議",
   announcement: "社内通知",
   report: "業務報告",
   table: "業務表",
@@ -94,16 +51,16 @@ const STIMULUS_LABELS_JA: Record<StimulusType, string> = {
 const STIMULUS_LABELS_VI: Record<StimulusType, string> = {
   dialogue: "hội thoại",
   email: "email",
-  internal_chat: "chat nội bộ",
-  memo: "biên bản nội bộ",
-  telephone: "điện thoại",
+  internal_chat: "đoạn chat nội bộ",
+  memo: "ghi chú công việc",
+  telephone: "cuộc điện thoại",
   meeting: "cuộc họp",
   announcement: "thông báo nội bộ",
   report: "báo cáo công việc",
-  table: "bảng số liệu",
+  table: "bảng công việc",
   policy: "quy định nội bộ",
   proposal: "đề xuất",
-  complaint: "phản hồi khách hàng"
+  complaint: "phản hồi của khách hàng"
 };
 
 const RELATIONSHIP_LABELS_VI: Record<Relationship, string> = {
@@ -115,35 +72,130 @@ const RELATIONSHIP_LABELS_VI: Record<Relationship, string> = {
   "executive-stakeholder": "lãnh đạo – bên liên quan"
 };
 
-function buildStimulusText(blueprint: LevelBlueprint, week: WeekSeed, focus: FocusSeed): string {
-  const speakerLine = `${blueprint.speakerRoleJa}：${focus.phraseJa}`;
-  const replyLine = `${blueprint.counterpartRoleJa}：${blueprint.acknowledgementJa}`;
+/** Question types that work on a line the learner hears rather than says. */
+const LEARNER_HEARS_TYPES = new Set<ActivityType>([
+  "role_response",
+  "mini_case_inference",
+  "reading_comprehension"
+]);
+
+/** Order labels for sentence_order. */
+const ORDER_LABELS = ["ア", "イ", "ウ"] as const;
+
+function isDialogueChannel(type: StimulusType): boolean {
+  return (
+    type === "dialogue" ||
+    type === "telephone" ||
+    type === "internal_chat" ||
+    type === "meeting" ||
+    type === "complaint"
+  );
+}
+
+function clockAt(seed: number): [string, string] {
+  const hour = 9 + (seed % 8);
+  const minute = 5 + ((seed * 13) % 45);
+  const pad = (value: number) => String(value).padStart(2, "0");
+  return [`${hour}:${pad(minute)}`, `${hour}:${pad(minute + 2 + (seed % 3))}`];
+}
+
+interface StimulusLines {
+  /** Text shown where the focus line goes: the phrase itself, a blank or a faulty version. */
+  phrase: string;
+  /** Text of the answer line, or null for no answer line. */
+  reply: string | null;
+}
+
+function buildStimulusText(
+  blueprint: LevelBlueprint,
+  week: WeekSeed,
+  focus: FocusSeed,
+  lines: StimulusLines,
+  clockSeed: number
+): string {
+  const roles = sceneRoles(blueprint, week);
+  const owners = lineOwners(roles, focus);
+  const phraseLine = `${owners.phraseJa}：${lines.phrase}`;
+  const replyLine = lines.reply === null ? null : `${owners.replyJa}：${lines.reply}`;
+  const withReply = (body: string[]) => (replyLine ? [...body, replyLine] : body).join("\n");
+  const writtenReply = (body: string[]) =>
+    (lines.reply === null ? body : [...body, `返信（${owners.replyJa}）：${lines.reply}`]).join(
+      "\n"
+    );
   switch (week.stimulusType) {
-    case "email":
-      return `件名：${week.themeJa}の確認\n${blueprint.counterpartRoleJa}各位\n${week.scenarioJa}\n${focus.phraseJa}\n${blueprint.closingJa}`;
-    case "internal_chat":
-      return `10:15 ${speakerLine}\n10:18 ${replyLine}`;
+    case "email": {
+      const subject = lines.phrase.startsWith("件名：")
+        ? lines.phrase
+        : `件名：${week.themeJa}について`;
+      const body = lines.phrase.startsWith("件名：") ? [] : [lines.phrase];
+      return writtenReply([`宛先：${roles.counterpartJa}`, subject, ...body, blueprint.closingJa]);
+    }
+    case "internal_chat": {
+      const [first, second] = clockAt(clockSeed);
+      return [`${first} ${phraseLine}`, ...(replyLine ? [`${second} ${replyLine}`] : [])].join(
+        "\n"
+      );
+    }
     case "memo":
-      return `【業務メモ】\n件名：${week.themeJa}\n状況：${week.scenarioJa}\n対応：${focus.phraseJa}`;
+      return writtenReply([
+        "【業務メモ】",
+        `件名：${week.themeJa}`,
+        `状況：${week.scenarioJa}`,
+        `対応：${lines.phrase}`
+      ]);
     case "telephone":
-      return `（電話）\n${speakerLine}\n${replyLine}`;
+      return withReply(["（電話）", phraseLine]);
     case "meeting":
-      return `議題：${week.themeJa}\n司会：では、担当者から共有してください。\n${speakerLine}\n${replyLine}`;
+      return withReply([
+        `議題：${week.themeJa}`,
+        "司会：では、担当者から共有してください。",
+        phraseLine
+      ]);
     case "announcement":
-      return `【社内通知】${week.themeJa}\n対象：関係者各位\n${week.scenarioJa}\n${focus.phraseJa}`;
+      return writtenReply([
+        `【社内通知】${week.themeJa}`,
+        "対象：関係者各位",
+        week.scenarioJa,
+        lines.phrase
+      ]);
     case "report":
-      return `業務報告：${week.themeJa}\n現状：${week.scenarioJa}\n判断・対応：${focus.phraseJa}`;
+      return writtenReply([
+        `業務報告：${week.themeJa}`,
+        `現状：${week.scenarioJa}`,
+        `判断・対応：${lines.phrase}`
+      ]);
     case "table":
-      return `項目｜内容\n案件｜${week.themeJa}\n現状｜${week.scenarioJa}\n次の対応｜${focus.phraseJa}`;
+      return writtenReply([
+        "項目｜内容",
+        `案件｜${week.themeJa}`,
+        `現状｜${week.scenarioJa}`,
+        `次の対応｜${lines.phrase}`
+      ]);
     case "policy":
-      return `社内規程：${week.themeJa}\n適用場面：${week.scenarioJa}\n確認事項：${focus.phraseJa}`;
+      return writtenReply([
+        `社内規程：${week.themeJa}`,
+        `適用場面：${week.scenarioJa}`,
+        `確認事項：${lines.phrase}`
+      ]);
     case "proposal":
-      return `提案名：${week.themeJa}\n背景：${week.scenarioJa}\n提案要旨：${focus.phraseJa}`;
+      return writtenReply([
+        `提案名：${week.themeJa}`,
+        `背景：${week.scenarioJa}`,
+        `提案要旨：${lines.phrase}`
+      ]);
     case "complaint":
-      return `お客様からの申し出：${week.scenarioJa}\n担当者：${focus.phraseJa}\n${replyLine}`;
+      return withReply([`お客様からの申し出：${week.scenarioJa}`, phraseLine]);
     case "dialogue":
-      return `${speakerLine}\n${replyLine}`;
+      return withReply([phraseLine]);
   }
+}
+
+/** Spoken text for listening items: never reads a blank aloud. */
+function audioScriptFor(stimulusText: string): string {
+  return stimulusText
+    .split("\n")
+    .filter((line) => !line.includes(BLANK))
+    .join("\n");
 }
 
 function activityOrdinal(week: number, unitOrder: number, activityIndex: number): number {
@@ -170,88 +222,435 @@ function activityTypeAt(unitOrder: number, activityIndex: number): ActivityType 
   return ACTIVITY_TYPES[(offset + activityIndex) % ACTIVITY_TYPES.length] ?? "best_expression";
 }
 
+/** Ordered triples of focus indexes used by sentence_order, consecutive windows first. */
+function orderTriples(count: number): number[][] {
+  const triples: number[][] = [];
+  for (let a = 0; a < count; a += 1)
+    for (let b = a + 1; b < count; b += 1)
+      for (let c = b + 1; c < count; c += 1) triples.push([a, b, c]);
+  return triples.sort((x, y) => x[2]! - x[0]! - (y[2]! - y[0]!) || x[0]! - y[0]!);
+}
+
+interface ActivityPlan {
+  type: ActivityType;
+  focusIndex: number;
+  /** Focus indexes in their natural order, for sentence_order. */
+  triple: number[] | null;
+  /** How many earlier activities in the week already used this type and focus. */
+  variant: number;
+}
+
+/**
+ * Chooses which focus each activity in a week tests, so one week never repeats the same
+ * question type on the same focus, and register questions only use lines that have a
+ * plain-form error to correct.
+ */
+function planWeek(week: WeekSeed): ActivityPlan[][] {
+  const used = new Set<string>();
+  const repeats = new Map<string, number>();
+  const focusCount = week.focuses.length;
+  const triples = orderTriples(focusCount);
+  const plans: ActivityPlan[][] = [];
+  for (let unitOrder = 1; unitOrder <= UNITS_PER_WEEK; unitOrder += 1) {
+    const unitPlans: ActivityPlan[] = [];
+    for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
+      const type = activityTypeAt(unitOrder, index);
+      const preferred =
+        unitOrder <= CORE_LESSONS_PER_WEEK
+          ? (unitOrder - 1 + index) % focusCount
+          : index % focusCount;
+      if (type === "sentence_order") {
+        const ranked = [
+          ...triples.filter((triple) => triple.includes(preferred)),
+          ...triples.filter((triple) => !triple.includes(preferred))
+        ];
+        const triple = ranked.find((candidate) => !used.has(`${type}:${candidate.join("")}`)) ??
+          ranked[0] ?? [0, 1, 2];
+        used.add(`${type}:${triple.join("")}`);
+        unitPlans.push({ type, focusIndex: triple[0] ?? preferred, triple, variant: 0 });
+        continue;
+      }
+      const candidates = Array.from(
+        { length: focusCount },
+        (_, step) => (preferred + step) % focusCount
+      ).filter((candidate) => {
+        const item = week.focuses[candidate] as FocusSeed;
+        if (type === "error_correction") return hasRegisterVariant(item);
+        // Lines the other person says (an instruction from a senior, a caller's request) are
+        // heard, not produced, so only listening and reading types may test them.
+        if (item.saidBy === "counterpart") return LEARNER_HEARS_TYPES.has(type);
+        return true;
+      });
+      const pool = candidates.length > 0 ? candidates : [preferred];
+      const focusIndex =
+        pool.find((candidate) => !used.has(`${type}:${candidate}`)) ?? pool[0] ?? preferred;
+      const key = `${type}:${focusIndex}`;
+      const variant = repeats.get(key) ?? 0;
+      repeats.set(key, variant + 1);
+      used.add(key);
+      unitPlans.push({ type, focusIndex, triple: null, variant });
+    }
+    plans.push(unitPlans);
+  }
+  return plans;
+}
+
+interface DraftOption {
+  text: string;
+  rationaleVi: string;
+}
+
+interface ActivityDraft {
+  stimulusText: string;
+  listening: boolean;
+  prompt: string;
+  promptVi: string;
+  correct: DraftOption;
+  distractors: DraftOption[];
+  explanationJa: string;
+  explanationVi: string;
+}
+
+function phraseDistractor(target: FocusSeed, other: FocusSeed): DraftOption {
+  return {
+    text: other.phraseJa,
+    rationaleVi: `“${other.phraseJa}” nghĩa là “${clause(other.meaningVi)}”, dùng để ${clause(other.intentVi)}; chỗ này cần câu để ${clause(target.intentVi)}.`
+  };
+}
+
+function casualDistractor(text: string, counterpartVi: string): DraftOption {
+  return {
+    text,
+    rationaleVi: `“${text}” là thể thông thường, quá suồng sã khi nói với ${clause(counterpartVi)} trong công việc; cần giữ thể です／ます.`
+  };
+}
+
+function others(week: WeekSeed, focusIndex: number): FocusSeed[] {
+  return rotate(week.focuses, focusIndex + 1).filter(
+    (item) => item.phraseJa !== (week.focuses[focusIndex] as FocusSeed).phraseJa
+  );
+}
+
+function draftActivity(
+  blueprint: LevelBlueprint,
+  week: WeekSeed,
+  plan: ActivityPlan,
+  ordinal: number
+): ActivityDraft {
+  const focus = week.focuses[plan.focusIndex] as FocusSeed;
+  const roles = sceneRoles(blueprint, week);
+  const owners = lineOwners(roles, focus);
+  // A repeated type and focus in one week gets its other options in a different order.
+  const rest = rotate(others(week, plan.focusIndex), plan.variant);
+  const channelJa = STIMULUS_LABELS_JA[week.stimulusType];
+  const channelVi = STIMULUS_LABELS_VI[week.stimulusType];
+  const relationVi = RELATIONSHIP_LABELS_VI[week.relationship];
+  const meaning = clause(focus.meaningVi);
+  const intent = clause(focus.intentVi);
+  const fullStimulus = buildStimulusText(
+    blueprint,
+    week,
+    focus,
+    { phrase: focus.phraseJa, reply: focus.replyJa ?? null },
+    ordinal
+  );
+  const gappedStimulus = buildStimulusText(
+    blueprint,
+    week,
+    focus,
+    { phrase: BLANK, reply: focus.replyJa ?? null },
+    ordinal
+  );
+  const phraseOptions = rest.slice(0, 3).map((item) => phraseDistractor(focus, item));
+  const phraseCorrect: DraftOption = {
+    text: focus.phraseJa,
+    rationaleVi: `Đúng: “${focus.phraseJa}” nghĩa là “${meaning}”, đúng mục đích ${intent} và hợp quan hệ ${relationVi}.`
+  };
+
+  switch (plan.type) {
+    case "best_expression":
+      return {
+        stimulusText: `場面：${week.scenarioJa}\n${owners.phraseJa}：${BLANK}`,
+        listening: false,
+        prompt: `この場面で、${owners.phraseJa}が言うのにいちばん適切な表現はどれですか。`,
+        promptVi: `Trong tình huống này, ${clause(owners.phraseVi)} muốn ${intent}. Nên nói câu nào?`,
+        correct: phraseCorrect,
+        distractors: phraseOptions,
+        explanationJa: `正解は「${focus.phraseJa}」です。この場面で${owners.phraseJa}がしたいことに合っています。`,
+        explanationVi: `Đáp án là “${focus.phraseJa}” (${meaning}), vì người nói cần ${intent}. Lưu ý: ${sentence(focus.nuanceVi)}`
+      };
+    case "fill_phrase":
+      return {
+        stimulusText: gappedStimulus,
+        listening: week.stimulusType === "telephone",
+        prompt: `「${BLANK}」に入るいちばん自然な表現はどれですか。`,
+        promptVi: `Chỗ trống là câu ${clause(owners.phraseVi)} nói để ${intent}. Chọn câu phù hợp.`,
+        correct: phraseCorrect,
+        distractors: phraseOptions,
+        explanationJa: `「${BLANK}」には「${focus.phraseJa}」が入ります。前後の流れと目的に合う表現です。`,
+        explanationVi: `Chỗ trống cần “${focus.phraseJa}” (${meaning}) vì ở đây ${clause(owners.phraseVi)} cần ${intent}. Ghi nhớ: ${sentence(focus.nuanceVi)}`
+      };
+    case "context_match":
+      return {
+        stimulusText: gappedStimulus,
+        listening: week.stimulusType === "telephone",
+        prompt: `この${channelJa}の「${BLANK}」に合う表現はどれですか。`,
+        promptVi: `Trong ${channelVi} này, chỗ trống mang nghĩa “${meaning}”. Câu nào khớp với nghĩa đó?`,
+        correct: phraseCorrect,
+        distractors: phraseOptions,
+        explanationJa: `「${focus.phraseJa}」が、この${channelJa}の流れと意味に合います。ほかの表現は意味が違います。`,
+        explanationVi: `“${focus.phraseJa}” mang đúng nghĩa “${meaning}” và hợp với ${channelVi} này. Các câu kia mang nghĩa khác nên không khớp chỗ trống.`
+      };
+    case "politeness_check": {
+      const casual = focus.saidBy === "counterpart" ? null : casualForm(focus.phraseJa);
+      const casualOf = (item: FocusSeed) =>
+        item.saidBy === "counterpart" ? null : casualForm(item.phraseJa);
+      const distractors: DraftOption[] = [];
+      if (casual) distractors.push(casualDistractor(casual, roles.counterpartVi));
+      for (const item of rest) {
+        if (distractors.length >= 3) break;
+        const plain = distractors.length % 2 === 1 ? casualOf(item) : null;
+        distractors.push(
+          plain
+            ? {
+                text: plain,
+                rationaleVi: `“${plain}” vừa là thể thông thường, vừa mang nghĩa khác (${clause(item.meaningVi)}).`
+              }
+            : phraseDistractor(focus, item)
+        );
+      }
+      return {
+        stimulusText: gappedStimulus,
+        listening: week.stimulusType === "telephone",
+        prompt: `${roles.counterpartJa}に対して、意味と丁寧さがどちらも適切な表現はどれですか。`,
+        promptVi: `Chọn câu vừa đúng ý (${intent}) vừa đủ lịch sự với ${clause(roles.counterpartVi)} (quan hệ ${relationVi}).`,
+        correct: {
+          text: focus.phraseJa,
+          rationaleVi: `Đúng: “${focus.phraseJa}” có mức lịch sự phù hợp với ${clause(roles.counterpartVi)} và đúng mục đích ${intent}.`
+        },
+        distractors,
+        explanationJa: casual
+          ? `「${focus.phraseJa}」は丁寧な形で、${roles.counterpartJa}に使えます。「${casual}」は丁寧さが足りません。`
+          : `「${focus.phraseJa}」は意味も丁寧さも、${roles.counterpartJa}への発言として適切です。ほかの表現は意味が違います。`,
+        explanationVi: casual
+          ? `Đáp án là “${focus.phraseJa}”. Bản thông thường “${casual}” cùng ý nhưng quá suồng sã với ${clause(roles.counterpartVi)}; trong công việc cần giữ thể です／ます.`
+          : `Đáp án là “${focus.phraseJa}” (${meaning}): vừa đúng mục đích ${intent}, vừa giữ mức lịch sự hợp với ${clause(roles.counterpartVi)}.`
+      };
+    }
+    case "error_correction": {
+      const casual = casualForm(focus.phraseJa) as string;
+      return {
+        stimulusText: buildStimulusText(
+          blueprint,
+          week,
+          focus,
+          { phrase: casual, reply: null },
+          ordinal
+        ),
+        listening: false,
+        prompt: `「${casual}」には言葉づかいの誤りがあります。正しく直したものはどれですか。`,
+        promptVi: `Câu “${casual}” dùng thể thông thường với ${clause(roles.counterpartVi)}, như vậy là sai văn phong. Chọn cách sửa đúng mà vẫn giữ nguyên ý.`,
+        correct: {
+          text: focus.phraseJa,
+          rationaleVi: `Đúng: “${focus.phraseJa}” giữ nguyên ý “${meaning}” và chuyển sang thể です／ます phù hợp.`
+        },
+        distractors: [
+          {
+            text: casual,
+            rationaleVi: `Đây là câu sai ban đầu: “${casual}” vẫn là thể thông thường, chưa được sửa.`
+          },
+          ...rest
+            .filter((item) => item.phraseJa !== casual)
+            .slice(0, 2)
+            .map((item) => ({
+              text: item.phraseJa,
+              rationaleVi: `“${item.phraseJa}” lịch sự nhưng mang nghĩa khác (${clause(item.meaningVi)}), không phải cách sửa câu ban đầu.`
+            }))
+        ],
+        explanationJa: `「${casual}」は普通体で、${roles.counterpartJa}には失礼です。「${focus.phraseJa}」と直します。`,
+        explanationVi: `Câu gốc “${casual}” là thể thông thường. Sửa thành “${focus.phraseJa}” để giữ ý “${meaning}” mà vẫn lịch sự với ${clause(roles.counterpartVi)}.`
+      };
+    }
+    case "role_response": {
+      if (focus.replyJa) {
+        const replyOthers = rest.filter((item) => item.replyJa && item.replyJa !== focus.replyJa);
+        return {
+          stimulusText: buildStimulusText(
+            blueprint,
+            week,
+            focus,
+            { phrase: focus.phraseJa, reply: BLANK },
+            ordinal
+          ),
+          listening: true,
+          prompt: `${owners.replyJa}の返事として、いちばん自然なものはどれですか。`,
+          promptVi: `${owners.phraseVi} nói “${focus.phraseJa}”. ${owners.replyVi} nên đáp lại thế nào cho tự nhiên?`,
+          correct: {
+            text: focus.replyJa,
+            rationaleVi: `Đúng: “${focus.replyJa}” (nghĩa: “${sentence(focus.replyVi ?? "")}”) đáp thẳng vào câu “${focus.phraseJa}”.`
+          },
+          distractors: replyOthers.slice(0, 3).map((item) => ({
+            text: item.replyJa as string,
+            rationaleVi: `“${item.replyJa}” là câu đáp cho “${item.phraseJa}”, không khớp với câu vừa nói.`
+          })),
+          explanationJa: `「${focus.phraseJa}」には「${focus.replyJa}」と返すのが自然です。ほかの返事は別の発言への答えです。`,
+          explanationVi: `Khi nghe “${focus.phraseJa}” (${meaning}), câu đáp tự nhiên là “${focus.replyJa}” (nghĩa: “${sentence(focus.replyVi ?? "")}”). Các câu còn lại đáp cho những câu nói khác.`
+        };
+      }
+      return {
+        stimulusText: `場面：${week.scenarioJa}\n${roles.counterpartJa}：この件、どう対応しますか。\n${roles.speakerJa}：${BLANK}`,
+        listening: true,
+        prompt: `${roles.speakerJa}の答えとして、いちばん適切なものはどれですか。`,
+        promptVi: `${roles.counterpartVi} hỏi bạn sẽ xử lý việc này thế nào. Bạn cần ${intent}. Chọn câu trả lời phù hợp nhất.`,
+        correct: phraseCorrect,
+        distractors: phraseOptions,
+        explanationJa: `「${focus.phraseJa}」は、${roles.counterpartJa}の質問に対して目的をはっきり伝える答えです。`,
+        explanationVi: `Đáp án là “${focus.phraseJa}” (${meaning}): câu này trả lời đúng câu hỏi vì nó ${intent}.`
+      };
+    }
+    case "speaker_intent":
+      return {
+        stimulusText: fullStimulus,
+        listening: true,
+        prompt: `${owners.phraseJa}が「${focus.phraseJa}」と言ったのは、何のためですか。`,
+        promptVi: `${owners.phraseVi} nói “${focus.phraseJa}” để làm gì?`,
+        correct: {
+          text: sentence(focus.intentVi),
+          rationaleVi: `Đúng: “${focus.phraseJa}” (${meaning}) được nói ra để ${intent}.`
+        },
+        distractors: rest.slice(0, 3).map((item) => ({
+          text: sentence(item.intentVi),
+          rationaleVi: `Đây là mục đích của câu “${item.phraseJa}” (${clause(item.meaningVi)}), không phải câu vừa nghe.`
+        })),
+        explanationJa: `「${focus.phraseJa}」は、${owners.phraseJa}が目的をはっきり伝えるための発言です。言葉の意味から目的を考えましょう。`,
+        explanationVi: `Câu “${focus.phraseJa}” nghĩa là “${meaning}”, nên mục đích là: ${sentence(focus.intentVi)} Hãy suy ra mục đích từ nghĩa của câu, không chỉ từ từ khóa.`
+      };
+    case "mini_case_inference":
+      return {
+        stimulusText: fullStimulus,
+        listening: false,
+        prompt: `「${focus.phraseJa}」の使い方の説明として、正しいものはどれですか。`,
+        promptVi: `Nhận xét nào đúng về cách dùng câu “${focus.phraseJa}” ở đây?`,
+        correct: {
+          text: sentence(focus.nuanceVi),
+          rationaleVi: `Đúng: đây là lưu ý khi dùng “${focus.phraseJa}” (${meaning}).`
+        },
+        distractors: rest.slice(0, 3).map((item) => ({
+          text: sentence(item.nuanceVi),
+          rationaleVi: `Lưu ý này dành cho câu “${item.phraseJa}” (${clause(item.meaningVi)}), không phải câu đang xét.`
+        })),
+        explanationJa: `「${focus.phraseJa}」を使うときのポイントを確認する問題です。場面と相手に合わせて使い分けましょう。`,
+        explanationVi: `Với “${focus.phraseJa}” (${meaning}), điểm cần nhớ là: ${sentence(focus.nuanceVi)} Các nhận xét còn lại nói về những câu khác trong bài.`
+      };
+    case "reading_comprehension":
+      return {
+        stimulusText: fullStimulus,
+        listening: week.stimulusType === "telephone",
+        prompt: `この${channelJa}の内容と合うものはどれですか。`,
+        promptVi: `Điều nào đúng với nội dung ${channelVi} trên?`,
+        correct: {
+          text: `${owners.phraseVi} nói: “${sentence(focus.meaningVi)}”`,
+          rationaleVi: `Đúng: câu “${focus.phraseJa}” trong ${channelVi} nghĩa là “${meaning}”.`
+        },
+        distractors: rest.slice(0, 3).map((item) => ({
+          text: `${owners.phraseVi} nói: “${sentence(item.meaningVi)}”`,
+          rationaleVi: `${channelVi[0]?.toUpperCase()}${channelVi.slice(1)} không có ý này; đây là nghĩa của câu “${item.phraseJa}”.`
+        })),
+        explanationJa: `本文の「${focus.phraseJa}」の意味を読み取る問題です。本文にない内容は選ばないようにしましょう。`,
+        explanationVi: `Trong ${channelVi}, ${clause(owners.phraseVi)} viết/nói “${focus.phraseJa}”, nghĩa là “${meaning}”. Các lựa chọn khác là nghĩa của những câu không xuất hiện ở đây.`
+      };
+    case "sentence_order": {
+      const triple = plan.triple ?? [0, 1, 2];
+      const items = triple.map((index) => week.focuses[index] as FocusSeed);
+      // Show the lines out of order: rotate by one or two places so the shown order is never the answer.
+      const shift = ordinal % 2 === 0 ? 1 : 2;
+      const shown = items.map(
+        (_, position) => items[(position + shift) % items.length] as FocusSeed
+      );
+      const labelOf = (item: FocusSeed) => ORDER_LABELS[shown.indexOf(item)] as string;
+      const orderText = (order: FocusSeed[]) => order.map(labelOf).join(" → ");
+      const permutations = [
+        [0, 1, 2],
+        [0, 2, 1],
+        [1, 0, 2],
+        [1, 2, 0],
+        [2, 0, 1],
+        [2, 1, 0]
+      ];
+      const wrong = permutations
+        .map((perm) => perm.map((index) => items[index] as FocusSeed))
+        .filter((order) => order.some((item, position) => item !== items[position]))
+        .sort((a, b) => (orderText(a) < orderText(b) ? -1 : 1));
+      const picked = [
+        ...wrong.filter((order) => order.map(labelOf).join("") === "アイウ"),
+        ...wrong.filter((order) => order.map(labelOf).join("") !== "アイウ")
+      ].slice(0, 3);
+      const sequence = items.map((item) => `“${item.phraseJa}”`).join(" → ");
+      return {
+        stimulusText: shown
+          .map((item, position) => `${ORDER_LABELS[position]}　${item.phraseJa}`)
+          .join("\n"),
+        listening: false,
+        prompt: `ア～ウを、${channelJa}として自然な順番に並べたものはどれですか。`,
+        promptVi: `Sắp xếp ba câu ア, イ, ウ theo thứ tự tự nhiên trong ${channelVi}.`,
+        correct: {
+          text: orderText(items),
+          rationaleVi: `Đúng: ${sequence}. Mỗi câu làm một bước: ${items.map((item) => clause(item.intentVi)).join(", rồi ")}.`
+        },
+        distractors: picked.map((order) => {
+          const position = order.findIndex((item, index) => item !== items[index]);
+          const expected = items[position] as FocusSeed;
+          const placed = order[position] as FocusSeed;
+          return {
+            text: orderText(order),
+            rationaleVi: `Sai ở vị trí ${position + 1}: cần “${expected.phraseJa}” (${clause(expected.intentVi)}) trước “${placed.phraseJa}”.`
+          };
+        }),
+        explanationJa: `正しい順番は${items.map((item) => `「${item.phraseJa}」`).join("→")}です。`,
+        explanationVi: `Thứ tự đúng là ${orderText(items)}: ${sequence}. Câu trước mở đường cho câu sau: ${items.map((item) => clause(item.intentVi)).join(" → ")}.`
+      };
+    }
+  }
+}
+
 function buildActivity(
   blueprint: LevelBlueprint,
   week: WeekSeed,
   unitOrder: number,
-  activityIndex: number
+  activityIndex: number,
+  plan: ActivityPlan
 ): LessonActivity {
-  const focusIndex =
-    unitOrder <= CORE_LESSONS_PER_WEEK
-      ? (unitOrder - 1 + activityIndex) % week.focuses.length
-      : activityIndex % week.focuses.length;
-  const focus = week.focuses[focusIndex] as FocusSeed;
-  const rotatedFocuses = rotate(week.focuses, focusIndex + 1);
-  const type = activityTypeAt(unitOrder, activityIndex);
+  const focus = week.focuses[plan.focusIndex] as FocusSeed;
   const ordinal = activityOrdinal(week.week, unitOrder, activityIndex);
   const answer = answerKeyAt(ordinal);
-  const replies = REPLY_SETS[blueprint.difficulty];
-  const stage = UNIT_STAGES[unitOrder - 1] ?? UNIT_STAGES[0];
-  const isListening =
-    type === "speaker_intent" || type === "role_response" || week.stimulusType === "telephone";
-
-  let correctText = focus.phraseJa;
-  let distractors = rotatedFocuses.slice(0, 3).map((item) => item.phraseJa);
-  let prompt = `${stage.ja}です。「${week.scenarioJa}」で、目的を明確に伝えるために最も適切な表現はどれですか。`;
-  let promptVi = `Đây là bước ${stage.vi}. Trong tình huống “${week.scenarioVi}”, cách nói nào phù hợp nhất để ${focus.intentVi}?`;
-
-  if (type === "role_response") {
-    correctText = blueprint.acknowledgementJa;
-    distractors = replies.filter((reply) => reply !== correctText).slice(0, 3);
-    prompt = `${stage.ja}で、${blueprint.counterpartRoleJa}から「${focus.phraseJa}」と言われました。最も適切な応答を選んでください。`;
-    promptVi = `Ở bước ${stage.vi}, ${blueprint.counterpartRoleJa} nói “${focus.phraseJa}”. Hãy chọn phản hồi phù hợp nhất với vai trò.`;
-  } else if (type === "mini_case_inference" || type === "speaker_intent") {
-    correctText = focus.intentVi;
-    distractors = rotatedFocuses.slice(0, 3).map((item) => item.intentVi);
-    prompt = `${stage.ja}です。発言「${focus.phraseJa}」で、話し手が最も達成したいことは何ですか。`;
-    promptVi = `Ở bước ${stage.vi}, với phát ngôn “${focus.phraseJa}”, mục đích chính của người nói là gì?`;
-  } else if (type === "fill_phrase") {
-    prompt = `${stage.ja}です。${week.themeJa}の場面で必要な表現を完成させます。「＿＿＿＿」に入る最も自然な表現を選んでください。`;
-    promptVi = `Ở bước ${stage.vi} trong ${week.themeVi}, cần ${focus.intentVi}. Hãy chọn biểu đạt tự nhiên nhất cho chỗ trống.`;
-  } else if (type === "politeness_check" || type === "error_correction") {
-    prompt = `${stage.ja}です。相手との立場の違いを踏まえ、失礼にならず意図を明確に伝えられる表現を選んでください。`;
-    promptVi = `Ở bước ${stage.vi} với quan hệ ${RELATIONSHIP_LABELS_VI[week.relationship]}, chọn cách nói vừa rõ ý vừa không thất lễ khi cần ${focus.intentVi}.`;
-  } else if (type === "reading_comprehension" || type === "context_match") {
-    prompt = `${stage.ja}です。次の${STIMULUS_LABELS_JA[week.stimulusType]}で「${focus.phraseJa}」を確認した後、取るべき行動として最も適切なものを選んでください。`;
-    promptVi = `Ở bước ${stage.vi}, sau khi thấy “${focus.phraseJa}” trong ${STIMULUS_LABELS_VI[week.stimulusType]}, hãy chọn hành động phù hợp nhất.`;
-  } else if (type === "sentence_order") {
-    correctText = focus.phraseJa;
-    prompt = `${stage.ja}です。意図を正確に伝えるため、語順と敬意の向きが自然になる完成文を選んでください。`;
-    promptVi = `Ở bước ${stage.vi}, để ${focus.intentVi}, chọn câu hoàn chỉnh có trật tự từ và hướng kính ngữ tự nhiên.`;
-  }
-
+  const draft = draftActivity(blueprint, week, plan, ordinal);
   const options = placeCorrectOption(
-    correctText,
-    distractors,
+    draft.correct.text,
+    draft.distractors.map((option) => option.text),
     answer,
-    `Đúng vì biểu đạt này thực hiện chính xác mục đích “${focus.intentVi}” và phù hợp quan hệ ${RELATIONSHIP_LABELS_VI[week.relationship]}.`,
-    [
-      "Có thể đúng ngữ pháp nhưng lệch mục đích giao tiếp cần đạt trong tình huống.",
-      "Mức độ lịch sự hoặc phạm vi trách nhiệm không phù hợp với quan hệ giữa hai bên.",
-      "Phản hồi chưa xử lý vấn đề hiện tại hoặc dễ tạo cách hiểu khác cho đối phương."
-    ]
+    draft.correct.rationaleVi,
+    draft.distractors.map((option) => option.rationaleVi)
   );
-
-  const stimulusText = buildStimulusText(blueprint, week, focus);
+  const audioScript = draft.listening ? audioScriptFor(draft.stimulusText) : null;
   return {
     id: `act-${blueprint.level.toLowerCase().replace("+", "plus")}-w${String(week.week).padStart(2, "0")}-u${unitOrder}-${String(activityIndex + 1).padStart(2, "0")}`,
-    questionType: type,
-    stimulusType: isListening ? "telephone" : week.stimulusType,
-    scenarioJa: `${week.scenarioJa} ${stage.ja}として「${focus.phraseJa}」の使い方を判断します。`,
-    scenarioVi: `${week.scenarioVi} Ở bước ${stage.vi}, câu này yêu cầu xử lý mục đích “${focus.intentVi}”.`,
-    stimulusText,
-    audioScript: isListening ? stimulusText : null,
-    audioAssetStatus: isListening ? "tts_ready" : "not_required",
+    questionType: plan.type,
+    stimulusType: week.stimulusType,
+    scenarioJa: week.scenarioJa,
+    scenarioVi: `${week.scenarioVi} Mục tiêu: ${clause(focus.intentVi)}.`,
+    stimulusText: draft.stimulusText,
+    audioScript,
+    audioAssetStatus: audioScript ? "tts_ready" : "not_required",
     audioUrl: null,
-    audioProvider: isListening ? "browser_tts" : null,
-    audioVoice: isListening ? "ja-JP-default" : null,
-    audioVersion: isListening ? "tts-v1" : null,
-    prompt,
-    promptVi,
+    audioProvider: audioScript ? "browser_tts" : null,
+    audioVoice: audioScript ? "ja-JP-default" : null,
+    audioVersion: audioScript ? "tts-v1" : null,
+    prompt: draft.prompt,
+    promptVi: draft.promptVi,
     options,
     answer,
-    explanationJa: `この場面では「${focus.phraseJa}」が、相手との関係を保ちながら目的を明確に伝える表現です。`,
-    explanationVi: `“${focus.phraseJa}” phù hợp nhất vì ${focus.nuanceVi}. Các lựa chọn khác không sai trong mọi hoàn cảnh, nhưng lệch vai trò, sắc thái hoặc hành động cần thiết ở đây.`,
+    explanationJa: draft.explanationJa,
+    explanationVi: draft.explanationVi,
     skillTag: week.skillTags[activityIndex % week.skillTags.length] ?? "business-communication",
     difficulty: blueprint.difficulty,
     businessTopic: week.businessTopic,
@@ -259,24 +658,58 @@ function buildActivity(
   };
 }
 
+/** Rough study time: reading the Japanese, the activities and the vocabulary and grammar notes. */
+function estimateMinutes(document: Omit<LessonDocument, "analytics">): number {
+  const japaneseChars = document.activities.reduce(
+    (sum, activity) =>
+      sum +
+      activity.stimulusText.length +
+      activity.prompt.length +
+      activity.options.reduce((total, option) => total + option.text.length, 0),
+    0
+  );
+  const minutes =
+    document.activities.length * 1.5 +
+    japaneseChars / 220 +
+    document.vocabulary.length * 0.5 +
+    document.grammar.length * 1.5 +
+    document.examples.length * 0.5;
+  return Math.max(10, Math.round(minutes));
+}
+
 function buildDocument(
   blueprint: LevelBlueprint,
   week: WeekSeed,
   unitOrder: number,
-  type: UnitType
+  type: UnitType,
+  plans: ActivityPlan[]
 ): LessonDocument {
-  const focus = week.focuses[Math.min(unitOrder - 1, week.focuses.length - 1)] as FocusSeed;
-  const activities = Array.from({ length: activityCount(type) }, (_, index) =>
-    buildActivity(blueprint, week, unitOrder, index)
+  const focusIndex = Math.min(unitOrder - 1, week.focuses.length - 1);
+  const focus = week.focuses[focusIndex] as FocusSeed;
+  const roles = sceneRoles(blueprint, week);
+  const owners = lineOwners(roles, focus);
+  const contrast = others(week, focusIndex)[0] as FocusSeed;
+  const activities = plans.map((plan, index) =>
+    buildActivity(blueprint, week, unitOrder, index, plan)
   );
   const mode = type === "lesson" ? "guided" : type;
-  const duration = type === "lesson" ? 25 : type === "review" ? 30 : 35;
   const selectedVocabulary =
     type === "lesson" ? rotate(week.vocabulary, unitOrder - 1).slice(0, 6) : week.vocabulary;
   const selectedGrammar =
     type === "lesson" ? rotate(week.grammar, unitOrder - 1).slice(0, 2) : week.grammar;
+  const replyExample = focus.replyJa
+    ? {
+        japanese: `${owners.replyJa}：${focus.replyJa}`,
+        vietnamese: `${owners.replyVi}: ${sentence(focus.replyVi ?? "")}`,
+        noteVi: `Câu đáp tự nhiên khi nghe “${focus.phraseJa}”.`
+      }
+    : {
+        japanese: `${roles.speakerJa}：${blueprint.acknowledgementJa}`,
+        vietnamese: `${roles.speakerVi}: ${sentence(blueprint.acknowledgementVi)}`,
+        noteVi: "Khi nhận việc, xác nhận đã hiểu và nói luôn bước tiếp theo của mình."
+      };
 
-  return {
+  const document: Omit<LessonDocument, "analytics"> = {
     schemaVersion: CONTENT_SCHEMA_VERSION,
     learningObjectives: [
       week.objectiveVi,
@@ -287,42 +720,40 @@ function buildDocument(
     ],
     workplaceScenario: {
       who: blueprint.speakerRoleJa,
-      counterpart: blueprint.counterpartRoleJa,
+      counterpart: roles.counterpartJa,
       relationship: week.relationship,
       goalVi: focus.intentVi,
       problemVi: week.problemVi,
       desiredOutcomeVi: week.desiredOutcomeVi,
-      contextJa: `${week.scenarioJa} 本時の焦点は「${focus.phraseJa}」です。`,
-      contextVi: `${week.scenarioVi} Trọng tâm của đơn vị là “${focus.meaningVi}”.`
+      contextJa:
+        type === "lesson"
+          ? `${week.scenarioJa} この課では「${focus.phraseJa}」を練習します。`
+          : `${week.scenarioJa} この週の表現をまとめて確認します。`,
+      contextVi: `${week.scenarioVi} Trọng tâm của bài: “${clause(focus.meaningVi)}”.`
     },
     knowledgePoints: [
-      `Trọng tâm: ${focus.phraseJa} — ${focus.meaningVi}.`,
+      `Trọng tâm: ${focus.phraseJa} (${clause(focus.meaningVi)}).`,
       `Kênh giao tiếp: ${STIMULUS_LABELS_VI[week.stimulusType]}; quan hệ: ${RELATIONSHIP_LABELS_VI[week.relationship]}.`,
       `Văn phong mục tiêu của ${blueprint.level}: ${blueprint.register}.`
     ],
     vocabulary: selectedVocabulary,
     grammar: selectedGrammar,
-    businessUsageVi: `Dùng trong ${week.themeVi} khi ${week.problemVi.toLowerCase()} Người học cần nêu hành động hoặc trách nhiệm đủ rõ, đồng thời giữ khoảng cách phù hợp với ${RELATIONSHIP_LABELS_VI[week.relationship]}.`,
+    businessUsageVi: `Dùng trong chủ đề “${week.themeVi}”, khi ${clause(week.problemVi)}. Người học cần nêu hành động hoặc trách nhiệm đủ rõ, đồng thời giữ khoảng cách phù hợp với quan hệ ${RELATIONSHIP_LABELS_VI[week.relationship]}.`,
     examples: [
       {
-        japanese: `${blueprint.speakerRoleJa}：${focus.phraseJa}`,
-        vietnamese: `${blueprint.speakerRoleJa}: ${focus.meaningVi}.`,
-        noteVi: focus.nuanceVi
+        japanese: `${owners.phraseJa}：${focus.phraseJa}`,
+        vietnamese: `${owners.phraseVi}: ${sentence(focus.meaningVi)}`,
+        noteVi: sentence(focus.nuanceVi)
       },
+      replyExample,
       {
-        japanese: `${blueprint.counterpartRoleJa}：${blueprint.acknowledgementJa}`,
-        vietnamese: `${blueprint.counterpartRoleJa}: Đã hiểu; sẽ xác nhận và phản hồi theo đúng trách nhiệm.`,
-        noteVi: "Phản hồi không chỉ xác nhận đã nghe mà còn cho biết hành động tiếp theo."
-      },
-      {
-        japanese: `${week.themeJa}の件、${focus.phraseJa}\n${blueprint.closingJa}`,
-        vietnamese: `Về việc ${week.themeVi}: ${focus.meaningVi}.`,
-        noteVi:
-          "Khi chuyển sang văn viết, cần nêu rõ chủ đề trước rồi mới đưa yêu cầu hoặc kết luận."
+        japanese: contrast.phraseJa,
+        vietnamese: sentence(contrast.meaningVi),
+        noteVi: `So sánh: câu này dùng để ${clause(contrast.intentVi)}, còn “${focus.phraseJa}” dùng để ${clause(focus.intentVi)}.`
       }
     ],
     nuanceNotesVi: [
-      focus.nuanceVi,
+      sentence(focus.nuanceVi),
       "Cùng một câu có thể thay đổi mức độ phù hợp tùy người nghe, thời điểm và trách nhiệm của người nói.",
       "Trong môi trường Nhật, nói giảm nhẹ không đồng nghĩa với né tránh: hành động tiếp theo vẫn phải cụ thể."
     ],
@@ -335,13 +766,16 @@ function buildDocument(
     activities,
     summaryVi: [
       `Nắm được mục đích và sắc thái của “${focus.phraseJa}”.`,
-      `Phân biệt lựa chọn phù hợp trong chủ đề ${week.themeVi}.`,
+      `Phân biệt lựa chọn phù hợp trong chủ đề “${week.themeVi}”.`,
       "Có thể xác nhận trách nhiệm và bước tiếp theo mà không làm mất thể diện của đối phương."
-    ],
+    ]
+  };
+  return {
+    ...document,
     analytics: {
       recommendationTopics: [week.businessTopic, week.stimulusType, week.relationship],
       skillTags: week.skillTags,
-      expectedMinutes: duration,
+      expectedMinutes: estimateMinutes(document),
       assessmentMode: mode
     }
   };
@@ -377,13 +811,20 @@ function titleFor(week: WeekSeed, unitOrder: number, type: UnitType) {
 }
 
 export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLessonUnit[] {
-  return blueprint.weeks.flatMap((week) =>
-    Array.from({ length: UNITS_PER_WEEK }, (_, offset) => {
+  return blueprint.weeks.flatMap((week) => {
+    const weekPlan = planWeek(week);
+    return Array.from({ length: UNITS_PER_WEEK }, (_, offset) => {
       const unitOrder = offset + 1;
       const unitType = unitTypeAt(unitOrder);
       const seedKey = `bjt-lessons:v1:${blueprint.level}:w${String(week.week).padStart(2, "0")}:u${unitOrder}`;
       const title = titleFor(week, unitOrder, unitType);
-      const lessonContent = buildDocument(blueprint, week, unitOrder, unitType);
+      const lessonContent = buildDocument(
+        blueprint,
+        week,
+        unitOrder,
+        unitType,
+        weekPlan[offset] ?? []
+      );
       const estimatedDurationMin = lessonContent.analytics.expectedMinutes;
       const base = {
         id: stableUuid(seedKey),
@@ -396,7 +837,7 @@ export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLesso
         slug: slugFor(blueprint, week.week, unitOrder, unitType),
         titleVi: title.vi,
         titleJa: title.ja,
-        descriptionVi: `${week.scenarioVi} Trọng tâm là ${unitType === "lesson" ? week.focuses[unitOrder - 1]?.meaningVi : `tổng hợp ${week.themeVi}`}.`,
+        descriptionVi: `${week.scenarioVi} Trọng tâm là ${unitType === "lesson" ? `“${clause(week.focuses[unitOrder - 1]?.meaningVi ?? "")}”` : `tổng hợp chủ đề “${week.themeVi}”`}.`,
         descriptionJa: `${week.scenarioJa} ${unitType === "lesson" ? week.focuses[unitOrder - 1]?.phraseJa : `${week.themeJa}の内容を総合的に確認します。`}`,
         estimatedDurationMin,
         difficulty: blueprint.difficulty,
@@ -408,6 +849,6 @@ export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLesso
         status: "active" as const
       };
       return { ...base, contentHash: stableContentHash(base) };
-    })
-  );
+    });
+  });
 }

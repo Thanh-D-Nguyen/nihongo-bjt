@@ -7,8 +7,11 @@ export const J3_BLUEPRINT: LevelBlueprint = {
   difficulty: "intermediate",
   register: "teineigo ổn định, kính ngữ nền tảng và diễn đạt lý do/ảnh hưởng có cấu trúc",
   speakerRoleJa: "担当者",
+  speakerRoleVi: "Người phụ trách",
   counterpartRoleJa: "課長",
+  counterpartRoleVi: "Trưởng nhóm",
   acknowledgementJa: "承知しました。確認のうえ、改めてご連絡します。",
+  acknowledgementVi: "Tôi đã rõ. Sau khi kiểm tra, tôi sẽ liên lạc lại.",
   closingJa: "お手数ですが、ご確認のほどお願いいたします。",
   weeks: [
     defineWeek({

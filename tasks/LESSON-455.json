@@ -1,0 +1,30 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "LESSON-455",
+  "title": "Fix generated BJT lesson content defects from kiokoto test report",
+  "start_head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": null,
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CREATED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T00:35:20.005Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    }
+  ],
+  "evidence": [],
+  "closed": null
+}

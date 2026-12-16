@@ -16,9 +16,10 @@ export function focus(
   phraseJa: string,
   meaningVi: string,
   intentVi: string,
-  nuanceVi: string
+  nuanceVi: string,
+  extra: Pick<FocusSeed, "replyJa" | "replyVi" | "saidBy"> = {}
 ): FocusSeed {
-  return { phraseJa, meaningVi, intentVi, nuanceVi };
+  return { phraseJa, meaningVi, intentVi, nuanceVi, ...extra };
 }
 
 export function grammar(pattern: string, explanationVi: string): GrammarSeed {

@@ -1,6 +1,6 @@
 import type { BjtLevel } from "../types.js";
 
-export const CONTENT_VERSION = "2026.07.2";
+export const CONTENT_VERSION = "2026.12.1";
 export const CONTENT_VERSION_NUMBER = 2;
 export const CONTENT_SCHEMA_VERSION = "bjt-lesson-document-v1" as const;
 export const WEEKS_PER_LEVEL = 12;
