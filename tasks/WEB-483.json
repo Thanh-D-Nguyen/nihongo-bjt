@@ -1,0 +1,154 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-483",
+  "title": "Content quality data fixes: dictionary meanings, grammar nuance, life scenarios, achievement category",
+  "start_head": "e593b30bde9717f47d982f281b77e9b595a563ec",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #55 #84 #102 #107 #114 #115 #132: dictionary meanings have typos (cánh sát), wrong glosses (毎晩, 同) and repeated items; ばかりに grammar cards lack nuance; the English-menu life scenario teaches avoiding Japanese; all 105 life scenarios share one icon, a description that repeats the title and two generic feedback lines; daily-explorer achievement sits under social.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "TestContentQualityMigration seeds the old text, applies the migration twice and checks the new values and idempotence."
+      }
+    ],
+    "expected_behavior": "Corrected meanings, grammar nuance, a how-to-eat scenario, per-category icons and scene descriptions, feedback naming what each sentence means, daily-explorer under learning.",
+    "observed_behavior": "Production data (kiokoto.com /api/search) shows the old text.",
+    "rollback_plan": "A data migration is not undone by reverting the commit. The exact-match fixes (毎晩, 警察, 同, ばかりに, icons, scene descriptions, feedback, daily-explorer) match their old text, which is in this migration or in 20261101000000_life_scenarios, so a follow-up migration can restore them with a reverse UPDATE. The dictionary-wide edits (the cánh sát spelling and dropping an item repeated word for word in one meaning list) keep no copy of the old value and cannot be restored without a database backup taken before deploy; they only remove a misspelling and a duplicate."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data-only migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by the provisioned-schema Go test, rollback analysis and review.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T15:36:32.365Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T15:36:32.584Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-16T15:36:32.805Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-16T15:41:33.010Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-16T15:43:48.913Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-16T15:46:18.989Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T15:46:19.611Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T15:41:32.673Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2789,
+        "executed": 2789,
+        "passed": 2789,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2789 passed, 0 allowed skip(s)",
+      "fingerprint": "d55d4e803605ab4541b19a124a01383b02ab2bce6135a4509bbdb7d174cf932e"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T15:43:48.545Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 950,
+        "executed": 950,
+        "passed": 950,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 984,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d55d4e803605ab4541b19a124a01383b02ab2bce6135a4509bbdb7d174cf932e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T15:46:18.637Z",
+      "head": "e593b30bde9717f47d982f281b77e9b595a563ec",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:abb9cbc7f94e2f907",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "70cad4f0b41086a7a9c57f746ef592db0d901a4ae0902d21a81de0e1d492c8af",
+      "attested": true,
+      "fingerprint": "d55d4e803605ab4541b19a124a01383b02ab2bce6135a4509bbdb7d174cf932e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T15:46:19.604Z",
+    "head": "e593b30bde9717f47d982f281b77e9b595a563ec",
+    "fingerprint": "d55d4e803605ab4541b19a124a01383b02ab2bce6135a4509bbdb7d174cf932e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/scenario/content_quality_migration_test.go": "2ecc0c8cdb28d486f0456af2e580b65cabe70c87",
+      "packages/database/prisma/migrations/20261216150000_content_quality_fixes/migration.sql": "8232adf16445c29d97c301c494697a4102b2553a"
+    }
+  }
+}
