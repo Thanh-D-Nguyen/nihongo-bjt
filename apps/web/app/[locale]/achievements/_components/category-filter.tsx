@@ -5,11 +5,12 @@ interface CategoryFilterProps {
   selected: string | null;
   onSelect: (cat: string | null) => void;
   allLabel: string;
+  ariaLabel?: string;
 }
 
-export function CategoryFilter({ categories, selected, onSelect, allLabel }: CategoryFilterProps) {
+export function CategoryFilter({ categories, selected, onSelect, allLabel, ariaLabel }: CategoryFilterProps) {
   return (
-    <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter by category">
+    <div className="flex flex-wrap gap-2" role="tablist" aria-label={ariaLabel ?? allLabel}>
       <button
         role="tab"
         aria-selected={selected === null}

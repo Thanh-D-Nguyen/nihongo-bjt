@@ -210,7 +210,9 @@
     "localeJa": "日本語",
     "localeEn": "English",
     "themeToggleToDark": "Chuyển sang giao diện tối",
-    "themeToggleToLight": "Chuyển sang giao diện sáng"
+    "themeToggleToLight": "Chuyển sang giao diện sáng",
+    "myProgress": "Tiến độ học tập",
+    "myPlan": "Gói của tôi"
   },
   "practiceModes": {
     "ariaLabel": "Chế độ luyện thi",
@@ -1755,7 +1757,12 @@
     "delete": "Yêu cầu xoá tài khoản",
     "listTitle": "Yêu cầu gần đây",
     "empty": "Chưa có yêu cầu.",
-    "load": "Tải danh sách"
+    "load": "Tải danh sách",
+    "publicProfileTitle": "Hồ sơ công khai",
+    "publicProfileHint": "Khi bật, ai có liên kết hồ sơ đều xem được tên, mục đích học, chuỗi ngày, thành tích và kết quả đấu của bạn. Khi tắt, chỉ bạn và bạn bè xem được.",
+    "publicProfileToggle": "Cho mọi người xem hồ sơ của tôi",
+    "publicProfileSave": "Lưu cài đặt hồ sơ",
+    "publicProfileSaved": "Đã lưu cài đặt hồ sơ."
   },
   "profilePage": {
     "metaTitle": "Hồ sơ — Kiokoto",
@@ -1952,7 +1959,10 @@
     "heatmapLabel": "Bản đồ nhiệt hoạt động",
     "shareProgress": "Chia sẻ tiến bộ",
     "viewAchievements": "Xem thành tích",
-    "trendVsPrevious": "So với {n} ngày trước đó"
+    "trendVsPrevious": "So với {n} ngày trước đó",
+    "activityCountShort": "Hoạt động",
+    "activityReviewsShort": "Lượt ôn",
+    "activityQuizzesShort": "Bài làm"
   },
   "helpPage": {
     "metaTitle": "Trợ giúp — Kiokoto",
@@ -2214,10 +2224,10 @@
       "achievement.battle_warrior.platinum": "Bất bại — 500 trận thắng",
       "achievement.quiz_ace.name": "Cao thủ BJT",
       "achievement.quiz_ace.description": "Hoàn thành các bài luyện thi BJT",
-      "achievement.quiz_ace.bronze": "Khởi động — 5 bài đạt",
-      "achievement.quiz_ace.silver": "Ổn định — 20 bài đạt",
-      "achievement.quiz_ace.gold": "Xuất sắc — 50 bài đạt",
-      "achievement.quiz_ace.platinum": "Huyền thoại BJT — 150 bài đạt",
+      "achievement.quiz_ace.bronze": "Khởi động — 5 bài",
+      "achievement.quiz_ace.silver": "Ổn định — 20 bài",
+      "achievement.quiz_ace.gold": "Xuất sắc — 50 bài",
+      "achievement.quiz_ace.platinum": "Huyền thoại BJT — 150 bài",
       "achievement.review_diligent.name": "Siêng năng ôn tập",
       "achievement.review_diligent.description": "Ôn tập đều đặn với hệ thống SRS",
       "achievement.review_diligent.bronze": "Chăm chỉ — 100 lượt ôn",
@@ -2230,7 +2240,8 @@
       "achievement.daily_explorer.silver": "Thói quen tốt — 30 phiên",
       "achievement.daily_explorer.gold": "Không bỏ cuộc — 90 phiên",
       "achievement.daily_explorer.platinum": "Mỗi ngày một bước — 365 phiên"
-    }
+    },
+    "categoryFilterLabel": "Lọc theo nhóm thành tích"
   },
   "cardgen": {
     "title": "Tạo thẻ tự động",
@@ -2998,21 +3009,22 @@
     "errorTitle": "Có lỗi xảy ra",
     "errorDesc": "Vui lòng thử lại sau.",
     "privateProfile": "Hồ sơ riêng tư",
-    "privateProfileDesc": "Người dùng này đã đặt hồ sơ ở chế độ riêng tư.",
+    "privateProfileDesc": "Người dùng này chưa công khai hồ sơ.",
     "memberSince": "Thành viên từ",
     "targetBand": "Mục tiêu BJT",
-    "online": "Đang online",
-    "offline": "Offline",
+    "online": "Đang hoạt động",
+    "offline": "Không hoạt động",
     "lastSeen": "Hoạt động lần cuối",
     "stats": {
-      "streak": "Streak",
-      "longestStreak": "Streak dài nhất",
+      "streak": "Chuỗi ngày",
+      "longestStreak": "Chuỗi dài nhất",
       "studyDays": "Ngày học",
       "achievements": "Thành tích",
       "battles": "Trận đấu",
       "winRate": "Tỷ lệ thắng",
       "days": "ngày",
-      "wins": "T"
+      "wins": "T",
+      "battleWins": "trận · {n} thắng"
     },
     "achievements": {
       "title": "Thành tích nổi bật",
@@ -3042,7 +3054,9 @@
     "relativeDaysAgo": "{count} ngày trước",
     "selfPreview": "Đây là cách người khác nhìn thấy hồ sơ của bạn",
     "copyUrl": "Sao chép link",
-    "editProfile": "Sửa hồ sơ"
+    "editProfile": "Sửa hồ sơ",
+    "hiddenFromOthers": "Hồ sơ của bạn đang ẩn với người khác.",
+    "hiddenFromOthersCta": "Bật hồ sơ công khai"
   },
   "scenarios": {
     "list": {

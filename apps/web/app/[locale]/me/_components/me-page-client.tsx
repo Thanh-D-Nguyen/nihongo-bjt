@@ -32,6 +32,11 @@ interface LearnerProfile {
   targetBjtBand?: string | null;
 }
 
+interface LearnerGoal {
+  learningPurpose: string | null;
+  targetBjtBand: string | null;
+}
+
 interface QuickStats {
   streakDays: number;
   reviewCount: number;
@@ -87,15 +92,17 @@ interface MePageLabels {
 
 /* ─── Helpers ─── */
 
+/** One letter, the same initial the top bar shows. */
 function initialsFor(name: string | null | undefined) {
   const clean = name?.trim();
-  if (!clean) return "NB";
-  return clean.slice(0, 2).toUpperCase();
+  if (!clean) return "N";
+  return Array.from(clean)[0]!.toUpperCase();
 }
 
-function completionPct(profile: LearnerProfile | null) {
+/** A learner who set a learning purpose has a goal, even without a BJT band. */
+function completionPct(profile: LearnerProfile | null, goal: LearnerGoal | null) {
   if (!profile) return 0;
-  const fields = [profile.displayName, profile.email, profile.targetBjtBand];
+  const fields = [profile.displayName, profile.email, goal?.targetBjtBand || goal?.learningPurpose];
   return Math.round((fields.filter(Boolean).length / fields.length) * 100);
 }
 
@@ -124,7 +131,15 @@ export function MePageClient({
   const [tab, setTab] = useState<Tab>(
     ["overview", "progress", "achievements", "settings"].includes(initialTab) ? initialTab : "overview"
   );
+  // Follow ?tab= when the account menu links here while the page is open.
+  const requestedTab = searchParams.get("tab");
+  useEffect(() => {
+    if (requestedTab && ["overview", "progress", "achievements", "settings"].includes(requestedTab)) {
+      setTab(requestedTab as Tab);
+    }
+  }, [requestedTab]);
   const [profile, setProfile] = useState<LearnerProfile | null>(null);
+  const [goal, setGoal] = useState<LearnerGoal | null>(null);
   const [stats, setStats] = useState<QuickStats | null>(null);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [coverUrl, setCoverUrl] = useState<string | null>(null);
@@ -149,6 +164,21 @@ export function MePageClient({
       if (profileRes.ok) {
         const body = await profileRes.json();
         setProfile(body);
+        // The goal lives on the learner's own profile card, the same one the
+        // public profile reads.
+        if (typeof body?.id === "string") {
+          const goalRes = await fetch(`/api/users/${encodeURIComponent(body.id)}/profile`, {
+            cache: "no-store",
+            credentials: "same-origin",
+          }).catch(() => null);
+          if (goalRes?.ok) {
+            const goalBody = await goalRes.json();
+            setGoal({
+              learningPurpose: goalBody?.learningPurpose ?? null,
+              targetBjtBand: goalBody?.targetBjtBand ?? null,
+            });
+          }
+        }
       }
       if (statsRes.ok && dueCardsRes.ok) {
         const [body, dueCards] = await Promise.all([statsRes.json(), dueCardsRes.json()]);
@@ -277,8 +307,8 @@ export function MePageClient({
         </div>
 
         {/* Avatar + Info */}
-        <div className="-mt-10 flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end sm:gap-4 sm:px-6 sm:pb-5">
-          <div className="relative">
+        <div className="flex flex-col gap-3 px-4 pb-4 sm:flex-row sm:items-end sm:gap-4 sm:px-6 sm:pb-5">
+          <div className="relative -mt-10 shrink-0">
             <div className="grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border-[3px] border-surface bg-brand-panel text-xl font-bold text-white shadow-lg sm:h-24 sm:w-24 sm:text-2xl">
               {avatarUrl ? <img alt="" className="h-full w-full object-cover" src={avatarUrl} /> : initialsFor(displayName)}
             </div>
@@ -296,7 +326,7 @@ export function MePageClient({
             </button>
           </div>
 
-          <div className="min-w-0 flex-1 pb-0.5">
+          <div className="min-w-0 flex-1 pb-0.5 sm:pt-3">
             <h1 className="truncate text-xl font-bold text-ink sm:text-2xl">{displayName}</h1>
             <p className="truncate text-sm text-muted">{profile?.email ?? auth.email ?? ""}</p>
             {profile?.id && (
@@ -356,7 +386,7 @@ export function MePageClient({
         )}
 
         {tab === "overview" && (
-          <OverviewTab labels={labels} profile={profile} stats={stats} locale={locale} />
+          <OverviewTab goal={goal} labels={labels} profile={profile} stats={stats} locale={locale} onShowProgress={() => setTab("progress")} />
         )}
         {tab === "progress" && (
           <MeTabProgress labels={analyticsLabels} locale={locale} />
@@ -375,17 +405,21 @@ export function MePageClient({
 /* ═══ OVERVIEW TAB ═══ */
 
 function OverviewTab({
+  goal,
   labels,
   profile,
   stats,
   locale,
+  onShowProgress,
 }: {
+  goal: LearnerGoal | null;
+  onShowProgress: () => void;
   labels: MePageLabels;
   profile: LearnerProfile | null;
   stats: QuickStats | null;
   locale: string;
 }) {
-  const completion = completionPct(profile);
+  const completion = completionPct(profile, goal);
   const o = labels.overview;
 
   return (
@@ -455,7 +489,7 @@ function OverviewTab({
             href="#"
             icon="📊"
             label={o.viewProgress}
-            onClick={() => {/* handled by parent tab switch */}}
+            onClick={onShowProgress}
           />
         </div>
       </section>
@@ -504,7 +538,7 @@ function StatPill({
       <p className="text-[11px] font-bold uppercase tracking-widest text-muted">{label}</p>
       <p className={`mt-0.5 text-xl font-bold tabular-nums ${textMap[accent]}`}>
         {value}
-        {suffix && <span className="ml-1 text-xs font-medium text-muted">{suffix}</span>}
+        {suffix && <>{" "}<span className="ml-1 text-xs font-medium text-muted">{suffix}</span></>}
       </p>
     </div>
   );
@@ -531,7 +565,7 @@ function QuickActionCard({
   );
 
   if (onClick) {
-    return <button onClick={onClick} className="text-left">{content}</button>;
+    return <button onClick={onClick} className="text-left" type="button">{content}</button>;
   }
   return <Link href={href}>{content}</Link>;
 }

@@ -210,7 +210,9 @@
     "localeJa": "日本語",
     "localeEn": "English",
     "themeToggleToDark": "ダークテーマに切り替える",
-    "themeToggleToLight": "ライトテーマに切り替える"
+    "themeToggleToLight": "ライトテーマに切り替える",
+    "myProgress": "学習の進捗",
+    "myPlan": "マイプラン"
   },
   "practiceModes": {
     "ariaLabel": "試験対策モード",
@@ -1755,7 +1757,12 @@
     "delete": "アカウント削除を申請",
     "listTitle": "最近のリクエスト",
     "empty": "リクエストはまだありません。",
-    "load": "一覧を読み込む"
+    "load": "一覧を読み込む",
+    "publicProfileTitle": "公開プロフィール",
+    "publicProfileHint": "オンにすると、プロフィールのリンクを知っている人は誰でも名前、学習目的、連続日数、実績、バトル結果を見られます。オフにすると、本人と友達だけが見られます。",
+    "publicProfileToggle": "プロフィールを全員に公開する",
+    "publicProfileSave": "プロフィール設定を保存",
+    "publicProfileSaved": "プロフィール設定を保存しました。"
   },
   "profilePage": {
     "metaTitle": "プロフィール — Kiokoto",
@@ -1952,7 +1959,10 @@
     "heatmapLabel": "活動ヒートマップ",
     "shareProgress": "進捗をシェア",
     "viewAchievements": "実績を見る",
-    "trendVsPrevious": "前の{n}日間との比較"
+    "trendVsPrevious": "前の{n}日間との比較",
+    "activityCountShort": "学習回数",
+    "activityReviewsShort": "復習",
+    "activityQuizzesShort": "テスト"
   },
   "helpPage": {
     "metaTitle": "ヘルプ — Kiokoto",
@@ -2163,7 +2173,7 @@
     "categories": {
       "learning": "学習",
       "social": "ソーシャル",
-      "streak": "連続",
+      "streak": "連続学習",
       "mastery": "マスタリー",
       "battle": "バトル"
     },
@@ -2214,10 +2224,10 @@
       "achievement.battle_warrior.platinum": "無敗 — 500勝",
       "achievement.quiz_ace.name": "BJTエース",
       "achievement.quiz_ace.description": "BJT模擬テストを完了する",
-      "achievement.quiz_ace.bronze": "ウォームアップ — 5回合格",
-      "achievement.quiz_ace.silver": "安定 — 20回合格",
-      "achievement.quiz_ace.gold": "優秀 — 50回合格",
-      "achievement.quiz_ace.platinum": "BJT伝説 — 150回合格",
+      "achievement.quiz_ace.bronze": "ウォームアップ — 5回完了",
+      "achievement.quiz_ace.silver": "安定 — 20回完了",
+      "achievement.quiz_ace.gold": "優秀 — 50回完了",
+      "achievement.quiz_ace.platinum": "BJT伝説 — 150回完了",
       "achievement.review_diligent.name": "勤勉なレビュアー",
       "achievement.review_diligent.description": "SRSシステムで定期的に復習する",
       "achievement.review_diligent.bronze": "熱心 — 100回復習",
@@ -2230,7 +2240,8 @@
       "achievement.daily_explorer.silver": "良い習慣 — 30セッション",
       "achievement.daily_explorer.gold": "諦めない — 90セッション",
       "achievement.daily_explorer.platinum": "毎日一歩 — 365セッション"
-    }
+    },
+    "categoryFilterLabel": "カテゴリで実績を絞り込む"
   },
   "cardgen": {
     "title": "自動カード作成",
@@ -2998,21 +3009,22 @@
     "errorTitle": "エラーが発生しました",
     "errorDesc": "時間をおいてもう一度お試しください。",
     "privateProfile": "非公開プロフィール",
-    "privateProfileDesc": "このユーザーはプロフィールを非公開に設定しています。",
+    "privateProfileDesc": "このユーザーはプロフィールを公開していません。",
     "memberSince": "登録日",
     "targetBand": "BJT目標",
     "online": "オンライン",
     "offline": "オフライン",
     "lastSeen": "最終アクティブ",
     "stats": {
-      "streak": "ストリーク",
-      "longestStreak": "最長ストリーク",
+      "streak": "連続学習日数",
+      "longestStreak": "最長連続日数",
       "studyDays": "学習日数",
       "achievements": "実績",
       "battles": "バトル",
       "winRate": "勝率",
       "days": "日",
-      "wins": "勝"
+      "wins": "勝",
+      "battleWins": "戦 · {n}勝"
     },
     "achievements": {
       "title": "注目の実績",
@@ -3042,7 +3054,9 @@
     "relativeDaysAgo": "{count}日前",
     "selfPreview": "他のユーザーからの見え方",
     "copyUrl": "URLをコピー",
-    "editProfile": "編集"
+    "editProfile": "編集",
+    "hiddenFromOthers": "あなたのプロフィールは他の人には非公開です。",
+    "hiddenFromOthersCta": "プロフィールを公開する"
   },
   "scenarios": {
     "list": {
