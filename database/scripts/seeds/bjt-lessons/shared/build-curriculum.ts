@@ -16,6 +16,7 @@ import {
   clause,
   hasRegisterVariant,
   lineOwners,
+  revealsLine,
   sceneRoles,
   sentence
 } from "./text.js";
@@ -114,7 +115,9 @@ function replyWithoutAnswer(focus: FocusSeed): string | null {
   const reply = focus.replyJa ?? null;
   if (reply === null) return null;
   const core = focus.phraseJa.replace(/[。！？]$/u, "");
-  if (!reply.includes(core)) return reply;
+  if (!revealsLine(reply, focus.phraseJa)) return reply;
+  // A conjugated echo (合っていますか → はい、合っています) cannot be cut out cleanly.
+  if (!reply.includes(core)) return null;
   const rest = reply
     .replace(`${core}。`, "")
     .replace(core, "")
@@ -294,7 +297,7 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
         // A gap question cannot test a line that the scene description already spells out.
         // role_response without a written reply falls back to the same scene-and-blank form.
         const gap = GAP_TYPES.has(type) || (type === "role_response" && !item.replyJa);
-        if (gap && week.scenarioJa.includes(item.phraseJa.replace(/[。！？]$/u, ""))) return false;
+        if (gap && revealsLine(week.scenarioJa, item.phraseJa)) return false;
         return true;
       }
     );

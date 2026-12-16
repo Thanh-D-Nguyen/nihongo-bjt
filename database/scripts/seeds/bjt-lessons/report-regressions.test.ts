@@ -31,11 +31,13 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     );
     const leaks = gapQuestions
       .filter((a) => {
-        const answer = correctText(a).replace(/[。！？]$/u, "");
+        // Also catch the answer in another conjugation: only its last four characters may differ.
+        const core = correctText(a).replace(/[。！？]$/u, "");
+        const stem = core.slice(0, Math.max(4, core.length - 4));
         return (
           !a.stimulusText.includes(BLANK) ||
-          a.stimulusText.includes(answer) ||
-          a.scenarioJa.includes(answer)
+          a.stimulusText.includes(stem) ||
+          a.scenarioJa.includes(stem)
         );
       })
       .map((a) => a.id);
@@ -84,7 +86,9 @@ describe("kiokoto report regressions in generated lesson activities", () => {
         return (
           shown === "" ||
           a.stimulusText.includes(correctText(a)) ||
-          /です|ます|でしょう|ございます|いただ|いかが/u.test(shown)
+          /です|ます|でしょう|ございます|いただ|いかが/u.test(shown) ||
+          // A two-kanji godan verb in す has no する form (見直す, not 見直する).
+          /(見直|取消|引越|繰返|引出|取出)する/u.test(shown)
         );
       })
       .map((a) => a.id);

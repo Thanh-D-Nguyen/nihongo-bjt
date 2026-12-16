@@ -54,6 +54,11 @@ const NOUN_END = `[${K}\\p{Script=Katakana}ー0-9A-Z]`;
  * relationships in these lessons. Only endings that convert safely are listed; anything else
  * returns null so a lesson never shows a made-up verb form.
  */
+// Two-kanji verbs that end in す are godan (見直す), not noun + する, so 見直します
+// must not become 見直する.
+const GODAN_SU =
+  "(?:見直|取消|引越|呼出|書直|作直|打出|差出|貸出|持出|見出|言直|問直|繰返|引出|取出)";
+
 const CASUAL_RULES: Array<[RegExp, string]> = [
   [/おはようございます。$/u, "おはよう。"],
   [/ありがとうございます。$/u, "ありがとう。"],
@@ -77,9 +82,9 @@ const CASUAL_RULES: Array<[RegExp, string]> = [
   [/ていません。$/u, "ていない。"],
   [/ています。$/u, "ている。"],
   [/ております。$/u, "ている。"],
-  [new RegExp(`(?<=${K}{2})します。$`, "u"), "する。"],
-  [new RegExp(`(?<=${K}{2})しました。$`, "u"), "した。"],
-  [new RegExp(`(?<=${K}{2})しますか。$`, "u"), "する？"]
+  [new RegExp(`(?<=${K}{2})(?<!${GODAN_SU})します。$`, "u"), "する。"],
+  [new RegExp(`(?<=${K}{2})(?<!${GODAN_SU})しました。$`, "u"), "した。"],
+  [new RegExp(`(?<=${K}{2})(?<!${GODAN_SU})しますか。$`, "u"), "する？"]
 ];
 
 const STILL_POLITE =
@@ -99,4 +104,15 @@ export function casualForm(phraseJa: string): string | null {
 /** A focus can carry a register error only when the learner says it and a safe plain form exists. */
 export function hasRegisterVariant(focus: FocusSeed): boolean {
   return focus.saidBy !== "counterpart" && casualForm(focus.phraseJa) !== null;
+}
+
+/**
+ * Whether a text gives away a line, also in another conjugation: データ確認に時間がかかり
+ * reveals 確認に時間がかかっています。, and はい、九時開始で合っています。 reveals
+ * 九時開始で合っていますか。 Only the inflected tail (up to four characters) may differ.
+ */
+export function revealsLine(text: string, phraseJa: string): boolean {
+  const core = phraseJa.replace(/[。！？]$/u, "");
+  const stem = core.slice(0, Math.max(4, core.length - 4));
+  return text.includes(stem);
 }
