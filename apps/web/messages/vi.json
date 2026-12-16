@@ -2817,7 +2817,9 @@
     "checkoutPendingShort": "Chờ xác nhận",
     "retry": "Thử lại",
     "signInToUpgrade": "Đăng nhập để nâng cấp",
-    "startFree": "Bắt đầu học ngay"
+    "startFree": "Bắt đầu học ngay",
+    "everythingIn": "Mọi thứ trong gói {plan}, cộng thêm:",
+    "mostPopular": "Phổ biến nhất"
   },
   "subscription": {
     "title": "Gói đăng ký",

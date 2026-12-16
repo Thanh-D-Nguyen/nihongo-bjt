@@ -2932,7 +2932,9 @@
     "checkoutPendingShort": "Pending",
     "retry": "Try again",
     "signInToUpgrade": "Sign in to upgrade",
-    "startFree": "Start learning"
+    "startFree": "Start learning",
+    "everythingIn": "Everything in {plan}, plus:",
+    "mostPopular": "Most popular"
   },
   "magazine": {
     "title": "Daily Magazine",

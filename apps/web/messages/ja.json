@@ -2817,7 +2817,9 @@
     "checkoutPendingShort": "確認待ち",
     "retry": "再試行",
     "signInToUpgrade": "ログインしてアップグレード",
-    "startFree": "学習を始める"
+    "startFree": "学習を始める",
+    "everythingIn": "{plan}のすべてに加えて：",
+    "mostPopular": "いちばん人気"
   },
   "subscription": {
     "title": "サブスクリプション",
