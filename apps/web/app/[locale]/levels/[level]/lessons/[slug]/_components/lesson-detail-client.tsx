@@ -163,6 +163,7 @@ interface Labels {
   nuanceSection: string;
   commonMistakesSection: string;
   checkAnswer: string;
+  retryAnswer: string;
   correctAnswer: string;
   incorrectAnswer: string;
   chooseAnswer: string;
@@ -913,6 +914,18 @@ function ActivityCard({
       >
         {selected ? labels.checkAnswer : labels.chooseAnswer}
       </button>
+      {checked ? (
+        <button
+          className="ml-2 mt-4 min-h-12 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-bold text-ink hover:border-[#94A3B8]"
+          onClick={() => {
+            setSelected(null);
+            setChecked(false);
+          }}
+          type="button"
+        >
+          {labels.retryAnswer}
+        </button>
+      ) : null}
       {checked ? (
         <div
           className={`mt-4 rounded-xl p-4 ${isCorrect ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}

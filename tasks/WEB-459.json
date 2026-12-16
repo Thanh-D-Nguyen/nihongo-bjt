@@ -1,0 +1,167 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-459",
+  "title": "Retry button for lesson activities (report #3)",
+  "start_head": "935d08388d1474d7aacb9fe118f62c999eb86359",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "After checking an answer in a lesson activity the learner cannot try it again (report #3).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "After checking, a retry button resets the activity so the learner can choose and check again"
+      }
+    ],
+    "expected_behavior": "A 'Làm lại' button appears after checking; it clears the choice and the feedback so the learner can answer again.",
+    "observed_behavior": "Options and the check button stay disabled after checking; there is no way to retry.",
+    "rollback_plan": "Revert the commit; the activity returns to one attempt."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx",
+      "test": "LessonDetailClient > lets the learner try an activity again after checking it",
+      "expect": "expected undefined to be truthy"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T08:59:14.431Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T08:59:14.757Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T08:59:15.094Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T08:59:20.451Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T08:59:37.399Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T09:02:43.971Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T09:03:05.145Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T08:59:20.215Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx::LessonDetailClient > lets the learner try an activity again after checking it",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx::LessonDetailClient > lets the learner try an activity again after checking it": "expected undefined to be truthy"
+      },
+      "fingerprint": "d09fdfe7dfeb10ff722b73edd1f3f090650e6c6c37dd5e3ca14f690df71e68d8"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T08:59:36.750Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx::LessonDetailClient > lets the learner try an activity again after checking it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "412120b64be73533db86e4ac83c0c52145a2d225045c9c5315d65464e286255a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T09:02:43.279Z",
+      "head": "935d08388d1474d7aacb9fe118f62c999eb86359",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 842,
+        "executed": 842,
+        "passed": 842,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 948,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "412120b64be73533db86e4ac83c0c52145a2d225045c9c5315d65464e286255a"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T09:03:05.138Z",
+    "head": "935d08388d1474d7aacb9fe118f62c999eb86359",
+    "fingerprint": "412120b64be73533db86e4ac83c0c52145a2d225045c9c5315d65464e286255a",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx": "639561befd4c0098c7b9cb2f1477b9985bd0e3ac",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "00ce0e04fcf2ccfe57e5c2695a405fde09eb7b69",
+      "apps/web/messages/en.json": "34a79107dd89433319fc46e89f4edaf4825108cd",
+      "apps/web/messages/ja.json": "0742315187b8114d3863396668acac02f6114e64",
+      "apps/web/messages/vi.json": "f1dc227ce060d79af814760b32fe030e58200734"
+    }
+  }
+}
