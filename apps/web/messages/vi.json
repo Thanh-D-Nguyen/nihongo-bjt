@@ -212,7 +212,8 @@
     "themeToggleToDark": "Chuyển sang giao diện tối",
     "themeToggleToLight": "Chuyển sang giao diện sáng",
     "myProgress": "Tiến độ học tập",
-    "myPlan": "Gói của tôi"
+    "myPlan": "Gói của tôi",
+    "pageLoading": "Đang mở trang…"
   },
   "practiceModes": {
     "ariaLabel": "Chế độ luyện thi",
@@ -580,7 +581,8 @@
           "desc": "Tăng tốc cho mục tiêu BJT"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto: học tiếng Nhật thương mại và luyện thi BJT"
   },
   "nhkDetail": {
     "backToHome": "← Trang chủ",
@@ -608,7 +610,7 @@
     "deckNameLabel": "Tên bộ thẻ",
     "deckNamePlaceholder": "Ví dụ: NHK - Từ mới trong bài",
     "deckCreated": "Đã tạo bộ thẻ từ bài viết",
-    "signInToAdd": "Đăng nhập để tạo thẻ",
+    "signInToAdd": "Đăng nhập để tạo thẻ →",
     "publishedAt": "Đăng {time}",
     "addWordFlashcard": "Thêm từ này vào thẻ",
     "wordAdded": "Đã thêm",
@@ -621,7 +623,31 @@
     "furiganaOn": "Furigana",
     "furiganaOff": "Ẩn",
     "cardsUnavailable": "Bài này chưa có từ vựng được trích xuất để tạo thẻ.",
-    "titleNormal": "Tin tức NHK"
+    "titleNormal": "Tin tức NHK",
+    "sourceArticle": "Xem nguồn bài →",
+    "levelTemplate": "JLPT {jlpt} (tương đương {bjt})",
+    "posLabels": {
+      "n": "danh từ",
+      "noun": "danh từ",
+      "n-adv": "trạng từ",
+      "adv": "trạng từ",
+      "adj-no": "tính từ (の)",
+      "adj-na": "tính từ đuôi な",
+      "adj-i": "tính từ đuôi い",
+      "vs": "danh động từ",
+      "exp": "cụm từ",
+      "prt": "trợ từ",
+      "pn": "đại từ",
+      "ctr": "trợ từ đếm",
+      "conj": "liên từ",
+      "int": "thán từ",
+      "suf": "hậu tố",
+      "pref": "tiền tố",
+      "verb": "động từ",
+      "adjective": "tính từ",
+      "adverb": "trạng từ",
+      "other": "khác"
+    }
   },
   "dashboard": {
     "commandCenterDescription": "Một hành động chính rõ ràng, tiến độ nhìn thấy được, không bị quá tải.",
@@ -2603,7 +2629,11 @@
     "reviewUnitLabel": "Ôn tập",
     "checkpointUnitLabel": "Checkpoint",
     "minutesLabel": "phút",
-    "activitiesLabel": "hoạt động"
+    "activitiesLabel": "hoạt động",
+    "itemsLabel": "nội dung",
+    "startLesson": "Bắt đầu Bài 1 →",
+    "continueLesson": "Học tiếp: Bài {n} →",
+    "reviewFromStart": "Ôn lại từ Bài 1 →"
   },
   "lessonDetail": {
     "pageTitle": "Bài học",
@@ -2621,7 +2651,7 @@
     "prevLesson": "Bài trước",
     "practiceQuiz": "Luyện đề BJT",
     "itemsInLesson": "nội dung",
-    "breadcrumbLevels": "Cấp độ",
+    "breadcrumbLevels": "Trình độ BJT",
     "collapseSection": "Thu gọn",
     "expandSection": "Mở rộng",
     "completed": "Đã hoàn thành",
@@ -2787,7 +2817,9 @@
     "checkoutPendingShort": "Chờ xác nhận",
     "retry": "Thử lại",
     "signInToUpgrade": "Đăng nhập để nâng cấp",
-    "startFree": "Bắt đầu học ngay"
+    "startFree": "Bắt đầu học ngay",
+    "everythingIn": "Mọi thứ trong gói {plan}, cộng thêm:",
+    "mostPopular": "Phổ biến nhất"
   },
   "subscription": {
     "title": "Gói đăng ký",
@@ -3170,5 +3202,9 @@
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDescription": "Trang này không tồn tại. Chọn liên kết bên dưới để tiếp tục học.",
     "notFoundMetaTitle": "Không tìm thấy trang — Kiokoto"
+  },
+  "seo": {
+    "description": "Học tiếng Nhật thương mại và luyện thi BJT: lộ trình J5 đến J1, thẻ ghi nhớ, đề thi thử và tin tức NHK dễ đọc.",
+    "ogLocale": "vi_VN"
   }
 }

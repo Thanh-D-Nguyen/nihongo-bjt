@@ -212,7 +212,8 @@
     "themeToggleToDark": "ダークテーマに切り替える",
     "themeToggleToLight": "ライトテーマに切り替える",
     "myProgress": "学習の進捗",
-    "myPlan": "マイプラン"
+    "myPlan": "マイプラン",
+    "pageLoading": "ページを開いています…"
   },
   "practiceModes": {
     "ariaLabel": "試験対策モード",
@@ -580,7 +581,8 @@
           "desc": "BJT目標に向けて短期集中"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto：ビジネス日本語とBJT対策"
   },
   "nhkDetail": {
     "backToHome": "← ホーム",
@@ -608,7 +610,7 @@
     "deckNameLabel": "デッキ名",
     "deckNamePlaceholder": "例: NHK - 記事の語彙",
     "deckCreated": "記事からデッキを作成しました",
-    "signInToAdd": "ログインしてカード作成",
+    "signInToAdd": "ログインしてカードを作成 →",
     "publishedAt": "{time}に公開",
     "addWordFlashcard": "この単語をカードに追加",
     "wordAdded": "追加済み",
@@ -621,7 +623,31 @@
     "furiganaOn": "ふりがな",
     "furiganaOff": "非表示",
     "cardsUnavailable": "この記事にはカードにできる抽出語彙がまだありません。",
-    "titleNormal": "NHKニュース"
+    "titleNormal": "NHKニュース",
+    "sourceArticle": "出典を見る →",
+    "levelTemplate": "JLPT {jlpt}（{bjt}相当）",
+    "posLabels": {
+      "n": "名詞",
+      "noun": "名詞",
+      "n-adv": "副詞的名詞",
+      "adv": "副詞",
+      "adj-no": "の形容詞",
+      "adj-na": "な形容詞",
+      "adj-i": "い形容詞",
+      "vs": "サ変名詞",
+      "exp": "表現",
+      "prt": "助詞",
+      "pn": "代名詞",
+      "ctr": "助数詞",
+      "conj": "接続詞",
+      "int": "感動詞",
+      "suf": "接尾辞",
+      "pref": "接頭辞",
+      "verb": "動詞",
+      "adjective": "形容詞",
+      "adverb": "副詞",
+      "other": "その他"
+    }
   },
   "dashboard": {
     "commandCenterDescription": "次の一歩がはっきりし、進捗が見えて、圧迫感のない画面にします。",
@@ -2603,7 +2629,11 @@
     "reviewUnitLabel": "復習",
     "checkpointUnitLabel": "チェックポイント",
     "minutesLabel": "分",
-    "activitiesLabel": "練習"
+    "activitiesLabel": "練習",
+    "itemsLabel": "項目",
+    "startLesson": "第1課から始める →",
+    "continueLesson": "続きから：第{n}課 →",
+    "reviewFromStart": "第1課から復習 →"
   },
   "lessonDetail": {
     "pageTitle": "レッスン",
@@ -2621,7 +2651,7 @@
     "prevLesson": "前のレッスン",
     "practiceQuiz": "BJT練習テスト",
     "itemsInLesson": "項目",
-    "breadcrumbLevels": "レベル",
+    "breadcrumbLevels": "BJTレベル",
     "collapseSection": "折りたたむ",
     "expandSection": "展開する",
     "completed": "完了",
@@ -2787,7 +2817,9 @@
     "checkoutPendingShort": "確認待ち",
     "retry": "再試行",
     "signInToUpgrade": "ログインしてアップグレード",
-    "startFree": "学習を始める"
+    "startFree": "学習を始める",
+    "everythingIn": "{plan}のすべてに加えて：",
+    "mostPopular": "いちばん人気"
   },
   "subscription": {
     "title": "サブスクリプション",
@@ -3170,5 +3202,9 @@
     "notFoundTitle": "ページが見つかりません",
     "notFoundDescription": "このページは利用できません。下のリンクから学習を続けられます。",
     "notFoundMetaTitle": "ページが見つかりません — Kiokoto"
+  },
+  "seo": {
+    "description": "ビジネス日本語を学び、BJTに備えましょう。J5〜J1のレベル別学習、単語カード、模擬試験、やさしいNHKニュース。",
+    "ogLocale": "ja_JP"
   }
 }

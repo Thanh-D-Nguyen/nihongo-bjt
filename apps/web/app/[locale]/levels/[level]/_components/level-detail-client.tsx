@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
 import { levelNameWithoutCode } from "../../../../../lib/level-display";
+import { FuriganaText, type FuriganaSegment } from "../../../../../components/furigana-text";
 
 type Tab = "lessons" | "vocabulary" | "kanji" | "grammar";
 
@@ -40,6 +41,7 @@ interface LessonSummary {
   kanjiCount: number;
   grammarCount: number;
   isCompleted: boolean;
+  titleJaFurigana?: FuriganaSegment[];
 }
 
 interface Labels {
@@ -68,6 +70,10 @@ interface Labels {
   checkpointUnitLabel: string;
   minutesLabel: string;
   activitiesLabel: string;
+  itemsLabel?: string;
+  continueLesson?: string;
+  startLesson?: string;
+  reviewFromStart?: string;
 }
 
 export function LevelDetailClient({
@@ -178,6 +184,15 @@ export function LevelDetailClient({
     0
   );
   const firstLesson = lessons[0] ?? null;
+  const doneLessonCount = lessons.filter((lesson) => lesson.isCompleted).length;
+  const nextLesson = lessons.find((lesson) => !lesson.isCompleted) ?? null;
+  const primaryLesson = doneLessonCount > 0 ? nextLesson ?? firstLesson : firstLesson;
+  const primaryLabel =
+    doneLessonCount === 0
+      ? labels.startLesson ?? `${labels.tabLessons} 1 →`
+      : nextLesson
+        ? (labels.continueLesson ?? "{n} →").replace("{n}", String(nextLesson.sortOrder))
+        : labels.reviewFromStart ?? `${labels.tabLessons} 1 →`;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6">
@@ -209,13 +224,13 @@ export function LevelDetailClient({
             <p className="mt-3 text-sm leading-6 text-[#334155]">{level.descriptionVi}</p>
             <p className="mt-1 text-sm text-[#64748B]">{level.descriptionJa}</p>
             <div className="mt-4 flex flex-wrap gap-2">
-              {firstLesson ? (
+              {primaryLesson ? (
                 <Link
                   className="inline-flex items-center rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90"
-                  href={`/${locale}/levels/${code}/lessons/${firstLesson.slug}`}
+                  href={`/${locale}/levels/${code}/lessons/${primaryLesson.slug}`}
                   style={{ background: level.color }}
                 >
-                  {labels.tabLessons} 1 →
+                  {primaryLabel}
                 </Link>
               ) : null}
               <Link
@@ -227,7 +242,10 @@ export function LevelDetailClient({
             </div>
           </div>
           <div className="grid grid-cols-2 gap-2 self-center sm:grid-cols-4 lg:grid-cols-2">
-            <LevelMetric label={labels.tabLessons} value={lessons.length} />
+            <LevelMetric
+              label={labels.tabLessons}
+              value={doneLessonCount > 0 ? `${doneLessonCount}/${lessons.length}` : lessons.length}
+            />
             <LevelMetric label={labels.vocabShort} value={level.vocabCount} />
             <LevelMetric label={labels.kanjiShort} value={level.kanjiCount} />
             <LevelMetric label={labels.grammarShort} value={level.grammarCount} />
@@ -350,7 +368,7 @@ function LessonsList({
             {labels.tabLessons}
           </p>
           <p className="mt-1 text-sm text-[#334155]">
-            {lessons.length} {labels.tabLessons.toLowerCase()} · {totalItems} items
+            {lessons.length} {labels.tabLessons.toLowerCase()} · {totalItems} {labels.itemsLabel ?? "items"}
           </p>
         </div>
         <div className="h-2 overflow-hidden rounded-full bg-[#E2E8F0] sm:w-56">
@@ -444,8 +462,8 @@ function LessonsList({
                       {`${lesson.estimatedDurationMin} ${labels.minutesLabel}`}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-xs text-[#6B7280] leading-relaxed" lang="ja">
-                    {lesson.titleJa}
+                  <p className="mt-0.5 text-xs text-[#6B7280] leading-loose" lang="ja">
+                    <FuriganaText segments={lesson.titleJaFurigana} text={lesson.titleJa} />
                   </p>
                   {lesson.descriptionVi ? (
                     <p className="mt-1.5 text-xs text-[#9CA3AF] line-clamp-2">
@@ -475,7 +493,7 @@ function LessonsList({
                         {`${lesson.activityCount} ${labels.activitiesLabel}`}
                       </span>
                     ) : null}
-                    <span className="text-[10px] text-[#9CA3AF]">{`${totalItems} items`}</span>
+                    <span className="text-[10px] text-[#9CA3AF]">{`${totalItems} ${labels.itemsLabel ?? "items"}`}</span>
                   </div>
                 </div>
 
@@ -499,7 +517,7 @@ function LessonsList({
   );
 }
 
-function LevelMetric({ label, value }: { label: string; value: number }) {
+function LevelMetric({ label, value }: { label: string; value: number | string }) {
   return (
     <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3">
       <p className="text-2xl font-black tracking-tight text-[#111827]">{value}</p>

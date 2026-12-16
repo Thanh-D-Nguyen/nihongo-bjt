@@ -23,6 +23,7 @@ import { learnerApiFetch } from "../../../../lib/learner-api";
 import type { DeckLabels } from "./deck-browser";
 import { deckDisplayDesc, deckDisplayTitle } from "./deck-card";
 import { DeckOverflowMenu } from "./deck-overflow-menu";
+import { useDocumentTitle } from "../../../../hooks/use-document-title";
 import type { DeckApiRow } from "./deck-types";
 import { DeckComposerPanel, type DeckComposerInitialData } from "./deck-composer-panel";
 import { DeckStudySession, type DeckStudyMedia } from "./deck-study-session";
@@ -78,6 +79,7 @@ export function DeckDetailClient({
   const { userId } = useGoAuth();
   const router = useRouter();
   const [deck, setDeck] = useState<DeckDetailPayload | null>(null);
+  useDocumentTitle(deck ? (locale === "ja" && deck.titleJa ? deck.titleJa : deck.titleVi) : null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState(false);

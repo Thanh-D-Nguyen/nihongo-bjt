@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -68,9 +69,19 @@ func levelFilters(code string) ([]string, int, bool) {
 	return nil, 0, false
 }
 
+// levelCodeParam reads the level code from the path. The router keeps the
+// escaped form when the path was sent escaped, so "J1%2B" is decoded to "J1+".
+func levelCodeParam(r *http.Request) string {
+	raw := chi.URLParam(r, "code")
+	if decoded, err := url.PathUnescape(raw); err == nil {
+		raw = decoded
+	}
+	return strings.ToUpper(strings.TrimSpace(raw))
+}
+
 func levelDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		_, _, ok := levelFilters(code)
 		if !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
@@ -140,7 +151,7 @@ func levelListHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 
 func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		if _, _, ok := levelFilters(code); !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
 			return
@@ -154,7 +165,20 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'activities')='array' THEN l.lesson_content->'activities' ELSE '[]'::jsonb END),
 			count(lx.id) FILTER (WHERE i.content_type='vocabulary') +
             jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'vocabulary')='array' THEN l.lesson_content->'vocabulary' ELSE '[]'::jsonb END),
-            count(kx.id) FILTER (WHERE i.content_type='kanji'),
+            (SELECT count(DISTINCT ch) FROM (
+				SELECT regexp_split_to_table(w, '') AS ch FROM (
+					SELECT lx2.headword AS w FROM curriculum.bjt_lesson_item i2
+						JOIN content.lexeme lx2 ON i2.content_type='vocabulary' AND lx2.id=i2.content_id AND lx2.status='active'
+						WHERE i2.lesson_id=l.id
+					UNION ALL
+					SELECT kx2.character FROM curriculum.bjt_lesson_item i3
+						JOIN content.kanji kx2 ON i3.content_type='kanji' AND kx2.id=i3.content_id AND kx2.status='active'
+						WHERE i3.lesson_id=l.id
+					UNION ALL
+					SELECT v->>'japanese' FROM jsonb_array_elements(CASE WHEN jsonb_typeof(l.lesson_content->'vocabulary')='array' THEN l.lesson_content->'vocabulary' ELSE '[]'::jsonb END) v
+						WHERE jsonb_typeof(v)='object'
+				) words WHERE w IS NOT NULL
+			) chars WHERE ch ~ '[一-鿿㐀-䶿々]'),
 			count(gx.id) FILTER (WHERE i.content_type='grammar') +
             jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'grammar')='array' THEN l.lesson_content->'grammar' ELSE '[]'::jsonb END),
 			COALESCE($2::uuid IS NOT NULL AND bool_or(p.lesson_id IS NOT NULL),false)
@@ -172,6 +196,7 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 		}
 		defer rows.Close()
 		lessons := make([]map[string]any, 0)
+		titles := make([]string, 0)
 		for rows.Next() {
 			var id, slug, titleVi, titleJa, unitType string
 			var descriptionVi, descriptionJa *string
@@ -185,11 +210,23 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			lessons = append(lessons, map[string]any{"id": id, "slug": slug, "sortOrder": sortOrder, "titleVi": titleVi, "titleJa": titleJa,
 				"descriptionVi": descriptionVi, "descriptionJa": descriptionJa, "weekNumber": weekNumber, "unitType": unitType, "unitOrder": unitOrder,
 				"estimatedDurationMin": duration, "activityCount": activities, "vocabCount": vocab, "kanjiCount": kanji, "grammarCount": grammar, "isCompleted": completed})
+			titles = append(titles, titleJa)
 		}
 		if err := rows.Err(); err != nil {
 			logger.Error("iterate BJT lesson summaries", "code", code, "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
+		}
+		rows.Close()
+		if levelShowsFurigana(code) && len(titles) > 0 {
+			furigana, err := japaneseFurigana(r.Context(), db, titles)
+			if err != nil {
+				logger.Error("furigana for BJT lesson titles", "code", code, "error", err)
+			} else {
+				for i := range lessons {
+					lessons[i]["titleJaFurigana"] = furigana[i]
+				}
+			}
 		}
 		writeJSON(w, http.StatusOK, lessons)
 	}
@@ -232,7 +269,7 @@ type levelGrammarCard struct {
 
 func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		jlpt, kanjiLevel, ok := levelFilters(code)
 		if !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
@@ -343,4 +380,59 @@ func levelPage(r *http.Request) (int, int, bool) {
 		return 0, 0, false
 	}
 	return limit, offset, true
+}
+
+// furiganaSegment is one piece of a Japanese text. Reading is set only for a
+// piece that holds kanji and is a word the dictionary knows.
+type furiganaSegment struct {
+	Text    string `json:"text"`
+	Reading string `json:"reading,omitempty"`
+}
+
+// levelShowsFurigana reports whether learners at this level get furigana on
+// lesson titles: the two beginner levels.
+func levelShowsFurigana(code string) bool {
+	return code == "J5" || code == "J4"
+}
+
+// japaneseFurigana splits each text into segments with readings for known
+// kanji words, using one dictionary lookup for all the texts.
+func japaneseFurigana(ctx context.Context, db *pgxpool.Pool, texts []string) ([][]furiganaSegment, error) {
+	const separator = "\n"
+	cleaned := make([]string, len(texts))
+	for i, text := range texts {
+		cleaned[i] = strings.ReplaceAll(text, separator, " ")
+	}
+	tokens, err := tokenizeReadingAssist(ctx, db, strings.Join(cleaned, separator), true)
+	if err != nil {
+		return nil, err
+	}
+	result := make([][]furiganaSegment, len(texts))
+	index := 0
+	for _, token := range tokens {
+		if token.Surface == separator {
+			index++
+			continue
+		}
+		if index >= len(result) {
+			break
+		}
+		segments := result[index]
+		reading := ""
+		if containsKanji([]rune(token.Surface)) && token.Reading != "" && token.Reading != token.Surface {
+			reading = token.Reading
+		}
+		if reading == "" && len(segments) > 0 && segments[len(segments)-1].Reading == "" {
+			segments[len(segments)-1].Text += token.Surface
+		} else {
+			segments = append(segments, furiganaSegment{Text: token.Surface, Reading: reading})
+		}
+		result[index] = segments
+	}
+	for i := range result {
+		if result[i] == nil {
+			result[i] = []furiganaSegment{}
+		}
+	}
+	return result, nil
 }

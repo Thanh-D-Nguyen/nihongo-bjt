@@ -143,4 +143,54 @@ describe("AdSlot decision safety", () => {
     await act(async () => root.unmount());
     container.remove();
   });
+
+  it("#16 #146 marks the ad as an outside ad, label first, in its own region", async () => {
+    learnerApiFetchOptionalMock.mockImplementation((path: string) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            path === "/api/ads/decision"
+              ? {
+                  campaignId: "58bfc8a5-5e52-4ca2-9b8f-fb143601cfb7",
+                  decisionKey: "local:default",
+                  decisionToken,
+                  eligible: true,
+                  payload: {
+                    campaign: {
+                      creativeType: "storefront",
+                      destinationUrl: "https://example.com/store",
+                      id: "58bfc8a5-5e52-4ca2-9b8f-fb143601cfb7",
+                      name: "Partner store"
+                    }
+                  }
+                }
+              : { ok: true }
+          ),
+          { status: 200 }
+        )
+      )
+    );
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const root = createRoot(container);
+    await act(async () => {
+      root.render(
+        <AdSlot
+          labels={{ advertisement: "Quảng cáo", opensInNewTab: "Mở tab mới", supportMessage: "Hỗ trợ", visitStore: "Xem" }}
+          locale="vi"
+          placementCode="home_feed_inline"
+        />
+      );
+    });
+    await act(async () => {
+      await Promise.resolve();
+      await Promise.resolve();
+    });
+    const region = container.querySelector("aside");
+    expect(region?.getAttribute("aria-label")).toBe("Quảng cáo");
+    expect(region?.textContent?.startsWith("Quảng cáo")).toBe(true);
+    expect(container.querySelector(".border-dashed")).not.toBeNull();
+    await act(async () => root.unmount());
+    container.remove();
+  });
 });

@@ -137,19 +137,12 @@ export function HomepageClient({
     };
   }, []);
 
-  if (auth.isLoading) {
-    return (
-      <main aria-busy="true" className="space-y-6 py-6">
-        <div className="h-72 animate-pulse rounded-2xl bg-border" />
-        <p className="sr-only">{labels.sectionLoadingHint}</p>
-      </main>
-    );
-  }
-
   const visibleArticles = nhkArticles.slice(0, 3);
 
   return (
     <main className="min-w-0 space-y-8 overflow-x-clip pb-12 pt-2 sm:space-y-10 sm:pt-6">
+      {/* The page heading is in the first HTML, before the session check ends (report #7, #9). */}
+      <h1 className="sr-only">{labels.pageHeading}</h1>
       {showOnboarding && (
         <OnboardingFlow
           labels={labels.onboardingFlow}
@@ -157,21 +150,28 @@ export function HomepageClient({
           onComplete={() => setShowOnboarding(false)}
         />
       )}
-      <div className="hp-enter">
-        <TodayPlanHub
-          analytics={analytics}
-          analyticsError={analyticsError}
-          analyticsReady={analyticsReady}
-          hub={hub}
-          hubError={hubError}
-          hubReady={hubReady}
-          isLoggedIn={isLoggedIn}
-          isOffline={isOffline}
-          labels={labels}
-          locale={locale}
-          onRetry={loadData}
-        />
-      </div>
+      {auth.isLoading ? (
+        <div aria-busy="true" className="hp-enter">
+          <div className="h-72 animate-pulse rounded-2xl bg-border" />
+          <p className="sr-only">{labels.sectionLoadingHint}</p>
+        </div>
+      ) : (
+        <div className="hp-enter">
+          <TodayPlanHub
+            analytics={analytics}
+            analyticsError={analyticsError}
+            analyticsReady={analyticsReady}
+            hub={hub}
+            hubError={hubError}
+            hubReady={hubReady}
+            isLoggedIn={isLoggedIn}
+            isOffline={isOffline}
+            labels={labels}
+            locale={locale}
+            onRetry={loadData}
+          />
+        </div>
+      )}
 
       <PushPromptBanner
         hasStudied={Boolean(
@@ -238,7 +238,7 @@ export function HomepageClient({
                     <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[10px] font-bold text-brand-accent">
                       {labels.newsEasy}
                     </span>
-                    {article.difficulty ? <span>{article.difficulty}</span> : null}
+                    {/* Easy news has no real level estimate, so no JLPT badge here (report #13). */}
                   </div>
                   <h3
                     className="jp-text mt-2.5 line-clamp-2 text-sm font-bold leading-[1.8] text-ink"

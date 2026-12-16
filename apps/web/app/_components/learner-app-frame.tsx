@@ -21,6 +21,7 @@ import { AnnouncementStrip } from "./announcement-strip";
 import { BrandFull } from "./brand-logo";
 import { CompanionBot, type CompanionBotLabels } from "./companion-bot";
 import { LocaleSwitcher, type LocaleSwitcherLabels } from "./locale-switcher";
+import { NavigationProgress } from "./navigation-progress";
 import { ThemeToggle } from "./theme-toggle";
 import {
   IconAnalytics,
@@ -94,6 +95,7 @@ export type LearnerNavLabels = {
   searchClose: string;
   searchPlaceholder: string;
   sessionChecking: string;
+  pageLoading?: string;
   settings: string;
   signOut: string;
   signIn: string;
@@ -156,9 +158,22 @@ export function LearnerAppFrame({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
+  const [isMac, setIsMac] = useState(true);
+  const [showSessionBadge, setShowSessionBadge] = useState(false);
   useEffect(() => {
     setMounted(true);
+    setIsMac(/Mac|iPhone|iPad/u.test(window.navigator.platform || window.navigator.userAgent));
   }, []);
+
+  /* Only mention the session check when it is slow, not on every page (report #9). */
+  useEffect(() => {
+    if (!authLoading) {
+      setShowSessionBadge(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowSessionBadge(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [authLoading]);
 
   /* ── Global keyboard shortcut: Cmd/Ctrl+K focuses search ── */
   useEffect(() => {
@@ -330,6 +345,7 @@ export function LearnerAppFrame({
 
   return (
     <AppShell>
+      <NavigationProgress label={nav.pageLoading ?? nav.sessionChecking} />
       <header
         className={cn(
           "sticky top-0 z-40 -mx-4 mb-5 bg-paper/95 px-4 backdrop-blur-2xl transition-[box-shadow,border-color,min-height] duration-200 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 relative",
@@ -428,7 +444,7 @@ export function LearnerAppFrame({
               />
               {/* Keyboard shortcut hint */}
               <kbd className="mr-2.5 hidden select-none items-center gap-0.5 rounded-md border border-ink/10 bg-paper px-1.5 py-0.5 text-[10px] font-medium text-muted/60 lg:inline-flex">
-                <span className="text-xs">⌘</span>K
+                {isMac ? <span className="text-xs">⌘</span> : <span>Ctrl</span>}K
               </kbd>
             </div>
             <SearchDropdown
@@ -497,7 +513,7 @@ export function LearnerAppFrame({
 
           {/* Right actions */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            {mounted && authLoading ? (
+            {mounted && authLoading && showSessionBadge ? (
               <Badge className="hidden sm:inline-flex" role="status">
                 {nav.sessionChecking}
               </Badge>

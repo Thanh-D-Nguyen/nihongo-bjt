@@ -1,0 +1,291 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-476",
+  "title": "fix(loading): no session flash, nav progress bar, headings while loading",
+  "start_head": "d85787c0c0c09142bc8b5159e14837446d8290b0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Mỗi lần đổi trang đều chớp 'Đang đồng bộ phiên…', bấm liên kết không có dấu hiệu đang tải (#9), phím tắt hiện ⌘K cả trên Windows (#21), trang chưa có tiêu đề khi đang kiểm tra phiên (#7).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test page-loading.report-fixes đều xanh."
+      }
+    ],
+    "expected_behavior": "Chỉ báo đồng bộ khi chậm, có thanh tiến trình khi chuyển trang, Ctrl K trên Windows, có tiêu đề trang ngay khi đang tải.",
+    "observed_behavior": "Màn hình chỉ có thông báo đồng bộ phiên, không có h1; bấm link không thấy phản hồi; Windows hiện ⌘K.",
+    "rollback_plan": "Revert commit WEB-476."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#9 the site answers quickly and shows when it is working > doesn't flash the session check on every page, only when it is slow",
+      "expect": "Đang đồng bộ phiên"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#9 the site answers quickly and shows when it is working > shows a progress bar from a link click until the new page shows",
+      "expect": "Đang mở trang"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#9 the site answers quickly and shows when it is working > #21 shows Ctrl K instead of ⌘K on Windows",
+      "expect": "CtrlK"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#7 pages have a heading before the session check ends > names a signed-in page while its session is checked",
+      "expect": "Luyện tập"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#7 pages have a heading before the session check ends > gives the home page a heading and its news section before the session check ends",
+      "expect": "Kiokoto: học tiếng Nhật"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#7 pages have a heading before the session check ends > shows the levels heading while levels load",
+      "expect": "Trình độ BJT"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/page-loading.report-fixes.test.tsx",
+      "test": "#7 pages have a heading before the session check ends > shows the pricing heading while plans load",
+      "expect": "Gói dịch vụ"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:36:15.449Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:36:15.648Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:36:15.832Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:36:18.987Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:36:23.892Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:38:58.437Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:39:10.952Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:36:18.777Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/_components/page-loading.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > doesn't flash the session check on every page, only when it is slow",
+          "outcome": "FAIL",
+          "excerpt": "expected 'KiokotoTrang chủHọc tậpÔn tậpLuyện th…' not to contain 'Đang đồng bộ phiên…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > shows a progress bar from a link click until the new page shows",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Đang mở trang…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > #21 shows Ctrl K instead of ⌘K on Windows",
+          "outcome": "FAIL",
+          "excerpt": "expected '⌘K' to be 'CtrlK' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > names a signed-in page while its session is checked",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Luyện tập' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > gives the home page a heading and its news section before the session check ends",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Kiokoto: học tiếng Nhật thương mại và…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the levels heading while levels load",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Trình độ BJT' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the pricing heading while plans load",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Gói dịch vụ' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > doesn't flash the session check on every page, only when it is slow": "Đang đồng bộ phiên",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > shows a progress bar from a link click until the new page shows": "Đang mở trang",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > #21 shows Ctrl K instead of ⌘K on Windows": "CtrlK",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > names a signed-in page while its session is checked": "Luyện tập",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > gives the home page a heading and its news section before the session check ends": "Kiokoto: học tiếng Nhật",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the levels heading while levels load": "Trình độ BJT",
+        "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the pricing heading while plans load": "Gói dịch vụ"
+      },
+      "fingerprint": "0c3c8c0672399d6bae720f27c124c3473b87f503068240f30e2d34d22f5e3e72"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:36:22.197Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/_components/page-loading.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > doesn't flash the session check on every page, only when it is slow",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > shows a progress bar from a link click until the new page shows",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#9 the site answers quickly and shows when it is working > #21 shows Ctrl K instead of ⌘K on Windows",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > names a signed-in page while its session is checked",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > gives the home page a heading and its news section before the session check ends",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the levels heading while levels load",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/page-loading.report-fixes.test.tsx::#7 pages have a heading before the session check ends > shows the pricing heading while plans load",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "885fa1be3765d95f16fb9ddd3238f198984342aefdc09ff547749628f676ddf4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:38:56.811Z",
+      "head": "d85787c0c0c09142bc8b5159e14837446d8290b0",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 919,
+        "executed": 919,
+        "passed": 919,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 974,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "885fa1be3765d95f16fb9ddd3238f198984342aefdc09ff547749628f676ddf4"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:39:10.944Z",
+    "head": "d85787c0c0c09142bc8b5159e14837446d8290b0",
+    "fingerprint": "885fa1be3765d95f16fb9ddd3238f198984342aefdc09ff547749628f676ddf4",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/_components/homepage/homepage-client.tsx": "98f8f3929a04f9a41fcdf200d7c1144547608edf",
+      "apps/web/app/[locale]/_components/homepage/types.ts": "c8998860e8cad8e00a6d10a49e14ea39e7c0b56b",
+      "apps/web/app/[locale]/exercises/page.tsx": "7e01107ed399988149c5fa9b01d83e9b88b6796f",
+      "apps/web/app/[locale]/flashcards/page.tsx": "095dcda82552631179c77e325dbabd833203aa9a",
+      "apps/web/app/[locale]/levels/_components/levels-client.tsx": "9d06a67312713334a1ee630cfe0adde88de91ebb",
+      "apps/web/app/[locale]/pricing/_components/pricing-client.tsx": "b9a8849e3f093e383c643e42644330899539898c",
+      "apps/web/app/[locale]/quiz/page.tsx": "94e644ff412dadf452e553a7d56ad118c2f2f473",
+      "apps/web/app/[locale]/scenarios/page.tsx": "fa917e5a6b6449dd9e4cc01976b950452ed9ced1",
+      "apps/web/app/_components/learner-app-frame.tsx": "daf7698667481abb3ef5dbc05b1f472538973ec0",
+      "apps/web/app/_components/navigation-progress.tsx": "2a148015c1ad2949100594a51ee7407c52fd8ccf",
+      "apps/web/app/_components/page-loading.report-fixes.test.tsx": "f26fb839c306b91ef748ce2d4f9ac533c779df3f",
+      "apps/web/components/auth/require-auth.tsx": "e94ded5322b18b60ede3bcb262438b0596083eac",
+      "apps/web/messages/en.json": "7d15ad9e7451fc7114ebd8404c0bbcedd32825ac",
+      "apps/web/messages/ja.json": "a556635a95556fc320b0d4e06019a1bcc7b0fd41",
+      "apps/web/messages/vi.json": "29d795ed92d078c14fa0e95235583f73ae1d0e62"
+    }
+  }
+}

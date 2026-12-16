@@ -152,6 +152,7 @@ export interface HomepageLabels {
   recommendStart: string;
   sectionViewAll: string;
   sectionLoadingHint: string;
+  pageHeading?: string;
   newsFlashcardCreated: string;
   newsFlashcardExists: string;
   newsFlashcardError: string;

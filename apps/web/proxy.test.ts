@@ -30,7 +30,15 @@ describe("proxy", () => {
     expect(response.headers.get("location")).toBe("https://kiokoto.com/vi?ref=abc");
   });
 
-  it("pins the matcher to the site root", () => {
-    expect(config.matcher).toBe("/");
+  it("runs on the site root and on locale pages only", () => {
+    expect(config.matcher).toEqual(["/", "/(vi|ja|en)", "/(vi|ja|en)/:path*"]);
+  });
+
+  it("passes a locale page through with its path for <html lang> and canonical links (report #7)", () => {
+    const response = proxy(new NextRequest("https://kiokoto.com/ja/levels/J5"));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.headers.get("x-middleware-request-x-kiokoto-pathname")).toBe("/ja/levels/J5");
   });
 });

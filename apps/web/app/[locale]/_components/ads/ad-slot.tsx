@@ -62,7 +62,7 @@ export function AdSlot({
   const { userId = null } = useGoAuth();
   const sessionKind = learningContext?.sessionKind;
   const [ad, setAd] = useState<AdDecision | null>(null);
-  const slotRef = useRef<HTMLDivElement>(null);
+  const slotRef = useRef<HTMLElement>(null);
   const impressionSent = useRef(false);
 
   useEffect(() => {
@@ -130,46 +130,24 @@ export function AdSlot({
   if (!isRenderableAdDecision(ad)) return null;
 
   const campaign = ad.payload!.campaign!;
+  // Styled as an outside ad, not as Kiokoto content: muted, dashed frame, labelled first (report #16, #146).
   const content = (
-    <div className="group relative overflow-hidden rounded-2xl border border-ink/10 bg-surface p-4 shadow-[0_12px_36px_-28px_rgba(15,23,42,0.55)] transition duration-200 hover:border-accent/25 hover:shadow-[0_16px_40px_-24px_rgba(15,23,42,0.45)] sm:p-5">
-      <div aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />
-      <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent/10 text-accent sm:h-14 sm:w-14">
-          <svg fill="none" height="26" viewBox="0 0 24 24" width="26">
-            <path
-              d="M4 9.5h16v10H4zM7 9.5V7a5 5 0 0 1 10 0v2.5"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="1.8"
-            />
-            <path d="M9 13.5h6" stroke="currentColor" strokeLinecap="round" strokeWidth="1.8" />
-          </svg>
-        </span>
-        <div className="min-w-0 flex-1">
-          <span className="inline-flex rounded-full border border-ink/10 bg-paper px-2 py-0.5 text-[10px] font-black uppercase tracking-[0.14em] text-muted">
-            {labels.advertisement}
-          </span>
-          <p className="mt-1.5 text-base font-black leading-snug text-ink sm:text-lg">
-            {campaign.name}
-          </p>
-          <p className="mt-1 text-xs font-medium leading-relaxed text-muted sm:text-sm">
-            {labels.supportMessage}
-          </p>
+    <div className="rounded-2xl border border-dashed border-ink/15 bg-paper/60 p-3 sm:p-4">
+      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+        {labels.advertisement}
+      </p>
+      <div className="mt-1.5 flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0">
+          <p className="text-sm font-semibold leading-snug text-ink/80">{campaign.name}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted">{labels.supportMessage}</p>
         </div>
         {campaign.destinationUrl ? (
-          <span className="hidden min-h-11 shrink-0 items-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-surface sm:inline-flex">
+          <span className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border border-ink/15 px-3 text-xs font-semibold text-muted">
             {labels.visitStore}
             <span aria-hidden>↗</span>
           </span>
         ) : null}
       </div>
-      {campaign.destinationUrl ? (
-        <div className="mt-3 flex min-h-11 items-center justify-center gap-2 rounded-xl bg-ink px-4 text-sm font-bold text-surface sm:hidden">
-          {labels.visitStore}
-          <span aria-hidden>↗</span>
-        </div>
-      ) : null}
     </div>
   );
 
@@ -189,7 +167,7 @@ export function AdSlot({
   };
 
   return (
-    <div className={className} ref={slotRef}>
+    <aside aria-label={labels.advertisement} className={className} ref={slotRef}>
       {campaign.destinationUrl ? (
         <a
           aria-label={`${campaign.name}. ${labels.opensInNewTab}`}
@@ -204,6 +182,6 @@ export function AdSlot({
       ) : (
         content
       )}
-    </div>
+    </aside>
   );
 }

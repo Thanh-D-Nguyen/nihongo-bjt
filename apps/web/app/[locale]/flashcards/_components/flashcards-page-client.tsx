@@ -355,9 +355,6 @@ export function FlashcardsPageClient({
               {flashcardLabels.stylePickerTitle}
             </button>
           </div>
-          {!waitingForDefaultTab && main === "library" && !createOpen ? (
-            <AdSlot labels={adLabels} locale={locale} placementCode="flashcard_library_inline" />
-          ) : null}
         </div>
         <div className="grid grid-cols-2 border-t border-ink/[0.08] bg-paper/55 sm:flex sm:justify-end">
           <div className="flex min-h-12 items-center justify-center px-4 text-xs font-semibold text-muted sm:justify-start">
@@ -629,6 +626,10 @@ export function FlashcardsPageClient({
         onStyleApplied={(config) => setStyleConfig(config)}
         labels={flashcardLabels}
       />
+      {/* The ad sits below the library, away from the study tools (report #16, #146). */}
+      {!waitingForDefaultTab && main === "library" && !createOpen ? (
+        <AdSlot className="mt-10" labels={adLabels} locale={locale} placementCode="flashcard_library_inline" />
+      ) : null}
     </main>
   );
 }

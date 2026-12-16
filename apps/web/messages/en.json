@@ -284,7 +284,8 @@
     "themeToggleToDark": "Switch to dark theme",
     "themeToggleToLight": "Switch to light theme",
     "myProgress": "My progress",
-    "myPlan": "My plan"
+    "myPlan": "My plan",
+    "pageLoading": "Opening the page…"
   },
   "practiceModes": {
     "ariaLabel": "Exam prep modes",
@@ -652,7 +653,8 @@
           "desc": "Intensive BJT preparation"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto: business Japanese and BJT preparation"
   },
   "nhkDetail": {
     "backToHome": "← Home",
@@ -668,7 +670,7 @@
     "vocabWord": "vocabulary",
     "vocabReading": "reading",
     "vocabMeaning": "meaning",
-    "vocabPos": "part of speech",
+    "vocabPos": "Part of speech",
     "addFlashcard": "Create card",
     "addedFlashcard": "Added ✓",
     "addFlashcardError": "error",
@@ -680,7 +682,7 @@
     "deckNameLabel": "Deck name",
     "deckNamePlaceholder": "Example: NHK - Article vocabulary",
     "deckCreated": "Created a deck from this article",
-    "signInToAdd": "Log in and create a card",
+    "signInToAdd": "Log in to create cards →",
     "publishedAt": "Published on {time}",
     "addWordFlashcard": "Add this word to card",
     "wordAdded": "Added",
@@ -693,7 +695,31 @@
     "furiganaOn": "Furigana",
     "furiganaOff": "Hide",
     "cardsUnavailable": "No extracted vocabulary is available for this article yet.",
-    "titleNormal": "NHK news"
+    "titleNormal": "NHK news",
+    "sourceArticle": "View source →",
+    "levelTemplate": "JLPT {jlpt} (about {bjt})",
+    "posLabels": {
+      "n": "noun",
+      "noun": "noun",
+      "n-adv": "adverb",
+      "adv": "adverb",
+      "adj-no": "adjective (の)",
+      "adj-na": "な-adjective",
+      "adj-i": "い-adjective",
+      "vs": "suru verb",
+      "exp": "expression",
+      "prt": "particle",
+      "pn": "pronoun",
+      "ctr": "counter",
+      "conj": "conjunction",
+      "int": "interjection",
+      "suf": "suffix",
+      "pref": "prefix",
+      "verb": "verb",
+      "adjective": "adjective",
+      "adverb": "adverb",
+      "other": "other"
+    }
   },
   "dashboard": {
     "commandCenterDescription": "The screen makes your next step clear, allows you to see your progress, and doesn't feel overwhelming.",
@@ -2675,7 +2701,11 @@
     "reviewUnitLabel": "Review",
     "checkpointUnitLabel": "Checkpoint",
     "minutesLabel": "minutes",
-    "activitiesLabel": "activities"
+    "activitiesLabel": "activities",
+    "itemsLabel": "items",
+    "startLesson": "Start lesson 1 →",
+    "continueLesson": "Continue: lesson {n} →",
+    "reviewFromStart": "Review from lesson 1 →"
   },
   "lessonDetail": {
     "pageTitle": "lesson",
@@ -2693,7 +2723,7 @@
     "prevLesson": "previous lesson",
     "practiceQuiz": "BJT practice test",
     "itemsInLesson": "Item",
-    "breadcrumbLevels": "level",
+    "breadcrumbLevels": "BJT level",
     "collapseSection": "fold",
     "expandSection": "expand",
     "completed": "Completed",
@@ -2902,7 +2932,9 @@
     "checkoutPendingShort": "Pending",
     "retry": "Try again",
     "signInToUpgrade": "Sign in to upgrade",
-    "startFree": "Start learning"
+    "startFree": "Start learning",
+    "everythingIn": "Everything in {plan}, plus:",
+    "mostPopular": "Most popular"
   },
   "magazine": {
     "title": "Daily Magazine",
@@ -3242,5 +3274,9 @@
     "notFoundTitle": "Page not found",
     "notFoundDescription": "This page is unavailable. Choose a link below to keep learning.",
     "notFoundMetaTitle": "Page not found — Kiokoto"
+  },
+  "seo": {
+    "description": "Learn business Japanese and prepare for the BJT: a J5 to J1 path, flashcards, mock tests and easy NHK news.",
+    "ogLocale": "en_US"
   }
 }
