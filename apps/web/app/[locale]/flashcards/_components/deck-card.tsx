@@ -40,6 +40,10 @@ export interface DeckCardLabels {
   listAriaLabel: string;
   gridAriaLabel: string;
   openDeckAria: string;
+  /** "{n} due" style text; {n} is replaced (report #70). */
+  progressDue?: string;
+  /** "{pct}% known" style text; {pct} is replaced (report #70). */
+  progressMastered?: string;
 }
 
 export function deckDisplayTitle(d: DeckApiRow, locale: string) {
@@ -65,6 +69,15 @@ export function deckDisplayDesc(d: DeckApiRow, locale: string) {
 
 export function deckCardCount(d: DeckApiRow) {
   return d._count?.cards ?? 0;
+}
+
+/** Report #70: the learner's progress on a deck, or null when there is nothing to show. */
+export function deckProgressText(d: DeckApiRow, labels: Pick<DeckCardLabels, "progressDue" | "progressMastered">) {
+  const total = deckCardCount(d);
+  if (total <= 0 || !labels.progressDue || !labels.progressMastered) return null;
+  if (typeof d.dueCount !== "number" || typeof d.masteredCount !== "number") return null;
+  const pct = Math.round((Math.min(d.masteredCount, total) / total) * 100);
+  return `${labels.progressDue.replace("{n}", String(d.dueCount))} · ${labels.progressMastered.replace("{pct}", String(pct))}`;
 }
 
 function formatShortDate(iso: string | undefined, locale: string) {
@@ -128,6 +141,7 @@ export function DeckCard({
   const title = deckDisplayTitle(deck, locale);
   const desc = deckDisplayDesc(deck, locale);
   const n = deckCardCount(deck);
+  const progress = deckProgressText(deck, labels);
   const visLabel = deck.visibility === "public" ? labels.public : labels.private;
   const statusLabel = deck.status === "active" ? labels.statusActive : labels.statusArchived;
   const dateIso = deck.updatedAt ?? deck.createdAt;
@@ -138,6 +152,12 @@ export function DeckCard({
   const metaInner = (
     <>
       <span className="tabular-nums">{`${n} ${labels.cards}`}</span>
+      {progress ? (
+        <>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums font-semibold text-ink" data-testid="deck-progress">{progress}</span>
+        </>
+      ) : null}
       <span aria-hidden>·</span>
       <span>{statusLabel}</span>
       {dateStr ? (

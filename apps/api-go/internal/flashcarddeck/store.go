@@ -33,23 +33,32 @@ var ErrNoMatches = errors.New("flashcarddeck: no content matches generation filt
 
 // Deck represents a flashcard deck with metadata.
 type Deck struct {
-	ID            string    `json:"id"`
-	UserID        *string   `json:"ownerUserId"`
-	AuthorID      *string   `json:"authorId,omitempty"`
-	Name          string    `json:"titleVi"`
-	TitleJa       *string   `json:"titleJa"`
-	Description   *string   `json:"descriptionVi"`
-	DescriptionJa *string   `json:"descriptionJa"`
-	Direction     string    `json:"direction,omitempty"`
-	ClientDeckKey *string   `json:"clientDeckKey,omitempty"`
-	Visibility    string    `json:"visibility"`
-	Status        string    `json:"status"`
-	CardCount     int       `json:"cardCount"`
+	ID            string  `json:"id"`
+	UserID        *string `json:"ownerUserId"`
+	AuthorID      *string `json:"authorId,omitempty"`
+	Name          string  `json:"titleVi"`
+	TitleJa       *string `json:"titleJa"`
+	Description   *string `json:"descriptionVi"`
+	DescriptionJa *string `json:"descriptionJa"`
+	Direction     string  `json:"direction,omitempty"`
+	ClientDeckKey *string `json:"clientDeckKey,omitempty"`
+	Visibility    string  `json:"visibility"`
+	Status        string  `json:"status"`
+	CardCount     int     `json:"cardCount"`
+	// DueCount and MasteredCount are this learner's progress on the deck's
+	// active cards (report #70). A card counts as mastered once its review
+	// interval reaches MasteredIntervalDays.
+	DueCount      int       `json:"dueCount"`
+	MasteredCount int       `json:"masteredCount"`
 	Count         deckCount `json:"_count"`
 	ShareToken    *string   `json:"shareToken,omitempty"`
 	CreatedAt     time.Time `json:"createdAt"`
 	UpdatedAt     time.Time `json:"updatedAt"`
 }
+
+// MasteredIntervalDays is the review interval from which a card counts as
+// known well in the deck library.
+const MasteredIntervalDays = 21
 
 type deckCount struct {
 	Cards int `json:"cards"`
@@ -278,13 +287,22 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 	}
 	const q = `SELECT d.id, d.owner_user_id::text, d.title_vi, d.title_ja, d.description_vi, d.description_ja, d.direction, d.client_deck_key, d.visibility, d.status, d.share_token, d.created_at, d.updated_at,
 		(SELECT COUNT(*) FROM learning.deck_card dc JOIN learning.flashcard_variant fv ON fv.id = dc.card_id WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL AND fv.status = 'active') as card_count,
-		p.moderation_id::text
+		p.moderation_id::text,
+		prog.due_count, prog.mastered_count
 	FROM learning.deck d LEFT JOIN profile.user_profile p ON p.id=d.owner_user_id
+	LEFT JOIN LATERAL (
+		SELECT COUNT(*) FILTER (WHERE uf.due_at <= NOW()) AS due_count,
+		       COUNT(*) FILTER (WHERE uf.interval_days >= $3) AS mastered_count
+		FROM learning.deck_card dc
+		JOIN learning.flashcard_variant fv ON fv.id = dc.card_id AND fv.status = 'active'
+		JOIN learning.user_flashcard uf ON uf.card_id = dc.card_id AND uf.user_id = $1
+		WHERE dc.deck_id = d.id AND dc.deleted_at IS NULL
+	) prog ON true
 	WHERE d.status != 'archived' AND (d.owner_user_id = $1 OR (d.visibility = 'public' AND d.status = 'active'))
 	AND NOT EXISTS (SELECT 1 FROM ops.deck_author_block b WHERE b.blocker_user_id=$1 AND b.blocked_user_id=d.owner_user_id)
 	ORDER BY (d.owner_user_id = $1) DESC, d.updated_at DESC
 	LIMIT $2`
-	rows, err := s.db.Query(ctx, q, userID, limit)
+	rows, err := s.db.Query(ctx, q, userID, limit, MasteredIntervalDays)
 	if err != nil {
 		return nil, fmt.Errorf("flashcarddeck: list decks: %w", err)
 	}
@@ -292,7 +310,7 @@ func (s *Store) ListDecks(ctx context.Context, userID string, limit int) ([]Deck
 	var decks []Deck
 	for rows.Next() {
 		var d Deck
-		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount, &d.AuthorID); err != nil {
+		if err := rows.Scan(&d.ID, &d.UserID, &d.Name, &d.TitleJa, &d.Description, &d.DescriptionJa, &d.Direction, &d.ClientDeckKey, &d.Visibility, &d.Status, &d.ShareToken, &d.CreatedAt, &d.UpdatedAt, &d.CardCount, &d.AuthorID, &d.DueCount, &d.MasteredCount); err != nil {
 			return nil, fmt.Errorf("flashcarddeck: scan deck: %w", err)
 		}
 		d.Count.Cards = d.CardCount

@@ -1191,7 +1191,7 @@
     "empty": "I don't have a deck yet. Create your first deck!",
     "error": "Failed to load or create deck.",
     "loading": "Loading...",
-    "cards": "sheet",
+    "cards": "cards",
     "private": "Private",
     "public": "public",
     "myDecks": "My deck",
@@ -1376,7 +1376,9 @@
     "shareCopyLink": "Copy link",
     "shareCopied": "Copied",
     "shareDisable": "Stop sharing",
-    "libraryPageTitle": "Deck library"
+    "libraryPageTitle": "Deck library",
+    "progressDue": "{n} due",
+    "progressMastered": "{pct}% known"
   },
   "battle": {
     "eyebrow": "BJT",

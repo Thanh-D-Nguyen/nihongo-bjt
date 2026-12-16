@@ -370,9 +370,17 @@
             "nullable": true,
             "type": "string"
           },
+          "dueCount": {
+            "description": "Cards in this deck due for the signed-in learner now.",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "masteredCount": {
+            "description": "Cards in this deck the learner reviews at an interval of 21 days or more.",
+            "type": "integer"
           },
           "ownerUserId": {
             "format": "uuid",

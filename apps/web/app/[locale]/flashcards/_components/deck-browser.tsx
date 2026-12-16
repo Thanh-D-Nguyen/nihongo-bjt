@@ -24,6 +24,8 @@ export type LibraryDeckFilter = "my" | "public" | "recent";
 export type DeckLabels = DeckComposerLabels & {
   ariaToolbar: string;
   cards: string;
+  progressDue?: string;
+  progressMastered?: string;
   deckDetailBack: string;
   deckDetailKicker: string;
   deckDetailLoading: string;
@@ -269,6 +271,8 @@ export function DeckBrowser({
       listAriaLabel: labels.listAriaLabel,
       openDeckAria: labels.openDeckAria,
       private: labels.private,
+      progressDue: labels.progressDue,
+      progressMastered: labels.progressMastered,
       public: labels.public,
       statusActive: labels.statusActive,
       statusArchived: labels.statusArchived,

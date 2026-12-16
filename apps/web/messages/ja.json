@@ -1304,7 +1304,9 @@
     "shareCopyLink": "リンクをコピー",
     "shareCopied": "コピーしました",
     "shareDisable": "共有を停止",
-    "libraryPageTitle": "デッキライブラリ"
+    "libraryPageTitle": "デッキライブラリ",
+    "progressDue": "期限 {n} 枚",
+    "progressMastered": "習得 {pct}%"
   },
   "battle": {
     "eyebrow": "BJT",

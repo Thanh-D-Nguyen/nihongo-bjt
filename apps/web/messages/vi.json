@@ -1304,7 +1304,9 @@
     "shareCopyLink": "Sao chép link",
     "shareCopied": "Đã sao chép",
     "shareDisable": "Tắt chia sẻ",
-    "libraryPageTitle": "Thư viện bộ thẻ"
+    "libraryPageTitle": "Thư viện bộ thẻ",
+    "progressDue": "{n} thẻ đến hạn",
+    "progressMastered": "đã thuộc {pct}%"
   },
   "battle": {
     "eyebrow": "BJT",
