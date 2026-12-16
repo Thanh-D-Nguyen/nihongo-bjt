@@ -29,8 +29,17 @@ export type BattlePageLabels = {
   countdownStartingIn: string;
   connecting: string;
   difficultyEasy: string;
+  difficultyExpert?: string;
   difficultyHard: string;
   difficultyMedium: string;
+  /** Shown beside the bot list instead of an online count (report #119). */
+  botCount?: string;
+  /** Bot answer rate pill, "đúng {pct}%" (report #151). */
+  botAccuracyShort?: string;
+  botAccuracyHint?: string;
+  /** Shown when the realtime connection never arrives (report #118). */
+  realtimeUnavailable?: string;
+  realtimeRetry?: string;
   enterActiveMatch: string;
   error: string;
   eyebrow: string;
@@ -375,7 +384,16 @@ export function localizeDifficulty(labels: BattlePageLabels, raw?: string | null
   if (raw === "easy") return labels.difficultyEasy;
   if (raw === "medium") return labels.difficultyMedium;
   if (raw === "hard") return labels.difficultyHard;
+  if (raw === "expert") return labels.difficultyExpert ?? "Expert";
   return raw ?? null;
+}
+
+const DIFFICULTY_ORDER: Record<string, number> = { easy: 0, medium: 1, hard: 2, expert: 3 };
+
+/** Easiest bot first, so a newcomer meets the gentle bots before the boss (report #121). */
+export function sortBotsByDifficulty<T extends { difficulty?: string | null }>(bots: readonly T[]): T[] {
+  const rank = (bot: T) => DIFFICULTY_ORDER[bot.difficulty ?? ""] ?? 2;
+  return [...bots].sort((a, b) => rank(a) - rank(b));
 }
 
 export function localizeVocab(labels: BattlePageLabels, raw?: string | null) {

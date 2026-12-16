@@ -218,7 +218,7 @@
     "ariaLabel": "試験対策モード",
     "quizTab": "BJT模試・演習",
     "exercisesTab": "スキル別クイック練習",
-    "battleLink": "Botスピード対戦 →"
+    "battleLink": "BJT バトル →"
   },
   "studyTracks": {
     "ariaLabel": "学習トラック",
@@ -1328,7 +1328,7 @@
     "statsLoadError": "実績を読み込めませんでした。ページを更新してください。",
     "statsRefreshHint": "試合完了のたびに更新されます。",
     "leaderboardHeading": "バトルランキング",
-    "leaderboardSubtitle": "勝利数が多い順。同数なら平均スコアが高い順です。",
+    "leaderboardSubtitle": "勝利数が多い順。勝利数が同じ場合は1試合あたりの平均スコアが高い順です。",
     "leaderboardWindow30d": "30日",
     "leaderboardWindow90d": "90日",
     "leaderboardWindowAll": "全期間",
@@ -1442,7 +1442,13 @@
     "pvpSessionBadge": "学習者同士",
     "progressBarLabel": "ラウンドの進み",
     "timeBarLabel": "時間",
-    "shareResult": "結果を共有"
+    "shareResult": "結果を共有",
+    "difficultyExpert": "エキスパート",
+    "botCount": "ボット {count} 体",
+    "botAccuracyShort": "正答率 {pct}%",
+    "botAccuracyHint": "このボットが正解する割合",
+    "realtimeUnavailable": "対戦サーバーに接続できません。ネットワークを確認するか広告ブロッカーをオフにして、もう一度お試しください。",
+    "realtimeRetry": "再試行"
   },
   "quiz": {
     "eyebrow": "BJT",

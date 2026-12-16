@@ -290,7 +290,7 @@
     "ariaLabel": "Exam prep modes",
     "quizTab": "BJT Mock & Practice",
     "exercisesTab": "Quick Skill Drills",
-    "battleLink": "Bot Speed Drill →"
+    "battleLink": "BJT Battle →"
   },
   "studyTracks": {
     "ariaLabel": "Study tracks",
@@ -1400,7 +1400,7 @@
     "statsLoadError": "Achievements could not be loaded. Please refresh the page.",
     "statsRefreshHint": "Updated every time a match is completed.",
     "leaderboardHeading": "Battle ranking",
-    "leaderboardSubtitle": "In descending order of number of wins. If there is a tie, the highest average score goes first.",
+    "leaderboardSubtitle": "Ranked by wins; players with the same number of wins are ranked by average score per match.",
     "leaderboardWindow30d": "30 days",
     "leaderboardWindow90d": "90 days",
     "leaderboardWindowAll": "whole period",
@@ -1514,7 +1514,13 @@
     "pvpSessionBadge": "fellow learners",
     "progressBarLabel": "progress of the round",
     "timeBarLabel": "time",
-    "shareResult": "Share your results"
+    "shareResult": "Share your results",
+    "difficultyExpert": "Expert",
+    "botCount": "{count} bots",
+    "botAccuracyShort": "{pct}% correct",
+    "botAccuracyHint": "How often this bot answers correctly",
+    "realtimeUnavailable": "Could not reach the match server. Check your network or turn off ad blockers, then try again.",
+    "realtimeRetry": "Try again"
   },
   "quiz": {
     "eyebrow": "BJT",
