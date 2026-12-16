@@ -2041,7 +2041,7 @@ func deletePushSubscribeHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 // Authenticated learner route.
 func getStudyFeedHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, ok := authn.GetLearnerIdentity(r.Context())
+		identity, ok := authn.GetLearnerIdentity(r.Context())
 		if !ok {
 			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
 			return
@@ -2069,13 +2069,22 @@ func getStudyFeedHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			Metadata map[string]string `json:"metadata"`
 		}
 		// Legacy lessons use active as their public status and may lack published_at.
-		const q = `SELECT id::text, title_vi, slug, level_code, COUNT(*) OVER ()
-			FROM curriculum.bjt_lesson
-			WHERE status IN ('active', 'published')
-				AND (published_at IS NULL OR published_at <= NOW())
-			ORDER BY level_code, sort_order, id
+		// Lessons nearest the learner's level come first; a learner with no level
+		// yet starts from J5, never from the hardest J1 lessons (report #108).
+		const q = `WITH learner AS (
+				SELECT COALESCE(NULLIF((SELECT onboarding_current_level FROM profile.user_profile WHERE id::text = $2), 0), 5) AS lvl
+			), lessons AS (
+				SELECT id, title_vi, slug, level_code, sort_order,
+					CASE level_code WHEN 'J5' THEN 5 WHEN 'J4' THEN 4 WHEN 'J3' THEN 3 WHEN 'J2' THEN 2 WHEN 'J1' THEN 1 ELSE 0 END AS level_rank
+				FROM curriculum.bjt_lesson
+				WHERE status IN ('active', 'published')
+					AND (published_at IS NULL OR published_at <= NOW())
+			)
+			SELECT id::text, title_vi, slug, level_code, COUNT(*) OVER ()
+			FROM lessons, learner
+			ORDER BY ABS(level_rank - learner.lvl), level_rank DESC, sort_order, id
 			LIMIT $1`
-		rows, err := db.Query(r.Context(), q, limit)
+		rows, err := db.Query(r.Context(), q, limit, identity.UserID)
 		if err != nil {
 			logger.Error("query study feed", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)

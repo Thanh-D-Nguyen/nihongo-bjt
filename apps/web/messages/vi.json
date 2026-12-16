@@ -2079,7 +2079,7 @@
     "nextQuestion": "Câu tiếp theo",
     "completeSession": "Hoàn thành",
     "correct": "Đúng rồi!",
-    "incorrect": "Sai rồi!",
+    "incorrect": "Chưa đúng, xem lại đáp án nhé",
     "score": "Điểm",
     "history": "Lịch sử luyện tập",
     "noExercises": "Chưa có bài tập nào. Nhấn tạo để bắt đầu.",
@@ -2106,7 +2106,7 @@
     "error": "Có lỗi xảy ra. Vui lòng thử lại.",
     "recommended": "Gợi ý cho bạn",
     "recommendedEmpty": "Chưa có gợi ý cá nhân hóa. Hoàn thành một phiên luyện tập để nhận đề xuất phù hợp.",
-    "browseAll": "Xem tất cả bài tập",
+    "browseAll": "Chọn dạng bài",
     "filters": {
       "all": "Tất cả",
       "recommended": "Gợi ý",
@@ -2147,8 +2147,10 @@
     "completed": {
       "dailyGoal": "Mục tiêu ngày",
       "goalComplete": "Mục tiêu hoàn thành!",
-      "todayProgress": "{completed}/{goal} bài hôm nay"
-    }
+      "todayProgress": "{completed}/{goal} câu hôm nay"
+    },
+    "listen": "Nghe phát âm",
+    "leaveConfirm": "Bạn đang làm dở bài. Rời trang sẽ mất tiến độ, vẫn rời đi?"
   },
   "gamification": {
     "title": "Thành tích",

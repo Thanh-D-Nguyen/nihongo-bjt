@@ -2079,7 +2079,7 @@
     "nextQuestion": "次の問題",
     "completeSession": "完了",
     "correct": "正解！",
-    "incorrect": "不正解！",
+    "incorrect": "惜しい！正解を確認しましょう",
     "score": "スコア",
     "history": "練習履歴",
     "noExercises": "問題がありません。作成ボタンを押してください。",
@@ -2106,7 +2106,7 @@
     "error": "エラーが発生しました。もう一度お試しください。",
     "recommended": "あなたへのおすすめ",
     "recommendedEmpty": "パーソナライズされたおすすめはまだありません。練習セッションを完了すると、最適な提案が表示されます。",
-    "browseAll": "すべての練習を見る",
+    "browseAll": "練習タイプを選ぶ",
     "filters": {
       "all": "すべて",
       "recommended": "おすすめ",
@@ -2148,7 +2148,9 @@
       "dailyGoal": "今日の目標",
       "goalComplete": "目標達成！",
       "todayProgress": "今日 {completed}/{goal} 問"
-    }
+    },
+    "listen": "発音を聞く",
+    "leaveConfirm": "練習の途中です。ページを離れると進捗が失われます。移動しますか？"
   },
   "gamification": {
     "title": "実績",
