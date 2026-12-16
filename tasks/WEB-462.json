@@ -1,0 +1,165 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-462",
+  "title": "NHK vocabulary uses dictionary forms (report #1)",
+  "start_head": "a0f019e3136bd65fb935a7fa247c303edefaefd9",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "NHK article vocabulary looked up kanji without their okurigana, so 決まりました showed 決 (lá phiếu), 4月 showed 月 (mặt trăng), and rows without a meaning showed a dash (report #1).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Article vocabulary lists dictionary forms and months with correct meanings, omits lone kanji of longer words and meaning-less rows, and stale saved lists are rebuilt"
+      }
+    ],
+    "expected_behavior": "Kanji with okurigana are listed in dictionary form (決まる, 飲む), numbers with 月 as months (4月, tháng 4), lone kanji that are only part of a word and rows without a meaning are left out; saved lists with these faults are rebuilt when read.",
+    "observed_behavior": "Vocabulary rows like 決 (き), 下 (さ), 月 (がつ) with wrong meanings; 店 with no meaning.",
+    "rollback_plan": "Revert the commit; vocabulary goes back to kanji-only lookup."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana",
+      "expect": "must be left out"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T09:48:45.645Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T09:48:45.866Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T09:48:46.075Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T09:49:04.473Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T09:49:35.001Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T09:55:27.619Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T09:58:48.466Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T09:49:04.136Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana handler_nhk_vocab_lemma_test.go:49: row \"飲\" has no meaning; rows without a meaning must be left out: [{\"word\":\"月\",\"reading\":\"がつ\",\"meaning\":\"mặt trăng\",\"pos\":\"noun\"},{\"word\":\"決\",\"reading\":\"き\",\"meaning\":\"quyết định; lá phiếu\",\"pos\":\"nou…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana": "must be left out"
+      },
+      "fingerprint": "a9470cdf67bad867d2e0a85c3f9ca2dbc982deb22f15bac607771c39dc9612e8"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T09:49:34.163Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestNHKVocabularyUsesDictionaryFormsForKanjiWithOkurigana",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5ce78f262014105f2905f07fd2f0e1cf8e11cd824705ca9f026ed25fbd0c58a6"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T09:55:26.745Z",
+      "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2775,
+        "executed": 2775,
+        "passed": 2775,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2775 passed, 0 allowed skip(s)",
+      "fingerprint": "5ce78f262014105f2905f07fd2f0e1cf8e11cd824705ca9f026ed25fbd0c58a6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T09:58:48.458Z",
+    "head": "a0f019e3136bd65fb935a7fa247c303edefaefd9",
+    "fingerprint": "5ce78f262014105f2905f07fd2f0e1cf8e11cd824705ca9f026ed25fbd0c58a6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_admin_nhknews.go": "b7309ce2cd0b23d4fba126692b980f3c69edb8a1",
+      "apps/api-go/internal/httpserver/handler_nhk_news.go": "24928241645160f630a10260aa5da08c368445c7",
+      "apps/api-go/internal/httpserver/handler_nhk_news_test.go": "984686d7f2bd93160a6c3e149dad6b5961375086",
+      "apps/api-go/internal/httpserver/handler_nhk_vocab_lemma_test.go": "26346b59fb20af1d277751b2614aad28cdc58a77",
+      "apps/api-go/internal/httpserver/nhk_vocab_lemma.go": "56cf4752817066946671d342fbb16593d38d5a66",
+      "apps/api-go/internal/nhkvocab/words.go": "679c921547af224af01283f4907f39e2e91d0459",
+      "apps/api-go/internal/nhkvocab/words_test.go": "9146c935a6fa4eb7afea00a6ef508867adf9cb9a"
+    }
+  }
+}

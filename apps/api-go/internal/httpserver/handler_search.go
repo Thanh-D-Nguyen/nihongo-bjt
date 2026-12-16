@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/search"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/vietnamese"
 )
 
 const (
@@ -103,7 +104,20 @@ func searchHandlerWithConfig(
 		}
 
 		ctx := r.Context()
-		resp, err := searchClient.Search(ctx, query, scope, limit, offset)
+		var resp *search.SearchResponse
+		if db != nil && vietnamese.HasToneMarks(query) {
+			// Meilisearch folds tone marks; prefer meanings with the exact marks.
+			exact, err := searchExactVietnamese(ctx, db, query, scope)
+			if err != nil {
+				logger.Warn("search: exact Vietnamese lookup failed; using folded search", "error", err)
+			} else if len(exact) > 0 {
+				resp = &search.SearchResponse{Query: query, Type: scope, Total: int64(len(exact)), Limit: limit, Offset: offset, Results: pageSearchResults(exact, limit, offset)}
+			}
+		}
+		var err error
+		if resp == nil {
+			resp, err = searchClient.Search(ctx, query, scope, limit, offset)
+		}
 		if err != nil {
 			logger.Error("search: query failed", "error", err)
 			writeJSONError(w, "search failed", http.StatusInternalServerError)

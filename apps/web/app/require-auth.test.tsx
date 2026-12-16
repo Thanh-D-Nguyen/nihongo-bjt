@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act } from "react";
+import { act, type ReactNode } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import en from "../messages/en.json";
@@ -23,6 +23,12 @@ vi.mock("../lib/go-auth-provider", () => ({
     isLoading: authMocks.isLoading,
     loading: authMocks.loading,
   }),
+}));
+
+vi.mock("next/link", () => ({
+  default: ({ children, href, ...props }: { children: ReactNode; href: string }) => (
+    <a href={href} {...props}>{children}</a>
+  ),
 }));
 
 import { RequireAuth } from "../components/auth/require-auth";
@@ -70,7 +76,7 @@ describe("RequireAuth", () => {
     }
   });
 
-  it("redirects unauthenticated users with returnTo while showing loading state instead of blank or protected content", async () => {
+  it("tells guests that a free account is needed and offers sign-up before login (report #5)", async () => {
     authMocks.isLoading = false;
     authMocks.loading = false;
     authMocks.isAuthenticated = false;
@@ -84,11 +90,14 @@ describe("RequireAuth", () => {
       );
     });
 
-    expect(authMocks.replace).toHaveBeenCalledWith(
-      "/vi/login?returnTo=%2Fvi%2Fflashcards%3Ftab%3Dreview",
-    );
-    expect(container.querySelector('[role="status"]')).not.toBeNull();
+    expect(authMocks.replace).not.toHaveBeenCalled();
     expect(container.querySelector('[data-testid="protected"]')).toBeNull();
+    expect(container.querySelector("h1")?.textContent).toBe(vietnamese.nav.authGateTitle);
+    const links = [...container.querySelectorAll("a")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      [vietnamese.nav.authGateRegister, "/vi/register?returnTo=%2Fvi%2Fflashcards%3Ftab%3Dreview"],
+      [vietnamese.nav.authGateLogin, "/vi/login?returnTo=%2Fvi%2Fflashcards%3Ftab%3Dreview"],
+    ]);
   });
 
   it("renders protected children once authenticated", async () => {

@@ -39,7 +39,7 @@ const labels = Object.fromEntries(
 		"summarySection", "nuanceSection", "commonMistakesSection", "checkAnswer", "correctAnswer",
 		"incorrectAnswer", "chooseAnswer", "explanationLabel", "audioUnavailable", "audioTtsReady",
 		"audioGeneratedReady", "playAudio", "stopAudio", "audioPlaybackError", "loginToSave", "savingProgress",
-		"progressError", "activitiesLabel"
+		"progressError", "activitiesLabel", "retryAnswer"
 	].map((key) => [key, key])
 ) as unknown as Props["labels"];
 
@@ -141,6 +141,25 @@ describe("LessonDetailClient", () => {
   expect(answer.className).toContain("bg-warning-soft");
   expect([...host.querySelectorAll("button")].find(b => b.textContent?.includes("A.こんにちは"))?.className).toContain("bg-success-soft");
   expect(host.textContent).toContain("incorrectAnswer");
+ });
+
+ it("lets the learner try an activity again after checking it", async () => {
+  apiFetch.mockResolvedValueOnce(response({ ...lesson, lessonContent: richContent }));
+  await act(async () => { root.render(<LessonDetailClient slug={lesson.slug} levelCode="J1" labels={vietnamese.lessonDetail} locale="vi" />); });
+  await act(async () => { await Promise.resolve(); });
+  const buttons = () => [...host.querySelectorAll("button")];
+  const wrong = buttons().find(b => b.textContent?.includes("B.さようなら"))!;
+  await act(async () => wrong.click());
+  await act(async () => buttons().find(b => b.textContent === "Kiểm tra đáp án")!.click());
+  expect(wrong.disabled).toBe(true);
+  const retry = buttons().find(b => b.textContent === "Làm lại");
+  expect(retry).toBeTruthy();
+  await act(async () => retry!.click());
+  const again = buttons().find(b => b.textContent?.includes("B.さようなら"))!;
+  expect(again.disabled).toBe(false);
+  expect(again.className).not.toContain("bg-warning-soft");
+  expect(host.textContent).not.toContain(vietnamese.lessonDetail.incorrectAnswer);
+  expect(buttons().find(b => b.textContent === "Làm lại")).toBeUndefined();
  });
 
 	it("persists completion through the authenticated API and restores server state", async () => {

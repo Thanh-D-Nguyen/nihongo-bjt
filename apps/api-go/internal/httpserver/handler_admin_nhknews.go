@@ -23,6 +23,7 @@ import (
 	"golang.org/x/net/html"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/nhkvocab"
 )
 
 const (
@@ -1161,11 +1162,21 @@ func enrichNHKArticlesWithLexemes(ctx context.Context, db *pgxpool.Pool, article
 	}
 	candidateSet := make(map[string]struct{})
 	articleCandidates := make([][]string, len(articles))
+	articleWords := make([][]nhkvocab.Occurrence, len(articles))
 	for i := range articles {
 		cands := collectArticleCandidateWords(articles[i])
 		articleCandidates[i] = cands
 		for _, w := range cands {
 			candidateSet[w] = struct{}{}
+		}
+		articleWords[i] = nhkvocab.Occurrences(nhkArticlePlainText(articles[i].Title, articles[i].BodyPlain, articles[i].BodyHTML))
+		for _, o := range articleWords[i] {
+			if o.Okurigana == "" {
+				continue
+			}
+			for _, w := range nhkvocab.LemmaCandidates(o.Kanji, o.Okurigana) {
+				candidateSet[w] = struct{}{}
+			}
 		}
 	}
 	lexemeMap := make(map[string]nhkLexemeEntry)
@@ -1211,7 +1222,7 @@ func enrichNHKArticlesWithLexemes(ctx context.Context, db *pgxpool.Pool, article
 	}
 
 	for i := range articles {
-		rubyOrdered, articleRuby := extractOrderedRubyWords(articles[i].BodyHTML)
+		_, articleRuby := extractOrderedRubyWords(articles[i].BodyHTML)
 		rubyMap := make(map[string]string, len(lexemeMap)+len(articleRuby))
 		for k, v := range lexemeMap {
 			if v.Reading != "" {
@@ -1272,9 +1283,35 @@ func enrichNHKArticlesWithLexemes(ctx context.Context, db *pgxpool.Pool, article
 			}
 			vocab = append(vocab, nhkVocabItem{Word: word, Reading: rPtr, Meaning: mPtr, Pos: pPtr})
 		}
-		// 1. Dictionary-matched words with meaning or reading
+		// Kanji written with okurigana are looked up in their dictionary form
+		// (決まりました → 決まる); a lone kanji that is only part of a longer
+		// word, and a row with no meaning, are left out (report #1).
+		lemmaFor, hidden := nhkvocab.ResolveWords(articleWords[i], func(o nhkvocab.Occurrence) (string, bool) {
+			for _, w := range nhkvocab.LemmaCandidates(o.Kanji, o.Okurigana) {
+				if entry, ok := lexemeMap[w]; ok && entry.Meaning != "" {
+					return w, true
+				}
+			}
+			return "", false
+		})
+		monthDone := make(map[string]bool)
+		for _, o := range articleWords[i] {
+			if word, reading, meaning, ok := nhkvocab.MonthWord(o); ok && !monthDone[word] {
+				monthDone[word] = true
+				appendVocab(word, reading, meaning, "noun")
+			}
+		}
+		// 1. Dictionary-matched words with a meaning, in article order
 		for _, w := range articleCandidates[i] {
-			if entry, ok := lexemeMap[w]; ok && (entry.Meaning != "" || entry.Reading != "") {
+			if lemma, ok := lemmaFor[w]; ok && hidden[w] {
+				entry := lexemeMap[lemma]
+				appendVocab(lemma, entry.Reading, entry.Meaning, entry.Pos)
+				continue
+			}
+			if hidden[w] {
+				continue
+			}
+			if entry, ok := lexemeMap[w]; ok && entry.Meaning != "" {
 				reading := entry.Reading
 				if r, hasRuby := articleRuby[w]; hasRuby && r != "" {
 					reading = r
@@ -1282,19 +1319,11 @@ func enrichNHKArticlesWithLexemes(ctx context.Context, db *pgxpool.Pool, article
 				appendVocab(w, reading, entry.Meaning, entry.Pos)
 			}
 		}
-		// 2. Fallback: ruby-annotated words from article HTML
-		if len(vocab) < 8 {
-			for _, w := range rubyOrdered {
-				entry := lexemeMap[w]
-				reading := articleRuby[w]
-				if reading == "" {
-					reading = entry.Reading
-				}
-				pos := entry.Pos
-				if pos == "" {
-					pos = "noun"
-				}
-				appendVocab(w, reading, entry.Meaning, pos)
+		// 2. Dictionary forms of words that appeared only with okurigana
+		for _, o := range articleWords[i] {
+			if lemma, ok := lemmaFor[o.Kanji]; ok {
+				entry := lexemeMap[lemma]
+				appendVocab(lemma, entry.Reading, entry.Meaning, entry.Pos)
 			}
 		}
 		if len(vocab) > 0 {
