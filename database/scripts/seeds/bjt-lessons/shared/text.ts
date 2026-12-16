@@ -107,12 +107,40 @@ export function hasRegisterVariant(focus: FocusSeed): boolean {
 }
 
 /**
- * Whether a text gives away a line, also in another conjugation: データ確認に時間がかかり
- * reveals 確認に時間がかかっています。, and はい、九時開始で合っています。 reveals
- * 九時開始で合っていますか。 Only the inflected tail (up to four characters) may differ.
+ * Whether a text gives away a line, also when reworded around it: the scene
+ * データ確認に時間がかかり reveals 確認に時間がかかっています。, 担当者は席を外しています
+ * reveals 田中は席を外しています。, and the reply 火曜日は午後なら空いています。 reveals
+ * 火曜日は空いていますか。 Walks the line and covers every run that the text also contains
+ * (three or more characters, or two when they include kanji or katakana, such as 研修); the line counts as revealed when those runs cover at least
+ * 60% of it.
  */
 export function revealsLine(text: string, phraseJa: string): boolean {
-  const core = phraseJa.replace(/[。！？]$/u, "");
-  const stem = core.slice(0, Math.max(4, core.length - 4));
-  return text.includes(stem);
+  const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
+  const line = strip(phraseJa);
+  const haystack = strip(text);
+  if (line.length === 0) return false;
+  let covered = 0;
+  let position = 0;
+  while (position < line.length) {
+    let length = 0;
+    while (
+      position + length < line.length &&
+      haystack.includes(line.slice(position, position + length + 1))
+    )
+      length += 1;
+    const run = line.slice(position, position + length);
+    if (length >= 3 || (length === 2 && /[^\p{Script=Hiragana}]/u.test(run))) {
+      covered += length;
+      position += length;
+    } else position += 1;
+  }
+  if (covered / line.length >= 0.6) return true;
+  // Kana endings dilute the run share (古い単価を使ってしまいました vs 古い単価を入力し), so
+  // also compare the content bigrams: pairs that hold a kanji or katakana character.
+  const words = haystack.replaceAll("よろしくお願いします", "");
+  const bigrams = Array.from({ length: Math.max(0, line.length - 1) }, (_, i) =>
+    line.slice(i, i + 2)
+  ).filter((bigram) => /[^\p{Script=Hiragana}ー]/u.test(bigram));
+  if (bigrams.length < 4) return false;
+  return bigrams.filter((bigram) => words.includes(bigram)).length / bigrams.length >= 0.6;
 }

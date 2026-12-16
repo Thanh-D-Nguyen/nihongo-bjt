@@ -15,6 +15,22 @@ const byType = (type: LessonActivity["questionType"]) =>
 const correctText = (a: LessonActivity) => a.options.find((o) => o.isCorrect)?.text ?? "";
 const BLANK = "＿＿＿＿";
 const GAP_TYPES = new Set(["best_expression", "fill_phrase", "context_match"]);
+// Share of the answer's character bigrams that also occur in the text (punctuation ignored).
+// Deliberately a different method from the generator's revealsLine().
+const bigramOverlap = (answer: string, text: string) => {
+  const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
+  const line = strip(answer);
+  // The stock closing よろしくお願いします sits in every email and says nothing about the answer.
+  const haystack = strip(text).replaceAll("よろしくお願いします", "");
+  // Content bigrams only: a pair of hiragana (ます, して) says nothing about meaning.
+  const bigrams = Array.from({ length: Math.max(0, line.length - 1) }, (_, i) =>
+    line.slice(i, i + 2)
+  ).filter((bigram) => /[^\p{Script=Hiragana}ー]/u.test(bigram));
+  // Too few content bigrams (今、確認しています) give no reliable ratio; exact copies of such
+  // short lines are caught by the substring check instead.
+  if (bigrams.length < 4) return 0;
+  return bigrams.filter((bigram) => haystack.includes(bigram)).length / bigrams.length;
+};
 // Options of meaning/intent/nuance types are Vietnamese statements; their explanations
 // quote the Japanese line instead, which the correct option's rationale also quotes.
 const answerAnchor = (a: LessonActivity) => {
@@ -26,23 +42,38 @@ const answerAnchor = (a: LessonActivity) => {
 
 describe("kiokoto report regressions in generated lesson activities", () => {
   it("#3 phrase questions show a blank and never reveal the correct answer in the stimulus", () => {
+    // A reply question blanks the other person's answer to a line that is shown; that answer
+    // naturally echoes the line (今日から… → こちらこそ…), so it is not a leak.
     const gapQuestions = activities.filter(
-      (a) => GAP_TYPES.has(a.questionType) || a.stimulusText.includes(BLANK)
+      (a) =>
+        (GAP_TYPES.has(a.questionType) || a.stimulusText.includes(BLANK)) &&
+        !(a.questionType === "role_response" && a.prompt.includes("返事"))
     );
     const leaks = gapQuestions
-      .filter((a) => {
-        // Also catch the answer in another conjugation: only its last four characters may differ.
-        const core = correctText(a).replace(/[。！？]$/u, "");
-        const stem = core.slice(0, Math.max(4, core.length - 4));
-        return (
+      .filter(
+        (a) =>
           !a.stimulusText.includes(BLANK) ||
-          a.stimulusText.includes(stem) ||
-          a.scenarioJa.includes(stem)
-        );
-      })
+          a.stimulusText.includes(correctText(a).replace(/[。！？]$/u, "")) ||
+          bigramOverlap(correctText(a), a.stimulusText) >= 0.6 ||
+          bigramOverlap(correctText(a), a.scenarioJa) >= 0.6
+      )
       .map((a) => a.id);
     expect(gapQuestions.length).toBeGreaterThan(800);
     expect(leaks).toEqual([]);
+  });
+
+  it("#3 the overlap check catches answers reworded in the scene or reply", () => {
+    // Cases found by review, where the scene or reply restates the answer in other words.
+    const cases: Array<[string, string]> = [
+      ["確認に時間がかかっています。", "データ確認に時間がかかり、報告が遅れています。"],
+      ["田中は席を外しています。", "担当者は席を外しています。"],
+      ["三案件の納期が競合しています。", "三つの納期が競合しています。"],
+      ["来客用の資料を準備します。", "来客用資料を準備し、十時までに受付へ届けます。"],
+      ["火曜日は空いていますか。", "火曜日は午後なら空いています。"]
+    ];
+    for (const [answer, text] of cases)
+      expect(bigramOverlap(answer, text)).toBeGreaterThanOrEqual(0.6);
+    expect(bigramOverlap("おはようございます。", "初めまして、田中です。")).toBeLessThan(0.6);
   });
 
   it("#3 explanations name the correct option and have no '..' or mid-sentence capitals after 'vì'", () => {

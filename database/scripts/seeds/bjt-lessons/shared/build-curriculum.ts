@@ -123,7 +123,7 @@ function replyWithoutAnswer(focus: FocusSeed): string | null {
     .replace(core, "")
     .replace(/^[、。\s]+/u, "")
     .trim();
-  return rest.length > 0 ? rest : null;
+  return rest.length > 0 && !revealsLine(rest, focus.phraseJa) ? rest : null;
 }
 
 function buildStimulusText(
@@ -297,7 +297,7 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
         // A gap question cannot test a line that the scene description already spells out.
         // role_response without a written reply falls back to the same scene-and-blank form.
         const gap = GAP_TYPES.has(type) || (type === "role_response" && !item.replyJa);
-        if (gap && revealsLine(week.scenarioJa, item.phraseJa)) return false;
+        if (gap && revealsLine(`${week.themeJa}。${week.scenarioJa}`, item.phraseJa)) return false;
         return true;
       }
     );
@@ -323,7 +323,8 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
   const repeatPlan = (type: ActivityType, preferred: number): ActivityPlan => {
     if (type === "sentence_order") {
       const triple = rankedTriples(preferred)[0] ?? [0, 1, 2];
-      return { type, focusIndex: triple[0] ?? preferred, triple, variant: 0 };
+      orderCount += 1;
+      return { type, focusIndex: triple[0] ?? preferred, triple, variant: orderCount };
     }
     const focusIndex = candidatesFor(type, preferred)[0] ?? preferred;
     const key = `${type}:${focusIndex}`;
@@ -625,35 +626,39 @@ function draftActivity(
     case "sentence_order": {
       const triple = plan.triple ?? [0, 1, 2];
       const items = triple.map((index) => week.focuses[index] as FocusSeed);
-      // Show the lines out of order: rotate by one or two places so the shown order is never the answer.
-      // The choices are label orders only, so the week's running count of order questions
-      // also varies the shift and the distractor pair; two order questions in one week then
-      // never show the same choices.
-      const shift = (ordinal + plan.variant) % 2 === 0 ? 1 : 2;
-      const shown = items.map(
-        (_, position) => items[(position + shift) % items.length] as FocusSeed
-      );
-      const labelOf = (item: FocusSeed) => ORDER_LABELS[shown.indexOf(item)] as string;
-      const orderText = (order: FocusSeed[]) => order.map(labelOf).join(" → ");
-      const permutations = [
-        [0, 1, 2],
+      // The choices are label orders only (ア → イ → ウ), so the four choices of every order
+      // question in a week must form a different set of label orders. Each set holds
+      // ア → イ → ウ (the shown order, a natural trap that is never the answer) and three of
+      // the five other orders, one of which is the answer: ten sets in all. The week's
+      // running count of order questions picks the set and which of its orders is the answer,
+      // and the lines are then shown so that this order is the right one.
+      const labelOrders = [
         [0, 2, 1],
         [1, 0, 2],
         [1, 2, 0],
         [2, 0, 1],
         [2, 1, 0]
       ];
-      const wrong = permutations
-        .map((perm) => perm.map((index) => items[index] as FocusSeed))
-        .filter((order) => order.some((item, position) => item !== items[position]))
-        .sort((a, b) => (orderText(a) < orderText(b) ? -1 : 1));
-      // Keep ア→イ→ウ (the shown order, a natural trap) and pick two of the other four.
-      const trap = wrong.filter((order) => order.map(labelOf).join("") === "アイウ");
-      const others = wrong.filter((order) => order.map(labelOf).join("") !== "アイウ");
-      const pairs = others.flatMap((first, i) =>
-        others.slice(i + 1).map((second) => [first, second])
+      const choiceSets = labelOrders.flatMap((first, i) =>
+        labelOrders
+          .slice(i + 1)
+          .flatMap((second, j) =>
+            labelOrders.slice(i + j + 2).map((third) => [first, second, third])
+          )
       );
-      const picked = [...trap, ...(pairs[plan.variant % pairs.length] ?? [])].slice(0, 3);
+      const count = Math.max(0, plan.variant - 1);
+      const choiceSet = choiceSets[count % choiceSets.length] ?? [];
+      const answerAt = count % 3;
+      const answerLabels = choiceSet[answerAt] ?? [1, 2, 0];
+      // items[k] carries the label answerLabels[k], so the line shown at that label is items[k].
+      const shown = items.map((_, position) => items[answerLabels.indexOf(position)] as FocusSeed);
+      const labelOf = (item: FocusSeed) => ORDER_LABELS[shown.indexOf(item)] as string;
+      const orderText = (order: FocusSeed[]) => order.map(labelOf).join(" → ");
+      const asOrder = (labels: number[]) => labels.map((label) => shown[label] as FocusSeed);
+      const picked = [
+        asOrder([0, 1, 2]),
+        ...choiceSet.filter((_, index) => index !== answerAt).map(asOrder)
+      ];
       const sequence = items.map((item) => `“${item.phraseJa}”`).join(" → ");
       return {
         stimulusText: shown

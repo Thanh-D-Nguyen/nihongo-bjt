@@ -399,9 +399,9 @@ export const J4_BLUEPRINT: LevelBlueprint = {
       themeJa: "予定の再調整",
       themeVi: "Điều chỉnh lại kế hoạch",
       objectiveVi: "Nêu xung đột lịch, xin đổi hẹn và xác nhận ảnh hưởng tới deadline.",
-      scenarioJa: "顧客訪問と社内研修が重なり、同僚と担当時間を入れ替えます。",
+      scenarioJa: "午後に顧客訪問が入り、同じ時間帯の社内研修に出られません。",
       scenarioVi:
-        "Lịch thăm khách trùng đào tạo nội bộ nên hai đồng nghiệp đổi thời gian phụ trách.",
+        "Buổi chiều có lịch thăm khách nên không dự được buổi đào tạo nội bộ cùng khung giờ.",
       problemVi: "đổi ca có thể làm chậm chuẩn bị tài liệu cho cuộc gặp.",
       desiredOutcomeVi:
         "hai người chốt lịch thay thế và ai chịu trách nhiệm chuẩn bị phần còn lại.",
@@ -455,8 +455,8 @@ export const J4_BLUEPRINT: LevelBlueprint = {
       themeJa: "ミスの一次報告",
       themeVi: "Báo cáo ban đầu về lỗi",
       objectiveVi: "Nêu lỗi, phạm vi ảnh hưởng, xử lý tạm và xin chỉ đạo.",
-      scenarioJa: "見積書に古い単価を入力し、送信直前に誤りへ気づきました。",
-      scenarioVi: "Bảng báo giá dùng đơn giá cũ và lỗi được phát hiện ngay trước khi gửi.",
+      scenarioJa: "見積書を送る直前に、単価の誤りに気づきました。",
+      scenarioVi: "Ngay trước khi gửi bảng báo giá, nhân viên phát hiện đơn giá bị sai.",
       problemVi: "nếu gửi sẽ ảnh hưởng niềm tin, nhưng deadline trả báo giá sắp đến.",
       desiredOutcomeVi: "trưởng nhóm biết lỗi chưa ra ngoài và phê duyệt cách sửa nhanh.",
       vocabulary: [
