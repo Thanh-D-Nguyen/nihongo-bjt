@@ -22,6 +22,7 @@ import { useGoAuth } from "../../../../lib/go-auth-provider";
 import { learnerApiFetch } from "../../../../lib/learner-api";
 import type { DeckLabels } from "./deck-browser";
 import { deckDisplayDesc, deckDisplayTitle } from "./deck-card";
+import { DeckOverflowMenu } from "./deck-overflow-menu";
 import type { DeckApiRow } from "./deck-types";
 import { DeckComposerPanel, type DeckComposerInitialData } from "./deck-composer-panel";
 import { DeckStudySession, type DeckStudyMedia } from "./deck-study-session";
@@ -324,29 +325,33 @@ export function DeckDetailClient({
                   <HeaderActionButton
                     disabled={shareLoading}
                     icon={<ShareIcon />}
-                    label={shareLoading ? "Đang tạo link…" : "Chia sẻ"}
+                    label={shareLoading ? labels.shareCreating : labels.shareDeck}
                     onClick={() => void handleShare()}
                   />
                 ) : (
                   <>
                     <HeaderActionButton
                       icon={shareCopied ? <CheckIcon /> : <CopyIcon />}
-                      label={shareCopied ? "Đã copy" : "Copy link"}
+                      label={shareCopied ? labels.shareCopied : labels.shareCopyLink}
                       onClick={() => void handleCopyLink()}
                     />
                     <HeaderActionButton
                       disabled={shareLoading}
                       icon={<LockIcon />}
-                      label="Tắt share"
+                      label={labels.shareDisable}
                       onClick={() => void handleUnshare()}
                     />
                   </>
                 )}
-                <HeaderActionButton
-                  danger
-                  icon={<TrashIcon />}
-                  label="Gỡ"
-                  onClick={() => setPendingDelete(true)}
+                <DeckOverflowMenu
+                  actions={[
+                    {
+                      danger: true,
+                      label: labels.deleteOwnedDeck,
+                      onSelect: () => setPendingDelete(true)
+                    }
+                  ]}
+                  label={labels.moreActions}
                 />
               </div>
             ) : null}
@@ -637,18 +642,6 @@ function LockIcon() {
     <IconBase>
       <rect height="11" rx="2" width="16" x="4" y="11" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </IconBase>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <IconBase>
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="M19 6v14H5V6" />
-      <path d="M10 11v6" />
-      <path d="M14 11v6" />
     </IconBase>
   );
 }

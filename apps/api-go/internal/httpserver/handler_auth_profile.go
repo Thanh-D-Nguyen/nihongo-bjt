@@ -64,6 +64,7 @@ type updateAuthProfileRequest struct {
 	AvatarAssetID      json.RawMessage `json:"avatarAssetId"`
 	CoverAssetID       json.RawMessage `json:"coverAssetId"`
 	SharePostcardOptIn *bool           `json:"sharePostcardOptIn"`
+	PrivacyLevel       *string         `json:"privacyLevel"`
 }
 
 // putAuthProfileHandler implements PUT /api/auth/profile.
@@ -103,12 +104,17 @@ func putAuthProfileHandler(profileStore *profile.Store, logger *slog.Logger) htt
 			writeJSONError(w, "invalid densityPreference", http.StatusBadRequest)
 			return
 		}
+		if req.PrivacyLevel != nil && !authProfileOneOf(*req.PrivacyLevel, "private", "public") {
+			writeJSONError(w, "invalid privacyLevel", http.StatusBadRequest)
+			return
+		}
 		params := profile.UpdateProfileParams{
 			DisplayName:        req.DisplayName,
 			ThemeMode:          req.ThemeMode,
 			FontSizePreference: req.FontSizePreference,
 			DensityPreference:  req.DensityPreference,
 			SharePostcardOptIn: req.SharePostcardOptIn,
+			PrivacyLevel:       req.PrivacyLevel,
 		}
 		if req.AvatarAssetID != nil {
 			if bytes.Equal(bytes.TrimSpace(req.AvatarAssetID), []byte("null")) {

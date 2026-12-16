@@ -6,7 +6,6 @@ import {
   type FlashcardThemeConfig
 } from "@nihongo-bjt/shared";
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -247,8 +246,7 @@ export function FlashcardsPageClient({
     [deckLabels, flashcardLabels]
   );
 
-  const waitingForDefaultTab =
-    explicitMain === null && !dueResolved && !userSwitchedTabRef.current;
+  const waitingForDefaultTab = explicitMain === null && !dueResolved && !userSwitchedTabRef.current;
 
   const activeRail = useMemo(() => {
     if (waitingForDefaultTab) return null;
@@ -487,31 +485,10 @@ export function FlashcardsPageClient({
         </aside>
 
         <div className="min-w-0 space-y-4">
-          {!waitingForDefaultTab ? (
+          {!waitingForDefaultTab && main === "review" ? (
             <SectionHeader
-              title={
-                main === "review"
-                  ? (flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab)
-                  : (flashcardLabels.libraryNavDecks ?? deckLabels.title)
-              }
-              description={
-                main === "review"
-                  ? flashcardLabels.libraryReviewDescription
-                  : flashcardLabels.libraryDecksDescription
-              }
-              actions={
-                main === "library" ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    type="button"
-                    onClick={() => selectRail("review")}
-                  >
-                    <IconReview aria-hidden size={16} />
-                    {flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab}
-                  </Button>
-                ) : undefined
-              }
+              title={flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab}
+              description={flashcardLabels.libraryReviewDescription}
             />
           ) : null}
           <div
