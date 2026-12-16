@@ -3198,5 +3198,9 @@
     "notFoundTitle": "ページが見つかりません",
     "notFoundDescription": "このページは利用できません。下のリンクから学習を続けられます。",
     "notFoundMetaTitle": "ページが見つかりません — Kiokoto"
+  },
+  "seo": {
+    "description": "ビジネス日本語を学び、BJTに備えましょう。J5〜J1のレベル別学習、単語カード、模擬試験、やさしいNHKニュース。",
+    "ogLocale": "ja_JP"
   }
 }

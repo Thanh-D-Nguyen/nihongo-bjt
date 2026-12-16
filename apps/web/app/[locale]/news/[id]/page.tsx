@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { fetchPublicJson } from "../../../../lib/public-api";
 import en from "../../../../messages/en.json";
 import ja from "../../../../messages/ja.json";
 import vi from "../../../../messages/vi.json";
@@ -29,7 +30,10 @@ export async function generateMetadata({
       : articleId.startsWith("livedoor")
         ? (t.homepage.newsLivedoor ?? t.homepage.newsNormal)
         : t.nhkDetail.title;
-  return { title: `${pageTitle} — Kiokoto` };
+  // Names the tab after the article itself (report #8).
+  const article = await fetchPublicJson<{ title?: string }>(`/api/nhk-news/${encodeURIComponent(articleId)}`);
+  const articleTitle = article?.title?.trim();
+  return { title: articleTitle ? `${articleTitle} — ${pageTitle} — Kiokoto` : `${pageTitle} — Kiokoto` };
 }
 
 export default async function NhkArticlePage({

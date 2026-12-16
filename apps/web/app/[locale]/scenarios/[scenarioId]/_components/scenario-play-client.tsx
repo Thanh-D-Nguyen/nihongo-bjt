@@ -2,6 +2,8 @@
 
 import { cn } from "@nihongo-bjt/ui";
 import { useCallback, useEffect, useState } from "react";
+
+import { useDocumentTitle } from "../../../../../hooks/use-document-title";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useGoAuth } from "../../../../../lib/go-auth-provider";
@@ -66,6 +68,7 @@ export function ScenarioPlayClient({
   const { focused: studyFocus, toggle: toggleStudyFocus } = useStudyFocusMode();
   const router = useRouter();
   const [scenario, setScenario] = useState<ScenarioData | null>(null);
+  useDocumentTitle(scenario ? (locale === "vi" ? scenario.titleVi : scenario.titleJa || scenario.titleVi) : null);
   const [loading, setLoading] = useState(true);
   const [currentStep, setCurrentStep] = useState(0);
   const [selectedChoice, setSelectedChoice] = useState<string | null>(null);

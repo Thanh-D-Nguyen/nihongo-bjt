@@ -3198,5 +3198,9 @@
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDescription": "Trang này không tồn tại. Chọn liên kết bên dưới để tiếp tục học.",
     "notFoundMetaTitle": "Không tìm thấy trang — Kiokoto"
+  },
+  "seo": {
+    "description": "Học tiếng Nhật thương mại và luyện thi BJT: lộ trình J5 đến J1, thẻ ghi nhớ, đề thi thử và tin tức NHK dễ đọc.",
+    "ogLocale": "vi_VN"
   }
 }
