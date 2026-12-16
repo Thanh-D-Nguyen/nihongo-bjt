@@ -1,0 +1,217 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "CI-456",
+  "title": "Let CI replay RED for database/scripts seed generators",
+  "start_head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "CI lifecycle on PR 21 (head 952f804) fails: LESSON-455 red is required but the task changes no revertible production file, because database/** has replay_revert false",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "pathRule classifies database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts as a production, replay-revertible path that still requires the DATABASE class"
+      },
+      {
+        "id": "AC2",
+        "text": "packages/database/prisma/schema.prisma, migrations and database/admin-audit-repository.ts keep kind database with replay_revert false, and schema_only still rejects executable database files"
+      },
+      {
+        "id": "AC3",
+        "text": "Tests under database/scripts stay kind test (not production)"
+      },
+      {
+        "id": "AC4",
+        "text": "replay --ci on the PR 21 range reproduces LESSON-455 RED against base and GREEN on head"
+      }
+    ],
+    "expected_behavior": "database/scripts/** executable seed and generator code is revertible in CI replay, so its RED/GREEN is re-run; Prisma schema, migrations and other database/** files keep replay_revert false",
+    "observed_behavior": "replay --ci reports 'red is required but the task changes no revertible production file — a RED cannot be demonstrated' for a bugfix whose production files are all under database/scripts/**",
+    "rollback_plan": "Revert the CI-456 commit; database/scripts/** goes back to the database path rule"
+  },
+  "classification": {
+    "classes": [
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/policy.test.ts",
+      "test": "path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not",
+      "expect": "expected false to be true"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T07:59:09.910Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T07:59:10.123Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T07:59:10.325Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T07:59:27.543Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T07:59:36.636Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-16T08:02:05.276Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T08:10:36.814Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T08:10:37.328Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T07:59:24.216Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/policy.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/policy.test.ts::path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not",
+          "outcome": "FAIL",
+          "excerpt": "expected false to be true // Object.is equality",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"replay_revert\""
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/policy.test.ts::path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not": "replay_revert"
+      },
+      "fingerprint": "2710e72453f80b752d3a01bfb39643d775147e4c6139e3af8f6c1b3beb8a1cb7"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T07:59:27.331Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/policy.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/policy.test.ts::path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not",
+          "outcome": "FAIL",
+          "excerpt": "expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/policy.test.ts::path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not": "expected false to be true"
+      },
+      "fingerprint": "2710e72453f80b752d3a01bfb39643d775147e4c6139e3af8f6c1b3beb8a1cb7"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T07:59:36.324Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/policy.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/policy.test.ts::path rules > database/scripts generators are replay-revertible; schema, migrations and other database code are not",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e959f9cf53c4b8a78c80eff73ba5bc35728da03125652fcf7429580eb8a07dc6"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T08:02:05.000Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 287,
+        "executed": 287,
+        "passed": 287,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "e959f9cf53c4b8a78c80eff73ba5bc35728da03125652fcf7429580eb8a07dc6"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T08:10:36.548Z",
+      "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "independent-subagent",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "3493f876d771f8e70118772122279d2dbe4c0f181b369475f4f5b2865c5924fb",
+      "attested": true,
+      "fingerprint": "e959f9cf53c4b8a78c80eff73ba5bc35728da03125652fcf7429580eb8a07dc6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T08:10:37.320Z",
+    "head": "952f8044522eedda59d4a6c813b9d4d61648bde6",
+    "fingerprint": "e959f9cf53c4b8a78c80eff73ba5bc35728da03125652fcf7429580eb8a07dc6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_harness": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "docs/engineering/engineering-policy.json": "a73b23677f075dd1be54284419d8af6bd80a9bd0",
+      "scripts/quality/harness/policy.test.ts": "b68108e433fb9ce3057c0885d0cd98d7a1513c95"
+    }
+  }
+}
