@@ -325,6 +325,17 @@ const PHRASE_TYPES = new Set<ActivityType>([
   "error_correction"
 ]);
 
+/**
+ * In a lesson (five questions on five lines) a question that gives a line's meaning would
+ * also answer a later question on that line, so a lesson uses each line once in all of these.
+ * Reviews and checkpoints come after the lessons have explained every line.
+ */
+const LESSON_LINE_TYPES = new Set<ActivityType>([
+  ...PHRASE_TYPES,
+  "reading_comprehension",
+  "speaker_intent"
+]);
+
 const GAP_TYPES = new Set<ActivityType>([
   "best_expression",
   "fill_phrase",
@@ -372,6 +383,11 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   let inUnit = new Set<string>();
   let gapInUnit = new Set<number>();
   let unitKind: UnitType = "lesson";
+  // Relaxed to PHRASE_TYPES for a lesson question only when the strict rule leaves it no new
+  // question, so a lesson never falls back to repeating one.
+  let strictLines = true;
+  const usesLine = (type: ActivityType) =>
+    (unitKind === "lesson" && strictLines ? LESSON_LINE_TYPES : PHRASE_TYPES).has(type);
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
@@ -428,7 +444,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
     );
     // One line is the answer to at most one production question per lesson or review; in a
     // checkpoint (ten questions on five lines) a line may come back once.
-    const ordered = PHRASE_TYPES.has(type)
+    const ordered = usesLine(type)
       ? [
           ...fresh.filter((candidate) => !gapInUnit.has(candidate)),
           ...(unitKind === "checkpoint"
@@ -460,7 +476,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       if (type === "sentence_order") continue;
       for (const focusIndex of candidatesFor(type, preferred)) {
         if (inUnit.has(`${type}:${focusIndex}`)) continue;
-        if (PHRASE_TYPES.has(type) && gapInUnit.has(focusIndex)) continue;
+        if (usesLine(type) && gapInUnit.has(focusIndex)) continue;
         const variant = [1, 2, 3, 4].find(
           (candidate) =>
             !shown.has(choiceKey(type, focusIndex, candidate)) &&
@@ -504,15 +520,20 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
           ACTIVITY_TYPES[(ACTIVITY_TYPES.indexOf(scheduled) + step) % ACTIVITY_TYPES.length]!
       );
       let plan: ActivityPlan | null = null;
-      for (const type of rotation) {
-        plan = freshPlan(type, preferred);
+      for (const strict of [true, false]) {
+        strictLines = strict;
+        for (const type of rotation) {
+          // An unscheduled order question is a last choice, after the relaxed pass.
+          if (strict && type === "sentence_order" && type !== scheduled) continue;
+          plan = freshPlan(type, preferred);
+          if (plan) break;
+        }
         if (plan) break;
       }
+      strictLines = true;
       plan ??= repeatPlan(rotation, preferred);
       if (plan.type !== "sentence_order") inUnit.add(`${plan.type}:${plan.focusIndex}`);
-      // An error correction's explanation gives its line, so it uses the line up too.
-      if (GAP_TYPES.has(plan.type) || plan.type === "error_correction")
-        gapInUnit.add(plan.focusIndex);
+      if (usesLine(plan.type)) gapInUnit.add(plan.focusIndex);
       unitPlans.push(plan);
     }
     plans.push(unitPlans);
