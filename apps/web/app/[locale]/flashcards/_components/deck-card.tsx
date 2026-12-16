@@ -46,8 +46,21 @@ export function deckDisplayTitle(d: DeckApiRow, locale: string) {
   return locale === "ja" && d.titleJa ? d.titleJa : d.titleVi;
 }
 
+const INTERNAL_DESC_MARKER = /^[a-z][a-z0-9-]*:[^\s]+$/;
+
+function cleanDeckDesc(desc: string | null | undefined) {
+  const text = desc?.trim();
+  if (!text || INTERNAL_DESC_MARKER.test(text)) return null;
+  return text;
+}
+
 export function deckDisplayDesc(d: DeckApiRow, locale: string) {
-  return locale === "ja" && d.descriptionJa ? d.descriptionJa : d.descriptionVi;
+  const ja = cleanDeckDesc(d.descriptionJa);
+  if (locale === "ja" && ja) return ja;
+  // System decks only carry a Vietnamese description, so only show it to
+  // Vietnamese readers. A learner's own deck keeps the text they wrote.
+  if (locale !== "vi" && !d.ownerUserId) return null;
+  return cleanDeckDesc(d.descriptionVi);
 }
 
 export function deckCardCount(d: DeckApiRow) {
@@ -124,17 +137,13 @@ export function DeckCard({
 
   const metaInner = (
     <>
-      <span className="tabular-nums">
-        {`${n} ${labels.cards}`}
-      </span>
+      <span className="tabular-nums">{`${n} ${labels.cards}`}</span>
       <span aria-hidden>·</span>
       <span>{statusLabel}</span>
       {dateStr ? (
         <>
           <span aria-hidden>·</span>
-          <span>
-            {`${dateLabel}: ${dateStr}`}
-          </span>
+          <span>{`${dateLabel}: ${dateStr}`}</span>
         </>
       ) : null}
     </>

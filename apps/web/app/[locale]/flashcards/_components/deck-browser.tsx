@@ -16,6 +16,7 @@ import { learnerApiFetch } from "../../../../lib/learner-api";
 import { DeckComposerPanel, type DeckComposerLabels } from "./deck-composer-panel";
 import { DeckCard } from "./deck-card";
 import { DeckGrid } from "./deck-grid";
+import { DeckOverflowMenu } from "./deck-overflow-menu";
 import type { DeckApiRow } from "./deck-types";
 
 export type LibraryDeckFilter = "my" | "public" | "recent";
@@ -103,6 +104,12 @@ export type DeckLabels = DeckComposerLabels & {
   deleteOwnedDeckConfirmTitle: string;
   deleteOwnedDeckDeleting: string;
   deleteOwnedDeckError: string;
+  moreActions: string;
+  shareCopied: string;
+  shareCopyLink: string;
+  shareCreating: string;
+  shareDeck: string;
+  shareDisable: string;
   editDeck: string;
   editDeckTitle: string;
   empty: string;
@@ -220,7 +227,9 @@ export function DeckBrowser({
         const remainingParams = new URLSearchParams(searchParams.toString());
         remainingParams.delete("cloneToken");
         const remainingQuery = remainingParams.toString();
-        router.replace(remainingQuery ? `${pathname}?${remainingQuery}` : pathname, { scroll: false });
+        router.replace(remainingQuery ? `${pathname}?${remainingQuery}` : pathname, {
+          scroll: false
+        });
         setCloneResult({ newDeckId: data.id, cardCount: data.cardCount });
         void loadDecks();
       })
@@ -361,7 +370,6 @@ export function DeckBrowser({
         >
           <div>
             <h2 className="text-lg font-bold text-ink">{sectionTitle}</h2>
-            <p className="text-xs font-semibold text-muted">{labels.subtitle}</p>
           </div>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
             <TabsList className="col-span-2" role="group">
@@ -438,18 +446,16 @@ export function DeckBrowser({
                   href={`/${locale}/flashcards/decks/${d.id}`}
                   insideFooter={
                     isOwner ? (
-                      <button
-                        aria-label={labels.deleteOwnedDeckAria}
-                        className="inline-flex min-h-11 shrink-0 items-center justify-center rounded-lg border border-ink/15 bg-surface px-3 text-xs font-bold text-muted outline-none ring-offset-2 hover:border-sakura/35 hover:text-sakura focus-visible:ring-2 focus-visible:ring-accent"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          e.stopPropagation();
-                          setPendingDeleteDeck(d);
-                        }}
-                        type="button"
-                      >
-                        {labels.deleteOwnedDeck}
-                      </button>
+                      <DeckOverflowMenu
+                        actions={[
+                          {
+                            danger: true,
+                            label: labels.deleteOwnedDeck,
+                            onSelect: () => setPendingDeleteDeck(d)
+                          }
+                        ]}
+                        label={labels.moreActions}
+                      />
                     ) : undefined
                   }
                   labels={deckCardLabels}

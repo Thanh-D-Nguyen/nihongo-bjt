@@ -244,7 +244,9 @@ export function DeckStudySession({
   const total = activeCards.length;
   const safeIndex = total === 0 ? 0 : Math.min(Math.max(0, index), total - 1);
   const current = total === 0 ? undefined : activeCards[safeIndex];
-  const primaryImageUrl = current?.primaryImage?.readUrl ? learnerMediaUrl(current.primaryImage.readUrl) : null;
+  const primaryImageUrl = current?.primaryImage?.readUrl
+    ? learnerMediaUrl(current.primaryImage.readUrl)
+    : null;
   const primaryAudioUrl = current?.primaryAudio?.readUrl ?? null;
   const currentCanSpeak = Boolean(current?.frontText);
   const showCardImage = Boolean(primaryImageUrl && imagesVisible);
@@ -255,11 +257,16 @@ export function DeckStudySession({
     return generateQuizOptions(current, cards);
   }, [mode, current, cards]);
 
-  // Switch mode handler
+  // Switching mode keeps the card being looked at, in the same place, so the counter and the
+  // card never disagree (report #71).
+  const currentIdRef = useRef<string | null>(null);
+  currentIdRef.current = current?.id ?? null;
+  const safeIndexRef = useRef(0);
+  safeIndexRef.current = safeIndex;
   const switchMode = useCallback(
     (m: StudyMode) => {
+      const keepId = currentIdRef.current;
       setMode(m);
-      setIndex(0);
       setFlipped(false);
       setCompleted(false);
       setQuizSelected(null);
@@ -267,7 +274,15 @@ export function DeckStudySession({
       setQuizTotalCount(0);
       setCardAnim("enter");
       if (m === "shuffle" || m === "quiz") {
-        setShuffledCards(shuffleArr(cards));
+        const position = safeIndexRef.current;
+        const shuffled = shuffleArr(cards.filter((card) => card.id !== keepId));
+        const kept = cards.find((card) => card.id === keepId);
+        if (kept) shuffled.splice(Math.min(position, shuffled.length), 0, kept);
+        setShuffledCards(shuffled);
+        setIndex(kept ? Math.min(position, shuffled.length - 1) : 0);
+      } else {
+        const position = keepId ? cards.findIndex((card) => card.id === keepId) : -1;
+        setIndex(position >= 0 ? position : 0);
       }
     },
     [cards]
@@ -384,6 +399,20 @@ export function DeckStudySession({
     [bumpStreak, goNext]
   );
 
+  const quizAdvanceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(
+    () => () => {
+      if (quizAdvanceTimer.current) clearTimeout(quizAdvanceTimer.current);
+    },
+    []
+  );
+  const cancelQuizAdvance = useCallback(() => {
+    if (quizAdvanceTimer.current) {
+      clearTimeout(quizAdvanceTimer.current);
+      quizAdvanceTimer.current = null;
+    }
+  }, []);
+
   // Quiz answer handler
   const handleQuizAnswer = useCallback(
     (opt: string) => {
@@ -392,8 +421,10 @@ export function DeckStudySession({
       const isCorrect = opt === current.backText;
       setQuizTotalCount((c) => c + 1);
       if (isCorrect) setQuizCorrectCount((c) => c + 1);
-      // Auto-advance after delay
-      setTimeout(() => {
+      // Auto-advance after delay (cancelled if the learner moves on with the buttons)
+      if (quizAdvanceTimer.current) clearTimeout(quizAdvanceTimer.current);
+      quizAdvanceTimer.current = setTimeout(() => {
+        quizAdvanceTimer.current = null;
         goNext();
       }, 1200);
     },
@@ -509,6 +540,39 @@ export function DeckStudySession({
     .replace("{total}", String(total));
   const progressPct = total > 0 ? (displayIndex / total) * 100 : 0;
   const atStart = safeIndex <= 0;
+  // Previous / next stay available in every mode, quiz included (report #72).
+  const navigation = (
+    <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mt-4 flex items-stretch justify-between gap-2 rounded-2xl border border-ink/10 bg-paper/95 p-2 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.55)] backdrop-blur sm:static sm:mt-5 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
+      <button
+        className="inline-flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/15 bg-surface px-3 text-sm font-bold text-ink outline-none ring-offset-2 transition-colors hover:border-ink/25 hover:bg-white focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-35 sm:min-w-[8rem] sm:flex-none"
+        disabled={atStart}
+        onClick={() => {
+          cancelQuizAdvance();
+          goPrev();
+        }}
+        type="button"
+      >
+        <span aria-hidden className="text-xs">
+          ←
+        </span>{" "}
+        {labels.deckStudyPrev}
+      </button>
+      <button
+        className="inline-flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-bold text-surface outline-none ring-offset-2 transition-colors hover:bg-ink/90 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-35 sm:min-w-[8rem] sm:flex-none"
+        onClick={() => {
+          cancelQuizAdvance();
+          goNext();
+        }}
+        type="button"
+      >
+        {labels.deckStudyNext}{" "}
+        <span aria-hidden className="text-xs">
+          →
+        </span>
+      </button>
+    </div>
+  );
+
   const examples = current.examples ?? [];
   const normalizedFilter = exampleFilter.trim().toLowerCase();
   const filteredExamples = normalizedFilter
@@ -625,11 +689,15 @@ export function DeckStudySession({
                 onClick={() => setReadingVisible((value) => !value)}
               />
               <ToolButton
-                active={imagesVisible}
+                active={imagesVisible && deckHasImages}
                 ariaPressed
                 disabled={!deckHasImages}
-                icon={imagesVisible ? <ImageIcon /> : <ImageOffIcon />}
-                label={imagesVisible ? labels.deckStudyHideImages : labels.deckStudyShowImages}
+                icon={imagesVisible && deckHasImages ? <ImageIcon /> : <ImageOffIcon />}
+                label={
+                  imagesVisible && deckHasImages
+                    ? labels.deckStudyHideImages
+                    : labels.deckStudyShowImages
+                }
                 onClick={() => setImagesVisible((value) => !value)}
               />
             </div>
@@ -717,6 +785,7 @@ export function DeckStudySession({
                 </p>
               ) : null}
             </div>
+            <div className="mt-4">{navigation}</div>
           </div>
         ) : (
           /* ── Flip/Shuffle mode: 3D card with animations ── */
@@ -832,13 +901,32 @@ export function DeckStudySession({
                             >
                               {current.frontText}
                             </p>
+                            {/* The back is the answer side: the reading is part of it (report #73). */}
                             {current.reading && hasJapanese(current.frontText) ? (
                               <ReadingReveal
                                 compact
                                 reading={current.reading}
                                 revealLabel={labels.deckStudyTapToRevealReading}
-                                visible={readingVisible}
+                                visible
                               />
+                            ) : null}
+                            {examples[0] ? (
+                              <div
+                                className="mt-3 border-t border-[var(--flashcard-border)] pt-3"
+                                data-back-example=""
+                              >
+                                <p
+                                  className="flashcard-study-reference jp-text font-semibold text-[var(--flashcard-foreground)]"
+                                  lang="ja"
+                                >
+                                  {examples[0].japaneseText}
+                                </p>
+                                {examples[0].translationVi ? (
+                                  <p className="flashcard-theme-muted mt-1 text-sm">
+                                    {examples[0].translationVi}
+                                  </p>
+                                ) : null}
+                              </div>
                             ) : null}
                           </div>
                         </div>
@@ -929,29 +1017,7 @@ export function DeckStudySession({
               </p>
             ) : null}
 
-            <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-20 mt-4 flex items-stretch justify-between gap-2 rounded-2xl border border-ink/10 bg-paper/95 p-2 shadow-[0_12px_32px_-18px_rgba(15,23,42,0.55)] backdrop-blur sm:static sm:mt-5 sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none sm:backdrop-blur-none">
-              <button
-                className="inline-flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl border border-ink/15 bg-surface px-3 text-sm font-bold text-ink outline-none ring-offset-2 transition-colors hover:border-ink/25 hover:bg-white focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-35 sm:min-w-[8rem] sm:flex-none"
-                disabled={atStart}
-                onClick={goPrev}
-                type="button"
-              >
-                <span aria-hidden className="text-xs">
-                  ←
-                </span>{" "}
-                {labels.deckStudyPrev}
-              </button>
-              <button
-                className="inline-flex min-h-[3rem] min-w-0 flex-1 items-center justify-center gap-1.5 rounded-xl bg-ink px-3 text-sm font-bold text-surface outline-none ring-offset-2 transition-colors hover:bg-ink/90 active:scale-[0.98] motion-reduce:active:scale-100 focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-35 sm:min-w-[8rem] sm:flex-none"
-                onClick={goNext}
-                type="button"
-              >
-                {labels.deckStudyNext}{" "}
-                <span aria-hidden className="text-xs">
-                  →
-                </span>
-              </button>
-            </div>
+            {navigation}
           </div>
         )}
 
@@ -967,8 +1033,8 @@ export function DeckStudySession({
               {labels.exampleManage}
             </p>
             <h3 className="mt-1 text-base font-bold text-ink">
-              {labels.exampleHeading}
-              <span className="ml-2 rounded-full bg-paper px-2 py-0.5 text-xs font-black tabular-nums text-muted">
+              {labels.exampleHeading}{" "}
+              <span className="ml-1 rounded-full bg-paper px-2 py-0.5 text-xs font-black tabular-nums text-muted">
                 {examples.length}
               </span>
             </h3>
@@ -1101,10 +1167,11 @@ function ToolButton({
   return (
     <button
       aria-label={label}
-      aria-pressed={ariaPressed ? Boolean(active) : undefined}
+      aria-pressed={ariaPressed ? Boolean(active && !disabled) : undefined}
       className={cn(
-        "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold text-ink outline-none ring-offset-2 transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:opacity-35 motion-safe:active:scale-[0.96]",
-        active
+        "inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold text-ink outline-none ring-offset-2 transition-[background-color,border-color,color,box-shadow,transform] duration-200 ease-out focus-visible:ring-2 focus-visible:ring-accent disabled:pointer-events-none disabled:border-dashed disabled:text-muted disabled:opacity-50 motion-safe:active:scale-[0.96]",
+        // A locked button never looks switched on (report #81).
+        active && !disabled
           ? "border-accent/35 bg-accent-soft/70 shadow-sm"
           : "border-ink/10 bg-paper hover:bg-white"
       )}

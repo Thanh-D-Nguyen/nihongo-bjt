@@ -1,0 +1,309 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-465",
+  "title": "Deck study session and deck library fixes from the kiokoto test report",
+  "start_head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Deck study mode loses the current card when switching to quiz, quiz mode has no previous/next buttons, the back face hides the reading and examples, the example count runs into its heading, the locked image toggle looks switched on, the remove deck button sits next to study actions, internal markers and Vietnamese system descriptions show as deck descriptions, share buttons and example labels are hard-coded or in English, the library tab title says review, and the library header repeats its title, description and review button.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Vitest targets in deck-study-session.report-fixes and deck-library.report-fixes fail on the base code and pass after the change; frontend suite passes."
+      }
+    ],
+    "expected_behavior": "The study session keeps the current card when switching modes, quiz mode keeps previous/next, the back shows reading and an example, counts are spaced, a locked image toggle reads as off, deck removal sits in a more-actions menu with confirmation, internal markers and untranslated system descriptions are hidden, strings come from messages in vi/en/ja with デッキ only, the library has its own tab title and one header with one review button.",
+    "observed_behavior": "Report #68, #69, #71-#76, #78-#81, #145: switching to quiz jumps to another card; no navigation in quiz; 'nhk-article:livedoor:...' shown as description; 'Examples theo thẻ'; tab title 'Ôn tập thẻ đến hạn' on the library; two review buttons; セット and デッキ both used.",
+    "rollback_plan": "Revert the commit; changes are UI and message text only."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx",
+      "test": "DeckStudySession report fixes (WEB-465) > keeps the same card when switching to quiz mode (report #71)",
+      "expect": "商店"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx",
+      "test": "DeckStudySession report fixes (WEB-465) > keeps previous and next buttons in quiz mode after answering (report #72)",
+      "expect": "next button in quiz mode"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx",
+      "test": "DeckStudySession report fixes (WEB-465) > shows the reading and an example on the back (report #73)",
+      "expect": "明日の会議は十時からです。"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx",
+      "test": "DeckStudySession report fixes (WEB-465) > separates the example count from its heading (report #79)",
+      "expect": "exampleHeading 0"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx",
+      "test": "DeckStudySession report fixes (WEB-465) > does not show a locked image button as switched on (report #81)",
+      "expect": "image toggle offers to show images"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx",
+      "test": "Deck library report fixes (WEB-465) > hides internal markers used as a deck description (report #69)",
+      "expect": "nhk-article"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx",
+      "test": "Deck library report fixes (WEB-465) > does not show a system deck's Vietnamese description on the Japanese page (report #78)",
+      "expect": "Vietnamese system description shown on ja"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx",
+      "test": "Deck library report fixes (WEB-465) > keeps the remove action behind a more-actions menu on each owned deck (report #68)",
+      "expect": "remove button is visible"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T11:32:17.033Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T11:32:17.236Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T11:32:17.410Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:32:27.987Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:33:36.969Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T11:36:01.925Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T11:37:58.506Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T11:32:27.684Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps the same card when switching to quiz mode (report #71)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'deckStudyEyebrow↻deckStudyModeFlip⇄de…' to contain '商店'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps previous and next buttons in quiz mode after answering (report #72)",
+          "outcome": "FAIL",
+          "excerpt": "next button in quiz mode: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > shows the reading and an example on the back (report #73)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'deckStudyFaceBackcuộc họp会議かいぎ' to contain '明日の会議は十時からです。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > separates the example count from its heading (report #79)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'deckStudyEyebrow↻deckStudyModeFlip⇄de…' to contain 'exampleHeading 0'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > does not show a locked image button as switched on (report #81)",
+          "outcome": "FAIL",
+          "excerpt": "image toggle offers to show images when the deck has none: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > hides internal markers used as a deck description (report #69)",
+          "outcome": "FAIL",
+          "excerpt": "internal marker nhk-article shown as description: expected 'nhk-article:livedoor:32691506' to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > does not show a system deck's Vietnamese description on the Japanese page (report #78)",
+          "outcome": "FAIL",
+          "excerpt": "Vietnamese system description shown on ja: expected 'Bộ thẻ hệ thống' to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > keeps the remove action behind a more-actions menu on each owned deck (report #68)",
+          "outcome": "FAIL",
+          "excerpt": "remove button is visible without opening the more actions menu: expected true to be false // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps the same card when switching to quiz mode (report #71)": "商店",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps previous and next buttons in quiz mode after answering (report #72)": "next button in quiz mode",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > shows the reading and an example on the back (report #73)": "明日の会議は十時からです。",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > separates the example count from its heading (report #79)": "exampleHeading 0",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > does not show a locked image button as switched on (report #81)": "image toggle offers to show images",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > hides internal markers used as a deck description (report #69)": "nhk-article",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > does not show a system deck's Vietnamese description on the Japanese page (report #78)": "Vietnamese system description shown on ja",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > keeps the remove action behind a more-actions menu on each owned deck (report #68)": "remove button is visible"
+      },
+      "fingerprint": "e61e2d4250aa0a260598a57756431f777cdc46b217f7c75f336d800597bf39ba"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T11:33:35.708Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps the same card when switching to quiz mode (report #71)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > keeps previous and next buttons in quiz mode after answering (report #72)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > shows the reading and an example on the back (report #73)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > separates the example count from its heading (report #79)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx::DeckStudySession report fixes (WEB-465) > does not show a locked image button as switched on (report #81)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > hides internal markers used as a deck description (report #69)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > does not show a system deck's Vietnamese description on the Japanese page (report #78)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx::Deck library report fixes (WEB-465) > keeps the remove action behind a more-actions menu on each owned deck (report #68)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "07053815381106c234a68a826068a495c263d411ddf94731ca0b66a5b9681d82"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T11:36:00.503Z",
+      "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 852,
+        "executed": 852,
+        "passed": 852,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 949,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "07053815381106c234a68a826068a495c263d411ddf94731ca0b66a5b9681d82"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T11:37:58.499Z",
+    "head": "7c0fd9ab60048c7612e299dacb66fe1ed51e15d5",
+    "fingerprint": "07053815381106c234a68a826068a495c263d411ddf94731ca0b66a5b9681d82",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/flashcards/_components/deck-browser.tsx": "f2c67e2f6b67ddea69a61216c2ad199c66d12f2b",
+      "apps/web/app/[locale]/flashcards/_components/deck-card.tsx": "226be7e224028b55753c14ca1cc13b22fc74c2b7",
+      "apps/web/app/[locale]/flashcards/_components/deck-detail-client.tsx": "7cedb3ec8adfecf6d3109622e16af00537cd513f",
+      "apps/web/app/[locale]/flashcards/_components/deck-library.report-fixes.test.tsx": "2c165ec35d8df313f0f69faa91df25c433274954",
+      "apps/web/app/[locale]/flashcards/_components/deck-overflow-menu.tsx": "c0f8c5b424c1e564cbd27fe0b21e4fa4ce108936",
+      "apps/web/app/[locale]/flashcards/_components/deck-study-session.report-fixes.test.tsx": "87c50e7fa1589e3cd89805f2985ac8a6b69e5adb",
+      "apps/web/app/[locale]/flashcards/_components/deck-study-session.tsx": "22b567fee759a98660a2f39b65b0a6fa9706ff08",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.tsx": "e065ddf7927e9430816d4a1d38e32c226247f6b3",
+      "apps/web/app/[locale]/flashcards/page.tsx": "853f38a6f04202c0e85f6df7f0055da7628b5844",
+      "apps/web/messages/en.json": "e9ced8b0c34e4ecd3a9dfbb043092cc2e68a3ce0",
+      "apps/web/messages/ja.json": "9de6b20415038fdf334b2053c8f8aa374c92e686",
+      "apps/web/messages/vi.json": "549d46de6db6dd6ca25a445c1319008ba5213c45"
+    }
+  }
+}
