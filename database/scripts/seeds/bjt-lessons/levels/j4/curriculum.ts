@@ -7,8 +7,11 @@ export const J4_BLUEPRINT: LevelBlueprint = {
   difficulty: "elementary",
   register: "です／ます nhất quán, biết xin phép và xác nhận phạm vi công việc",
   speakerRoleJa: "若手社員",
+  speakerRoleVi: "Nhân viên trẻ",
   counterpartRoleJa: "主任",
+  counterpartRoleVi: "Tổ trưởng",
   acknowledgementJa: "承知しました。確認します。",
+  acknowledgementVi: "Tôi đã rõ. Tôi sẽ kiểm tra.",
   closingJa: "ご確認をお願いします。",
   weeks: [
     defineWeek({
@@ -396,9 +399,8 @@ export const J4_BLUEPRINT: LevelBlueprint = {
       themeJa: "予定の再調整",
       themeVi: "Điều chỉnh lại kế hoạch",
       objectiveVi: "Nêu xung đột lịch, xin đổi hẹn và xác nhận ảnh hưởng tới deadline.",
-      scenarioJa: "顧客訪問と社内研修が重なり、同僚と担当時間を入れ替えます。",
-      scenarioVi:
-        "Lịch thăm khách trùng đào tạo nội bộ nên hai đồng nghiệp đổi thời gian phụ trách.",
+      scenarioJa: "顧客から急な訪問の依頼があり、今週の予定を見直しています。",
+      scenarioVi: "Khách đề nghị một buổi thăm gấp nên nhân viên đang xem lại lịch tuần này.",
       problemVi: "đổi ca có thể làm chậm chuẩn bị tài liệu cho cuộc gặp.",
       desiredOutcomeVi:
         "hai người chốt lịch thay thế và ai chịu trách nhiệm chuẩn bị phần còn lại.",
@@ -452,8 +454,8 @@ export const J4_BLUEPRINT: LevelBlueprint = {
       themeJa: "ミスの一次報告",
       themeVi: "Báo cáo ban đầu về lỗi",
       objectiveVi: "Nêu lỗi, phạm vi ảnh hưởng, xử lý tạm và xin chỉ đạo.",
-      scenarioJa: "見積書に古い単価を入力し、送信直前に誤りへ気づきました。",
-      scenarioVi: "Bảng báo giá dùng đơn giá cũ và lỗi được phát hiện ngay trước khi gửi.",
+      scenarioJa: "見積書を見直していて、単価の誤りに気づきました。",
+      scenarioVi: "Khi xem lại bảng báo giá, nhân viên phát hiện đơn giá bị sai.",
       problemVi: "nếu gửi sẽ ảnh hưởng niềm tin, nhưng deadline trả báo giá sắp đến.",
       desiredOutcomeVi: "trưởng nhóm biết lỗi chưa ra ngoài và phê duyệt cách sửa nhanh.",
       vocabulary: [

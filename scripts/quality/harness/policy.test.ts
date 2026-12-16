@@ -37,6 +37,23 @@ describe("path rules", () => {
     expect(pathRule(policy, p).kind).toBe(kind);
   });
 
+  it("database/scripts generators are replay-revertible; schema, migrations and other database code are not", () => {
+    const gen = pathRule(policy, "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts");
+    expect(gen.production).toBe(true);
+    expect(gen.replay_revert).toBe(true);
+    expect(gen.requires_any).toEqual(["DATABASE"]);
+    expect(pathRule(policy, "database/scripts/seeds/bjt-lessons/report-regressions.test.ts").kind).toBe("test");
+    for (const p of [
+      "packages/database/prisma/schema.prisma",
+      "packages/database/prisma/migrations/1_x/migration.sql",
+      "apps/api-go/internal/postgres/migrations/001.sql",
+      "database/admin-audit-repository.ts"
+    ]) {
+      expect(pathRule(policy, p).kind).toBe("database");
+      expect(pathRule(policy, p).replay_revert).toBe(false);
+    }
+  });
+
   it("volatile build artifacts rewritten by the gates never need a task", () => {
     expect(needsTask(policy, "apps/web/tsconfig.tsbuildinfo")).toBe(false);
     expect(needsTask(policy, "apps/admin/next-env.d.ts")).toBe(false);

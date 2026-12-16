@@ -7,8 +7,12 @@ export const J1_BLUEPRINT: LevelBlueprint = {
   difficulty: "advanced",
   register: "ẩn ý, quyền lực, kính ngữ đối ngoại và lập luận dựa trên rủi ro/giá trị",
   speakerRoleJa: "部長代理",
+  speakerRoleVi: "Phó trưởng phòng",
   counterpartRoleJa: "執行役員",
+  counterpartRoleVi: "Giám đốc điều hành",
   acknowledgementJa: "承知いたしました。論点とリスクを整理したうえで、判断材料をご提示します。",
+  acknowledgementVi:
+    "Tôi đã rõ. Sau khi sắp xếp các luận điểm và rủi ro, tôi sẽ trình căn cứ để quyết định.",
   closingJa: "何とぞご高配を賜りますようお願い申し上げます。",
   weeks: [
     defineWeek({

@@ -61,6 +61,11 @@ export interface FocusSeed {
   meaningVi: string;
   intentVi: string;
   nuanceVi: string;
+  /** Natural reply from the other person in the scene, when the curriculum provides one. */
+  replyJa?: string;
+  replyVi?: string;
+  /** Who says the focus line. Defaults to the learner ("speaker"). */
+  saidBy?: "speaker" | "counterpart";
 }
 
 export interface WeekSeed {
@@ -79,6 +84,9 @@ export interface WeekSeed {
   vocabulary: VocabularySeed[];
   grammar: GrammarSeed[];
   focuses: FocusSeed[];
+  /** Overrides the blueprint counterpart when the week talks to someone else (a caller, a customer). */
+  counterpartRoleJa?: string;
+  counterpartRoleVi?: string;
 }
 
 export interface LevelBlueprint {
@@ -92,8 +100,11 @@ export interface LevelBlueprint {
     | "executive";
   register: string;
   speakerRoleJa: string;
+  speakerRoleVi: string;
   counterpartRoleJa: string;
+  counterpartRoleVi: string;
   acknowledgementJa: string;
+  acknowledgementVi: string;
   closingJa: string;
   weeks: WeekSeed[];
 }

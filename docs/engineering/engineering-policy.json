@@ -646,6 +646,17 @@
       "replay_revert": false
     },
     {
+      "kind": "database_script",
+      "globs": [
+        "database/scripts/**"
+      ],
+      "requires_any": [
+        "DATABASE"
+      ],
+      "production": true,
+      "replay_revert": true
+    },
+    {
       "kind": "database",
       "globs": [
         "packages/database/prisma/**",
