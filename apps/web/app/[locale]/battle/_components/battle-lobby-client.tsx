@@ -15,6 +15,7 @@ import {
   localizeDifficulty,
   localizeVocab,
   personaLabel,
+  sortBotsByDifficulty,
   styleFor,
   type BattleBotStageProfile,
   type BattlePageLabels
@@ -101,7 +102,7 @@ function BotDrillSelector({
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-black text-ink">{labels.chooseArena}</h2>
           <span className="rounded-full border border-leaf/20 bg-leaf/10 px-2.5 py-0.5 text-[11px] font-black text-leaf">
-            {labels.lobbyOnline.replace("{count}", String(botChoices.length))}
+            {(labels.botCount ?? "{count} bots").replace("{count}", String(botChoices.length))}
           </span>
         </div>
         <p className="mt-1.5 text-xs font-semibold text-muted">
@@ -125,7 +126,7 @@ function BotDrillSelector({
       ) : null}
 
       <div className="space-y-2 p-3">
-        {botChoices.map((bot) => {
+        {sortBotsByDifficulty(botChoices).map((bot) => {
           const selected = bot.key === botKey;
           const style = styleFor(bot.styleToken);
           return (
@@ -167,6 +168,7 @@ function BotDrillSelector({
                 </span>
               </span>
               <span
+                title={labels.botAccuracyHint}
                 className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-black tabular-nums ${
                   selected
                     ? "border-accent/25 bg-accent/10 text-accent"
@@ -174,7 +176,7 @@ function BotDrillSelector({
                 }`}
               >
                 <span className={`h-1.5 w-1.5 rounded-full ${style.accent}`} aria-hidden />
-                {bot.accuracyPct ?? "--"}%
+                {(labels.botAccuracyShort ?? "{pct}% correct").replace("{pct}", String(bot.accuracyPct ?? "--"))}
               </span>
             </button>
           );
@@ -301,6 +303,18 @@ export function BattleLobbyClient() {
   }, []);
 
   const liveStatus = socketConnected ? labels.lobbyConnectionOnline : labels.lobbyConnectionOffline;
+
+  // A browser or network that blocks realtime used to leave the start button
+  // locked with no explanation. After a short wait, say so plainly (report #118).
+  const [realtimeStuck, setRealtimeStuck] = useState(false);
+  useEffect(() => {
+    if (socketConnected) {
+      setRealtimeStuck(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setRealtimeStuck(true), 8000);
+    return () => clearTimeout(timer);
+  }, [socketConnected]);
   const startDisabled = !userId || !socketConnected || botChoicesLoading;
   const startBusy = status === labels.connecting;
   const pvpMatchInProgress = battleMode === "pvp" && isMatchUiActive;
@@ -354,7 +368,7 @@ export function BattleLobbyClient() {
       <PageHeader
         eyebrow={labels.eyebrow}
         title={labels.title}
-        description={labels.pickBot}
+        description={labels.subtitle}
         actions={
           <Badge className="min-h-9 gap-2 px-3 shadow-sm">
             <span className={`h-2.5 w-2.5 rounded-full ring-2 ${socketConnected ? "bg-leaf ring-leaf/20" : "bg-amber ring-amber/20"}`} />
@@ -362,6 +376,24 @@ export function BattleLobbyClient() {
           </Badge>
         }
       />
+
+      {realtimeStuck && !socketConnected ? (
+        <div
+          className="mt-4 flex flex-col gap-2 rounded-2xl border border-amber/30 bg-amber/10 px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
+          role="alert"
+        >
+          <p className="text-sm font-bold text-ink">
+            {labels.realtimeUnavailable ?? "Could not reach the match server. Check your network or turn off blockers, then try again."}
+          </p>
+          <button
+            className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-xl bg-ink px-4 text-sm font-bold text-surface hover:bg-ink/90"
+            onClick={() => window.location.reload()}
+            type="button"
+          >
+            {labels.realtimeRetry ?? "Try again"}
+          </button>
+        </div>
+      ) : null}
 
       {isMatchUiActive ? (
         <div className="mt-4 flex flex-col gap-2 rounded-2xl border border-accent/25 bg-accent/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">

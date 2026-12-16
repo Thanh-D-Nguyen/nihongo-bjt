@@ -13,7 +13,11 @@ export interface PushBannerLabels {
 
 const DISMISS_KEY = "push_prompt_dismissed";
 
-export function PushPromptBanner({ labels }: { labels: PushBannerLabels }) {
+/**
+ * Asks for notifications only once the learner has finished some study, so a
+ * newcomer's first screen is not a permission prompt (report #52).
+ */
+export function PushPromptBanner({ hasStudied = false, labels }: { hasStudied?: boolean; labels: PushBannerLabels }) {
   const { userId } = useGoAuth();
   const { isSubscribed, isSupported, loading, subscribe } = usePushSubscription(userId);
   const [dismissed, setDismissed] = useState(true); // start hidden
@@ -39,7 +43,7 @@ export function PushPromptBanner({ labels }: { labels: PushBannerLabels }) {
     }
   }, [subscribe, dismiss]);
 
-  if (!userId || loading || !isSupported || isSubscribed || dismissed) return null;
+  if (!hasStudied || !userId || loading || !isSupported || isSubscribed || dismissed) return null;
 
   return (
     <div className="flex items-center justify-between gap-3 rounded-xl border border-accent/20 bg-accent/5 px-4 py-3">

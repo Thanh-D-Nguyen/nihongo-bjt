@@ -185,7 +185,7 @@
         "SRS_QUEUE_BACKLOG": "Hàng đợi ôn đang dài ({count} thẻ) — ưu tiên phiên ôn ngắn."
       },
       "secondaryLabel": "Gợi ý khác",
-      "subtitle": "Bot đồng hành có thể xuất hiện ở mọi trang để nhắc luyện tập, mở battle nhanh và giữ mạch học.",
+      "subtitle": "Bot đồng hành có thể xuất hiện ở mọi trang để nhắc luyện tập, mở trận đấu trí nhanh và giữ mạch học.",
       "title": "Bot đồng hành",
       "messagesEmpty": "Chưa có tin nhắn",
       "tipSectionLabel": "Mẹo hôm nay",
@@ -218,7 +218,7 @@
     "ariaLabel": "Chế độ luyện thi",
     "quizTab": "Thi thử & Đề BJT",
     "exercisesTab": "Bài tập kỹ năng nhanh",
-    "battleLink": "Đấu phản xạ cùng Bot →"
+    "battleLink": "Đấu trí BJT →"
   },
   "studyTracks": {
     "ariaLabel": "Lộ trình học tập",
@@ -280,7 +280,7 @@
       "reviewTitle": "Ôn {count} thẻ đến hạn",
       "reviewEmptyTitle": "Hàng đợi ôn tập đã gọn",
       "reviewSub": "Chưa có thẻ đến hạn",
-      "reviewSubWithCount": "~8 phút · giữ trí nhớ dài hạn",
+      "reviewSubWithCount": "Phiên này {session} thẻ · khoảng {minutes} phút",
       "remediationTitle": "Sửa lỗi gần đây",
       "remediationSub": "Biến lỗi sai thành câu luyện",
       "mistakeReviewTitle": "Ôn lỗi sai BJT",
@@ -308,7 +308,14 @@
       "weakAreasSubtitle": "Kỹ năng cần cải thiện",
       "readinessTitle": "Sẵn sàng thi thử",
       "readinessSubtitle": "Dựa trên kết quả gần đây",
-      "readinessCta": "Thi thử ngay"
+      "readinessCta": "Thi thử ngay",
+      "readinessNoRecent": "Chưa làm bài trong 7 ngày",
+      "dailyPhraseMeanings": {
+        "おはようございます": "Chào buổi sáng, dùng tới khoảng 10–11 giờ, cả với đồng nghiệp lẫn khách.",
+        "こんにちは": "Chào ban ngày, dùng với khách hoặc người ngoài công ty; với đồng nghiệp thường nói お疲れさまです.",
+        "お疲れさまです": "Chào đồng nghiệp cuối ngày làm việc hoặc khi gặp nhau trong công ty.",
+        "こんばんは": "Chào buổi tối, dùng với người ngoài công ty sau giờ làm."
+      }
     },
     "readingStripTitle": "Đọc nhanh NHK Easy",
     "readingStripSub": "Giữ phản xạ đọc tiếng Nhật mỗi ngày với tối đa 3 bản tin ngắn.",
@@ -1293,7 +1300,7 @@
     "finalScore": "Tỉ số cuối",
     "lobbyConnectionOffline": "Đang kết nối lại",
     "lobbyConnectionOnline": "Đã kết nối",
-    "lobbyTitle": "Phòng battle global",
+    "lobbyTitle": "Phòng đấu chung",
     "lobbySubtitle": "Chat cùng người học khác, gọi bot luyện nhanh hoặc gửi lời thách đấu nhẹ nhàng.",
     "matchActiveBanner": "Bạn đang có trận chưa kết thúc.",
     "enterActiveMatch": "Vào sàn đấu",
@@ -1303,7 +1310,7 @@
     "lobbyOnline": "{count} online",
     "lobbyOpenRoster": "Mở danh sách bot và người online",
     "lobbyCloseRoster": "Đóng",
-    "lobbyMessagePlaceholder": "Nhắn vào phòng battle…",
+    "lobbyMessagePlaceholder": "Nhắn vào phòng đấu…",
     "lobbySend": "Gửi",
     "lobbyEmpty": "Chưa có tin nhắn nào. Hãy mở màn bằng một câu chào hoặc rủ luyện BJT.",
     "lobbyChatTimeLabel": "{time}",
@@ -1327,8 +1334,8 @@
     "statsMilestoneSteady60": "Phong độ ổn (≥60% sau 5 trận)",
     "statsLoadError": "Chưa tải được thành tích. Thử tải lại trang.",
     "statsRefreshHint": "Cập nhật sau mỗi trận hoàn thành.",
-    "leaderboardHeading": "Bảng xếp hạng battle",
-    "leaderboardSubtitle": "Xếp theo số trận thắng; cùng điểm thì ưu tiên điểm trung bình mỗi trận.",
+    "leaderboardHeading": "Bảng xếp hạng đấu",
+    "leaderboardSubtitle": "Xếp theo số trận thắng; bằng số trận thắng thì xếp theo điểm trung bình mỗi trận.",
     "leaderboardWindow30d": "30 ngày",
     "leaderboardWindow90d": "90 ngày",
     "leaderboardWindowAll": "Mọi thời điểm",
@@ -1343,7 +1350,7 @@
     "leaderboardYourRank": "Bạn đang hạng {rank} trong tổng {total} người có thành tích.",
     "leaderboardEmpty": "Chưa có dữ liệu xếp hạng trong khung thời gian này. Hãy hoàn thành vài trận để vào bảng!",
     "leaderboardLoadError": "Chưa tải được bảng xếp hạng.",
-    "leaderboardFoldTitle": "Bảng xếp hạng battle — chạm để mở",
+    "leaderboardFoldTitle": "Bảng xếp hạng đấu — chạm để mở",
     "popoverStatsHeading": "Thành tích sàn đấu",
     "popoverStatsLoading": "Đang tải…",
     "popoverStatsCouldNotLoad": "Không tải được thống kê.",
@@ -1414,7 +1421,7 @@
     "start": "Bắt đầu đấu với bot",
     "startBotDisabledHint": "Chờ kết nối realtime và tải danh sách bot.",
     "subtitle": "Thử thách kiến thức tiếng Nhật với bot — trả lời nhanh và chính xác để thắng!",
-    "systemReady": "Hệ thống battle sẵn sàng",
+    "systemReady": "Hệ thống đấu trí sẵn sàng",
     "title": "Đấu trí BJT",
     "userId": "Mã người học",
     "userPopoverMember": "Người trong phòng",
@@ -1442,7 +1449,13 @@
     "pvpSessionBadge": "Đối kháng người học",
     "progressBarLabel": "Tiến độ vòng",
     "timeBarLabel": "Thời gian",
-    "shareResult": "Chia sẻ kết quả"
+    "shareResult": "Chia sẻ kết quả",
+    "difficultyExpert": "Chuyên gia",
+    "botCount": "{count} bot",
+    "botAccuracyShort": "đúng {pct}%",
+    "botAccuracyHint": "Tỉ lệ trả lời đúng của bot",
+    "realtimeUnavailable": "Chưa kết nối được máy chủ trận đấu. Kiểm tra mạng hoặc tắt trình chặn quảng cáo, rồi thử lại.",
+    "realtimeRetry": "Thử lại"
   },
   "quiz": {
     "eyebrow": "BJT",

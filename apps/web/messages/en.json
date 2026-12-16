@@ -290,7 +290,7 @@
     "ariaLabel": "Exam prep modes",
     "quizTab": "BJT Mock & Practice",
     "exercisesTab": "Quick Skill Drills",
-    "battleLink": "Bot Speed Drill →"
+    "battleLink": "BJT Battle →"
   },
   "studyTracks": {
     "ariaLabel": "Study tracks",
@@ -352,7 +352,7 @@
       "reviewTitle": "Review {count} due cards",
       "reviewEmptyTitle": "Your review queue is clear",
       "reviewSub": "No cards are due right now",
-      "reviewSubWithCount": "~8 minutes · protect long-term memory",
+      "reviewSubWithCount": "This session: {session} cards · about {minutes} min",
       "remediationTitle": "Fix recent mistakes",
       "remediationSub": "Turn misses into practice prompts",
       "mistakeReviewTitle": "BJT mistake review",
@@ -380,7 +380,14 @@
       "weakAreasSubtitle": "Skills needing attention",
       "readinessTitle": "Mock Exam Readiness",
       "readinessSubtitle": "Based on recent performance",
-      "readinessCta": "Take Mock Exam"
+      "readinessCta": "Take Mock Exam",
+      "readinessNoRecent": "Nothing answered in the last 7 days",
+      "dailyPhraseMeanings": {
+        "おはようございます": "Good morning, used until about 10–11 a.m., with colleagues and clients alike.",
+        "こんにちは": "Daytime hello for clients and people outside the company; colleagues usually say お疲れさまです.",
+        "お疲れさまです": "Said to colleagues at the end of the working day or when you meet at work.",
+        "こんばんは": "Good evening, for people outside the company after working hours."
+      }
     },
     "readingStripTitle": "Quick NHK Easy reading",
     "readingStripSub": "Keep up daily reading fluency with up to three short news stories.",
@@ -1400,7 +1407,7 @@
     "statsLoadError": "Achievements could not be loaded. Please refresh the page.",
     "statsRefreshHint": "Updated every time a match is completed.",
     "leaderboardHeading": "Battle ranking",
-    "leaderboardSubtitle": "In descending order of number of wins. If there is a tie, the highest average score goes first.",
+    "leaderboardSubtitle": "Ranked by wins; players with the same number of wins are ranked by average score per match.",
     "leaderboardWindow30d": "30 days",
     "leaderboardWindow90d": "90 days",
     "leaderboardWindowAll": "whole period",
@@ -1514,7 +1521,13 @@
     "pvpSessionBadge": "fellow learners",
     "progressBarLabel": "progress of the round",
     "timeBarLabel": "time",
-    "shareResult": "Share your results"
+    "shareResult": "Share your results",
+    "difficultyExpert": "Expert",
+    "botCount": "{count} bots",
+    "botAccuracyShort": "{pct}% correct",
+    "botAccuracyHint": "How often this bot answers correctly",
+    "realtimeUnavailable": "Could not reach the match server. Check your network or turn off ad blockers, then try again.",
+    "realtimeRetry": "Try again"
   },
   "quiz": {
     "eyebrow": "BJT",

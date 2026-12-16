@@ -61,7 +61,7 @@ export function PracticeModeTabs({
       </div>
 
       <Link
-        className="inline-flex min-h-11 items-center rounded-lg px-2.5 text-xs font-semibold text-muted underline decoration-border underline-offset-4 transition-colors hover:text-ink hover:decoration-current focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus sm:text-sm"
+        className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3.5 text-sm font-bold text-ink shadow-xs transition-colors hover:bg-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus"
         href={`/${locale}/battle`}
       >
         {resolvedLabels.battleLink}

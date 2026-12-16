@@ -87,6 +87,6 @@ describe("QuizClient PracticeModeTabs integration", () => {
     expect(exercisesTab?.getAttribute("aria-current")).toBeNull();
     expect(quizTab?.textContent).toContain("Thi thử & Đề BJT");
     expect(exercisesTab?.textContent).toContain("Bài tập kỹ năng nhanh");
-    expect(battleLink?.textContent).toContain("Đấu phản xạ cùng Bot →");
+    expect(battleLink?.textContent).toContain("Đấu trí BJT →");
   });
 });
