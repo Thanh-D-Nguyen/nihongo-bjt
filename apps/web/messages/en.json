@@ -2151,7 +2151,7 @@
     "nextQuestion": "next problem",
     "completeSession": "Completed",
     "correct": "Correct!",
-    "incorrect": "Incorrect!",
+    "incorrect": "Not quite, take another look",
     "score": "score",
     "history": "practice history",
     "noExercises": "No problem. Press the create button.",
@@ -2178,7 +2178,7 @@
     "error": "An error has occurred. Please try again.",
     "recommended": "Recommended for you",
     "recommendedEmpty": "No personalized recommendations yet. Complete a practice session to get tailored suggestions.",
-    "browseAll": "Browse all exercises",
+    "browseAll": "Choose an exercise type",
     "filters": {
       "all": "All",
       "recommended": "Recommended",
@@ -2219,8 +2219,10 @@
     "completed": {
       "dailyGoal": "Daily Goal",
       "goalComplete": "Goal complete!",
-      "todayProgress": "{completed}/{goal} exercises today"
-    }
+      "todayProgress": "{completed}/{goal} questions today"
+    },
+    "listen": "Listen",
+    "leaveConfirm": "You are in the middle of a practice. Leaving now loses your progress. Leave anyway?"
   },
   "gamification": {
     "title": "Achievements",

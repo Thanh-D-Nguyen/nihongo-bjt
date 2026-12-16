@@ -71,6 +71,10 @@ export interface ExercisesLabels {
   recommended?: string;
   recommendedEmpty?: string;
   browseAll?: string;
+  /** Spoken word button under the feedback (report #116). */
+  listen?: string;
+  /** Asked before leaving a practice that is not finished (report #110). */
+  leaveConfirm?: string;
   filters?: {
     all: string;
     recommended: string;
@@ -183,6 +187,33 @@ export function ExercisesPageClient({
   const [studyFeed, setStudyFeed] = useState<StudyFeedItem[]>([]);
   const [studyFeedLoading, setStudyFeedLoading] = useState(true);
   const [activeFilter, setActiveFilter] = useState<string>("all");
+
+  // Leaving mid-practice loses the answers given so far, so ask first (report #110).
+  const leaveConfirm = labels.leaveConfirm ?? "Leave this practice? Your progress will be lost.";
+  useEffect(() => {
+    if (phase !== "practicing") return;
+    const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    const onClick = (event: MouseEvent) => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = (event.target as Element | null)?.closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!link || link.target === "_blank" || link.hasAttribute("download")) return;
+      const href = link.getAttribute("href") ?? "";
+      if (href.startsWith("#")) return;
+      if (!window.confirm(leaveConfirm)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    };
+    window.addEventListener("beforeunload", onBeforeUnload);
+    document.addEventListener("click", onClick, true);
+    return () => {
+      window.removeEventListener("beforeunload", onBeforeUnload);
+      document.removeEventListener("click", onClick, true);
+    };
+  }, [phase, leaveConfirm]);
 
   const refreshStudyFeed = useCallback(async () => {
     setStudyFeedLoading(true);
@@ -532,7 +563,15 @@ export function ExercisesPageClient({
                 )}
               </div>
               <p className="mt-2 text-2xl font-bold tabular-nums text-ink">
-                {dailyProgress.completed}<span className="text-base font-medium text-muted">/{dailyProgress.goal}</span>
+                {labels.completed?.todayProgress ? (
+                  labels.completed.todayProgress
+                    .replace("{completed}", String(dailyProgress.completed))
+                    .replace("{goal}", String(dailyProgress.goal))
+                ) : (
+                  <>
+                    {dailyProgress.completed}<span className="text-base font-medium text-muted">/{dailyProgress.goal}</span>
+                  </>
+                )}
               </p>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--color-border)]">
                 <div
@@ -546,7 +585,7 @@ export function ExercisesPageClient({
           {/* Filter chips — skill/type filters backed by real exercise types */}
           <div>
             <div className="flex flex-wrap gap-2">
-              {(["all", "listening", "reading", "grammar", "vocabulary", "keigo"] as const).map((f) => {
+              {(["all", "listening", "reading", "grammar", "vocabulary"] as const).map((f) => {
                 const active = activeFilter === f;
                 const labelKey = f as keyof NonNullable<ExercisesLabels["filters"]>;
                 const chipLabel = labels.filters?.[labelKey] ?? f;
@@ -760,9 +799,6 @@ export function ExercisesPageClient({
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <span className="rounded-lg border border-ink/10 bg-surface px-2.5 py-1 text-xs font-black tabular-nums text-ink shadow-sm">
-                {currentIndex + 1}/{exercises.length}
-              </span>
-              <span className="text-sm font-bold text-muted">
                 {labels.questionOf
                   .replace("{current}", String(currentIndex + 1))
                   .replace("{total}", String(exercises.length))}
@@ -1023,6 +1059,16 @@ function ExerciseCard({
                 <p className="mt-1.5 whitespace-pre-line text-sm font-semibold leading-relaxed text-ink/70">
                   {answerResult.explanation}
                 </p>
+              )}
+              {typeof prompt.text === "string" && prompt.text.trim() && typeof window !== "undefined" && "speechSynthesis" in window && (
+                <button
+                  className="mt-2 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-current/20 bg-surface/80 px-3 text-xs font-black text-ink transition hover:bg-surface"
+                  onClick={() => speakJapanese(String(prompt.text), { lang: "ja-JP" })}
+                  type="button"
+                >
+                  <span aria-hidden>🔊</span>
+                  {labels.listen ?? "Listen"}
+                </button>
               )}
             </div>
           </div>

@@ -1,0 +1,332 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-470",
+  "title": "Luyện tập: sửa các lỗi trong báo cáo kiểm thử",
+  "start_head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang Luyện tập trộn đáp án khác loại từ, feed bắt đầu ở J1 cho người mới, rời trang mất tiến độ không cảnh báo, còn chip Keigo thừa, mục tiêu ngày sai chữ, bộ đếm trùng và không có nút nghe (#83 #108–#113 #116)",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test báo cáo mới cho exercises, distractor và study feed đều qua"
+      }
+    ],
+    "expected_behavior": "Đáp án nhiễu cùng nhóm từ; feed theo trình độ người học; hỏi trước khi rời trang; một bộ đếm; có nút nghe",
+    "observed_behavior": "Đáp án nhiễu khác nhóm từ; feed mở ở J1; bấm link khi đang làm bài mất tiến độ; hai bộ đếm câu; không nghe được phát âm",
+    "rollback_plan": "git revert commit WEB-470"
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestExerciseGenerate_KeepsChoicesInOneWordGroup",
+      "expect": "mixes word groups"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestStudyFeed_StartsAtTheLearnersLevel",
+      "expect": "starts at J1"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx",
+      "test": "Exercises page report fixes > #111 #117 drops the keigo chip and names the type picker plainly",
+      "expect": "to be undefined"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx",
+      "test": "Exercises page report fixes > #112 says the daily goal counts questions done today",
+      "expect": "0/10 câu hôm nay"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx",
+      "test": "Exercises page report fixes > #113 shows the question counter once",
+      "expect": "to have a length of 1"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx",
+      "test": "Exercises page report fixes > #116 answers a wrong pick gently and offers to hear the word",
+      "expect": "Sai rồi!"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx",
+      "test": "Exercises page report fixes > #110 asks before leaving a practice in progress",
+      "expect": "expected false to be true"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T12:42:34.388Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T12:42:34.586Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T12:42:34.789Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T12:43:15.176Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T12:43:39.510Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T12:54:44.376Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T12:55:12.861Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T12:43:14.719Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestExerciseGenerate_KeepsChoicesInOneWordGroup|TestStudyFeed_StartsAtTheLearnersLevel)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestExerciseGenerate_KeepsChoicesInOneWordGroup",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestExerciseGenerate_KeepsChoicesInOneWordGroup handler_exercise_distractor_test.go:76: question mixes word groups in its choices: [map[key:A text:Lời chào 7] map[key:B text:đồ vật 2] map[key:C text:đồ vật 19] map[key:D text:đồ vật 12]] --- FAIL: TestExerciseGenerate_KeepsChoicesInOneWordGro…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestStudyFeed_StartsAtTheLearnersLevel",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestStudyFeed_StartsAtTheLearnersLevel handler_study_feed_level_test.go:49: new learner feed starts at J1; want J5 --- FAIL: TestStudyFeed_StartsAtTheLearnersLevel (0.03s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #111 #117 drops the keigo chip and names the type picker plainly",
+          "outcome": "FAIL",
+          "excerpt": "expected <button type=\"button\" …(1)></button> to be undefined",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #112 says the daily goal counts questions done today",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Thi thử & Đề BJTBài tập kỹ năng nhanh…' to contain '0/10 câu hôm nay'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #113 shows the question counter once",
+          "outcome": "FAIL",
+          "excerpt": "expected [ '1/2', '1 / 2' ] to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #116 answers a wrong pick gently and offers to hear the word",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bài tập tương tácLuyện tậpLuyện tập v…' not to contain 'Sai rồi!'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #110 asks before leaving a practice in progress",
+          "outcome": "FAIL",
+          "excerpt": "expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestExerciseGenerate_KeepsChoicesInOneWordGroup": "mixes word groups",
+        "go:./internal/httpserver:TestStudyFeed_StartsAtTheLearnersLevel": "starts at J1",
+        "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #111 #117 drops the keigo chip and names the type picker plainly": "to be undefined",
+        "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #112 says the daily goal counts questions done today": "0/10 câu hôm nay",
+        "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #113 shows the question counter once": "to have a length of 1",
+        "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #116 answers a wrong pick gently and offers to hear the word": "Sai rồi!",
+        "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #110 asks before leaving a practice in progress": "expected false to be true"
+      },
+      "fingerprint": "cabeccf35ba09106f1bc3f366290b3bf1c754bf077146f90f34d70a59da03fd3"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T12:43:38.307Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestExerciseGenerate_KeepsChoicesInOneWordGroup|TestStudyFeed_StartsAtTheLearnersLevel)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestExerciseGenerate_KeepsChoicesInOneWordGroup",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestStudyFeed_StartsAtTheLearnersLevel",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #111 #117 drops the keigo chip and names the type picker plainly",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #112 says the daily goal counts questions done today",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #113 shows the question counter once",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #116 answers a wrong pick gently and offers to hear the word",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx::Exercises page report fixes > #110 asks before leaving a practice in progress",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d120697f386821eeb8b511db9f4e6cbeeddafafed441248fa8da7edd3fecb47e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T12:45:21.986Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2783,
+        "executed": 2783,
+        "passed": 2782,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "d120697f386821eeb8b511db9f4e6cbeeddafafed441248fa8da7edd3fecb47e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T12:52:16.075Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2783,
+        "executed": 2783,
+        "passed": 2783,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2783 passed, 0 allowed skip(s)",
+      "fingerprint": "d120697f386821eeb8b511db9f4e6cbeeddafafed441248fa8da7edd3fecb47e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T12:54:43.173Z",
+      "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 885,
+        "executed": 885,
+        "passed": 885,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 960,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d120697f386821eeb8b511db9f4e6cbeeddafafed441248fa8da7edd3fecb47e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T12:55:12.853Z",
+    "head": "12bed933e3198e147ee4a078a8ae991762c5af46",
+    "fingerprint": "d120697f386821eeb8b511db9f4e6cbeeddafafed441248fa8da7edd3fecb47e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_exercise_distractor_test.go": "35fb583c6893532d080a020e75e63caf0d492c47",
+      "apps/api-go/internal/httpserver/handler_exercise_generate.go": "b8ca4abb6932f5fddf3942aba0c15d4cf36c00a6",
+      "apps/api-go/internal/httpserver/handler_final_batch.go": "fab0f9abf996fc0cd9dc9835ea6f5f54a4d30895",
+      "apps/api-go/internal/httpserver/handler_study_feed_level_test.go": "d3a5441a8ae9d886b29ad4aee5e45efe00e563c9",
+      "apps/web/app/[locale]/exercises/_components/exercises-page-client.report-fixes.test.tsx": "60bb661188bc33bbc4d3b43c37754dceaf8bf0ff",
+      "apps/web/app/[locale]/exercises/_components/exercises-page-client.tsx": "e7c699609182dfb6ba80b3d8bc8978f90db1896b",
+      "apps/web/messages/en.json": "66b1fbb7a7fcba1c7c13f20f2678391ef62647d3",
+      "apps/web/messages/ja.json": "adf94043b85209f7f56a5fc8c62f83529a12010a",
+      "apps/web/messages/vi.json": "6b37fd6a570f9bdbd58d49aae9ac0dfc46b87f79"
+    }
+  }
+}
