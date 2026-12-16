@@ -338,6 +338,14 @@ const LESSON_LINE_TYPES = new Set<ActivityType>([
   "role_response"
 ]);
 
+/** Types whose prompt names a line's purpose, which an order question's explanation gives. */
+const AFTER_ORDER = new Set<ActivityType>([
+  "speaker_intent",
+  "best_expression",
+  "fill_phrase",
+  "politeness_check"
+]);
+
 const GAP_TYPES = new Set<ActivityType>([
   "best_expression",
   "fill_phrase",
@@ -389,13 +397,14 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   // question, so a lesson never falls back to repeating one.
   let strictLines = true;
   let orderedInUnit = new Set<number>();
+  // A usage-note question's options are the notes that other questions' explanations print,
+  // so in a lesson it keeps to unused lines even in the relaxed pass.
   const usesLine = (type: ActivityType) =>
-    (unitKind === "lesson" && strictLines ? LESSON_LINE_TYPES : PHRASE_TYPES).has(type);
+    (unitKind === "lesson" && strictLines ? LESSON_LINE_TYPES : PHRASE_TYPES).has(type) ||
+    (unitKind === "lesson" && type === "mini_case_inference");
   const lineTaken = (type: ActivityType, index: number) =>
     gapInUnit.has(index) ||
-    (strictLines &&
-      (type === "speaker_intent" || type === "best_expression") &&
-      orderedInUnit.has(index));
+    (unitKind === "lesson" && AFTER_ORDER.has(type) && orderedInUnit.has(index));
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
@@ -973,7 +982,9 @@ function buildActivity(
     questionType: plan.type,
     stimulusType: draft.stimulusType ?? week.stimulusType,
     scenarioJa: week.scenarioJa,
-    scenarioVi: `${week.scenarioVi} Mục tiêu: ${clause(focus.intentVi)}.`,
+    // The scene only: a line's purpose printed above every question would answer intent
+    // questions and any question on a line whose purpose an earlier explanation gave.
+    scenarioVi: week.scenarioVi,
     stimulusText: draft.stimulusText,
     audioScript,
     audioAssetStatus: audioScript ? "tts_ready" : "not_required",

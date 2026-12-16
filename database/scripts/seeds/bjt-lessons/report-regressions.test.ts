@@ -20,7 +20,9 @@ const LINE_TYPES = new Set([
   ...GAP_TYPES,
   "error_correction",
   "reading_comprehension",
-  "speaker_intent"
+  "speaker_intent",
+  "mini_case_inference",
+  "role_response"
 ]);
 const lineOf = (a: LessonActivity) =>
   ["reading_comprehension", "speaker_intent", "mini_case_inference", "role_response"].includes(
@@ -347,7 +349,7 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(bad).toEqual([]);
   });
 
-  it("#37 an order question's explanation never answers a later intent question in a lesson", () => {
+  it("#37 an order question's explanation never answers a later question in a lesson", () => {
     const bad: string[] = [];
     for (const unit of ALL_BJT_LESSON_UNITS) {
       if (unit.unitOrder > 5) continue;
@@ -358,12 +360,20 @@ describe("kiokoto report regressions in generated lesson activities", () => {
             ordered.add(row.replace(/^[アイウ][：:．.\s　]*/u, ""));
         if (
           (a.questionType === "speaker_intent" && ordered.has(lineOf(a))) ||
-          (a.questionType === "best_expression" && ordered.has(correctText(a)))
+          (["best_expression", "fill_phrase", "politeness_check"].includes(a.questionType) &&
+            ordered.has(correctText(a)))
         )
           bad.push(a.id);
       }
     }
     expect(bad).toEqual([]);
+  });
+
+  it("no scene line above a question names the purpose it asks for", () => {
+    const bad = byType("speaker_intent").filter((a) =>
+      a.scenarioVi.toLowerCase().includes(correctText(a).replace(/\.$/u, "").toLowerCase())
+    );
+    expect(bad.map((a) => a.id)).toEqual([]);
   });
 
   it("#37 a review never asks for the same line in two phrase or correction questions", () => {
