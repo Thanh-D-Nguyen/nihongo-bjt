@@ -353,7 +353,7 @@ export function LessonDetailClient({
 
   return (
     <>
-      <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 pb-40 pt-6 sm:px-6 lg:pb-24">
         {/* ── Breadcrumb ── */}
         <nav className="flex items-center gap-1.5 text-xs text-muted">
           <Link className="hover:text-[#3B82F6]" href={`/${locale}/levels`}>
@@ -642,7 +642,10 @@ export function LessonDetailClient({
       </div>
 
       {/* ── Sticky bottom bar ── */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-sm">
+      <div
+        className="fixed inset-x-0 bottom-[calc(57px_+_env(safe-area-inset-bottom))] z-30 border-t border-border bg-surface/95 backdrop-blur-sm lg:bottom-0"
+        data-testid="lesson-bottom-bar"
+      >
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2 text-xs text-muted">
             <span className="font-medium text-ink">

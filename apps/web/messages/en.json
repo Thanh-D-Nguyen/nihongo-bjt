@@ -274,7 +274,9 @@
           "Use sasete itadaku only when it suits the situation.",
           "Repeatedly saying naruhodo in a meeting may sound impolite."
         ]
-      }
+      },
+      "hide": "Tuck the companion away",
+      "show": "Show the companion"
     },
     "localeSwitcher": "Language",
     "localeSwitcherAria": "Change display language",

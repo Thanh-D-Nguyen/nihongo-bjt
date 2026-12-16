@@ -202,7 +202,9 @@
       "onboardingStep3Body": "Click vào mình bất cứ lúc nào để trò chuyện. Kéo thả để di chuyển nhé!",
       "onboardingNext": "Tiếp",
       "onboardingSkip": "Bỏ qua",
-      "onboardingFinish": "Bắt đầu!"
+      "onboardingFinish": "Bắt đầu!",
+      "hide": "Thu gọn bot đồng hành",
+      "show": "Hiện lại bot đồng hành"
     },
     "localeSwitcher": "Ngôn ngữ",
     "localeSwitcherAria": "Đổi ngôn ngữ hiển thị",

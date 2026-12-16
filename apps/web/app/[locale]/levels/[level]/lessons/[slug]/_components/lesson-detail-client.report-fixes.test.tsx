@@ -94,4 +94,18 @@ describe("lesson detail report fixes", () => {
     expect([...host.querySelectorAll("rt")].map((node) => node.textContent)).toEqual(["しょくば", "あいさつ"]);
     expect(host.querySelector("nav")?.textContent).toContain(vietnamese.levelDetail.back);
   });
+
+  it("#17 keeps the lesson bottom bar above the mobile bottom navigation", async () => {
+    apiFetch.mockResolvedValueOnce(new Response(JSON.stringify(lesson)));
+    await act(async () => {
+      root.render(<LessonDetailClient slug="j5-1" levelCode="J5" labels={vietnamese.lessonDetail} locale="vi" />);
+    });
+    await act(async () => { await Promise.resolve(); });
+    const bar = host.querySelector<HTMLElement>(".fixed.inset-x-0");
+    expect(bar, "lesson bottom bar must render").not.toBeNull();
+    expect(bar!.className, "below lg the bar must sit above the 57px bottom navigation").toContain(
+      "bottom-[calc(57px_+_env(safe-area-inset-bottom))]"
+    );
+    expect(bar!.className, "on lg the bar returns to the bottom edge").toContain("lg:bottom-0");
+  });
 });
