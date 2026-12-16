@@ -2661,7 +2661,7 @@
     "emptyDueCtaSearch": "検索からカードを追加",
     "emptyDueCtaDecks": "デッキを見る",
     "flipPrompt": "タップしてカードを裏返す",
-    "typePrompt": "意味または読みを入力",
+    "typePrompt": "意味または読み（かな）を入力",
     "typePlaceholder": "回答を入力…",
     "typeSubmit": "確認",
     "matchPrompt": "正しい意味を選んでください",
@@ -2692,7 +2692,14 @@
     "reading": "読み方",
     "playAudio": "発音を再生",
     "examplesLabel": "例文",
-    "focusMode": "集中"
+    "focusMode": "集中",
+    "keyboardHintType": "Enter: 答え合わせ · 1/2/3/4: 評価 · Esc: 終了",
+    "keyboardHintMatch": "答えを選ぶ · 1/2/3/4: 評価 · Esc: 終了",
+    "undo": "元に戻す",
+    "showReading": "読みを表示",
+    "intervalDays": "{n}日",
+    "intervalMonths": "{n}か月",
+    "intervalYears": "{n}年"
   },
   "appearancePage": {
     "title": "外観",

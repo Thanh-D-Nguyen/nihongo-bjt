@@ -2661,7 +2661,7 @@
     "emptyDueCtaSearch": "Thêm thẻ từ Tra cứu",
     "emptyDueCtaDecks": "Xem các bộ thẻ",
     "flipPrompt": "Chạm để lật thẻ",
-    "typePrompt": "Gõ nghĩa hoặc đọc",
+    "typePrompt": "Gõ nghĩa tiếng Việt hoặc cách đọc bằng kana",
     "typePlaceholder": "Nhập câu trả lời…",
     "typeSubmit": "Kiểm tra",
     "matchPrompt": "Chọn nghĩa đúng",
@@ -2692,7 +2692,14 @@
     "reading": "Cách đọc",
     "playAudio": "Phát âm",
     "examplesLabel": "Ví dụ",
-    "focusMode": "Tập trung"
+    "focusMode": "Tập trung",
+    "keyboardHintType": "Enter: kiểm tra · 1/2/3/4: đánh giá · Esc: thoát",
+    "keyboardHintMatch": "Chọn một đáp án · 1/2/3/4: đánh giá · Esc: thoát",
+    "undo": "Hoàn tác",
+    "showReading": "Xem cách đọc",
+    "intervalDays": "{n} ngày",
+    "intervalMonths": "{n} tháng",
+    "intervalYears": "{n} năm"
   },
   "appearancePage": {
     "title": "Giao diện",

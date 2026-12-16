@@ -27,6 +27,8 @@ interface DueCard {
   cardId: string;
   examples?: CardExample[];
   id: string;
+  /** Days until the next review for each rating, previewed by the API (report #56). */
+  nextIntervalDays?: Partial<Record<Rating, number>> | null;
   primaryAudio: { assetId: string; mimeType: string; readUrl: string | null } | null;
   primaryImage: {
     assetId: string;
@@ -91,6 +93,13 @@ export interface ReviewSessionLabels {
   playAudio: string;
   examplesLabel: string;
   focusMode?: string;
+  keyboardHintType?: string;
+  keyboardHintMatch?: string;
+  undo?: string;
+  showReading?: string;
+  intervalDays?: string;
+  intervalMonths?: string;
+  intervalYears?: string;
 }
 
 interface Stats {
@@ -228,6 +237,15 @@ function formatTime(ms: number): string {
   const m = Math.floor(s / 60);
   const rem = s % 60;
   return `${m}:${String(rem).padStart(2, "0")}`;
+}
+
+/** "8 ngày", "2 tháng", "1 năm" under the rating buttons (report #56). */
+export function formatInterval(days: number, labels: ReviewSessionLabels): string {
+  const fill = (template: string | undefined, fallback: string, n: number) =>
+    (template ?? fallback).replace("{n}", String(n));
+  if (days >= 365) return fill(labels.intervalYears, "{n}y", Math.round(days / 365));
+  if (days >= 30) return fill(labels.intervalMonths, "{n}mo", Math.round(days / 30));
+  return fill(labels.intervalDays, "{n}d", Math.max(1, Math.round(days)));
 }
 
 /* ═══════════════════════════════════════════════════════
@@ -382,7 +400,12 @@ function Confetti() {
    Card Image
    ═══════════════════════════════════════════════════════ */
 
-function CardImage({ image, alt, onFlip, flipLabel }: {
+function CardImage({
+  image,
+  alt,
+  onFlip,
+  flipLabel
+}: {
   image: NonNullable<DueCard["primaryImage"]>;
   alt: string;
   onFlip?: () => void;
@@ -405,16 +428,28 @@ function CardImage({ image, alt, onFlip, flipLabel }: {
     .filter((credit) => credit.label);
   if (!image.readUrl) return null;
   const picture = (
-    <img src={learnerMediaUrl(image.readUrl)} alt={alt} className="h-full max-h-48 w-full object-contain" loading="lazy" />
+    <img
+      src={learnerMediaUrl(image.readUrl)}
+      alt={alt}
+      className="h-full max-h-48 w-full object-contain"
+      loading="lazy"
+    />
   );
   return (
     <figure className="mx-auto mb-4 w-full max-w-xs">
       <div className="flashcard-theme-divider max-h-48 overflow-hidden rounded-2xl border bg-[var(--flashcard-content-surface)]">
         {onFlip ? (
-          <button type="button" aria-label={flipLabel} onClick={onFlip} className="flashcard-theme-focus w-full rounded-2xl">
+          <button
+            type="button"
+            aria-label={flipLabel}
+            onClick={onFlip}
+            className="flashcard-theme-focus w-full rounded-2xl"
+          >
             {picture}
           </button>
-        ) : picture}
+        ) : (
+          picture
+        )}
       </div>
       {credits.length > 0 ? (
         <figcaption className="flashcard-theme-muted mt-1 break-words text-xs">
@@ -422,10 +457,17 @@ function CardImage({ image, alt, onFlip, flipLabel }: {
             <span key={index}>
               {index > 0 ? " · " : null}
               {credit.url ? (
-                <a className="underline" href={credit.url} rel="noopener noreferrer" target="_blank">
+                <a
+                  className="underline"
+                  href={credit.url}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
                   {credit.label}
                 </a>
-              ) : credit.label}
+              ) : (
+                credit.label
+              )}
             </span>
           ))}
         </figcaption>
@@ -539,14 +581,21 @@ function ReviewCard({
   children: React.ReactNode;
   cardStyle?: FlashcardThemeConfig | null;
 }) {
+  // The theme font (often a serif) is meant for Japanese; Vietnamese and English text on the
+  // card keeps the app font (report #65).
+  const { fontFamily, ...themeCss } = flashcardThemeCss(cardStyle);
   return (
     <div
-      className="flashcard-theme-surface relative mx-auto w-full max-w-lg select-none overflow-hidden rounded-3xl border p-3 shadow-2xl sm:p-4"
-      style={{
-        ...flashcardThemeCss(cardStyle),
-        animation: "rs-card-enter 0.4s ease-out",
-        animationFillMode: "both"
-      }}
+      className="flashcard-theme-surface flashcard-review-card relative mx-auto w-full max-w-lg select-none overflow-hidden rounded-3xl border p-3 shadow-2xl sm:p-4"
+      data-review-card=""
+      style={
+        {
+          ...themeCss,
+          "--flashcard-ja-font": fontFamily,
+          animation: "rs-card-enter 0.4s ease-out",
+          animationFillMode: "both"
+        } as React.CSSProperties
+      }
     >
       <div className="flashcard-theme-content rounded-[calc(var(--radius-xl)-2px)] border p-5 sm:p-7">
         {children}
@@ -574,6 +623,10 @@ function FlipReview({
 }) {
   const audioUrl = card.primaryAudio?.readUrl ?? null;
   const ttsText = card.card.reading ?? card.card.frontText;
+  // The front asks the learner to recall the reading, so it stays hidden until they flip
+  // or ask for it (report #61).
+  const [readingShown, setReadingShown] = useState(false);
+  const showReading = flipped || readingShown;
   return (
     <ReviewCard cardStyle={cardStyle}>
       <div className="min-h-[200px] flex flex-col items-center justify-center gap-3 text-center">
@@ -595,7 +648,7 @@ function FlipReview({
           <p className="flashcard-theme-primary font-black" lang="ja">
             {card.card.frontText}
           </p>
-          {card.card.reading ? (
+          {card.card.reading && showReading ? (
             <p className="flashcard-theme-muted mt-2 text-lg font-medium" lang="ja">
               {card.card.reading}
             </p>
@@ -617,7 +670,18 @@ function FlipReview({
             </div>
           )}
         </button>
-        <AudioButton audioUrl={audioUrl} ttsText={ttsText} label={labels.playAudio} />
+        <div className="flex items-center gap-3">
+          {card.card.reading && !showReading ? (
+            <button
+              className="flashcard-theme-control flashcard-theme-focus min-h-11 rounded-xl border px-4 py-2 text-sm font-semibold outline-none transition-opacity hover:opacity-90"
+              onClick={() => setReadingShown(true)}
+              type="button"
+            >
+              {labels.showReading ?? labels.reading}
+            </button>
+          ) : null}
+          <AudioButton audioUrl={audioUrl} ttsText={ttsText} label={labels.playAudio} />
+        </div>
       </div>
     </ReviewCard>
   );
@@ -643,10 +707,17 @@ function TypeReview({
   const [input, setInput] = useState("");
   const [grade, setGrade] = useState<Grade | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     inputRef.current?.focus();
   }, []);
+
+  // After checking, focus the result instead of letting it fall on a rating button, so
+  // the Enter that submitted the answer cannot also rate the card (report #60).
+  useEffect(() => {
+    if (revealed) resultRef.current?.focus();
+  }, [revealed]);
 
   const submit = () => {
     const g = gradeTyped(input, card.card.backText, card.card.reading);
@@ -681,7 +752,11 @@ function TypeReview({
 
         {!revealed ? (
           <div className="mt-6 flex w-full max-w-xs flex-col gap-3">
-            <label className="sr-only" htmlFor="rs-type-input">
+            <label
+              className="flashcard-theme-muted text-sm font-semibold"
+              data-type-prompt=""
+              htmlFor="rs-type-input"
+            >
               {labels.typePrompt}
             </label>
             <input
@@ -708,8 +783,12 @@ function TypeReview({
           </div>
         ) : (
           <div
-            className="flashcard-theme-divider mt-6 w-full space-y-3 border-t pt-6"
+            ref={resultRef}
+            aria-live="polite"
+            className="flashcard-theme-divider mt-6 w-full space-y-3 border-t pt-6 outline-none"
+            data-review-result=""
             style={{ animation: "rs-flip-in 0.35s ease-out" }}
+            tabIndex={-1}
           >
             {grade ? (
               <p className="text-base font-bold text-[var(--flashcard-foreground)]">
@@ -841,14 +920,25 @@ function MatchReview({
 function RatingButtons({
   labels,
   onRate,
-  suggested
+  suggested,
+  intervals
 }: {
   labels: ReviewSessionLabels;
   onRate: (r: Rating) => void;
   suggested?: Rating | null;
+  intervals?: Partial<Record<Rating, number>> | null;
 }) {
   const ring = (r: Rating) =>
     suggested === r ? "ring-2 ring-white/70 ring-offset-2 ring-offset-transparent" : "";
+  const when = (r: Rating) => {
+    const days = intervals?.[r];
+    if (typeof days !== "number" || !Number.isFinite(days) || days <= 0) return null;
+    return (
+      <span className="mt-0.5 block text-xs font-semibold opacity-75" data-rating-interval={r}>
+        {formatInterval(days, labels)}
+      </span>
+    );
+  };
   return (
     <div
       className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-3"
@@ -860,6 +950,7 @@ function RatingButtons({
         type="button"
       >
         {labels.again} 😅
+        {when("again")}
       </button>
       <button
         className={`min-w-[72px] rounded-2xl border border-amber-400/30 bg-amber-500/15 px-4 py-3 text-sm font-bold text-amber-300 transition hover:bg-amber-500/25 ${ring("hard")}`}
@@ -867,6 +958,7 @@ function RatingButtons({
         type="button"
       >
         {labels.hard} 🤔
+        {when("hard")}
       </button>
       <button
         className={`min-w-[72px] rounded-2xl border border-emerald-400/30 bg-emerald-500/15 px-4 py-3 text-sm font-bold text-emerald-300 transition hover:bg-emerald-500/25 ${ring("good")}`}
@@ -874,13 +966,14 @@ function RatingButtons({
         type="button"
       >
         {labels.good} 👍
+        {when("good")}
       </button>
       <button
         className={`min-w-[72px] rounded-2xl border border-sky-400/30 bg-sky-500/15 px-4 py-3 text-sm font-bold text-sky-300 transition hover:bg-sky-500/25 ${ring("easy")}`}
         onClick={() => onRate("easy")}
         type="button"
       >
-        {labels.easy} ✨
+        {labels.easy} ✨{when("easy")}
       </button>
     </div>
   );
@@ -908,9 +1001,7 @@ function EntryScreen({
     <div className="flex min-h-screen flex-col items-center justify-center gap-8 px-4 text-center">
       <div
         className={`flex h-28 w-28 items-center justify-center rounded-full ${
-          hasCards
-            ? "bg-emerald-500/15 shadow-lg shadow-emerald-500/10"
-            : "bg-white/10"
+          hasCards ? "bg-emerald-500/15 shadow-lg shadow-emerald-500/10" : "bg-white/10"
         }`}
         style={hasCards ? { animation: "rs-glow-pulse 3s ease-in-out infinite" } : undefined}
       >
@@ -1076,17 +1167,33 @@ function SummaryScreen({
    Main: ReviewSession
    ═══════════════════════════════════════════════════════ */
 
+interface PendingReview {
+  card: DueCard;
+  rating: Rating;
+  elapsedMs: number;
+  idx: number;
+  mode: Mode;
+  stats: Stats;
+  combo: number;
+}
+
+/** How long the last rating can be undone before it is sent (report #57). */
+const UNDO_WINDOW_MS = 10_000;
+
 export function ReviewSession({
   labels,
   locale,
   scopeDeckId,
   styleConfig,
+  autoStart = false,
   onExit
 }: {
   labels: ReviewSessionLabels;
   locale: string;
   scopeDeckId?: string | null;
   styleConfig?: FlashcardThemeConfig | null;
+  /** Skip the entry screen when the learner already pressed a start button (report #54). */
+  autoStart?: boolean;
   onExit: () => void;
 }) {
   const { userId } = useGoAuth();
@@ -1124,6 +1231,19 @@ export function ReviewSession({
   // Ensure CSS keyframes are injected
   useEffect(() => {
     ensureKeyframes();
+  }, []);
+
+  // The session covers the whole screen, so the page behind it must not scroll (report #64).
+  useEffect(() => {
+    const body = document.body;
+    const html = document.documentElement;
+    const previous = { body: body.style.overflow, html: html.style.overflow };
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+    return () => {
+      body.style.overflow = previous.body;
+      html.style.overflow = previous.html;
+    };
   }, []);
 
   /* ── Fetch due cards ── */
@@ -1206,6 +1326,9 @@ export function ReviewSession({
     };
   }, [userId, fetchCards, labels.errorLoading]);
 
+  /* ── Opened from a start button: go straight to the first card (report #54) ── */
+  const autoStartedRef = useRef(false);
+
   /* ── Start session ── */
   const startSession = useCallback(() => {
     if (cards.length === 0) return;
@@ -1218,34 +1341,10 @@ export function ReviewSession({
     void setupCard(first, m);
   }, [cards, setupCard]);
 
-  /* ── Submit rating ── */
-  const submitRating = useCallback(
-    async (rating: Rating) => {
-      const card = cards[currentIdx];
-      if (!card || !userId) return;
-      const elapsedMs = Date.now() - cardStartRef.current;
-
-      // Update stats
-      setStats((prev) => {
-        const next = { ...prev, total: prev.total + 1, [rating]: prev[rating] + 1 };
-        const isGoodish = rating === "good" || rating === "easy";
-        const newCombo = isGoodish ? combo + 1 : rating === "hard" ? combo : 0;
-        next.maxCombo = Math.max(next.maxCombo, newCombo);
-        return next;
-      });
-
-      // Update combo
-      if (rating === "good" || rating === "easy") {
-        setCombo((c) => c + 1);
-      } else if (rating === "again") {
-        setCombo(0);
-      }
-      // "hard" keeps combo unchanged
-
-      // Mark as reviewed
-      reviewedIds.current.add(card.id);
-
-      // Submit to backend (fire-and-forget with offline fallback)
+  /* ── Send a rating to the backend (with offline fallback) ── */
+  const sendReview = useCallback(
+    async (card: DueCard, rating: Rating, elapsedMs: number) => {
+      if (!userId) return;
       const payload = { elapsedMs, rating, userId };
       try {
         const res = await learnerApiFetch(`/api/flashcards/reviews/${card.id}`, {
@@ -1267,10 +1366,83 @@ export function ReviewSession({
           /* best effort */
         }
       }
+    },
+    [userId]
+  );
+  const sendReviewRef = useRef(sendReview);
+  sendReviewRef.current = sendReview;
+
+  /* ── Undo: the last rating waits a moment before it is sent (report #57) ── */
+  const pendingRef = useRef<PendingReview | null>(null);
+  const undoTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [undoAvailable, setUndoAvailable] = useState(false);
+
+  const flushPending = useCallback(async () => {
+    const pending = pendingRef.current;
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+    if (!pending) return;
+    pendingRef.current = null;
+    setUndoAvailable(false);
+    await sendReviewRef.current(pending.card, pending.rating, pending.elapsedMs);
+  }, []);
+
+  // Never lose a waiting rating when the session closes or the page goes away.
+  useEffect(() => {
+    const flushNow = () => {
+      const pending = pendingRef.current;
+      if (!pending) return;
+      pendingRef.current = null;
+      void sendReviewRef.current(pending.card, pending.rating, pending.elapsedMs);
+    };
+    window.addEventListener("pagehide", flushNow);
+    return () => {
+      window.removeEventListener("pagehide", flushNow);
+      if (undoTimerRef.current) clearTimeout(undoTimerRef.current);
+      flushNow();
+    };
+  }, []);
+
+  /* ── Submit rating ── */
+  const submitRating = useCallback(
+    async (rating: Rating) => {
+      const card = cards[currentIdx];
+      if (!card || !userId) return;
+      const elapsedMs = Date.now() - cardStartRef.current;
+
+      // A wrong typed or picked answer breaks the streak whatever the self-rating (report #66).
+      const answeredWrong =
+        (mode === "type" && typeGrade === "wrong") ||
+        (mode === "match" && matchAnswered !== null && !matchAnswered.correct);
+      const nextCombo =
+        answeredWrong || rating === "again"
+          ? 0
+          : rating === "good" || rating === "easy"
+            ? combo + 1
+            : combo;
+      const previousStats = stats;
+      const previousCombo = combo;
+      setStats((prev) => ({
+        ...prev,
+        total: prev.total + 1,
+        [rating]: prev[rating] + 1,
+        maxCombo: Math.max(prev.maxCombo, nextCombo)
+      }));
+      setCombo(nextCombo);
+
+      // Mark as reviewed
+      reviewedIds.current.add(card.id);
+
+      // The previous rating can no longer be undone once the next card is rated.
+      await flushPending();
 
       // Move to next card or load more
       const nextIdx = currentIdx + 1;
       if (nextIdx >= cards.length) {
+        // Last card of the batch: send now, the next batch must not include it again.
+        await sendReview(card, rating, elapsedMs);
         try {
           const more = await fetchCards();
           const fresh = more.filter((c) => !reviewedIds.current.has(c.id));
@@ -1286,14 +1458,71 @@ export function ReviewSession({
           setPhase("summary");
         }
       } else {
+        pendingRef.current = {
+          card,
+          rating,
+          elapsedMs,
+          idx: currentIdx,
+          mode,
+          stats: previousStats,
+          combo: previousCombo
+        };
+        setUndoAvailable(true);
+        undoTimerRef.current = setTimeout(() => void flushPending(), UNDO_WINDOW_MS);
         setCurrentIdx(nextIdx);
         const next = cards[nextIdx];
         const m = pickMode(nextIdx, (next.state as CardState) ?? "review");
         await setupCard(next, m);
       }
     },
-    [cards, currentIdx, userId, combo, fetchCards, setupCard]
+    [
+      cards,
+      currentIdx,
+      userId,
+      mode,
+      typeGrade,
+      matchAnswered,
+      combo,
+      stats,
+      flushPending,
+      sendReview,
+      fetchCards,
+      setupCard
+    ]
   );
+
+  const undoLastRating = useCallback(() => {
+    const pending = pendingRef.current;
+    if (!pending) return;
+    if (undoTimerRef.current) {
+      clearTimeout(undoTimerRef.current);
+      undoTimerRef.current = null;
+    }
+    pendingRef.current = null;
+    setUndoAvailable(false);
+    reviewedIds.current.delete(pending.card.id);
+    setStats(pending.stats);
+    setCombo(pending.combo);
+    setCurrentIdx(pending.idx);
+    void setupCard(pending.card, pending.mode);
+  }, [setupCard]);
+
+  /* ── Leaving mid-session shows what was done first (report #62) ── */
+  const exitSession = useCallback(async () => {
+    await flushPending();
+    if (phase === "review" && stats.total > 0) {
+      setPhase("summary");
+      return;
+    }
+    onExit();
+  }, [flushPending, phase, stats.total, onExit]);
+
+  useEffect(() => {
+    if (!autoStart || autoStartedRef.current || phase !== "entry" || error) return;
+    if (cards.length === 0) return;
+    autoStartedRef.current = true;
+    startSession();
+  }, [autoStart, phase, error, cards.length, startSession]);
 
   /* ── Keyboard shortcuts ── */
   useEffect(() => {
@@ -1306,7 +1535,7 @@ export function ReviewSession({
         return;
 
       if (e.key === "Escape") {
-        onExit();
+        void exitSession();
         return;
       }
 
@@ -1336,7 +1565,17 @@ export function ReviewSession({
 
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [phase, mode, flipped, typeRevealed, matchAnswered, cards, currentIdx, submitRating, onExit]);
+  }, [
+    phase,
+    mode,
+    flipped,
+    typeRevealed,
+    matchAnswered,
+    cards,
+    currentIdx,
+    submitRating,
+    exitSession
+  ]);
 
   /* ── Touch swipe (flip mode) ── */
   const touchStart = useRef<{ x: number; y: number } | null>(null);
@@ -1451,30 +1690,43 @@ export function ReviewSession({
         <>
           {/* Top bar */}
           <header className="flex items-center justify-between px-4 py-3 sm:px-6">
-            <button
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white/40 transition hover:bg-white/10 hover:text-white"
-              onClick={onExit}
-              type="button"
-              aria-label={labels.exitSession}
-            >
-              <svg
-                width={20}
-                height={20}
-                viewBox="0 0 20 20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
+            <div className="flex items-center gap-1">
+              <button
+                className="flex h-10 w-10 items-center justify-center rounded-full text-white/40 transition hover:bg-white/10 hover:text-white"
+                onClick={() => void exitSession()}
+                type="button"
+                aria-label={labels.exitSession}
               >
-                <path d="M5 5l10 10M15 5L5 15" />
-              </svg>
-            </button>
+                <svg
+                  width={20}
+                  height={20}
+                  viewBox="0 0 20 20"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                >
+                  <path d="M5 5l10 10M15 5L5 15" />
+                </svg>
+              </button>
+              {undoAvailable ? (
+                <button
+                  className="flex min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-semibold text-white/60 transition hover:bg-white/10 hover:text-white"
+                  data-review-undo=""
+                  onClick={undoLastRating}
+                  type="button"
+                >
+                  <span aria-hidden>↶</span>
+                  {labels.undo ?? "Undo"}
+                </button>
+              ) : null}
+            </div>
 
             <div className="flex items-center gap-2">
               <ProgressRing
                 value={batchProgress}
                 size={44}
-                label={`${currentIdx + 1}${labels.sessionOf}${cards.length}`}
+                label={`${currentIdx + 1} / ${cards.length}`}
               />
             </div>
 
@@ -1529,6 +1781,7 @@ export function ReviewSession({
                 labels={labels}
                 onRate={(r) => void submitRating(r)}
                 suggested={suggestedRating}
+                intervals={currentCard.nextIntervalDays}
               />
             ) : null}
           </div>
@@ -1536,7 +1789,13 @@ export function ReviewSession({
           {/* Bottom hint */}
           {!studyFocus ? (
             <footer className="pb-4 text-center sm:pb-6" data-study-ambient="keyboard-hint">
-              <p className="text-xs text-white/25">{labels.keyboardHint}</p>
+              <p className="text-xs text-white/25">
+                {mode === "type"
+                  ? (labels.keyboardHintType ?? labels.keyboardHint)
+                  : mode === "match"
+                    ? (labels.keyboardHintMatch ?? labels.keyboardHint)
+                    : labels.keyboardHint}
+              </p>
             </footer>
           ) : null}
         </>
@@ -1549,7 +1808,7 @@ export function ReviewSession({
           labels={labels}
           studyFocus={studyFocus}
           onReviewMore={() => void reviewMore()}
-          onExit={onExit}
+          onExit={() => void flushPending().then(onExit)}
         />
       ) : null}
     </div>

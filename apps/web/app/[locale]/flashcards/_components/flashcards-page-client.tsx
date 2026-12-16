@@ -628,6 +628,7 @@ export function FlashcardsPageClient({
       {/* Immersive review session overlay */}
       {sessionActive ? (
         <ReviewSession
+          autoStart
           labels={reviewSessionLabels}
           locale={locale}
           scopeDeckId={scopeDeckId}
