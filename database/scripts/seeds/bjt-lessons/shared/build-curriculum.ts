@@ -299,6 +299,22 @@ const PLAIN_WRITTEN = new Set<WeekSeed["stimulusType"]>([
   "proposal"
 ]);
 
+/** Types whose prompt does not name the tested line, so two of them on one text need different sets of choices. */
+const SET_TYPES = new Set<ActivityType>([
+  "best_expression",
+  "fill_phrase",
+  "context_match",
+  "politeness_check",
+  "reading_comprehension"
+]);
+
+/** Most sentence_order questions in one week. */
+const MAX_ORDER_PER_WEEK = 5;
+
+/** Lines that open by referring back to an earlier line. */
+const CONNECTIVE =
+  /^(ただし|一方|また|なお|しかし|そのため|そこで|それで|さらに|つまり|ですので|したがって|その上|加えて)/u;
+
 const GAP_TYPES = new Set<ActivityType>([
   "best_expression",
   "fill_phrase",
@@ -318,17 +334,28 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   // The four choices of a phrase question are the week's five lines but one; the left-out line
   // names the set. Gap questions do not name their line in the prompt or stimulus, so two
   // of them must not show the same set, even with different answers.
-  const setKey = (type: ActivityType, focusIndex: number, variant: number) => {
-    if (!GAP_TYPES.has(type)) return `${type}:${focusIndex}:own`;
-    const group = type === "fill_phrase" || type === "context_match" ? "gap" : type;
+  const setKeys = (type: ActivityType, focusIndex: number, variant: number): string[] => {
+    if (!SET_TYPES.has(type)) return [];
     const pool = rotate(
       Array.from({ length: focusCount }, (_, index) => index),
       focusIndex + 1
     ).filter((index) => index !== focusIndex);
-    const left = rotate(pool, variant + TYPE_OFFSET[type])[3];
-    return `${group}:set:${left ?? "none"}`;
+    const left = rotate(pool, variant + TYPE_OFFSET[type])[3] ?? "none";
+    // One prompt never shows the same four choices twice in a week, and one blank (shared by
+    // fill_phrase and context_match) never comes back with the same four choices.
+    const keys = [`${type}:set:${left}`];
+    if (type === "fill_phrase" || type === "context_match")
+      keys.push(`gap:${focusIndex}:set:${left}`);
+    return keys;
+  };
+  const setFree = (type: ActivityType, focusIndex: number, variant: number) =>
+    setKeys(type, focusIndex, variant).every((key) => !shown.has(key));
+  const markShown = (type: ActivityType, focusIndex: number, variant: number) => {
+    shown.add(choiceKey(type, focusIndex, variant));
+    for (const key of setKeys(type, focusIndex, variant)) shown.add(key);
   };
   let inUnit = new Set<string>();
+  let gapInUnit = new Set<number>();
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
@@ -364,22 +391,33 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
     );
   const freshPlan = (type: ActivityType, preferred: number): ActivityPlan | null => {
     if (type === "sentence_order") {
+      // A few order questions a week; more would only reshuffle the same five lines.
+      if (orderCount >= MAX_ORDER_PER_WEEK) return null;
       const triple = rankedTriples(preferred).find(
-        (candidate) => !used.has(`${type}:${candidate.join("")}`)
+        (candidate) =>
+          !used.has(`${type}:${candidate.join("")}`) &&
+          // A line that opens with a connective (ただし, 一方) refers back to a line that may
+          // not be among the three, so it cannot come first.
+          !CONNECTIVE.test((week.focuses[candidate[0] ?? 0] as FocusSeed).phraseJa)
       );
       if (!triple) return null;
       used.add(`${type}:${triple.join("")}`);
       orderCount += 1;
       return { type, focusIndex: triple[0] ?? preferred, triple, variant: orderCount };
     }
-    const focusIndex = candidatesFor(type, preferred).find(
+    const fresh = candidatesFor(type, preferred).filter(
       (candidate) => !used.has(`${type}:${candidate}`)
     );
+    // One line is the answer to at most one production question per lesson when possible.
+    const focusIndex = GAP_TYPES.has(type)
+      ? (fresh.find((candidate) => !gapInUnit.has(candidate)) ?? fresh[0])
+      : fresh[0];
     if (focusIndex === undefined) return null;
     used.add(`${type}:${focusIndex}`);
-    shown.add(choiceKey(type, focusIndex, 0));
-    shown.add(setKey(type, focusIndex, 0));
-    return { type, focusIndex, triple: null, variant: 0 };
+    // Pick the first rotation of wrong options whose set no question on this text has shown.
+    const variant = [0, 1, 2, 3].find((candidate) => setFree(type, focusIndex, candidate)) ?? 0;
+    markShown(type, focusIndex, variant);
+    return { type, focusIndex, triple: null, variant };
   };
   // Only reached when every type has tested every eligible focus of the week: a review or
   // checkpoint then comes back to a line, but never within one lesson and never with a set
@@ -389,14 +427,14 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       if (type === "sentence_order") continue;
       for (const focusIndex of candidatesFor(type, preferred)) {
         if (inUnit.has(`${type}:${focusIndex}`)) continue;
+        if (GAP_TYPES.has(type) && gapInUnit.has(focusIndex)) continue;
         const variant = [1, 2, 3, 4].find(
           (candidate) =>
             !shown.has(choiceKey(type, focusIndex, candidate)) &&
-            (!GAP_TYPES.has(type) || !shown.has(setKey(type, focusIndex, candidate)))
+            setFree(type, focusIndex, candidate)
         );
         if (variant === undefined) continue;
-        shown.add(choiceKey(type, focusIndex, variant));
-        shown.add(setKey(type, focusIndex, variant));
+        markShown(type, focusIndex, variant);
         return { type, focusIndex, triple: null, variant };
       }
     }
@@ -412,6 +450,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   for (let unitOrder = 1; unitOrder <= UNITS_PER_WEEK; unitOrder += 1) {
     const unitPlans: ActivityPlan[] = [];
     inUnit = new Set<string>();
+    gapInUnit = new Set<number>();
     for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
       const scheduled = activityTypeAt(unitOrder, index);
       const preferred =
@@ -431,6 +470,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       }
       plan ??= repeatPlan(rotation, preferred);
       if (plan.type !== "sentence_order") inUnit.add(`${plan.type}:${plan.focusIndex}`);
+      if (GAP_TYPES.has(plan.type)) gapInUnit.add(plan.focusIndex);
       unitPlans.push(plan);
     }
     plans.push(unitPlans);
@@ -468,6 +508,28 @@ function casualDistractor(text: string, counterpartVi: string): DraftOption {
     text,
     rationaleVi: `“${text}” là thể thông thường, quá suồng sã khi nói với ${clause(counterpartVi)} trong công việc; cần giữ thể です／ます.`
   };
+}
+
+/**
+ * Lines a reading question may offer as wrong options: the week's other lines, but a line the
+ * shown text already states in other words is swapped for a line of the next week, which the
+ * text cannot contain. The pool keeps four lines, so repeats can rotate it.
+ */
+function readingPool(
+  blueprint: LevelBlueprint,
+  week: WeekSeed,
+  focusIndex: number,
+  shownText: string
+): FocusSeed[] {
+  const next = blueprint.weeks[week.week % blueprint.weeks.length] as WeekSeed;
+  const spare = next.focuses.filter((item) => !revealsLine(shownText, item.phraseJa));
+  let spareAt = focusIndex;
+  return others(week, focusIndex).map((item) => {
+    if (!revealsLine(shownText, item.phraseJa)) return item;
+    const swap = spare[spareAt % Math.max(1, spare.length)];
+    spareAt += 1;
+    return swap ?? item;
+  });
 }
 
 function others(week: WeekSeed, focusIndex: number): FocusSeed[] {
@@ -695,16 +757,22 @@ function draftActivity(
       return {
         stimulusText: fullStimulus,
         listening: week.stimulusType === "telephone",
-        prompt: `この${channelJa}の内容と合うものはどれですか。`,
-        promptVi: `Điều nào đúng với nội dung ${channelVi} trên?`,
+        prompt: `この${channelJa}で、${owners.phraseJa}が伝えている内容と合うものはどれですか。`,
+        promptVi: `Trong ${channelVi} trên, ${clause(owners.phraseVi)} truyền đạt điều gì?`,
         correct: {
           text: `${owners.phraseVi} nói: “${sentence(focus.meaningVi)}”`,
           rationaleVi: `Đúng: câu “${focus.phraseJa}” trong ${channelVi} nghĩa là “${meaning}”.`
         },
-        distractors: rest.slice(0, 3).map((item) => ({
-          text: `${owners.phraseVi} nói: “${sentence(item.meaningVi)}”`,
-          rationaleVi: `${channelVi[0]?.toUpperCase()}${channelVi.slice(1)} không có ý này; đây là nghĩa của câu “${item.phraseJa}”.`
-        })),
+        // A wrong option must not be something the shown text says in other words.
+        distractors: rotate(
+          readingPool(blueprint, week, plan.focusIndex, fullStimulus),
+          plan.variant + TYPE_OFFSET[plan.type]
+        )
+          .slice(0, 3)
+          .map((item) => ({
+            text: `${owners.phraseVi} nói: “${sentence(item.meaningVi)}”`,
+            rationaleVi: `Câu ${clause(owners.phraseVi)} nói trong ${channelVi} không mang ý này; đây là nghĩa của câu “${item.phraseJa}”.`
+          })),
         explanationJa: `本文の「${focus.phraseJa}」の意味を読み取る問題です。本文にない内容は選ばないようにしましょう。`,
         explanationVi: `Trong ${channelVi}, ${clause(owners.phraseVi)} viết/nói “${focus.phraseJa}”, nghĩa là “${meaning}”. Ghi nhớ: ${sentence(focus.nuanceVi)}`
       };
