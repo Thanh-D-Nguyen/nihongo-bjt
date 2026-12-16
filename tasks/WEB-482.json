@@ -1,0 +1,221 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-482",
+  "title": "Trang trợ giúp có email liên hệ hỗ trợ",
+  "start_head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Help page offers no support email (report #27).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Help page renders a mailto link to the support email with a localized label in every locale; feedback link unchanged."
+      }
+    ],
+    "expected_behavior": "Help page shows the support email globalaccess.vn@gmail.com as a mailto link in vi, en and ja, alongside the feedback link.",
+    "observed_behavior": "Help page contact section only links to the feedback page; no email address is shown.",
+    "rollback_plan": "Revert commit WEB-482."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx",
+      "test": "help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page",
+      "expect": "mailto:globalaccess.vn@gmail.co"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx",
+      "test": "help page support email (report #27) > labels the support email in English and Japanese",
+      "expect": "mailto:globalaccess.vn@gmail.co"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T14:44:52.643Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T14:44:52.851Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T14:45:01.112Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T14:45:22.663Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T14:45:34.955Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T14:48:51.175Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T14:48:56.439Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T14:45:04.239Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' to contain 'href=\"mailto:globalaccess.vn@gmail.co…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"mailto:globalaccess.vn@gmail.com\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > labels the support email in English and Japanese",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' to contain 'href=\"mailto:globalaccess.vn@gmail.co…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"mailto:globalaccess.vn@gmail.com\""
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page": "mailto:globalaccess.vn@gmail.com",
+        "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > labels the support email in English and Japanese": "mailto:globalaccess.vn@gmail.com"
+      },
+      "fingerprint": "69031911b23bf6740fec907c534e1c2c02816d8eafe197c169a60c697c9a2ba8"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T14:45:22.301Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' to contain 'href=\"mailto:globalaccess.vn@gmail.co…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > labels the support email in English and Japanese",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' to contain 'href=\"mailto:globalaccess.vn@gmail.co…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page": "mailto:globalaccess.vn@gmail.co",
+        "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > labels the support email in English and Japanese": "mailto:globalaccess.vn@gmail.co"
+      },
+      "fingerprint": "69031911b23bf6740fec907c534e1c2c02816d8eafe197c169a60c697c9a2ba8"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T14:45:34.024Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > shows the support email as a mailto link on the Vietnamese page",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx::help page support email (report #27) > labels the support email in English and Japanese",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1d2ad741bd1427a816ed6c13e31c795731428fabd21b6aa201f78abcc84ce588"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T14:48:50.145Z",
+      "head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 948,
+        "executed": 948,
+        "passed": 948,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 982,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "1d2ad741bd1427a816ed6c13e31c795731428fabd21b6aa201f78abcc84ce588"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T14:48:56.429Z",
+    "head": "9a87ced0757286b6612367def4a5e9c90a035da1",
+    "fingerprint": "1d2ad741bd1427a816ed6c13e31c795731428fabd21b6aa201f78abcc84ce588",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/help/help-contact-email.report-fixes.test.tsx": "fa64cf814ecd57b61bb9f6cf79f83e7b472ace4b",
+      "apps/web/app/[locale]/help/page.tsx": "1cf7befbda13f2b683e9e8153616712b07fdd201",
+      "apps/web/lib/support-contact.ts": "1bd77df66aecba8abdf27c23a694d08771bc5efe",
+      "apps/web/messages/en.json": "6690308017bdeb241d616cd8e5dc4c3bc419d52e",
+      "apps/web/messages/ja.json": "4e584ceae45ef921814d2cb6cc0bd1733d360dd6",
+      "apps/web/messages/vi.json": "dfd67ff0f9a802930b736d0c3a83dcd24cede91a"
+    }
+  }
+}
