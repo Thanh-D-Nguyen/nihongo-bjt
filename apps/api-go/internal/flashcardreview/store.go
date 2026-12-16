@@ -18,22 +18,25 @@ var ErrNotFound = errors.New("flashcardreview: not found")
 
 // DueFlashcard represents a flashcard due for review with its SRS metadata.
 type DueFlashcard struct {
-	ID                 string                       `json:"id"`
-	CardID             string                       `json:"cardId"`
-	State              string                       `json:"state"`
-	DueAt              time.Time                    `json:"dueAt"`
-	IntervalDays       int                          `json:"intervalDays"`
-	EaseFactor         float64                      `json:"easeFactor"`
-	Repetitions        int                          `json:"repetitions"`
-	Lapses             int                          `json:"lapses"`
-	Leeched            bool                         `json:"leeched"`
-	ComebackMode       bool                         `json:"comebackMode"`
-	SchedulerAlgorithm string                       `json:"schedulerAlgorithm,omitempty"`
-	Stability          *float64                     `json:"stability,omitempty"`
-	Difficulty         *float64                     `json:"difficulty,omitempty"`
-	LastReviewedAt     *time.Time                   `json:"lastReviewedAt,omitempty"`
-	Card               DueCardContent               `json:"card"`
-	PrimaryImage       *flashcarddeck.DeckCardImage `json:"primaryImage"`
+	ID                 string     `json:"id"`
+	CardID             string     `json:"cardId"`
+	State              string     `json:"state"`
+	DueAt              time.Time  `json:"dueAt"`
+	IntervalDays       int        `json:"intervalDays"`
+	EaseFactor         float64    `json:"easeFactor"`
+	Repetitions        int        `json:"repetitions"`
+	Lapses             int        `json:"lapses"`
+	Leeched            bool       `json:"leeched"`
+	ComebackMode       bool       `json:"comebackMode"`
+	SchedulerAlgorithm string     `json:"schedulerAlgorithm,omitempty"`
+	Stability          *float64   `json:"stability,omitempty"`
+	Difficulty         *float64   `json:"difficulty,omitempty"`
+	LastReviewedAt     *time.Time `json:"lastReviewedAt,omitempty"`
+	// NextIntervalDays previews the days until the next review for each rating, so the
+	// review buttons can say when the card comes back.
+	NextIntervalDays map[string]int               `json:"nextIntervalDays,omitempty"`
+	Card             DueCardContent               `json:"card"`
+	PrimaryImage     *flashcarddeck.DeckCardImage `json:"primaryImage"`
 }
 
 type DueCardContent struct {
@@ -101,7 +104,8 @@ func (s *Store) GetDueFlashcards(ctx context.Context, userID string, limit int) 
 		limit = 50
 	}
 	const q = `SELECT uf.id, uf.card_id, uf.state, uf.due_at, uf.interval_days, uf.ease_factor, uf.repetitions, uf.lapses, uf.leeched, uf.comeback_mode,
-	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at,
+	uf.scheduler_algorithm, uf.stability, uf.difficulty, uf.last_reviewed_at, uf.updated_at,
+	(SELECT MAX(re.reviewed_at) FROM learning.review_event re WHERE re.user_flashcard_id = uf.id),
 	fv.front_text, fv.back_text, COALESCE(fv.reading, ''), img.id::text, img.mime_type, img.status, img.provider, img.provenance, img.rights_status
 FROM learning.user_flashcard uf
 JOIN learning.flashcard_variant fv ON fv.id = uf.card_id
@@ -120,11 +124,14 @@ LIMIT $2`
 	}
 	defer rows.Close()
 	var cards []DueFlashcard
+	now := time.Now().UTC()
 	for rows.Next() {
 		var c DueFlashcard
+		var updatedAt time.Time
+		var latestEventAt *time.Time
 		var imageID, mimeType, status, provider, rightsStatus *string
 		var provenance []byte
-		if err := rows.Scan(&c.ID, &c.CardID, &c.State, &c.DueAt, &c.IntervalDays, &c.EaseFactor, &c.Repetitions, &c.Lapses, &c.Leeched, &c.ComebackMode, &c.SchedulerAlgorithm, &c.Stability, &c.Difficulty, &c.LastReviewedAt, &c.Card.FrontText, &c.Card.BackText, &c.Card.Reading, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
+		if err := rows.Scan(&c.ID, &c.CardID, &c.State, &c.DueAt, &c.IntervalDays, &c.EaseFactor, &c.Repetitions, &c.Lapses, &c.Leeched, &c.ComebackMode, &c.SchedulerAlgorithm, &c.Stability, &c.Difficulty, &c.LastReviewedAt, &updatedAt, &latestEventAt, &c.Card.FrontText, &c.Card.BackText, &c.Card.Reading, &imageID, &mimeType, &status, &provider, &provenance, &rightsStatus); err != nil {
 			return nil, fmt.Errorf("flashcardreview: scan due flashcard: %w", err)
 		}
 		if imageID != nil {
@@ -140,6 +147,7 @@ LIMIT $2`
 			}
 		}
 		c.Card.ID = c.CardID
+		c.NextIntervalDays = previewNextIntervals(c, updatedAt, latestEventAt, now)
 		cards = append(cards, c)
 	}
 	if err := rows.Err(); err != nil {
@@ -273,6 +281,19 @@ WHERE uf.id = $1 AND uf.user_id = $2 AND EXISTS (
 		return fmt.Errorf("flashcardreview: commit: %w", err)
 	}
 	return nil
+}
+
+// previewNextIntervals runs the same FSRS step SubmitReview would for every rating.
+func previewNextIntervals(c DueFlashcard, updatedAt time.Time, latestEventAt *time.Time, now time.Time) map[string]int {
+	preview := make(map[string]int, 4)
+	for _, grade := range []FSRSGrade{GradeAgain, GradeHard, GradeGood, GradeEasy} {
+		_, next := stepUserFlashcardFSRS(
+			c.State, c.SchedulerAlgorithm, c.EaseFactor, c.IntervalDays, c.Repetitions, c.Lapses,
+			c.DueAt, updatedAt, c.Stability, c.Difficulty, c.LastReviewedAt, latestEventAt, grade, now,
+		)
+		preview[RatingFromGrade(grade)] = next.IntervalDays
+	}
+	return preview
 }
 
 // Lock the account before review state so review writes and erasure take locks in the same order.
