@@ -8,6 +8,7 @@ import { useGoAuth } from "../../../../../lib/go-auth-provider";
 import { learnerApiFetch, learnerApiFetchOptional } from "../../../../../lib/learner-api";
 import { NhkCreateDeckDialog } from "../../../_components/nhk-create-deck-dialog";
 import { toIntlLocale } from "@/lib/locale-utils";
+import { newsLevelLabel, nhkPartOfSpeech, shortNhkMeaning, splitNhkFeedLinks } from "../../_components/nhk-text";
 
 /** Sanitize NHK HTML — allow ruby/rt for furigana, basic formatting */
 function sanitizeNhkHtml(html: string): string {
@@ -82,6 +83,17 @@ interface Labels {
   furiganaToggle: string;
   furiganaOn: string;
   furiganaOff: string;
+  sourceArticle?: string;
+  levelTemplate?: string;
+  posLabels?: Record<string, string>;
+}
+
+function safeHost(href: string): string {
+  try {
+    return new URL(href).hostname;
+  } catch {
+    return "";
+  }
 }
 
 export function NhkArticleDetailClient({
@@ -108,7 +120,13 @@ export function NhkArticleDetailClient({
   const [showFurigana, setShowFurigana] = useState(true);
   const readStartRef = { current: Date.now() };
 
-  const safeBodyHtml = useMemo(() => article ? sanitizeNhkHtml(article.bodyHtml ?? "") : "", [article]);
+  const body = useMemo(
+    () => (article ? splitNhkFeedLinks(sanitizeNhkHtml(article.bodyHtml ?? "")) : { html: "", nhkUrl: null }),
+    [article]
+  );
+  const safeBodyHtml = body.html;
+  const [audioReady, setAudioReady] = useState(false);
+  const [audioFailed, setAudioFailed] = useState(false);
   const safeTitleRuby = useMemo(() => article?.titleWithRuby ? sanitizeNhkHtml(article.titleWithRuby) : "", [article]);
 
   const handleAddWord = useCallback(
@@ -300,9 +318,9 @@ export function NhkArticleDetailClient({
       {/* Title + meta */}
       <div className="mt-6">
         <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
-          {article.difficulty && (
+          {newsLevelLabel(article.difficulty, article.sourceType, labels.levelTemplate) && (
             <span className="rounded-full bg-leaf-soft px-2.5 py-0.5 text-xs font-bold text-leaf-strong">
-              {labels.difficulty}: {article.difficulty}
+              {labels.difficulty}: {newsLevelLabel(article.difficulty, article.sourceType, labels.levelTemplate)}
             </span>
           )}
           <time>{labels.publishedAt.replace("{time}", publishDate)}</time>
@@ -371,7 +389,12 @@ export function NhkArticleDetailClient({
               </button>
             </>
           ) : (
-            <span className="text-sm font-medium text-muted">{labels.signInToAdd}</span>
+            <Link
+              className="inline-flex min-h-11 items-center justify-center rounded-xl border border-accent px-4 text-sm font-semibold text-accent transition hover:bg-accent-soft"
+              href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/news/${articleId}`)}`}
+            >
+              {labels.signInToAdd}
+            </Link>
           )}
           {deckStatus ? <span className="text-sm font-semibold text-leaf-strong">{deckStatus}</span> : null}
         </div>
@@ -392,8 +415,11 @@ export function NhkArticleDetailClient({
       </div>
 
       {/* Audio player */}
-      {article.audioUrl && (
-        <div className="mt-5 flex items-center gap-3 rounded-xl border border-accent/20 bg-accent-soft/50 p-3">
+      {article.audioUrl && !audioFailed && (
+        <div
+          className={`mt-5 items-center gap-3 rounded-xl border border-accent/20 bg-accent-soft/50 p-3 ${audioReady ? "flex" : "hidden"}`}
+          data-testid="nhk-audio"
+        >
           <svg className="h-5 w-5 shrink-0 text-accent" fill="currentColor" viewBox="0 0 20 20">
             <path d="M18 3.25a.75.75 0 00-1.154-.632L10 7.133V4.25a.75.75 0 00-1.154-.632l-7.5 4.75a.75.75 0 000 1.264l7.5 4.75A.75.75 0 0010 13.75v-2.883l6.846 4.515A.75.75 0 0018 14.75V3.25z" />
           </svg>
@@ -401,7 +427,13 @@ export function NhkArticleDetailClient({
             className="h-8 w-full min-w-0"
             controls
             controlsList="nodownload"
-            preload="none"
+            onError={() => setAudioFailed(true)}
+            onLoadedMetadata={(event) => {
+              const duration = event.currentTarget.duration;
+              if (Number.isFinite(duration) && duration > 0) setAudioReady(true);
+              else setAudioFailed(true);
+            }}
+            preload="metadata"
             src={article.audioUrl}
           >
             <track kind="captions" />
@@ -449,12 +481,12 @@ export function NhkArticleDetailClient({
         </a>
       ) : (
         <a
-          href={article.url}
+          href={body.nhkUrl ?? article.url}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-6 inline-flex items-center gap-1 rounded-lg border border-border bg-surface px-4 py-2 text-sm font-medium text-muted hover:border-border-hover hover:bg-paper hover:text-ink transition-colors"
         >
-          {labels.originalArticle}
+          {body.nhkUrl || /(^|\.)nhk\.or\.jp$/.test(safeHost(article.url)) ? labels.originalArticle : labels.sourceArticle ?? labels.originalArticle}
         </a>
       )}
 
@@ -491,10 +523,10 @@ export function NhkArticleDetailClient({
                       {v.reading ?? "—"}
                     </td>
                     <td className="px-4 py-3 text-muted hidden sm:table-cell">
-                      {v.meaning ?? "—"}
+                      {shortNhkMeaning(v.meaning) ?? "—"}
                     </td>
-                    <td className="px-4 py-3 text-muted hidden sm:table-cell" lang="ja">
-                      {v.pos ?? "—"}
+                    <td className="px-4 py-3 text-muted hidden sm:table-cell">
+                      {nhkPartOfSpeech(v.pos, labels.posLabels) ?? "—"}
                     </td>
                     {auth.userId && (
                       <td className="px-2 py-3 text-center">
@@ -532,7 +564,7 @@ export function NhkArticleDetailClient({
                   </div>
                   <div className="flex items-center gap-2">
                     {v.pos && (
-                      <span className="rounded border border-border bg-paper px-2 py-0.5 text-[10px] text-muted" lang="ja">{v.pos}</span>
+                      <span className="rounded border border-border bg-paper px-2 py-0.5 text-[10px] text-muted">{nhkPartOfSpeech(v.pos, labels.posLabels)}</span>
                     )}
                     {auth.userId && (
                       savedWords.has(v.word) ? (
@@ -553,7 +585,7 @@ export function NhkArticleDetailClient({
                     )}
                   </div>
                 </div>
-                {v.meaning && <p className="mt-2 text-sm text-muted">{v.meaning}</p>}
+                {v.meaning && <p className="mt-2 text-sm text-muted">{shortNhkMeaning(v.meaning)}</p>}
               </div>
             ))}
           </div>

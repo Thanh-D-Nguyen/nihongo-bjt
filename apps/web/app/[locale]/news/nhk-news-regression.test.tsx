@@ -159,7 +159,7 @@ describe("NHK regression", () => {
     expect(fallbackBox.textContent, "NHK Easy badge must not overlap the fallback NHK NEWS EASY banner").not.toContain(en.homepage.newsEasy);
 
     expect(cardWithImg!.textContent, "card body must still show NHK Easy badge").toContain(en.homepage.newsEasy);
-    expect(cardWithImg!.textContent, "card body must still show article difficulty").toContain("N4");
+    expect(cardWithImg!.textContent, "easy news has no real level estimate, so the card must not claim N4 (report #13)").not.toContain("N4");
 
     await act(async () => root.unmount());
   });
