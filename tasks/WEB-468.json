@@ -1,0 +1,410 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-468",
+  "title": "Quiz hub and printable test fixes from the test report (#87-#97)",
+  "start_head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Quiz hub and printable exam show repeated 'BJT' in titles, wrong order (J1 first), duplicate 80/0-800 facts, unclear paid simulation, mixed English words in Vietnamese copy, US-format history dates with unfinished sessions and dashes, print parts whose minutes do not add up to the cover time, listening scripts printed beside options, and raw database section titles.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "quiz-client.report-fixes, print-exam-client.report-fixes and quiz-hub-availability tests pass; full frontend suite green."
+      }
+    ],
+    "expected_behavior": "Tests sorted J5→J1+, short before full, titles without the repeated BJT, short/full badges, paid badge on the locked simulation, plain Vietnamese copy, vi dates and only completed history, part minutes summing to the time limit, listening text only in a script section, and section names from app labels.",
+    "observed_behavior": "Hub lists J1+ before J5 and shows 'Đề luyện BJT chuẩn BJT-J5'; history shows 11/24/2026 and '—' rows; printed J5 parts total more than 45 minutes; listening dialogue sits next to answer options; structure table shows 'Nghe – Cảnh huống'.",
+    "rollback_plan": "Revert the WEB-468 commit; only web components and message strings change, no data or API."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)",
+      "expect": "to contain 'Đề luyện BJT chuẩn J5'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)",
+      "expect": "to contain 'Gói trả phí'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)",
+      "expect": "to deeply equal [ 'Đề luyện BJT chuẩn J5'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)",
+      "expect": "to contain '24/11/2026'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)",
+      "expect": "not to match"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx",
+      "test": "PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it",
+      "expect": "expected 105 to be 45"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx",
+      "test": "PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script",
+      "expect": "not to contain '会議は何時からですか'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx",
+      "test": "PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles",
+      "expect": "not to contain 'Cảnh huống'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx",
+      "test": "mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+      "expect": "to contain 'Đề luyện BJT chuẩn J3'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T12:12:23.239Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T12:12:23.487Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T12:12:26.594Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T12:13:01.609Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T12:13:11.488Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T12:16:04.222Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T12:16:12.192Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T12:12:39.264Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)",
+          "outcome": "FAIL",
+          "excerpt": "expected '<form class=\"\\n group relative…' to contain 'Đề luyện BJT chuẩn J5'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"titles drop the repeated BJT and show short/full badges\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section aria-labelledby=\"quiz-mode-h…' to contain 'Gói trả phí'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"paid badge on locked simulation\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Đề luyện BJT chuẩn BJT-J1', …(3) ] to deeply equal [ 'Đề luyện BJT chuẩn J5', …(3) ]",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"J5 first, facts shown once\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Lịch sử luyện tậpĐề luyện BJT chuẩn B…' to contain '24/11/2026'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"vi dates, no unfinished rows\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)",
+          "outcome": "FAIL",
+          "excerpt": "expected '{\"eyebrow\":\"BJT\",\"anotherRound\":\"Bạn …' not to match /\\b(scale|timed|review|template)\\b/u",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"no English words in vi quiz copy\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it",
+          "outcome": "FAIL",
+          "excerpt": "expected 105 to be 45 // Object.is equality",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"part minutes sum to 45\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script",
+          "outcome": "FAIL",
+          "excerpt": "expected '1Câu hỏi nghe số 1男：会議は何時からですか。(1)AMộ…' not to contain '会議は何時からですか'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"listening text only in script\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Quay lạiHiện đáp ánIn đề thiKiokoto…' not to contain 'Cảnh huống'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"app section labels\""
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)": "titles drop the repeated BJT and show short/full badges",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)": "paid badge on locked simulation",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)": "J5 first, facts shown once",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)": "vi dates, no unfinished rows",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)": "no English words in vi quiz copy",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it": "part minutes sum to 45",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script": "listening text only in script",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles": "app section labels"
+      },
+      "fingerprint": "ef177daf9db43233ed3535dbffa3631ddc9ef198eb0e40687e9d17d39fe9d407"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T12:13:01.134Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)",
+          "outcome": "FAIL",
+          "excerpt": "expected '<form class=\"\\n group relative…' to contain 'Đề luyện BJT chuẩn J5'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section aria-labelledby=\"quiz-mode-h…' to contain 'Gói trả phí'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Đề luyện BJT chuẩn BJT-J1', …(3) ] to deeply equal [ 'Đề luyện BJT chuẩn J5', …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Lịch sử luyện tậpĐề luyện BJT chuẩn B…' to contain '24/11/2026'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)",
+          "outcome": "FAIL",
+          "excerpt": "expected '{\"eyebrow\":\"BJT\",\"anotherRound\":\"Bạn …' not to match /\\b(scale|timed|review|template)\\b/u",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it",
+          "outcome": "FAIL",
+          "excerpt": "expected 105 to be 45 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script",
+          "outcome": "FAIL",
+          "excerpt": "expected '1Câu hỏi nghe số 1男：会議は何時からですか。(1)AMộ…' not to contain '会議は何時からですか'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Quay lạiHiện đáp ánIn đề thiKiokoto…' not to contain 'Cảnh huống'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "FAIL",
+          "excerpt": "expected '<form class=\"\\n group relative…' to contain 'Đề luyện BJT chuẩn J3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)": "to contain 'Đề luyện BJT chuẩn J5'",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)": "to contain 'Gói trả phí'",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)": "to deeply equal [ 'Đề luyện BJT chuẩn J5'",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)": "to contain '24/11/2026'",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)": "not to match",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it": "expected 105 to be 45",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script": "not to contain '会議は何時からですか'",
+        "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles": "not to contain 'Cảnh huống'",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja": "to contain 'Đề luyện BJT chuẩn J3'"
+      },
+      "fingerprint": "ef177daf9db43233ed3535dbffa3631ddc9ef198eb0e40687e9d17d39fe9d407"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T12:13:10.388Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > names each level's short and full test without repeating BJT (report #87)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > marks the locked simulation as part of a paid plan (report #89)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > lists tests from J5 up (report #91) and shows the 80 / 0–800 facts once (report #92)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > shows history dates the Vietnamese way and hides unfinished sessions (reports #94, #95)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::Quiz hub report fixes (WEB-468) > uses plain Vietnamese for score and timing words (report #93)",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #88 shares the cover time limit among the parts so they add up to it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #90 keeps listening lines out of the question pages and prints them in the script",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx::PrintExamClient report fixes (WEB-468) > #96 names the sections with the app's own labels, not the raw blueprint titles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::mock-test title localization on /en (WEB-452 item 4) > renders localized generic titles on /en when no English title exists while preserving vi and ja",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7e78ec90d3d9972a9029bffbfcda4c1ca3dc18f5e3b60a66a25ccc6ed583f361"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T12:16:03.176Z",
+      "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 871,
+        "executed": 871,
+        "passed": 871,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 956,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "7e78ec90d3d9972a9029bffbfcda4c1ca3dc18f5e3b60a66a25ccc6ed583f361"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T12:16:12.186Z",
+    "head": "66e4e06cca27cbd385d2ce03de332fe74aedb1e8",
+    "fingerprint": "7e78ec90d3d9972a9029bffbfcda4c1ca3dc18f5e3b60a66a25ccc6ed583f361",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx": "ed47cc1f521ac43a01e32b0b2d725b9ed745ded2",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "d2d83c10648532b4f373209808045cc5a70d0a19",
+      "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx": "4efc9e95b623e433cbb9478d78ec1085e1cf6214",
+      "apps/web/app/[locale]/quiz/_components/quiz-title.ts": "074d135036794af4ad59145295cd0d5701ad50ef",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.report-fixes.test.tsx": "574733816d45c7857cffb408bcec779b198f46e6",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.tsx": "9307d2e723a0c3029046b276ef013c5725872720",
+      "apps/web/messages/en.json": "136cbd64ff2fcf1495c21ef0096e5c11150bc6c5",
+      "apps/web/messages/ja.json": "bc351e5bb0289e858060f79e476e02f0e2d76cdf",
+      "apps/web/messages/vi.json": "b378258b577adb6396ed0306d01269f7aa516b80"
+    }
+  }
+}

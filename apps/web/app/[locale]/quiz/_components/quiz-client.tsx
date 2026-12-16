@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Card,
-  CardContent,
   EmptyState,
   ErrorState,
   LoadingSkeleton,
@@ -26,6 +24,7 @@ import { BjtFormatGuidePanel } from "./bjt-format-guide";
 import { PracticeModeTabs, type PracticeModeTabsLabels } from "./practice-mode-tabs";
 import { QuizResultsBreakdown } from "./quiz-results-breakdown";
 import { resolveQuizTestTitle } from "./quiz-title";
+import { toIntlLocale } from "@/lib/locale-utils";
 
 /** Animated number hook for count-up effects */
 function useAnimatedNumber(target: number, duration = 1200) {
@@ -242,6 +241,9 @@ export interface QuizLabels {
   start: string;
   subtitle: string;
   templateTypeMock?: string;
+  templateLengthShort?: string;
+  templateLengthFull?: string;
+  officialModePaidBadge?: string;
   templateTypeOfficial?: string;
   timerWarning?: string;
   title: string;
@@ -357,6 +359,25 @@ const BAND_COLORS: Record<string, string> = {
 };
 
 const LEVEL_ORDER = ["J5", "J4", "J3", "J2", "J1", "J1+"];
+
+/** Tests at or under this length are the short version of a level's test. */
+const SHORT_TEST_MAX_SECONDS = 60 * 60;
+
+/** Easiest level first; within a level the short test before the full one. */
+function compareTemplates(
+  a: { level?: string | null; timeLimitSeconds?: number | null; titleVi?: string | null; title?: string | null },
+  b: { level?: string | null; timeLimitSeconds?: number | null; titleVi?: string | null; title?: string | null }
+) {
+  const rank = (t: { level?: string | null }) => {
+    const index = LEVEL_ORDER.indexOf(normalizeLevel(t.level) ?? "");
+    return index === -1 ? LEVEL_ORDER.length : index;
+  };
+  return (
+    rank(a) - rank(b) ||
+    (a.timeLimitSeconds ?? Number.MAX_SAFE_INTEGER) - (b.timeLimitSeconds ?? Number.MAX_SAFE_INTEGER) ||
+    (a.titleVi ?? a.title ?? "").localeCompare(b.titleVi ?? b.title ?? "")
+  );
+}
 
 const SHARE_LABELS = {
   title: "Share",
@@ -812,12 +833,14 @@ export function QuizClient({
   /* ---- Filtered templates ---- */
 
   const filteredTemplates = useMemo(() => {
-    return templates.filter((t) => {
-      if (typeFilter === "official") return t.type === "official";
-      if (t.type !== "practice" && t.type !== "mock") return false;
-      if (levelFilter !== "all" && normalizeLevel(t.level) !== levelFilter) return false;
-      return true;
-    });
+    return templates
+      .filter((t) => {
+        if (typeFilter === "official") return t.type === "official";
+        if (t.type !== "practice" && t.type !== "mock") return false;
+        if (levelFilter !== "all" && normalizeLevel(t.level) !== levelFilter) return false;
+        return true;
+      })
+      .sort(compareTemplates);
   }, [templates, levelFilter, typeFilter]);
 
   const uniqueLevels = useMemo(() => {
@@ -897,24 +920,6 @@ export function QuizClient({
           eyebrow={labels.eyebrow}
           title={labels.title}
           description={labels.subtitle}
-          actions={
-            <div className="grid min-w-[18rem] grid-cols-2 gap-2">
-              {[
-                labels.heroPrimaryMetric ?? "80|questions",
-                labels.heroSecondaryMetric ?? "0-800|score"
-              ].map((item) => {
-                const [value, label] = item.split("|");
-                return (
-                  <Card key={item}>
-                    <CardContent className="p-3">
-                      <p className="text-2xl font-semibold text-ink">{value}</p>
-                      <p className="mt-1 text-[11px] font-semibold uppercase text-muted">{label}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          }
         />
       )}
 
@@ -945,6 +950,11 @@ export function QuizClient({
           <QuizModeSelector
             labels={labels}
             mode={typeFilter}
+            officialLocked={
+              officialAvailability.phase === "ready" &&
+              officialAvailability.status.enabled &&
+              !officialAvailability.status.entitled
+            }
             onChange={(mode) => {
               setTypeFilter(mode);
               if (mode === "official") setLevelFilter("all");
@@ -1217,10 +1227,13 @@ export function QuizClient({
 export function QuizModeSelector({
   labels,
   mode,
+  officialLocked = false,
   onChange
 }: {
   labels: QuizLabels;
   mode: QuizMode;
+  /** The learner's plan does not include the official simulation. */
+  officialLocked?: boolean;
   onChange: (mode: QuizMode) => void;
 }) {
   const options: Array<{
@@ -1287,6 +1300,12 @@ export function QuizModeSelector({
                   </span>
                 </span>
                 <span className="mt-5 text-lg font-bold leading-snug">{option.title}</span>
+                {option.mode === "official" && officialLocked ? (
+                  <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-bold text-amber-strong">
+                    <span aria-hidden>🔒</span>
+                    {labels.officialModePaidBadge ?? "Gói trả phí"}
+                  </span>
+                ) : null}
                 <span className="mt-2 text-sm font-medium leading-6 text-muted">
                   {option.description}
                 </span>
@@ -1478,10 +1497,14 @@ export function ExamCard({
   const timeMin = template.timeLimitSeconds
     ? Math.max(1, Math.round(template.timeLimitSeconds / 60))
     : null;
+  const isShortTest =
+    template.timeLimitSeconds != null && template.timeLimitSeconds <= SHORT_TEST_MAX_SECONDS;
   const typeBadge =
     template.type === "official"
       ? (labels.templateTypeOfficial ?? "Chính thức")
-      : (labels.templateTypeMock ?? "Luyện tập");
+      : isShortTest
+        ? (labels.templateLengthShort ?? "Đề ngắn")
+        : (labels.templateLengthFull ?? "Đề đầy đủ");
   const isOfficial = template.type === "official";
   const officialReferenceUrl = (() => {
     if (!isOfficial) return null;
@@ -2330,7 +2353,9 @@ function SessionHistoryTimeline({
   labels: QuizLabels;
   locale: string;
 }) {
-  if (history.length === 0) return null;
+  // An unfinished session has no result yet, so it would only show blanks.
+  const completed = history.filter((s) => s.completedAt);
+  if (completed.length === 0) return null;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-ink/8 bg-surface shadow-sm">
@@ -2338,7 +2363,7 @@ function SessionHistoryTimeline({
         <h3 className="text-sm font-bold text-ink">{labels.historyTitle ?? "Lịch sử luyện tập"}</h3>
       </div>
       <div className="divide-y divide-ink/5">
-        {history.slice(0, 5).map((s) => {
+        {completed.slice(0, 5).map((s) => {
           const accuracy = s.totalQuestions > 0 ? Math.round((s.correctCount / s.totalQuestions) * 100) : 0;
           const bandColor = BAND_COLORS[s.estimatedBjtBand ?? ""] ?? "text-ink";
           const date = s.completedAt ? new Date(s.completedAt) : null;
@@ -2360,16 +2385,16 @@ function SessionHistoryTimeline({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-ink">{historyTitle}</p>
                 <p className="text-[10px] text-muted">
-                  {date ? date.toLocaleDateString() : "—"}
+                  {date ? date.toLocaleDateString(toIntlLocale(locale)) : null}
                   {" · "}
                   {s.correctCount}/{s.totalQuestions} ({accuracy}%)
                 </p>
               </div>
               {/* Score + band */}
               <div className="flex items-center gap-2 flex-shrink-0">
-                <span className="text-xs font-bold tabular-nums text-ink">
-                  {s.estimatedScore ?? "—"}
-                </span>
+                {s.estimatedScore != null ? (
+                  <span className="text-xs font-bold tabular-nums text-ink">{s.estimatedScore}</span>
+                ) : null}
                 {s.estimatedBjtBand && (
                   <span className={`text-xs font-bold ${bandColor}`}>{s.estimatedBjtBand}</span>
                 )}

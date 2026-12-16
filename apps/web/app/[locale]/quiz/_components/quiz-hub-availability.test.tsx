@@ -309,7 +309,8 @@ describe("mock-test title localization on /en (WEB-452 item 4)", () => {
         userId="user-1"
       />
     );
-    expect(viHtml).toContain("Đề luyện BJT chuẩn BJT-J3");
+    // WEB-468 (report #87): the repeated "BJT-" before the level is dropped.
+    expect(viHtml).toContain("Đề luyện BJT chuẩn J3");
 
     const jaHtml = renderToStaticMarkup(
       <ExamCard

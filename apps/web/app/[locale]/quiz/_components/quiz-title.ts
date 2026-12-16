@@ -23,10 +23,10 @@ export function resolveQuizTestTitle({
   type: string;
 }): string {
   if (locale === "ja") {
-    return titleJa || titleVi || title || "";
+    return withoutRepeatedBjt(titleJa || titleVi || title || "");
   }
   if (locale === "vi") {
-    return titleVi || title || titleJa || "";
+    return withoutRepeatedBjt(titleVi || title || titleJa || "");
   }
 
   // On English (and other non-vi/ja locales), prefer an explicit English title
@@ -56,4 +56,9 @@ export function resolveQuizTestTitle({
     );
   }
   return labels.genericPracticeTitleNoLevel ?? "BJT Practice Test";
+}
+
+/** "Đề luyện BJT chuẩn BJT-J5" reads "Đề luyện BJT chuẩn J5": the test is already named BJT. */
+function withoutRepeatedBjt(title: string): string {
+  return title.replace(/(BJT[^]*?)\bBJT-(?=J)/u, "$1");
 }

@@ -1540,7 +1540,7 @@
       "LC_STATEMENT": "発言把握（聴解）",
       "LC_INTEGRATED": "総合聴解",
       "LR_SITUATION": "場面把握（聴読解）",
-      "LR_DOCUMENT": "資料読解と音声",
+      "LR_DOCUMENT": "資料聴読解",
       "LR_INTEGRATED": "総合聴読解",
       "RC_VOCAB_GRAMMAR": "語彙・文法（読解）",
       "RC_EXPRESSION": "表現読解",
@@ -1669,7 +1669,7 @@
       "instructions": "注意事項",
       "chooseAnswer": "選択肢から最も適切な答えを選んでください。",
       "independentNotice": "Kiokoto独自の練習教材です。公式試験問題ではありません。",
-      "listeningNotice": "聴解問題は台本として印刷され、紙面では音声を再生できません。",
+      "listeningNotice": "聴解問題は選択肢のみを印刷し、スクリプトは巻末に掲載しています。",
       "answerSheet": "解答用紙",
       "answerSheetHint": "解答を選び、「解答を表示」を選ぶと正解を確認できます。",
       "scoreTitle": "BJTレベルの目安",
@@ -1694,9 +1694,15 @@
         "LC": "聴解",
         "LR": "聴読解",
         "RC": "読解"
-      }
+      },
+      "listeningScriptTitle": "聴解スクリプト",
+      "listeningPrompt": "音声を聞いて、最も適切な答えを選んでください。スクリプトは巻末にあります。"
     },
-    "focusMode": "集中"
+    "focusMode": "集中",
+    "officialModePaidBadge": "有料プラン",
+    "templateLengthShort": "短縮版",
+    "templateLengthFull": "フル版",
+    "historyTitle": "練習履歴"
   },
   "onboarding": {
     "eyebrow": "BJT",
