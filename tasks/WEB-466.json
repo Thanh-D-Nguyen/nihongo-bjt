@@ -1,0 +1,182 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-466",
+  "title": "Public profile is opt-in, streaks and last activity follow the study history",
+  "start_head": "730b4ab55fa4181de86443f662b29c89c647d153",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Public profiles are visible to anyone with the link by default with no way to turn them off, the longest streak shows 0 days despite six study days, and profiles read Offline with an old last-active date while the learner is studying.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "TestPublicProfileIsHiddenUntilLearnerTurnsItOn and TestPublicProfileStreakAndActivityFollowStudyHistory fail on base and pass after; Go suite passes."
+      }
+    ],
+    "expected_behavior": "A profile is shown to everyone only after the learner sets privacy_level public through PUT /api/auth/profile (GET returns the level); streaks take the longer of the streak table and consecutive review days; a review in the last 5 minutes or viewing one's own profile shows online, and last activity is the later of presence and the latest review.",
+    "observed_behavior": "Report #137, #139, #142: /u/<id> shows name, learning purpose and stats to anonymous viewers; 'Chuỗi dài nhất 0 ngày' with 6 study days; 'Offline, hoạt động lần cuối 24/11' during use.",
+    "rollback_plan": "Revert the commit; no schema change (privacy_level column already exists)."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPublicProfileIsHiddenUntilLearnerTurnsItOn",
+      "expect": "default profile visible to anonymous viewers"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPublicProfileStreakAndActivityFollowStudyHistory",
+      "expect": "ignores the study history"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T11:38:07.839Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T11:38:08.008Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T11:38:08.198Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:38:24.094Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:38:47.696Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T11:44:11.786Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T11:47:16.367Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T11:38:23.792Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicProfileIsHiddenUntilLearnerTurnsItOn|TestPublicProfileStreakAndActivityFollowStudyHistory)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPublicProfileIsHiddenUntilLearnerTurnsItOn",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPublicProfileIsHiddenUntilLearnerTurnsItOn handler_public_profile_report_fixes_test.go:60: default profile visible to anonymous viewers: stats=map[achievementCount:0 battleTotal:0 battleWinRate:<nil> battleWins:0 currentStreak:0 longestStreak:0 totalStudyDays:0] purpose=reading_news hand…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicProfileStreakAndActivityFollowStudyHistory",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPublicProfileStreakAndActivityFollowStudyHistory handler_public_profile_report_fixes_test.go:142: longest streak 0 ignores the study history, want 6 handler_public_profile_report_fixes_test.go:145: current streak 0 ignores the study history, want 6 handler_public_profile_report_fixes_tes…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestPublicProfileIsHiddenUntilLearnerTurnsItOn": "default profile visible to anonymous viewers",
+        "go:./internal/httpserver:TestPublicProfileStreakAndActivityFollowStudyHistory": "ignores the study history"
+      },
+      "fingerprint": "6606d223163d4b7ecdab3dc1213d183474c6c4afbd0d689d3805cba170e9a284"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T11:38:47.062Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPublicProfileIsHiddenUntilLearnerTurnsItOn|TestPublicProfileStreakAndActivityFollowStudyHistory)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPublicProfileIsHiddenUntilLearnerTurnsItOn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPublicProfileStreakAndActivityFollowStudyHistory",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f34d2f9c6fcbce297be6941124554174c1c2fe7eceea24baf9ca4bc1fe35de0b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T11:44:11.196Z",
+      "head": "730b4ab55fa4181de86443f662b29c89c647d153",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2778,
+        "executed": 2778,
+        "passed": 2778,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2778 passed, 0 allowed skip(s)",
+      "fingerprint": "f34d2f9c6fcbce297be6941124554174c1c2fe7eceea24baf9ca4bc1fe35de0b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T11:47:16.360Z",
+    "head": "730b4ab55fa4181de86443f662b29c89c647d153",
+    "fingerprint": "f34d2f9c6fcbce297be6941124554174c1c2fe7eceea24baf9ca4bc1fe35de0b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_auth_profile.go": "5cfe30e3f91d5623f9a5718e11c081b960f421b3",
+      "apps/api-go/internal/httpserver/handler_public_profile.go": "0f730c726a428d0a4d817727267091f9080b929c",
+      "apps/api-go/internal/httpserver/handler_public_profile_report_fixes_test.go": "0676dd01aaca3e30439560810ed0ce2cba7aac73",
+      "apps/api-go/internal/httpserver/handler_public_profile_test.go": "1cbe7e0e7b6365c277c2f4843bc32122a4859c2e",
+      "apps/api-go/internal/profile/store.go": "a4bf43e2a6c25f5ea710e445275b3bad7593ea19"
+    }
+  }
+}
