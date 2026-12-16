@@ -1,0 +1,209 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-458",
+  "title": "Hide Vietnamese choice text in scenarios until the step is answered (report #98)",
+  "start_head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #98: on /vi/scenarios ('Email xin lỗi đến muộn họp') every choice shows its Vietnamese meaning, and the Japanese is repeated on the line below, which gives the answer away",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Before answering, a vi-locale choice with textJa shows only the Japanese text and no Vietnamese"
+      },
+      {
+        "id": "AC2",
+        "text": "After the answer is graded, each choice shows its Vietnamese text under the Japanese when they differ"
+      },
+      {
+        "id": "AC3",
+        "text": "A choice with no textJa still shows its textVi before answering"
+      },
+      {
+        "id": "AC4",
+        "text": "The ja locale keeps showing textJa only"
+      }
+    ],
+    "expected_behavior": "Outside the ja locale, a choice shows its Japanese text (textJa, falling back to textVi when there is none) until the step is answered; the Vietnamese text appears under each choice only after the answer is graded",
+    "observed_behavior": "In vi and en locales each choice button shows textVi as its main text and textJa as a sub-line before the learner answers",
+    "rollback_plan": "Revert the WEB-458 commit"
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx",
+      "test": "scenario choices hide the Vietnamese meaning until answered (report #98) > shows only the Japanese text of each choice before the learner answers",
+      "expect": "not to contain 'Thành thật xin lỗi'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T08:44:23.608Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T08:44:23.822Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T08:44:24.015Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T08:44:46.950Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T08:45:16.098Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T08:47:36.345Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T08:58:44.595Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T08:59:01.730Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T08:44:46.700Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx::scenario choices hide the Vietnamese meaning until answered (report #98) > shows only the Japanese text of each choice before the learner answers",
+          "outcome": "FAIL",
+          "excerpt": "expected 'A.Thành thật xin lỗi vì đã đến muộn.遅…' not to contain 'Thành thật xin lỗi'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx::scenario choices hide the Vietnamese meaning until answered (report #98) > shows only the Japanese text of each choice before the learner answers": "not to contain 'Thành thật xin lỗi'"
+      },
+      "fingerprint": "86a067fc1b42633b5c559470ea2eb2ca4f857619358a8a5648956183ec9ef64f"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T08:45:15.552Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx::scenario choices hide the Vietnamese meaning until answered (report #98) > shows only the Japanese text of each choice before the learner answers",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8ba8007e2935c02c1a9de711cd12b29bcf8dc9eba693a62ea3d6ab2ecc53f140"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T08:47:35.700Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 839,
+        "executed": 839,
+        "passed": 838,
+        "failed": 1,
+        "failed_new": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 947,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 1
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "8ba8007e2935c02c1a9de711cd12b29bcf8dc9eba693a62ea3d6ab2ecc53f140"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T08:58:44.103Z",
+      "head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 838,
+        "executed": 838,
+        "passed": 838,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 947,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "8ba8007e2935c02c1a9de711cd12b29bcf8dc9eba693a62ea3d6ab2ecc53f140"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T08:59:01.720Z",
+    "head": "2e890910b461a4bffb538e80d30a30775052b5b2",
+    "fingerprint": "8ba8007e2935c02c1a9de711cd12b29bcf8dc9eba693a62ea3d6ab2ecc53f140",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.contract.test.tsx": "06a9425586aeabfa79b421edbc21c9f8f618cbba",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.focus.test.tsx": "5ef3cb8466aa9fc684ea2968e6d4d61d0a1c7787",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.hide-translation.test.tsx": "2d5c7f20d81e2cd8fae8959bd05e296bebff1a8e",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tsx": "52f8a1c37fba4e296bac4c32ad629630fa8bb677"
+    }
+  }
+}

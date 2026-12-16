@@ -342,11 +342,15 @@ export function ScenarioPlayClient({
             choiceStyle = "border-accent bg-surface cursor-wait";
           }
           const displayLabel = idx < 26 ? String.fromCharCode(65 + idx) : String(idx + 1);
-          const primaryChoiceText = locale === "ja" ? c.textJa || c.textVi : c.textVi;
+          // Choices are what the learner is practising, so they show in Japanese.
+          // The Vietnamese meaning would give the answer away, so it appears only
+          // once the step is graded (report #98).
+          const primaryChoiceText = c.textJa || c.textVi;
           const showChoiceSubline =
-            Boolean(c.textJa) &&
+            Boolean(feedback) &&
             locale !== "ja" &&
-            normalizeDisplayText(c.textJa!) !== normalizeDisplayText(primaryChoiceText);
+            Boolean(c.textJa) &&
+            normalizeDisplayText(c.textVi) !== normalizeDisplayText(primaryChoiceText);
 
           return (
             <button
@@ -366,7 +370,7 @@ export function ScenarioPlayClient({
               </span>
               <span className="text-ink">{primaryChoiceText}</span>
               {showChoiceSubline && (
-                <p className="mt-1 text-xs text-muted">{c.textJa}</p>
+                <p className="mt-1 text-xs text-muted">{c.textVi}</p>
               )}
             </button>
           );
