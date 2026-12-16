@@ -1,0 +1,184 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-481",
+  "title": "fix(career): say streak in the page language",
+  "start_head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang Sự nghiệp tiếng Việt ghi 'Streak 3 ngày liên tục' bằng tiếng Anh (#140); bản tiếng Anh ghi 'Continuous 3 day'.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test career-streak.report-fixes xanh."
+      }
+    ],
+    "expected_behavior": "Tiếng Việt: 'Chuỗi 3 ngày liên tục'; tiếng Anh: '3-day streak'; tiếng Nhật giữ '連続 3 日'.",
+    "observed_behavior": "Dòng chuỗi ngày ở đầu trang standup hằng ngày dùng chữ Streak và câu tiếng Anh sai ngữ pháp.",
+    "rollback_plan": "Revert commit WEB-481."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts",
+      "test": "career daily streak wording (report #140) > says the streak in Vietnamese on the Vietnamese page",
+      "expect": "Streak 3 ngày liên tục"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts",
+      "test": "career daily streak wording (report #140) > reads naturally in English and Japanese",
+      "expect": "Continuous 3 day"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T14:11:07.408Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T14:11:07.652Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T14:11:07.851Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T14:11:09.819Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T14:11:12.628Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T14:14:06.455Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T14:14:21.981Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T14:11:09.579Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > says the streak in Vietnamese on the Vietnamese page",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Streak 3 ngày liên tục' to be 'Chuỗi 3 ngày liên tục' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > reads naturally in English and Japanese",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Continuous 3 day' to be '3-day streak' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > says the streak in Vietnamese on the Vietnamese page": "Streak 3 ngày liên tục",
+        "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > reads naturally in English and Japanese": "Continuous 3 day"
+      },
+      "fingerprint": "b4cef7bde43a385bf6d8f74279dc3a0693522b5723f4212754bcbbef67ee2906"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T14:11:11.956Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > says the streak in Vietnamese on the Vietnamese page",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts::career daily streak wording (report #140) > reads naturally in English and Japanese",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e3fc98be0bcb354729f14f8d686f558d8edfd05a898b72689d420b880bf111ff"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T14:14:05.934Z",
+      "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 946,
+        "executed": 946,
+        "passed": 946,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 981,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e3fc98be0bcb354729f14f8d686f558d8edfd05a898b72689d420b880bf111ff"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T14:14:21.970Z",
+    "head": "bf2c88fe6eb3b912a513219ef0c69d0f736b2f10",
+    "fingerprint": "e3fc98be0bcb354729f14f8d686f558d8edfd05a898b72689d420b880bf111ff",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/messages/en.json": "0366d85a1f082920f66522609aa1eb38545c7ef6",
+      "apps/web/messages/vi.json": "a826e245a76e04a52d1ee5736600b09303f8d95b",
+      "apps/web/src/features/career-rpg/components/career-streak.report-fixes.test.ts": "314479dd1b6de64aca41ef9c78487895463e7122"
+    }
+  }
+}

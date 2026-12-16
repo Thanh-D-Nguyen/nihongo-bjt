@@ -2349,7 +2349,7 @@
       "eveningGreeting": "今日もお疲れ様、{name}さん",
       "todayTasks": "今日のタスク",
       "clockIn": "出勤する",
-      "streakLabel": "Streak {n} {suffix}",
+      "streakLabel": "Chuỗi {n} {suffix}",
       "streakSuffix": "ngày liên tục",
       "todayTasksHint": "Bắt đầu ngày làm việc bằng cách hoàn thành nhiệm vụ đầu tiên.",
       "reviewInboxLink": "Mở 振り返り トレイ",

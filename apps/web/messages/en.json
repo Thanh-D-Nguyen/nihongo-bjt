@@ -2421,7 +2421,7 @@
       "eveningGreeting": "Thank you for your hard work today, {name}",
       "todayTasks": "today's task",
       "clockIn": "Clock in",
-      "streakLabel": "Continuous {n} {suffix}",
+      "streakLabel": "{n}-{suffix} streak",
       "streakSuffix": "day",
       "todayTasksHint": "Let's start with the first case.",
       "reviewInboxLink": "Open the reflection tray",
