@@ -316,6 +316,15 @@ const MAX_ORDER_PER_WEEK = 5;
 const CONNECTIVE =
   /^(ただし|一方|また|なお|しかし|そのため|そこで|それで|さらに|つまり|ですので|したがって|その上|加えて)/u;
 
+/** Types whose answer is the line itself: a lesson or review asks for each line once. */
+const PHRASE_TYPES = new Set<ActivityType>([
+  "best_expression",
+  "fill_phrase",
+  "context_match",
+  "politeness_check",
+  "error_correction"
+]);
+
 const GAP_TYPES = new Set<ActivityType>([
   "best_expression",
   "fill_phrase",
@@ -386,7 +395,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
           if (!hasRegisterVariant(item)) return false;
         if (type === "error_correction") return true;
         // A usage note that names a word of the line gives the answer away by word-matching.
-        if (type === "mini_case_inference" && JAPANESE.test(item.nuanceVi)) return false;
+        if (type === "mini_case_inference" && NAMES_WORD.test(item.nuanceVi)) return false;
         // Lines the other person says (an instruction from a senior, a caller's request) are
         // heard, not produced, so only listening and reading types may test them.
         if (item.saidBy === "counterpart") return LEARNER_HEARS_TYPES.has(type);
@@ -419,7 +428,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
     );
     // One line is the answer to at most one production question per lesson or review; in a
     // checkpoint (ten questions on five lines) a line may come back once.
-    const ordered = GAP_TYPES.has(type)
+    const ordered = PHRASE_TYPES.has(type)
       ? [
           ...fresh.filter((candidate) => !gapInUnit.has(candidate)),
           ...(unitKind === "checkpoint"
@@ -451,7 +460,7 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       if (type === "sentence_order") continue;
       for (const focusIndex of candidatesFor(type, preferred)) {
         if (inUnit.has(`${type}:${focusIndex}`)) continue;
-        if (GAP_TYPES.has(type) && gapInUnit.has(focusIndex)) continue;
+        if (PHRASE_TYPES.has(type) && gapInUnit.has(focusIndex)) continue;
         const variant = [1, 2, 3, 4].find(
           (candidate) =>
             !shown.has(choiceKey(type, focusIndex, candidate)) &&
@@ -462,7 +471,13 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
         return { type, focusIndex, triple: null, variant };
       }
     }
-    const triple = rankedTriples(preferred)[0] ?? [0, 1, 2];
+    // Last resort: one more order question, on three lines not yet ordered when possible.
+    const opensWell = (candidate: number[]) =>
+      !CONNECTIVE.test((week.focuses[candidate[0] ?? 0] as FocusSeed).phraseJa);
+    const ranked = rankedTriples(preferred).filter(opensWell);
+    const triple = ranked.find((candidate) => !used.has(`sentence_order:${candidate.join("")}`)) ??
+      ranked[0] ?? [0, 1, 2];
+    used.add(`sentence_order:${triple.join("")}`);
     orderCount += 1;
     return {
       type: "sentence_order",
@@ -495,7 +510,9 @@ function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
       }
       plan ??= repeatPlan(rotation, preferred);
       if (plan.type !== "sentence_order") inUnit.add(`${plan.type}:${plan.focusIndex}`);
-      if (GAP_TYPES.has(plan.type)) gapInUnit.add(plan.focusIndex);
+      // An error correction's explanation gives its line, so it uses the line up too.
+      if (GAP_TYPES.has(plan.type) || plan.type === "error_correction")
+        gapInUnit.add(plan.focusIndex);
       unitPlans.push(plan);
     }
     plans.push(unitPlans);
@@ -557,8 +574,8 @@ function readingPool(
   });
 }
 
-/** Matches Japanese script, used to keep usage notes from naming a word of the line. */
-const JAPANESE = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+/** Japanese script or a Latin acronym (SLA): a usage note that names a word of a line. */
+const NAMES_WORD = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|\b[A-Z]{2,}\b/u;
 
 /**
  * Wrong usage notes for mini_case_inference: notes that name no Japanese word, so no choice
@@ -574,7 +591,7 @@ function notePool(blueprint: LevelBlueprint, week: WeekSeed, focusIndex: number)
   const pool: FocusSeed[] = [];
   for (const item of [...others(week, focusIndex), ...later])
     if (
-      !JAPANESE.test(item.nuanceVi) &&
+      !NAMES_WORD.test(item.nuanceVi) &&
       item.nuanceVi !== own &&
       !pool.some((kept) => kept.nuanceVi === item.nuanceVi)
     ) {

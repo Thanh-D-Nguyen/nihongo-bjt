@@ -277,7 +277,10 @@ describe("kiokoto report regressions in generated lesson activities", () => {
       ).length;
       perWeek.set(key, (perWeek.get(key) ?? 0) + count);
     }
-    expect(Math.max(...perWeek.values())).toBeLessThanOrEqual(6);
+    // Five a week; a week with few eligible lines may need one or two more.
+    expect(Math.max(...perWeek.values())).toBeLessThanOrEqual(7);
+    const total = [...perWeek.values()].reduce((sum, count) => sum + count, 0);
+    expect(total / activities.length).toBeLessThan(0.13);
   });
 
   it("reading questions never mark as wrong a line the text itself states", () => {
@@ -296,7 +299,9 @@ describe("kiokoto report regressions in generated lesson activities", () => {
 
   it("usage-note questions cannot be answered by spotting a Japanese word in the line", () => {
     const bad = byType("mini_case_inference").filter((a) =>
-      a.options.some((o) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(o.text))
+      a.options.some((o) =>
+        /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]|\b[A-Z]{2,}\b/u.test(o.text)
+      )
     );
     expect(bad.map((a) => a.id)).toEqual([]);
   });
@@ -315,12 +320,12 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(repeats).toEqual([]);
   });
 
-  it("#37 a lesson or review never asks for the same line in two phrase questions", () => {
+  it("#37 a lesson or review never asks for the same line in two phrase or correction questions", () => {
     const bad: string[] = [];
     for (const unit of ALL_BJT_LESSON_UNITS) {
       if (unit.slug.includes("checkpoint")) continue;
       const answers = unit.lessonContent.activities
-        .filter((a) => GAP_TYPES.has(a.questionType))
+        .filter((a) => GAP_TYPES.has(a.questionType) || a.questionType === "error_correction")
         .map(correctText);
       if (new Set(answers).size !== answers.length) bad.push(unit.slug);
     }
