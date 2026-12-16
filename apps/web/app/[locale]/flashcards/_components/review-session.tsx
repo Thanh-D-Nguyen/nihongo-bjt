@@ -136,7 +136,8 @@ function shuffle<T>(arr: T[]): T[] {
 
 /** Fold katakana → hiragana, trim, lowercase, collapse whitespace. */
 function normalizeAnswer(s: string): string {
-  let out = s.trim().toLowerCase();
+  // NFC first: macOS and some IMEs send decomposed Vietnamese (e + combining marks).
+  let out = s.normalize("NFC").trim().toLowerCase();
   // Katakana (U+30A1-U+30F6) → Hiragana (offset -0x60)
   out = out.replace(/[ァ-ヶ]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0x60));
   // Full-width space → half-width, collapse runs
@@ -167,14 +168,19 @@ type Grade = "correct" | "almost" | "wrong";
 
 /**
  * Grade typed answer against backText and (optionally) reading.
- * - exact normalized match against either field → "correct"
+ * - exact normalized match against the whole backText, any one meaning in its
+ *   list, or the reading → "correct"
  * - edit distance ≤ 1 (for short answers) or ≤ 20% of length → "almost"
  * - else → "wrong"
  */
+/** Separators between alternative meanings in a card's answer, e.g. "ĐIỆN, ĐIẾN". */
+const ANSWER_LIST_SEPARATOR = /[,、;；/／]/u;
+
 function gradeTyped(input: string, backText: string, reading: string | null): Grade {
   const n = normalizeAnswer(input);
   if (!n) return "wrong";
-  const candidates = [normalizeAnswer(backText)];
+  // The whole answer still counts, and so does any one meaning from its list.
+  const candidates = [backText, ...backText.split(ANSWER_LIST_SEPARATOR)].map(normalizeAnswer);
   if (reading) candidates.push(normalizeAnswer(reading));
   for (const c of candidates) {
     if (!c) continue;
