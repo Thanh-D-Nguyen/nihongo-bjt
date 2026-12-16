@@ -138,7 +138,7 @@ export default function FeedbackPage() {
           )}
 
           <button
-            className="min-h-12 w-full rounded-lg bg-leaf px-4 py-2.5 text-sm font-medium text-white hover:bg-leaf/90 disabled:opacity-50"
+            className="min-h-12 w-full rounded-lg bg-action px-4 py-2.5 text-sm font-medium text-white hover:bg-action-hover disabled:cursor-not-allowed disabled:bg-border disabled:text-muted"
             disabled={!message.trim() || status === "pending"}
             type="submit"
           >

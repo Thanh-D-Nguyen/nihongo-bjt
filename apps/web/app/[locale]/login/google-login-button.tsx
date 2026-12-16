@@ -98,7 +98,8 @@ export function GoogleLoginButton({ locale, destination, label, onError }: {
       if (!script) {
         script = document.createElement("script");
         script.id = scriptId;
-        script.src = "https://accounts.google.com/gsi/client";
+        // Report #28: ask Google for the page language so the button text matches it.
+        script.src = `https://accounts.google.com/gsi/client?hl=${encodeURIComponent(locale)}`;
         script.async = true;
         document.head.appendChild(script);
       }

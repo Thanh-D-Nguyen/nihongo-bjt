@@ -206,7 +206,7 @@ export function DeckDetailClient({
 
   if ((loading && !deck) || !styleReady) {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 lg:py-8">
+      <div className="w-full space-y-5 py-5 lg:py-8" data-testid="deck-detail-frame">
         <LoadingSkeleton className="h-10 w-44 rounded-xl" />
         <LoadingSkeleton className="h-44 rounded-2xl" />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -274,7 +274,7 @@ export function DeckDetailClient({
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 lg:py-8">
+    <div className="w-full space-y-5 py-5 lg:py-8" data-testid="deck-detail-frame">
       <nav className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <Link
           className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold outline-none ring-offset-2 transition hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"

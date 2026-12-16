@@ -262,7 +262,7 @@ export function MePageClient({
   /* ── Loading state ── */
   if (isBusy) {
     return (
-      <main className="mx-auto w-full max-w-5xl space-y-4 px-4 py-6">
+      <main className="mx-auto w-full max-w-5xl space-y-4 py-6">
         <div className="h-48 animate-pulse rounded-2xl bg-ink/5" />
         <div className="h-12 animate-pulse rounded-xl bg-ink/5" />
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -275,7 +275,7 @@ export function MePageClient({
   }
 
   return (
-    <main className="mx-auto w-full max-w-5xl space-y-0 px-4 pb-12">
+    <main className="mx-auto w-full max-w-5xl space-y-0 pb-12">
       {/* ═══ HERO SECTION ═══ */}
       <section className="overflow-hidden rounded-2xl border border-ink/8 bg-surface shadow-sm">
         {/* Cover */}
@@ -346,7 +346,7 @@ export function MePageClient({
       </section>
 
       {/* ═══ QUICK STATS BAR ═══ */}
-      <section className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="mt-4 grid w-full grid-cols-2 gap-3 sm:grid-cols-4" data-testid="me-quick-stats">
         <StatPill label={labels.stats.streak} value={stats?.streakDays ?? 0} suffix={labels.stats.days} accent="emerald" />
         <StatPill label={labels.stats.reviews} value={stats?.reviewCount ?? 0} accent="blue" />
         <StatPill label={labels.stats.accuracy} value={`${stats?.bjtAccuracyPct ?? 0}%`} accent="violet" />
@@ -534,8 +534,8 @@ function StatPill({
   };
 
   return (
-    <div className={`rounded-xl border p-3 ${bgMap[accent]} transition-transform hover:scale-[1.02]`}>
-      <p className="text-[11px] font-bold uppercase tracking-widest text-muted">{label}</p>
+    <div className={`min-w-0 w-full rounded-xl border p-3 ${bgMap[accent]} transition-transform hover:scale-[1.02]`}>
+      <p className="truncate text-[11px] font-bold uppercase tracking-wide text-muted">{label}</p>
       <p className={`mt-0.5 text-xl font-bold tabular-nums ${textMap[accent]}`}>
         {value}
         {suffix && <>{" "}<span className="ml-1 text-xs font-medium text-muted">{suffix}</span></>}

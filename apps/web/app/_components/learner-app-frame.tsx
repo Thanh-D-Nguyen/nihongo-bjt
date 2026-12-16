@@ -183,7 +183,12 @@ export function LearnerAppFrame({
         const input = window.matchMedia("(max-width: 767px)").matches
           ? mobileSearchInputRef.current
           : searchInputRef.current;
-        input?.focus();
+        if (!input) {
+          // On the search page the page's own box is the only search box (report #22).
+          document.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+          return;
+        }
+        input.focus();
         setGlobalSearchOpen(true);
       }
     };
@@ -228,6 +233,8 @@ export function LearnerAppFrame({
 
   const hideChrome = pathname === `${base}/register` || pathname === `${base}/quiz/session`;
   const showCompanionMascot = pathname === base || pathname === `${base}/me`;
+  /* Report #22: the search page has its own search box, so the header box is left out there. */
+  const onSearchPage = pathname === `${base}/search` || pathname.startsWith(`${base}/search/`);
 
   const reviewHref = dueCount > 0 ? `${base}/flashcards?tab=review` : `${base}/flashcards`;
 
@@ -406,6 +413,8 @@ export function LearnerAppFrame({
           </nav>
 
           {/* Search — fills remaining space */}
+          {onSearchPage ? <div aria-hidden className="min-w-0 flex-1" /> : null}
+          {onSearchPage ? null : (
           <form
             className="relative hidden min-w-48 flex-1 md:block"
             role="search"
@@ -459,8 +468,10 @@ export function LearnerAppFrame({
               onSelect={setGlobalSearchQuery}
             />
           </form>
+          )}
 
           {/* Mobile search — remains visible so search is a first-class action on small screens */}
+          {onSearchPage ? null : (
           <form
             className="relative min-w-0 flex-1 md:hidden"
             role="search"
@@ -510,6 +521,7 @@ export function LearnerAppFrame({
               onSelect={setGlobalSearchQuery}
             />
           </form>
+          )}
 
           {/* Right actions */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
@@ -679,7 +691,6 @@ export function LearnerAppFrame({
         </div>
         <div className="mt-8 flex flex-col gap-2 border-t border-ink/8 pt-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>{nav.footerCopyright}</p>
-          <p>{nav.brand}</p>
         </div>
       </footer>
       {/* Mobile / Tablet Bottom Navigation Bar */}

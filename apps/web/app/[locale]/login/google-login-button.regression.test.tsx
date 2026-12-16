@@ -72,3 +72,26 @@ it("passes filled_black to Google Identity Services in dark mode and re-renders 
   vi.unstubAllGlobals();
  }
 });
+
+it("#28 loads Google's button script in the page language", async () => {
+ vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+ vi.stubEnv("NEXT_PUBLIC_GOOGLE_OAUTH_CLIENT_ID", "test-client");
+ vi.resetModules();
+ Reflect.deleteProperty(window, "google");
+ document.getElementById("google-identity-services")?.remove();
+ const { GoogleLoginButton } = await import("./google-login-button");
+ const host = document.createElement("div");
+ document.body.appendChild(host);
+ const root = createRoot(host);
+ try {
+  await act(async () => root.render(<GoogleLoginButton locale="ja" destination="/ja" label="Google" onError={() => {}} />));
+  const script = document.getElementById("google-identity-services") as HTMLScriptElement | null;
+  expect(script?.src).toBe("https://accounts.google.com/gsi/client?hl=ja");
+ } finally {
+  await act(async () => root.unmount());
+  host.remove();
+  document.getElementById("google-identity-services")?.remove();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+ }
+});

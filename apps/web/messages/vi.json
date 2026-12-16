@@ -202,7 +202,9 @@
       "onboardingStep3Body": "Click vào mình bất cứ lúc nào để trò chuyện. Kéo thả để di chuyển nhé!",
       "onboardingNext": "Tiếp",
       "onboardingSkip": "Bỏ qua",
-      "onboardingFinish": "Bắt đầu!"
+      "onboardingFinish": "Bắt đầu!",
+      "hide": "Thu gọn bot đồng hành",
+      "show": "Hiện lại bot đồng hành"
     },
     "localeSwitcher": "Ngôn ngữ",
     "localeSwitcherAria": "Đổi ngôn ngữ hiển thị",
@@ -809,7 +811,7 @@
     "kindAll": "Tất cả",
     "tabSaved": "Đã lưu",
     "loading": "Đang tìm...",
-    "placeholder": "例: 会議, N2, kinh doanh",
+    "placeholder": "Ví dụ: 会議, N2, kinh doanh",
     "submit": "Tìm kiếm",
     "subtitle": "Tra cứu từ vựng, kanji, ngữ pháp và ví dụ tiếng Nhật.",
     "title": "Tìm nhanh nội dung học",
@@ -1302,7 +1304,9 @@
     "shareCopyLink": "Sao chép link",
     "shareCopied": "Đã sao chép",
     "shareDisable": "Tắt chia sẻ",
-    "libraryPageTitle": "Thư viện bộ thẻ"
+    "libraryPageTitle": "Thư viện bộ thẻ",
+    "progressDue": "{n} thẻ đến hạn",
+    "progressMastered": "đã thuộc {pct}%"
   },
   "battle": {
     "eyebrow": "BJT",
@@ -2024,7 +2028,15 @@
     "faq4a": "Có. Dữ liệu được lưu trữ bảo mật và bạn có thể yêu cầu xuất hoặc xóa bất kỳ lúc nào trong phần Cài đặt.",
     "contactTitle": "Liên hệ hỗ trợ",
     "contactDesc": "Nếu bạn không tìm thấy câu trả lời, hãy gửi góp ý qua trang Góp ý.",
-    "contactLink": "Gửi góp ý"
+    "contactLink": "Gửi góp ý",
+    "faq5q": "Cấp J5 đến J1+ nghĩa là gì?",
+    "faq5a": "BJT xếp kết quả thành 6 bậc, từ J5 (thấp nhất) đến J1+ (cao nhất). Trang Trình độ BJT chia bài học theo các bậc này để bạn bắt đầu từ bậc phù hợp.",
+    "faq6q": "Thẻ đến hạn là gì?",
+    "faq6a": "Mỗi thẻ được hẹn ngày ôn lại tùy theo mức bạn nhớ. Thẻ đến hạn là thẻ đã tới ngày ôn; bạn ôn chúng ở mục Ôn tập trên thanh điều hướng.",
+    "faq7q": "Tôi quên mật khẩu thì làm sao?",
+    "faq7a": "Bấm \"Quên mật khẩu?\" ở trang đăng nhập và nhập email của tài khoản. Bạn sẽ nhận liên kết để đặt mật khẩu mới.",
+    "faq8q": "Các gói trả phí khác nhau thế nào?",
+    "faq8a": "Trang Gói dịch vụ liệt kê từng gói và những gì gói đó thêm so với gói rẻ hơn."
   },
   "termsPage": {
     "metaTitle": "Điều khoản sử dụng — Kiokoto",
@@ -2139,7 +2151,7 @@
       "N1": "N1"
     },
     "filterType": "Loại bài",
-    "filterLevel": "Cấp độ",
+    "filterLevel": "Cấp độ JLPT",
     "questionOf": "Câu {current} / {total}",
     "timeSpent": "Thời gian",
     "error": "Có lỗi xảy ra. Vui lòng thử lại.",
@@ -2337,7 +2349,7 @@
       "eveningGreeting": "今日もお疲れ様、{name}さん",
       "todayTasks": "今日のタスク",
       "clockIn": "出勤する",
-      "streakLabel": "Streak {n} {suffix}",
+      "streakLabel": "Chuỗi {n} {suffix}",
       "streakSuffix": "ngày liên tục",
       "todayTasksHint": "Bắt đầu ngày làm việc bằng cách hoàn thành nhiệm vụ đầu tiên.",
       "reviewInboxLink": "Mở 振り返り トレイ",

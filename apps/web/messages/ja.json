@@ -202,7 +202,9 @@
       "onboardingStep3Body": "いつでもクリックして話しかけてね。ドラッグで移動もできるよ！",
       "onboardingNext": "次へ",
       "onboardingSkip": "スキップ",
-      "onboardingFinish": "始める！"
+      "onboardingFinish": "始める！",
+      "hide": "コンパニオン Bot をしまう",
+      "show": "コンパニオン Bot を表示"
     },
     "localeSwitcher": "言語",
     "localeSwitcherAria": "表示言語を切り替える",
@@ -1302,7 +1304,9 @@
     "shareCopyLink": "リンクをコピー",
     "shareCopied": "コピーしました",
     "shareDisable": "共有を停止",
-    "libraryPageTitle": "デッキライブラリ"
+    "libraryPageTitle": "デッキライブラリ",
+    "progressDue": "期限 {n} 枚",
+    "progressMastered": "習得 {pct}%"
   },
   "battle": {
     "eyebrow": "BJT",
@@ -2024,7 +2028,15 @@
     "faq4a": "はい。データは安全に保管されており、設定からいつでもエクスポートや削除を要求できます。",
     "contactTitle": "お問い合わせ",
     "contactDesc": "回答が見つからない場合は、フィードバックページからご連絡ください。",
-    "contactLink": "フィードバックを送る"
+    "contactLink": "フィードバックを送る",
+    "faq5q": "J5〜J1+ とは何ですか？",
+    "faq5a": "BJT の結果は J5（最も低い）から J1+（最も高い）までの 6 段階で示されます。「BJTレベル」ページでは、この段階ごとにレッスンを分けているので、自分に合った段階から始められます。",
+    "faq6q": "「復習期限のカード」とは何ですか？",
+    "faq6a": "各カードは、どれだけ覚えているかに応じて次の復習日が決まります。復習日が来たカードが期限のカードで、ナビゲーションの「復習」から学習できます。",
+    "faq7q": "パスワードを忘れた場合は？",
+    "faq7a": "ログインページの「パスワードをお忘れですか？」を選び、アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのリンクが届きます。",
+    "faq8q": "有料プランの違いは？",
+    "faq8a": "「料金プラン」ページで、各プランの内容と、より安いプランに追加される機能を確認できます。"
   },
   "termsPage": {
     "metaTitle": "利用規約 — Kiokoto",
@@ -2139,7 +2151,7 @@
       "N1": "N1"
     },
     "filterType": "問題タイプ",
-    "filterLevel": "レベル",
+    "filterLevel": "JLPTレベル",
     "questionOf": "{current} / {total} 問",
     "timeSpent": "所要時間",
     "error": "エラーが発生しました。もう一度お試しください。",
