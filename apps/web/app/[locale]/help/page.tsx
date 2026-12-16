@@ -32,6 +32,10 @@ export default async function HelpPage({
     { q: t.faq2q, a: t.faq2a },
     { q: t.faq3q, a: t.faq3a },
     { q: t.faq4q, a: t.faq4a },
+    { q: t.faq5q, a: t.faq5a },
+    { q: t.faq6q, a: t.faq6a },
+    { q: t.faq7q, a: t.faq7a },
+    { q: t.faq8q, a: t.faq8a },
   ];
 
   return (

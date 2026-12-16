@@ -811,7 +811,7 @@
     "kindAll": "Tất cả",
     "tabSaved": "Đã lưu",
     "loading": "Đang tìm...",
-    "placeholder": "例: 会議, N2, kinh doanh",
+    "placeholder": "Ví dụ: 会議, N2, kinh doanh",
     "submit": "Tìm kiếm",
     "subtitle": "Tra cứu từ vựng, kanji, ngữ pháp và ví dụ tiếng Nhật.",
     "title": "Tìm nhanh nội dung học",
@@ -2026,7 +2026,15 @@
     "faq4a": "Có. Dữ liệu được lưu trữ bảo mật và bạn có thể yêu cầu xuất hoặc xóa bất kỳ lúc nào trong phần Cài đặt.",
     "contactTitle": "Liên hệ hỗ trợ",
     "contactDesc": "Nếu bạn không tìm thấy câu trả lời, hãy gửi góp ý qua trang Góp ý.",
-    "contactLink": "Gửi góp ý"
+    "contactLink": "Gửi góp ý",
+    "faq5q": "Cấp J5 đến J1+ nghĩa là gì?",
+    "faq5a": "BJT xếp kết quả thành 6 bậc, từ J5 (thấp nhất) đến J1+ (cao nhất). Trang Trình độ BJT chia bài học theo các bậc này để bạn bắt đầu từ bậc phù hợp.",
+    "faq6q": "Thẻ đến hạn là gì?",
+    "faq6a": "Mỗi thẻ được hẹn ngày ôn lại tùy theo mức bạn nhớ. Thẻ đến hạn là thẻ đã tới ngày ôn; bạn ôn chúng ở mục Ôn tập trên thanh điều hướng.",
+    "faq7q": "Tôi quên mật khẩu thì làm sao?",
+    "faq7a": "Bấm \"Quên mật khẩu?\" ở trang đăng nhập và nhập email của tài khoản. Bạn sẽ nhận liên kết để đặt mật khẩu mới.",
+    "faq8q": "Các gói trả phí khác nhau thế nào?",
+    "faq8a": "Trang Gói dịch vụ liệt kê từng gói và những gì gói đó thêm so với gói rẻ hơn."
   },
   "termsPage": {
     "metaTitle": "Điều khoản sử dụng — Kiokoto",
@@ -2141,7 +2149,7 @@
       "N1": "N1"
     },
     "filterType": "Loại bài",
-    "filterLevel": "Cấp độ",
+    "filterLevel": "Cấp độ JLPT",
     "questionOf": "Câu {current} / {total}",
     "timeSpent": "Thời gian",
     "error": "Có lỗi xảy ra. Vui lòng thử lại.",

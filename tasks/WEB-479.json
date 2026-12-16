@@ -1,0 +1,312 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-479",
+  "title": "fix(copy): small text and wording fixes",
+  "start_head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang tra cứu có hai ô tìm kiếm (#22); chân trang ghi Kiokoto hai lần (#23); nút gửi góp ý sai màu và trạng thái khóa khó đọc (#26); trang trợ giúp chỉ có 4 câu hỏi (#27); nút Google đăng nhập không theo ngôn ngữ trang (#28); câu chữ khó hiểu về thẻ đến hạn, gợi ý tra cứu và bộ lọc cấp (#29, #77); chữ tiếng Anh viết thường không đúng (#150).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test small-text, feedback, help, google-login đều xanh."
+      }
+    ],
+    "expected_behavior": "Một ô tìm kiếm trên trang tra cứu, Kiokoto một lần ở chân trang, nút góp ý dùng màu hành động, 8 câu hỏi trợ giúp, nút Google theo ngôn ngữ, câu chữ rõ ràng và viết hoa đúng.",
+    "observed_behavior": "Header search vẫn hiện trên /search; footer có 2 dòng Kiokoto; nút góp ý màu xanh lá; script Google không có hl.",
+    "rollback_plan": "Revert commit WEB-479."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/feedback/feedback-page.test.tsx",
+      "test": "learner feedback form > #26 uses the brand action colour for the send button and a readable locked state",
+      "expect": "bg-action"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/help/page.test.tsx",
+      "test": "learner help page > keeps FAQ disclosures and the contact link reachable on mobile",
+      "expect": "length of 8"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/help/page.test.tsx",
+      "test": "learner help page > uses the primary action token on the feedback CTA and replaces the native FAQ marker with a rotating themed chevron",
+      "expect": "length of 8"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/login/google-login-button.regression.test.tsx",
+      "test": "#28 loads Google's button script in the page language",
+      "expect": "gsi/client"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx",
+      "test": "learner frame small-text report fixes > #23 names Kiokoto once at the bottom of the footer",
+      "expect": "© 2026 Kiokoto"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx",
+      "test": "learner frame small-text report fixes > #22 leaves the header search box out on the search page",
+      "expect": "form"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx",
+      "test": "learner frame small-text report fixes > #150 capitalizes the English footer feedback link and the main navigation name",
+      "expect": "Main navigation"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx",
+      "test": "learner frame small-text report fixes > #22 #29 #77 uses plain wording for the search hint, due cards and the JLPT filter",
+      "expect": "must not open with a Japanese word"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:52:43.915Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:52:44.128Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:52:44.356Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:52:54.353Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:53:05.331Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:55:53.361Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:57:10.852Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:52:53.812Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/feedback/feedback-page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/help/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/login/google-login-button.regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/feedback/feedback-page.test.tsx::learner feedback form > #26 uses the brand action colour for the send button and a readable locked state",
+          "outcome": "FAIL",
+          "excerpt": "expected 'min-h-12 w-full rounded-lg bg-leaf px…' to contain 'bg-action'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > keeps FAQ disclosures and the contact link reachable on mobile",
+          "outcome": "FAIL",
+          "excerpt": "expected [ …(4) ] to have a length of 8 but got 4",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > uses the primary action token on the feedback CTA and replaces the native FAQ marker with a rotating themed chevron",
+          "outcome": "FAIL",
+          "excerpt": "expected [ …(4) ] to have a length of 8 but got 4",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/login/google-login-button.regression.test.tsx::#28 loads Google's button script in the page language",
+          "outcome": "FAIL",
+          "excerpt": "expected 'https://accounts.google.com/gsi/client' to be 'https://accounts.google.com/gsi/clien…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #23 names Kiokoto once at the bottom of the footer",
+          "outcome": "FAIL",
+          "excerpt": "expected [ '© 2026 Kiokoto', 'Kiokoto' ] to deeply equal [ '© 2026 Kiokoto' ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 leaves the header search box out on the search page",
+          "outcome": "FAIL",
+          "excerpt": "expected <form …(2)>…(2)</form> …(1) to have a length of +0 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #150 capitalizes the English footer feedback link and the main navigation name",
+          "outcome": "FAIL",
+          "excerpt": "expected 'main navigation' to be 'Main navigation' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 #29 #77 uses plain wording for the search hint, due cards and the JLPT filter",
+          "outcome": "FAIL",
+          "excerpt": "Vietnamese hint must not open with a Japanese word: expected true to be false // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/feedback/feedback-page.test.tsx::learner feedback form > #26 uses the brand action colour for the send button and a readable locked state": "bg-action",
+        "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > keeps FAQ disclosures and the contact link reachable on mobile": "length of 8",
+        "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > uses the primary action token on the feedback CTA and replaces the native FAQ marker with a rotating themed chevron": "length of 8",
+        "vitest:apps/web/app/[locale]/login/google-login-button.regression.test.tsx::#28 loads Google's button script in the page language": "gsi/client",
+        "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #23 names Kiokoto once at the bottom of the footer": "© 2026 Kiokoto",
+        "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 leaves the header search box out on the search page": "form",
+        "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #150 capitalizes the English footer feedback link and the main navigation name": "Main navigation",
+        "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 #29 #77 uses plain wording for the search hint, due cards and the JLPT filter": "must not open with a Japanese word"
+      },
+      "fingerprint": "5fa5f276e172ba583dbdc8fe5fa43090dfcdf4daf52a60833d2787f061022cfb"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:53:03.961Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/feedback/feedback-page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/help/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/login/google-login-button.regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/feedback/feedback-page.test.tsx::learner feedback form > #26 uses the brand action colour for the send button and a readable locked state",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > keeps FAQ disclosures and the contact link reachable on mobile",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/help/page.test.tsx::learner help page > uses the primary action token on the feedback CTA and replaces the native FAQ marker with a rotating themed chevron",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/login/google-login-button.regression.test.tsx::#28 loads Google's button script in the page language",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #23 names Kiokoto once at the bottom of the footer",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 leaves the header search box out on the search page",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #150 capitalizes the English footer feedback link and the main navigation name",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx::learner frame small-text report fixes > #22 #29 #77 uses plain wording for the search hint, due cards and the JLPT filter",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6475c7b86729774db19abd9f4be77c9be119d5feeefbd01a794a4b800095ae7b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:55:52.178Z",
+      "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 939,
+        "executed": 939,
+        "passed": 939,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 979,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "6475c7b86729774db19abd9f4be77c9be119d5feeefbd01a794a4b800095ae7b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:57:10.841Z",
+    "head": "a6c913ba5df1f7d9f32fd03573a47b4ed7f032a8",
+    "fingerprint": "6475c7b86729774db19abd9f4be77c9be119d5feeefbd01a794a4b800095ae7b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/feedback/feedback-page.test.tsx": "7da4def2b4fcb7d247fa730e58c479f1ee26abda",
+      "apps/web/app/[locale]/feedback/page.tsx": "08fbe247cda91758a68e7f12666cc8b7257a36ed",
+      "apps/web/app/[locale]/help/page.test.tsx": "dfb0c2bd5b420c4d07d39e483025ab0321bd8b59",
+      "apps/web/app/[locale]/help/page.tsx": "1af44d6677b0f4ff011e15249a625e03fef85618",
+      "apps/web/app/[locale]/login/google-login-button.regression.test.tsx": "6d1cff0d98c268318cce3f98b089277c68077956",
+      "apps/web/app/[locale]/login/google-login-button.tsx": "d6cd9658aac0ac5ea1d37a4967c936a2b51050bf",
+      "apps/web/app/_components/learner-app-frame.small-text.report-fixes.test.tsx": "4a42d85857309ab99ceedcb766af15139457683c",
+      "apps/web/app/_components/learner-app-frame.tsx": "e042e7b2cb94115b67722f101aec1403cb58045b",
+      "apps/web/messages/en.json": "da6c6c66e636dc72ff89a10aaf5f0fe7ea842ef7",
+      "apps/web/messages/ja.json": "7b8250e401fd116431cb0d21ced37c6d1342441c",
+      "apps/web/messages/vi.json": "bb82e01080133b2ac906f12484062119d211c084"
+    }
+  }
+}
