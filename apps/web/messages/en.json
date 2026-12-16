@@ -1573,7 +1573,7 @@
     "officialStrategyTitle": "How to use with Kiokoto",
     "officialStrategy1": "J5-J4: Solidify the foundation with vocabulary, grammar, and short contexts.",
     "officialStrategy2": "J3-J2: Review situational problems such as emails, meetings, and reports with explanations.",
-    "officialStrategy3": "J1/J1+: Solve with a time limit and see print reviews and estimated score trends.",
+    "officialStrategy3": "J1/J1+: take timed tests, print them to review mistakes, and track your estimated score over time.",
     "hubTemplatesHeading": "Choose exercises according to your goals",
     "hubTemplatesDescription": "Each template has sections and questions. After completing the test, you can check the estimated score and explanation for each question.",
     "hubExamCount": "{n} questions",
@@ -1612,7 +1612,7 @@
       "LC_STATEMENT": "Statement understanding (Listening)",
       "LC_INTEGRATED": "Integrated listening comprehension",
       "LR_SITUATION": "Situation understanding (Listening and reading)",
-      "LR_DOCUMENT": "Document reading with audio",
+      "LR_DOCUMENT": "Document reading with audio (Listening and reading)",
       "LR_INTEGRATED": "Integrated listening and reading",
       "RC_VOCAB_GRAMMAR": "Vocabulary and grammar (Reading)",
       "RC_EXPRESSION": "Expression and reading comprehension",
@@ -1661,7 +1661,7 @@
     "completedTitle": "results of practice",
     "correctSummary": "Correct answer {correct} / {total} Question",
     "error": "Quiz failed to load or save.",
-    "load": "Load template",
+    "load": "Load test",
     "noQuestion": "All current questions have been answered (or no questions have been added to the quiz yet).",
     "placeholder": "Learner ID (for local confirmation)",
     "scoreLabel": "Estimated score (800 points system)",
@@ -1741,7 +1741,7 @@
       "instructions": "Instructions",
       "chooseAnswer": "Choose the best answer from the options.",
       "independentNotice": "This is independent Kiokoto practice material, not an official exam.",
-      "listeningNotice": "Listening questions print as text scripts; audio does not play on paper.",
+      "listeningNotice": "Listening questions print only their options; the script is at the end of the test.",
       "answerSheet": "Answer sheet",
       "answerSheetHint": "Mark your choices, then select “Show answers” to check them.",
       "scoreTitle": "BJT level reference",
@@ -1766,9 +1766,15 @@
         "LC": "Listening",
         "LR": "Listening and reading",
         "RC": "Reading"
-      }
+      },
+      "listeningScriptTitle": "Listening script",
+      "listeningPrompt": "Listen and choose the best answer. The script is at the end of the test."
     },
-    "focusMode": "Focus"
+    "focusMode": "Focus",
+    "officialModePaidBadge": "Paid plan",
+    "templateLengthShort": "Short test",
+    "templateLengthFull": "Full test",
+    "historyTitle": "Practice history"
   },
   "onboarding": {
     "eyebrow": "BJT",
