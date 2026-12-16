@@ -87,8 +87,9 @@ const CASUAL_RULES: Array<[RegExp, string]> = [
   [new RegExp(`(?<=${K}{2})(?<!${GODAN_SU})しますか。$`, "u"), "する？"]
 ];
 
+// A rewrite that keeps a humble お／ご verb (ご提案する, ご案内する) is not plain speech either.
 const STILL_POLITE =
-  /です|ます|でしょう|ございます|いただ|おります|いかが|につきまして|致し|いたし/u;
+  /です|ます|でしょう|ございます|いただ|おります|いかが|につきまして|致し|いたし|[ごお]\p{Script=Han}+する/u;
 
 export function casualForm(phraseJa: string): string | null {
   for (const [pattern, replacement] of CASUAL_RULES)
@@ -114,6 +115,18 @@ export function hasRegisterVariant(focus: FocusSeed): boolean {
  * (three or more characters, or two when they include kanji or katakana, such as 研修); the line counts as revealed when those runs cover at least
  * 60% of it.
  */
+/** Length of the longest run of the line, holding two or more kanji or katakana, found in the text. */
+function longestShared(line: string, text: string): number {
+  let best = 0;
+  for (let start = 0; start < line.length; start += 1)
+    for (let end = start + best + 1; end <= line.length; end += 1) {
+      const run = line.slice(start, end);
+      if (!text.includes(run)) break;
+      if ((run.match(/[^\p{Script=Hiragana}ー]/gu) ?? []).length >= 2) best = end - start;
+    }
+  return best;
+}
+
 export function revealsLine(text: string, phraseJa: string): boolean {
   const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
   const line = strip(phraseJa);
@@ -135,9 +148,22 @@ export function revealsLine(text: string, phraseJa: string): boolean {
     } else position += 1;
   }
   if (covered / line.length >= 0.6) return true;
+  // One long verbatim chunk with content in it (流出の有無は未確定, 受付へ届けます) gives the
+  // answer away however long the rest of the line is.
+  // The stock email closing よろしくお願いします says nothing about the answer.
+  const words = haystack.replaceAll("よろしくお願いします", "");
+  if (longestShared(line, words) >= 5) return true;
+  // A reworded line that reuses three or more of the text's content words (原稿, 承認, 公開)
+  // is recognisable too.
+  // Words are read as two-character pieces of kanji or katakana runs (公開価格 → 公開, 開価,
+  // 価格), so a compound split differently in the text still counts.
+  const terms = (line.match(/[\p{Script=Han}\p{Script=Katakana}ー]{2,}/gu) ?? []).flatMap((run) =>
+    Array.from({ length: run.length - 1 }, (_, i) => run.slice(i, i + 2))
+  );
+  const reused = terms.filter((term) => words.includes(term)).length;
+  if (reused >= 3 && reused / terms.length >= 0.6) return true;
   // Kana endings dilute the run share (古い単価を使ってしまいました vs 古い単価を入力し), so
   // also compare the content bigrams: pairs that hold a kanji or katakana character.
-  const words = haystack.replaceAll("よろしくお願いします", "");
   const bigrams = Array.from({ length: Math.max(0, line.length - 1) }, (_, i) =>
     line.slice(i, i + 2)
   ).filter((bigram) => /[^\p{Script=Hiragana}ー]/u.test(bigram));

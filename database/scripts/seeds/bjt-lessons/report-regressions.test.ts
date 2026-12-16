@@ -14,14 +14,12 @@ const byType = (type: LessonActivity["questionType"]) =>
   activities.filter((a) => a.questionType === type);
 const correctText = (a: LessonActivity) => a.options.find((o) => o.isCorrect)?.text ?? "";
 const BLANK = "＿＿＿＿";
-const GAP_TYPES = new Set(["best_expression", "fill_phrase", "context_match"]);
+const GAP_TYPES = new Set(["best_expression", "fill_phrase", "context_match", "politeness_check"]);
+const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
 // Share of the answer's character bigrams that also occur in the text (punctuation ignored).
-// Deliberately a different method from the generator's revealsLine().
 const bigramOverlap = (answer: string, text: string) => {
-  const strip = (value: string) => value.replace(/[。、！？「」\s]/gu, "");
   const line = strip(answer);
-  // The stock closing よろしくお願いします sits in every email and says nothing about the answer.
-  const haystack = strip(text).replaceAll("よろしくお願いします", "");
+  const haystack = strip(text);
   // Content bigrams only: a pair of hiragana (ます, して) says nothing about meaning.
   const bigrams = Array.from({ length: Math.max(0, line.length - 1) }, (_, i) =>
     line.slice(i, i + 2)
@@ -30,6 +28,31 @@ const bigramOverlap = (answer: string, text: string) => {
   // short lines are caught by the substring check instead.
   if (bigrams.length < 4) return 0;
   return bigrams.filter((bigram) => haystack.includes(bigram)).length / bigrams.length;
+};
+// Two-character pieces of kanji or katakana runs (公開価格 → 公開, 開価, 価格).
+const contentWords = (value: string) =>
+  (strip(value).match(/[\p{Script=Han}\p{Script=Katakana}ー]{2,}/gu) ?? []).flatMap((run) =>
+    Array.from({ length: run.length - 1 }, (_, i) => run.slice(i, i + 2))
+  );
+// A shown text gives the answer away when it repeats a long chunk of it word for word, or
+// most of its content words, or most of its content bigrams.
+const givesAway = (answer: string, text: string) => {
+  const line = strip(answer);
+  const haystack = strip(text);
+  for (let start = 0; start + 5 <= line.length; start += 1) {
+    const chunk = line.slice(start, start + 5);
+    if ((chunk.match(/[^\p{Script=Hiragana}ー]/gu) ?? []).length >= 2 && haystack.includes(chunk))
+      return true;
+  }
+  // A long stock phrase (よろしくお願いします) printed next to the blank gives it away too.
+  for (let start = 0; start + 10 <= line.length; start += 1) {
+    const chunk = line.slice(start, start + 10);
+    if (/[^\p{Script=Hiragana}ー]/u.test(chunk) && haystack.includes(chunk)) return true;
+  }
+  const words = contentWords(answer);
+  const reused = words.filter((word) => haystack.includes(word)).length;
+  if (reused >= 3 && reused / words.length >= 0.6) return true;
+  return bigramOverlap(answer, text) >= 0.6;
 };
 // Options of meaning/intent/nuance types are Vietnamese statements; their explanations
 // quote the Japanese line instead, which the correct option's rationale also quotes.
@@ -54,8 +77,7 @@ describe("kiokoto report regressions in generated lesson activities", () => {
         (a) =>
           !a.stimulusText.includes(BLANK) ||
           a.stimulusText.includes(correctText(a).replace(/[。！？]$/u, "")) ||
-          bigramOverlap(correctText(a), a.stimulusText) >= 0.6 ||
-          bigramOverlap(correctText(a), a.scenarioJa) >= 0.6
+          givesAway(correctText(a), `${a.stimulusText}\n${a.scenarioJa}`)
       )
       .map((a) => a.id);
     expect(gapQuestions.length).toBeGreaterThan(800);
@@ -71,9 +93,19 @@ describe("kiokoto report regressions in generated lesson activities", () => {
       ["来客用の資料を準備します。", "来客用資料を準備し、十時までに受付へ届けます。"],
       ["火曜日は空いていますか。", "火曜日は午後なら空いています。"]
     ];
-    for (const [answer, text] of cases)
-      expect(bigramOverlap(answer, text)).toBeGreaterThanOrEqual(0.6);
-    expect(bigramOverlap("おはようございます。", "初めまして、田中です。")).toBeLessThan(0.6);
+    // Cases from the fourth review: a long verbatim chunk or reused content words.
+    cases.push(
+      ["流出の有無は未確定であり、予断なく調査中です。", "情報流出の有無は未確定です。"],
+      ["お客様の安全を最優先に、自主回収を決定いたしました。", "自主回収を決定し、説明します。"],
+      ["十時までに受付へ届けます。", "資料を準備し、受付へ届けます。"],
+      ["公開価格に差異を確認しました。", "価格の設定差異が公開前に見つかりました。"],
+      ["原稿が承認されない限り、公開できません。", "原稿承認が遅れ、公開日が迫っています。"],
+      ["どうぞよろしくお願いします。", "件名：ご挨拶\n＿＿＿＿\nよろしくお願いします。"]
+    );
+    for (const [answer, text] of cases) expect(givesAway(answer, text), answer).toBe(true);
+    // Shared words alone are not a leak.
+    expect(givesAway("おはようございます。", "初めまして、田中です。")).toBe(false);
+    expect(givesAway("今、確認しています。", "先輩が入力作業の進み方を確認します。")).toBe(false);
   });
 
   it("#3 explanations name the correct option and have no '..' or mid-sentence capitals after 'vì'", () => {
@@ -102,11 +134,66 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(bad).toEqual([]);
   });
 
-  it("#32 sentence_order shows three shuffled lines to order", () => {
-    const bad = byType("sentence_order")
-      .filter((a) => !["ア", "イ", "ウ"].every((mark) => a.stimulusText.includes(mark)))
+  it("#32 sentence_order shows three shuffled lines whose answer is never the shown order", () => {
+    const orders = byType("sentence_order");
+    const bad = orders
+      .filter(
+        (a) =>
+          !["ア", "イ", "ウ"].every((mark) => a.stimulusText.includes(mark)) ||
+          correctText(a) === "ア → イ → ウ" ||
+          !a.explanationVi.includes(correctText(a))
+      )
       .map((a) => a.id);
-    expect(byType("sentence_order").length).toBeGreaterThan(0);
+    expect(orders.length).toBeGreaterThan(0);
+    expect(bad).toEqual([]);
+    // No answer order dominates, so guessing one order does not pay.
+    const counts = new Map<string, number>();
+    for (const a of orders) counts.set(correctText(a), (counts.get(correctText(a)) ?? 0) + 1);
+    expect(Math.max(...counts.values()) / orders.length).toBeLessThan(0.35);
+  });
+
+  it("#32 the lines of a sentence_order question follow the answer in the explanation", () => {
+    // The explanation lists the lines in the right order; mapping each label of the answer to
+    // its shown line must give the same sequence.
+    const bad = byType("sentence_order")
+      .filter((a) => {
+        const shown = new Map(
+          a.stimulusText.split("\n").map((line) => [line.slice(0, 1), line.slice(2)])
+        );
+        const sequence = correctText(a)
+          .split(" → ")
+          .map((label) => `「${shown.get(label)}」`)
+          .join("→");
+        return !a.explanationJa.includes(sequence);
+      })
+      .map((a) => a.id);
+    expect(bad).toEqual([]);
+  });
+
+  it("#33 register questions in memos, tables and reports show the line said aloud", () => {
+    // Plain form is the normal style of a memo, table or report, so it is not marked wrong there.
+    const plainWritten = new Set(["memo", "table", "report", "policy", "proposal"]);
+    const bad = activities
+      .filter(
+        (a) =>
+          (a.questionType === "error_correction" || a.questionType === "politeness_check") &&
+          plainWritten.has(a.stimulusType)
+      )
+      .map((a) => a.id);
+    expect(bad).toEqual([]);
+  });
+
+  it("politeness_check always offers a plain-form version of the answer", () => {
+    const bad = byType("politeness_check")
+      .filter((a) => !a.options.some((o) => !o.isCorrect && /thông thường/u.test(o.rationaleVi)))
+      .map((a) => a.id);
+    expect(bad).toEqual([]);
+  });
+
+  it("role_response always asks for the reply to a line that is shown", () => {
+    const bad = byType("role_response")
+      .filter((a) => !a.prompt.includes("返事") || a.stimulusText.includes("どう対応しますか"))
+      .map((a) => a.id);
     expect(bad).toEqual([]);
   });
 
@@ -135,19 +222,38 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(generic).toBeLessThan(j5.length / 4);
   });
 
-  it("#37 a week never repeats a question type on the same focus phrase", () => {
-    const seen = new Map<string, string>();
+  it("#37 a lesson never repeats a question type on the same focus phrase", () => {
+    // Report #37: questions were reused across lessons; each lesson needs its own questions.
     const repeats: string[] = [];
     for (const unit of ALL_BJT_LESSON_UNITS) {
-      const week = `${unit.levelCode}-${unit.weekNumber}`;
+      const seen = new Map<string, string>();
       for (const a of unit.lessonContent.activities) {
         if (a.questionType === "sentence_order") continue;
-        const key = `${week}|${a.questionType}|${correctText(a)}`;
+        const key = `${a.questionType}|${correctText(a)}`;
         if (seen.has(key)) repeats.push(`${seen.get(key)} = ${a.id}`);
         else seen.set(key, a.id);
       }
     }
     expect(repeats).toEqual([]);
+  });
+
+  it("#37 no two questions in a week ask for the same answer with the same text and choices", () => {
+    // A review or checkpoint may come back to a lesson's line, but not as the same question
+    // under another prompt or with the choices merely reshuffled. (The same blank with another
+    // answer is a different question: the prompt names the meaning or purpose to find.)
+    const seen = new Map<string, string>();
+    const clones: string[] = [];
+    for (const unit of ALL_BJT_LESSON_UNITS)
+      for (const a of unit.lessonContent.activities) {
+        const choices = a.options
+          .map((o) => o.text)
+          .sort()
+          .join("|");
+        const key = `${unit.levelCode}-${unit.weekNumber}|${a.stimulusText}|${choices}|${correctText(a)}`;
+        if (seen.has(key)) clones.push(`${seen.get(key)} = ${a.id}`);
+        else seen.set(key, a.id);
+      }
+    expect(clones).toEqual([]);
   });
 
   it("#41 explanations do not all end with one shared closing sentence", () => {

@@ -131,7 +131,8 @@ function buildStimulusText(
   week: WeekSeed,
   focus: FocusSeed,
   lines: StimulusLines,
-  clockSeed: number
+  clockSeed: number,
+  spoken = false
 ): string {
   const roles = sceneRoles(blueprint, week);
   const owners = lineOwners(roles, focus);
@@ -142,13 +143,20 @@ function buildStimulusText(
     (lines.reply === null ? body : [...body, `返信（${owners.replyJa}）：${lines.reply}`]).join(
       "\n"
     );
+  // A register question in a memo, table or report would mark the normal plain written
+  // style as wrong, so it shows the line said aloud to the other person instead.
+  if (spoken && PLAIN_WRITTEN.has(week.stimulusType))
+    return withReply([`場面：${week.scenarioJa}`, phraseLine]);
   switch (week.stimulusType) {
     case "email": {
       const subject = lines.phrase.startsWith("件名：")
         ? lines.phrase
         : `件名：${week.themeJa}について`;
       const body = lines.phrase.startsWith("件名：") ? [] : [lines.phrase];
-      return writtenReply([`宛先：${roles.counterpartJa}`, subject, ...body, blueprint.closingJa]);
+      // A line that ends with the closing would be given away by the closing printed under it.
+      const closingCore = blueprint.closingJa.replace(/[。！]$/u, "");
+      const closing = focus.phraseJa.includes(closingCore) ? [] : [blueprint.closingJa];
+      return writtenReply([`宛先：${roles.counterpartJa}`, subject, ...body, ...closing]);
     }
     case "internal_chat": {
       const [first, second] = clockAt(clockSeed);
@@ -268,6 +276,29 @@ interface ActivityPlan {
  * question type on the same focus, and register questions only use lines that have a
  * plain-form error to correct.
  */
+/** Shift of the wrong-option pool per type; see draftActivity. */
+const TYPE_OFFSET: Record<ActivityType, number> = {
+  best_expression: 0,
+  fill_phrase: 1,
+  context_match: 2,
+  politeness_check: 3,
+  role_response: 0,
+  error_correction: 1,
+  reading_comprehension: 0,
+  speaker_intent: 1,
+  mini_case_inference: 2,
+  sentence_order: 0
+};
+
+/** Written channels where plain form is the normal style (メモ, 表, 報告, 規程, 提案). */
+const PLAIN_WRITTEN = new Set<WeekSeed["stimulusType"]>([
+  "memo",
+  "table",
+  "report",
+  "policy",
+  "proposal"
+]);
+
 const GAP_TYPES = new Set<ActivityType>([
   "best_expression",
   "fill_phrase",
@@ -275,9 +306,29 @@ const GAP_TYPES = new Set<ActivityType>([
   "politeness_check"
 ]);
 
-function planWeek(week: WeekSeed): ActivityPlan[][] {
+function planWeek(blueprint: LevelBlueprint, week: WeekSeed): ActivityPlan[][] {
   const used = new Set<string>();
-  const repeats = new Map<string, number>();
+  // Choices already shown per line: fill_phrase and context_match share one stimulus, so a
+  // repeat must not show either one's set of wrong options again.
+  const shown = new Set<string>();
+  const choiceKey = (type: ActivityType, focusIndex: number, variant: number) => {
+    const group = type === "fill_phrase" || type === "context_match" ? "gap" : type;
+    return `${group}:${focusIndex}:${(variant + TYPE_OFFSET[type]) % Math.max(1, focusCount - 1)}`;
+  };
+  // The four choices of a phrase question are the week's five lines but one; the left-out line
+  // names the set. Gap questions do not name their line in the prompt or stimulus, so two
+  // of them must not show the same set, even with different answers.
+  const setKey = (type: ActivityType, focusIndex: number, variant: number) => {
+    if (!GAP_TYPES.has(type)) return `${type}:${focusIndex}:own`;
+    const group = type === "fill_phrase" || type === "context_match" ? "gap" : type;
+    const pool = rotate(
+      Array.from({ length: focusCount }, (_, index) => index),
+      focusIndex + 1
+    ).filter((index) => index !== focusIndex);
+    const left = rotate(pool, variant + TYPE_OFFSET[type])[3];
+    return `${group}:set:${left ?? "none"}`;
+  };
+  let inUnit = new Set<string>();
   const focusCount = week.focuses.length;
   const triples = orderTriples(focusCount);
   const plans: ActivityPlan[][] = [];
@@ -286,18 +337,28 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
     ...triples.filter((triple) => triple.includes(preferred)),
     ...triples.filter((triple) => !triple.includes(preferred))
   ];
+  const gapContext = (item: FocusSeed) =>
+    [
+      week.themeJa,
+      week.scenarioJa,
+      buildStimulusText(blueprint, week, item, { phrase: BLANK, reply: null }, 0)
+    ].join("\n");
   const candidatesFor = (type: ActivityType, preferred: number) =>
     Array.from({ length: focusCount }, (_, step) => (preferred + step) % focusCount).filter(
       (candidate) => {
         const item = week.focuses[candidate] as FocusSeed;
-        if (type === "error_correction") return hasRegisterVariant(item);
+        // Register questions need a plain-form version of the line to contrast with.
+        if (type === "error_correction" || type === "politeness_check")
+          if (!hasRegisterVariant(item)) return false;
+        if (type === "error_correction") return true;
         // Lines the other person says (an instruction from a senior, a caller's request) are
         // heard, not produced, so only listening and reading types may test them.
         if (item.saidBy === "counterpart") return LEARNER_HEARS_TYPES.has(type);
-        // A gap question cannot test a line that the scene description already spells out.
-        // role_response without a written reply falls back to the same scene-and-blank form.
-        const gap = GAP_TYPES.has(type) || (type === "role_response" && !item.replyJa);
-        if (gap && revealsLine(`${week.themeJa}。${week.scenarioJa}`, item.phraseJa)) return false;
+        // role_response asks for the written reply to the line, so the line needs one.
+        if (type === "role_response") return Boolean(item.replyJa);
+        // A gap question cannot test a line that the scene, the theme or the fixed lines of
+        // the channel (an email closing, a meeting chair's line) already spell out.
+        if (GAP_TYPES.has(type) && revealsLine(gapContext(item), item.phraseJa)) return false;
         return true;
       }
     );
@@ -316,24 +377,41 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
     );
     if (focusIndex === undefined) return null;
     used.add(`${type}:${focusIndex}`);
-    repeats.set(`${type}:${focusIndex}`, 1);
+    shown.add(choiceKey(type, focusIndex, 0));
+    shown.add(setKey(type, focusIndex, 0));
     return { type, focusIndex, triple: null, variant: 0 };
   };
-  // Only reached when every type has tested every eligible focus of the week.
-  const repeatPlan = (type: ActivityType, preferred: number): ActivityPlan => {
-    if (type === "sentence_order") {
-      const triple = rankedTriples(preferred)[0] ?? [0, 1, 2];
-      orderCount += 1;
-      return { type, focusIndex: triple[0] ?? preferred, triple, variant: orderCount };
+  // Only reached when every type has tested every eligible focus of the week: a review or
+  // checkpoint then comes back to a line, but never within one lesson and never with a set
+  // of choices already shown for that line and stimulus.
+  const repeatPlan = (types: ActivityType[], preferred: number): ActivityPlan => {
+    for (const type of types) {
+      if (type === "sentence_order") continue;
+      for (const focusIndex of candidatesFor(type, preferred)) {
+        if (inUnit.has(`${type}:${focusIndex}`)) continue;
+        const variant = [1, 2, 3, 4].find(
+          (candidate) =>
+            !shown.has(choiceKey(type, focusIndex, candidate)) &&
+            (!GAP_TYPES.has(type) || !shown.has(setKey(type, focusIndex, candidate)))
+        );
+        if (variant === undefined) continue;
+        shown.add(choiceKey(type, focusIndex, variant));
+        shown.add(setKey(type, focusIndex, variant));
+        return { type, focusIndex, triple: null, variant };
+      }
     }
-    const focusIndex = candidatesFor(type, preferred)[0] ?? preferred;
-    const key = `${type}:${focusIndex}`;
-    const variant = repeats.get(key) ?? 0;
-    repeats.set(key, variant + 1);
-    return { type, focusIndex, triple: null, variant };
+    const triple = rankedTriples(preferred)[0] ?? [0, 1, 2];
+    orderCount += 1;
+    return {
+      type: "sentence_order",
+      focusIndex: triple[0] ?? preferred,
+      triple,
+      variant: orderCount
+    };
   };
   for (let unitOrder = 1; unitOrder <= UNITS_PER_WEEK; unitOrder += 1) {
     const unitPlans: ActivityPlan[] = [];
+    inUnit = new Set<string>();
     for (let index = 0; index < activityCount(unitTypeAt(unitOrder)); index += 1) {
       const scheduled = activityTypeAt(unitOrder, index);
       const preferred =
@@ -351,7 +429,8 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
         plan = freshPlan(type, preferred);
         if (plan) break;
       }
-      plan ??= repeatPlan(scheduled, preferred);
+      plan ??= repeatPlan(rotation, preferred);
+      if (plan.type !== "sentence_order") inUnit.add(`${plan.type}:${plan.focusIndex}`);
       unitPlans.push(plan);
     }
     plans.push(unitPlans);
@@ -366,6 +445,8 @@ interface DraftOption {
 
 interface ActivityDraft {
   stimulusText: string;
+  /** Set when the question shows the line spoken aloud instead of in the week's channel. */
+  stimulusType?: WeekSeed["stimulusType"];
   listening: boolean;
   prompt: string;
   promptVi: string;
@@ -404,8 +485,9 @@ function draftActivity(
   const focus = week.focuses[plan.focusIndex] as FocusSeed;
   const roles = sceneRoles(blueprint, week);
   const owners = lineOwners(roles, focus);
-  // A repeated type and focus in one week gets its other options in a different order.
-  const rest = rotate(others(week, plan.focusIndex), plan.variant);
+  // Each gap type, and a repeated type and focus, gets a different set of other options, so
+  // two questions on one line never show the same four choices.
+  const rest = rotate(others(week, plan.focusIndex), plan.variant + TYPE_OFFSET[plan.type]);
   const channelJa = STIMULUS_LABELS_JA[week.stimulusType];
   const channelVi = STIMULUS_LABELS_VI[week.stimulusType];
   const relationVi = RELATIONSHIP_LABELS_VI[week.relationship];
@@ -425,6 +507,7 @@ function draftActivity(
     { phrase: BLANK, reply: replyWithoutAnswer(focus) },
     ordinal
   );
+  const spokenType = PLAIN_WRITTEN.has(week.stimulusType) ? "dialogue" : undefined;
   const phraseOptions = rest.slice(0, 3).map((item) => phraseDistractor(focus, item));
   const phraseCorrect: DraftOption = {
     text: focus.phraseJa,
@@ -484,7 +567,15 @@ function draftActivity(
         );
       }
       return {
-        stimulusText: gappedStimulus,
+        stimulusText: buildStimulusText(
+          blueprint,
+          week,
+          focus,
+          { phrase: BLANK, reply: replyWithoutAnswer(focus) },
+          ordinal,
+          true
+        ),
+        stimulusType: spokenType,
         listening: week.stimulusType === "telephone",
         prompt: `${roles.counterpartJa}に対して、意味と丁寧さがどちらも適切な表現はどれですか。`,
         promptVi: `Chọn câu vừa đúng ý (${intent}) vừa đủ lịch sự với ${clause(roles.counterpartVi)} (quan hệ ${relationVi}).`,
@@ -509,8 +600,10 @@ function draftActivity(
           week,
           focus,
           { phrase: casual, reply: null },
-          ordinal
+          ordinal,
+          true
         ),
+        stimulusType: spokenType,
         listening: false,
         prompt: `「${casual}」には言葉づかいの誤りがあります。正しく直したものはどれですか。`,
         promptVi: `Câu “${casual}” dùng thể thông thường với ${clause(roles.counterpartVi)}, như vậy là sai văn phong. Chọn cách sửa đúng mà vẫn giữ nguyên ý.`,
@@ -561,16 +654,8 @@ function draftActivity(
           explanationVi: `Khi nghe “${focus.phraseJa}” (${meaning}), câu đáp tự nhiên là “${focus.replyJa}” (nghĩa: “${sentence(focus.replyVi ?? "")}”). Ghi nhớ: ${sentence(focus.nuanceVi)}`
         };
       }
-      return {
-        stimulusText: `場面：${week.scenarioJa}\n${roles.counterpartJa}：この件、どう対応しますか。\n${roles.speakerJa}：${BLANK}`,
-        listening: true,
-        prompt: `${roles.speakerJa}の答えとして、いちばん適切なものはどれですか。`,
-        promptVi: `${roles.counterpartVi} hỏi bạn sẽ xử lý việc này thế nào. Bạn cần ${intent}. Chọn câu trả lời phù hợp nhất.`,
-        correct: phraseCorrect,
-        distractors: phraseOptions,
-        explanationJa: `「${focus.phraseJa}」は、${roles.counterpartJa}の質問に対して目的をはっきり伝える答えです。`,
-        explanationVi: `Đáp án là “${focus.phraseJa}” (${meaning}): câu này trả lời đúng câu hỏi vì nó ${intent}.`
-      };
+      // Only lines with a written reply reach role_response (see planWeek).
+      throw new Error(`role_response needs a reply line: ${focus.phraseJa}`);
     }
     case "speaker_intent":
       return {
@@ -630,7 +715,7 @@ function draftActivity(
       // question in a week must form a different set of label orders. Each set holds
       // ア → イ → ウ (the shown order, a natural trap that is never the answer) and three of
       // the five other orders, one of which is the answer: ten sets in all. The week's
-      // running count of order questions picks the set and which of its orders is the answer,
+      // running count of order questions (offset by the week number) picks the set and which of its orders is the answer,
       // and the lines are then shown so that this order is the right one.
       const labelOrders = [
         [0, 2, 1],
@@ -646,7 +731,8 @@ function draftActivity(
             labelOrders.slice(i + j + 2).map((third) => [first, second, third])
           )
       );
-      const count = Math.max(0, plan.variant - 1);
+      // Start each week at a different set, so the first order question is not always the same.
+      const count = Math.max(0, plan.variant - 1) + week.week;
       const choiceSet = choiceSets[count % choiceSets.length] ?? [];
       const answerAt = count % 3;
       const answerLabels = choiceSet[answerAt] ?? [1, 2, 0];
@@ -709,7 +795,7 @@ function buildActivity(
   return {
     id: `act-${blueprint.level.toLowerCase().replace("+", "plus")}-w${String(week.week).padStart(2, "0")}-u${unitOrder}-${String(activityIndex + 1).padStart(2, "0")}`,
     questionType: plan.type,
-    stimulusType: week.stimulusType,
+    stimulusType: draft.stimulusType ?? week.stimulusType,
     scenarioJa: week.scenarioJa,
     scenarioVi: `${week.scenarioVi} Mục tiêu: ${clause(focus.intentVi)}.`,
     stimulusText: draft.stimulusText,
@@ -886,7 +972,7 @@ function titleFor(week: WeekSeed, unitOrder: number, type: UnitType) {
 
 export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLessonUnit[] {
   return blueprint.weeks.flatMap((week) => {
-    const weekPlan = planWeek(week);
+    const weekPlan = planWeek(blueprint, week);
     return Array.from({ length: UNITS_PER_WEEK }, (_, offset) => {
       const unitOrder = offset + 1;
       const unitType = unitTypeAt(unitOrder);
