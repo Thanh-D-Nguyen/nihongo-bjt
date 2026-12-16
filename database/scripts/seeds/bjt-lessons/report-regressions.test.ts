@@ -256,6 +256,77 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(clones).toEqual([]);
   });
 
+  it("#32 an order question never starts its answer with a line that opens with a connective", () => {
+    // ただし or 一方 refer back to an earlier line, so they cannot open a sequence of three.
+    const connective =
+      /^(ただし|一方|また|なお|しかし|そのため|そこで|それで|さらに|つまり|したがって|加えて)/u;
+    const bad = byType("sentence_order").filter((a) => {
+      const first = correctText(a).match(/[アイウ]/u)?.[0] ?? "";
+      const line = a.stimulusText.split("\n").find((row) => row.startsWith(first)) ?? "";
+      return connective.test(line.replace(/^[アイウ][：:．.\s]*/u, ""));
+    });
+    expect(bad.map((a) => a.id)).toEqual([]);
+  });
+
+  it("#32 order questions stay a small share of each week", () => {
+    const perWeek = new Map<string, number>();
+    for (const unit of ALL_BJT_LESSON_UNITS) {
+      const key = `${unit.levelCode}-${unit.weekNumber}`;
+      const count = unit.lessonContent.activities.filter(
+        (a) => a.questionType === "sentence_order"
+      ).length;
+      perWeek.set(key, (perWeek.get(key) ?? 0) + count);
+    }
+    expect(Math.max(...perWeek.values())).toBeLessThanOrEqual(6);
+  });
+
+  it("reading questions never mark as wrong a line the text itself states", () => {
+    const bad = byType("reading_comprehension").filter((a) =>
+      a.options
+        .filter((o) => !o.isCorrect)
+        .some((o) => {
+          const line = o.rationaleVi.match(/“([^”]+)”\.?$/u)?.[1] ?? "";
+          return (
+            line.length > 0 && (a.stimulusText.includes(line) || givesAway(line, a.stimulusText))
+          );
+        })
+    );
+    expect(bad.map((a) => a.id)).toEqual([]);
+  });
+
+  it("usage-note questions cannot be answered by spotting a Japanese word in the line", () => {
+    const bad = byType("mini_case_inference").filter((a) =>
+      a.options.some((o) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(o.text))
+    );
+    expect(bad.map((a) => a.id)).toEqual([]);
+  });
+
+  it("#37 a lesson never asks a question already asked earlier in the week", () => {
+    // Reviews and checkpoints go back over the week's lines (with a new set of choices) once
+    // the week has no new question left; the five lessons each ask their own.
+    const seen = new Set<string>();
+    const repeats: string[] = [];
+    for (const unit of ALL_BJT_LESSON_UNITS)
+      for (const a of unit.lessonContent.activities) {
+        const key = `${unit.levelCode}-${unit.weekNumber}|${a.questionType}|${a.stimulusText}|${a.prompt}|${correctText(a)}`;
+        if (seen.has(key) && unit.unitOrder <= 5) repeats.push(a.id);
+        seen.add(key);
+      }
+    expect(repeats).toEqual([]);
+  });
+
+  it("#37 a lesson or review never asks for the same line in two phrase questions", () => {
+    const bad: string[] = [];
+    for (const unit of ALL_BJT_LESSON_UNITS) {
+      if (unit.slug.includes("checkpoint")) continue;
+      const answers = unit.lessonContent.activities
+        .filter((a) => GAP_TYPES.has(a.questionType))
+        .map(correctText);
+      if (new Set(answers).size !== answers.length) bad.push(unit.slug);
+    }
+    expect(bad).toEqual([]);
+  });
+
   it("#41 explanations do not all end with one shared closing sentence", () => {
     const endings = new Map<string, number>();
     for (const a of activities) {
