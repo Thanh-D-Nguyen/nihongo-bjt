@@ -1588,6 +1588,10 @@
           "isOptimal": {
             "type": "boolean"
           },
+          "optimalChoiceKey": {
+            "description": "The best choice of this step, so a weaker answer can point to it.",
+            "type": "string"
+          },
           "pointsAwarded": {
             "type": "integer"
           }
@@ -1595,6 +1599,7 @@
         "required": [
           "choiceKey",
           "isOptimal",
+          "optimalChoiceKey",
           "pointsAwarded"
         ],
         "type": "object"

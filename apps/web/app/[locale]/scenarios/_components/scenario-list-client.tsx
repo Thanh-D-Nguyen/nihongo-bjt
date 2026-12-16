@@ -33,6 +33,23 @@ interface ScenarioListCopy {
   empty: string;
   loadError: string;
   retry: string;
+  searchLabel?: string;
+  searchPlaceholder?: string;
+  groupLabel?: string;
+  groupAll?: string;
+  groupWork?: string;
+  groupLife?: string;
+  difficultyLabel?: string;
+  difficultyAll?: string;
+  noMatch?: string;
+}
+
+// Report #100: workplace scenarios and everyday-life scenarios are told apart.
+const WORK_CATEGORIES = new Set(["email", "phone", "meeting", "work"]);
+type ScenarioGroup = "all" | "work" | "life";
+
+function normalizeSearch(value: string) {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase().trim();
 }
 
 function formatCountLabel(count: number, plural: string, singular?: string): string {
@@ -60,8 +77,23 @@ export function ScenarioListClient({
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [group, setGroup] = useState<ScenarioGroup>("all");
+  const [difficulty, setDifficulty] = useState("all");
+  const [query, setQuery] = useState("");
+  // Report #101: filter by group and level, and search by name.
+  const needle = normalizeSearch(query);
+  const visible = scenarios.filter((scenario) => {
+    if (group === "work" && !WORK_CATEGORIES.has(scenario.category)) return false;
+    if (group === "life" && WORK_CATEGORIES.has(scenario.category)) return false;
+    if (difficulty !== "all" && scenario.difficulty !== difficulty) return false;
+    if (!needle) return true;
+    return [scenario.titleVi, scenario.titleJa ?? "", scenario.descriptionVi ?? ""].some((text) =>
+      normalizeSearch(text).includes(needle)
+    );
+  });
+  const difficulties = [...new Set(scenarios.map((scenario) => scenario.difficulty))];
   const groups = new Map<string, Scenario[]>();
-  for (const scenario of scenarios) {
+  for (const scenario of visible) {
     groups.set(scenario.category, [...(groups.get(scenario.category) ?? []), scenario]);
   }
 
@@ -107,6 +139,53 @@ export function ScenarioListClient({
       <p className="text-sm text-muted mb-6">
         {copy.description}
       </p>
+
+      {scenarios.length > 0 && (
+        <div className="mb-6 space-y-3">
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => setQuery(event.target.value)}
+            aria-label={copy.searchLabel ?? "Tìm tình huống"}
+            placeholder={copy.searchPlaceholder ?? copy.searchLabel ?? "Tìm tình huống"}
+            className="min-h-11 w-full rounded-xl border border-border bg-surface px-3 text-sm text-ink placeholder:text-muted"
+          />
+          <div className="flex flex-wrap gap-2" role="group" aria-label={copy.groupLabel ?? "Nhóm"}>
+            {(["all", "work", "life"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={group === value}
+                onClick={() => setGroup(value)}
+                className={cn(
+                  "min-h-9 rounded-full border px-3 text-xs font-semibold",
+                  group === value ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink hover:bg-ink/5",
+                )}
+              >
+                {value === "all" ? copy.groupAll ?? "Tất cả" : value === "work" ? copy.groupWork ?? "Công sở" : copy.groupLife ?? "Đời sống"}
+              </button>
+            ))}
+          </div>
+          {difficulties.length > 1 && (
+            <div className="flex flex-wrap gap-2" role="group" aria-label={copy.difficultyLabel ?? "Cấp độ"}>
+              {["all", ...difficulties].map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  aria-pressed={difficulty === value}
+                  onClick={() => setDifficulty(value)}
+                  className={cn(
+                    "min-h-9 rounded-full border px-3 text-xs font-semibold",
+                    difficulty === value ? "border-ink bg-ink text-surface" : "border-border bg-surface text-ink hover:bg-ink/5",
+                  )}
+                >
+                  {value === "all" ? copy.difficultyAll ?? copy.groupAll ?? "Tất cả" : copy.difficulty[value] ?? value}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       <div className="space-y-8">
         {[...groups].map(([category, items]) => (
@@ -166,6 +245,10 @@ export function ScenarioListClient({
             {copy.retry}
           </button>
         </div>
+      )}
+
+      {!error && scenarios.length > 0 && visible.length === 0 && (
+        <p className="py-8 text-center text-sm text-muted">{copy.noMatch ?? copy.empty}</p>
       )}
 
       {!error && scenarios.length === 0 && (

@@ -121,7 +121,7 @@ describe("NHK regression", () => {
     expect(levelsTab!.getAttribute("aria-current")).toBeNull();
     expect(scenariosTab!.getAttribute("aria-current")).toBeNull();
     expect(levelsTab!.textContent?.trim()).toBe("Lộ trình BJT");
-    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống công sở");
+    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống giao tiếp");
     expect(readingTab!.textContent?.trim()).toBe("Đọc NHK");
 
     await act(async () => root.unmount());

@@ -15,19 +15,19 @@ describe("StudyTrackTabs", () => {
       {
         locale: "vi",
         activeTrack: "levels",
-        expectedLabels: ["Lộ trình BJT", "Tình huống công sở", "Đọc NHK"],
+        expectedLabels: ["Lộ trình BJT", "Tình huống giao tiếp", "Đọc NHK"],
         expectedActiveHref: "/vi/levels"
       },
       {
         locale: "en",
         activeTrack: "scenarios",
-        expectedLabels: ["BJT Roadmap", "Workplace Scenarios", "NHK Reading"],
+        expectedLabels: ["BJT Roadmap", "Conversation Scenarios", "NHK Reading"],
         expectedActiveHref: "/en/scenarios"
       },
       {
         locale: "ja",
         activeTrack: "reading",
-        expectedLabels: ["BJT学習パス", "職場シナリオ", "NHKニュース読解"],
+        expectedLabels: ["BJT学習パス", "会話シナリオ", "NHKニュース読解"],
         expectedActiveHref: "/ja/news"
       }
     ];

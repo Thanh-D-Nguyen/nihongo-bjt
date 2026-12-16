@@ -223,7 +223,7 @@
   "studyTracks": {
     "ariaLabel": "学習トラック",
     "levelsTab": "BJT学習パス",
-    "scenariosTab": "職場シナリオ",
+    "scenariosTab": "会話シナリオ",
     "readingTab": "NHKニュース読解"
   },
   "home": {
@@ -285,7 +285,7 @@
       "remediationSub": "間違いを練習問題に変える",
       "mistakeReviewTitle": "BJTのミス復習",
       "mistakeReviewSub": "間違えやすい問題形式を解き直して正答率を高める",
-      "scenariosTitle": "実践ビジネス場面",
+      "scenariosTitle": "実践会話シナリオ",
       "scenariosSub": "報連相・会議・社内外のやり取りを場面別に練習",
       "dailyPhraseLabel": "時間帯に合ったあいさつ",
       "dailyPhraseMeaning": "現在の時間帯に合った、職場で使える丁寧なあいさつです。",
@@ -3110,7 +3110,16 @@
       "attemptsOne": "🎮 {count}回プレイ",
       "empty": "シナリオはまだありません。",
       "loadError": "シナリオを読み込めませんでした。",
-      "retry": "再試行"
+      "retry": "再試行",
+      "searchLabel": "シナリオを検索",
+      "searchPlaceholder": "名前で検索（例：メール、銀行）",
+      "groupLabel": "シナリオの種類",
+      "groupAll": "すべて",
+      "groupWork": "職場",
+      "groupLife": "生活",
+      "difficultyLabel": "レベル",
+      "difficultyAll": "すべてのレベル",
+      "noMatch": "条件に合うシナリオがありません。絞り込みを減らしてください。"
     },
     "play": {
       "loadError": "シナリオを読み込めませんでした。再読み込みしてください。",
@@ -3118,7 +3127,7 @@
       "completeError": "結果を保存できませんでした。もう一度お試しください。",
       "notFound": "シナリオが見つかりません。",
       "score": "{total}/{max} 点",
-      "replay": "もう一度プレイ",
+      "replay": "もう一度",
       "back": "戻る",
       "step": "ステップ {current}/{total}",
       "stepLabel": "ステップ {step}:",
@@ -3129,7 +3138,12 @@
       "showResult": "結果を見る",
       "continue": "続ける →",
       "retry": "再試行",
-      "focusMode": "集中"
+      "focusMode": "集中",
+      "allScenarios": "シナリオ一覧",
+      "bestChoice": "最適な選択",
+      "retryStep": "このステップをやり直す",
+      "modelAnswerTitle": "模範解答",
+      "modelAnswerHint": "各ステップの最適な選択をつなげたものです。"
     }
   },
   "systemPages": {

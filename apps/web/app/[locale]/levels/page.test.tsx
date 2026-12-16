@@ -74,7 +74,7 @@ describe("LevelsPage track deep links", () => {
     ).toEqual({
       ariaLabel: "Lộ trình học tập",
       levelsTab: "Lộ trình BJT",
-      scenariosTab: "Tình huống công sở",
+      scenariosTab: "Tình huống giao tiếp",
       readingTab: "Đọc NHK"
     });
   });
