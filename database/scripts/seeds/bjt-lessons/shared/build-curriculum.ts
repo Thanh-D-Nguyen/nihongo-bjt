@@ -265,7 +265,12 @@ interface ActivityPlan {
  * question type on the same focus, and register questions only use lines that have a
  * plain-form error to correct.
  */
-const GAP_TYPES = new Set<ActivityType>(["best_expression", "fill_phrase", "context_match"]);
+const GAP_TYPES = new Set<ActivityType>([
+  "best_expression",
+  "fill_phrase",
+  "context_match",
+  "politeness_check"
+]);
 
 function planWeek(week: WeekSeed): ActivityPlan[][] {
   const used = new Set<string>();
@@ -287,11 +292,9 @@ function planWeek(week: WeekSeed): ActivityPlan[][] {
         // heard, not produced, so only listening and reading types may test them.
         if (item.saidBy === "counterpart") return LEARNER_HEARS_TYPES.has(type);
         // A gap question cannot test a line that the scene description already spells out.
-        if (
-          GAP_TYPES.has(type) &&
-          week.scenarioJa.includes(item.phraseJa.replace(/[。！？]$/u, ""))
-        )
-          return false;
+        // role_response without a written reply falls back to the same scene-and-blank form.
+        const gap = GAP_TYPES.has(type) || (type === "role_response" && !item.replyJa);
+        if (gap && week.scenarioJa.includes(item.phraseJa.replace(/[。！？]$/u, ""))) return false;
         return true;
       }
     );
@@ -620,8 +623,9 @@ function draftActivity(
       const triple = plan.triple ?? [0, 1, 2];
       const items = triple.map((index) => week.focuses[index] as FocusSeed);
       // Show the lines out of order: rotate by one or two places so the shown order is never the answer.
-      // The week's running count of order questions alternates the shift, so two order
-      // questions in one unit never show the same shuffle and the same choices.
+      // The choices are label orders only, so the week's running count of order questions
+      // also varies the shift and the distractor pair; two order questions in one week then
+      // never show the same choices.
       const shift = (ordinal + plan.variant) % 2 === 0 ? 1 : 2;
       const shown = items.map(
         (_, position) => items[(position + shift) % items.length] as FocusSeed
@@ -640,10 +644,13 @@ function draftActivity(
         .map((perm) => perm.map((index) => items[index] as FocusSeed))
         .filter((order) => order.some((item, position) => item !== items[position]))
         .sort((a, b) => (orderText(a) < orderText(b) ? -1 : 1));
-      const picked = [
-        ...wrong.filter((order) => order.map(labelOf).join("") === "アイウ"),
-        ...wrong.filter((order) => order.map(labelOf).join("") !== "アイウ")
-      ].slice(0, 3);
+      // Keep ア→イ→ウ (the shown order, a natural trap) and pick two of the other four.
+      const trap = wrong.filter((order) => order.map(labelOf).join("") === "アイウ");
+      const others = wrong.filter((order) => order.map(labelOf).join("") !== "アイウ");
+      const pairs = others.flatMap((first, i) =>
+        others.slice(i + 1).map((second) => [first, second])
+      );
+      const picked = [...trap, ...(pairs[plan.variant % pairs.length] ?? [])].slice(0, 3);
       const sequence = items.map((item) => `“${item.phraseJa}”`).join(" → ");
       return {
         stimulusText: shown

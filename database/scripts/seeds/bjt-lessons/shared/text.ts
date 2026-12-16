@@ -59,6 +59,8 @@ const CASUAL_RULES: Array<[RegExp, string]> = [
   [/ありがとうございます。$/u, "ありがとう。"],
   [/申し訳(?:ありません|ございません)。$/u, "ごめん。"],
   [/お疲れ様です。$/u, "お疲れ。"],
+  [/お先に失礼します。$/u, "お先に。"],
+  [/いかがでしょうか。$/u, "どう？"],
   [/いらっしゃいませ。$/u, "いらっしゃい。"],
   [/お願い(?:いた)?します。$/u, "頼む。"],
   [/お待ちください。$/u, "待って。"],
@@ -80,11 +82,16 @@ const CASUAL_RULES: Array<[RegExp, string]> = [
   [new RegExp(`(?<=${K}{2})しますか。$`, "u"), "する？"]
 ];
 
+const STILL_POLITE =
+  /です|ます|でしょう|ございます|いただ|おります|いかが|につきまして|致し|いたし/u;
+
 export function casualForm(phraseJa: string): string | null {
   for (const [pattern, replacement] of CASUAL_RULES)
     if (pattern.test(phraseJa)) {
       const casual = phraseJa.replace(pattern, replacement);
-      return casual === phraseJa ? null : casual;
+      // A rewrite that leaves a polite form behind (〜いただけます？, 〜につきまして) is
+      // not a plain-form error, so the line gets no register variant.
+      return casual === phraseJa || STILL_POLITE.test(casual) ? null : casual;
     }
   return null;
 }

@@ -14,6 +14,7 @@ const byType = (type: LessonActivity["questionType"]) =>
   activities.filter((a) => a.questionType === type);
 const correctText = (a: LessonActivity) => a.options.find((o) => o.isCorrect)?.text ?? "";
 const BLANK = "＿＿＿＿";
+const GAP_TYPES = new Set(["best_expression", "fill_phrase", "context_match"]);
 // Options of meaning/intent/nuance types are Vietnamese statements; their explanations
 // quote the Japanese line instead, which the correct option's rationale also quotes.
 const answerAnchor = (a: LessonActivity) => {
@@ -25,24 +26,27 @@ const answerAnchor = (a: LessonActivity) => {
 
 describe("kiokoto report regressions in generated lesson activities", () => {
   it("#3 phrase questions show a blank and never reveal the correct answer in the stimulus", () => {
-    const leaks = [
-      ...byType("fill_phrase"),
-      ...byType("context_match"),
-      ...byType("best_expression")
-    ]
-      .filter(
-        (a) =>
-          !`${a.stimulusText}\n${a.scenarioJa}`.includes(BLANK) ||
-          a.stimulusText.includes(correctText(a))
-      )
+    const gapQuestions = activities.filter(
+      (a) => GAP_TYPES.has(a.questionType) || a.stimulusText.includes(BLANK)
+    );
+    const leaks = gapQuestions
+      .filter((a) => {
+        const answer = correctText(a).replace(/[。！？]$/u, "");
+        return (
+          !a.stimulusText.includes(BLANK) ||
+          a.stimulusText.includes(answer) ||
+          a.scenarioJa.includes(answer)
+        );
+      })
       .map((a) => a.id);
+    expect(gapQuestions.length).toBeGreaterThan(800);
     expect(leaks).toEqual([]);
   });
 
   it("#3 explanations name the correct option and have no '..' or mid-sentence capitals after 'vì'", () => {
     const bad = activities
       .filter(
-        (a) => !a.explanationVi.includes(answerAnchor(a)) || /\.\.|vì [A-ZĐ]/u.test(a.explanationVi)
+        (a) => !a.explanationVi.includes(answerAnchor(a)) || /\.\.|vì \p{Lu}/u.test(a.explanationVi)
       )
       .map((a) => a.id);
     expect(bad).toEqual([]);
@@ -73,9 +77,16 @@ describe("kiokoto report regressions in generated lesson activities", () => {
     expect(bad).toEqual([]);
   });
 
-  it("#33 error_correction shows a sentence that differs from the corrected answer", () => {
+  it("#33 error_correction shows a plain-form sentence that differs from the corrected answer", () => {
     const bad = byType("error_correction")
-      .filter((a) => a.stimulusText.includes(correctText(a)))
+      .filter((a) => {
+        const shown = /「([^」]+)」/u.exec(a.prompt)?.[1] ?? "";
+        return (
+          shown === "" ||
+          a.stimulusText.includes(correctText(a)) ||
+          /です|ます|でしょう|ございます|いただ|いかが/u.test(shown)
+        );
+      })
       .map((a) => a.id);
     expect(byType("error_correction").length).toBeGreaterThan(0);
     expect(bad).toEqual([]);
