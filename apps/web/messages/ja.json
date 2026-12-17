@@ -1306,7 +1306,21 @@
     "shareDisable": "共有を停止",
     "libraryPageTitle": "デッキライブラリ",
     "progressDue": "期限 {n} 枚",
-    "progressMastered": "習得 {pct}%"
+    "progressMastered": "習得 {pct}%",
+    "sharedBadge": "共有デッキ",
+    "sharedCardCount": "{count}枚",
+    "sharedCloneCount": "{count}人がライブラリに追加",
+    "sharedPreview": "プレビュー",
+    "sharedMoreCards": "…ほか{count}枚",
+    "sharedAddHint": "このデッキをライブラリに追加できます",
+    "sharedAddCta": "ライブラリに追加",
+    "sharedSignInHint": "追加するにはログインが必要です",
+    "sharedNotFoundTitle": "デッキが見つかりません",
+    "sharedNotFoundBody": "リンクの有効期限が切れたか、デッキが非公開になった可能性があります。",
+    "sharedBackToLibrary": "デッキ一覧へ戻る",
+    "sharedExplore": "Kiokotoを見てみる →",
+    "sharedMetaTitle": "共有デッキ",
+    "sharedMetaDescription": "Kiokotoの{count}枚のデッキ"
   },
   "battle": {
     "eyebrow": "BJT",

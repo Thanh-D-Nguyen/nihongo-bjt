@@ -1,0 +1,222 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-490",
+  "title": "Tidy grammar meaning punctuation and spelling",
+  "start_head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "80a4295753c62c6d9f60598b761505c65dfe79f0"
+  },
+  "spec": {
+    "problem": "Grammar meanings shown in search and grammar cards carry typing errors: the misspelling 'Gía' for 'Giá', doubled spaces, a space before commas and no space after commas ('Dường như sắp …,tưởng chừng như…').",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Seeded meanings with each error come out corrected in both tables"
+      },
+      {
+        "id": "AC2",
+        "text": "Clean meanings, numbers like 1,000 and Japanese text are unchanged"
+      },
+      {
+        "id": "AC3",
+        "text": "Running the migration twice changes nothing the second time"
+      }
+    ],
+    "expected_behavior": "A data migration rewrites grammar_point.meaning_vi and grammar_point_detail.meaning_vi so that 'Gía/gía' as a word becomes 'Giá/giá', runs of spaces collapse to one, no space precedes ',' or ';', a ',' or ';' followed directly by a letter gets one space, and surrounding spaces are trimmed. Rows already clean are not touched; a second run changes nothing.",
+    "observed_behavior": "Live search for ばかり shows 'Dường như sắp …,tưởng chừng như…'; the grammar data has 'Gía', 16 meanings with doubled spaces and 6 with a space before a comma.",
+    "rollback_plan": "Punctuation-only edits with no stored copy of the old text; revert the migration file for new databases. Old text can be restored from a pre-deploy backup if ever needed."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data-only migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by the provisioned-schema Go test, rollback analysis and review.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T11:18:15.589Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T11:18:15.821Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-17T11:18:16.014Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-17T11:23:08.901Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-17T11:25:18.291Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-17T11:33:13.483Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-17T11:35:05.732Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-17T11:37:14.917Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T11:37:15.303Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T11:23:08.614Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "edb3db898d2f43736fe8054ca516ff17dd8dba30ebbc2e7fad3dcc473d15bad4"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T11:25:18.017Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 954,
+        "executed": 954,
+        "passed": 954,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 987,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "edb3db898d2f43736fe8054ca516ff17dd8dba30ebbc2e7fad3dcc473d15bad4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T11:33:13.265Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "92dcf8876f6098ae8e5fe08a2cb45de6cbbab73e5ec130581d1c24fd28babcb4"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T11:35:05.482Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 954,
+        "executed": 954,
+        "passed": 954,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 987,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "92dcf8876f6098ae8e5fe08a2cb45de6cbbab73e5ec130581d1c24fd28babcb4"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T11:37:14.691Z",
+      "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a7ccae57977ec9eb9",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "cf2414f6ceb8f5fcb20d3c63922f1a203468cedc16ef414dd35445a508a2953d",
+      "attested": true,
+      "fingerprint": "92dcf8876f6098ae8e5fe08a2cb45de6cbbab73e5ec130581d1c24fd28babcb4"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T11:37:15.298Z",
+    "head": "778d1dc51c869d941fcc15a08a2dec3b53a08bd6",
+    "fingerprint": "92dcf8876f6098ae8e5fe08a2cb45de6cbbab73e5ec130581d1c24fd28babcb4",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/scenario/grammar_meaning_punctuation_migration_test.go": "6302bb0a1cc51a6e352ca1c8e2f71d4ac6e2942f",
+      "packages/database/prisma/migrations/20261217120000_grammar_meaning_punctuation/migration.sql": "d85504002cbbecdbed64131eebf0a7e0bca801a1"
+    }
+  }
+}

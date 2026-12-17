@@ -1378,7 +1378,21 @@
     "shareDisable": "Stop sharing",
     "libraryPageTitle": "Deck library",
     "progressDue": "{n} due",
-    "progressMastered": "{pct}% known"
+    "progressMastered": "{pct}% known",
+    "sharedBadge": "Shared deck",
+    "sharedCardCount": "{count} cards",
+    "sharedCloneCount": "Added to {count} libraries",
+    "sharedPreview": "Preview",
+    "sharedMoreCards": "… and {count} more cards",
+    "sharedAddHint": "Add this deck to your library",
+    "sharedAddCta": "Add to my library",
+    "sharedSignInHint": "Sign in to add this deck to your library",
+    "sharedNotFoundTitle": "Deck not found",
+    "sharedNotFoundBody": "This link may have expired, or the deck is no longer shared.",
+    "sharedBackToLibrary": "Back to my decks",
+    "sharedExplore": "Explore Kiokoto →",
+    "sharedMetaTitle": "Shared deck",
+    "sharedMetaDescription": "A {count}-card deck from Kiokoto"
   },
   "battle": {
     "eyebrow": "BJT",
