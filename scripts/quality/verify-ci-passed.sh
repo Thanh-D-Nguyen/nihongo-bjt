@@ -12,7 +12,11 @@ case "$sha" in
 esac
 [ "${#sha}" -eq 40 ] || { echo "::error::not a full 40-character commit SHA: $sha" >&2; exit 2; }
 
-count="$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&status=success&per_page=1" --jq '.total_count')"
+# Filter on the run fields here rather than with the list's status= query:
+# GitHub serves status= from an index that can lag a finished run by many
+# minutes, which made the gate refuse commits whose CI had already passed.
+filter='[.workflow_runs[] | select(.head_sha == "'"$sha"'" and .event == "push" and .head_branch == "main" and .status == "completed" and .conclusion == "success")] | length'
+count="$(gh api "repos/$repo/actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&per_page=100" --jq "$filter")"
 case "$count" in
   '' | *[!0-9]*) echo "::error::unexpected response from the GitHub API: $count" >&2; exit 2 ;;
 esac
