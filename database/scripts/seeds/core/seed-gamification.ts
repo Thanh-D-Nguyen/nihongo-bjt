@@ -143,7 +143,7 @@ const ACHIEVEMENTS: AchievementSeed[] = [
     slug: "daily-explorer",
     nameKey: "achievement.daily_explorer.name",
     descriptionKey: "achievement.daily_explorer.description",
-    category: "social",
+    category: "learning",
     metricKey: "daily_sessions_completed",
     displayOrder: 8,
     tiers: [
