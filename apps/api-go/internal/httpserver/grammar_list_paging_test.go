@@ -10,9 +10,9 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 )
 
-// The grammar browser asks for pages of 30 and loads more with offset. The
-// list endpoint must honour limit and offset, or learners only ever see the
-// first page of the grammar library.
+// GET /api/content/grammar must honour limit and offset the same way the
+// lexeme list does; it used to return the first 50 points for every request,
+// so a client paging through the 2,000+ grammar points never got past them.
 func TestGrammarListHonoursLimitAndOffset(t *testing.T) {
 	db := testPool(t)
 	ctx := context.Background()
