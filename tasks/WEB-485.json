@@ -1,0 +1,165 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-485",
+  "title": "Ẩn nút lọc thành tích không có mục nào",
+  "start_head": "f842993797dff741eea693c9dfa2470c358383bf",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Bộ lọc thành tích hiện nút Xã hội dù không có thành tích nào thuộc nhóm đó; bấm vào chỉ ra danh sách trống.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test category-filter.empty-categories chỉ thấy Tất cả, Học tập, Chuỗi ngày khi không có thành tích Xã hội."
+      }
+    ],
+    "expected_behavior": "Chỉ hiện nút cho nhóm có ít nhất một thành tích; nút Tất cả luôn hiện.",
+    "observed_behavior": "Trên /vi/achievements, nút Xã hội mở một danh sách trống sau khi daily-explorer chuyển sang nhóm Học tập.",
+    "rollback_plan": "Revert commit; chỉ thay đổi giao diện."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx",
+      "test": "Achievement category filter hides empty categories > shows no chip for a category that has no achievements",
+      "expect": "Xã hội"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T00:14:50.368Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T00:14:50.533Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T00:14:50.698Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T00:15:06.403Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T00:15:13.759Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T00:17:54.172Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T00:17:57.790Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T00:15:06.235Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx::Achievement category filter hides empty categories > shows no chip for a category that has no achievements",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Tất cả', 'Học tập', 'Xã hội', …(1) ] to deeply equal [ 'Tất cả', 'Học tập', 'Chuỗi ngày' ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx::Achievement category filter hides empty categories > shows no chip for a category that has no achievements": "Xã hội"
+      },
+      "fingerprint": "22c64a33d36e4d20b2f7ff27cee19042e1ed1681d6be8c11d2a57af159e50f75"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T00:15:13.442Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx::Achievement category filter hides empty categories > shows no chip for a category that has no achievements",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "18fe8d12f756c634fbab49f8c5ad5ee3a5c803f8eba2c3bd59ca815fe0640d62"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T00:17:53.821Z",
+      "head": "f842993797dff741eea693c9dfa2470c358383bf",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 950,
+        "executed": 950,
+        "passed": 950,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 984,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "18fe8d12f756c634fbab49f8c5ad5ee3a5c803f8eba2c3bd59ca815fe0640d62"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T00:17:57.784Z",
+    "head": "f842993797dff741eea693c9dfa2470c358383bf",
+    "fingerprint": "18fe8d12f756c634fbab49f8c5ad5ee3a5c803f8eba2c3bd59ca815fe0640d62",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/achievements/_components/achievements-page-client.tsx": "12afd94182d0523e681b95f6b41651b8af482e22",
+      "apps/web/app/[locale]/achievements/_components/category-filter.empty-categories.test.tsx": "5a9699bfe6818c35be694795a71ced14c40a0ca6",
+      "apps/web/app/[locale]/achievements/_components/category-filter.tsx": "495858319c83bc2fc14ffe1b851aed72d876ad0d"
+    }
+  }
+}
