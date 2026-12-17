@@ -200,22 +200,22 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 			var query string
 			var args []interface{}
 			if q != "" && jlpt != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND (headword ILIKE $1 OR reading ILIKE $1) AND jlpt_level = $2
 					ORDER BY headword ASC, id ASC LIMIT $3 OFFSET $4`
 				args = []interface{}{"%" + q + "%", jlpt, batchSize, rawOffset}
 			} else if q != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND (headword ILIKE $1 OR reading ILIKE $1)
 					ORDER BY headword ASC, id ASC LIMIT $2 OFFSET $3`
 				args = []interface{}{"%" + q + "%", batchSize, rawOffset}
 			} else if jlpt != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND jlpt_level = $1
 					ORDER BY headword ASC, id ASC LIMIT $2 OFFSET $3`
 				args = []interface{}{jlpt, batchSize, rawOffset}
 			} else {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active'
 					ORDER BY headword ASC, id ASC LIMIT $1 OFFSET $2`
 				args = []interface{}{batchSize, rawOffset}
@@ -231,7 +231,8 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 			for rows.Next() {
 				scanned++
 				var l Lexeme
-				if err := rows.Scan(&l.ID, &l.Headword, &l.Reading, &l.KanjiMeaningVi, &l.JLPTLevel, &l.ShortMeaningVi); err != nil {
+				var commonKana string
+				if err := rows.Scan(&l.ID, &l.Headword, &l.Reading, &l.KanjiMeaningVi, &l.JLPTLevel, &l.ShortMeaningVi, &commonKana); err != nil {
 					rows.Close()
 					logger.Error("scan lexeme", "error", err)
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -246,6 +247,8 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 				}
 				l.ImageURL = vocabImageURL(cfg, l.Headword, l.Reading)
 				l.AudioURL = ttsAudioResolver(cfg).WordURL(l.Headword, l.Reading)
+				// Asset URLs above are named from the stored reading; only the response is reordered.
+				l.Reading = commonReadingFirst(l.Reading, commonKana)
 				lexemes = append(lexemes, l)
 				if len(lexemes) == limit {
 					break
@@ -332,6 +335,8 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 		audio := ttsAudioResolver(cfg)
 		ld.AudioURL = audio.WordURL(ld.Headword, ld.Reading)
 		ld.ImageURL = vocabImageURL(cfg, ld.Headword, ld.Reading)
+		// Asset URLs above are named from the stored reading; only the response is reordered.
+		ld.Reading = commonReadingFirst(ld.Reading, commonKanaFromPronunciation(ld.Pronunciation))
 
 		const senseQ = `SELECT id::text, position, meaning_vi, part_of_speech FROM content.lexeme_sense
 			WHERE lexeme_id = $1 ORDER BY position ASC LIMIT 20`

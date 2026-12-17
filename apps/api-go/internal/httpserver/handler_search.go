@@ -169,19 +169,19 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 		return nil
 	}
 	rows, err := db.Query(ctx, `
-		SELECT id::text, 'lexeme'::text, jlpt_level
+		SELECT id::text, 'lexeme'::text, jlpt_level, `+commonKanaSQL+`
 		FROM content.lexeme WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'kanji'::text, CASE WHEN level BETWEEN 1 AND 5 THEN 'N' || level::text END
+		SELECT id::text, 'kanji'::text, CASE WHEN level BETWEEN 1 AND 5 THEN 'N' || level::text END, ''
 		FROM content.kanji WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'grammar'::text, jlpt_level
+		SELECT id::text, 'grammar'::text, jlpt_level, ''
 		FROM content.grammar_point WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'example'::text, NULL::text
+		SELECT id::text, 'example'::text, NULL::text, ''
 		FROM content.example_sentence WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'lesson'::text, NULL::text
+		SELECT id::text, 'lesson'::text, NULL::text, ''
 		FROM curriculum.bjt_lesson
 		WHERE id::text = ANY($1::text[])
 			AND status IN ('active', 'published')
@@ -193,14 +193,19 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 	defer rows.Close()
 	type contentKey struct{ id, kind string }
 	levels := make(map[contentKey]*string, len(ids))
+	commonKana := make(map[string]string)
 	for rows.Next() {
 		var id string
 		var kind string
 		var level *string
-		if err := rows.Scan(&id, &kind, &level); err != nil {
+		var kana string
+		if err := rows.Scan(&id, &kind, &level, &kana); err != nil {
 			return fmt.Errorf("scan canonical search level: %w", err)
 		}
 		levels[contentKey{id: id, kind: kind}] = level
+		if kind == "lexeme" && kana != "" {
+			commonKana[id] = kana
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("iterate canonical search levels: %w", err)
@@ -218,6 +223,8 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 				if !dictionaryGlossUsable(result.Title, result.Description) {
 					continue
 				}
+				// Search results carry no asset URLs for words, so only the shown order changes.
+				result.Reading = commonReadingFirst(result.Reading, commonKana[result.ID])
 				key := lexemeKey{title: strings.TrimSpace(result.Title)}
 				if result.Reading != nil {
 					key.reading = strings.TrimSpace(*result.Reading)
