@@ -6,9 +6,13 @@ interface CategoryFilterProps {
   onSelect: (cat: string | null) => void;
   allLabel: string;
   ariaLabel?: string;
+  /** Categories of the achievements on screen; when given, chips for categories with no achievement are hidden. */
+  itemCategories?: string[];
 }
 
-export function CategoryFilter({ categories, selected, onSelect, allLabel, ariaLabel }: CategoryFilterProps) {
+export function CategoryFilter({ categories, selected, onSelect, allLabel, ariaLabel, itemCategories }: CategoryFilterProps) {
+  const present = itemCategories ? new Set(itemCategories) : null;
+  const entries = Object.entries(categories).filter(([key]) => !present || present.has(key) || key === selected);
   return (
     <div className="flex flex-wrap gap-2" role="tablist" aria-label={ariaLabel ?? allLabel}>
       <button
@@ -23,7 +27,7 @@ export function CategoryFilter({ categories, selected, onSelect, allLabel, ariaL
       >
         {allLabel}
       </button>
-      {Object.entries(categories).map(([key, label]) => (
+      {entries.map(([key, label]) => (
         <button
           key={key}
           role="tab"

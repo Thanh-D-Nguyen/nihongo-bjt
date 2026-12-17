@@ -394,6 +394,7 @@ export function AchievementsPageClient({
             onSelect={setCategoryFilter}
             allLabel={labels.allCategories ?? "Tất cả"}
             ariaLabel={labels.categoryFilterLabel}
+            itemCategories={browseData.map(d => d.category)}
           />
 
           {/* Achievement bento grid */}
