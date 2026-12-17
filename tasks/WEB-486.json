@@ -1,0 +1,203 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-486",
+  "title": "Bước chặn deploy đọc đúng kết quả CI vừa xong",
+  "start_head": "cd3d51a997837068269fc64aee0442a531451e09",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Deploy Oracle production từ chối deploy commit cd3d51a vì không thấy CI đạt, dù CI đã đạt 12 giây trước.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Với bộ lọc status=success còn trống nhưng lần chạy CI đã đạt, cổng cho deploy; lần chạy thất bại, chưa xong, SHA khác hoặc nhánh khác vẫn bị từ chối."
+      }
+    ],
+    "expected_behavior": "Cổng deploy đọc danh sách lần chạy CI của đúng SHA đó (push lên main) và tự kiểm tra status completed và conclusion success, nên thấy ngay CI vừa đạt; CI chưa đạt hoặc thất bại vẫn bị từ chối.",
+    "observed_behavior": "verify-ci-passed.sh hỏi GitHub danh sách lần chạy CI lọc status=success; bộ lọc này cập nhật chậm hàng chục phút nên trả về 0, kể cả khi chạy lại.",
+    "rollback_plan": "Revert commit; cổng quay về truy vấn có status=success."
+  },
+  "classification": {
+    "classes": [
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/deploy-gate-lag.test.ts",
+      "test": "Deploy gate reads a CI run that just finished > deploys when CI succeeded even though the status-filtered index still lags",
+      "expect": "expected 1 to be +0"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T00:54:16.904Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T00:54:17.089Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T00:54:17.280Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T00:54:31.727Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T00:54:40.562Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T00:57:52.880Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-17T00:57:57.728Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T00:59:23.727Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T00:59:24.151Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T00:54:31.528Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/deploy-gate-lag.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/deploy-gate-lag.test.ts::Deploy gate reads a CI run that just finished > deploys when CI succeeded even though the status-filtered index still lags",
+          "outcome": "FAIL",
+          "excerpt": "expected 1 to be +0 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/deploy-gate-lag.test.ts::Deploy gate reads a CI run that just finished > deploys when CI succeeded even though the status-filtered index still lags": "expected 1 to be +0"
+      },
+      "fingerprint": "2a9c3b0e5237c31685c9b4fcfb984354f189771aa20c8367bcadb06ee8831d38"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T00:54:40.295Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/deploy-gate-lag.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/deploy-gate-lag.test.ts::Deploy gate reads a CI run that just finished > deploys when CI succeeded even though the status-filtered index still lags",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "de082916d1d65becb19aa068965c741ef61fbdf3683e57e3851811111b7d799f"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T00:57:52.560Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 289,
+        "executed": 289,
+        "passed": 289,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "f4186b9a670a421cdc4fd38ca45d448b822d23e747885df350967bb30440f24e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T00:57:57.441Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/deploy-gate-lag.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/deploy-gate-lag.test.ts::Deploy gate reads a CI run that just finished > deploys when CI succeeded even though the status-filtered index still lags",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f4186b9a670a421cdc4fd38ca45d448b822d23e747885df350967bb30440f24e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T00:59:23.440Z",
+      "head": "cd3d51a997837068269fc64aee0442a531451e09",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a07c0a4cd6df99e43",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "cf2414f6ceb8f5fcb20d3c63922f1a203468cedc16ef414dd35445a508a2953d",
+      "attested": true,
+      "fingerprint": "f4186b9a670a421cdc4fd38ca45d448b822d23e747885df350967bb30440f24e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T00:59:24.146Z",
+    "head": "cd3d51a997837068269fc64aee0442a531451e09",
+    "fingerprint": "f4186b9a670a421cdc4fd38ca45d448b822d23e747885df350967bb30440f24e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_harness": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "scripts/quality/harness/adversarial.test.ts": "fa395bbb9d4a06775a36355ff519373e8be52329",
+      "scripts/quality/harness/deploy-gate-lag.test.ts": "e15b3fdad81e1042ea6ad588b666a0a8644c3879",
+      "scripts/quality/verify-ci-passed.sh": "d98173d0a53c3f65643874fdf4691c6268f13717"
+    }
+  }
+}
