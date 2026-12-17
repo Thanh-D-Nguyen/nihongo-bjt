@@ -1,0 +1,221 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-640",
+  "title": "Correct availability labels for published BJT lessons",
+  "start_head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "J1+ with 84 lessons remains linkable and shows 84 lessons, not Coming soon."
+      },
+      {
+        "id": "AC2",
+        "text": "Existing skill counts and unpublished level visibility stay unchanged."
+      }
+    ],
+    "expected_behavior": "Levels with published lessons and no standalone content show a localized lesson count.",
+    "observed_behavior": "Production roadmap labels J1+ Coming soon although J1+ has 84 published lessons.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/_components/levels-client.test.tsx",
+      "test": "LevelsClient > keeps lesson-only levels visible while hiding empty levels",
+      "expect": "published roadmap lessons must show their count"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx",
+      "test": "BjtLevelsSection > keeps lesson-only levels visible while hiding empty levels",
+      "expect": "published homepage lessons must show their count"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T12:28:17.436Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T12:28:17.591Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T12:28:17.715Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T12:29:13.116Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T12:29:59.090Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T12:32:21.610Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T12:32:42.164Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T12:29:13.039Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > keeps lesson-only levels visible while hiding empty levels",
+          "outcome": "FAIL",
+          "excerpt": "published roadmap lessons must show their count: expected 'J1+J5 tiếng Việt0–199Mô tả tiếng Việt…' to contain '84 bài học'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > keeps lesson-only levels visible while hiding empty levels": "published roadmap lessons must show their count"
+      },
+      "fingerprint": "94f03edc7640b69d2c43451e5a70811b749e4d512364e39fe1a3cf28c74e44f8"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T12:29:38.223Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > keeps lesson-only levels visible while hiding empty levels",
+          "outcome": "FAIL",
+          "excerpt": "published roadmap lessons must show their count: expected 'J1+J5 tiếng Việt0–199Mô tả tiếng Việt…' to contain '84 bài học'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx::BjtLevelsSection > keeps lesson-only levels visible while hiding empty levels",
+          "outcome": "FAIL",
+          "excerpt": "published homepage lessons must show their count: expected 'J1+J5 EnglishComing soon' to contain 'Lessons: 84'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > keeps lesson-only levels visible while hiding empty levels": "published roadmap lessons must show their count",
+        "vitest:apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx::BjtLevelsSection > keeps lesson-only levels visible while hiding empty levels": "published homepage lessons must show their count"
+      },
+      "fingerprint": "94f03edc7640b69d2c43451e5a70811b749e4d512364e39fe1a3cf28c74e44f8"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T12:29:58.859Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > keeps lesson-only levels visible while hiding empty levels",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx::BjtLevelsSection > keeps lesson-only levels visible while hiding empty levels",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "746901342afaf3197234fb0aaa11051d31b118924b54158bb66995606c6a1dfe"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T12:32:21.426Z",
+      "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 954,
+        "executed": 954,
+        "passed": 954,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 987,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "746901342afaf3197234fb0aaa11051d31b118924b54158bb66995606c6a1dfe"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T12:32:42.157Z",
+    "head": "8ba40b6ae7028a804fd55e46c8e34d7d2ff20304",
+    "fingerprint": "746901342afaf3197234fb0aaa11051d31b118924b54158bb66995606c6a1dfe",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/_components/homepage/bjt-levels-section.test.tsx": "77f65173689de8caa5667a0053d9b3f1fff69e74",
+      "apps/web/app/[locale]/_components/homepage/bjt-levels-section.tsx": "e3dc9be35920b9d6d24c04a5f207675b97dbd666",
+      "apps/web/app/[locale]/_components/homepage/types.ts": "7e49f0dc33977219de045824fdaba7cb2da66d63",
+      "apps/web/app/[locale]/levels/_components/levels-client.test.tsx": "62669c609de69a80353a7076d52dcf0a2893e6b1",
+      "apps/web/app/[locale]/levels/_components/levels-client.tsx": "1038bcc6132e9d35f7f32bf728ca9b840e8112be",
+      "apps/web/messages/en.json": "b117292732add599386cd35e84689b79622aa1a7",
+      "apps/web/messages/ja.json": "b86d02d358a2c65c121bc33ffaae9f05901ea3a8",
+      "apps/web/messages/vi.json": "d4e4b132f2905b9688b879053c24e2b25a8e3bbb"
+    }
+  }
+}

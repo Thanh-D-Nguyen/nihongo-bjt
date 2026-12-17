@@ -531,6 +531,7 @@
       "vocab": "Vocabulary",
       "kanji": "Kanji",
       "grammar": "Grammar",
+      "lessonCount": "Lessons: {count}",
       "error": "Unable to load the BJT roadmap."
     },
     "tabs": {
@@ -2692,6 +2693,7 @@
     "vocab": "vocabulary",
     "kanji": "Kanji",
     "grammar": "grammar",
+    "lessonCount": "Lessons: {count}",
     "loading": "Loading...",
     "error": "Failed to load data.",
     "assessmentIntro": "Take a BJT assessment to establish your level and track your learning roadmap.",

@@ -459,6 +459,7 @@
       "vocab": "từ vựng",
       "kanji": "kanji",
       "grammar": "ngữ pháp",
+      "lessonCount": "{count} bài học",
       "error": "Không thể tải lộ trình BJT."
     },
     "tabs": {
@@ -2620,6 +2621,7 @@
     "vocab": "từ vựng",
     "kanji": "kanji",
     "grammar": "ngữ pháp",
+    "lessonCount": "{count} bài học",
     "loading": "Đang tải...",
     "error": "Không thể tải dữ liệu.",
     "assessmentIntro": "Hãy làm bài đánh giá BJT để xác định trình độ và theo dõi lộ trình học.",

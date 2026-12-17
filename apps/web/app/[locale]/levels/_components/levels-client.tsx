@@ -44,7 +44,7 @@ interface Labels {
   vocab: string;
   kanji: string;
   grammar: string;
-  comingSoon?: string;
+  lessonCount: string;
   loading: string;
   error: string;
   assessmentIntro: string;
@@ -224,7 +224,7 @@ export function LevelsClient({
                       </>
                     ) : (
                       <span className="rounded-md bg-[var(--color-paper)] px-2.5 py-1 text-[10px] font-semibold text-muted ring-1 ring-[var(--color-border)]">
-                        {labels.comingSoon ?? (locale === "ja" ? "近日公開" : locale === "en" ? "Coming soon" : "Sắp ra mắt")}
+                        {labels.lessonCount.replace("{count}", new Intl.NumberFormat(locale).format(lv.publishedLessonCount))}
                       </span>
                     )}
                   </div>

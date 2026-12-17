@@ -171,6 +171,7 @@ export interface HomepageLabels {
     kanji: string;
     grammar: string;
     error: string;
+    lessonCount: string;
   };
   tabs: {
     today: string;

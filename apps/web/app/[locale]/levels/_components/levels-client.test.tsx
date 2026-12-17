@@ -24,21 +24,21 @@ const level = {
 const labels = {
   vi: {
     title: "Trình độ BJT", subtitle: "Chọn trình độ", scoreRange: "Điểm", vocab: "Từ vựng", kanji: "Kanji",
-    grammar: "Ngữ pháp", loading: "Đang tải", error: "Lỗi tải trình độ", readinessTitle: "Sẵn sàng thi thử",
+    grammar: "Ngữ pháp", lessonCount: "{count} bài học", loading: "Đang tải", error: "Lỗi tải trình độ", readinessTitle: "Sẵn sàng thi thử",
     readinessSubtitle: "Theo kết quả gần đây", readinessCta: "Thi thử", assessmentIntro: "Làm bài đánh giá để bắt đầu.",
     assessmentCta: "Làm bài đánh giá", accuracyAcross: "độ chính xác qua {count} bài", noSessions: "Chưa có bài hoàn tất",
     analyticsError: "Không thể tải thống kê"
   },
   en: {
     title: "BJT levels", subtitle: "Choose a level", scoreRange: "Score", vocab: "Vocabulary", kanji: "Kanji",
-    grammar: "Grammar", loading: "Loading", error: "Unable to load levels", readinessTitle: "Mock exam readiness",
+    grammar: "Grammar", lessonCount: "Lessons: {count}", loading: "Loading", error: "Unable to load levels", readinessTitle: "Mock exam readiness",
     readinessSubtitle: "Based on recent performance", readinessCta: "Take mock exam", assessmentIntro: "Take an assessment to get started.",
     assessmentCta: "Take assessment", accuracyAcross: "accuracy across {count} sessions", noSessions: "No completed sessions yet",
     analyticsError: "Unable to load analytics"
   },
   ja: {
     title: "BJTレベル", subtitle: "レベルを選択", scoreRange: "スコア", vocab: "語彙", kanji: "漢字",
-    grammar: "文法", loading: "読み込み中", error: "レベルを読み込めません", readinessTitle: "模擬試験の準備状況",
+    grammar: "文法", lessonCount: "{count}レッスン", loading: "読み込み中", error: "レベルを読み込めません", readinessTitle: "模擬試験の準備状況",
     readinessSubtitle: "最近の成績に基づく", readinessCta: "模擬試験を受ける", assessmentIntro: "診断テストを受けて学習を始めましょう。",
     assessmentCta: "診断テストを受ける", accuracyAcross: "{count}回の正答率", noSessions: "完了したセッションはまだありません",
     analyticsError: "分析を読み込めません"
@@ -68,10 +68,11 @@ afterEach(async () => {
 describe("LevelsClient", () => {
  it("keeps lesson-only levels visible while hiding empty levels", async () => {
   const empty = { ...level, code: "J1+", vocabCount: 0, kanjiCount: 0, grammarCount: 0, publishedLessonCount: 0 };
-  apiFetch.mockImplementation((path: string) => Promise.resolve(new Response(JSON.stringify(path === "/api/levels" ? [{ ...empty, publishedLessonCount: 1 }, { ...empty, code: "J0" }] : { totals: {} }))));
+  apiFetch.mockImplementation((path: string) => Promise.resolve(new Response(JSON.stringify(path === "/api/levels" ? [{ ...empty, publishedLessonCount: 84 }, { ...empty, code: "J0" }] : { totals: {} }))));
   await act(async () => root.render(<LevelsClient labels={labels.vi} locale="vi" />));
   expect({ lessonOnly: !!host.querySelector('a[href="/vi/levels/J1+"]'), empty: !!host.querySelector('a[href="/vi/levels/J0"]') }, "level availability follows public lessons and reference data").toEqual({ lessonOnly: true, empty: false });
-  expect(host.textContent).toContain("Sắp ra mắt");
+  expect(host.querySelector('a[href="/vi/levels/J1+"]')?.textContent, "published roadmap lessons must show their count").toContain("84 bài học");
+  expect(host.textContent).not.toContain("Sắp ra mắt");
   expect(host.textContent).not.toContain("Từ vựng: 0");
  });
  it("hides levels with no available content", async () => {
