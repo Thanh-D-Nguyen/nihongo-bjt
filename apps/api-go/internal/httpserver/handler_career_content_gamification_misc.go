@@ -411,6 +411,22 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit := 50
 		offset := 0
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil || parsed < 1 || parsed > 100 {
+				writeJSONError(w, "limit must be an integer between 1 and 100", http.StatusBadRequest)
+				return
+			}
+			limit = parsed
+		}
+		if raw := r.URL.Query().Get("offset"); raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil || parsed < 0 {
+				writeJSONError(w, "offset must be a nonnegative integer", http.StatusBadRequest)
+				return
+			}
+			offset = parsed
+		}
 		q := r.URL.Query().Get("q")
 		jlpt := r.URL.Query().Get("jlptLevel")
 
