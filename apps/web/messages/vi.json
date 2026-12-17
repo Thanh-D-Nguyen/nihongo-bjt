@@ -1306,7 +1306,21 @@
     "shareDisable": "Tắt chia sẻ",
     "libraryPageTitle": "Thư viện bộ thẻ",
     "progressDue": "{n} thẻ đến hạn",
-    "progressMastered": "đã thuộc {pct}%"
+    "progressMastered": "đã thuộc {pct}%",
+    "sharedBadge": "Bộ thẻ được chia sẻ",
+    "sharedCardCount": "{count} thẻ",
+    "sharedCloneCount": "{count} lượt thêm vào thư viện",
+    "sharedPreview": "Xem trước",
+    "sharedMoreCards": "… và {count} thẻ khác",
+    "sharedAddHint": "Thêm bộ thẻ này vào thư viện của bạn",
+    "sharedAddCta": "Thêm vào thư viện",
+    "sharedSignInHint": "Cần đăng nhập để thêm bộ thẻ vào thư viện",
+    "sharedNotFoundTitle": "Không tìm thấy bộ thẻ",
+    "sharedNotFoundBody": "Liên kết này có thể đã hết hạn hoặc bộ thẻ đã bị ẩn.",
+    "sharedBackToLibrary": "Về thư viện thẻ",
+    "sharedExplore": "Khám phá Kiokoto →",
+    "sharedMetaTitle": "Bộ thẻ được chia sẻ",
+    "sharedMetaDescription": "Bộ {count} thẻ từ Kiokoto"
   },
   "battle": {
     "eyebrow": "BJT",
