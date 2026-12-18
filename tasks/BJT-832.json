@@ -1,0 +1,222 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-832",
+  "title": "Dry-run validation for the J5 free-practice media pilot",
+  "start_head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "a27dbf75eb2fd0ce65d1cc4e40c253b938e9060b"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The draft-only preflight securely validates exact J5 template identity and each question against a fresh canonical printable snapshot including sorted options and answer key."
+      },
+      {
+        "id": "AC2",
+        "text": "Every declared MP3/WebP/MP4/VTT has safe ZIP path, verified bytes and SHA-256, validated file type and required companions."
+      },
+      {
+        "id": "AC3",
+        "text": "The command is wholly read-only; wrong targets, changed source, bad files or apply mode fail closed without SQL, writes, or answer key in output."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestBJT832ReadOnlyMediaPreflight",
+      "expect": "J5 media preflight must validate the unbound draft read-only"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T05:14:09.609Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T05:14:10.475Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T05:14:11.272Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T05:14:13.805Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T05:14:50.961Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T05:20:36.396Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T05:20:42.160Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T05:14:13.736Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT832ReadOnlyMediaPreflight)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJT832ReadOnlyMediaPreflight",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT832ReadOnlyMediaPreflight bjt_plan_test.go:130: J5 media preflight must validate the unbound draft read-only: exit status 2: flag provided but not defined: -bjt-plan Usage of /tmp/TestBJT832ReadOnlyMediaPreflight1790245865/001/asset-ingest: -apply write validated files (default: dry-r…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestBJT832ReadOnlyMediaPreflight": "J5 media preflight must validate the unbound draft read-only"
+      },
+      "fingerprint": "84cfb4c5413f98b848eea6486f0d744f0de6d9b2756874485dc33440fc4b6e05"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T05:14:50.870Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT832ReadOnlyMediaPreflight)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJT832ReadOnlyMediaPreflight",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e7cbb278f70be2e4075e1adb0f75f6b7e16ed4b997b964b482ac83df125c53d5"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T05:15:16.924Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT832ReadOnlyMediaPreflight)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJT832ReadOnlyMediaPreflight",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b930602529ba657d5ef599326830a477509d47ed94ff7f299532e211b56ce10e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T05:15:52.314Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT832ReadOnlyMediaPreflight)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJT832ReadOnlyMediaPreflight",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a3ea872ddc0c36b3dfe4b79bf22a9e5f8fbcdb2d804b13f9b7f62e1e0c5cf5ed"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T05:20:36.247Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2806,
+        "executed": 2806,
+        "passed": 2806,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2806 passed, 0 allowed skip(s)",
+      "fingerprint": "a3ea872ddc0c36b3dfe4b79bf22a9e5f8fbcdb2d804b13f9b7f62e1e0c5cf5ed"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T05:20:41.250Z",
+      "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent J5 preflight reviewer",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "a3ea872ddc0c36b3dfe4b79bf22a9e5f8fbcdb2d804b13f9b7f62e1e0c5cf5ed"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T05:20:42.157Z",
+    "head": "7a6b97c884e680ae002038e19c50dcdff6773e6c",
+    "fingerprint": "a3ea872ddc0c36b3dfe4b79bf22a9e5f8fbcdb2d804b13f9b7f62e1e0c5cf5ed",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_plan.go": "237f935c96ddbfe843abab577689d958239364b5",
+      "apps/api-go/cmd/asset-ingest/bjt_plan_test.go": "c16d846efd9abe3742e9c289ba9021c5e4021d5b",
+      "apps/api-go/cmd/asset-ingest/main.go": "5754a9a90714c6345958a1611e00b18e6f305d46",
+      "docs/plans/BJT-J5-MEDIA-PREFLIGHT.md": "dc09d6e70b0aea83eb507b92b5db59b79ea36ce4"
+    }
+  }
+}

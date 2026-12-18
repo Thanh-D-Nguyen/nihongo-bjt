@@ -52,8 +52,21 @@ func main() {
 	exampleIndex := flag.String("example-index", "", "active grammar source key and UUID TSV for example scenes (use - for stdin)")
 	exampleMissing := flag.String("example-missing", "", "comma-separated reviewed example source keys absent from the active index")
 	includeFlagged := flag.Bool("include-flagged", false, "include FLAGGED_REVIEW grammar and example scenes")
+	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
+	if *bjtPlan != "" {
+		if *archive == "" || *target != "" || *vocab != "" || *grammarIndex != "" || *grammarMissing != "" ||
+			*exampleIndex != "" || *exampleMissing != "" || *includeFlagged || *apply || flag.NArg() != 0 {
+			fmt.Fprintln(os.Stderr, "J5 preflight only accepts -zip and -bjt-plan; writes are disabled")
+			os.Exit(2)
+		}
+		if err := planBJTPilot(*archive, *bjtPlan, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *archive == "" || *target == "" ||
 		(*grammarIndex != "" && (*exampleIndex != "" || *vocab != "")) ||
 		(*exampleIndex != "" && *vocab != "") ||
