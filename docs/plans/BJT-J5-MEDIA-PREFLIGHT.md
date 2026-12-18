@@ -37,3 +37,14 @@ listening score. Do not treat the browser as a verification of how each learner
 answered. This recovery is not available during a paid simulation. Include
 visible voice-source and license attribution for each released clip, not just
 the video credit, and verify mobile fallback before approving the bundle.
+
+
+## Reviewed practice asset contract
+
+Keep editorial media under the reserved `bjt-practice/` namespace and bind
+through same-origin `/api/media/{uuid}/stream` URLs. The asset must be active,
+rights-cleared, unowned and explicitly labeled `bjt_free_practice`, with
+provenance and license. MP3 requires CC BY 3.0 and nonblank voice attribution;
+the web player gets the attribution from that asset, not from a prompt or URL
+parameter. WebP and paired MP4/VTT keep the same rights gate. The production
+learner API does not return the new attribution for paid or mock questions.

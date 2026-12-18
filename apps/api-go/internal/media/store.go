@@ -16,6 +16,9 @@ import (
 // public, free practice. Never use it for official exam or learner-owned media.
 const bjtPracticePrefix = "bjt-practice/"
 
+const BJTPracticeVoiceLicense = "CC BY 3.0"
+const BJTPracticeVoiceLicenseURL = "https://creativecommons.org/licenses/by/3.0/"
+
 // Asset represents a stored media asset's metadata.
 type Asset struct {
 	ID               string    `json:"id"`
@@ -25,6 +28,7 @@ type Asset struct {
 	OriginalFilename string    `json:"-"`
 	UploadedBy       *string   `json:"-"`
 	Revocable        bool      `json:"-"`
+	EditorialCredit  string    `json:"-"`
 	CreatedAt        time.Time `json:"createdAt"`
 }
 
@@ -100,25 +104,38 @@ func (s *Store) GetAsset(ctx context.Context, id string) (*Asset, error) {
 	err := s.db.QueryRow(ctx,
 		`SELECT id, mime_type, byte_size, object_key, owner_user_id, created_at,
 		 (COALESCE(provenance->>'flashcardPendingRights','false') = 'true' OR
-		 EXISTS (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image'))
+		 EXISTS (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image')),
+		 CASE WHEN object_key LIKE $2 AND mime_type = 'audio/mpeg'
+		      THEN COALESCE(BTRIM(provenance->>'attribution'), '') ELSE '' END
 		 FROM media.asset
 		 WHERE id = $1 AND status = 'active'
 		 AND (object_key NOT LIKE $2 OR
 		   (rights_status = 'cleared' AND owner_user_id IS NULL
-		    AND mime_type IN ('video/mp4', 'text/vtt')
+		    AND (mime_type IN ('video/mp4', 'text/vtt', 'image/webp') OR
+		      (mime_type = 'audio/mpeg' AND BTRIM(license) = $3
+		       AND jsonb_typeof(provenance->'attribution') = 'string'
+		       AND CHAR_LENGTH(BTRIM(provenance->>'attribution')) BETWEEN 1 AND 500))
 		    AND provenance->>'audience' = 'bjt_free_practice'
 		    AND NULLIF(BTRIM(license), '') IS NOT NULL
 		    AND NULLIF(BTRIM(provenance->>'source'), '') IS NOT NULL))
 		 AND (rights_status='cleared' OR
 		 (COALESCE(provenance->>'flashcardPendingRights','false') <> 'true' AND NOT EXISTS
 		 (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image')))`,
-		id, bjtPracticePrefix+"%",
-	).Scan(&a.ID, &a.ContentType, &a.SizeBytes, &a.StorageKey, &a.UploadedBy, &a.CreatedAt, &a.Revocable)
+		id, bjtPracticePrefix+"%", BJTPracticeVoiceLicense,
+	).Scan(&a.ID, &a.ContentType, &a.SizeBytes, &a.StorageKey, &a.UploadedBy, &a.CreatedAt, &a.Revocable, &a.EditorialCredit)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("media: get asset: %w", err)
+	}
+	if a.IsPublicBJTPractice() && a.ContentType == "audio/mpeg" {
+		// PostgreSQL BTRIM only covers ordinary spaces. Apply the same
+		// Unicode whitespace rule for both streaming and learner credit.
+		a.EditorialCredit = strings.TrimSpace(a.EditorialCredit)
+		if a.EditorialCredit == "" {
+			return nil, nil
+		}
 	}
 	return a, nil
 }

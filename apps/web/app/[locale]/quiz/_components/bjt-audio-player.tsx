@@ -18,7 +18,21 @@ export interface PracticeAudioRecoveryLabels {
   switchToText: string;
   textPracticeNotice: string;
   resultNotice: string;
+  creditLabel: string;
   stopAudio: string;
+}
+
+export interface PracticeAudioAttribution {
+  credit: string;
+  licenseUrl: string;
+}
+
+export function validatePracticeAudioAttribution(value: unknown): PracticeAudioAttribution | null {
+  if (!value || typeof value !== "object") return null;
+  const item = value as Partial<PracticeAudioAttribution>;
+  if (typeof item.credit !== "string" || !item.credit.trim() ||
+      item.licenseUrl !== "https://creativecommons.org/licenses/by/3.0/") return null;
+  return {credit: item.credit, licenseUrl: item.licenseUrl};
 }
 
 interface BjtAudioPlayerProps {
@@ -34,6 +48,7 @@ interface BjtAudioPlayerProps {
   transcriptAvailable?: boolean;
   /** Only for free practice, never a timed paid simulation. */
   practiceRecovery?: PracticeAudioRecoveryLabels;
+  attribution?: PracticeAudioAttribution | null;
   /** Labels for i18n */
   labels: {
     listenAudio: string;
@@ -96,6 +111,7 @@ export function BjtAudioPlayer({
   maxPlays = 2,
   transcriptAvailable = true,
   practiceRecovery,
+  attribution,
   labels,
 }: BjtAudioPlayerProps) {
   const isPractice = Boolean(practiceRecovery);
@@ -312,6 +328,12 @@ export function BjtAudioPlayer({
             )}
           </div>
         </div>
+      )}
+      {hasAudioFile && practiceRecovery && attribution && (
+        <p className="mt-2 text-xs leading-5 text-muted">
+          {practiceRecovery.creditLabel}: {attribution.credit}{" "}
+          <a className="text-accent underline underline-offset-2" href={attribution.licenseUrl} target="_blank" rel="noreferrer">CC BY 3.0</a>
+        </p>
       )}
       {hasScript && !transcriptAvailable && (
         <p className="mt-2.5 border-t border-accent/10 pt-2 text-xs text-muted">

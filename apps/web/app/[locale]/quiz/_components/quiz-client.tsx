@@ -19,7 +19,7 @@ import { learnerApiFetch } from "../../../../lib/learner-api";
 import { useStudyFocusMode } from "../../../../lib/use-study-focus-mode";
 import { ShareDrawer } from "../../_components/share-drawer";
 import { StudyFocusToggle } from "../../_components/study-focus-toggle";
-import { BjtAudioPlayer, isAudioSection, type PracticeAudioRecoveryLabels } from "./bjt-audio-player";
+import { BjtAudioPlayer, isAudioSection, validatePracticeAudioAttribution, type PracticeAudioAttribution, type PracticeAudioRecoveryLabels } from "./bjt-audio-player";
 import { BjtFormatGuidePanel } from "./bjt-format-guide";
 import { PracticeModeTabs, type PracticeModeTabsLabels } from "./practice-mode-tabs";
 import { QuizResultsBreakdown } from "./quiz-results-breakdown";
@@ -142,6 +142,7 @@ interface PracticeVideoLabels {
 
 interface QuestionPayload {
   question?: {
+    audioAttribution?: PracticeAudioAttribution | null;
     audioScript?: string | null;
     audioUrl?: string | null;
     id: string;
@@ -1878,6 +1879,7 @@ export function QuizQuestionPanel({
       <BjtAudioPlayer
         key={JSON.stringify([question.session.id, question.question.id])}
         practiceRecovery={question.session.testType === "practice" ? labels.practiceAudioRecovery : undefined}
+        attribution={question.session.testType === "practice" ? validatePracticeAudioAttribution(question.question.audioAttribution) : null}
         audioUrl={question.question.audioUrl}
         audioScript={question.question.audioScript}
         sectionCode={question.question.sectionCode}

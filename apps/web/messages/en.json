@@ -1774,6 +1774,7 @@
       "switchToText": "Switch to text practice",
       "textPracticeNotice": "Text-assisted practice does not measure listening alone.",
       "resultNotice": "This is overall practice accuracy, including any text-assisted answers. It is not a listening score.",
+      "creditLabel": "Voice source",
       "stopAudio": "Stop audio"
     },
     "video": {

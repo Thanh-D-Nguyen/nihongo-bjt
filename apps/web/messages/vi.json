@@ -1702,6 +1702,7 @@
       "switchToText": "Chuyển sang luyện bằng bản chữ",
       "textPracticeNotice": "Luyện bằng bản chữ không đánh giá riêng kỹ năng nghe.",
       "resultNotice": "Đây là tỷ lệ đúng của cả bài luyện, kể cả câu làm với bản chữ. Đây không phải điểm nghe.",
+      "creditLabel": "Nguồn giọng đọc",
       "stopAudio": "Dừng âm thanh"
     },
     "video": {

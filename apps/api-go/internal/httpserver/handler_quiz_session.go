@@ -280,6 +280,12 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 			} else if video != nil {
 				question["videoStimulus"] = video
 			}
+			credit, creditErr := resolveBJTPracticeAudioAttribution(r.Context(), assets, audioURL, session.TestType, code)
+			if creditErr != nil {
+				logger.Warn("practice audio credit lookup failed", "question_id", id, "error", creditErr)
+			} else if credit != nil {
+				question["audioAttribution"] = credit
+			}
 			response["question"] = question
 		}
 		w.Header().Set("Cache-Control", "no-store")

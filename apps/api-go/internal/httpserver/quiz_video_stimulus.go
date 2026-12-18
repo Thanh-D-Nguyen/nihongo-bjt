@@ -26,8 +26,42 @@ type bjtPracticeVideoResponse struct {
 	Credit        string `json:"credit"`
 }
 
+type bjtPracticeAudioAttribution struct {
+	Credit     string `json:"credit"`
+	LicenseURL string `json:"licenseUrl"`
+}
+
+func isBJTPracticeListening(testType, sectionCode string) bool {
+	return testType == "practice" && (strings.HasPrefix(sectionCode, "LC") || strings.HasPrefix(sectionCode, "LR"))
+}
+
+func resolveBJTPracticeAudioAttribution(ctx context.Context, assets *media.Store, audioURL *string, testType, sectionCode string) (*bjtPracticeAudioAttribution, error) {
+	if !isBJTPracticeListening(testType, sectionCode) || audioURL == nil {
+		return nil, nil
+	}
+	assetPath, ok := strings.CutPrefix(*audioURL, "/api/media/")
+	id, stream := strings.CutSuffix(assetPath, "/stream")
+	if !ok || !stream || !isValidUUID(id) {
+		return nil, nil
+	}
+	ctx, cancel := context.WithTimeout(ctx, time.Second)
+	defer cancel()
+	asset, err := assets.GetAsset(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if asset == nil || !asset.IsPublicBJTPractice() || asset.ContentType != "audio/mpeg" {
+		return nil, nil
+	}
+	credit := strings.TrimSpace(asset.EditorialCredit)
+	if credit == "" {
+		return nil, nil
+	}
+	return &bjtPracticeAudioAttribution{Credit: credit, LicenseURL: media.BJTPracticeVoiceLicenseURL}, nil
+}
+
 func resolveBJTPracticeVideo(ctx context.Context, assets *media.Store, raw []byte, testType, sectionCode string) (*bjtPracticeVideoResponse, error) {
-	if testType != "practice" || !(strings.HasPrefix(sectionCode, "LC") || strings.HasPrefix(sectionCode, "LR")) ||
+	if !isBJTPracticeListening(testType, sectionCode) ||
 		len(raw) == 0 || len(raw) > 8192 {
 		return nil, nil
 	}

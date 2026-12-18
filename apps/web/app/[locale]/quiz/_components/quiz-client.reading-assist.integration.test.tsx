@@ -539,3 +539,21 @@ describe("BJT-833 practice audio recovery", () => {
     }
   });
 });
+
+describe("BJT-834 editorial credit", () => {
+  it("shows approved practice credit as text and never renders an untrusted license link", () => {
+    const credit = "Voice attribution <img src=invalid>";
+    const licenseUrl = "https://creativecommons.org/licenses/by/3.0/";
+    const render = (mode: string, provenanceURL: string) => {
+      const base = practiceVideoProps(null, mode, "LR_DOCUMENT");
+      const question = { ...base.question.question, audioAttribution: { credit, licenseUrl: provenanceURL } };
+      return renderToStaticMarkup(<QuizQuestionPanel {...base} question={{ session: base.question.session, question }} />);
+    };
+    const draft = render("practice", licenseUrl);
+    expect(draft, "BJT834 validated voice credit must be visible").toContain("Voice attribution &lt;img src=invalid&gt;");
+    expect(draft).toContain('href="' + licenseUrl + '"');
+    expect(draft).not.toContain("<img src=invalid>");
+    expect(render("official", licenseUrl)).not.toContain("Voice attribution");
+    expect(render("practice", "javascript:alert(1)")).not.toContain("Voice attribution");
+  });
+});

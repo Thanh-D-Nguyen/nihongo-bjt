@@ -1702,6 +1702,7 @@
       "switchToText": "文字での練習に切り替える",
       "textPracticeNotice": "文字を使う練習は聴解力だけを測るものではありません。",
       "resultNotice": "文字を使った解答も含む練習全体の正答率です。聴解スコアではありません。",
+      "creditLabel": "音声の出典",
       "stopAudio": "音声を停止"
     },
     "video": {
