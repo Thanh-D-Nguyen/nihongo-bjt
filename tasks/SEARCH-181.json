@@ -1,0 +1,342 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SEARCH-181",
+  "title": "Rebuild production search from a manual workflow",
+  "start_head": "26ad896354cfefcff8f129bffa4635a466019aff",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Content fixes reach PostgreSQL on Oracle but Meilisearch keeps the old documents until someone runs a full rebuild from the admin Search sync page, which needs an operator sign-in; the search-reindex command exists in the repo but is not shipped in the API image and no workflow runs it.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A workflow_dispatch-only workflow limited to refs/heads/main runs on the kotobawork-oci runner in the oracle-production environment and deploy concurrency group, passes the compose variables through env with no ${{ }} expression in its run block, and runs the serving release's deploy/oci/search-reindex.sh."
+      },
+      {
+        "id": "AC2",
+        "text": "The API image builds ./cmd/search-reindex in the builder stage and copies the search-reindex binary into the runtime /app directory."
+      },
+      {
+        "id": "AC3",
+        "text": "search-reindex.sh holds /srv/kotobawork/runtime/deploy.lock while it runs /app/search-reindex as the entrypoint of a one-off container of the api service (never inside the live api-server container, and never as an api-server argument), stops with exit 5 when the release's api image is missing and exit 4 when reporting.v_content_search_documents is empty, passes a rebuild failure on as its exit status, and stops before any docker call when a compose variable is missing."
+      }
+    ],
+    "expected_behavior": "An operator can rebuild the production search index from GitHub Actions without an admin sign-in, using the existing reconcile-and-verify command, serialised with deploys and isolated from the live API's memory.",
+    "observed_behavior": "The API image has no search-reindex binary and no workflow reconciles Meilisearch with PostgreSQL on Oracle.",
+    "rollback_plan": "Revert the commit to remove the workflow and the binary. The search index is derived data; a later rebuild from the admin page or this workflow reconciles it again."
+  },
+  "classification": {
+    "classes": [
+      "INFRASTRUCTURE",
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/search-reindex-workflow.test.ts",
+      "test": "Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys",
+      "expect": "search reindex workflow missing"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T01:23:28.820Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T01:23:49.650Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T01:24:17.816Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T01:24:43.758Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T01:51:53.295Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T01:52:04.767Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T01:52:05.421Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T01:24:17.640Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/search-reindex-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/search-reindex-workflow.test.ts::Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys",
+          "outcome": "FAIL",
+          "excerpt": "search reindex workflow missing: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/search-reindex-workflow.test.ts::Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys": "search reindex workflow missing"
+      },
+      "fingerprint": "c72c2281a73f5eaa48794e768429e5798a4c553da98e3167dc6e205a39ea1875"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T01:24:43.379Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/search-reindex-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/search-reindex-workflow.test.ts::Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b6f42e338fc6fe5f6401206f29b08ba7049ca4704ec3dad9751a97667a87fb21"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T01:26:48.683Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 298,
+        "executed": 298,
+        "passed": 298,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "b6f42e338fc6fe5f6401206f29b08ba7049ca4704ec3dad9751a97667a87fb21"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T01:31:05.123Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "b6f42e338fc6fe5f6401206f29b08ba7049ca4704ec3dad9751a97667a87fb21"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T01:35:45.938Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/search-reindex-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/search-reindex-workflow.test.ts::Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "790c7c72ab414ab871598dc66c9a1bec6e508a2c52acd9e40c9d81ff6f176514"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T01:37:27.008Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 301,
+        "executed": 301,
+        "passed": 301,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "790c7c72ab414ab871598dc66c9a1bec6e508a2c52acd9e40c9d81ff6f176514"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T01:41:08.098Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "790c7c72ab414ab871598dc66c9a1bec6e508a2c52acd9e40c9d81ff6f176514"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-18T01:43:33.255Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/search-reindex-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/search-reindex-workflow.test.ts::Search rebuild workflow for Oracle > is manual, main-only and serialised with deploys",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-18T01:45:10.900Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-18T01:49:02.409Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-18T01:51:52.839Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/search-reindex.sh && python3 -c \"import yaml,sys; d=yaml.safe_load(open(\\\".github/workflows/search-reindex.yml\\\")); t=d.get(True, d.get(\\\"on\\\")); assert list(t)==[\\\"workflow_dispatch\\\"], t; print(\\\"triggers ok\\\")\" && (cd apps/api-go && GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -trimpath -o /tmp/search-reindex-arm64 ./cmd/search-reindex) && file /tmp/search-reindex-a…",
+      "exit_code": 0,
+      "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-18T01:52:04.314Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:ad93dd1e3a9814f5c",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "7c75d263cfa4f23a71110d7bd78e8d6f8f61f4c8aa1a7d7dc4efc6ca48926fbf",
+      "attested": true,
+      "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T01:52:05.414Z",
+    "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+    "fingerprint": "96f32da6425ef592b0e5bfece5113f64b738341ca304408fdc312b5fad5110f6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_harness": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      ".github/workflows/search-reindex.yml": "9ab59dc4f1cb94435e2b135a858c247392fd8ffd",
+      "apps/api-go/Dockerfile": "00af74e65b34c67be71801005812cca5713f6d19",
+      "deploy/oci/search-reindex.sh": "8b9e506d9587e1a9664cc2cd9adc9f6c8d2807b8",
+      "docs/deployment/oci.md": "c82e095f5a71a094e28c837490e03305fc1ae45c",
+      "scripts/quality/harness/search-reindex-workflow.test.ts": "9333300214faa0201718b21bddee48901b53e3b7"
+    }
+  }
+}

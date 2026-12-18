@@ -37,6 +37,8 @@ First operator as performed on 2026-10-16 (no secret ever appears in chat, logs 
 
 Content is not seeded by releases. Follow [Importing the local content snapshot](oci-content-import.md) to restore the reviewed dictionary and learning content, verify it, and rebuild search. Ordinary pushes preserve that data.
 
+To rebuild search without an admin sign-in, dispatch the manual **Rebuild search index on Oracle** workflow from `main`, only when no deploy is queued (a queued run in the shared `oracle-production` group replaces a pending one). Under the deploy lock it checks that `reporting.v_content_search_documents` is not empty, then runs the serving release's `/app/search-reindex` in a one-off container of the `api` service, so the live API keeps its memory. The command reconciles Meilisearch with that projection, reapplies the index settings and verifies the document count; PostgreSQL is only read. Unlike the admin rebuild it writes no admin audit entry, so the Actions run history is the record. If the job is cancelled or times out, the one-off container may keep running for up to its 30-minute limit; find it with `docker ps --filter label=com.docker.compose.oneoff=True --filter label=com.docker.compose.service=api` and let it finish or stop it before the next deploy.
+
 The BJT lesson curriculum (`pnpm seed:bjt-lessons`) is applied by the manual **Update BJT lessons on Oracle** workflow, never by a release. Dispatch it from `main` after the release that carries the new curriculum is serving, and only when no deploy is queued (a queued run in the shared `oracle-production` group replaces a pending one):
 
 - `dry-run` (default) validates the lessons in that release's migrations image and reads no data.
