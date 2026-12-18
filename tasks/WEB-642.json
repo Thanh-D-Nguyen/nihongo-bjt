@@ -1,0 +1,166 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-642",
+  "title": "Route locked BJT simulation to pricing",
+  "start_head": "26ad896354cfefcff8f129bffa4635a466019aff",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "3c1c24225b64eb82f7b45d392363f17374852009"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The locked learner sees a link to the localized pricing page; other availability states keep their current behavior."
+      }
+    ],
+    "expected_behavior": "The locked simulation CTA opens localized pricing without initiating checkout",
+    "observed_behavior": "The Free simulation upgrade CTA stays on the quiz without showing plans",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx",
+      "test": "official simulation availability > shows only the upgrade action when the account is not entitled",
+      "expect": "upgrade must link directly to localized pricing"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T02:56:42.585Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T02:56:43.380Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T02:56:44.074Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T02:56:51.691Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T02:57:00.028Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T02:58:38.916Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T02:58:58.553Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T02:56:51.614Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::official simulation availability > shows only the upgrade action when the account is not entitled",
+          "outcome": "FAIL",
+          "excerpt": "upgrade must link directly to localized pricing: expected '<section class=\"rounded-[1.4rem] bg-i…' to contain 'href=\"/vi/pricing\"'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::official simulation availability > shows only the upgrade action when the account is not entitled": "upgrade must link directly to localized pricing"
+      },
+      "fingerprint": "b45df4de7ed0862d9d31b9122364873314097b2f64318426d82c75b1511f8d15"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T02:56:59.947Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx::official simulation availability > shows only the upgrade action when the account is not entitled",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9a1b051c37d96abb8b5c667ddb503f3b95f6300ca25bcbd883e53f60ecd323d4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T02:58:38.844Z",
+      "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 956,
+        "executed": 956,
+        "passed": 956,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "9a1b051c37d96abb8b5c667ddb503f3b95f6300ca25bcbd883e53f60ecd323d4"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T02:58:58.549Z",
+    "head": "26ad896354cfefcff8f129bffa4635a466019aff",
+    "fingerprint": "9a1b051c37d96abb8b5c667ddb503f3b95f6300ca25bcbd883e53f60ecd323d4",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "bcdde65703ca5c1d2e6be4fc325c16646fc05933",
+      "apps/web/app/[locale]/quiz/_components/quiz-hub-availability.test.tsx": "39adc9e932960a6433957de827688a84df6d0efb"
+    }
+  }
+}

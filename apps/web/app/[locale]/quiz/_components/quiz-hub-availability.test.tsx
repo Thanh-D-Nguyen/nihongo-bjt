@@ -71,7 +71,7 @@ describe("official simulation availability", () => {
         availability={{ phase: "loading" }}
         labels={labels}
         onRetry={() => undefined}
-        onUpgrade={() => undefined}
+        locale="vi"
       />
     );
 
@@ -85,7 +85,7 @@ describe("official simulation availability", () => {
         availability={{ phase: "error" }}
         labels={labels}
         onRetry={() => undefined}
-        onUpgrade={() => undefined}
+        locale="vi"
       />
     );
 
@@ -100,7 +100,7 @@ describe("official simulation availability", () => {
         availability={{ phase: "ready", status: { ...status, enabled: false } }}
         labels={labels}
         onRetry={() => undefined}
-        onUpgrade={() => undefined}
+        locale="vi"
       />
     );
 
@@ -117,12 +117,13 @@ describe("official simulation availability", () => {
         availability={{ phase: "ready", status: { ...status, entitled: false } }}
         labels={labels}
         onRetry={() => undefined}
-        onUpgrade={() => undefined}
+        locale="vi"
       />
     );
 
     expect(html).toContain("Unlock the full simulation");
     expect(html).toContain("View upgrade options");
+    expect(html, "upgrade must link directly to localized pricing").toContain('href="/vi/pricing"');
     expect(html).not.toContain("invite");
   });
 
@@ -132,7 +133,7 @@ describe("official simulation availability", () => {
         availability={{ phase: "ready", status }}
         labels={labels}
         onRetry={() => undefined}
-        onUpgrade={() => undefined}
+        locale="vi"
       />
     );
 

@@ -736,28 +736,6 @@ export function QuizClient({
     }
   }
 
-  async function startOfficialUpgrade() {
-    const uid = userId;
-    if (!uid) return;
-    setError(false);
-    try {
-      const response = await learnerApiFetch("/api/learner/monetization/checkout", {
-        body: JSON.stringify({ planSlug: "standard", userId: uid }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST"
-      });
-      if (!response.ok) throw new Error("Checkout request failed");
-      const data = (await response.json()) as { checkoutUrl?: string };
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl.startsWith("/")
-          ? `/${locale}${data.checkoutUrl}`
-          : data.checkoutUrl;
-      }
-    } catch {
-      setError(true);
-    }
-  }
-
   async function answer(optionKey: string, confidence?: "sure" | "guessing") {
     const uid = userId;
     if (!question?.question || !uid) return;
@@ -989,7 +967,7 @@ export function QuizClient({
               availability={officialAvailability}
               labels={labels}
               onRetry={() => userId && void loadOfficialStatus(userId)}
-              onUpgrade={startOfficialUpgrade}
+              locale={locale}
             />
           ) : null}
 
@@ -1367,13 +1345,13 @@ function TemplateGridSkeleton({ label }: { label: string }) {
 export function OfficialAvailabilityPanel({
   availability,
   labels,
-  onRetry,
-  onUpgrade
+  locale,
+  onRetry
 }: {
   availability: OfficialAvailability;
   labels: QuizLabels;
   onRetry: () => void;
-  onUpgrade: () => void;
+  locale: string;
 }) {
   if (availability.phase === "loading") {
     return (
@@ -1413,16 +1391,16 @@ export function OfficialAvailabilityPanel({
   const { status } = availability;
   if (status.enabled && status.entitled && status.availableTemplates > 0) return null;
 
-  return <OfficialSimulationGate labels={labels} onUpgrade={onUpgrade} status={status} />;
+  return <OfficialSimulationGate labels={labels} locale={locale} status={status} />;
 }
 
 function OfficialSimulationGate({
   labels,
-  onUpgrade,
+  locale,
   status
 }: {
   labels: QuizLabels;
-  onUpgrade: () => void;
+  locale: string;
   status: OfficialSimulationStatus;
 }) {
   const mode = !status.enabled ? "closed" : !status.entitled ? "locked" : "noTemplates";
@@ -1450,13 +1428,12 @@ function OfficialSimulationGate({
           <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-muted">{description}</p>
         </div>
         {mode === "locked" ? (
-          <button
+          <Link
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-sm font-bold text-surface outline-none ring-offset-2 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]"
-            onClick={onUpgrade}
-            type="button"
+            href={`/${locale}/pricing`}
           >
             {labels.officialModeUpgradeCta}
-          </button>
+          </Link>
         ) : null}
       </div>
     </section>
