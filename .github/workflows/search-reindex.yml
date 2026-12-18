@@ -1,0 +1,33 @@
+name: Rebuild search index on Oracle
+
+# Reconciles Meilisearch with the canonical PostgreSQL search projection and
+# verifies it. Run it after content changes reach the database (imports, data
+# migrations, lesson updates) so search shows them. See docs/deployment/oci.md.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-production
+  cancel-in-progress: false
+
+jobs:
+  reindex:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, ARM64, kotobawork-oci]
+    timeout-minutes: 50
+    environment: oracle-production
+    steps:
+      - name: Rebuild and verify the content search index
+        shell: bash
+        env:
+          OCI_PUBLIC_HOST: ${{ vars.OCI_PUBLIC_HOST }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+          APPLE_OAUTH_CLIENT_IDS: ${{ vars.APPLE_OAUTH_CLIENT_IDS }}
+        run: |
+          set -euo pipefail
+          sha="$(cat /srv/kotobawork/runtime/release-sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          bash "/srv/kotobawork/releases/$sha/deploy/oci/search-reindex.sh"
