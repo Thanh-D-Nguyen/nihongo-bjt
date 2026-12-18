@@ -5,11 +5,16 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// bjtPracticePrefix is reserved for editorial media explicitly intended for
+// public, free practice. Never use it for official exam or learner-owned media.
+const bjtPracticePrefix = "bjt-practice/"
 
 // Asset represents a stored media asset's metadata.
 type Asset struct {
@@ -21,6 +26,12 @@ type Asset struct {
 	UploadedBy       *string   `json:"-"`
 	Revocable        bool      `json:"-"`
 	CreatedAt        time.Time `json:"createdAt"`
+}
+
+// IsPublicBJTPractice reports whether the asset belongs to the reserved
+// namespace. GetAsset has already checked its public eligibility.
+func (a *Asset) IsPublicBJTPractice() bool {
+	return strings.HasPrefix(a.StorageKey, bjtPracticePrefix)
 }
 
 // Store manages media asset metadata in PostgreSQL.
@@ -91,10 +102,17 @@ func (s *Store) GetAsset(ctx context.Context, id string) (*Asset, error) {
 		 (COALESCE(provenance->>'flashcardPendingRights','false') = 'true' OR
 		 EXISTS (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image'))
 		 FROM media.asset
-		 WHERE id = $1 AND status = 'active' AND (rights_status='cleared' OR
+		 WHERE id = $1 AND status = 'active'
+		 AND (object_key NOT LIKE $2 OR
+		   (rights_status = 'cleared' AND owner_user_id IS NULL
+		    AND mime_type IN ('video/mp4', 'text/vtt')
+		    AND provenance->>'audience' = 'bjt_free_practice'
+		    AND NULLIF(BTRIM(license), '') IS NOT NULL
+		    AND NULLIF(BTRIM(provenance->>'source'), '') IS NOT NULL))
+		 AND (rights_status='cleared' OR
 		 (COALESCE(provenance->>'flashcardPendingRights','false') <> 'true' AND NOT EXISTS
 		 (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image')))`,
-		id,
+		id, bjtPracticePrefix+"%",
 	).Scan(&a.ID, &a.ContentType, &a.SizeBytes, &a.StorageKey, &a.UploadedBy, &a.CreatedAt, &a.Revocable)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {

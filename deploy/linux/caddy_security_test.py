@@ -23,6 +23,9 @@ class CaddySecurityTest(unittest.TestCase):
         (media / "image-selection" / "nonce").write_text("private image")
         (media / "image-selection-extra").mkdir()
         (media / "image-selection-extra" / "public.png").write_text("public image")
+        (media / "bjt-practice").mkdir()
+        (media / "bjt-practice" / "sample.mp4").write_text("private practice video")
+        (media / "bjt-practice" / "sample.vtt").write_text("private captions")
         (media / "public.png").write_text("public image")
         (media / "67e55044-10b1-426f-9247-bb680e5fe0c8").write_text("private image")
         with socket.socket() as sock:
@@ -80,6 +83,11 @@ class CaddySecurityTest(unittest.TestCase):
                 status, body = self.request(path)
                 self.assertNotEqual(status, 200, path)
                 self.assertNotIn(b"private image", body, path)
+
+    def test_bjt_practice_requires_api_gate(self):
+        for path in ("/media/bjt-practice", "/media/bjt-practice/", "/media/bjt-practice/sample.mp4", "/media/bjt-practice/sample.vtt"):
+            with self.subTest(path=path):
+                self.assertEqual(self.request(path)[0], 404)
 
     def test_public_media_is_still_served(self):
         self.assertEqual(self.request("/media/public.png"), (200, b"public image"))

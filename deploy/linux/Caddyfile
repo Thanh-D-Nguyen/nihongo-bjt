@@ -12,7 +12,7 @@ reverse_proxy api-proxy:4001
 # Public media (read-only via Caddy)
 handle_path /media/* {
 root * /srv/kotobawork/data/media
-@private path /image-selection /image-selection/*
+@private path /image-selection /image-selection/* /bjt-practice /bjt-practice/*
 respond @private 404
 @upload path_regexp upload (?i)^/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$
 handle @upload {

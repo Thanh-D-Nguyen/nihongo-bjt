@@ -229,6 +229,7 @@ func getMediaMetadataHandler(store *media.Store, logger *slog.Logger) http.Handl
 			return
 		}
 		if asset == nil {
+			w.Header().Set("Cache-Control", "no-store")
 			writeJSONError(w, "not found", http.StatusNotFound)
 			return
 		}
@@ -241,6 +242,9 @@ func getMediaMetadataHandler(store *media.Store, logger *slog.Logger) http.Handl
 			CreatedAt:   asset.CreatedAt,
 		}
 
+		if asset.IsPublicBJTPractice() {
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(resp)
@@ -276,6 +280,7 @@ func streamMediaHandler(store *media.Store, bucket *blob.Bucket, logger *slog.Lo
 			return
 		}
 		if asset == nil {
+			w.Header().Set("Cache-Control", "no-store")
 			writeJSONError(w, "not found", http.StatusNotFound)
 			return
 		}
@@ -296,14 +301,17 @@ func streamMediaHandler(store *media.Store, bucket *blob.Bucket, logger *slog.Lo
 		w.Header().Set("Content-Length", fmt.Sprintf("%d", asset.SizeBytes))
 		w.Header().Set("Accept-Ranges", "bytes")
 		w.Header().Set("Cache-Control", streamCacheControl)
-		if asset.Revocable || (asset.UploadedBy != nil && strings.HasPrefix(asset.ContentType, "image/")) || strings.HasPrefix(asset.StorageKey, "image-selection/") {
+		if asset.IsPublicBJTPractice() || asset.Revocable || (asset.UploadedBy != nil && strings.HasPrefix(asset.ContentType, "image/")) || strings.HasPrefix(asset.StorageKey, "image-selection/") {
 			w.Header().Set("Cache-Control", "no-store")
 		}
 
-		// Inline disposition for images/audio; attachment for others.
-		disposition := "inline"
-		if !strings.HasPrefix(asset.ContentType, "image/") && !strings.HasPrefix(asset.ContentType, "audio/") {
-			disposition = "attachment"
+		// Only reviewed editorial clips/captions extend the inline allowlist.
+		disposition := "attachment"
+		if asset.IsPublicBJTPractice() || strings.HasPrefix(asset.ContentType, "image/") || strings.HasPrefix(asset.ContentType, "audio/") {
+			disposition = "inline"
+		}
+		if asset.IsPublicBJTPractice() {
+			w.Header().Set("X-Content-Type-Options", "nosniff")
 		}
 		w.Header().Set("Content-Disposition", disposition)
 
