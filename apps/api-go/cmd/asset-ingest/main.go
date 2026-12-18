@@ -52,9 +52,22 @@ func main() {
 	exampleIndex := flag.String("example-index", "", "active grammar source key and UUID TSV for example scenes (use - for stdin)")
 	exampleMissing := flag.String("example-missing", "", "comma-separated reviewed example source keys absent from the active index")
 	includeFlagged := flag.Bool("include-flagged", false, "include FLAGGED_REVIEW grammar and example scenes")
+	bjtStills := flag.String("bjt-stills", "", "explicit original J5 stills operation: check, apply, or undo")
 	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
+	if *bjtStills != "" {
+		// Standalone mode ensures none of the older bulk publishers can run.
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			fmt.Fprintln(os.Stderr, "J5 stills operation cannot be combined with other arguments")
+			os.Exit(2)
+		}
+		if err := runJ5Stills(*bjtStills, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *bjtPlan != "" {
 		if *archive == "" || *target != "" || *vocab != "" || *grammarIndex != "" || *grammarMissing != "" ||
 			*exampleIndex != "" || *exampleMissing != "" || *includeFlagged || *apply || flag.NArg() != 0 {

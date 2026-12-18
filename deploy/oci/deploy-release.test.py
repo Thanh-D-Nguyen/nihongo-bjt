@@ -39,7 +39,8 @@ elif name == "git" and args == ["archive", sha]:
     sys.stdout.buffer.write((root / "release.tar").read_bytes())
 elif name == "gh" and args == ["api", "repos/test/repo/git/ref/heads/main", "--jq", ".object.sha"]:
     state["gh"] += 1
-    superseded = mode == "superseded" or (mode == "superseded-during-build" and state["gh"] == 2)
+    superseded = (mode == "superseded" or (mode == "superseded-during-build" and state["gh"] == 2)
+                 or (mode == "batch-superseded-after-ready" and state["gh"] == 3))
     print("c" * 40 if superseded else sha)
 elif name == "mountpoint" and args == ["-q", str(root / "base/data")]:
     pass
@@ -76,6 +77,14 @@ elif name == "docker" and args == ["exec", "oci-caddy-1", "cat", "/etc/caddy/Cad
 elif name == "docker" and args[:4] in (["exec", "oci-caddy-1", "caddy", "validate"], ["exec", "oci-caddy-1", "caddy", "reload"]):
     if args[3] == "reload":
         state["reloads"].append((root / "base/deploy/oci/Caddyfile").read_text())
+elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-stills"]:
+    assert state["curls"] == 4 and state["gh"] == 3
+    assert (root / "base/runtime/release-sha").read_text() == sha + "\n"
+    assert (root / "base/runtime/j5-original-stills-v1/attempted-by-sha").read_text() == sha + "\n"
+    state["batch"].append(args[-1])
+    if (mode == "batch-check-fails" and args[-1] == "check") or (mode == "batch-apply-fails" and args[-1] == "apply"):
+        (root / "state.json").write_text(json.dumps(state))
+        sys.exit(41)
 elif name == "docker" and "psql" in args:
     print("unbaselined" if mode == "unbaselined" else "ready")
 elif name == "docker" and "pg_dump" in args:
@@ -89,6 +98,8 @@ elif name == "curl":
         os.kill(os.getppid(), signal.SIGTERM)
     if (mode == "curl-fails" and state["curls"] == 1) or (mode == "public-curl-fails" and state["curls"] == 4):
         sys.exit(22)
+    if state["curls"] == 4:
+        print(json.dumps({"status": "ok", "version": "0" * 40 if mode == "batch-version-mismatch" else sha}))
 else:
     raise AssertionError(f"unexpected external command: {name} {args}")
 (root / "state.json").write_text(json.dumps(state))
@@ -111,9 +122,15 @@ def check_release(scenario):
         (base / "deploy/oci/.env.production").write_text("FIXTURE_ONLY=1\n")
         marker = base / "runtime/release-sha"
         marker.write_text(OLD_SHA + "\n")
+        batch_dir = base / "runtime/j5-original-stills-v1"
+        if scenario in ("batch-already-applied", "batch-past-failure"):
+            batch_dir.mkdir()
+            (batch_dir / "attempted-by-sha").write_text(OLD_SHA + "\n")
+            if scenario == "batch-already-applied":
+                (batch_dir / "applied").write_text(OLD_SHA + "\n")
         (root / "state.json").write_text(json.dumps({
             "images": OLD_IMAGES, "tags": {}, "gh": 0,
-            "migrations": 0, "reloads": [], "curls": 0,
+            "migrations": 0, "reloads": [], "curls": 0, "batch": [],
         }))
         verify = root / "scripts/quality/verify-ci-passed.sh"
         verify.parent.mkdir(parents=True)
@@ -134,7 +151,7 @@ def check_release(scenario):
         commands.mkdir()
         for name in ("git", "gh", "docker", "curl", "mountpoint", "flock"):
             executable(commands / name, f"#!{sys.executable}\n" + STUB)
-        for name in ("bash", "tar", "install", "cp", "mv"):
+        for name in ("bash", "tar", "install", "cp", "mv", "python3", "mkdir"):
             binary = shutil.which(name)
             assert binary, f"missing fixture utility: {name}"
             (commands / name).symlink_to(binary)
@@ -166,22 +183,35 @@ def check_release(scenario):
             assert result.returncode == 42 and state["migrations"] == 0, detail
             assert state["images"] == OLD_IMAGES and state["reloads"] == [] and state["curls"] == 0, detail
         else:
-            assert state["migrations"] == 1 and state["gh"] == 2, detail
+            assert state["migrations"] == 1 and state["gh"] in (2, 3), detail
             assert state["reloads"] and state["reloads"][0] == "new caddy\n", detail
             backup = base / f"data/backups/releases/nihongo_bjt-{SHA}.dump"
             assert backup.read_bytes() == b"fixture database dump\n", detail
             assert backup.stat().st_mode & 0o077 == 0, "backup must be private"
-            if scenario == "success":
-                assert result.returncode == 0 and state["curls"] == 4, detail
+            if scenario == "success" or (scenario.startswith("batch-") and scenario != "batch-version-mismatch"):
+                batch_expected = {
+                    "success": (0, 3, ["check", "apply"], True, True),
+                    "batch-apply-fails": (4, 3, ["check", "apply"], True, False),
+                    "batch-check-fails": (4, 3, ["check"], True, False),
+                    "batch-superseded-after-ready": (0, 3, [], False, False),
+                    "batch-already-applied": (0, 2, [], True, True),
+                    "batch-past-failure": (0, 2, [], True, False),
+                }
+                expected_code, gh_checks, commands, claimed, applied = batch_expected[scenario]
+                assert result.returncode == expected_code and state["curls"] == 4, detail
+                assert state["gh"] == gh_checks and state["batch"] == commands, detail
+                assert batch_dir.is_dir() == claimed and (batch_dir / "applied").is_file() == applied, detail
                 assert any(call[0:2] == ["docker", "compose"] and "run" in call and "mktemp /srv/kotobawork/data/media/" in call[-1] for call in calls), detail
                 assert state["images"] == {app: f"new-{SHA}-{app}" for app in OLD_IMAGES}, detail
                 assert state["reloads"] == ["new caddy\n"], detail
             else:
-                assert result.returncode == (143 if scenario == "term" else 22), detail
+                expected = {"term": 143, "batch-version-mismatch": 4}.get(scenario, 22)
+                assert result.returncode == expected, detail
                 assert state["images"] == OLD_IMAGES, detail
                 assert state["reloads"] == ["new caddy\n", "old caddy\n"], detail
-                assert state["curls"] == (4 if scenario == "public-curl-fails" else 1), detail
-        succeeded = scenario == "success"
+                assert state["curls"] == (4 if scenario in ("public-curl-fails", "batch-version-mismatch") else 1), detail
+                assert state["batch"] == [] and not batch_dir.exists(), detail
+        succeeded = scenario == "success" or (scenario.startswith("batch-") and scenario != "batch-version-mismatch")
         assert marker.read_text() == (SHA if succeeded else OLD_SHA) + "\n", detail
         assert caddy.read_text() == ("new caddy\n" if succeeded else "old caddy\n"), detail
         print(f"PASS {scenario}")
@@ -207,6 +237,8 @@ def check_sources():
 if __name__ == "__main__":
     if not __debug__:
         sys.exit("Run without -O: this selfcheck requires assertions")
-    for scenario in ("unbaselined", "superseded", "superseded-during-build", "success", "media-unwritable", "curl-fails", "public-curl-fails", "term"):
+    for scenario in ("unbaselined", "superseded", "superseded-during-build", "success", "media-unwritable", "curl-fails", "public-curl-fails", "term",
+                     "batch-apply-fails", "batch-check-fails", "batch-version-mismatch",
+                     "batch-superseded-after-ready", "batch-already-applied", "batch-past-failure"):
         check_release(scenario)
     check_sources()

@@ -48,3 +48,33 @@ provenance and license. MP3 requires CC BY 3.0 and nonblank voice attribution;
 the web player gets the attribution from that asset, not from a prompt or URL
 parameter. WebP and paired MP4/VTT keep the same rights gate. The production
 learner API does not return the new attribution for paid or mock questions.
+
+## Original stills batch (BJT-835)
+
+The initial release includes exactly two original WebPs: the J5 convenience
+store scene and lunch menu. No narrated draft is included. An authorized
+operator must use the exact healthy Oracle release and the existing production
+lock. The serving container already supplies the app database and file bucket;
+do not extract or paste credentials. Modes:
+
+- `/app/asset-ingest -bjt-stills check` validates only and changes nothing.
+- `/app/asset-ingest -bjt-stills apply` reruns all preconditions in one
+  transaction and binds only the two missing image fields. It refuses drift;
+  running a second time changes zero rows.
+- `/app/asset-ingest -bjt-stills undo` restores the two previous image fields
+  only while they still match this batch, and blocks its registry entries.
+  No prompt, option, answer, score or learner session is modified.
+
+After apply, fetch the exact published question IDs, compare the expected
+content fingerprints, then fetch both learner image URLs and check bytes with
+SHA-256. A healthy application deployment alone is not a media publication
+receipt. This narrow batch is unrelated to publishing new exams or reseeding.
+
+The approved original-stills batch can run once from Oracle deployment under
+its existing lock. It waits until public readiness reports the exact validated
+serving SHA and rechecks main before claiming the batch. The durable
+`j5-original-stills-v1` runtime marker distinguishes attempted and applied.
+A failed or interrupted operation is not retried automatically, and undo does
+not remove the marker. Reconcile live bindings and blob hashes before any
+explicit retry. Batch failure is reported separately after app readiness and
+does not roll back a healthy app. No other asset batch is enabled by this hook.
