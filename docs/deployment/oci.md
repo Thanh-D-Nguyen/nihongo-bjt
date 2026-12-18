@@ -37,6 +37,12 @@ First operator as performed on 2026-10-16 (no secret ever appears in chat, logs 
 
 Content is not seeded by releases. Follow [Importing the local content snapshot](oci-content-import.md) to restore the reviewed dictionary and learning content, verify it, and rebuild search. Ordinary pushes preserve that data.
 
+The BJT lesson curriculum (`pnpm seed:bjt-lessons`) is applied by the manual **Update BJT lessons on Oracle** workflow, never by a release. Dispatch it from `main` after the release that carries the new curriculum is serving, and only when no deploy is queued (a queued run in the shared `oracle-production` group replaces a pending one):
+
+- `dry-run` (default) validates the lessons in that release's migrations image and reads no data.
+- `apply` holds the deploy lock, copies `curriculum.bjt_lesson` and its `content.content_version` rows into `ops_backup.*_<backup id>`, prints the 14-digit backup id, then upserts the lessons by slug. Lesson ids and learner progress are kept; titles, content and week/order come from the new curriculum.
+- `undo` with that backup id puts back every lesson column except `id` and the saved version rows. Lessons that `apply` created (new slugs) are not removed by `undo`, since learners may already have progress on them. Drop the `ops_backup` tables once the update is confirmed.
+
 ## Baseline procedure for an imported database (not used for the first deploy)
 
 The pre-release Oracle database was imported without `_prisma_migrations`. Do not run historical migrations blindly on it, and do not reset it without an operator decision. Before enabling a release on such a database:
