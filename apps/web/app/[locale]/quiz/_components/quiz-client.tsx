@@ -70,6 +70,7 @@ export interface Template {
   level: string | null;
   sectionCount: number;
   sessionCount: number;
+  slug?: string;
   timeLimitSeconds: number | null;
   titleJa: string | null;
   title?: string;
@@ -184,6 +185,9 @@ export interface QuizLabels {
   officialReferenceLink: string;
   officialTemplatesDescription: string;
   officialTemplatesHeading: string;
+  practiceAudioUnavailable?: string;
+  sharedPracticeTitle?: string;
+  sharedPracticeDescription?: string;
   practiceModeCardDescription?: string;
   practiceModeCardTitle?: string;
   practiceTargetHeading: string;
@@ -357,6 +361,13 @@ const BAND_COLORS: Record<string, string> = {
   J4: "text-violet-600",
   J5: "text-slate-500"
 };
+
+// These released baseline forms share the same short question bank. Keep
+// their IDs usable for existing attempts and print links, but not as J-level choices.
+function isLegacySharedPractice(template: Template): boolean {
+  return template.type === "mock" &&
+    /^bjt-production-bjt-j(?:[1-5]|1plus)$/.test(template.slug ?? "");
+}
 
 const LEVEL_ORDER = ["J5", "J4", "J3", "J2", "J1", "J1+"];
 
@@ -811,24 +822,31 @@ export function QuizClient({
   /* ---- Filtered templates ---- */
 
   const filteredTemplates = useMemo(() => {
-    return templates
-      .filter((t) => {
-        if (typeFilter === "official") return t.type === "official";
-        if (t.type !== "practice" && t.type !== "mock") return false;
-        if (levelFilter !== "all" && normalizeLevel(t.level) !== levelFilter) return false;
-        return true;
-      })
-      .sort(compareTemplates);
+    if (typeFilter === "official") {
+      return templates.filter((template) => template.type === "official").sort(compareTemplates);
+    }
+    const levelSpecific = templates.filter((template) =>
+      (template.type === "practice" || template.type === "mock") &&
+      !isLegacySharedPractice(template) &&
+      (levelFilter === "all" || normalizeLevel(template.level) === levelFilter)
+    ).sort(compareTemplates);
+    if (levelFilter !== "all") return levelSpecific;
+
+    const shared = templates.filter(isLegacySharedPractice).sort(compareTemplates)[0];
+    return shared ? [...levelSpecific, shared] : levelSpecific;
   }, [templates, levelFilter, typeFilter]);
 
   const uniqueLevels = useMemo(() => {
     const levels = new Set(
       templates
-        .filter((template) => template.type === "practice" || template.type === "mock")
+        .filter((template) =>
+          (template.type === "practice" || template.type === "mock") &&
+          !isLegacySharedPractice(template)
+        )
         .map((template) => normalizeLevel(template.level))
         .filter(Boolean) as string[]
     );
-    return LEVEL_ORDER.filter((l) => levels.has(l));
+    return LEVEL_ORDER.filter((level) => levels.has(level));
   }, [templates]);
 
   /* ---- Format guide labels ---- */
@@ -1483,6 +1501,7 @@ export function ExamCard({
         ? (labels.templateLengthShort ?? "Đề ngắn")
         : (labels.templateLengthFull ?? "Đề đầy đủ");
   const isOfficial = template.type === "official";
+  const isShared = isLegacySharedPractice(template);
   const officialReferenceUrl = (() => {
     if (!isOfficial) return null;
     const rawUrl = template.blueprintMeta?.reference?.sourceUrl;
@@ -1497,6 +1516,7 @@ export function ExamCard({
     }
   })();
   const cardTitle =
+    isShared && labels.sharedPracticeTitle ? labels.sharedPracticeTitle :
     isOfficial && level
       ? title
           .replace(new RegExp(`\\s*[—-]?\\s*${escapeRegExp(level)}\\s*[—-]?\\s*`, "iu"), " ")
@@ -1505,7 +1525,7 @@ export function ExamCard({
           .trim()
       : title;
   const targetLabel =
-    !isOfficial && level ? (labels.hubMetaLevel ?? "Mức {level}").replace("{level}", level) : null;
+    !isOfficial && !isShared && level ? (labels.hubMetaLevel ?? "Mức {level}").replace("{level}", level) : null;
 
   return (
     <form
@@ -1593,8 +1613,13 @@ export function ExamCard({
           )}
         </div>
 
+        {isShared && labels.sharedPracticeDescription ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {labels.sharedPracticeDescription}
+          </p>
+        ) : null}
         {/* Description */}
-        {template.description?.trim() && (
+        {!isShared && template.description?.trim() && (
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted/80">
             {template.description}
           </p>
@@ -1795,6 +1820,16 @@ export function QuizQuestionPanel({
 
       {/* Question body */}
       <div className="p-4 sm:p-5">
+        {isAudioSection(question.question.sectionCode) &&
+          (question.session.testType === "practice" || question.session.testType === "mock") &&
+          !question.question.audioUrl?.trim() &&
+          !question.question.audioScript?.trim() &&
+          labels.practiceAudioUnavailable && (
+            <p className="mb-4 rounded-lg border border-ink/10 bg-paper/40 px-3 py-2 text-sm text-muted">
+              {labels.practiceAudioUnavailable}
+            </p>
+          )}
+
         {/* Audio player for LC/LR sections */}
         {isAudioSection(question.question.sectionCode) && (
           <BjtAudioPlayer

@@ -274,3 +274,22 @@ describe("quiz answer expiry recovery", () => {
     expect(isQuizAnswerExpired(403, "forbidden")).toBe(true);
   });
 });
+
+describe("text-only listening practice (WEB-644)", () => {
+  it("discloses unavailable audio rather than implying the learner heard audio", () => {
+    const notice = "Audio is unavailable for this practice question. Read the text to answer.";
+    const render = (testType: string, sectionCode: string, audioScript?: string) =>
+      renderToStaticMarkup(
+        <QuizQuestionPanel flagged={false} labels={{ ...labels, practiceAudioUnavailable: notice }}
+          onAnswer={() => undefined} onToggleFlag={() => undefined}
+          question={{ question: { ...questionPayload.question, sectionCode, audioScript },
+            session: { ...questionPayload.session, testType } }}
+          userId="11111111-1111-4111-8111-111111111111" />
+      );
+    expect(render("practice", "LC_SCENE"), "missing practice audio must be disclosed").toContain(notice);
+    expect(render("mock", "LR_DOCUMENT")).toContain(notice);
+    expect(render("practice", "RC_EXPRESSION")).not.toContain(notice);
+    expect(render("practice", "LC_SCENE", "音声の内容です。")).not.toContain(notice);
+    expect(render("official", "LC_SCENE")).not.toContain(notice);
+  });
+});

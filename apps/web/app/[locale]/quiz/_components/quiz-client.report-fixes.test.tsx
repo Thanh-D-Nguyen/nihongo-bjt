@@ -66,9 +66,9 @@ afterEach(() => {
   host = null;
 });
 
-async function renderHub(history: unknown[]) {
+async function renderHub(history: unknown[], templates: Template[] = TEMPLATES) {
   apiFetchMock.mockImplementation(async (path: string) => {
-    if (path.startsWith("/api/quiz/templates")) return new Response(JSON.stringify(TEMPLATES), { status: 200 });
+    if (path.startsWith("/api/quiz/templates")) return new Response(JSON.stringify(templates), { status: 200 });
     if (path.startsWith("/api/quiz/official-simulation/status")) {
       return new Response(
         JSON.stringify({ availableTemplates: 3, enabled: true, entitled: false, entitlementKey: "k", featureFlag: "f", planSlug: "free" }),
@@ -186,5 +186,23 @@ describe("BJT score presentation (WEB-643)", () => {
     expect(page.textContent).toContain("/ 800");
     expect(page.textContent).toContain(viMessages.quiz.bandLabel);
     expect(page.textContent).toContain(viMessages.quiz.estimatedScoreCaveat);
+  });
+});
+
+describe("shared legacy practice (WEB-644)", () => {
+  it("shows shared short practice once and keeps level filters specific", async () => {
+    const page = await renderHub([], [
+      template({ id: "old-j1", slug: "bjt-production-bjt-j1", level: "BJT-J1" }),
+      template({ id: "old-j5", slug: "bjt-production-bjt-j5", level: "BJT-J5" }),
+      template({ id: "fresh-j5", slug: "bjt-j5-practice-v3", type: "practice", level: "J5", titleVi: "Đề luyện BJT J5 — Cơ bản", timeLimitSeconds: 6300 })
+    ]);
+    const titles = () => [...page.querySelectorAll("form h3")].map((heading) => heading.textContent);
+    expect(titles(), "legacy forms must not masquerade as different levels").toEqual([
+      "Đề luyện BJT J5 — Cơ bản", "Bài luyện chung từ đề cũ"
+    ]);
+    const j5 = [...page.querySelectorAll("button")].find(button => button.textContent === "J5");
+    expect(j5).toBeDefined();
+    await act(async () => { j5!.click(); });
+    expect(titles()).toEqual(["Đề luyện BJT J5 — Cơ bản"]);
   });
 });
