@@ -23,21 +23,21 @@ const level = {
 
 const labels = {
   vi: {
-    title: "Trình độ BJT", subtitle: "Chọn trình độ", scoreRange: "Điểm", vocab: "Từ vựng", kanji: "Kanji",
+    title: "Trình độ BJT", subtitle: "Chọn trình độ", overline: "Lộ trình BJT", vocab: "Từ vựng", kanji: "Kanji",
     grammar: "Ngữ pháp", lessonCount: "{count} bài học", loading: "Đang tải", error: "Lỗi tải trình độ", readinessTitle: "Sẵn sàng thi thử",
     readinessSubtitle: "Theo kết quả gần đây", readinessCta: "Thi thử", assessmentIntro: "Làm bài đánh giá để bắt đầu.",
     assessmentCta: "Làm bài đánh giá", accuracyAcross: "độ chính xác qua {count} bài", noSessions: "Chưa có bài hoàn tất",
     analyticsError: "Không thể tải thống kê"
   },
   en: {
-    title: "BJT levels", subtitle: "Choose a level", scoreRange: "Score", vocab: "Vocabulary", kanji: "Kanji",
+    title: "BJT levels", subtitle: "Choose a level", overline: "BJT roadmap", vocab: "Vocabulary", kanji: "Kanji",
     grammar: "Grammar", lessonCount: "Lessons: {count}", loading: "Loading", error: "Unable to load levels", readinessTitle: "Mock exam readiness",
     readinessSubtitle: "Based on recent performance", readinessCta: "Take mock exam", assessmentIntro: "Take an assessment to get started.",
     assessmentCta: "Take assessment", accuracyAcross: "accuracy across {count} sessions", noSessions: "No completed sessions yet",
     analyticsError: "Unable to load analytics"
   },
   ja: {
-    title: "BJTレベル", subtitle: "レベルを選択", scoreRange: "スコア", vocab: "語彙", kanji: "漢字",
+    title: "BJTレベル", subtitle: "レベルを選択", overline: "BJTロードマップ", vocab: "語彙", kanji: "漢字",
     grammar: "文法", lessonCount: "{count}レッスン", loading: "読み込み中", error: "レベルを読み込めません", readinessTitle: "模擬試験の準備状況",
     readinessSubtitle: "最近の成績に基づく", readinessCta: "模擬試験を受ける", assessmentIntro: "診断テストを受けて学習を始めましょう。",
     assessmentCta: "診断テストを受ける", accuracyAcross: "{count}回の正答率", noSessions: "完了したセッションはまだありません",
@@ -198,5 +198,28 @@ describe("LevelsClient", () => {
     expect(readinessPanel?.textContent, "readiness panel must not fake a 0% readiness score").not.toContain("0%");
     expect(readinessPanel?.querySelector(".text-4xl"), "readiness panel must not show an oversized metric block when empty").toBeNull();
     expect(readinessPanel?.querySelector('a[href="/vi/quiz"]')?.textContent?.trim()).toBe(labels.vi.readinessCta);
+  });
+});
+
+describe("LevelsClient report #24", () => {
+  it("styles quiz links as real buttons and labels the page as the BJT roadmap", async () => {
+    const messages = {
+      vi: (await import("../../../../messages/vi.json")).default.levels,
+      en: (await import("../../../../messages/en.json")).default.levels,
+      ja: (await import("../../../../messages/ja.json")).default.levels
+    };
+    const expectedOverline = { vi: "Lộ trình BJT", en: "BJT roadmap", ja: "BJTロードマップ" };
+    for (const locale of ["vi", "en", "ja"] as const) {
+      apiFetch.mockImplementation((path: string) => Promise.resolve(new Response(JSON.stringify(path === "/api/levels" ? [level] : { totals: {} }))));
+      await act(async () => root.render(<LevelsClient labels={messages[locale]} locale={locale} />));
+      const overline = host.querySelector(".text-overline");
+      expect(overline?.textContent, `${locale} overline must describe the roadmap, not a score`).toBe(expectedOverline[locale]);
+      const quizLinks = [...host.querySelectorAll(`a[href="/${locale}/quiz"]`)];
+      expect(quizLinks.length, `${locale} page shows the assessment and mock-exam links`).toBe(2);
+      for (const link of quizLinks) {
+        expect(link.className, "quiz links must not rely on undefined btn classes").not.toMatch(/(^|\s)btn(-|\s|$)/);
+        expect(link.className, "quiz links use the app primary button style").toMatch(/(^|\s)bg-ink(\s|$).*text-surface/);
+      }
+    }
   });
 });
