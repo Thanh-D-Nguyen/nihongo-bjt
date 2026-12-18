@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/optionshuffle"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/studyplan"
 )
@@ -194,6 +195,7 @@ func officialQuizStatusHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handl
 }
 
 func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger *slog.Logger) http.HandlerFunc {
+	assets := media.NewStore(db)
 	return func(w http.ResponseWriter, r *http.Request) {
 		identity, ok := authn.GetLearnerIdentity(r.Context())
 		if !ok {
@@ -237,11 +239,12 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 			var question map[string]any
 			var id, prompt, skill, code string
 			var scenario, audioScript, audioURL, imageURL, imageAlt *string
-			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_script,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code
+			var videoBinding []byte
+			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_script,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code,q.quality_flags->'bjtPracticeVideo'
 				FROM assessment.quiz_session qs JOIN assessment.bjt_test_section s ON s.test_id=qs.test_id
 				JOIN assessment.bjt_question q ON q.section_id=s.id AND q.status='published'
 				WHERE qs.id=$1 ORDER BY s.display_order,q.created_at,q.id OFFSET $2 LIMIT 1`, session.ID, session.CurrentQuestionNo).
-				Scan(&id, &prompt, &scenario, &audioScript, &audioURL, &imageURL, &imageAlt, &skill, &code)
+				Scan(&id, &prompt, &scenario, &audioScript, &audioURL, &imageURL, &imageAlt, &skill, &code, &videoBinding)
 			if err != nil {
 				logger.Error("quiz question lookup failed", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -270,8 +273,16 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 			rows.Close()
 			options = optionshuffle.Deterministic(options, session.ID, id)
 			question = map[string]any{"id": id, "prompt": prompt, "scenario": scenario, "audioScript": audioScript, "audioUrl": audioURL, "imageUrl": imageURL, "imageAlt": imageAlt, "skillTag": skill, "sectionCode": code, "options": options}
+			video, videoErr := resolveBJTPracticeVideo(r.Context(), assets, videoBinding, session.TestType, code)
+			if videoErr != nil {
+				// An optional clip must not block the learner's current question.
+				logger.Warn("practice clip lookup failed", "question_id", id, "error", videoErr)
+			} else if video != nil {
+				question["videoStimulus"] = video
+			}
 			response["question"] = question
 		}
+		w.Header().Set("Cache-Control", "no-store")
 		writeJSON(w, http.StatusOK, response)
 	}
 }

@@ -1696,6 +1696,13 @@
         "serviceUnavailable": "Hỗ trợ đọc tạm thời không khả dụng. Vui lòng thử lại."
       }
     },
+    "video": {
+      "playbackLabel": "Video tình huống",
+      "japaneseCaptions": "Tiếng Nhật",
+      "creditLabel": "Nguồn video",
+      "playbackError": "Không tải được video hoặc phụ đề. Bạn vẫn có thể trả lời câu hỏi.",
+      "retryPlayback": "Thử tải lại video"
+    },
     "audio": {
       "audioSection": "Phần nghe",
       "hideScript": "Ẩn kịch bản",

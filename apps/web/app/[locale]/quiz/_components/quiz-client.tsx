@@ -8,7 +8,7 @@ import {
 } from "@nihongo-bjt/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   AnnotatedJapaneseText,
@@ -112,6 +112,34 @@ interface BreakdownResponse {
   }>;
 }
 
+interface PracticeVideoStimulus {
+  url: string;
+  captionUrl: string;
+  descriptionJa: string;
+  credit: string;
+}
+
+// Match the raw same-origin path only; unlike $, the final assertion rejects a trailing newline.
+const practiceMediaPath = /^\/api\/media\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/stream(?![\s\S])/;
+
+function validatePracticeVideo(stimulus: unknown): PracticeVideoStimulus | null {
+  if (!stimulus || typeof stimulus !== "object") return null;
+  const { url, captionUrl, descriptionJa, credit } = stimulus as Partial<PracticeVideoStimulus>;
+  if (typeof url !== "string" || !practiceMediaPath.test(url) ||
+      typeof captionUrl !== "string" || !practiceMediaPath.test(captionUrl) ||
+      typeof descriptionJa !== "string" || !descriptionJa.trim() ||
+      typeof credit !== "string" || !credit.trim()) return null;
+  return { url, captionUrl, descriptionJa, credit };
+}
+
+interface PracticeVideoLabels {
+  playbackLabel: string;
+  japaneseCaptions: string;
+  creditLabel: string;
+  playbackError: string;
+  retryPlayback: string;
+}
+
 interface QuestionPayload {
   question?: {
     audioScript?: string | null;
@@ -124,6 +152,7 @@ interface QuestionPayload {
     prompt: string;
     sectionCode?: string | null;
     skillTag: string;
+    videoStimulus?: PracticeVideoStimulus;
   };
   session: SessionPayload;
 }
@@ -288,6 +317,7 @@ export interface QuizLabels {
     transcriptAfterExam: string;
     ttsNotice: string;
   };
+  video: PracticeVideoLabels;
   image: {
     descriptionLabel: string;
     pendingLabel: string;
@@ -1680,6 +1710,78 @@ export function ExamCard({
 /*  Question Panel                                                     */
 /* ------------------------------------------------------------------ */
 
+function PracticeVideoPanel({
+  stimulus,
+  labels,
+  fallback
+}: {
+  stimulus: PracticeVideoStimulus;
+  labels: PracticeVideoLabels;
+  fallback: ReactNode;
+}) {
+  const [failed, setFailed] = useState(false);
+  const shouldFocus = useRef(false);
+  const descriptionId = useId();
+  const restoreFocus = useCallback((video: HTMLVideoElement | null) => {
+    if (!video || !shouldFocus.current) return;
+    shouldFocus.current = false;
+    video.focus();
+  }, []);
+
+  if (failed) {
+    return (
+      <>
+        <div className="mb-4 rounded-xl border border-ink/10 bg-paper/40 p-3">
+          <p className="text-sm leading-6 text-ink" role="alert">{labels.playbackError}</p>
+          <button
+            className="mt-2 min-h-12 rounded-lg px-3 text-sm font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            type="button"
+            onClick={() => {
+              shouldFocus.current = true;
+              setFailed(false);
+            }}
+          >
+            {labels.retryPlayback}
+          </button>
+        </div>
+        {fallback}
+      </>
+    );
+  }
+
+  return (
+    <figure className="mb-4 overflow-hidden rounded-xl border border-ink/10 bg-paper/30" data-practice-video>
+      <video
+        aria-describedby={descriptionId}
+        aria-label={labels.playbackLabel}
+        className="aspect-video max-h-[28rem] w-full bg-black object-contain"
+        controls
+        onErrorCapture={() => setFailed(true)}
+        playsInline
+        preload="none"
+        ref={restoreFocus}
+        src={stimulus.url}
+        tabIndex={0}
+      >
+        <track
+          kind="captions"
+          label={labels.japaneseCaptions}
+          src={stimulus.captionUrl}
+          srcLang="ja"
+        />
+      </video>
+      <figcaption className="space-y-1 px-3 py-2.5">
+        <p className="text-sm leading-relaxed text-ink" id={descriptionId} lang="ja">
+          {stimulus.descriptionJa}
+        </p>
+        <p className="text-xs leading-5 text-muted">
+          {labels.creditLabel}: {stimulus.credit}
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function QuizQuestionPanel({
   flagged,
   labels,
@@ -1726,9 +1828,10 @@ export function QuizQuestionPanel({
   useEffect(() => {
     if (!question.question || selected) return;
     const handler = (e: KeyboardEvent) => {
-      // Skip if user is typing in an input
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      // Leave native video controls' keystrokes to the browser.
+      const target = e.target;
+      if (target instanceof HTMLElement &&
+          target.closest("input, textarea, select, [data-practice-video]")) return;
 
       const keyMap: Record<string, number> = {
         a: 0,
@@ -1756,6 +1859,31 @@ export function QuizQuestionPanel({
   }, [handleAnswer, onToggleFlag, options, question.question, selected]);
 
   if (!question.question) return null;
+
+  const isListening = isAudioSection(question.question.sectionCode);
+  const videoStimulus = isListening && question.session.testType === "practice"
+    ? validatePracticeVideo(question.question.videoStimulus)
+    : null;
+  const listeningFallback = (
+    <>
+      {(question.session.testType === "practice" || question.session.testType === "mock") &&
+        !question.question.audioUrl?.trim() &&
+        !question.question.audioScript?.trim() &&
+        labels.practiceAudioUnavailable && (
+          <p className="mb-4 rounded-lg border border-ink/10 bg-paper/40 px-3 py-2 text-sm text-muted">
+            {labels.practiceAudioUnavailable}
+          </p>
+        )}
+      <BjtAudioPlayer
+        audioUrl={question.question.audioUrl}
+        audioScript={question.question.audioScript}
+        sectionCode={question.question.sectionCode}
+        maxPlays={2}
+        labels={labels.audio}
+        transcriptAvailable={question.session.testType !== "official"}
+      />
+    </>
+  );
 
   return (
     <article className="overflow-hidden rounded-2xl border border-ink/8 bg-surface shadow-sm">
@@ -1820,27 +1948,14 @@ export function QuizQuestionPanel({
 
       {/* Question body */}
       <div className="p-4 sm:p-5">
-        {isAudioSection(question.question.sectionCode) &&
-          (question.session.testType === "practice" || question.session.testType === "mock") &&
-          !question.question.audioUrl?.trim() &&
-          !question.question.audioScript?.trim() &&
-          labels.practiceAudioUnavailable && (
-            <p className="mb-4 rounded-lg border border-ink/10 bg-paper/40 px-3 py-2 text-sm text-muted">
-              {labels.practiceAudioUnavailable}
-            </p>
-          )}
-
-        {/* Audio player for LC/LR sections */}
-        {isAudioSection(question.question.sectionCode) && (
-          <BjtAudioPlayer
-            audioUrl={question.question.audioUrl}
-            audioScript={question.question.audioScript}
-            sectionCode={question.question.sectionCode}
-            maxPlays={2}
-            labels={labels.audio}
-            transcriptAvailable={question.session.testType !== "official"}
+        {isListening && (videoStimulus ? (
+          <PracticeVideoPanel
+            key={JSON.stringify([question.session.id, question.question.id, videoStimulus.url, videoStimulus.captionUrl])}
+            stimulus={videoStimulus}
+            labels={labels.video}
+            fallback={listeningFallback}
           />
-        )}
+        ) : listeningFallback)}
 
         {/* Question image */}
         {question.question.imageUrl && (

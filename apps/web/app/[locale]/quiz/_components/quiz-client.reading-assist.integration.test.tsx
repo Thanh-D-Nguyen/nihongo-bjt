@@ -1,6 +1,10 @@
-import React from "react";
+// @vitest-environment jsdom
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import enMessages from "../../../../messages/en.json";
 
 let capturedProps: Record<string, unknown> | null = null;
 
@@ -13,7 +17,10 @@ vi.mock("../../../../components/reading-assist/annotated-japanese-text", () => (
 
 import { formatEstimatedScore, isQuizAnswerExpired, QuizQuestionPanel, type QuizLabels } from "./quiz-client";
 
+const videoLabels = enMessages.quiz.video;
+
 const labels = {
+  video: videoLabels,
   anotherRound: "another",
   bandLabel: "band",
   coachJ1: "j1",
@@ -291,5 +298,159 @@ describe("text-only listening practice (WEB-644)", () => {
     expect(render("practice", "RC_EXPRESSION")).not.toContain(notice);
     expect(render("practice", "LC_SCENE", "音声の内容です。")).not.toContain(notice);
     expect(render("official", "LC_SCENE")).not.toContain(notice);
+  });
+});
+
+
+const mediaUrl = "/api/media/11111111-1111-4111-8111-111111111111/stream";
+const captionUrl = "/api/media/22222222-2222-4222-8222-222222222222/stream";
+const videoStimulus = {
+  url: mediaUrl,
+  captionUrl,
+  descriptionJa: "夕方、荷物を持った人がカウンターに近づきます。",
+  credit: "<img src=invalid> Kiokoto"
+};
+const textOnlyNotice = "Read the text to answer";
+function practiceVideoProps(
+  stimulus: unknown = videoStimulus,
+  testType = "practice",
+  sectionCode = "LC_SCENE",
+  id = "question-1",
+  withAudio = true
+) {
+  const videoQuestion = {
+    ...questionPayload.question,
+    id,
+    sectionCode,
+    audioUrl: withAudio ? "/api/audio/legacy.mp3" : undefined,
+    audioScript: withAudio ? "Existing Japanese script sent in practice" : undefined,
+    videoStimulus: stimulus
+  };
+  return {
+    flagged: false,
+    labels: { ...labels, practiceAudioUnavailable: textOnlyNotice },
+    onAnswer: () => undefined,
+    onToggleFlag: () => undefined,
+    question: {
+      // The transport is untrusted; include malformed packet variants in tests.
+      question: videoQuestion as unknown as typeof questionPayload.question,
+      session: { ...questionPayload.session, testType }
+    },
+    userId: null
+  };
+}
+
+describe("BJT-831 practice video", () => {
+  let host: HTMLDivElement;
+  let root: ReturnType<typeof createRoot>;
+
+  beforeEach(() => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    host = document.createElement("div");
+    document.body.appendChild(host);
+    root = createRoot(host);
+  });
+
+  afterEach(async () => {
+    await act(async () => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  });
+
+  const render = (props: ReturnType<typeof practiceVideoProps>) =>
+    act(async () => root.render(<QuizQuestionPanel {...props} />));
+
+  it("renders safe captioned media only in listening practice", async () => {
+    await render(practiceVideoProps());
+    const video = host.querySelector("video");
+    expect(video, "BJT831 video stimulus must render for eligible listening practice").not.toBeNull();
+    expect(video?.getAttribute("src")).toBe(mediaUrl);
+    expect(video?.getAttribute("preload")).toBe("none");
+    expect(video?.hasAttribute("autoplay")).toBe(false);
+    expect(video?.hasAttribute("controls")).toBe(true);
+    expect(video?.hasAttribute("playsinline")).toBe(true);
+    expect(video?.getAttribute("aria-label")).toBe(videoLabels.playbackLabel);
+    const description = document.getElementById(video?.getAttribute("aria-describedby") ?? "");
+    expect(description?.lang).toBe("ja");
+    expect(description?.textContent).toBe(videoStimulus.descriptionJa);
+    const track = video?.querySelector("track");
+    expect(track?.getAttribute("src")).toBe(captionUrl);
+    expect(track?.getAttribute("kind")).toBe("captions");
+    expect(track?.getAttribute("srclang")).toBe("ja");
+    expect(track?.hasAttribute("default")).toBe(false);
+    expect(host.textContent).toContain(videoStimulus.credit);
+    expect(host.querySelector("img")).toBeNull();
+    expect(host.textContent).not.toContain("Existing Japanese script sent in practice");
+    expect(host.textContent).not.toContain(labels.audio.listenAudio);
+    // On the LR path there is neither legacy audio nor the misleading text-only notice.
+    await render(practiceVideoProps(videoStimulus, "practice", "LR_DOCUMENT", "question-2", false));
+    expect(host.querySelector("video")).not.toBeNull();
+    expect(host.textContent).not.toContain(textOnlyNotice);
+  });
+
+  it("keeps legacy rendering for mock, official, reading and unreviewed or malformed stimuli", async () => {
+    for (const [testType, sectionCode] of [
+      ["mock", "LC_SCENE"], ["official", "LC_SCENE"], ["practice", "RC_EXPRESSION"]
+    ]) {
+      await render(practiceVideoProps(videoStimulus, testType, sectionCode));
+      expect(host.querySelector("video, track")).toBeNull();
+      expect(host.innerHTML).not.toContain(mediaUrl);
+      expect(host.innerHTML).not.toContain(captionUrl);
+      expect(host.textContent).not.toContain(videoStimulus.descriptionJa);
+      if (testType === "official") {
+        expect(host.textContent).not.toContain("Existing Japanese script sent in practice");
+      }
+    }
+
+    for (const invalid of [
+      null,
+      { ...videoStimulus, url: "https://third-party.invalid" + mediaUrl },
+      { ...videoStimulus, url: "//third-party.invalid" + mediaUrl },
+      { ...videoStimulus, url: mediaUrl + "?token=not-allowed" },
+      { ...videoStimulus, url: mediaUrl + "\n" },
+      { ...videoStimulus, captionUrl: "/api/media/not-a-uuid/stream" },
+      { ...videoStimulus, captionUrl: "//third-party.invalid" + captionUrl },
+      { ...videoStimulus, captionUrl: undefined },
+      { ...videoStimulus, descriptionJa: " " },
+      { ...videoStimulus, credit: 5 }
+    ]) {
+      await render(practiceVideoProps(invalid));
+      expect(host.querySelector("video, track")).toBeNull();
+      expect(host.textContent).toContain(labels.audio.listenAudio);
+    }
+  });
+
+  it("falls back on native media or captions errors, retries and resets on a new question", async () => {
+    await render(practiceVideoProps());
+    const original = host.querySelector("video");
+    expect(original).not.toBeNull();
+    await act(async () => original?.dispatchEvent(new Event("error")));
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(videoLabels.playbackError);
+    expect(host.querySelector("video")).toBeNull();
+    expect(host.textContent).toContain(labels.audio.listenAudio);
+
+    const retry = [...host.querySelectorAll("button")].find(
+      (button) => button.textContent === videoLabels.retryPlayback
+    );
+    expect(retry).toBeDefined();
+    await act(async () => retry?.click());
+    const restored = host.querySelector("video");
+    expect(restored).not.toBeNull();
+    expect(restored).not.toBe(original);
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(host.textContent).not.toContain(labels.audio.listenAudio);
+
+    await render(practiceVideoProps(videoStimulus, "practice", "LC_SCENE", "question-2", false));
+    const newVideo = host.querySelector("video");
+    expect(newVideo).not.toBeNull();
+    expect(newVideo).not.toBe(restored);
+    await act(async () => newVideo?.querySelector("track")?.dispatchEvent(new Event("error")));
+    expect(host.querySelector('[role="alert"]')?.textContent).toBe(videoLabels.playbackError);
+    expect(host.querySelector("video")).toBeNull();
+    expect(host.textContent).toContain(textOnlyNotice);
+
+    await render(practiceVideoProps(videoStimulus, "practice", "LC_SCENE", "question-3"));
+    expect(host.querySelector("video")).not.toBeNull();
+    expect(host.querySelector('[role="alert"]')).toBeNull();
   });
 });

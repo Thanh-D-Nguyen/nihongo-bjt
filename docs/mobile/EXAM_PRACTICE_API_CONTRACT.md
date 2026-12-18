@@ -46,6 +46,7 @@ GET /api/quiz/session/:id/question
 → { question: ExamQuestion | null, session: ExamSession }
    ExamQuestion { id, prompt, scenario?, sectionCode?, skillTag?, difficulty?,
                   audioUrl?, audioScript?, imageUrl?, imageAlt?, imagePrompt?,
+                  videoStimulus?: { url, captionUrl, descriptionJa, credit },
                   options: ExamOption[] }
    ExamOption   { id, optionKey, text }
 question == null OR session.status == "completed" → session ended (timeout/done)
@@ -53,6 +54,12 @@ question == null OR session.status == "completed" → session ended (timeout/don
 
 `session.testType == "official"` activates exam-integrity policy on mobile:
 audio transcripts and reading help remain hidden during the live session.
+`videoStimulus` is optional and appears only for current LC/LR questions in a
+practice session; native clients can ignore it and keep the audio/text fallback.
+It contains relative same-origin media stream paths for an approved MP4 and
+Japanese VTT, plus plain-text description and credit. Do not expose this data
+in printable, official or mock responses. If either asset is unavailable,
+the field is omitted. Web playback is manual and captions are off by default.
 
 ### Submit answer
 

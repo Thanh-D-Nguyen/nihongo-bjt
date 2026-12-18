@@ -1696,6 +1696,13 @@
         "serviceUnavailable": "読みサポートを一時的に利用できません。再試行してください。"
       }
     },
+    "video": {
+      "playbackLabel": "場面の動画",
+      "japaneseCaptions": "日本語",
+      "creditLabel": "動画の出典",
+      "playbackError": "動画または字幕を読み込めませんでした。解答は続けられます。",
+      "retryPlayback": "動画を再読み込み"
+    },
     "audio": {
       "audioSection": "リスニング",
       "hideScript": "スクリプトを非表示",

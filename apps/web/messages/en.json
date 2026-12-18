@@ -1768,6 +1768,13 @@
         "serviceUnavailable": "Reading support is temporarily unavailable. Please try again."
       }
     },
+    "video": {
+      "playbackLabel": "Question video",
+      "japaneseCaptions": "Japanese",
+      "creditLabel": "Video credit",
+      "playbackError": "The video or captions could not load. You can still answer the question.",
+      "retryPlayback": "Retry video"
+    },
     "audio": {
       "audioSection": "listening",
       "hideScript": "hide script",
