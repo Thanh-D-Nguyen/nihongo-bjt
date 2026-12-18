@@ -45,6 +45,20 @@ describe("deterministic BJT renderer", () => {
     expect(first.rendererVersion).toBe(DETERMINISTIC_RENDERER_VERSION);
   });
 
+  it("fits long Japanese table rows above the footer without dropping evidence", () => {
+    const long = "支店ごとの出荷数と締切日を確認してください。".repeat(5);
+    const result = renderDeterministicSvg({
+      ...brief,
+      exactDataElements: Array.from({ length: 12 }, (_, i) => `${i + 1}月：${long}`)
+    });
+    const body = [...result.svg.matchAll(/<text x="\d+" y="(\d+)" class="body">([^<]*)<\/text>/gu)];
+    const footer = Number(/<text x="\d+" y="(\d+)" class="meta">/u.exec(result.svg)?.[1]);
+    expect(Math.max(...body.map(row => Number(row[1]))), "Japanese evidence must not overlap the footer").toBeLessThan(footer - 40);
+    expect(result.height).toBeGreaterThan(900);
+    expect(body.every(row => [...row[2]!].length <= 42)).toBe(true);
+    expect(body.map(row => row[2]).join("")).toContain(`12月：${long}`);
+  });
+
   it("rejects malformed deterministic briefs", () => {
     expect(() => renderDeterministicSvg({ ...brief, exactDataElements: [], exactTextElements: [] })).toThrow("no exact content");
     expect(() => renderDeterministicSvg({ ...brief, generationMode: "AI_GENERATED" })).toThrow("DETERMINISTIC_RENDER");

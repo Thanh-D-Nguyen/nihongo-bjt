@@ -1,0 +1,134 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "DATA-646",
+  "title": "Prevent clipped BJT visual stimuli",
+  "start_head": "05c2633641c118918ec739d5a3183afcd6bba9e2",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "a32e7e2b46cf4fcfee8abf8491db738fe6239989"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Japanese text wraps without truncation and SVG height fits every row without overlapping footer."
+      }
+    ],
+    "expected_behavior": "Keep long exact Japanese text on canvas, pad footer, and give new renderer output a distinct asset path.",
+    "observed_behavior": "Dry-run of 329 authored visuals found 26 with body text below the safe area.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/lib/bjt-deterministic-renderer.test.ts",
+      "test": "deterministic BJT renderer > fits long Japanese table rows above the footer without dropping evidence",
+      "expect": "Japanese evidence must not overlap the footer"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T03:57:57.795Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T03:57:58.512Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T03:57:59.217Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T03:58:01.416Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T03:58:18.589Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T04:00:02.904Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T03:58:01.358Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run scripts/lib/bjt-deterministic-renderer.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/lib/bjt-deterministic-renderer.test.ts::deterministic BJT renderer > fits long Japanese table rows above the footer without dropping evidence",
+          "outcome": "FAIL",
+          "excerpt": "Japanese evidence must not overlap the footer: expected 1000 to be less than 760",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/lib/bjt-deterministic-renderer.test.ts::deterministic BJT renderer > fits long Japanese table rows above the footer without dropping evidence": "Japanese evidence must not overlap the footer"
+      },
+      "fingerprint": "ec5ccdeb8abfa68e89ac053aa551d7867aa09d8273209997ce50935a4c534142"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T03:58:18.491Z",
+      "head": "05c2633641c118918ec739d5a3183afcd6bba9e2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/lib/bjt-deterministic-renderer.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/lib/bjt-deterministic-renderer.test.ts::deterministic BJT renderer > fits long Japanese table rows above the footer without dropping evidence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ba167d0c127180ae6d871133ce14fcd04b05c2f1efa24528a349be0ad990aea7"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T04:00:02.900Z",
+    "head": "05c2633641c118918ec739d5a3183afcd6bba9e2",
+    "fingerprint": "ba167d0c127180ae6d871133ce14fcd04b05c2f1efa24528a349be0ad990aea7",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS"
+    },
+    "files": {
+      "scripts/lib/bjt-deterministic-renderer.test.ts": "297144103fee15e22016f004dd2db27d23da8e2b",
+      "scripts/lib/bjt-deterministic-renderer.ts": "61f0c1f4025594959461f545397b60136fe24534"
+    }
+  }
+}
