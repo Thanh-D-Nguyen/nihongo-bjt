@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { permanentRedirect } from "next/navigation";
+import { currentLessonSlug } from "../../../../../../lib/legacy-lesson-slug";
 import { fetchPublicJson } from "../../../../../../lib/public-api";
 import vi from "../../../../../../messages/vi.json";
 import en from "../../../../../../messages/en.json";
@@ -31,6 +33,9 @@ export default async function LessonDetailPage({
   params: Promise<{ level: string; slug: string; locale: keyof typeof messages }>;
 }) {
   const { level, slug, locale } = await params;
+  const renamed = currentLessonSlug(slug);
+  // Only for a locale the site serves, so the target can never start with "//".
+  if (renamed && Object.hasOwn(messages, locale)) permanentRedirect(`/${locale}/levels/${level}/lessons/${renamed}`);
   const t = messages[locale] ?? messages.vi;
   return <LessonDetailClient slug={slug} levelCode={level.toUpperCase()} labels={t.lessonDetail} locale={locale} />;
 }

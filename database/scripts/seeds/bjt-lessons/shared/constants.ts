@@ -11,14 +11,6 @@ export const REVIEW_ACTIVITY_COUNT = 8;
 export const CHECKPOINT_ACTIVITY_COUNT = 10;
 export const SEED_BATCH_SIZE = 20;
 
-export const LEGACY_SLUG_SUFFIXES = [
-  "greetings-intro",
-  "office-daily",
-  "email-writing",
-  "meeting-discussion",
-  "numbers-data"
-] as const;
-
 export function slugLevel(level: BjtLevel): string {
   return level.toLowerCase().replace("+", "plus");
 }
