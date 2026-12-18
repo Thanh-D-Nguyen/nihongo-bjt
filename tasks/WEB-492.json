@@ -39,7 +39,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -60,6 +60,26 @@
       "state": "VERIFYING",
       "at": "2026-12-18T13:40:13.394Z",
       "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-18T13:41:19.351Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T13:41:22.964Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T13:44:02.400Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T13:44:09.778Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
     }
   ],
   "evidence": [
@@ -106,7 +126,51 @@
         }
       ],
       "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T13:44:01.819Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 967,
+        "executed": 967,
+        "passed": 967,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-18T13:44:09.771Z",
+    "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de",
+    "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/_components/levels-client.test.tsx": "275ca96d1e6a932581465987703eb8d1f81c2894",
+      "apps/web/app/[locale]/levels/_components/levels-client.tsx": "712012f3ff67d3400e048c4d1dfe33cde55f815a",
+      "apps/web/messages/en.json": "4fdef0c0d8c5d2876b2db088a4507faaf399e84c",
+      "apps/web/messages/ja.json": "3a8c1a049e5ccf14735af931bf9ccb7340246180",
+      "apps/web/messages/vi.json": "40e98bf2ca5b1d2a53adc8fafa85cc6c76ac4f5c"
+    }
+  }
 }
