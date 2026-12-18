@@ -4,7 +4,6 @@ import {
   CONTENT_VERSION,
   CORE_ACTIVITY_COUNT,
   CORE_LESSONS_PER_WEEK,
-  LEGACY_SLUG_SUFFIXES,
   REVIEW_ACTIVITY_COUNT,
   UNITS_PER_WEEK
 } from "./constants.js";
@@ -1134,11 +1133,9 @@ function slugFor(
   unitOrder: number,
   type: UnitType
 ): string {
+  // Week 1 used to keep topic names from an older curriculum (report #6);
+  // migration 20261218130000_bjt_lesson_week1_slugs renames those rows.
   const level = blueprint.level.toLowerCase().replace("+", "plus");
-  if (week === 1 && unitOrder <= CORE_LESSONS_PER_WEEK) {
-    const suffix = LEGACY_SLUG_SUFFIXES[unitOrder - 1];
-    return `${level}-${String(unitOrder).padStart(2, "0")}-${suffix}`;
-  }
   const kind =
     type === "lesson"
       ? `l${String(unitOrder).padStart(2, "0")}`

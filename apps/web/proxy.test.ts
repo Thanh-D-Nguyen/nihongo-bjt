@@ -42,3 +42,25 @@ describe("proxy", () => {
     expect(response.headers.get("x-middleware-request-x-kiokoto-pathname")).toBe("/ja/levels/J5");
   });
 });
+
+describe("proxy: old lesson addresses (report #6)", () => {
+  it("permanently redirects an old week 1 slug, keeping locale, level and query", () => {
+    for (const [from, to] of [
+      ["https://kiokoto.com/vi/levels/J5/lessons/j5-03-email-writing", "https://kiokoto.com/vi/levels/J5/lessons/j5-w01-l03"],
+      ["https://kiokoto.com/en/levels/J1%2B/lessons/j1plus-05-numbers-data?from=mail", "https://kiokoto.com/en/levels/J1%2B/lessons/j1plus-w01-l05?from=mail"],
+      ["https://kiokoto.com/ja/levels/j2/lessons/j2-01-greetings-intro", "https://kiokoto.com/ja/levels/j2/lessons/j2-w01-l01"]
+    ]) {
+      const response = proxy(new NextRequest(from));
+      expect(response.status, from).toBe(308);
+      expect(response.headers.get("location"), from).toBe(to);
+    }
+  });
+
+  it("passes current and unknown lesson slugs through", () => {
+    for (const path of ["/vi/levels/J5/lessons/j5-w01-l03", "/vi/levels/J5/lessons/j5-03-numbers-data", "/vi/levels/J5/lessons/j5-03-email-writing/extra"]) {
+      const response = proxy(new NextRequest(`https://kiokoto.com${path}`));
+      expect(response.status, path).toBe(200);
+      expect(response.headers.get("location"), path).toBeNull();
+    }
+  });
+});

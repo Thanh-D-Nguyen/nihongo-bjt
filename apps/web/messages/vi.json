@@ -2636,7 +2636,7 @@
   "levels": {
     "title": "Trình độ BJT",
     "subtitle": "Chọn trình độ BJT để xem nội dung phù hợp",
-    "scoreRange": "Điểm",
+    "overline": "Lộ trình BJT",
     "vocab": "từ vựng",
     "kanji": "kanji",
     "grammar": "ngữ pháp",

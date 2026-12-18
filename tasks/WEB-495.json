@@ -1,0 +1,308 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-495",
+  "title": "Week 1 lessons use week/lesson slugs and old addresses get a 308 (report #6)",
+  "start_head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #6: the first five lessons of every BJT level keep slugs from an old curriculum (e.g. j5-03-email-writing is 'Tôi đến từ Việt Nam'), so the URL describes a different lesson than the page. WEB-494 renames the rows; the curriculum builder still produces the old slugs and old links would stop working.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The curriculum builder names week 1 lessons 1-5 {level}-w01-l01..l05 like every other week; no lesson slug carries an old topic name."
+      },
+      {
+        "id": "AC2",
+        "text": "Opening an old lesson address (/{locale}/levels/{level}/lessons/{old-slug}) answers HTTP 308 to the new address before the page renders, keeping locale, level and query string; current and unknown slugs are not redirected."
+      },
+      {
+        "id": "AC3",
+        "text": "The lesson page also sends an old slug to the new address with a permanent redirect, as a second line of defence."
+      }
+    ],
+    "expected_behavior": "Lesson addresses follow the week/lesson pattern; old links keep working through a permanent redirect.",
+    "observed_behavior": "j5-03-email-writing shows 'Tôi đến từ Việt Nam'.",
+    "rollback_plan": "Reverting the commit restores the old builder and removes the redirect. If WEB-494's migration is rolled back too, revert both together, since the seeder upserts by slug and must match the rows."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts",
+      "test": "BJT lesson slugs (report #6) > names every unit by level, week and position",
+      "expect": "slugs outside the week/lesson pattern"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts",
+      "test": "lesson page keeps old lesson addresses working (report #6) > permanently redirects each old slug to its week 1 lesson",
+      "expect": "old slugs redirect to their new address"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/proxy.test.ts",
+      "test": "proxy: old lesson addresses (report #6) > permanently redirects an old week 1 slug, keeping locale, level and query",
+      "expect": "expected 200 to be 308"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T15:06:34.214Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T15:06:34.457Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T15:06:34.643Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T15:06:43.695Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T15:06:52.122Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T15:09:13.480Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T15:13:27.239Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T15:15:49.691Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T15:17:02.979Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T15:17:03.939Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T15:06:43.254Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts::BJT lesson slugs (report #6) > names every unit by level, week and position",
+          "outcome": "FAIL",
+          "excerpt": "slugs outside the week/lesson pattern: expected [ 'j5-01-greetings-intro', …(29) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts::lesson page keeps old lesson addresses working (report #6) > permanently redirects each old slug to its week 1 lesson",
+          "outcome": "FAIL",
+          "excerpt": "old slugs redirect to their new address: expected [] to deeply equal [ …(5) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy: old lesson addresses (report #6) > permanently redirects an old week 1 slug, keeping locale, level and query",
+          "outcome": "FAIL",
+          "excerpt": "https://kiokoto.com/vi/levels/J5/lessons/j5-03-email-writing: expected 200 to be 308 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts::BJT lesson slugs (report #6) > names every unit by level, week and position": "slugs outside the week/lesson pattern",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts::lesson page keeps old lesson addresses working (report #6) > permanently redirects each old slug to its week 1 lesson": "old slugs redirect to their new address",
+        "vitest:apps/web/proxy.test.ts::proxy: old lesson addresses (report #6) > permanently redirects an old week 1 slug, keeping locale, level and query": "expected 200 to be 308"
+      },
+      "fingerprint": "a42a69dc7ebc5dd97015d5266f25e146f29523b55b2d57341af3d3ab90f7cb82"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T15:06:51.335Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts::BJT lesson slugs (report #6) > names every unit by level, week and position",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts::lesson page keeps old lesson addresses working (report #6) > permanently redirects each old slug to its week 1 lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy: old lesson addresses (report #6) > permanently redirects an old week 1 slug, keeping locale, level and query",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "cf65ec9c89d2b32844f9bbfcbd5cc6ce52b99d7751106ebf6e9a69f5c836cd8b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T15:09:12.626Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 969,
+        "executed": 969,
+        "passed": 969,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "cf65ec9c89d2b32844f9bbfcbd5cc6ce52b99d7751106ebf6e9a69f5c836cd8b"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T15:13:26.388Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts::BJT lesson slugs (report #6) > names every unit by level, week and position",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts::lesson page keeps old lesson addresses working (report #6) > permanently redirects each old slug to its week 1 lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy: old lesson addresses (report #6) > permanently redirects an old week 1 slug, keeping locale, level and query",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "861997a4c592b8582b4283b6776c494e914d6002784993732c23ebcc2730a1b6"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T15:15:48.812Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 969,
+        "executed": 969,
+        "passed": 969,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "861997a4c592b8582b4283b6776c494e914d6002784993732c23ebcc2730a1b6"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T15:17:02.196Z",
+      "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:aa2bbed5997fa557d",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "1f770d5f2a4e5dbc263714b68a22813d5bc896759098c077947e49f000610b47",
+      "attested": true,
+      "fingerprint": "861997a4c592b8582b4283b6776c494e914d6002784993732c23ebcc2730a1b6"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T15:17:03.930Z",
+    "head": "75b1a4c6f1d4401b142bc5be7a685fd973e63c96",
+    "fingerprint": "861997a4c592b8582b4283b6776c494e914d6002784993732c23ebcc2730a1b6",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/legacy-slug-redirect.test.ts": "86cfb8798e0aa8f440621211fc66148e8c378479",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "d22d22f0783796c20345aa1c8a5b74177407a25a",
+      "apps/web/lib/legacy-lesson-slug.ts": "7e720357e3a36f1376e3c3cd71093579190f2bb8",
+      "apps/web/proxy.test.ts": "b99d478d8d2dabe9e7dd00efa39d408784942794",
+      "apps/web/proxy.ts": "505904266e41181228fda60a9f4bf2202fd0c19c",
+      "database/scripts/seeds/bjt-lessons/lesson-slugs.test.ts": "e6b643bffe864a84eaffeef55e4b7a0e6a3f27e4",
+      "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "8a71476b13e2ae8d98a542dfea3f9f6f16e996da",
+      "database/scripts/seeds/bjt-lessons/shared/constants.ts": "1f7dcc9ec846c88c694f7572e417a3dac98f28c5"
+    }
+  }
+}

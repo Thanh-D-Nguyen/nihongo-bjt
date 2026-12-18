@@ -2708,7 +2708,7 @@
   "levels": {
     "title": "BJT level",
     "subtitle": "Select your BJT level and view related content",
-    "scoreRange": "score",
+    "overline": "BJT roadmap",
     "vocab": "vocabulary",
     "kanji": "Kanji",
     "grammar": "grammar",

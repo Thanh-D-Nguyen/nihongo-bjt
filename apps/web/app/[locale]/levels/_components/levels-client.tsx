@@ -7,6 +7,9 @@ import { learnerApiFetchOptional } from "../../../../lib/learner-api";
 import { levelNameWithoutCode } from "../../../../lib/level-display";
 import { StudyTrackTabs, type StudyTrackTabsLabels } from "./study-track-tabs";
 
+const quizLinkClassName =
+  "inline-flex min-h-10 items-center justify-center rounded-xl bg-ink px-4 text-sm font-bold text-surface outline-none ring-offset-2 transition hover:bg-ink/85 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]";
+
 interface LevelItem {
   code: string;
   nameJa: string;
@@ -40,7 +43,7 @@ interface LearnerAnalytics {
 interface Labels {
   title: string;
   subtitle: string;
-  scoreRange: string;
+  overline: string;
   vocab: string;
   kanji: string;
   grammar: string;
@@ -143,7 +146,7 @@ export function LevelsClient({
       <StudyTrackTabs activeTrack="levels" className="mb-6" labels={studyTrackLabels} locale={locale} />
       {/* Page Header */}
       <div className="mb-8">
-        <p className="text-overline text-muted">{labels.scoreRange}</p>
+        <p className="text-overline text-muted">{labels.overline}</p>
         <h1 className="text-h1 mt-2 text-ink">{labels.title}</h1>
         <p className="text-body mt-2 text-muted">{labels.subtitle}</p>
       </div>
@@ -155,7 +158,7 @@ export function LevelsClient({
             {labels.assessmentIntro}
           </p>
           <Link
-            className="btn btn-primary btn-sm mt-4 inline-flex"
+            className={`${quizLinkClassName} mt-4`}
             href={`/${locale}/quiz`}
           >
             {labels.assessmentCta}
@@ -274,7 +277,7 @@ export function LevelsClient({
         )}
 
         <Link
-          className="btn btn-primary btn-sm mt-5 inline-flex"
+          className={`${quizLinkClassName} mt-5`}
           href={`/${locale}/quiz`}
         >
           {labels.readinessCta}
