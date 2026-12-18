@@ -1992,9 +1992,11 @@ function ResultsSummary({
     results.totalQuestions > 0
       ? Math.round((results.correctCount / results.totalQuestions) * 100)
       : 0;
-  const band = results.estimatedBjtBand ?? "—";
+  const band = results.estimatedBjtBand;
+  const hasEstimatedScore = results.estimatedScore != null;
+  const hasEstimates = hasEstimatedScore || Boolean(band);
   const score = results.estimatedScore ?? 0;
-  const bandColor = BAND_COLORS[band] ?? "text-ink";
+  const bandColor = BAND_COLORS[band ?? ""] ?? "text-ink";
 
   // Animated values
   const animAccuracy = useAnimatedNumber(accuracy);
@@ -2062,28 +2064,33 @@ function ResultsSummary({
               </div>
             </div>
 
-            {/* Score + Band */}
-            <div className="flex gap-6 text-center sm:flex-col sm:gap-4 sm:text-left">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {(labels.scoreLabel ?? "Điểm").replace(":", "").replace(" (thang 800)", "")}
-                </p>
-                <p className="mt-1 text-3xl font-extrabold tabular-nums text-ink">
-                  {formatEstimatedScore(results.estimatedScore, animScore)}
-                </p>
-                <p className="text-[10px] text-muted">{labels.totalScore ?? "/ 800"}</p>
+            {hasEstimates && (
+              <div className="flex gap-6 text-center sm:flex-col sm:gap-4 sm:text-left">
+                {hasEstimatedScore && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      {(labels.scoreLabel ?? "Điểm").replace(":", "").replace(" (thang 800)", "")}
+                    </p>
+                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-ink">
+                      {formatEstimatedScore(results.estimatedScore, animScore)}
+                    </p>
+                    <p className="text-[10px] text-muted">{labels.totalScore ?? "/ 800"}</p>
+                  </div>
+                )}
+                {band && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      {labels.bandLabel}
+                    </p>
+                    <p
+                      className={`mt-1 text-3xl font-extrabold transition-all duration-500 ${bandVisible ? bandColor : "text-transparent"}`}
+                    >
+                      {bandVisible ? band : "—"}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {labels.bandLabel}
-                </p>
-                <p
-                  className={`mt-1 text-3xl font-extrabold transition-all duration-500 ${bandVisible ? bandColor : "text-transparent"}`}
-                >
-                  {bandVisible ? band : "—"}
-                </p>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Coach message */}
@@ -2128,8 +2135,9 @@ function ResultsSummary({
             </div>
           )}
 
-          {/* Caveat */}
-          <p className="mt-3 text-center text-[11px] text-muted">{labels.estimatedScoreCaveat}</p>
+          {hasEstimates && (
+            <p className="mt-3 text-center text-[11px] text-muted">{labels.estimatedScoreCaveat}</p>
+          )}
         </div>
 
         {/* Action buttons */}

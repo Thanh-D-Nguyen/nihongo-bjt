@@ -151,3 +151,40 @@ describe("Quiz hub report fixes (WEB-468)", () => {
     expect(jaMessages.quiz.sectionNameLabels.LR_DOCUMENT).toContain("聴読解");
   });
 });
+
+async function renderCompletedSession(estimatedScore: number | null, estimatedBjtBand: string | null) {
+  const session = {
+    id: "qa-result", status: "completed", testType: estimatedScore == null ? "practice" : "official",
+    correctCount: 6, totalQuestions: 21, estimatedScore, estimatedBjtBand
+  };
+  apiFetchMock.mockImplementation(async (path: string) => {
+    if (path.startsWith("/api/quiz/session/active")) return Response.json({ session });
+    if (path.startsWith("/api/quiz/session/qa-result/question")) return Response.json({ session });
+    if (path.includes("/results/breakdown")) return Response.json({ breakdown: [] });
+    if (path.startsWith("/api/quiz/templates") || path.startsWith("/api/quiz/session/history")) return Response.json([]);
+    return Response.json({});
+  });
+  host = document.createElement("div");
+  document.body.appendChild(host);
+  root = createRoot(host);
+  await act(async () => { root!.render(<QuizClient labels={viMessages.quiz} locale="vi" focusMode />); });
+  return host;
+}
+
+describe("BJT score presentation (WEB-643)", () => {
+  it("does not advertise an estimated score or band on an unscored result", async () => {
+    const page = await renderCompletedSession(null, null);
+    expect(page.textContent).toContain("6 / 21");
+    expect(page.textContent, "unscored practice must not show empty BJT metrics").not.toContain("/ 800");
+    expect(page.textContent).not.toContain(viMessages.quiz.bandLabel);
+    expect(page.textContent).not.toContain(viMessages.quiz.estimatedScoreCaveat);
+    expect(page.querySelector("h1")?.textContent).toBe("Kết quả luyện tập");
+  });
+
+  it("retains a real zero score, the band and the unofficial score caveat", async () => {
+    const page = await renderCompletedSession(0, "J5");
+    expect(page.textContent).toContain("/ 800");
+    expect(page.textContent).toContain(viMessages.quiz.bandLabel);
+    expect(page.textContent).toContain(viMessages.quiz.estimatedScoreCaveat);
+  });
+});
