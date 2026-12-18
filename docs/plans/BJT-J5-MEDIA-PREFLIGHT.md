@@ -27,3 +27,13 @@ prompt is answerable on media failure, or the credit is visible after sign-in.
 Do not bind the draft to learner questions until those editorial and QA checks
 are approved and a scoped publishing action exists. Never re-run the bulk
 BJT seed or overwrite learners' attempt history to release media.
+
+For free practice, the Japanese transcript starts closed. A failed clip can be
+retried, or the learner can explicitly switch to text. Text must preserve the
+same decision evidence without explaining the answer: for the menu, the spoken
+arrival time is 15:00, while the menu still shows service ends at 14:00. The
+overall practice percentage includes text-assisted answers and is not a
+listening score. Do not treat the browser as a verification of how each learner
+answered. This recovery is not available during a paid simulation. Include
+visible voice-source and license attribution for each released clip, not just
+the video credit, and verify mobile fallback before approving the bundle.

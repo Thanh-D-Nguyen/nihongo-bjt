@@ -1696,6 +1696,14 @@
         "serviceUnavailable": "読みサポートを一時的に利用できません。再試行してください。"
       }
     },
+    "practiceAudioRecovery": {
+      "playbackError": "音声を再生できませんでした。再試行するか、台本がある場合は文字で練習できます。",
+      "retryAudio": "音声を再試行",
+      "switchToText": "文字での練習に切り替える",
+      "textPracticeNotice": "文字を使う練習は聴解力だけを測るものではありません。",
+      "resultNotice": "文字を使った解答も含む練習全体の正答率です。聴解スコアではありません。",
+      "stopAudio": "音声を停止"
+    },
     "video": {
       "playbackLabel": "場面の動画",
       "japaneseCaptions": "日本語",

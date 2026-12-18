@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   cancelJapaneseSpeech,
   speakJapanese
@@ -11,6 +11,15 @@ import {
 /*  Plays real audio file (audioUrl) or falls back to browser TTS      */
 /*  for the audioScript. Limits replays to maxPlays (BJT exam = 2).   */
 /* ------------------------------------------------------------------ */
+
+export interface PracticeAudioRecoveryLabels {
+  playbackError: string;
+  retryAudio: string;
+  switchToText: string;
+  textPracticeNotice: string;
+  resultNotice: string;
+  stopAudio: string;
+}
 
 interface BjtAudioPlayerProps {
   /** Pre-recorded audio file URL (media storage) */
@@ -23,6 +32,8 @@ interface BjtAudioPlayerProps {
   maxPlays?: number;
   /** Transcript is visible in practice, but withheld during a live official simulation. */
   transcriptAvailable?: boolean;
+  /** Only for free practice, never a timed paid simulation. */
+  practiceRecovery?: PracticeAudioRecoveryLabels;
   /** Labels for i18n */
   labels: {
     listenAudio: string;
@@ -84,85 +95,118 @@ export function BjtAudioPlayer({
   sectionCode,
   maxPlays = 2,
   transcriptAvailable = true,
+  practiceRecovery,
   labels,
 }: BjtAudioPlayerProps) {
+  const isPractice = Boolean(practiceRecovery);
   const [playCount, setPlayCount] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [showScript, setShowScript] = useState(transcriptAvailable);
+  const [failed, setFailed] = useState(false);
+  const [showScript, setShowScript] = useState(transcriptAvailable && !isPractice);
+  const transcriptId = useId();
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const attemptRef = useRef(0);
+  const busyRef = useRef(false);
 
   const canPlay = playCount < maxPlays;
-  const hasAudioFile = Boolean(audioUrl);
-  const hasScript = Boolean(audioScript);
+  const hasAudioFile = Boolean(audioUrl?.trim());
+  const hasScript = Boolean(audioScript?.trim());
 
-  // Reset play count when question changes (audioScript changes)
+  const cancelPlayback = useCallback(() => {
+    attemptRef.current += 1;
+    busyRef.current = false;
+    const activeAudio = audioRef.current;
+    audioRef.current = null;
+    if (activeAudio) {
+      activeAudio.onplay = null;
+      activeAudio.onended = null;
+      activeAudio.onerror = null;
+      activeAudio.pause();
+    }
+    cancelJapaneseSpeechSynthesis();
+  }, []);
+
   useEffect(() => {
     setPlayCount(0);
     setIsPlaying(false);
-    setShowScript(transcriptAvailable);
-    cancelJapaneseSpeechSynthesis();
-  }, [audioScript, audioUrl, transcriptAvailable]);
+    setFailed(false);
+    setShowScript(transcriptAvailable && !isPractice);
+    return cancelPlayback;
+  }, [audioScript, audioUrl, transcriptAvailable, isPractice, cancelPlayback]);
 
-  // Cleanup on unmount
-  useEffect(() => {
-    return () => {
-      cancelJapaneseSpeechSynthesis();
-    };
-  }, []);
-
-  const playTTS = useCallback(() => {
-    if (!audioScript || !canPlay) return;
+  const playTTS = useCallback((attempt: number) => {
+    if (!audioScript?.trim()) return;
     speakJapaneseWithBrowserTts(audioScript, {
       onEnd: () => {
+        if (attemptRef.current !== attempt) return;
+        busyRef.current = false;
         setIsPlaying(false);
         setPlayCount((c) => c + 1);
       },
-      onError: () => setIsPlaying(false),
-      onStart: () => setIsPlaying(true)
+      onError: () => {
+        if (attemptRef.current !== attempt) return;
+        busyRef.current = false;
+        setIsPlaying(false);
+        if (isPractice) setFailed(true);
+      },
+      onStart: () => {
+        if (attemptRef.current === attempt) setIsPlaying(true);
+      }
     });
-  }, [audioScript, canPlay]);
+  }, [audioScript, isPractice]);
 
-  const playAudioFile = useCallback(() => {
-    if (!audioUrl || !canPlay) return;
+  const handlePlay = useCallback(() => {
+    if (!canPlay || busyRef.current || (!hasAudioFile && !hasScript)) return;
+    const attempt = ++attemptRef.current;
+    busyRef.current = true;
+    setFailed(false);
+    if (isPractice) setIsPlaying(true);
+    if (!audioUrl?.trim()) {
+      playTTS(attempt);
+      return;
+    }
     const audio = new Audio(audioUrl);
     audioRef.current = audio;
-    audio.onplay = () => setIsPlaying(true);
+    const active = () => attemptRef.current === attempt && audioRef.current === audio;
+    const onFailure = () => {
+      if (!active()) return;
+      audioRef.current = null;
+      audio.onplay = audio.onended = audio.onerror = null;
+      audio.pause();
+      setIsPlaying(false);
+      if (isPractice) {
+        busyRef.current = false;
+        setFailed(true);
+      } else if (hasScript) {
+        // Preserve legacy fallback outside the new free-practice flow.
+        playTTS(attempt);
+      } else {
+        busyRef.current = false;
+      }
+    };
+    audio.onplay = () => {
+      if (active()) setIsPlaying(true);
+    };
     audio.onended = () => {
+      if (!active()) return;
+      audioRef.current = null;
+      busyRef.current = false;
       setIsPlaying(false);
       setPlayCount((c) => c + 1);
     };
-    audio.onerror = () => {
-      setIsPlaying(false);
-      // If audio file fails, fall back to TTS
-      if (audioScript) {
-        playTTS();
-      }
-    };
-    void audio.play();
-  }, [audioUrl, audioScript, canPlay, playTTS]);
-
-  const handlePlay = useCallback(() => {
-    if (!canPlay || isPlaying) return;
-    if (hasAudioFile) {
-      playAudioFile();
-    } else if (hasScript) {
-      playTTS();
-    }
-  }, [canPlay, isPlaying, hasAudioFile, hasScript, playAudioFile, playTTS]);
+    audio.onerror = onFailure;
+    void audio.play().catch(onFailure);
+  }, [audioUrl, canPlay, hasAudioFile, hasScript, isPractice, playTTS]);
 
   const handleStop = useCallback(() => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
-    }
-    cancelJapaneseSpeechSynthesis();
+    cancelPlayback();
     setIsPlaying(false);
-  }, []);
+  }, [cancelPlayback]);
 
   if (!hasAudioFile && !hasScript) return null;
 
   const sectionLabel = sectionTypeLabel(sectionCode);
+  const playLabel = practiceRecovery && failed ? practiceRecovery.retryAudio : labels.listenAudio;
 
   return (
     <div className="mb-4 rounded-xl border border-accent/15 bg-accent/[0.03] p-3 sm:p-4">
@@ -182,8 +226,8 @@ export function BjtAudioPlayer({
         {isPlaying ? (
           <button
             onClick={handleStop}
-            className="flex h-10 w-10 items-center justify-center rounded-full bg-sakura/10 text-sakura transition-colors hover:bg-sakura/20"
-            aria-label="Stop"
+            className="flex h-12 w-12 items-center justify-center rounded-full bg-sakura/10 text-sakura transition-colors hover:bg-sakura/20"
+            aria-label={practiceRecovery?.stopAudio ?? "Stop"}
             type="button"
           >
             {/* Stop icon */}
@@ -195,12 +239,12 @@ export function BjtAudioPlayer({
           <button
             onClick={handlePlay}
             disabled={!canPlay}
-            className={`flex h-10 w-10 items-center justify-center rounded-full transition-colors ${
+            className={`flex h-12 w-12 items-center justify-center rounded-full transition-colors ${
               canPlay
                 ? "bg-accent/10 text-accent hover:bg-accent/20"
                 : "bg-muted/20 text-muted cursor-not-allowed"
             }`}
-            aria-label={labels.listenAudio}
+            aria-label={playLabel}
             type="button"
           >
             {/* Play icon */}
@@ -212,7 +256,7 @@ export function BjtAudioPlayer({
 
         <div className="flex flex-col gap-0.5">
           <span className="text-sm font-medium text-ink">
-            {labels.listenAudio}
+            {playLabel}
           </span>
           <span className={`text-[11px] ${canPlay ? "text-muted" : "text-sakura font-medium"}`}>
             {labels.playCount
@@ -231,6 +275,10 @@ export function BjtAudioPlayer({
         )}
       </div>
 
+      {practiceRecovery && failed && (
+        <p className="mt-2 text-sm leading-6 text-ink" role="alert">{practiceRecovery.playbackError}</p>
+      )}
+
       {/* TTS notice (when using TTS, not real audio) */}
       {!hasAudioFile && hasScript && (
         <p className="mt-2 text-[10px] text-muted/70 italic">
@@ -242,17 +290,27 @@ export function BjtAudioPlayer({
       {hasScript && transcriptAvailable && (
         <div className="mt-2.5 border-t border-accent/10 pt-2">
           <button
-            onClick={() => setShowScript(!showScript)}
-            className="text-xs font-medium text-accent/70 hover:text-accent transition-colors"
+            onClick={() => {
+              if (practiceRecovery && !showScript) handleStop();
+              setShowScript(!showScript);
+            }}
+            className="min-h-12 text-sm font-medium text-accent underline-offset-4 hover:underline"
             type="button"
+            aria-expanded={showScript}
+            aria-controls={transcriptId}
           >
-            {showScript ? labels.hideScript : labels.showScript}
+            {showScript ? labels.hideScript : (practiceRecovery?.switchToText ?? labels.showScript)}
           </button>
-          {showScript && (
-            <pre className="mt-2 whitespace-pre-wrap rounded-lg bg-paper/60 p-3 text-xs leading-relaxed text-ink/80 font-sans">
-              {audioScript}
-            </pre>
-          )}
+          <div id={transcriptId}>
+            {showScript && (
+              <>
+                {practiceRecovery && <p className="text-xs leading-5 text-muted">{practiceRecovery.textPracticeNotice}</p>}
+                <p lang="ja" className="mt-2 whitespace-pre-wrap rounded-lg bg-paper/60 p-3 text-sm leading-relaxed text-ink">
+                  {audioScript}
+                </p>
+              </>
+            )}
+          </div>
         </div>
       )}
       {hasScript && !transcriptAvailable && (

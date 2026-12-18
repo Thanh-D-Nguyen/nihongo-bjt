@@ -1696,6 +1696,14 @@
         "serviceUnavailable": "Hỗ trợ đọc tạm thời không khả dụng. Vui lòng thử lại."
       }
     },
+    "practiceAudioRecovery": {
+      "playbackError": "Không phát được âm thanh. Bạn có thể thử lại hoặc dùng bản chữ nếu có.",
+      "retryAudio": "Thử phát lại",
+      "switchToText": "Chuyển sang luyện bằng bản chữ",
+      "textPracticeNotice": "Luyện bằng bản chữ không đánh giá riêng kỹ năng nghe.",
+      "resultNotice": "Đây là tỷ lệ đúng của cả bài luyện, kể cả câu làm với bản chữ. Đây không phải điểm nghe.",
+      "stopAudio": "Dừng âm thanh"
+    },
     "video": {
       "playbackLabel": "Video tình huống",
       "japaneseCaptions": "Tiếng Nhật",

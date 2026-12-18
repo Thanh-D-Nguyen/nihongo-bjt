@@ -19,7 +19,7 @@ import { learnerApiFetch } from "../../../../lib/learner-api";
 import { useStudyFocusMode } from "../../../../lib/use-study-focus-mode";
 import { ShareDrawer } from "../../_components/share-drawer";
 import { StudyFocusToggle } from "../../_components/study-focus-toggle";
-import { BjtAudioPlayer, isAudioSection } from "./bjt-audio-player";
+import { BjtAudioPlayer, isAudioSection, type PracticeAudioRecoveryLabels } from "./bjt-audio-player";
 import { BjtFormatGuidePanel } from "./bjt-format-guide";
 import { PracticeModeTabs, type PracticeModeTabsLabels } from "./practice-mode-tabs";
 import { QuizResultsBreakdown } from "./quiz-results-breakdown";
@@ -308,6 +308,7 @@ export interface QuizLabels {
   achievementFirst?: string;
   achievementStreak?: string;
   achievementPerfect?: string;
+  practiceAudioRecovery?: PracticeAudioRecoveryLabels;
   audio: {
     audioSection: string;
     hideScript: string;
@@ -1875,6 +1876,8 @@ export function QuizQuestionPanel({
           </p>
         )}
       <BjtAudioPlayer
+        key={JSON.stringify([question.session.id, question.question.id])}
+        practiceRecovery={question.session.testType === "practice" ? labels.practiceAudioRecovery : undefined}
         audioUrl={question.question.audioUrl}
         audioScript={question.question.audioScript}
         sectionCode={question.question.sectionCode}
@@ -2287,6 +2290,9 @@ function ResultsSummary({
 
           {hasEstimates && (
             <p className="mt-3 text-center text-[11px] text-muted">{labels.estimatedScoreCaveat}</p>
+          )}
+          {results.testType === "practice" && labels.practiceAudioRecovery && (
+            <p className="mt-3 text-center text-xs leading-5 text-muted">{labels.practiceAudioRecovery.resultNotice}</p>
           )}
         </div>
 

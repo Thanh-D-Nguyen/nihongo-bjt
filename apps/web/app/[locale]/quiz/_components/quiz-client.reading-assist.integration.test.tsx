@@ -20,6 +20,7 @@ import { formatEstimatedScore, isQuizAnswerExpired, QuizQuestionPanel, type Quiz
 const videoLabels = enMessages.quiz.video;
 
 const labels = {
+  practiceAudioRecovery: enMessages.quiz.practiceAudioRecovery,
   video: videoLabels,
   anotherRound: "another",
   bandLabel: "band",
@@ -452,5 +453,89 @@ describe("BJT-831 practice video", () => {
     await render(practiceVideoProps(videoStimulus, "practice", "LC_SCENE", "question-3"));
     expect(host.querySelector("video")).not.toBeNull();
     expect(host.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("BJT-833 practice audio recovery", () => {
+  it("keeps the menu text hidden until explicitly requested and recovers from a rejected play", async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    const host = document.createElement("div");
+    document.body.append(host);
+    const root = createRoot(host);
+    const script = "すみません。午後三時に行きますが、ランチセットは注文できますか。";
+    const play = vi.fn<() => Promise<void>>()
+      .mockRejectedValueOnce(new Error("media unavailable"))
+      .mockResolvedValue(undefined);
+    const pause = vi.fn();
+    class FauxAudio {
+      onplay: (() => void) | null = null;
+      onended: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      currentTime = 0;
+      play = play;
+      pause = pause;
+    }
+    vi.stubGlobal("Audio", FauxAudio);
+    const renderQuestion = async (stimulus: unknown = null, id = "menu-question", mode = "practice") => {
+      const props = practiceVideoProps(stimulus, mode, "LR_DOCUMENT", id);
+      await act(async () => root.render(<QuizQuestionPanel {...props} question={{
+        session: props.question.session,
+        question: { ...props.question.question, audioUrl: "/api/audio/test.mp3", audioScript: script }
+      }} />));
+    };
+    const click = async (name: string) => {
+      const button = [...host.querySelectorAll("button")].find(b =>
+        (b.getAttribute("aria-label") || b.textContent?.trim()) === name
+      );
+      expect(button).toBeDefined();
+      await act(async () => button?.click());
+    };
+    try {
+      await renderQuestion();
+      expect(host.textContent, "BJT833 practice transcript is collapsed on first load").not.toContain("午後三時");
+      expect(play).not.toHaveBeenCalled();
+      await click(labels.audio.listenAudio);
+      expect(host.querySelector('[role="alert"]')?.textContent).toBe("The audio could not play. Try again or use the text if available.");
+      expect(play).toHaveBeenCalledTimes(1);
+      expect(host.textContent).not.toContain("午後三時");
+      await click("Switch to text practice");
+      expect(host.textContent).toContain("午後三時");
+      expect(host.textContent).toContain("Text-assisted practice does not measure listening alone.");
+      expect(host.textContent).toContain("A option");
+      await click("Retry audio");
+      expect(play).toHaveBeenCalledTimes(2);
+      expect(host.querySelector('[role="alert"]')).toBeNull();
+      await renderQuestion(null, "another-question");
+      expect(host.textContent).not.toContain("午後三時");
+      expect(pause).toHaveBeenCalled();
+      await click(labels.audio.listenAudio);
+      const pauseBeforeText = pause.mock.calls.length;
+      await click("Switch to text practice");
+      expect(pause).toHaveBeenCalledTimes(pauseBeforeText + 1);
+      expect(host.querySelector('[aria-label="Stop audio"]')).toBeNull();
+
+      let rejectOld: (reason: Error) => void = () => { throw new Error("old play did not start"); };
+      play.mockImplementationOnce(() => new Promise((_resolve, reject) => { rejectOld = reject; }));
+      await renderQuestion(null, "pending-audio");
+      await click(labels.audio.listenAudio);
+      await renderQuestion(null, "after-navigation");
+      await act(async () => rejectOld(new Error("stale playback error")));
+      expect(host.querySelector('[role="alert"]')).toBeNull();
+      expect(host.textContent).not.toContain("午後三時");
+
+      await renderQuestion(videoStimulus, "video-menu");
+      await act(async () => host.querySelector("track")?.dispatchEvent(new Event("error")));
+      expect(host.textContent).not.toContain("午後三時");
+      await click("Switch to text practice");
+      expect(host.textContent).toContain("午後三時");
+      expect(host.textContent).toContain("Text-assisted practice does not measure listening alone.");
+      await renderQuestion(null, "official-menu", "official");
+      expect(host.textContent).not.toContain("Switch to text practice");
+      expect(host.textContent).not.toContain("午後三時");
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+      vi.unstubAllGlobals();
+    }
   });
 });
