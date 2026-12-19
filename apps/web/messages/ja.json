@@ -1679,6 +1679,7 @@
     "readingAssist": {
       "sectionTitle": "問題文の読みサポート",
       "annotated": {
+        "captureDeckTitle": "BJTで見つけた単語",
         "addCardAction": "フラッシュカードに追加",
         "addCardError": "カード追加に失敗しました。再試行してください。",
         "addCardNoDeck": "追加先の有効なデッキがありません。",

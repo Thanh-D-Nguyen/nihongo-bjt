@@ -1679,6 +1679,7 @@
     "readingAssist": {
       "sectionTitle": "Hỗ trợ đọc trong câu hỏi",
       "annotated": {
+        "captureDeckTitle": "Từ vựng BJT",
         "addCardAction": "Thêm vào flashcard",
         "addCardError": "Chưa thể thêm thẻ. Vui lòng thử lại.",
         "addCardNoDeck": "Bạn chưa có deck hoạt động để thêm thẻ.",

@@ -1751,6 +1751,7 @@
     "readingAssist": {
       "sectionTitle": "Problem reading support",
       "annotated": {
+        "captureDeckTitle": "BJT vocabulary",
         "addCardAction": "Add to flashcards",
         "addCardError": "Failed to add card. Please try again.",
         "addCardNoDeck": "There are no valid decks to add to.",

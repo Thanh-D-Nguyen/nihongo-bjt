@@ -1,7 +1,7 @@
 "use client";
 
 import { ReadingAssistPopoverPanel } from "@nihongo-bjt/ui";
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type MouseEvent } from "react";
 
 import type { ReadingAssistDisplayMode } from "@nihongo-bjt/shared";
 import { learnerApiFetch } from "../../lib/learner-api";
@@ -27,6 +27,7 @@ type Labels = {
   addCardNoDeck: string;
   addCardSuccess: string;
   bottomSheetClose: string;
+  captureDeckTitle?: string;
   errorHttp: string;
   errorNetwork: string;
   errorTimeout: string;
@@ -88,11 +89,16 @@ export function AnnotatedJapaneseText({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [active, setActive] = useState<AnalyzedReadingToken | null>(null);
-  const [sheetOpen, setSheetOpen] = useState(false);
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
+  const savedTokens = useRef(new Set<string>());
+  const pendingSave = useRef(false);
   const [deckId, setDeckId] = useState<string | null>(null);
   const [deckLoadFailed, setDeckLoadFailed] = useState(false);
-  const [flashcardMessage, setFlashcardMessage] = useState<string | null>(null);
+  const [flashcardMessage, setFlashcardMessage] = useState<{ key: string; text: string } | null>(null);
   const sheetId = useId();
+  const deckRequest = useRef(0);
+  const [deckLoading, setDeckLoading] = useState(true);
   const sheetPanelRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const restoreFocusRef = useRef<HTMLElement | null>(null);
@@ -115,24 +121,31 @@ export function AnnotatedJapaneseText({
     if (!interactive) {
       return;
     }
+    const request = ++deckRequest.current;
+    setDeckLoading(true);
     try {
       const response = await learnerApiFetch(
-        `/api/flashcards/decks?userId=${encodeURIComponent(userId)}&limit=1`,
+        `/api/flashcards/decks?userId=${encodeURIComponent(userId)}&limit=80`,
         {
           method: "GET"
         }
       );
+      if (request !== deckRequest.current) return;
       if (!response.ok) {
         setDeckId(null);
         setDeckLoadFailed(true);
         return;
       }
-      const decks = (await response.json()) as Array<{ id: string }>;
-      setDeckId(decks[0]?.id ?? null);
+      const decks = (await response.json()) as Array<{ id: string; ownerUserId: string | null; status: string; visibility: string }>;
+      if (request !== deckRequest.current) return;
+      setDeckId(decks.find(deck => deck.ownerUserId === userId && deck.status === "active" && deck.visibility === "private")?.id ?? null);
       setDeckLoadFailed(false);
     } catch {
+      if (request !== deckRequest.current) return;
       setDeckId(null);
       setDeckLoadFailed(true);
+    } finally {
+      if (request === deckRequest.current) setDeckLoading(false);
     }
   }, [interactive, userId]);
 
@@ -140,7 +153,9 @@ export function AnnotatedJapaneseText({
     if (!interactive) {
       return;
     }
+    setDeckId(null);
     void loadDeck();
+    return () => { deckRequest.current += 1; };
   }, [interactive, loadDeck]);
 
   const runAnalyze = useCallback(async () => {
@@ -220,43 +235,62 @@ export function AnnotatedJapaneseText({
     void runAnalyze();
   }, [interactive, runAnalyze, text]);
 
-  const openDetails = (t: AnalyzedReadingToken) => {
-    if (!interactive) {
-      return;
-    }
-    setActive(t);
-    setFlashcardMessage(null);
-    if (isCoarsePointer) {
-      restoreFocusRef.current = document.activeElement as HTMLElement | null;
-      setSheetOpen(true);
-    }
-  };
+  const closeDetails = useCallback((restoreFocus = true) => {
+    setActive(null);
+    setHoverIndex(null);
+    const trigger = restoreFocusRef.current;
+    restoreFocusRef.current = null;
+    if (restoreFocus) trigger?.focus();
+  }, []);
+
+  useEffect(() => {
+    closeDetails(false);
+    savedTokens.current.clear();
+  }, [closeDetails, text, quizSessionId, displayMode, userId]);
+
+  const tokenKey = (token: AnalyzedReadingToken) => JSON.stringify([token.surface, token.reading]);
 
   const addTokenToFlashcard = useCallback(async (token: AnalyzedReadingToken) => {
-    if (!deckId) {
-      setFlashcardMessage(deckLoadFailed ? labels.serviceUnavailable : labels.addCardNoDeck);
+    const key = tokenKey(token);
+    if (deckLoading || pendingSave.current || savedTokens.current.has(key) || !token.lexemeId) return;
+    if (!deckId && (deckLoadFailed || !labels.captureDeckTitle)) {
+      setFlashcardMessage({ key, text: deckLoadFailed ? labels.serviceUnavailable : labels.addCardNoDeck });
       return;
     }
-
+    const deckGeneration = deckRequest.current;
+    pendingSave.current = true;
+    setSaving(true);
+    setFlashcardMessage(null);
     try {
-      const response = await learnerApiFetch("/api/reading-assist/flashcard", {
-        body: JSON.stringify({
-          backText: token.shortMeaningVi ?? token.basicForm,
-          deckId,
-          frontText: token.surface,
-          reading: token.reading,
-          userId
-        }),
-        headers: { "content-type": "application/json" },
-        method: "POST"
-      });
-
+      const hidden = examTimed || token.meaningHidden;
+      const card = {
+        backText: (hidden ? null : token.shortMeaningVi) || token.basicForm || token.surface,
+        frontText: token.surface,
+        reading: token.reading
+      };
+      // Creating a first deck and its initial card is one server transaction.
+      const response = await learnerApiFetch(
+        deckId ? "/api/flashcards/cards/from-content" : "/api/flashcards/decks",
+        {
+          body: JSON.stringify(deckId
+            ? { ...card, deckId, sourceId: token.lexemeId, sourceType: "lexeme" }
+            : { titleVi: labels.captureDeckTitle, visibility: "private", cards: [card] }),
+          headers: { "content-type": "application/json" },
+          method: "POST"
+        }
+      );
+      if (deckGeneration !== deckRequest.current) return;
       if (!response.ok) {
-        setFlashcardMessage(labels.addCardError);
+        setFlashcardMessage({ key, text: labels.addCardError });
         return;
       }
-
-      setFlashcardMessage(labels.addCardSuccess);
+      if (!deckId) {
+        const deck = (await response.json()) as { id: string };
+        if (deckGeneration !== deckRequest.current) return;
+        setDeckId(deck.id);
+      }
+      savedTokens.current.add(key);
+      setFlashcardMessage({ key, text: labels.addCardSuccess });
       if (textHash) {
         void learnerApiFetch(analyticsPath, {
           body: JSON.stringify({
@@ -268,41 +302,33 @@ export function AnnotatedJapaneseText({
           }),
           headers: { "content-type": "application/json" },
           method: "POST"
-        });
+        }).catch(() => undefined);
       }
     } catch {
-      setFlashcardMessage(labels.addCardError);
+      if (deckGeneration === deckRequest.current) setFlashcardMessage({ key, text: labels.addCardError });
+    } finally {
+      pendingSave.current = false;
+      setSaving(false);
     }
-  }, [analyticsPath, deckId, deckLoadFailed, labels.addCardError, labels.addCardNoDeck, labels.addCardSuccess, labels.serviceUnavailable, sessionId, textHash, userId]);
+  }, [analyticsPath, deckId, deckLoadFailed, deckLoading, examTimed, labels.addCardError, labels.addCardNoDeck, labels.addCardSuccess, labels.captureDeckTitle, labels.serviceUnavailable, sessionId, textHash, userId]);
 
   useEffect(() => {
-    if (!sheetOpen || !sheetPanelRef.current) {
-      if (!sheetOpen) {
-        restoreFocusRef.current?.focus();
-      }
-      return;
-    }
-
-    closeButtonRef.current?.focus();
-
+    if (!active) return;
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.target instanceof Node && !sheetPanelRef.current?.contains(event.target) &&
+        !restoreFocusRef.current?.contains(event.target)) closeDetails(isCoarsePointer);
+    };
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!sheetPanelRef.current) {
-        return;
-      }
-      if (event.key === "Escape") {
+      if (event.key === "Escape" && !event.defaultPrevented) {
         event.preventDefault();
-        setSheetOpen(false);
+        closeDetails();
         return;
       }
-      if (event.key !== "Tab") {
-        return;
-      }
-      const focusable = sheetPanelRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+      if (event.key !== "Tab" || !isCoarsePointer) return;
+      const focusable = sheetPanelRef.current?.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
       );
-      if (focusable.length === 0) {
-        return;
-      }
+      if (!focusable?.length) return;
       const first = focusable[0];
       const last = focusable[focusable.length - 1];
       if (event.shiftKey && document.activeElement === first) {
@@ -313,10 +339,14 @@ export function AnnotatedJapaneseText({
         first.focus();
       }
     };
-
+    closeButtonRef.current?.focus();
+    document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
-  }, [sheetOpen]);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [active, closeDetails, isCoarsePointer]);
 
   const trackOpen = (t: AnalyzedReadingToken) => {
     if (!textHash || !interactive) {
@@ -388,6 +418,44 @@ export function AnnotatedJapaneseText({
     );
   }
 
+  const details = (token: AnalyzedReadingToken) => (
+    <>
+      {token.reading ? (
+        <span className="annotated-ja__tip-line"><strong>{labels.furiganaLabel}</strong> {token.reading}</span>
+      ) : null}
+      {!examTimed && !token.meaningHidden && token.shortMeaningVi ? (
+        <span className="annotated-ja__tip-line"><strong>{labels.meaningLabel}</strong> {token.shortMeaningVi}</span>
+      ) : null}
+      {token.lexemeId ? <span className="annotated-ja__tip-line muted">{labels.lexemeLine}</span> : null}
+      <span className="annotated-ja__tip-line muted">{labels.posLabel} {token.partOfSpeech}</span>
+    </>
+  );
+  const renderPanel = (token: AnalyzedReadingToken) => {
+    const saved = savedTokens.current.has(tokenKey(token));
+    return (
+      <div ref={sheetPanelRef}>
+        <div className="annotated-ja__sheet-header gap-2">
+          <span className="jp-text-lg" id={sheetId + "-title"}>{token.surface}</span>
+          <button className="secondary-button" onClick={() => closeDetails()} ref={closeButtonRef} type="button">
+            {labels.bottomSheetClose}
+          </button>
+        </div>
+        {details(token)}
+        {token.lexemeId ? (
+          <button
+            className="mt-2 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm font-medium text-ink disabled:opacity-60"
+            disabled={deckLoading || saving || saved}
+            onClick={() => void addTokenToFlashcard(token)}
+            type="button"
+          >
+            {saved ? labels.addCardSuccess : labels.addCardAction}
+          </button>
+        ) : null}
+        {flashcardMessage?.key === tokenKey(token) ? <p className="mt-2 text-sm text-muted" role="status">{flashcardMessage.text}</p> : null}
+      </div>
+    );
+  };
+
   return (
     <div className="annotated-ja" lang="ja">
       {deckLoadFailed ? (
@@ -403,166 +471,71 @@ export function AnnotatedJapaneseText({
         </div>
       ) : null}
       <div className="jp-text" style={loading ? { opacity: 0.6 } : undefined}>
-        {tokens.map((t) => {
-          const key = `t-${t.start}-${t.end}`;
-          const useRuby = ruby && t.reading.length > 0;
-          const el = useRuby ? (
-            <ruby key={key}>
-              {interactive ? (
-                <button
-                  className="annotated-ja__token"
-                  onClick={() => {
-                    openDetails(t);
-                    trackOpen(t);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openDetails(t);
-                      trackOpen(t);
-                    }
-                  }}
-                  onMouseEnter={() => {
-                    if (interactive && !isCoarsePointer) {
-                      setActive(t);
-                      setSheetOpen(false);
-                    }
-                  }}
-                  type="button"
-                >
-                  {t.surface}
-                </button>
-              ) : (
-                t.surface
-              )}
-              <rt>{t.reading}</rt>
-            </ruby>
-          ) : (
-            <span key={key} className="annotated-ja__token-wrap">
-              {interactive ? (
-                <button
-                  className="annotated-ja__token"
-                  onClick={() => {
-                    openDetails(t);
-                    trackOpen(t);
-                  }}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      openDetails(t);
-                      trackOpen(t);
-                    }
-                  }}
-                  onMouseEnter={() => {
-                    if (!isCoarsePointer) {
-                      setActive(t);
-                      setSheetOpen(false);
-                    }
-                  }}
-                  type="button"
-                >
-                  {t.surface}
-                </button>
-              ) : (
-                t.surface
-              )}
-              {!isCoarsePointer && interactive && active?.index === t.index ? (
+        {tokens.map((token) => {
+          const expanded = active?.index === token.index;
+          const openDetails = (event: MouseEvent<HTMLButtonElement>) => {
+            if (expanded) {
+              closeDetails();
+              return;
+            }
+            restoreFocusRef.current = event.currentTarget;
+            setActive(token);
+            setHoverIndex(null);
+            setFlashcardMessage(null);
+            trackOpen(token);
+          };
+          return (
+            <span
+              key={`t-${token.start}-${token.end}`}
+              className="annotated-ja__token-wrap"
+              onMouseLeave={() => setHoverIndex(previous => previous === token.index ? null : previous)}
+            >
+              <button
+                aria-controls={expanded ? sheetId : undefined}
+                aria-expanded={expanded}
+                aria-haspopup="dialog"
+                className="annotated-ja__token"
+                onClick={openDetails}
+                onMouseEnter={() => {
+                  if (!isCoarsePointer && !active) setHoverIndex(token.index);
+                }}
+                type="button"
+              >
+                {ruby && token.reading ? <ruby>{token.surface}<rt>{token.reading}</rt></ruby> : token.surface}
+              </button>
+              {!isCoarsePointer && expanded ? (
                 <ReadingAssistPopoverPanel
-                  aria-live="polite"
+                  aria-labelledby={sheetId + "-title"}
                   className="absolute left-0 top-full z-20 mt-1 min-w-[12rem] max-w-[280px]"
+                  id={sheetId}
+                  role="dialog"
+                >
+                  {renderPanel(token)}
+                </ReadingAssistPopoverPanel>
+              ) : null}
+              {!isCoarsePointer && !active && hoverIndex === token.index ? (
+                <ReadingAssistPopoverPanel
+                  className="pointer-events-none absolute left-0 top-full z-20 mt-1 min-w-[12rem] max-w-[280px]"
                   role="tooltip"
                 >
-                  {t.reading ? (
-                    <span className="annotated-ja__tip-line block">
-                      <strong>{labels.furiganaLabel}</strong> {t.reading}
-                    </span>
-                  ) : null}
-                  {t.meaningHidden ? null : t.shortMeaningVi ? (
-                    <span className="annotated-ja__tip-line block">
-                      <strong>{labels.meaningLabel}</strong> {t.shortMeaningVi}
-                    </span>
-                  ) : null}
-                  {t.lexemeId ? (
-                    <span className="annotated-ja__tip-line muted block">{labels.lexemeLine}</span>
-                  ) : null}
-                  <span className="annotated-ja__tip-line muted block">
-                    {labels.posLabel} {t.partOfSpeech}
-                  </span>
-                  <button
-                    className="mt-2 rounded-lg border border-ink/15 bg-surface px-2 py-1 text-xs font-medium text-ink"
-                    onClick={() => void addTokenToFlashcard(t)}
-                    type="button"
-                  >
-                    {labels.addCardAction}
-                  </button>
-                  {flashcardMessage ? (
-                    <span className="annotated-ja__tip-line block text-xs text-muted" role="status">
-                      {flashcardMessage}
-                    </span>
-                  ) : null}
+                  {details(token)}
                 </ReadingAssistPopoverPanel>
               ) : null}
             </span>
           );
-          return el;
         })}
       </div>
 
-      {isCoarsePointer && sheetOpen && active && interactive ? (
-        <div
-          aria-modal="true"
-          className="annotated-ja__sheet"
-          id={sheetId}
-          onClick={() => setSheetOpen(false)}
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              setSheetOpen(false);
-            }
-          }}
-          role="dialog"
-        >
+      {isCoarsePointer && active ? (
+        <div className="annotated-ja__sheet" role="presentation">
           <div
+            aria-labelledby={sheetId + "-title"}
+            aria-modal="true"
             className="annotated-ja__sheet-panel"
-            onClick={(e) => e.stopPropagation()}
-            onKeyDown={(e) => e.stopPropagation()}
-            ref={sheetPanelRef}
+            id={sheetId}
+            role="dialog"
           >
-            <div className="annotated-ja__sheet-header">
-              <span className="jp-text-lg">{active.surface}</span>
-              <button
-                className="secondary-button"
-                onClick={() => setSheetOpen(false)}
-                ref={closeButtonRef}
-                type="button"
-              >
-                {labels.bottomSheetClose}
-              </button>
-            </div>
-            {active.reading ? (
-              <p>
-                <strong>{labels.furiganaLabel}</strong> {active.reading}
-              </p>
-            ) : null}
-            {active.meaningHidden ? null : active.shortMeaningVi ? (
-              <p>
-                <strong>{labels.meaningLabel}</strong> {active.shortMeaningVi}
-              </p>
-            ) : null}
-            <p className="muted">
-              {labels.posLabel} {active.partOfSpeech}
-            </p>
-            <button
-              className="mt-3 rounded-lg border border-ink/15 bg-surface px-3 py-2 text-sm font-medium text-ink"
-              onClick={() => void addTokenToFlashcard(active)}
-              type="button"
-            >
-              {labels.addCardAction}
-            </button>
-            {flashcardMessage ? (
-              <p className="mt-2 text-sm text-muted" role="status">
-                {flashcardMessage}
-              </p>
-            ) : null}
+            {renderPanel(active)}
           </div>
         </div>
       ) : null}

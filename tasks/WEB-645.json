@@ -1,0 +1,248 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-645",
+  "title": "Fix BJT reading-assist popover and flashcard capture",
+  "start_head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "BJT reading-assist dismisses on desktop and touch; quiz vocabulary saves to an owned private flashcard deck without exposing timed meanings."
+      }
+    ],
+    "expected_behavior": "Both display modes open and dismiss on mouse, keyboard or touch and save dictionary words to a private learner deck via the mounted Go endpoint.",
+    "observed_behavior": "Ruby annotation hides the action panel, desktop tooltip cannot be dismissed, and saving calls a nonexistent legacy route.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx",
+      "test": "AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog",
+      "expect": "WEB645 desktop ruby click must open a dismissible dialog"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T07:31:46.801Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T07:33:33.528Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-19T07:34:19.528Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T07:36:12.451Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-19T07:36:53.557Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-19T07:46:40.089Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T07:46:53.110Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T07:34:26.860Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "vitest wrote no report for apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx (config error?): [WARN] Unsupported engine: wanted: {\"node\":\"24.16.0\"} (current: {\"node\":\"v24.24.0\",\"pnpm\":\"11.25.0\"}) Scope: all 7 workspace projects [ERR_PNPM_UNSAFE_MODULES_DIR] Refusing to remove the modules directory at \"/workspace/scratch/e33cf3ff4b31/popover-fix/node_modules\" beca…",
+      "expects": {
+        "vitest:apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx::AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog": "WEB645 desktop ruby click must open a dismissible dialog"
+      },
+      "fingerprint": "3f360b2328e0538c1ae4e8ad6dbbf830f2b97d4a4106750363808398f75be74c"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T07:34:55.244Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "vitest wrote no report for apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx (config error?): [WARN] Unsupported engine: wanted: {\"node\":\"24.16.0\"} (current: {\"node\":\"v24.24.0\",\"pnpm\":\"11.25.0\"}) Scope: all 7 workspace projects [ERR_PNPM_UNSAFE_MODULES_DIR] Refusing to remove the modules directory at \"/workspace/scratch/e33cf3ff4b31/popover-fix/node_modules\" beca…",
+      "expects": {
+        "vitest:apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx::AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog": "WEB645 desktop ruby click must open a dismissible dialog"
+      },
+      "fingerprint": "3f360b2328e0538c1ae4e8ad6dbbf830f2b97d4a4106750363808398f75be74c"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T07:36:12.121Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx::AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog",
+          "outcome": "FAIL",
+          "excerpt": "WEB645 desktop ruby click must open a dismissible dialog: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx::AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog": "WEB645 desktop ruby click must open a dismissible dialog"
+      },
+      "fingerprint": "244e084d449e94cc22be1dad87331a3424abe0dc244da31569abddb902dd8db2"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T07:36:53.354Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx::AnnotatedJapaneseText a11y and network behavior > saves a timed ruby token through the live API contract and dismisses the desktop dialog",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-19T07:38:59.359Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 2,
+      "result": "TOOL_FAILURE",
+      "accounting": null,
+      "message": "ESLint did not produce a report (/tmp/frontend-debt-v7pkg9/eslint.json)",
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-19T07:40:05.967Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 2,
+      "result": "TOOL_FAILURE",
+      "accounting": null,
+      "message": "ESLint did not produce a report (/tmp/frontend-debt-rf26vY/eslint.json)",
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-19T07:40:42.893Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 2,
+      "result": "TOOL_FAILURE",
+      "accounting": null,
+      "message": "ESLint did not produce a report (/tmp/frontend-debt-f2hNpj/eslint.json)",
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-19T07:41:32.851Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 2,
+      "result": "TOOL_FAILURE",
+      "accounting": null,
+      "message": "ESLint did not produce a report (/tmp/frontend-debt-xvGrL3/eslint.json)",
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-19T07:46:39.784Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 976,
+        "executed": 976,
+        "passed": 976,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T07:46:53.099Z",
+    "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+    "fingerprint": "ecc11eaf2a0f94a1bc4482faff5acc2d78a53bdd7331ec252d6df145286ec9f0",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "32d0968321c4b7849daf569b5e093c7c095f52fa",
+      "apps/web/components/reading-assist/annotated-japanese-text.a11y-and-network.test.tsx": "914dd7947f504b88ba21e895628338c4547af16c",
+      "apps/web/components/reading-assist/annotated-japanese-text.tsx": "83b701736e6d59802409c560c453b273d80466fc",
+      "apps/web/messages/en.json": "ad1f931ca78b8d945511be5439a9a7522bcd392e",
+      "apps/web/messages/ja.json": "e9039663e930ff807dd6ed07ccc6975012a67459",
+      "apps/web/messages/vi.json": "a089a8b6be8b3ebfc558e90a024beb80a06a3920"
+    }
+  }
+}

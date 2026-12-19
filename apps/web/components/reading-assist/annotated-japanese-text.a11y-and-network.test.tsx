@@ -58,7 +58,7 @@ describe("AnnotatedJapaneseText a11y and network behavior", () => {
     vi.useRealTimers();
   });
 
-  it("supports Enter open, Escape close, and focus restore in bottom sheet", async () => {
+  it("supports tap open, Escape close, and focus restore in bottom sheet", async () => {
     learnerApiFetchMock.mockImplementation((path: string) => {
       if (path.startsWith("/api/flashcards/decks")) {
         return Promise.resolve(jsonResponse([{ id: "deck-1" }]));
@@ -105,7 +105,7 @@ describe("AnnotatedJapaneseText a11y and network behavior", () => {
     });
 
     expect(learnerApiFetchMock).toHaveBeenCalledWith(
-      "/api/flashcards/decks?userId=11111111-1111-4111-8111-111111111111&limit=1",
+      "/api/flashcards/decks?userId=11111111-1111-4111-8111-111111111111&limit=80",
       { method: "GET" }
     );
 
@@ -118,12 +118,7 @@ describe("AnnotatedJapaneseText a11y and network behavior", () => {
     tokenButton.focus();
 
     await act(async () => {
-      tokenButton.dispatchEvent(
-        new KeyboardEvent("keydown", {
-          bubbles: true,
-          key: "Enter"
-        })
-      );
+      tokenButton.click();
     });
 
     expect(container.querySelector('[role="dialog"]')).toBeTruthy();
@@ -302,4 +297,119 @@ describe("AnnotatedJapaneseText a11y and network behavior", () => {
     root.unmount();
     container.remove();
   });
+  it("saves a timed ruby token through the live API contract and dismisses the desktop dialog", async () => {
+    vi.mocked(window.matchMedia).mockReturnValue({
+      matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn()
+    } as unknown as MediaQueryList);
+    const userId = "11111111-1111-4111-8111-111111111111";
+    learnerApiFetchMock.mockImplementation((path: string, options?: RequestInit) => {
+      if (path.startsWith("/api/flashcards/decks")) return Promise.resolve(jsonResponse([
+        { id: "foreign", ownerUserId: "someone-else", status: "active", visibility: "public" },
+        { id: "owned", ownerUserId: userId, status: "active", visibility: "private" }
+      ]));
+      if (path === "/api/reading-assist/analyze") return Promise.resolve(jsonResponse({
+        normalized: "確認",
+        textHash: "hash",
+        tokens: [{
+          basicForm: "確認", end: 2, index: 0, lexemeId: "lexeme", meaningHidden: true,
+          partOfSpeech: "noun", reading: "かくにん", shortMeaningVi: "must stay hidden", start: 0, surface: "確認"
+        }]
+      }));
+      if (path === "/api/flashcards/cards/from-content" && options?.method === "POST") {
+        return Promise.resolve(jsonResponse({ variantId: "card" }));
+      }
+      return Promise.resolve(jsonResponse({}, path === "/api/reading-assist/analytics"));
+    });
+
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => root.render(<AnnotatedJapaneseText
+        analyticsPath="/api/reading-assist/analytics"
+        analyzePath="/api/reading-assist/analyze"
+        displayMode="full_furigana"
+        labels={labels}
+        quizSessionId="quiz-id"
+        text="確認"
+        userId={userId}
+      />));
+      const token = host.querySelector<HTMLButtonElement>("button.annotated-ja__token")!;
+      await act(async () => token.click());
+      const dialog = host.querySelector('[role=dialog]');
+      expect(dialog, "WEB645 desktop ruby click must open a dismissible dialog").not.toBeNull();
+      expect(dialog?.textContent).not.toContain("must stay hidden");
+      const add = [...dialog!.querySelectorAll("button")].find(button => button.textContent === "Add")!;
+      await act(async () => add.click());
+      const capture = learnerApiFetchMock.mock.calls.find(call => call[0] === "/api/flashcards/cards/from-content");
+      expect(JSON.parse(capture?.[1].body)).toEqual({
+        backText: "確認", deckId: "owned", frontText: "確認", reading: "かくにん", sourceId: "lexeme", sourceType: "lexeme"
+      });
+      expect(add.disabled).toBe(true);
+      expect(dialog!.querySelector('[role=status]')?.textContent).toBe("Added");
+      const close = [...dialog!.querySelectorAll("button")].find(button => button.textContent === "Close")!;
+      await act(async () => close.click());
+      expect(host.querySelector('[role=dialog]')).toBeNull();
+      expect(document.activeElement).toBe(token);
+      await act(async () => token.click());
+      await act(async () => document.body.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
+      expect(host.querySelector('[role=dialog]')).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+    }
+  });
+
+  it("creates one private BJT deck with its first card after the learner taps Add", async () => {
+    const userId = "11111111-1111-4111-8111-111111111111";
+    const token = { basicForm: "確認", end: 2, index: 0, lexemeId: "lexeme", partOfSpeech: "noun",
+      reading: "かくにん", shortMeaningVi: "xác nhận", start: 0, surface: "確認" };
+    let completeCreate: (response: Response) => void = () => {};
+    learnerApiFetchMock.mockImplementation((path: string, options?: RequestInit) => {
+      if (path.startsWith("/api/flashcards/decks?")) return Promise.resolve(jsonResponse([
+        { id: "foreign", ownerUserId: "another-learner", status: "active", visibility: "public" }
+      ]));
+      if (path === "/api/reading-assist/analyze") return Promise.resolve(jsonResponse({
+        normalized: "確認", textHash: "hash", tokens: [token]
+      }));
+      if (path === "/api/flashcards/decks" && options?.method === "POST") {
+        return new Promise<Response>(resolve => { completeCreate = resolve; });
+      }
+      return Promise.resolve(jsonResponse({}));
+    });
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    try {
+      await act(async () => root.render(<AnnotatedJapaneseText
+        analyticsPath="/api/reading-assist/analytics"
+        analyzePath="/api/reading-assist/analyze"
+        displayMode="hover"
+        labels={{ ...labels, captureDeckTitle: "Từ vựng BJT" }}
+        quizSessionId="quiz-id"
+        text="確認"
+        userId={userId}
+      />));
+      const trigger = host.querySelector<HTMLButtonElement>("button.annotated-ja__token")!;
+      await act(async () => trigger.click());
+      const dialog = host.querySelector('[role=dialog]')!;
+      const add = [...dialog.querySelectorAll("button")].find(button => button.textContent === "Add")!;
+      expect(learnerApiFetchMock.mock.calls.some(call => call[1]?.method === "POST" && call[0] === "/api/flashcards/decks")).toBe(false);
+      await act(async () => { add.click(); add.click(); });
+      const writes = learnerApiFetchMock.mock.calls.filter(call => call[0] === "/api/flashcards/decks");
+      expect(writes).toHaveLength(1);
+      expect(JSON.parse(writes[0][1].body)).toEqual({
+        titleVi: "Từ vựng BJT", visibility: "private", cards: [
+          { frontText: "確認", backText: "xác nhận", reading: "かくにん" }
+        ]
+      });
+      await act(async () => completeCreate(jsonResponse({ id: "new-deck" })));
+      expect(dialog.querySelector('[role=status]')?.textContent).toBe("Added");
+      expect(add.disabled).toBe(true);
+    } finally {
+      await act(async () => root.unmount());
+      host.remove();
+    }
+  });
+
 });

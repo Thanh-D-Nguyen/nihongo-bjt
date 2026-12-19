@@ -347,6 +347,7 @@ export interface QuizLabels {
       addCardNoDeck: string;
       addCardSuccess: string;
       bottomSheetClose: string;
+      captureDeckTitle?: string;
       errorHttp: string;
       errorNetwork: string;
       errorTimeout: string;
@@ -2001,6 +2002,7 @@ export function QuizQuestionPanel({
           readingAssistMode &&
           readingAssistMode !== "off" ? (
             <AnnotatedJapaneseText
+              key={question.question.id}
               analyzePath="/api/reading-assist/analyze"
               analyticsPath="/api/reading-assist/analytics"
               displayMode={readingAssistMode}
