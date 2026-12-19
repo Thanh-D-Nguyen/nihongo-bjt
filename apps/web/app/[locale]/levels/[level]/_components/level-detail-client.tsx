@@ -560,6 +560,7 @@ function KanjiGrid({ items, locale }: { items: unknown[]; locale: string }) {
   const rows = items as Array<{
     id: string;
     character: string;
+    glossVi?: string | null;
     meaningVi: string | null;
     onyomi: string | null;
   }>;
@@ -572,7 +573,9 @@ function KanjiGrid({ items, locale }: { items: unknown[]; locale: string }) {
           key={r.id}
         >
           <span className="text-2xl font-bold text-[#111827]">{r.character}</span>
-          <span className="mt-0.5 truncate text-[10px] text-[#6B7280]">{r.meaningVi}</span>
+          <span className="mt-0.5 max-w-full truncate text-[10px] text-[#6B7280]" title={r.meaningVi ?? undefined}>
+            {r.glossVi ?? r.meaningVi}
+          </span>
         </Link>
       ))}
     </div>

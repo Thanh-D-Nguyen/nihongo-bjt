@@ -24,7 +24,7 @@ SELECT
   'kanji'::text,
   k.character,
   concat_ws(' / ', k.onyomi, k.kunyomi) AS reading,
-  k.meaning_vi
+  concat_ws('; ', k.meaning_vi, k.gloss_vi)
 FROM content.kanji k
 WHERE k.status = 'active'
 UNION ALL

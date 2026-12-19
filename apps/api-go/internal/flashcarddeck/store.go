@@ -1193,7 +1193,9 @@ func (s *Store) PreviewGenerateCount(ctx context.Context, input GenerateDeckInpu
 		WHERE g.status='active' AND ($1::text[] IS NULL OR 'grammar'=ANY($1))
 			AND ($2::text[] IS NULL OR string_to_array(g.jlpt_level,',') && $2)
 		UNION ALL
-		SELECT 'kanji', k.id, k.character, COALESCE(k.meaning_vi,''), COALESCE(NULLIF(k.onyomi,''),k.kunyomi,'')
+		SELECT 'kanji', k.id, k.character, concat_ws('; ', NULLIF(k.meaning_vi,''), NULLIF(k.gloss_vi,'')),
+			CASE WHEN NULLIF(k.onyomi,'') IS NOT NULL AND NULLIF(k.kunyomi,'') IS NOT NULL THEN k.onyomi || ' / ' || k.kunyomi
+				ELSE COALESCE(NULLIF(k.onyomi,''),k.kunyomi,'') END
 		FROM content.kanji k
 		WHERE k.status='active' AND ($1::text[] IS NULL OR 'kanji'=ANY($1))
 			AND ($3::int[] IS NULL OR k.level=ANY($3))
@@ -1275,7 +1277,9 @@ func (s *Store) GenerateDeck(ctx context.Context, input GenerateDeckInput) (*Dec
 		WHERE g.status='active' AND ($1::text[] IS NULL OR 'grammar'=ANY($1))
 			AND ($2::text[] IS NULL OR string_to_array(g.jlpt_level,',') && $2)
 		UNION ALL
-		SELECT 'kanji', k.id, k.character, COALESCE(k.meaning_vi,''), COALESCE(NULLIF(k.onyomi,''),k.kunyomi,'')
+		SELECT 'kanji', k.id, k.character, concat_ws('; ', NULLIF(k.meaning_vi,''), NULLIF(k.gloss_vi,'')),
+			CASE WHEN NULLIF(k.onyomi,'') IS NOT NULL AND NULLIF(k.kunyomi,'') IS NOT NULL THEN k.onyomi || ' / ' || k.kunyomi
+				ELSE COALESCE(NULLIF(k.onyomi,''),k.kunyomi,'') END
 		FROM content.kanji k
 		WHERE k.status='active' AND ($1::text[] IS NULL OR 'kanji'=ANY($1))
 			AND ($3::int[] IS NULL OR k.level=ANY($3))

@@ -1,0 +1,901 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-499",
+  "title": "Seeds: match the public deck, BJT exam and short exam data fixes",
+  "start_head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The seed scripts still hold the data that caused reports #85/#86 and the public-deck problems: the BJT learning deck cards are seeded with status 'published' and made-up Unsplash image links, the workplace decks use ○ which the publication filter rejects, the practice and short exams make the correct option usually the longest, the J4 train question gives two equal times, and J5/J4 short exams reuse J1 keigo questions. Re-running a seed would bring the old data back.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The learning seed creates the BJT vocabulary and keigo cards as active with no image asset or primary_image link, and the deck descriptions no longer promise images; the workplace deck seeds write 〇 instead of ○."
+      },
+      {
+        "id": "AC2",
+        "text": "In every practice exam seed (J5 to J1+) the correct option is strictly the longest in at most 25% of questions; the J4 train question says 各駅だと45分; the shared short-exam seed options and explanations match migration 20261219130000."
+      },
+      {
+        "id": "AC3",
+        "text": "seed-bjt-assessment uses the new 21-question J5 and J4 short exams (bjt-short-exam-questions.ts, same questions as the migration) and keeps the shared set for J3 to J1+."
+      }
+    ],
+    "expected_behavior": "Running the seeds on an empty database gives the same content as production after this pull request's migrations.",
+    "observed_behavior": "Running the seeds re-creates hidden cards, withdrawn decks and the old exam options.",
+    "rollback_plan": "Revert the commit; the seeds only upsert, so no data is removed. Production content is set by the migrations, not by these seeds."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt/seed-content-quality.test.ts",
+      "test": "BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+      "expect": "J5: 36/80"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt/seed-content-quality.test.ts",
+      "test": "BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+      "expect": "各駅だと45分"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt/seed-content-quality.test.ts",
+      "test": "BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+      "expect": "to contain 'from \"./bjt-assessment"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt/seed-content-quality.test.ts",
+      "test": "Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+      "expect": "Mỗi thẻ có hình"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt/seed-content-quality.test.ts",
+      "test": "Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+      "expect": "○"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T09:40:14.919Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T09:40:15.188Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-19T09:40:15.420Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T09:40:33.442Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-19T09:40:37.299Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T09:41:11.525Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T09:42:30.137Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T09:55:08.166Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T09:55:13.367Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-19T13:12:23.501Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T13:12:25.556Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T09:40:33.105Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T09:40:34.985Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T09:40:36.933Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "Cannot find module '/database/scripts/seeds/bjt/bjt-short-exam-questions.js' imported from /home/claude/nihongo-bjt/database/scripts/seeds/bjt/seed-content-quality.test.ts",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "bjt-short-exam-questions"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T09:40:38.971Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "Cannot find module '/database/scripts/seeds/bjt/bjt-short-exam-questions.js' imported from /home/claude/nihongo-bjt/database/scripts/seeds/bjt/seed-content-quality.test.ts",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "bjt-short-exam-questions",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-19T09:40:40.875Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "Cannot find module '/database/scripts/seeds/bjt/bjt-short-exam-questions.js' imported from /home/claude/nihongo-bjt/database/scripts/seeds/bjt/seed-content-quality.test.ts",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "bjt-short-exam-questions",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-19T09:40:47.955Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "Cannot find module '/database/scripts/seeds/bjt/bjt-short-exam-questions.js' imported from /home/claude/nihongo-bjt/database/scripts/seeds/bjt/seed-content-quality.test.ts",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "bjt-short-exam-questions",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "b96e13fb742f81ec075a04ed19acad2e6e18fe918ddf7a280182030e39f2fcbc"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-19T09:40:56.719Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'shortExamQuestionsFor(level, sectionC…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"shortExamQuestionsFor(level, sectionCode)\""
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "shortExamQuestionsFor(level, sectionCode)",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "571cccca8eb994ac016cf9869e11d3765f4a28717532e2aa2c3586ad8b81b21e"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-19T09:41:03.436Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'shortExamQuestionsFor(level, sectionC…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"shortExamQuestionsFor(level, sectionCode)\""
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "shortExamQuestionsFor(level, sectionCode)",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "571cccca8eb994ac016cf9869e11d3765f4a28717532e2aa2c3586ad8b81b21e"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-19T09:41:11.202Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'shortExamQuestionsFor(level, sectionC…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "to contain 'shortExamQuestionsFor",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "571cccca8eb994ac016cf9869e11d3765f4a28717532e2aa2c3586ad8b81b21e"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-19T09:41:13.025Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'shortExamQuestionsFor(level, sectionC…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "to contain 'shortExamQuestionsFor",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "571cccca8eb994ac016cf9869e11d3765f4a28717532e2aa2c3586ad8b81b21e"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-19T09:41:14.832Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'shortExamQuestionsFor(level, sectionC…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "to contain 'shortExamQuestionsFor",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "571cccca8eb994ac016cf9869e11d3765f4a28717532e2aa2c3586ad8b81b21e"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-19T09:42:28.792Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a32ff1763d72d1e2ba45dbae27231436ec704958bc003b67634031e0c3c928d2"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-19T09:50:27.320Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2e43e90d69e8f6843a33f0d7cb79c149036c03f0e62c9806007425bf8ffb8730"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-19T09:55:06.738Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 11,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "FAIL",
+          "excerpt": "J5: 36/80: expected 0.45 to be less than or equal to 0.25",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "FAIL",
+          "excerpt": "expected '電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行…' to contain '各駅だと45分'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * BJT Assessment + Battle Seed …' to contain 'from \"./bjt-assessment-question-bank.…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "FAIL",
+          "excerpt": "expected '/**\\n * Learning & Practice Seed Scri…' not to contain 'Mỗi thẻ có hình'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "FAIL",
+          "excerpt": "content/seed-flashcard-decks-workplace.ts: expected '/**\\n * Seed 10 public flashcard deck…' not to contain '○'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams": "J5: 36/80",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option": "各駅だと45分",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only": "to contain 'from \"./bjt-assessment",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links": "Mỗi thẻ có hình",
+        "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts": "○"
+      },
+      "fingerprint": "82048d9796de3dc07342f8ab948d493a832deb847fdf328b96d9b40bbc52c236"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-19T09:55:11.990Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt/seed-content-quality.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > does not let the longest option give away the answer in the practice exams",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > gives the J4 train question one fastest option",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::BJT seed content quality (reports #85, #86) > uses level-fit short exams for J5 and J4 only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > seeds the BJT vocabulary and keigo cards as active, without made-up image links",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt/seed-content-quality.test.ts::Public deck seeds (kiokoto.com public decks) > writes the placeholder in workplace cards with 〇, which the publication filter accepts",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "82048d9796de3dc07342f8ab948d493a832deb847fdf328b96d9b40bbc52c236"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-19T13:12:21.745Z",
+      "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a5d2341b0590bda6e",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "06a1c185d3dde50c3e120650088c21c44ed83047a24b7ae864b5fe818fb714b3",
+      "attested": true,
+      "fingerprint": "82048d9796de3dc07342f8ab948d493a832deb847fdf328b96d9b40bbc52c236"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T13:12:25.547Z",
+    "head": "e057d11eb51f39a7a5976e9999dd5bbc005c50f4",
+    "fingerprint": "82048d9796de3dc07342f8ab948d493a832deb847fdf328b96d9b40bbc52c236",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt/bjt-assessment-question-bank.ts": "cef3107f20106b265c98c45977d6b75f858aab2e",
+      "database/scripts/seeds/bjt/bjt-questions/j1.ts": "55d96f66c45a1130be582ace1f7f19935b560718",
+      "database/scripts/seeds/bjt/bjt-questions/j1plus.ts": "ae26c50f5c6f96f1b026904b53b0e38afd7faa33",
+      "database/scripts/seeds/bjt/bjt-questions/j2.ts": "6da49bb9253cde435ee7c93c6b92fe234c35f05e",
+      "database/scripts/seeds/bjt/bjt-questions/j3.ts": "56d6fb488c5d91357982620cac2e21100bbbbf21",
+      "database/scripts/seeds/bjt/bjt-questions/j4.ts": "077e3da3d471f09b00f35945eee74d6778f37f31",
+      "database/scripts/seeds/bjt/bjt-questions/j5.ts": "c713c04d7e1d32b2bff73f00ca9b41716c92dc03",
+      "database/scripts/seeds/bjt/bjt-short-exam-questions.ts": "8af41700ce4294b92bfcec8e23ccbdf4ebbce5ee",
+      "database/scripts/seeds/bjt/seed-bjt-assessment.ts": "2f43a54cbccdc2671707f19a00c8542a1e8a9dd5",
+      "database/scripts/seeds/bjt/seed-content-quality.test.ts": "b8ab548f7bc183fb74b2d8516913162ac07df6a1",
+      "database/scripts/seeds/content/seed-flashcard-decks-workplace.ts": "9574f09a5bc156aba293af3a6fccab691c8f2625",
+      "database/scripts/seeds/learning/seed-learning-practice.ts": "c25ac90aa52a5f3ca7e31fb4af94e3fb2ebfe70a"
+    }
+  }
+}
