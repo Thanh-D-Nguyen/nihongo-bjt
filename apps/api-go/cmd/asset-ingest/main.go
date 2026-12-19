@@ -53,16 +53,21 @@ func main() {
 	exampleMissing := flag.String("example-missing", "", "comma-separated reviewed example source keys absent from the active index")
 	includeFlagged := flag.Bool("include-flagged", false, "include FLAGGED_REVIEW grammar and example scenes")
 	bjtStills := flag.String("bjt-stills", "", "explicit original J5 stills operation: check, apply, or undo")
+	bjtDocuments := flag.String("bjt-document-stills", "", "explicit original J5 document art for questions 37, 39 and 40: check, apply, or undo")
 	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
-	if *bjtStills != "" {
+	if *bjtStills != "" || *bjtDocuments != "" {
 		// Standalone mode ensures none of the older bulk publishers can run.
 		if flag.NFlag() != 1 || flag.NArg() != 0 {
 			fmt.Fprintln(os.Stderr, "J5 stills operation cannot be combined with other arguments")
 			os.Exit(2)
 		}
-		if err := runJ5Stills(*bjtStills, os.Stdout); err != nil {
+		mode, batch, items := *bjtStills, j5StillBatch, j5OriginalStills
+		if *bjtDocuments != "" {
+			mode, batch, items = *bjtDocuments, j5DocumentBatch, j5DocumentStills
+		}
+		if err := runJ5Stills(mode, batch, items, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}

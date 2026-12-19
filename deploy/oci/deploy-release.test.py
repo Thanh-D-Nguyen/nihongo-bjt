@@ -77,10 +77,10 @@ elif name == "docker" and args == ["exec", "oci-caddy-1", "cat", "/etc/caddy/Cad
 elif name == "docker" and args[:4] in (["exec", "oci-caddy-1", "caddy", "validate"], ["exec", "oci-caddy-1", "caddy", "reload"]):
     if args[3] == "reload":
         state["reloads"].append((root / "base/deploy/oci/Caddyfile").read_text())
-elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-stills"]:
+elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-document-stills"]:
     assert state["curls"] == 4 and state["gh"] == 3
     assert (root / "base/runtime/release-sha").read_text() == sha + "\n"
-    assert (root / "base/runtime/j5-original-stills-v1/attempted-by-sha").read_text() == sha + "\n"
+    assert (root / "base/runtime/j5-original-documents-37-39-40-v1/attempted-by-sha").read_text() == sha + "\n"
     state["batch"].append(args[-1])
     if (mode == "batch-check-fails" and args[-1] == "check") or (mode == "batch-apply-fails" and args[-1] == "apply"):
         (root / "state.json").write_text(json.dumps(state))
@@ -122,7 +122,10 @@ def check_release(scenario):
         (base / "deploy/oci/.env.production").write_text("FIXTURE_ONLY=1\n")
         marker = base / "runtime/release-sha"
         marker.write_text(OLD_SHA + "\n")
-        batch_dir = base / "runtime/j5-original-stills-v1"
+        old_batch = base / "runtime/j5-original-stills-v1"
+        old_batch.mkdir()
+        (old_batch / "applied").write_text(OLD_SHA + "\n")
+        batch_dir = base / "runtime/j5-original-documents-37-39-40-v1"
         if scenario in ("batch-already-applied", "batch-past-failure"):
             batch_dir.mkdir()
             (batch_dir / "attempted-by-sha").write_text(OLD_SHA + "\n")
@@ -213,6 +216,7 @@ def check_release(scenario):
                 assert state["batch"] == [] and not batch_dir.exists(), detail
         succeeded = scenario == "success" or (scenario.startswith("batch-") and scenario != "batch-version-mismatch")
         assert marker.read_text() == (SHA if succeeded else OLD_SHA) + "\n", detail
+        assert (old_batch / "applied").read_text() == OLD_SHA + "\n", detail
         assert caddy.read_text() == ("new caddy\n" if succeeded else "old caddy\n"), detail
         print(f"PASS {scenario}")
 

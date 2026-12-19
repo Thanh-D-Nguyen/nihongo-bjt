@@ -78,3 +78,17 @@ A failed or interrupted operation is not retried automatically, and undo does
 not remove the marker. Reconcile live bindings and blob hashes before any
 explicit retry. Batch failure is reported separately after app readiness and
 does not roll back a healthy app. No other asset batch is enabled by this hook.
+
+## J5 original documents (questions 37, 39 and 40)
+
+The next image-only batch uses the separate `j5-original-documents-37-39-40-v1`
+claim. It does not use or rewrite the first stills batch marker. The deploy
+hook now promotes only the three document images when the exact release is
+healthy. For an authorized operator on that release, use
+`/app/asset-ingest -bjt-document-stills check|apply|undo`.
+The old `-bjt-stills` operator remains available for the first two stills.
+Verify three question bindings and the corresponding WebP hashes after apply.
+Audio, captions, prompts, answers, scores, and sessions are out of scope.
+
+Q38 is excluded pending editorial clarification of whether reception counts as
+the first position; the shipped answer and text are not changed by this batch.

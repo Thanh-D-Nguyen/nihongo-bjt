@@ -45,7 +45,7 @@ type j5StillReceipt struct {
 	SHA256   string `json:"sha256"`
 }
 
-func runJ5Stills(mode string, out io.Writer) error {
+func runJ5Stills(mode, batch string, items []j5Still, out io.Writer) error {
 	if mode != "check" && mode != "apply" && mode != "undo" {
 		return errors.New("expected check, apply, or undo")
 	}
@@ -60,10 +60,10 @@ func runJ5Stills(mode string, out io.Writer) error {
 		return errors.New("invalid BJT runtime database configuration")
 	}
 	defer db.Close()
-	return operateJ5Stills(ctx, db, root, mode, out)
+	return operateJ5Stills(ctx, db, root, mode, batch, items, out)
 }
 
-func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode string, out io.Writer) error {
+func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch string, items []j5Still, out io.Writer) error {
 	txOptions := pgx.TxOptions{IsoLevel: pgx.Serializable}
 	if mode == "check" {
 		txOptions.AccessMode = pgx.ReadOnly
@@ -75,14 +75,14 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode string, o
 	defer tx.Rollback(ctx)
 	suffix := ""
 	if mode != "check" {
-		if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, j5StillBatch); err != nil {
+		if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, batch); err != nil {
 			return err
 		}
 		suffix = " FOR UPDATE OF q, s, t"
 	}
-	prepared := make([]j5StillPrepared, 0, len(j5OriginalStills))
+	prepared := make([]j5StillPrepared, 0, len(items))
 	dst := filepath.Join(root, "bjt-practice")
-	for _, item := range j5OriginalStills {
+	for _, item := range items {
 		data, err := j5StillFiles.ReadFile("j5_stills/" + item.file)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != item.imageSHA {
 			return errors.New("J5 image digest mismatch")
@@ -90,9 +90,9 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode string, o
 		if err = decodeMedia("webp_pipe", data); err != nil {
 			return errors.New("cannot decode original J5 WebP")
 		}
-		id := uuid.NewSHA1(uuid.NameSpaceURL, []byte(j5StillBatch+":"+item.questionID+":"+item.imageSHA)).String()
+		id := uuid.NewSHA1(uuid.NameSpaceURL, []byte(batch+":"+item.questionID+":"+item.imageSHA)).String()
 		x := j5StillPrepared{j5Still: item, id: id, key: "bjt-practice/" + id, url: "/api/media/" + id + "/stream", data: data}
-		x.provenance, _ = json.Marshal(map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": j5StillBatch, "questionId": item.questionID, "sourceSha256": item.sourceSHA})
+		x.provenance, _ = json.Marshal(map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA})
 		var status, kind, slug, level string
 		var image, alt *string
 		var q bjtSourceQuestion
@@ -230,5 +230,5 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode string, o
 		Mode      string           `json:"mode"`
 		Changed   int              `json:"changed"`
 		Questions []j5StillReceipt `json:"questions"`
-	}{j5StillBatch, mode, changed, receipt})
+	}{batch, mode, changed, receipt})
 }
