@@ -1,4 +1,6 @@
 export interface KanjiDetailDto {
+  /** Recorded clip of the kanji, when the API has one (report #25). */
+  audioUrl?: string | null;
   character: string;
   id: string;
   kunyomi: string | null;
@@ -60,6 +62,7 @@ export function normalizeKanjiDetailDto(raw: unknown): KanjiDetailDto {
   const comps = Array.isArray(r.components) ? (r.components as KanjiDetailDto["components"]) : undefined;
   const ex = Array.isArray(r.examples) ? (r.examples as KanjiDetailDto["examples"]) : undefined;
   return {
+    audioUrl: strOrNull(pickField(r, "audioUrl", "audio_url")),
     character: String(r.character ?? ""),
     components: comps,
     examples: ex,
