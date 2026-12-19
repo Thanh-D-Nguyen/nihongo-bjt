@@ -45,6 +45,7 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 			ID              string  `json:"id"`
 			Character       string  `json:"character"`
 			MeaningVi       *string `json:"meaningVi,omitempty"`
+			GlossVi         *string `json:"glossVi,omitempty"`
 			Onyomi          *string `json:"onyomi,omitempty"`
 			Kunyomi         *string `json:"kunyomi,omitempty"`
 			StrokeCount     *int    `json:"strokeCount,omitempty"`
@@ -56,12 +57,12 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 		var query string
 		var args []interface{}
 		if q != "" {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
-				FROM content.kanji WHERE status = 'active' AND (character LIKE $1 OR meaning_vi ILIKE $1 OR onyomi ILIKE $1 OR kunyomi ILIKE $1)
+			query = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
+				FROM content.kanji WHERE status = 'active' AND (character LIKE $1 OR meaning_vi ILIKE $1 OR gloss_vi ILIKE $1 OR onyomi ILIKE $1 OR kunyomi ILIKE $1)
 				ORDER BY frequency ASC NULLS LAST LIMIT $2 OFFSET $3`
 			args = []interface{}{"%" + q + "%", limit, offset}
 		} else {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
+			query = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
 				FROM content.kanji WHERE status = 'active'
 				ORDER BY frequency ASC NULLS LAST LIMIT $1 OFFSET $2`
 			args = []interface{}{limit, offset}
@@ -80,7 +81,7 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 		for rows.Next() {
 			var k Kanji
 			var imagePath *string
-			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency, &imagePath); err != nil {
+			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.GlossVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency, &imagePath); err != nil {
 				logger.Error("scan kanji", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
@@ -138,6 +139,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			ID              string  `json:"id"`
 			Character       string  `json:"character"`
 			MeaningVi       *string `json:"meaningVi,omitempty"`
+			GlossVi         *string `json:"glossVi,omitempty"`
 			Onyomi          *string `json:"onyomi,omitempty"`
 			Kunyomi         *string `json:"kunyomi,omitempty"`
 			StrokeCount     *int    `json:"strokeCount,omitempty"`
@@ -156,10 +158,10 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Components   []Component         `json:"components"`
 		}
 
-		const q = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
+		const q = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
 			FROM content.kanji WHERE id = $1 AND status = 'active'`
 		var kd KanjiDetail
-		if err := db.QueryRow(r.Context(), q, id).Scan(&kd.ID, &kd.Character, &kd.MeaningVi, &kd.Onyomi, &kd.Kunyomi,
+		if err := db.QueryRow(r.Context(), q, id).Scan(&kd.ID, &kd.Character, &kd.MeaningVi, &kd.GlossVi, &kd.Onyomi, &kd.Kunyomi,
 			&kd.StrokeCount, &kd.Level, &kd.Frequency, &kd.Detail, &kd.Tip, &kd.ImagePath, &kd.StrokeSvgPath, &kd.StrokeSvgHash); err != nil {
 			if err == pgx.ErrNoRows {
 				writeJSONError(w, "kanji not found", http.StatusNotFound)

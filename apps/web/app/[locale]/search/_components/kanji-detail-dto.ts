@@ -3,6 +3,8 @@ export interface KanjiDetailDto {
   id: string;
   kunyomi: string | null;
   meaningVi: string | null;
+  /** Vietnamese meaning beside the Hán Việt reading in meaningVi (report #59). */
+  glossVi: string | null;
   onyomi: string | null;
   strokeCount: number | null;
   level: number | null;
@@ -42,6 +44,7 @@ export function normalizeKanjiDetailDto(raw: unknown): KanjiDetailDto {
       character: "",
       components: [],
       examples: [],
+      glossVi: null,
       id: "",
       kunyomi: null,
       level: null,
@@ -60,6 +63,7 @@ export function normalizeKanjiDetailDto(raw: unknown): KanjiDetailDto {
     character: String(r.character ?? ""),
     components: comps,
     examples: ex,
+    glossVi: strOrNull(pickField(r, "glossVi", "gloss_vi")),
     id: String(r.id ?? ""),
     kunyomi: strOrNull(pickField(r, "kunyomi", "kunyomi")),
     level: numOrNull(pickField(r, "level", "level")),

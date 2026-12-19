@@ -25,6 +25,8 @@ interface KanjiDetail {
   id: string;
   character: string;
   meaningVi: string | null;
+  /** Vietnamese meaning beside the Hán Việt reading (report #59). */
+  glossVi?: string | null;
   onyomi: string | null;
   kunyomi: string | null;
   strokeCount: number | null;
@@ -117,6 +119,7 @@ export function KanjiDetailClient({
           <span className="jp-text text-7xl font-bold text-ink" lang="ja">{item.character}</span>
         </div>
         <p className="mt-3 text-lg font-medium text-ink">{item.meaningVi}</p>
+        {item.glossVi ? <p className="mt-1 text-center text-sm text-ink/80">{item.glossVi}</p> : null}
         {item.level != null ? (
           <span className="mt-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
             N{item.level}
@@ -127,7 +130,7 @@ export function KanjiDetailClient({
       {/* Actions: bookmark + flashcard */}
       <div className="mt-4 flex justify-center">
         <ContentActions
-          backText={item.meaningVi ?? ""}
+          backText={[item.meaningVi, item.glossVi].filter(Boolean).join("; ")}
           contentId={item.id}
           frontText={item.character}
           labels={actionLabels}

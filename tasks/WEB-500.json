@@ -1,0 +1,429 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-500",
+  "title": "Kanji: show the Vietnamese meaning in the API, kanji pages, search and new flashcards",
+  "start_head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #59: after WEB-498 content.kanji.gloss_vi holds a Vietnamese meaning, but the kanji list and detail API, the level kanji cards, kanji search, the kanji detail page, the search detail panel and newly generated kanji flashcards still show only the Hán Việt reading (殿 'ĐIỆN, ĐIẾN').",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "GET /api/kanji and /api/kanji/{id} return glossVi beside meaningVi; the kanji list search and the level kanji search also match the Vietnamese meaning; level kanji cards return glossVi from gloss_vi, falling back to meaningVi as before."
+      },
+      {
+        "id": "AC2",
+        "text": "Generated kanji flashcards (no existing variant) get 'Hán Việt; meaning' as the back and 'on / kun' as the reading when both readings exist, matching migration 20261219140000; database/views/v_content_search_documents.sql matches the view in that migration."
+      },
+      {
+        "id": "AC3",
+        "text": "The kanji detail page shows the meaning under the Hán Việt reading and saves 'Hán Việt; meaning' as the flashcard back; the search detail panel and the level kanji grid show the meaning too."
+      }
+    ],
+    "expected_behavior": "殿 shows 'ĐIỆN, ĐIẾN' and 'cung điện; ngài (hậu tố kính ngữ -dono)' on its page, in search and in new flashcards.",
+    "observed_behavior": "Only 'ĐIỆN, ĐIẾN' is shown.",
+    "rollback_plan": "Revert the commit; the API field is additive and the web falls back to meaningVi when glossVi is absent. Cards already generated keep their text."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DOMAIN_LOGIC",
+      "UI_ONLY",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestKanjiListAndDetailReturnVietnameseMeaning",
+      "expect": "glossVi"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestLevelKanjiCardShowsVietnameseMeaning",
+      "expect": "want glossVi"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestGeneratedKanjiCardCarriesMeaningAndBothReadings",
+      "expect": "kanji card ="
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx",
+      "test": "Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard",
+      "expect": "cung điện; ngài"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx",
+      "test": "Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload",
+      "expect": "cung điện"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T13:12:45.120Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T13:12:45.423Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-19T13:12:45.696Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T13:14:19.163Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-19T13:15:59.585Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-19T13:16:40.981Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T13:25:04.001Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-19T13:30:16.288Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T13:30:19.011Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T13:13:46.640Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiListAndDetailReturnVietnameseMeaning|TestLevelKanjiCardShowsVietnameseMeaning|TestGeneratedKanjiCardCarriesMeaningAndBothReadings)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning",
+          "outcome": "SKIP",
+          "excerpt": "=== RUN TestKanjiListAndDetailReturnVietnameseMeaning kanji_gloss_api_test.go:37: TEST_DATABASE_URL not set; skipping integration test --- SKIP: TestKanjiListAndDetailReturnVietnameseMeaning (0.00s)",
+          "valid": false,
+          "reason": "test was skipped — a skip is neither RED nor GREEN (missing TEST_DATABASE_URL? run under scripts/quality/with-test-db.sh)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning",
+          "outcome": "SKIP",
+          "excerpt": "=== RUN TestLevelKanjiCardShowsVietnameseMeaning kanji_gloss_api_test.go:66: TEST_DATABASE_URL not set; skipping integration test --- SKIP: TestLevelKanjiCardShowsVietnameseMeaning (0.00s)",
+          "valid": false,
+          "reason": "test was skipped — a skip is neither RED nor GREEN (missing TEST_DATABASE_URL? run under scripts/quality/with-test-db.sh)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings",
+          "outcome": "SKIP",
+          "excerpt": "=== RUN TestGeneratedKanjiCardCarriesMeaningAndBothReadings kanji_gloss_api_test.go:88: TEST_DATABASE_URL not set; skipping integration test --- SKIP: TestGeneratedKanjiCardCarriesMeaningAndBothReadings (0.00s)",
+          "valid": false,
+          "reason": "test was skipped — a skip is neither RED nor GREEN (missing TEST_DATABASE_URL? run under scripts/quality/with-test-db.sh)"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Back殿ĐIỆN, ĐIẾNN2Onyomiデン テンKunyomi…' to contain 'cung điện; ngài (hậu tố kính ngữ -don…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'cung điện' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning": "glossVi",
+        "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning": "want glossVi",
+        "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings": "kanji card =",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard": "cung điện; ngài",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload": "cung điện"
+      },
+      "fingerprint": "0c561815f9c43ed148a0b6b100919f5118266682d2fa3fc65c74690025d61c3f"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T13:13:59.465Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiListAndDetailReturnVietnameseMeaning|TestLevelKanjiCardShowsVietnameseMeaning|TestGeneratedKanjiCardCarriesMeaningAndBothReadings)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestKanjiListAndDetailReturnVietnameseMeaning kanji_gloss_api_test.go:39: insert kanji: failed to connect to `user=postgres database=nihongo_bjt`: 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp 127.0.0.1:15432: connect: connection refused 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp …",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"connection refused\")"
+        },
+        {
+          "id": "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLevelKanjiCardShowsVietnameseMeaning kanji_gloss_api_test.go:68: insert kanji: failed to connect to `user=postgres database=nihongo_bjt`: 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp 127.0.0.1:15432: connect: connection refused 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp 127.0…",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"connection refused\")"
+        },
+        {
+          "id": "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGeneratedKanjiCardCarriesMeaningAndBothReadings kanji_gloss_api_test.go:90: seed active user failed: failed to connect to `user=postgres database=nihongo_bjt`: 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp 127.0.0.1:15432: connect: connection refused 127.0.0.1:15432 (127.0.0.1): dial…",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"connection refused\")"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Back殿ĐIỆN, ĐIẾNN2Onyomiデン テンKunyomi…' to contain 'cung điện; ngài (hậu tố kính ngữ -don…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'cung điện' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning": "glossVi",
+        "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning": "want glossVi",
+        "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings": "kanji card =",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard": "cung điện; ngài",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload": "cung điện"
+      },
+      "fingerprint": "0c561815f9c43ed148a0b6b100919f5118266682d2fa3fc65c74690025d61c3f"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T13:14:18.563Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiListAndDetailReturnVietnameseMeaning|TestLevelKanjiCardShowsVietnameseMeaning|TestGeneratedKanjiCardCarriesMeaningAndBothReadings)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestKanjiListAndDetailReturnVietnameseMeaning kanji_gloss_api_test.go:50: list q=\"殿59e\" = [map[character:殿59e frequency:1 id:59e362f6-8964-4744-8906-bb479cef02d9 kunyomi:との -どの level:1 meaningVi:ĐIỆN, ĐIẾN onyomi:デン テン]], want the kanji with meaningVi and glossVi kanji_gloss_api_test.go:50: …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLevelKanjiCardShowsVietnameseMeaning kanji_gloss_api_test.go:82: level kanji q=\"殿ece\" = [{Character:殿ece GlossVi:ĐIỆN, ĐIẾN MeaningVi:ĐIỆN, ĐIẾN}], want glossVi \"cung điện cấp độ 89386e8c\" beside the Hán Việt reading kanji_gloss_api_test.go:82: level kanji q=\"cung điện cấp độ 89386e8c\" =…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGeneratedKanjiCardCarriesMeaningAndBothReadings kanji_gloss_api_test.go:120: kanji card = \"殿d72\" / \"ĐIỆN, ĐIẾN\" / \"デン テン\" --- FAIL: TestGeneratedKanjiCardCarriesMeaningAndBothReadings (1.49s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Back殿ĐIỆN, ĐIẾNN2Onyomiデン テンKunyomi…' to contain 'cung điện; ngài (hậu tố kính ngữ -don…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'cung điện' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning": "glossVi",
+        "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning": "want glossVi",
+        "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings": "kanji card =",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard": "cung điện; ngài",
+        "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload": "cung điện"
+      },
+      "fingerprint": "0c561815f9c43ed148a0b6b100919f5118266682d2fa3fc65c74690025d61c3f"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T13:15:57.277Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestKanjiListAndDetailReturnVietnameseMeaning|TestLevelKanjiCardShowsVietnameseMeaning|TestGeneratedKanjiCardCarriesMeaningAndBothReadings)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestKanjiListAndDetailReturnVietnameseMeaning",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestLevelKanjiCardShowsVietnameseMeaning",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGeneratedKanjiCardCarriesMeaningAndBothReadings",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > shows the meaning under the Hán Việt reading and saves both on the flashcard",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx::Kanji Vietnamese meaning (report #59) > keeps glossVi when normalizing the search detail payload",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "94acc20b2d1042fabb0f213febe8f30e06ce2bf72a0d48ba2531e590f36e837f"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-19T13:22:19.434Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2816,
+        "executed": 2816,
+        "passed": 2816,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2816 passed, 0 allowed skip(s)",
+      "fingerprint": "94acc20b2d1042fabb0f213febe8f30e06ce2bf72a0d48ba2531e590f36e837f"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-19T13:25:01.864Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 980,
+        "executed": 980,
+        "passed": 980,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "94acc20b2d1042fabb0f213febe8f30e06ce2bf72a0d48ba2531e590f36e837f"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-19T13:30:13.862Z",
+      "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a4d22fde61a3b0b01",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "00cbab476e7f9bf32c9ffecda036bb600b5fe76fea5b530e845a632529013fbe",
+      "attested": true,
+      "fingerprint": "94acc20b2d1042fabb0f213febe8f30e06ce2bf72a0d48ba2531e590f36e837f"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T13:30:19.003Z",
+    "head": "0f7c5d1edbbae5a329523a111a6dfe807956ec42",
+    "fingerprint": "94acc20b2d1042fabb0f213febe8f30e06ce2bf72a0d48ba2531e590f36e837f",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "c9aaaf9df08660e0d2d038241051e94574d997ae",
+      "apps/api-go/internal/httpserver/handler_kanji.go": "b435c739d7b32126d16a98d6c654c78be089ff97",
+      "apps/api-go/internal/httpserver/handler_levels.go": "0756bd9878e154339171b9e3c76f895112ab0f23",
+      "apps/api-go/internal/httpserver/kanji_gloss_api_test.go": "58579ff58cd66f1f2c4fac7b5fc948b86e07730a",
+      "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-client.tsx": "499527c6d1dfcf323802ea27957ce4c36e321e61",
+      "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-gloss.test.tsx": "3b82384e62c63c3a23b3d46559814010508b42c6",
+      "apps/web/app/[locale]/kanji/_components/kanji-client.tsx": "1f62d0dd9f70a112690f8174e330a7ebaf2cb1f0",
+      "apps/web/app/[locale]/levels/[level]/_components/level-detail-client.tsx": "cf59f0557d4bf0da3c989c5747ac7f5b8d15b569",
+      "apps/web/app/[locale]/search/_components/kanji-detail-dto.ts": "f0a1ea8918e13a57d31901690e190e5436233964",
+      "apps/web/app/[locale]/search/_components/search-detail-panel.tsx": "83841cf37daa6eb9353c06227473cfa959af84b2",
+      "database/views/v_content_search_documents.sql": "97437fce65accf7838ecfafcdc4619882e90bfe0"
+    }
+  }
+}

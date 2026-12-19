@@ -289,11 +289,11 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				FROM content.lexeme l WHERE l.status='active' AND string_to_array(l.jlpt_level, ',') && $1::text[]
 				AND ($2='' OR l.headword ILIKE '%'||$2||'%' OR l.reading ILIKE '%'||$2||'%' OR l.short_meaning_vi ILIKE '%'||$2||'%') ORDER BY l.headword,l.id LIMIT $3 OFFSET $4`
 		case "kanji":
-			sql = `SELECT k.id, k.character, k.meaning_vi, k.onyomi, k.kunyomi, k.level, k.image_path,
+			sql = `SELECT k.id, k.character, k.meaning_vi, k.gloss_vi, k.onyomi, k.kunyomi, k.level, k.image_path,
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('component',c.character,'meaningVi',c.han_viet) ORDER BY c.position) FROM (SELECT * FROM content.kanji_component WHERE kanji_id=k.id ORDER BY position LIMIT 4) c),'[]'::jsonb),
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('word',e.word,'reading',e.reading,'meaningVi',e.meaning_vi) ORDER BY e.position) FROM (SELECT * FROM content.kanji_example WHERE kanji_id=k.id ORDER BY position LIMIT 4) e),'[]'::jsonb)
 				FROM content.kanji k WHERE k.status='active' AND k.level=$1
-				AND ($2='' OR k.character=$2 OR k.meaning_vi ILIKE '%'||$2||'%' OR k.onyomi ILIKE '%'||$2||'%' OR k.kunyomi ILIKE '%'||$2||'%') ORDER BY k.frequency NULLS LAST,k.character LIMIT $3 OFFSET $4`
+				AND ($2='' OR k.character=$2 OR k.meaning_vi ILIKE '%'||$2||'%' OR k.gloss_vi ILIKE '%'||$2||'%' OR k.onyomi ILIKE '%'||$2||'%' OR k.kunyomi ILIKE '%'||$2||'%') ORDER BY k.frequency NULLS LAST,k.character LIMIT $3 OFFSET $4`
 		case "grammar":
 			sql = `SELECT jsonb_build_object('id',g.id,'pattern',g.pattern,'meaningVi',g.meaning_vi,'jlptLevel',g.jlpt_level,
 					'details',COALESCE((SELECT jsonb_agg(jsonb_build_object('explanationVi',d.explanation) ORDER BY d.position) FROM (SELECT * FROM content.grammar_point_detail WHERE grammar_point_id=g.id ORDER BY position LIMIT 2) d),'[]'::jsonb))
@@ -322,9 +322,14 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 			if kind == "kanji" {
 				var card levelKanjiCard
 				var imagePath *string
-				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &card.Onyomi, &card.Kunyomi,
+				var glossVi *string
+				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &glossVi, &card.Onyomi, &card.Kunyomi,
 					&card.Level, &imagePath, &card.Components, &card.Examples)
+				// Report #59: the Vietnamese meaning when the kanji has one, else its Hán Việt reading.
 				card.GlossVi = card.MeaningVi
+				if glossVi != nil && strings.TrimSpace(*glossVi) != "" {
+					card.GlossVi = glossVi
+				}
 				card.AudioURL = audio.KokoroURL("kanji", card.Character)
 				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
 				item = card

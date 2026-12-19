@@ -507,12 +507,13 @@ function KanjiDetailBody({
 }) {
   return (
     <>
-      {dto.meaningVi ? (
+      {dto.meaningVi || dto.glossVi ? (
         <section className="mb-4">
           <h3 className="text-xs font-bold uppercase tracking-wide text-muted">
             {labels.detailMeaningsLabel}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink">{dto.meaningVi}</p>
+          {dto.glossVi ? <p className="mt-1 text-sm leading-relaxed text-ink/85">{dto.glossVi}</p> : null}
         </section>
       ) : null}
       <section className="mb-4 text-sm">
