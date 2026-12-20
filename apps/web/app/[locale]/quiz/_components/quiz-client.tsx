@@ -395,11 +395,11 @@ const BAND_COLORS: Record<string, string> = {
   J5: "text-slate-500"
 };
 
-// These released baseline forms share the same short question bank. Keep
-// their IDs usable for existing attempts and print links, but not as J-level choices.
+// J3 through J1+ still share the baseline short question bank. J4 and J5
+// now have their own short forms and retain their original IDs and slugs.
 function isLegacySharedPractice(template: Template): boolean {
   return template.type === "mock" &&
-    /^bjt-production-bjt-j(?:[1-5]|1plus)$/.test(template.slug ?? "");
+    /^bjt-production-bjt-j(?:[1-3]|1plus)$/.test(template.slug ?? "");
 }
 
 const LEVEL_ORDER = ["J5", "J4", "J3", "J2", "J1", "J1+"];

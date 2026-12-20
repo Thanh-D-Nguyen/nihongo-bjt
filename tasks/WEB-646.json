@@ -1,0 +1,166 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-646",
+  "title": "Restore distinct short J5 and J4 BJT practice",
+  "start_head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b",
+  "preexisting_changes": {
+    "node_modules": "symlink:21b235f76701826bb50b72bd3c47982109b29d6d"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All levels show the distinct J5 and J4 short forms with IDs preserved, and exactly one shared J3–J1+ entry. Level filters retain their own distinct forms."
+      }
+    ],
+    "expected_behavior": "Group only the four still-identical short forms.",
+    "observed_behavior": "Quiz hub groups two unique short practice tests into a shared old bank.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+      "expect": "WEB646 distinct J5 and J4 short forms must not be deduplicated"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-20T05:29:33.132Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-20T05:29:33.264Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-20T05:29:33.410Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-20T05:29:49.607Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-20T05:30:20.693Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-20T05:33:59.840Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-20T05:34:30.703Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-20T05:29:49.539Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "FAIL",
+          "excerpt": "WEB646 distinct J5 and J4 short forms must not be deduplicated: expected [ 'Đề luyện BJT J5 — Cơ bản', …(1) ] to deeply equal [ 'J5 short', …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific": "WEB646 distinct J5 and J4 short forms must not be deduplicated"
+      },
+      "fingerprint": "f8e92e65de04d3eaf5995613f5daf671bccb37a3d68c25f7c3eed7f0f185224b"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-20T05:30:20.608Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b2d60f457dfeaf73dacd42f545567d36dddb317a678c7d9a904b29f80dfded6b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-20T05:33:59.768Z",
+      "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 998,
+        "executed": 998,
+        "passed": 998,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 993,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "b2d60f457dfeaf73dacd42f545567d36dddb317a678c7d9a904b29f80dfded6b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-20T05:34:30.699Z",
+    "head": "e03b4bfb5d96f41939c2be688ca34064c6f3392b",
+    "fingerprint": "b2d60f457dfeaf73dacd42f545567d36dddb317a678c7d9a904b29f80dfded6b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx": "c6948e81657cbbe429748d2b149286654b944998",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "bc1b8ff31db32650d3be746ec0fe400180fb290c"
+    }
+  }
+}

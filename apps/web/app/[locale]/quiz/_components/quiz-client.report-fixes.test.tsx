@@ -193,16 +193,26 @@ describe("shared legacy practice (WEB-644)", () => {
   it("shows shared short practice once and keeps level filters specific", async () => {
     const page = await renderHub([], [
       template({ id: "old-j1", slug: "bjt-production-bjt-j1", level: "BJT-J1" }),
-      template({ id: "old-j5", slug: "bjt-production-bjt-j5", level: "BJT-J5" }),
+      template({ id: "old-j3", slug: "bjt-production-bjt-j3", level: "BJT-J3" }),
+      template({ id: "old-j2", slug: "bjt-production-bjt-j2", level: "BJT-J2" }),
+      template({ id: "old-j1plus", slug: "bjt-production-bjt-j1plus", level: "BJT-J1+" }),
+      template({ id: "short-j5", slug: "bjt-production-bjt-j5", level: "BJT-J5", titleVi: "J5 short" }),
+      template({ id: "short-j4", slug: "bjt-production-bjt-j4", level: "BJT-J4", titleVi: "J4 short" }),
       template({ id: "fresh-j5", slug: "bjt-j5-practice-v3", type: "practice", level: "J5", titleVi: "Đề luyện BJT J5 — Cơ bản", timeLimitSeconds: 6300 })
     ]);
     const titles = () => [...page.querySelectorAll("form h3")].map((heading) => heading.textContent);
-    expect(titles(), "legacy forms must not masquerade as different levels").toEqual([
-      "Đề luyện BJT J5 — Cơ bản", "Bài luyện chung từ đề cũ"
+    expect(titles(), "WEB646 distinct J5 and J4 short forms must not be deduplicated").toEqual([
+      "J5 short", "Đề luyện BJT J5 — Cơ bản", "J4 short", "Bài luyện chung từ đề cũ"
     ]);
     const j5 = [...page.querySelectorAll("button")].find(button => button.textContent === "J5");
     expect(j5).toBeDefined();
     await act(async () => { j5!.click(); });
-    expect(titles()).toEqual(["Đề luyện BJT J5 — Cơ bản"]);
+    expect(titles()).toEqual(["J5 short", "Đề luyện BJT J5 — Cơ bản"]);
+    expect(page.querySelector('a[href="/vi/quiz/print/short-j5"]')).not.toBeNull();
+    const j4 = [...page.querySelectorAll("button")].find(button => button.textContent === "J4");
+    expect(j4).toBeDefined();
+    await act(async () => { j4!.click(); });
+    expect(titles()).toEqual(["J4 short"]);
+    expect(page.querySelector('a[href="/vi/quiz/print/short-j4"]')).not.toBeNull();
   });
 });
