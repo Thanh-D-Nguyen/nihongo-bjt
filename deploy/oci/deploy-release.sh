@@ -110,7 +110,7 @@ printf '\nOracle release ready: %s at https://%s/vi\n' "$DEPLOY_SHA" "$OCI_PUBLI
 # The app is now serving. A bounded editorial operation must not trigger app
 # rollback after that point, even if its own DB transaction fails.
 trap - ERR INT TERM
-batch_id=j5-original-documents-37-39-40-v1
+batch_id=j5-original-scenes-02-03-07-v1
 batch_dir="$base/runtime/$batch_id"
 if [ -e "$batch_dir" ]; then
   if [ -f "$batch_dir/applied" ]; then
@@ -138,8 +138,8 @@ if ! printf '%s\n' "$DEPLOY_SHA" > "$batch_dir/attempted-by-sha"; then
   printf '::warning::Could not record J5 editorial attempt SHA. App release remains ready.\n' >&2
   exit 4
 fi
-if ! docker exec oci-api-1 /app/asset-ingest -bjt-document-stills check ||
-   ! docker exec oci-api-1 /app/asset-ingest -bjt-document-stills apply; then
+if ! docker exec oci-api-1 /app/asset-ingest -bjt-scene-stills check ||
+   ! docker exec oci-api-1 /app/asset-ingest -bjt-scene-stills apply; then
   printf '::warning::J5 editorial batch did not complete; app release remains ready. No automated retry.\n' >&2
   exit 4
 fi

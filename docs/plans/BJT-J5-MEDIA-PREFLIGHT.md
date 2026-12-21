@@ -92,3 +92,17 @@ Audio, captions, prompts, answers, scores, and sessions are out of scope.
 
 Q38 is excluded pending editorial clarification of whether reception counts as
 the first position; the shipped answer and text are not changed by this batch.
+
+## J5 original scenes (questions 2, 3 and 7)
+
+The next bounded, image-only release claims `j5-original-scenes-02-03-07-v1`
+under the existing Oracle deploy lock and uses
+`/app/asset-ingest -bjt-scene-stills check|apply|undo`. It neither claims nor
+changes the original-stills or document markers. It rechecks the public
+serving SHA and current main, then verifies exact content/old image state
+and hashes under the existing serializable transaction. Read-only check,
+CAS binding only image fields, and digest-guarded undo have the identical
+semantics of the earlier batches. Old operator modes remain available.
+Q4 and Q6 are excluded. Prompt, options, grade, audio, and historical
+learner data are not affected. Compare all three live question bindings and
+WebP hashes after release; do not retry any failed one-shot automatically.
