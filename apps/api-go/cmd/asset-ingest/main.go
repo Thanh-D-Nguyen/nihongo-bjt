@@ -56,16 +56,18 @@ func main() {
 	bjtDocuments := flag.String("bjt-document-stills", "", "explicit original J5 document art for questions 37, 39 and 40: check, apply, or undo")
 	bjtScenes := flag.String("bjt-scene-stills", "", "explicit original J5 scene art for questions 2, 3 and 7: check, apply, or undo")
 	bjtVisuals := flag.String("bjt-visual-stills", "", "explicit original J5 visual art for questions 5, 9–12 and 31–35: check, apply, or undo")
+	bjtJ4Visuals := flag.String("bjt-j4-visual-stills", "", "explicit original J4 visual art: check, apply, or undo")
 	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	flag.Parse()
-	if *bjtStills != "" || *bjtDocuments != "" || *bjtScenes != "" || *bjtVisuals != "" {
+	if *bjtStills != "" || *bjtDocuments != "" || *bjtScenes != "" || *bjtVisuals != "" || *bjtJ4Visuals != "" {
 		// Standalone mode ensures none of the older bulk publishers can run.
 		if flag.NFlag() != 1 || flag.NArg() != 0 {
 			fmt.Fprintln(os.Stderr, "J5 stills operation cannot be combined with other arguments")
 			os.Exit(2)
 		}
 		mode, batch, items := *bjtStills, j5StillBatch, j5OriginalStills
+		target := j5StillTarget
 		if *bjtDocuments != "" {
 			mode, batch, items = *bjtDocuments, j5DocumentBatch, j5DocumentStills
 		}
@@ -75,7 +77,10 @@ func main() {
 		if *bjtVisuals != "" {
 			mode, batch, items = *bjtVisuals, j5VisualBatch, j5VisualStills
 		}
-		if err := runJ5Stills(mode, batch, items, os.Stdout); err != nil {
+		if *bjtJ4Visuals != "" {
+			mode, batch, items, target = *bjtJ4Visuals, j4VisualBatch, j4VisualStills, j4VisualTarget
+		}
+		if err := runBJTStills(mode, batch, target, items, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
 			os.Exit(1)
 		}
