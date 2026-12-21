@@ -1,0 +1,400 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-1298",
+  "title": "Verify merged BJT media R2–R6, publication safeguards and learner privacy",
+  "start_head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Reject ambiguous bundle rights and unsafe media aliases, preserve existing links and rollback metadata, and protect answer order in learner and battle responses."
+      },
+      {
+        "id": "AC2",
+        "text": "Reverify 1ab2b272 against 2d5d9b1a including J2 dispatch. Prior evidence /tmp/REVIEW-R5-BJT.md (ĐẠT), /tmp/BJT-R6-FIX-REPORT.md (independent re-review and 2912/2912 pre-merge). Supersedes incomplete BJT-1221 and BJT-1222 without executing pending actions."
+      }
+    ],
+    "expected_behavior": "Reject duplicate or aliased inputs, enforce reference and receipt checks under lock, and withhold answer mappings until allowed.",
+    "observed_behavior": "Duplicate JSON keys could override rights checks. Noncanonical media references, rollback metadata changes and answer labels exposed publication and privacy defects.",
+    "rollback_plan": "Stop publication and preserve receipts. Use guarded publish-rollback before stage rollback, abort on drift or lock contention and reconcile manually. Revert application changes together and retest J2 dispatch and learner responses. No schema change."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT",
+      "REALTIME",
+      "DATABASE",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts",
+      "test": "resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+      "expect": "expected 'D' to be '4'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T14:43:10.513Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T14:43:10.781Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T14:43:11.056Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T14:45:01.779Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T14:45:06.100Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T15:42:57.217Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T15:43:06.833Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T14:43:55.269Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 35,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJTR2_P1_4DuplicateJSON)$ ./cmd/asset-ingest/internal/bjtbundle"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest/internal/bjtbundle:TestBJTR2_P1_4DuplicateJSON",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle [github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle.test] cmd/asset-ingest/internal/bjtbundle/duplicate_test.go:29:13: undefined: bundleRow cmd/asset-ingest/internal/bjtbundle/duplicate_test.go:33:21: …",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest/internal/bjtbundle:TestBJTR2_P1_4DuplicateJSON": "want duplicate key"
+      },
+      "fingerprint": "66202a68ab6e4d7cc7f1c40ccd39773633c095b53a6b78f22c641d563733a644"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T14:44:25.818Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 35,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJTR2_P1_4DuplicateJSON)$ ./cmd/asset-ingest/internal/bjtbundle",
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest/internal/bjtbundle:TestBJTR2_P1_4DuplicateJSON",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle [github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle.test] cmd/asset-ingest/internal/bjtbundle/duplicate_test.go:29:13: undefined: bundleRow cmd/asset-ingest/internal/bjtbundle/duplicate_test.go:33:21: …",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+          "outcome": "FAIL",
+          "excerpt": "expected 'D' to be '4' // Object.is equality",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"expected 'B' to be '4'\""
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest/internal/bjtbundle:TestBJTR2_P1_4DuplicateJSON": "want duplicate key",
+        "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam": "expected 'B' to be '4'"
+      },
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T14:44:57.295Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 35,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+          "outcome": "FAIL",
+          "excerpt": "expected 'D' to be '4' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam": "expected 'D' to be '4'"
+      },
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T14:45:02.882Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T14:52:06.622Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2913,
+        "executed": 2913,
+        "passed": 2912,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T14:53:49.882Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1005,
+        "executed": 1005,
+        "passed": 1005,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 995,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-21T14:54:08.408Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent Codex session /root/review BJT-1298",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Reviewed merged fingerprint 383a3e446e29 against 2d5d9b1a with /tmp/REVIEW-R5-BJT.md and /tmp/BJT-R6-FIX-REPORT.md. Zero open findings in scope. Placement and retry payloads remain outside the pre-answer privacy claim.",
+      "output_sha256": "da9e6187f19c58828a7acc334812cb42bbcfa4e1da6bd10c3ffd3b310f770950",
+      "attested": true,
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T15:05:23.122Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2913,
+        "executed": 2913,
+        "passed": 2912,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-21T15:23:49.570Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 2913,
+        "executed": 2913,
+        "passed": 2913,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-21T15:42:52.654Z",
+      "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2913,
+        "executed": 2913,
+        "passed": 2913,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2913 passed, 0 allowed skip(s)",
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T15:43:06.816Z",
+    "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+    "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_bundle_test.go": "6fd5c19be1ec3e004b9ed90b42003bb177a5ff78",
+      "apps/api-go/cmd/asset-ingest/bjt_ingest.go": "6e730c91afca00acfe805509de2dbd463bde9c99",
+      "apps/api-go/cmd/asset-ingest/bjt_ingest_test.go": "50072c591fb5f265df4282e07624e7a973ddc17c",
+      "apps/api-go/cmd/asset-ingest/bjt_plan.go": "85049ff10568ea645a970ee3b911fd032e89f417",
+      "apps/api-go/cmd/asset-ingest/bjt_publish.go": "ca9892e34e6ea9a46c62dacc1480717b10784f49",
+      "apps/api-go/cmd/asset-ingest/bjt_publish_test.go": "585ac8f4753a18283dfc7dfdbb2c02e8221a5099",
+      "apps/api-go/cmd/asset-ingest/bjt_r2_test.go": "528d0f8a083473b09c4429e68ba49997b17ebf46",
+      "apps/api-go/cmd/asset-ingest/bjt_r6_test.go": "4e1038165e1706918ec5a99526df20a4c4b21e2c",
+      "apps/api-go/cmd/asset-ingest/bjt_stills.go": "8e827a70b7791857a5006e1aa905f71bd499ba1f",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/duplicate_test.go": "aa484257332cfcabfc220bbd65c558d0e11b2827",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/json.go": "cf88a9be1c9b8164d404d734157d4b105f2d3422",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/plan.go": "7abc40377db9e826c0b768d64cac73f71a9ddb21",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/plan_test.go": "8b550a7e38c9ace4a0cee7633e46c38516cea0b8",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/validate.go": "0da5d959607075444686a848d514991da32ae689",
+      "apps/api-go/cmd/asset-ingest/internal/bjtbundle/validate_test.go": "04fced4c6d119dbd474f18d01b352bb19bff7252",
+      "apps/api-go/cmd/asset-ingest/main.go": "e8cb3d12431af5ea644b780104db169e0b4eb6f5",
+      "apps/api-go/cmd/bjt-lc-map/main.go": "c8ce037530ddd0c43ef04505472550eece7eac4b",
+      "apps/api-go/cmd/bjt-lc-map/main_test.go": "8bc4d0e704a0c63ccc504eaf94e12b371fe7fb1a",
+      "apps/api-go/internal/httpserver/handler_admin_assessment_mock_exams.go": "c835d82bf20ebd72033a1aa6af6da2b26d238843",
+      "apps/api-go/internal/httpserver/handler_admin_assessment_question_bank.go": "e8a4bbfa5d3f7a20fca0eedffae65bcf77ae2b2d",
+      "apps/api-go/internal/httpserver/handler_admin_media_companion_privacy.go": "533352cf1ca8a93ae854af04fc36f18df0287595",
+      "apps/api-go/internal/httpserver/handler_bjt_link_test.go": "59fd18a65b6c35aff467448043a6c3e6bcb7e52a",
+      "apps/api-go/internal/httpserver/handler_bjt_r2_findings_test.go": "f7e9c24de933c35c762cf8574cea41d8c06ca833",
+      "apps/api-go/internal/httpserver/handler_media.go": "893e43b4a70cbeb879f983cd65c5947b299fbc52",
+      "apps/api-go/internal/httpserver/handler_quiz_audio_credit_test.go": "b8e6996d8191c995b949072fcccff558b42b27d1",
+      "apps/api-go/internal/httpserver/handler_quiz_option_shuffle_test.go": "2efe18ab16059c532d13446db02e1a661e564013",
+      "apps/api-go/internal/httpserver/handler_quiz_session.go": "a734a51711c6bc933a9ae0d37d144fc8ef763a03",
+      "apps/api-go/internal/httpserver/handler_quiz_template.go": "67a35bfb910df92a4576be4f16ef028969bc6163",
+      "apps/api-go/internal/httpserver/handler_quiz_test.go": "dffa3e21003835da1641189fe6af85da4c0945c7",
+      "apps/api-go/internal/httpserver/server.go": "d99c06f705df3d007d5faa46dcef25b1ed0ae80b",
+      "apps/api-go/internal/learnerview/display.go": "0fd9f887bd6eca6be32765dbf333085ae869a7d3",
+      "apps/api-go/internal/learnerview/samples_test.go": "031b1a6596ef4a1c7aee42877dfbbaa27bf06b22",
+      "apps/api-go/internal/learnerview/view.go": "466d4b69b4d1e16dc670cd3cf493fdd4f23f88fb",
+      "apps/api-go/internal/learnerview/view_test.go": "ab76004c1c33f939d696213b0f1f3d9981961f10",
+      "apps/api-go/internal/media/question_link.go": "30ec7d45e93f88a1243f1dfd718bdbdae8c09657",
+      "apps/api-go/internal/media/store.go": "18fb42d36b3196dfe24cf9c28a7252a678833a5b",
+      "apps/api-go/internal/optionshuffle/shuffle.go": "2890a046fdf97047dd4a777786bed90cb4e31e5b",
+      "apps/api-go/internal/optionshuffle/shuffle_test.go": "df989800421e3a21ae2a2b3003a69b1b961117da",
+      "apps/api-go/internal/placement/store.go": "f7348de3fa1a1221b05f59363cab3e49210cbcd1",
+      "apps/api-go/internal/quiztemplate/store.go": "455041dad0c17a3c3a4ce6915b0fe45e4ef47465",
+      "apps/api-go/internal/quiztemplate/store_printable_test.go": "a23864298de56164ebe24f70195847b6227861a8",
+      "apps/api-go/internal/quiztemplate/store_shuffle_test.go": "90f0295a71cd5d814a956770a1ffc536bfb16fcd",
+      "apps/api-go/internal/realtime/battle_bjt_r2_test.go": "5f23f44a624ded910a29bb6a424755f850141f66",
+      "apps/api-go/internal/realtime/battle_bjt_r4_test.go": "d2693128e3ff33815bc09894cf104e378cadd9db",
+      "apps/api-go/internal/realtime/battle_engine_test.go": "4c8c76725bdd8f5b149611f761be5027b58ca43c",
+      "apps/api-go/internal/realtime/battle_handler.go": "f44c6a92bdbceaaa411672a572287a7b83b705dd",
+      "apps/api-go/internal/realtime/battle_option_shuffle_test.go": "50d4ee72f6b15a2068f1d8fb8db86afd178b5804",
+      "apps/api-go/internal/realtime/battle_store.go": "043a41f9c16a92a4e7f9c9190131bfec57b0aa51",
+      "apps/api-go/internal/realtime/battle_store_sql_test.go": "608fa7c74345ba50dff92361414ae88216de832a",
+      "apps/api-go/internal/realtime/battle_types.go": "e595370b5b85b649d99c0a547a97168b6ecd89a2",
+      "apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts": "cf0b8c93eacf4f718be129048f1a22d847eee883",
+      "apps/web/app/[locale]/battle/_components/battle-match-client.tsx": "8bbbddf0d5a6430192669c53e17adaffa31b141c",
+      "apps/web/app/[locale]/battle/_components/battle-types.ts": "2283b3d56eb338a2e415b6ef1d16c37297e5c53b",
+      "apps/web/app/[locale]/battle/_components/game-types/answer-prompt.test.tsx": "0ea7dec3fd9175e2d68c93750c3765eee2a5f2da",
+      "apps/web/app/[locale]/battle/_components/game-types/battle-document.tsx": "947cd43d3eeae3e45e5b6bea29bacd5217b0a396",
+      "apps/web/app/[locale]/battle/_components/game-types/kanji-match-round.tsx": "c03aff95cdc69d3442d80152d4382b70308272f9",
+      "apps/web/app/[locale]/battle/_components/game-types/listening-round.tsx": "32d94aba9be46bd78aa4bc4abb8b9692522253d4",
+      "apps/web/app/[locale]/battle/_components/game-types/speed-duel-round.tsx": "58a76682e12501cae28f2f778124f20b2a6e90df",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "0f88e7e27d2416e090415910410c16059269c669",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.test.tsx": "7ea7dd364f14418375e6281baae2471395effa59",
+      "apps/web/app/[locale]/quiz/print/[id]/_components/print-exam-client.tsx": "7f489747d07220a247cf2e0016ac9cb4cb5c1f20",
+      "docs/api-route-inventory.json": "013a180645e9d2c871f906711a840d0239a22e0f",
+      "docs/openapi.json": "ea5276712e4217e3ecea5b0f3d7c6ef56edd5f4d",
+      "scripts/bjt-display-permutations.py": "49f15acdc62697f2cb7c68e8df021d7e6cc997eb"
+    }
+  }
+}
