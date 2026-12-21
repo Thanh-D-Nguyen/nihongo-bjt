@@ -1,3 +1,6 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { J4_SHORT_EXAM, J5_SHORT_EXAM } from "../../../../../../database/scripts/seeds/bjt/bjt-short-exam-questions";
+import { QuizResultsBreakdown } from "./quiz-results-breakdown";
 import { describe, it, expect } from "vitest";
 import type { BreakdownResponse, BreakdownQuestion } from "./quiz-results-breakdown";
 
@@ -78,5 +81,34 @@ describe("QuizResultsBreakdown structure", () => {
       expect(q).toHaveProperty("isCorrect");
       expect((q as unknown as Record<string, unknown>).options).toBeUndefined();
     });
+  });
+});
+
+describe("short-form explanation feedback (BJT-838)", () => {
+  const q = J5_SHORT_EXAM[0]!;
+  const labels = {
+    resultsTitle: "Results", breakdownTitle: "Review", estimatedScoreLabel: "Score", estimatedBandLabel: "Band", correctLabel: "Correct", wrongLabel: "Wrong", explanationLabel: "Explanation",
+    selectedOptionLabel: "Selected", addToFlashcardAction: "Add", addToFlashcardSuccess: "Added",
+    addToFlashcardError: "Failed", loadingText: "Loading", errorText: "Error"
+  };
+  const render = (key: string, display: string, isCorrect: boolean) => renderToStaticMarkup(
+    <QuizResultsBreakdown userId={null} labels={labels} breakdown={{
+      sessionId: "s", testId: "t", testTitleVi: "J5 short", estimatedScore: null, estimatedBjtBand: null,
+      breakdown: [{ questionId: "q1", prompt: q.prompt, selectedOption: key,
+        selectedDisplayOption: display, isCorrect, explanationVi: q.explanationVi }]
+    }}/>
+  );
+
+  it("shows order-independent feedback with canonical and shuffled labels", () => {
+    const shuffledWrong = render("D", "B", false);
+    expect(shuffledWrong, "BJT838 feedback must not refer to a fixed answer letter").not.toContain("(B)");
+    expect(shuffledWrong).toContain("vừa đến công ty");
+    expect(render("D", "D", false)).toContain(q.explanationVi);
+    expect(q.options.find(opt => opt.isCorrect)?.key).toBe("B");
+    expect(render("B", "D", true)).toMatch(/>D<.*>Correct</);
+    expect(render("B", "B", true)).toMatch(/>B<.*>Correct</);
+    const items = [...J5_SHORT_EXAM, ...J4_SHORT_EXAM];
+    expect(items).toHaveLength(42);
+    expect(items.filter(item => /\([A-D]\)/.test(item.explanationVi))).toEqual([]);
   });
 });

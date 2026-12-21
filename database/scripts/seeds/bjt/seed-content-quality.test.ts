@@ -25,8 +25,8 @@ function correctIsStrictlyLongest(options: Option[]): boolean {
 }
 
 /** Rows of the VALUES list that a migration names `AS v(<columns>)`, as strings (SQL literals unquoted). */
-function sqlValues(sql: string, columns: string): string[][] {
-  const end = sql.indexOf(`) AS v(${columns})`);
+function sqlValues(sql: string, columns: string, alias = "v"): string[][] {
+  const end = sql.indexOf(`) AS ${alias}(${columns})`);
   if (end < 0) throw new Error(`no VALUES list for ${columns}`);
   const start = sql.lastIndexOf("(VALUES", end) + "(VALUES".length;
   const body = sql.slice(start, end);
@@ -155,13 +155,25 @@ describe("BJT seed content quality (reports #85, #86)", () => {
 
     const inserted = sqlValues(sql, "test_slug, section_code, ord, prompt, scenario, explanation_vi, skill_tag, difficulty");
     const insertedOptions = sqlValues(sql, "test_slug, section_code, prompt, option_key, option_text, is_correct");
+    const feedbackSql = readFileSync(
+      resolve(seedsDir, "../../../packages/database/prisma/migrations/20261221143000_bjt_short_explanation_order_independent/migration.sql"),
+      "utf8"
+    );
+    const feedbackEdits = sqlValues(feedbackSql, "test_slug, section_code, prompt, old_vi, new_vi", "changes");
     expect(inserted.length).toBe(42);
+    expect(feedbackEdits).toHaveLength(42);
     for (const [slug, code, , prompt, scenario, explanation, skillTag, difficulty] of inserted) {
       const question = findQuestion(slug, code, prompt);
       expect(question, `${slug} ${code}: ${prompt}`).toBeDefined();
+      const feedback = feedbackEdits.filter(([testSlug, sectionCode, text, oldFeedback]) =>
+        testSlug === slug && sectionCode === code && text === prompt && oldFeedback === explanation
+      );
+      expect(feedback, `exact feedback guard: ${slug} ${code} ${prompt}`).toHaveLength(1);
+      const [, , , , newFeedback] = feedback[0]!;
+      expect(newFeedback).not.toMatch(/\([A-D]\)/);
       expect([question!.scenario, question!.explanationVi, question!.skillTag, question!.difficulty]).toEqual([
         scenario,
-        explanation,
+        newFeedback,
         skillTag,
         difficulty
       ]);
