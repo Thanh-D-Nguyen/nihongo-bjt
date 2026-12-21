@@ -75,6 +75,9 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 	defer tx.Rollback(ctx)
 	suffix := ""
 	if mode != "check" {
+		if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('bjt-staging'))`); err != nil {
+			return err
+		}
 		if _, err = tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext($1))`, batch); err != nil {
 			return err
 		}
@@ -146,9 +149,13 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 		}
 		var same bool
 		var assetStatus, rights string
+		lock := ""
+		if mode != "check" {
+			lock = " FOR UPDATE"
+		}
 		err = tx.QueryRow(ctx, `SELECT (object_key=$2 AND mime_type='image/webp' AND owner_user_id IS NULL AND
      byte_size=$3 AND checksum_sha256=$4 AND provider='kiokoto-editorial' AND license='Original Kiokoto artwork' AND provenance=$5::jsonb),
-     status,rights_status FROM media.asset WHERE id=$1`, x.id, x.key, len(data), item.imageSHA, x.provenance).Scan(&same, &assetStatus, &rights)
+     status,rights_status FROM media.asset WHERE id=$1`+lock, x.id, x.key, len(data), item.imageSHA, x.provenance).Scan(&same, &assetStatus, &rights)
 		switch {
 		case err == nil:
 			x.present = true

@@ -10,6 +10,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/learnerview"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/optionshuffle"
 )
 
@@ -88,16 +90,22 @@ type PrintableQuestion struct {
 	Number        int               `json:"number"`
 	Prompt        string            `json:"prompt"`
 	Scenario      *string           `json:"scenario,omitempty"`
-	AudioScript   *string           `json:"audioScript,omitempty"`
+	AudioScript   *string           `json:"-"`
 	AudioURL      *string           `json:"audioUrl,omitempty"`
 	ImageURL      *string           `json:"imageUrl,omitempty"`
 	ImageAlt      *string           `json:"imageAlt,omitempty"`
 	SkillTag      string            `json:"skillTag"`
 	Difficulty    string            `json:"difficulty"`
-	ExplanationVi string            `json:"explanationVi"`
+	ExplanationVi string            `json:"explanationVi,omitempty"`
 	Options       []PrintableOption `json:"options"`
-	CorrectAnswer string            `json:"correctAnswer"`
-	CorrectKey    string            `json:"correctKey"`
+	CorrectAnswer string            `json:"correctAnswer,omitempty"`
+	CorrectKey    string            `json:"correctKey,omitempty"`
+}
+
+func (q PrintableQuestion) MarshalJSON() ([]byte, error) {
+	type wire PrintableQuestion
+	q.AudioURL, q.ImageURL = media.LearnerBJTURL(q.AudioURL), media.LearnerBJTURL(q.ImageURL)
+	return json.Marshal(wire(q))
 }
 
 // PrintableOption is one answer option.
@@ -290,8 +298,8 @@ func (s *Store) GetPrintableTemplate(ctx context.Context, id string) (*Printable
 		sec.Title = sec.TitleVi
 
 		// Load questions for this section
-		const questionQ = `SELECT id, prompt, scenario, audio_script, audio_url, image_url, image_alt,
-			skill_tag, difficulty, explanation_vi
+		const questionQ = `SELECT id, prompt, scenario, audio_url, image_url, image_alt,
+			skill_tag, difficulty, explanation_vi,quality_flags->'bjtDisplayPermutation'
 		FROM assessment.bjt_question
 		WHERE section_id = $1 AND status = 'published'
 		ORDER BY created_at ASC, id ASC`
@@ -303,8 +311,9 @@ func (s *Store) GetPrintableTemplate(ctx context.Context, id string) (*Printable
 
 		for qRows.Next() {
 			var q PrintableQuestion
-			if err := qRows.Scan(&q.ID, &q.Prompt, &q.Scenario, &q.AudioScript, &q.AudioURL,
-				&q.ImageURL, &q.ImageAlt, &q.SkillTag, &q.Difficulty, &q.ExplanationVi); err != nil {
+			var order []string
+			if err := qRows.Scan(&q.ID, &q.Prompt, &q.Scenario, &q.AudioURL,
+				&q.ImageURL, &q.ImageAlt, &q.SkillTag, &q.Difficulty, &q.ExplanationVi, &order); err != nil {
 				qRows.Close()
 				return nil, fmt.Errorf("quiztemplate: scan question: %w", err)
 			}
@@ -334,11 +343,38 @@ func (s *Store) GetPrintableTemplate(ctx context.Context, id string) (*Printable
 				}
 			}
 			oRows.Close()
-			q.Options = optionshuffle.Deterministic(q.Options, testID, q.ID)
+			if err := oRows.Err(); err != nil {
+				qRows.Close()
+				return nil, err
+			}
+			q.Options, err = optionshuffle.Display(q.Options, q.ID, order, func(o PrintableOption) string { return o.Key })
+			if err != nil {
+				qRows.Close()
+				return nil, err
+			}
+			q.ID = learnerview.QuestionID(testID, q.ID, order != nil)
+			keys := make([]string, len(q.Options))
+			for i, o := range q.Options {
+				keys[i] = o.Key
+			}
+			q.ExplanationVi = learnerview.Explanation(q.ExplanationVi, keys)
+			// Print the same positional keys the quiz session serves, never the stored ones.
+			correct := q.CorrectKey
+			q.CorrectKey, q.CorrectAnswer = "", ""
+			for i := range q.Options {
+				if q.Options[i].Key == correct {
+					q.CorrectKey = learnerview.OptionKey(i)
+					q.CorrectAnswer = q.CorrectKey
+				}
+				q.Options[i].Key = learnerview.OptionKey(i)
+			}
 			sec.Questions = append(sec.Questions, q)
 			pt.TotalQuestions++
 		}
 		qRows.Close()
+		if err := qRows.Err(); err != nil {
+			return nil, err
+		}
 		if sec.Questions == nil {
 			sec.Questions = []PrintableQuestion{}
 		}
@@ -348,6 +384,33 @@ func (s *Store) GetPrintableTemplate(ctx context.Context, id string) (*Printable
 		pt.Sections = []PrintableSection{}
 	}
 	return &pt, nil
+}
+
+// HideAnswers keeps the printable exam sheet but removes the answer key and
+// explanations, and hides narrated speech exactly as the quiz session does.
+func (pt *PrintableTemplate) HideAnswers() {
+	for i := range pt.Sections {
+		sec := &pt.Sections[i]
+		for j := range sec.Questions {
+			q := &sec.Questions[j]
+			playable := media.LearnerBJTURL(q.AudioURL) != nil
+			q.Prompt = learnerview.PreAnswer(sec.Code, playable, q.Prompt)
+			q.Scenario = learnerview.PreAnswerPtr(sec.Code, playable, q.Scenario)
+			q.CorrectKey, q.CorrectAnswer, q.ExplanationVi = "", "", ""
+		}
+	}
+}
+
+// HasCompletedAttempt reports whether the learner finished a session of this test.
+func (s *Store) HasCompletedAttempt(ctx context.Context, userID, testID string) (bool, error) {
+	var done bool
+	err := s.db.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM assessment.quiz_session qs
+ WHERE qs.user_id=$1::uuid AND qs.test_id=$2::uuid AND qs.status='completed'
+ AND EXISTS(SELECT 1 FROM assessment.quiz_answer a WHERE a.session_id=qs.id))`, userID, testID).Scan(&done)
+	if err != nil {
+		return false, fmt.Errorf("quiztemplate: completed attempt: %w", err)
+	}
+	return done, nil
 }
 
 // GetRevengeQueue returns wrong answers from last 7 days not yet correctly re-answered.
@@ -363,7 +426,7 @@ func (s *Store) GetRevengeQueue(ctx context.Context, userID string, limit int) (
 
 	// Get wrong answers from recent quiz sessions
 	const wrongQ = `SELECT qa.question_id, qa.selected_option, qa.answered_at,
-		q.prompt, q.scenario, q.skill_tag, q.difficulty
+		q.prompt, q.scenario, q.skill_tag, q.difficulty,q.quality_flags->'bjtDisplayPermutation'
 	FROM assessment.quiz_answer qa
 	JOIN assessment.quiz_session qs ON qs.id = qa.session_id
 	JOIN assessment.bjt_question q ON q.id = qa.question_id
@@ -387,12 +450,13 @@ func (s *Store) GetRevengeQueue(ctx context.Context, userID string, limit int) (
 		scenario       *string
 		skillTag       string
 		difficulty     string
+		order          []string
 	}
 	var wrongs []wrongAnswer
 	for rows.Next() {
 		var w wrongAnswer
 		if err := rows.Scan(&w.questionID, &w.selectedOption, &w.answeredAt,
-			&w.prompt, &w.scenario, &w.skillTag, &w.difficulty); err != nil {
+			&w.prompt, &w.scenario, &w.skillTag, &w.difficulty, &w.order); err != nil {
 			return nil, fmt.Errorf("quiztemplate: scan revenge queue: %w", err)
 		}
 		wrongs = append(wrongs, w)
@@ -450,34 +514,36 @@ func (s *Store) GetRevengeQueue(ctx context.Context, userID string, limit int) (
 	keys := []string{"A", "B", "C", "D", "E", "F", "G", "H"}
 	for _, w := range selected {
 		const optQ = `SELECT option_key, text FROM assessment.bjt_question_option
-			WHERE question_id = $1 ORDER BY RANDOM()`
+			WHERE question_id = $1 ORDER BY option_key`
 		oRows, err := s.db.Query(ctx, optQ, w.questionID)
 		if err != nil {
 			return nil, fmt.Errorf("quiztemplate: query revenge options: %w", err)
 		}
 		var opts []RevengeOption
-		idx := 0
 		for oRows.Next() {
 			var origKey, text string
 			if err := oRows.Scan(&origKey, &text); err != nil {
 				oRows.Close()
 				return nil, fmt.Errorf("quiztemplate: scan revenge option: %w", err)
 			}
-			key := fmt.Sprintf("%d", idx+1)
-			if idx < len(keys) {
-				key = keys[idx]
+			opts = append(opts, RevengeOption{Text: text, OriginalKey: origKey})
+		}
+		opts, err = optionshuffle.Display(opts, w.questionID, w.order, func(o RevengeOption) string { return o.OriginalKey })
+		if err != nil {
+			oRows.Close()
+			return nil, err
+		}
+		for i := range opts {
+			opts[i].Key = fmt.Sprint(i + 1)
+			if i < len(keys) {
+				opts[i].Key = keys[i]
 			}
-			opts = append(opts, RevengeOption{Key: key, Text: text, OriginalKey: origKey})
-			idx++
 		}
 		if err := oRows.Err(); err != nil {
 			oRows.Close()
 			return nil, fmt.Errorf("quiztemplate: iterate revenge options: %w", err)
 		}
 		oRows.Close()
-		if opts == nil {
-			opts = []RevengeOption{}
-		}
 		questions = append(questions, RevengeQuestion{
 			QuestionID:      w.questionID,
 			Prompt:          w.prompt,

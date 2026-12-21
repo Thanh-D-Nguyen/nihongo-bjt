@@ -64,12 +64,17 @@ type BattleQuestionOption struct {
 
 // BattleQuestionPayload is a question loaded for a battle session.
 type BattleQuestionPayload struct {
+	storedOrder bool
 	QuestionID  string                 `json:"questionId"`
 	Prompt      string                 `json:"prompt"`
 	SkillTag    string                 `json:"skillTag"`
-	AudioScript *string                `json:"audioScript"`
+	AudioScript *string                `json:"-"`
 	AudioUrl    *string                `json:"audioUrl"`
+	Scenario    *string                `json:"scenario,omitempty"`
+	ImageURL    *string                `json:"imageUrl,omitempty"`
+	ImageAlt    *string                `json:"imageAlt,omitempty"`
 	Options     []BattleQuestionOption `json:"options"`
+	FullPrompt  string                 `json:"-"`
 }
 
 // SafeOptions returns client-safe options (without correctness flags).
@@ -205,8 +210,11 @@ type ClientQuestionBody struct {
 	QuestionID  string                 `json:"questionId,omitempty"`
 	Prompt      string                 `json:"prompt"`
 	SkillTag    string                 `json:"skillTag"`
-	AudioScript *string                `json:"audioScript"`
+	AudioScript *string                `json:"-"`
 	AudioUrl    *string                `json:"audioUrl"`
+	Scenario    *string                `json:"scenario,omitempty"`
+	ImageURL    *string                `json:"imageUrl,omitempty"`
+	ImageAlt    *string                `json:"imageAlt,omitempty"`
 	Options     []BattleQuestionOption `json:"options"`
 }
 
@@ -226,6 +234,7 @@ type AnswerResultPayload struct {
 	BotCorrect       *bool  `json:"botCorrect,omitempty"`
 	OpponentCorrect  *bool  `json:"opponentCorrect,omitempty"`
 	CorrectOptionKey string `json:"correctOptionKey"`
+	Prompt           string `json:"prompt,omitempty"`
 	RoundIndex       int    `json:"roundIndex"`
 	UserCorrect      bool   `json:"userCorrect"`
 }
@@ -284,4 +293,12 @@ type BotStatePayload struct {
 	Rive       BattleBotRive `json:"rive"`
 	State      string        `json:"state"`
 	StyleToken string        `json:"styleToken"`
+}
+
+// AnswerReveal returns the prompt shown once the round is settled.
+func (q BattleQuestionPayload) AnswerReveal() string {
+	if q.FullPrompt != "" {
+		return q.FullPrompt
+	}
+	return q.Prompt
 }

@@ -11,8 +11,8 @@ interface PrintableOption {
 
 interface PrintableQuestion {
   audioScript?: string | null;
-  correctKey: string;
-  explanationVi: string;
+  correctKey?: string;
+  explanationVi?: string;
   id: string;
   imageAlt?: string | null;
   imageUrl?: string | null;
@@ -89,7 +89,7 @@ function optionDisplayKey(index: number): string {
 
 function resolveCorrectDisplayKey(question: PrintableQuestion): string {
   const idx = question.options.findIndex((option) => option.key === question.correctKey);
-  return idx >= 0 ? optionDisplayKey(idx) : question.correctKey;
+  return idx >= 0 ? optionDisplayKey(idx) : question.correctKey ?? "";
 }
 
 export function PrintExamClient({
@@ -180,6 +180,8 @@ export function PrintExamClient({
   const sectionTitle = (section: PrintableSection) =>
     labels.sectionNameLabels[section.code as keyof typeof labels.sectionNameLabels] ??
     (isJa ? section.titleJa || section.titleVi : section.titleVi);
+  // The API sends the answer key only to learners who completed this test.
+  const hasAnswerKey = exam.sections.some((section) => section.questions.some((question) => question.correctKey));
   const listeningScripts = exam.sections
     .filter((section) => isListeningSection(section.code))
     .flatMap((section) => section.questions);
@@ -194,10 +196,12 @@ export function PrintExamClient({
           ← {copy.back}
         </button>
         <div className="flex items-center gap-3">
-          <label className="flex min-h-11 items-center gap-2 text-sm text-muted">
-            <input checked={showAnswerKey} className="h-4 w-4 accent-ink" onChange={(event) => setShowAnswerKey(event.target.checked)} type="checkbox" />
-            {copy.showAnswers}
-          </label>
+          {hasAnswerKey ? (
+            <label className="flex min-h-11 items-center gap-2 text-sm text-muted">
+              <input checked={showAnswerKey} className="h-4 w-4 accent-ink" onChange={(event) => setShowAnswerKey(event.target.checked)} type="checkbox" />
+              {copy.showAnswers}
+            </label>
+          ) : null}
           <button className="min-h-11 rounded-xl bg-ink px-4 text-sm font-semibold text-surface transition hover:bg-ink/85 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2" onClick={() => window.print()} type="button">
             {copy.printButton}
           </button>
@@ -283,7 +287,7 @@ export function PrintExamClient({
 
         <section className="print:page-break-before-always px-6 py-8 sm:px-8">
           <h2 className="mb-4 border-b-2 border-ink/75 pb-2 text-xl font-bold">{copy.answerSheet}</h2>
-          <p className="mb-6 text-sm text-muted">{copy.answerSheetHint}</p>
+          {hasAnswerKey ? <p className="mb-6 text-sm text-muted">{copy.answerSheetHint}</p> : null}
           <div className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-5 sm:gap-4">
             {questions.map((question) => {
               const correctDisplayKey = resolveCorrectDisplayKey(question);

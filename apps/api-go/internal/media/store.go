@@ -8,8 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
-	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/jackc/pgx/v5/pgconn"
 )
 
 // bjtPracticePrefix is reserved for editorial media explicitly intended for
@@ -38,13 +39,20 @@ func (a *Asset) IsPublicBJTPractice() bool {
 	return strings.HasPrefix(a.StorageKey, bjtPracticePrefix)
 }
 
+func (a *Asset) IsBJTStaging() bool { return strings.HasPrefix(a.StorageKey, "bjt-staging/") }
+
+type assetDB interface {
+	QueryRow(context.Context, string, ...any) pgx.Row
+	Exec(context.Context, string, ...any) (pgconn.CommandTag, error)
+}
+
 // Store manages media asset metadata in PostgreSQL.
 type Store struct {
-	db *pgxpool.Pool
+	db assetDB
 }
 
 // NewStore creates a new media Store backed by the given pool.
-func NewStore(db *pgxpool.Pool) *Store {
+func NewStore(db assetDB) *Store {
 	return &Store{db: db}
 }
 
@@ -101,14 +109,16 @@ func (s *Store) GetAsset(ctx context.Context, id string) (*Asset, error) {
 	defer cancel()
 
 	a := &Asset{}
+	var status, rights, license string
 	err := s.db.QueryRow(ctx,
 		`SELECT id, mime_type, byte_size, object_key, owner_user_id, created_at,
 		 (COALESCE(provenance->>'flashcardPendingRights','false') = 'true' OR
 		 EXISTS (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image')),
 		 CASE WHEN object_key LIKE $2 AND mime_type = 'audio/mpeg'
-		      THEN COALESCE(BTRIM(provenance->>'attribution'), '') ELSE '' END
+		      THEN COALESCE(BTRIM(provenance->>'attribution'), '') ELSE '' END,status,rights_status,COALESCE(license,'')
 		 FROM media.asset
 		 WHERE id = $1 AND status = 'active'
+		 AND (object_key NOT LIKE 'bjt-staging/%' OR (rights_status='cleared' AND owner_user_id IS NULL))
 		 AND (object_key NOT LIKE $2 OR
 		   (rights_status = 'cleared' AND owner_user_id IS NULL
 		    AND (mime_type IN ('video/mp4', 'text/vtt', 'image/webp') OR
@@ -122,12 +132,19 @@ func (s *Store) GetAsset(ctx context.Context, id string) (*Asset, error) {
 		 (COALESCE(provenance->>'flashcardPendingRights','false') <> 'true' AND NOT EXISTS
 		 (SELECT 1 FROM learning.card_media_link WHERE asset_id=media.asset.id AND role='primary_image')))`,
 		id, bjtPracticePrefix+"%", BJTPracticeVoiceLicense,
-	).Scan(&a.ID, &a.ContentType, &a.SizeBytes, &a.StorageKey, &a.UploadedBy, &a.CreatedAt, &a.Revocable, &a.EditorialCredit)
+	).Scan(&a.ID, &a.ContentType, &a.SizeBytes, &a.StorageKey, &a.UploadedBy, &a.CreatedAt, &a.Revocable, &a.EditorialCredit, &status, &rights, &license)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, nil
 		}
 		return nil, fmt.Errorf("media: get asset: %w", err)
+	}
+	// Apply after every SQL eligibility branch, including the flashcard fallback.
+	if a.IsBJTStaging() {
+		licensed := a.ContentType == "audio/mpeg" && license == "ElevenLabs commercial" || a.ContentType == "image/webp" && license == "original-generated"
+		if status != "active" || rights != "cleared" || !licensed || a.UploadedBy != nil {
+			return nil, nil
+		}
 	}
 	if a.IsPublicBJTPractice() && a.ContentType == "audio/mpeg" {
 		// PostgreSQL BTRIM only covers ordinary spaces. Apply the same
@@ -160,6 +177,18 @@ func (s *Store) DeleteAsset(ctx context.Context, id string) error {
 	_, err := s.db.Exec(ctx, `DELETE FROM media.asset WHERE id = $1`, id)
 	if err != nil {
 		return fmt.Errorf("media: delete asset: %w", err)
+	}
+	return nil
+}
+
+// LearnerBJTURL accepts only the exact stream paths emitted by our binders.
+// Match the original bytes, including case and whitespace, without URL decoding.
+func LearnerBJTURL(raw *string) *string {
+	if raw != nil {
+		id, err := uuid.Parse(strings.TrimSuffix(strings.TrimPrefix(*raw, "/api/media/"), "/stream"))
+		if err == nil && id != uuid.Nil && *raw == "/api/media/"+id.String()+"/stream" {
+			return raw
+		}
 	}
 	return nil
 }

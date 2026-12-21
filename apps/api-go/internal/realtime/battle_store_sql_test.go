@@ -74,7 +74,7 @@ func TestPostgresBattleStore_SQLConformance_BotLifecycle(t *testing.T) {
 	defer cancel()
 	userID := newTestUUID(t)
 
-	created, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-1", 2)
+	created, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-1", 2, "speed_duel")
 	if err != nil {
 		t.Fatalf("CreateBotBattle: %v", err)
 	}
@@ -185,7 +185,7 @@ func TestPostgresBattleStore_SQLConformance_PvpAbandonAndConfig(t *testing.T) {
 	}
 
 	// AbandonInProgressForUser only abandons bot sessions; a live PvP session keeps its result.
-	staleBot, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-stale", 1)
+	staleBot, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-stale", 1, "speed_duel")
 	if err != nil {
 		t.Fatalf("CreateBotBattle(stale): %v", err)
 	}
@@ -220,7 +220,7 @@ func TestPostgresBattleStore_SQLConformance_PvpAbandonAndConfig(t *testing.T) {
 	}
 
 	// MarkAbandoned on an explicit session id.
-	again, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-2", 1)
+	again, err := store.CreateBotBattle(ctx, userID, "bot_j1", "seed-sql-2", 1, "speed_duel")
 	if err != nil {
 		t.Fatalf("CreateBotBattle: %v", err)
 	}

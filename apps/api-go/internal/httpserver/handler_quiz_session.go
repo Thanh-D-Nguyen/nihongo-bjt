@@ -16,6 +16,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/learnerview"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/optionshuffle"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/studyplan"
@@ -238,13 +239,14 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 		if session.Status != "completed" && session.CurrentQuestionNo < session.TotalQuestions {
 			var question map[string]any
 			var id, prompt, skill, code string
-			var scenario, audioScript, audioURL, imageURL, imageAlt *string
+			var scenario, audioURL, imageURL, imageAlt *string
 			var videoBinding []byte
-			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_script,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code,q.quality_flags->'bjtPracticeVideo'
+			var order []string
+			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code,q.quality_flags->'bjtPracticeVideo',q.quality_flags->'bjtDisplayPermutation'
 				FROM assessment.quiz_session qs JOIN assessment.bjt_test_section s ON s.test_id=qs.test_id
 				JOIN assessment.bjt_question q ON q.section_id=s.id AND q.status='published'
 				WHERE qs.id=$1 ORDER BY s.display_order,q.created_at,q.id OFFSET $2 LIMIT 1`, session.ID, session.CurrentQuestionNo).
-				Scan(&id, &prompt, &scenario, &audioScript, &audioURL, &imageURL, &imageAlt, &skill, &code, &videoBinding)
+				Scan(&id, &prompt, &scenario, &audioURL, &imageURL, &imageAlt, &skill, &code, &videoBinding, &order)
 			if err != nil {
 				logger.Error("quiz question lookup failed", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -271,8 +273,19 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 				return
 			}
 			rows.Close()
-			options = optionshuffle.Deterministic(options, session.ID, id)
-			question = map[string]any{"id": id, "prompt": prompt, "scenario": scenario, "audioScript": audioScript, "audioUrl": audioURL, "imageUrl": imageURL, "imageAlt": imageAlt, "skillTag": skill, "sectionCode": code, "options": options}
+			options, err = optionshuffle.Display(options, id, order, func(o map[string]string) string { return o["optionKey"] })
+			if err != nil {
+				logger.Error("quiz option binding", "error", err)
+				writeJSONError(w, "internal error", 500)
+				return
+			}
+			for i := range options {
+				options[i]["optionKey"] = learnerview.OptionKey(i)
+			}
+			// Before the answer: speech stays in the recording, the full prompt returns in the breakdown.
+			playable := media.LearnerBJTURL(audioURL) != nil
+			question = map[string]any{"id": learnerview.QuestionID(session.ID, id, order != nil), "prompt": learnerview.PreAnswer(code, playable, prompt), "scenario": learnerview.PreAnswerPtr(code, playable, scenario), "imageAlt": imageAlt, "skillTag": skill, "sectionCode": code, "options": options}
+			setQuestionMedia(question, audioURL, imageURL)
 			video, videoErr := resolveBJTPracticeVideo(r.Context(), assets, videoBinding, session.TestType, code)
 			if videoErr != nil {
 				// An optional clip must not block the learner's current question.
@@ -357,14 +370,18 @@ func submitAssessmentQuizAnswerHandler(db *pgxpool.Pool, plans *studyplan.Store,
 			}
 		}
 		var expectedQuestion string
-		err = tx.QueryRow(ctx, `SELECT q.id FROM assessment.bjt_test_section s JOIN assessment.bjt_question q ON q.section_id=s.id
-			WHERE s.test_id=$1 AND q.status='published' ORDER BY s.display_order,q.created_at,q.id OFFSET $2 LIMIT 1`, templateID, current).Scan(&expectedQuestion)
-		if err != nil || expectedQuestion != req.QuestionID {
+		var order []string
+		err = tx.QueryRow(ctx, `SELECT q.id,q.quality_flags->'bjtDisplayPermutation' FROM assessment.bjt_test_section s JOIN assessment.bjt_question q ON q.section_id=s.id
+			WHERE s.test_id=$1 AND q.status='published' ORDER BY s.display_order,q.created_at,q.id OFFSET $2 LIMIT 1`, templateID, current).Scan(&expectedQuestion, &order)
+		if err != nil || learnerview.QuestionID(sessionID, expectedQuestion, order != nil) != req.QuestionID {
 			writeJSONError(w, "question is not current", http.StatusConflict)
 			return
 		}
 		var correct bool
-		err = tx.QueryRow(ctx, `SELECT is_correct FROM assessment.bjt_question_option WHERE question_id=$1 AND option_key=$2`, expectedQuestion, req.SelectedOption).Scan(&correct)
+		selected, err := servedOptionKey(ctx, tx, expectedQuestion, req.SelectedOption, order)
+		if err == nil {
+			err = tx.QueryRow(ctx, `SELECT is_correct FROM assessment.bjt_question_option WHERE question_id=$1 AND option_key=$2`, expectedQuestion, selected).Scan(&correct)
+		}
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, "invalid option", http.StatusBadRequest)
 			return
@@ -373,7 +390,7 @@ func submitAssessmentQuizAnswerHandler(db *pgxpool.Pool, plans *studyplan.Store,
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
-		if _, err = tx.Exec(ctx, `INSERT INTO assessment.quiz_answer(session_id,question_id,selected_option,is_correct) VALUES($1,$2,$3,$4)`, sessionID, expectedQuestion, req.SelectedOption, correct); err != nil {
+		if _, err = tx.Exec(ctx, `INSERT INTO assessment.quiz_answer(session_id,question_id,selected_option,is_correct) VALUES($1,$2,$3,$4)`, sessionID, expectedQuestion, selected, correct); err != nil {
 			writeJSONError(w, "answer already recorded", http.StatusConflict)
 			return
 		}
@@ -599,22 +616,25 @@ func quizBreakdownHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFun
 				return
 			}
 		}
-		rows, err := db.Query(r.Context(), `SELECT q.id,q.prompt,qa.selected_option,qa.is_correct,q.explanation_vi,q.skill_tag,s.code,q.remediation_card_id FROM assessment.quiz_answer qa JOIN assessment.bjt_question q ON q.id=qa.question_id JOIN assessment.bjt_test_section s ON s.id=q.section_id WHERE qa.session_id=$1 ORDER BY s.display_order,q.created_at,q.id`, id)
+		rows, err := db.Query(r.Context(), `SELECT q.id,q.prompt,qa.selected_option,qa.is_correct,q.explanation_vi,q.skill_tag,s.code,q.remediation_card_id,q.quality_flags->'bjtDisplayPermutation' FROM assessment.quiz_answer qa JOIN assessment.bjt_question q ON q.id=qa.question_id JOIN assessment.bjt_test_section s ON s.id=q.section_id WHERE qa.session_id=$1 ORDER BY s.display_order,q.created_at,q.id`, id)
 		if err != nil {
 			writeJSONError(w, "internal error", 500)
 			return
 		}
 		defer rows.Close()
 		breakdown := []map[string]any{}
+		orders := map[string][]string{}
 		questionIDs := []string{}
 		for rows.Next() {
 			var qid, prompt, selected, explanation, skill, section string
 			var correct bool
 			var card *string
-			if err := rows.Scan(&qid, &prompt, &selected, &correct, &explanation, &skill, &section, &card); err != nil {
+			var order []string
+			if err := rows.Scan(&qid, &prompt, &selected, &correct, &explanation, &skill, &section, &card, &order); err != nil {
 				writeJSONError(w, "internal error", 500)
 				return
 			}
+			orders[qid] = order
 			questionIDs = append(questionIDs, qid)
 			breakdown = append(breakdown, map[string]any{"questionId": qid, "prompt": prompt, "selectedOption": selected, "selectedDisplayOption": selected, "isCorrect": correct, "explanationVi": explanation, "skillTag": skill, "sectionCode": section, "remediationCardId": card})
 		}
@@ -647,7 +667,12 @@ func quizBreakdownHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFun
 			for _, item := range breakdown {
 				qid, _ := item["questionId"].(string)
 				selected, _ := item["selectedOption"].(string)
-				shuffledKeys := optionshuffle.Deterministic(keysByQID[qid], id, qid)
+				shuffledKeys, err := optionshuffle.Display(keysByQID[qid], qid, orders[qid], func(k string) string { return k })
+				if err != nil {
+					writeJSONError(w, "internal error", 500)
+					return
+				}
+				item["explanationVi"] = learnerview.Explanation(item["explanationVi"].(string), shuffledKeys)
 				for idx, key := range shuffledKeys {
 					if key == selected {
 						item["selectedDisplayOption"] = positionalOptionLabel(idx)
@@ -665,4 +690,31 @@ func positionalOptionLabel(index int) string {
 		return string(rune('A' + index))
 	}
 	return ""
+}
+
+// servedOptionKey resolves the positional key served before the answer to the
+// stored option_key, using the same fixed order as the question payload.
+func servedOptionKey(ctx context.Context, tx pgx.Tx, questionID, served string, order []string) (string, error) {
+	rows, err := tx.Query(ctx, `SELECT option_key FROM assessment.bjt_question_option WHERE question_id=$1 ORDER BY option_key`, questionID)
+	if err != nil {
+		return "", err
+	}
+	keys, err := pgx.CollectRows(rows, pgx.RowTo[string])
+	if err != nil {
+		return "", err
+	}
+	keys, err = optionshuffle.Display(keys, questionID, order, func(k string) string { return k })
+	if err != nil {
+		return "", err
+	}
+	for i, key := range keys {
+		if learnerview.OptionKey(i) == served {
+			return key, nil
+		}
+	}
+	return "", pgx.ErrNoRows
+}
+
+func setQuestionMedia(question map[string]any, audio, image *string) {
+	question["audioUrl"], question["imageUrl"] = media.LearnerBJTURL(audio), media.LearnerBJTURL(image)
 }

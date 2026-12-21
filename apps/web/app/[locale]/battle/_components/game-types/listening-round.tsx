@@ -5,6 +5,7 @@ import {
   cancelJapaneseSpeech,
   speakJapanese
 } from "../../../../../lib/japanese-speech";
+import { BattleDocument } from "./battle-document";
 import type { GameTypeRoundProps } from "./shared-props";
 
 const MAX_REPLAYS = 2;
@@ -44,6 +45,7 @@ export function ListeningRound({
   const [playing, setPlaying] = useState(false);
   const [playCount, setPlayCount] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const revealedPrompt = answerResult?.roundIndex === round.roundIndex ? answerResult.prompt : undefined;
   const audioSrc = round.question.audioUrl;
   const browserTts = parseBrowserTtsUrl(audioSrc);
   const fileAudioSrc = browserTts ? null : audioSrc;
@@ -198,8 +200,11 @@ export function ListeningRound({
         )}
       </div>
 
-      {/* Hidden prompt (hint) */}
-      {showHint && (
+      <BattleDocument question={round.question} />
+
+      {revealedPrompt ? (
+        <p className="whitespace-pre-line text-base leading-relaxed text-ink" lang="ja">{revealedPrompt}</p>
+      ) : showHint && (
         <p className="rounded-xl border border-dashed border-ink/15 bg-paper/50 px-3 py-2 text-sm font-medium text-muted italic">
           💡 {round.question.prompt}
         </p>
@@ -207,7 +212,7 @@ export function ListeningRound({
 
       {/* Answer options */}
       <div className="grid gap-2 sm:grid-cols-2">
-        {round.question.options.map((option) => {
+        {round.question.options.map((option, index) => {
           const picked = selectedOptionKey === option.optionKey;
           const correct = answerResult?.correctOptionKey === option.optionKey;
           const wrong = picked && answerResult && !answerResult.userCorrect;
@@ -227,7 +232,7 @@ export function ListeningRound({
               onClick={() => onSubmitAnswer(option.optionKey)}
               type="button"
             >
-              {option.text}
+              {index + 1}. {option.text}
             </button>
           );
         })}

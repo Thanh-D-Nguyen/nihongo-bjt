@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 )
 
@@ -56,7 +57,45 @@ func main() {
 	bjtDocuments := flag.String("bjt-document-stills", "", "explicit original J5 document art for questions 37, 39 and 40: check, apply, or undo")
 	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
+	bundle := flag.String("bjt-bundle", "", "offline 2026-12-21 BJT package directory (read only)")
+	source := flag.String("bjt-source", "", "published BJT source export for -bjt-bundle")
+	pin := flag.String("bjt-source-sha", bjtbundle.PublishedSHA, "SHA-256 of the approved published export")
+	stage := flag.String("bjt-ingest", "", "dry-run, apply, undo, publish-dry-run, publish or publish-rollback")
+	backup := flag.String("bjt-backup", "", "absolute private receipt path (separate stage and publish receipts)")
 	flag.Parse()
+	bjtFlags, other := false, false
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "bjt-source-sha", "bjt-source", "bjt-bundle", "bjt-backup", "bjt-ingest":
+			bjtFlags = true
+		default:
+			other = true
+		}
+	})
+	if bjtFlags {
+		dry := *stage == "dry-run" || *stage == "publish-dry-run"
+		write := *stage != "" && !dry
+		restore := *stage == "undo" || *stage == "publish-rollback"
+		if other || !restore && (*bundle == "" || *stage != "" && *source == "") || flag.NArg() != 0 || (write && !filepath.IsAbs(*backup)) || (!write && *backup != "") {
+			fmt.Fprintln(os.Stderr, "expected isolated BJT bundle, source and absolute receipt for writes")
+			os.Exit(2)
+		}
+		if _, err := hex.DecodeString(*pin); len(*pin) != 64 || err != nil {
+			fmt.Fprintln(os.Stderr, "expected 64 hex digits for -bjt-source-sha")
+			os.Exit(2)
+		}
+		var err error
+		if *stage == "" {
+			err = bjtbundle.Validate(*bundle, *source, os.Stdout, *pin)
+		} else {
+			err = runBJTIngest(*bundle, *source, *stage, *backup, os.Stdout, *pin)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *bjtStills != "" || *bjtDocuments != "" {
 		// Standalone mode ensures none of the older bulk publishers can run.
 		if flag.NFlag() != 1 || flag.NArg() != 0 {
@@ -220,6 +259,11 @@ func decodeMedia(format string, data []byte) error {
 }
 
 func publish(target, name string, data []byte) error {
+	return linkBlob(target, name, data, false)
+}
+
+// Durable batches must flush file contents and directory entries before DB commit.
+func linkBlob(target, name string, data []byte, durable bool) error {
 	f, err := os.CreateTemp(target, ".ingest-")
 	if err != nil {
 		return err
@@ -227,6 +271,9 @@ func publish(target, name string, data []byte) error {
 	defer os.Remove(f.Name())
 	if err = f.Chmod(0644); err == nil {
 		_, err = f.Write(data)
+	}
+	if durable && err == nil {
+		err = f.Sync()
 	}
 	closeErr := f.Close()
 	if err != nil {
@@ -237,9 +284,15 @@ func publish(target, name string, data []byte) error {
 	}
 	dst := filepath.Join(target, name)
 	err = os.Link(f.Name(), dst)
+	if durable && err == nil {
+		return syncPath(target)
+	}
 	if errors.Is(err, os.ErrExist) {
 		if info, statErr := os.Lstat(dst); statErr == nil && info.Mode().IsRegular() && info.Size() == int64(len(data)) {
 			if existing, readErr := os.ReadFile(dst); readErr == nil && bytes.Equal(existing, data) {
+				if durable {
+					return errors.Join(syncPath(dst), syncPath(target))
+				}
 				return nil
 			}
 		}

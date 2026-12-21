@@ -205,7 +205,7 @@ func uploadMediaHandler(
 // Returns asset metadata as JSON. Public (no auth required).
 func getMediaMetadataHandler(store *media.Store, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != http.MethodGet {
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
 			return
 		}
@@ -234,6 +234,10 @@ func getMediaMetadataHandler(store *media.Store, logger *slog.Logger) http.Handl
 			return
 		}
 
+		if r.Method == http.MethodHead && !asset.IsBJTStaging() {
+			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
 		resp := mediaAssetResponse{
 			ID:          asset.ID,
 			URL:         "/api/media/" + asset.ID + "/stream",
@@ -242,13 +246,24 @@ func getMediaMetadataHandler(store *media.Store, logger *slog.Logger) http.Handl
 			CreatedAt:   asset.CreatedAt,
 		}
 
-		if asset.IsPublicBJTPractice() {
+		if asset.IsPublicBJTPractice() || asset.IsBJTStaging() {
 			w.Header().Set("Cache-Control", "no-store")
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
+		if r.Method == http.MethodHead {
+			return
+		}
 		_ = json.NewEncoder(w).Encode(resp)
 	}
+}
+
+// ServeContent strips cache headers on errors such as an unsatisfiable Range.
+type noStoreStream struct{ http.ResponseWriter }
+
+func (w noStoreStream) WriteHeader(code int) {
+	w.Header().Set("Cache-Control", "no-store")
+	w.ResponseWriter.WriteHeader(code)
 }
 
 // streamMediaHandler implements GET /api/media/:id/stream.
@@ -285,6 +300,14 @@ func streamMediaHandler(store *media.Store, bucket *blob.Bucket, logger *slog.Lo
 			return
 		}
 
+		if r.Method == http.MethodHead && !asset.IsBJTStaging() {
+			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		if asset.IsBJTStaging() {
+			w = noStoreStream{w}
+			w.Header().Set("Cache-Control", "no-store")
+		}
 		reader, err := bucket.NewReader(ctx, asset.StorageKey, nil)
 		if err != nil {
 			if gcerrors.Code(err) == gcerrors.NotFound {
@@ -301,7 +324,7 @@ func streamMediaHandler(store *media.Store, bucket *blob.Bucket, logger *slog.Lo
 		w.Header().Set("Content-Length", fmt.Sprintf("%d", asset.SizeBytes))
 		w.Header().Set("Accept-Ranges", "bytes")
 		w.Header().Set("Cache-Control", streamCacheControl)
-		if asset.IsPublicBJTPractice() || asset.Revocable || (asset.UploadedBy != nil && strings.HasPrefix(asset.ContentType, "image/")) || strings.HasPrefix(asset.StorageKey, "image-selection/") {
+		if asset.IsBJTStaging() || asset.IsPublicBJTPractice() || asset.Revocable || (asset.UploadedBy != nil && strings.HasPrefix(asset.ContentType, "image/")) || strings.HasPrefix(asset.StorageKey, "image-selection/") {
 			w.Header().Set("Cache-Control", "no-store")
 		}
 

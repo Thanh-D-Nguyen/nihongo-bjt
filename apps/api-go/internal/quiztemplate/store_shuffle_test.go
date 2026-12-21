@@ -95,23 +95,26 @@ func TestGetPrintableTemplateOptionShuffleDistributionAndStability(t *testing.T)
 
 	var posCounts [4]int
 	for _, q := range first.Sections[0].Questions {
-		if q.CorrectKey != "B" || q.CorrectAnswer != "B" {
-			t.Fatalf("question %s correctKey=%q correctAnswer=%q, want B/B", q.ID, q.CorrectKey, q.CorrectAnswer)
-		}
 		if len(q.Options) != 4 {
 			t.Fatalf("question %s options len = %d, want 4", q.ID, len(q.Options))
 		}
+		// R2/F1: printed keys are display positions and the answer key follows the correct text.
 		correctSlot := -1
+		texts := map[string]bool{}
 		for slot, opt := range q.Options {
-			if expectedText[opt.Key] != opt.Text {
-				t.Fatalf("question %s broke option key->text binding: %+v", q.ID, opt)
+			if opt.Key != string(rune('A'+slot)) {
+				t.Fatalf("question %s printed key is not positional: %+v", q.ID, opt)
 			}
-			if opt.Key == "B" {
+			texts[opt.Text] = true
+			if opt.Text == expectedText["B"] {
 				correctSlot = slot
 			}
 		}
-		if correctSlot < 0 {
-			t.Fatalf("question %s omitted correct option B", q.ID)
+		if correctSlot < 0 || len(texts) != 4 {
+			t.Fatalf("question %s omitted or duplicated options: %+v", q.ID, q.Options)
+		}
+		if want := string(rune('A' + correctSlot)); q.CorrectKey != want || q.CorrectAnswer != want {
+			t.Fatalf("question %s correctKey=%q correctAnswer=%q, want %s", q.ID, q.CorrectKey, q.CorrectAnswer, want)
 		}
 		posCounts[correctSlot]++
 	}

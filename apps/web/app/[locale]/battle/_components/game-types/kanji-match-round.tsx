@@ -53,15 +53,19 @@ export function KanjiMatchRound({
     }
   }, [canAnswer, selectedLeft, matches, leftItems.length, onSubmitAnswer, options]);
 
-  // If not enough options for matching, fall back to prompt display
-  if (half < 2) {
+  // The PostgreSQL battle pool supplies single-answer BJT questions with UUIDs.
+  // Pair matching is only valid for the separate in-memory game fixtures.
+  const fromQuestionBank = "questionId" in round.question &&
+    typeof round.question.questionId === "string" &&
+    /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(round.question.questionId);
+  if (fromQuestionBank || half < 2) {
     return (
       <div className="space-y-4">
         <p className="rounded-2xl border border-ink/10 bg-paper/70 p-4 text-base font-semibold text-ink">
           {round.question.prompt}
         </p>
         <div className="grid gap-2">
-          {options.map((opt) => (
+          {options.map((opt, index) => (
             <button
               key={opt.optionKey}
               className="min-h-14 rounded-xl border border-ink/10 bg-white px-4 py-3 text-left text-sm font-bold text-ink hover:border-accent/20"
@@ -69,7 +73,7 @@ export function KanjiMatchRound({
               onClick={() => onSubmitAnswer(opt.optionKey)}
               type="button"
             >
-              {opt.text}
+              {fromQuestionBank && `${String.fromCharCode(65 + index)}. `}{opt.text}
             </button>
           ))}
         </div>

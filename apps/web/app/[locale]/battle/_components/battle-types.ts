@@ -282,6 +282,9 @@ export type QuestionEvent = {
   question: {
     audioScript?: string | null;
     audioUrl?: string | null;
+    imageUrl?: string | null;
+    imageAlt?: string | null;
+    scenario?: string | null;
     options: Array<{ optionKey: string; text: string }>;
     prompt: string;
     skillTag: string;
@@ -301,6 +304,7 @@ export type FinishedEvent = {
 };
 
 export type AnswerResultEvent = {
+  prompt?: string;
   botCorrect?: boolean;
   correctOptionKey: string;
   opponentCorrect?: boolean;

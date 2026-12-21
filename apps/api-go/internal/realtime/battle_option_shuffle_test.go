@@ -132,11 +132,11 @@ func TestPostgresBattleStore_OptionShuffleDistributionAndStability(t *testing.T)
 	}
 
 	const numSeeds = 400
-	var posCounts [4]int
+	var first []BattleQuestionOption
 
 	for i := 0; i < numSeeds; i++ {
 		seed := fmt.Sprintf("battle-pg-seed-%04d", i)
-		created, err := store.CreateBotBattle(ctx, userID, "bot_j1", seed, 200)
+		created, err := store.CreateBotBattle(ctx, userID, "bot_j1", seed, 200, "speed_duel")
 		if err != nil {
 			t.Fatalf("CreateBotBattle seed=%s: %v", seed, err)
 		}
@@ -144,10 +144,6 @@ func TestPostgresBattleStore_OptionShuffleDistributionAndStability(t *testing.T)
 		if q == nil {
 			t.Fatalf("seed %s omitted fixture question %s", seed, questionID)
 		}
-		if q.CorrectOptionKey() != "B" {
-			t.Fatalf("seed %s CorrectOptionKey() = %q, want B", seed, q.CorrectOptionKey())
-		}
-
 		if i == 0 {
 			// Same seed in PvP must yield the exact same deterministic option order.
 			pvp, err := store.CreatePvpBattle(ctx, userID, opponentID, seed, 200)
@@ -160,35 +156,28 @@ func TestPostgresBattleStore_OptionShuffleDistributionAndStability(t *testing.T)
 			}
 		}
 
+		// R2/F1: keys are display positions; the stored key layout is never served.
 		correctSlot := -1
+		texts := map[string]bool{}
 		for slot, opt := range q.Options {
-			if expectedText[opt.OptionKey] != opt.Text {
-				t.Fatalf("battle optionKey->text binding broken: %+v", opt)
+			if opt.OptionKey != string(rune('A'+slot)) {
+				t.Fatalf("battle option key is not positional: slot %d %+v", slot, opt)
 			}
+			texts[opt.Text] = true
 			if opt.IsCorrect {
 				correctSlot = slot
+				if opt.Text != expectedText["B"] {
+					t.Fatalf("correct flag moved away from its text: %+v", opt)
+				}
 			}
 		}
-		if correctSlot < 0 {
-			t.Fatalf("seed %s missing correct option", seed)
+		if correctSlot < 0 || len(texts) != 4 || q.CorrectOptionKey() != string(rune('A'+correctSlot)) {
+			t.Fatalf("seed %s correct key %q does not follow slot %d", seed, q.CorrectOptionKey(), correctSlot)
 		}
-		posCounts[correctSlot]++
-	}
-
-	t.Logf("battle_store served correct-answer positions (N=%d): slot0=%d (%.1f%%) slot1=%d (%.1f%%) slot2=%d (%.1f%%) slot3=%d (%.1f%%)",
-		numSeeds,
-		posCounts[0], float64(posCounts[0])*100/numSeeds,
-		posCounts[1], float64(posCounts[1])*100/numSeeds,
-		posCounts[2], float64(posCounts[2])*100/numSeeds,
-		posCounts[3], float64(posCounts[3])*100/numSeeds,
-	)
-
-	minBound := int(float64(numSeeds) * 0.15)
-	maxBound := int(float64(numSeeds) * 0.35)
-	for slot, count := range posCounts {
-		if count < minBound || count > maxBound {
-			t.Errorf("battle store answer-position distribution out of uniform bounds: slot %d got %d/%d (%.1f%%), want [%d, %d] (15%%-35%%); full counts=%v",
-				slot, count, numSeeds, float64(count)*100/numSeeds, minBound, maxBound, posCounts)
+		if i == 0 {
+			first = q.Options
+		} else if !reflect.DeepEqual(q.Options, first) {
+			t.Fatalf("battle seed %s changed BJT options: %v vs %v", seed, q.Options, first)
 		}
 	}
 }

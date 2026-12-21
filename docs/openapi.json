@@ -22543,6 +22543,59 @@
             "deps.MediaStore != nil && deps.MediaBucket != nil"
           ]
         }
+      },
+      "head": {
+        "operationId": "headBJTMetadata",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active BJT asset with cleared rights and a matching license.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset ID."
+          },
+          "404": {
+            "description": "Asset absent or unavailable."
+          },
+          "405": {
+            "description": "HEAD is reserved for the bjt-staging namespace."
+          }
+        },
+        "summary": "Check BJT metadata headers without downloading the body",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getMediaMetadataHandler(deps.MediaStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.MediaStore != nil && deps.MediaBucket != nil"
+          ]
+        }
       }
     },
     "/api/media/{id}/private-preview": {
@@ -22604,6 +22657,59 @@
           }
         },
         "summary": "Source-discovered route handled by streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger)",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger)",
+          "runtimeConditions": [
+            "deps.MediaStore != nil && deps.MediaBucket != nil"
+          ]
+        }
+      },
+      "head": {
+        "operationId": "headBJTStream",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active BJT asset with cleared rights and a matching license.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset ID."
+          },
+          "404": {
+            "description": "Asset absent or unavailable."
+          },
+          "405": {
+            "description": "HEAD is reserved for the bjt-staging namespace."
+          }
+        },
+        "summary": "Check BJT stream headers without downloading the body",
         "tags": [
           "Media"
         ],
@@ -23747,7 +23853,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getPrintableTemplateHandler(deps.QuizTemplateStore, deps.Logger)",
+          "handler": "printable",
           "runtimeConditions": [
             "deps.QuizTemplateStore != nil"
           ]

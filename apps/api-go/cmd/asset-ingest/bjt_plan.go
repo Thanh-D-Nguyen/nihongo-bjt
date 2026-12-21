@@ -17,6 +17,8 @@ import (
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle"
 )
 
 const (
@@ -100,7 +102,10 @@ func planBJTPilot(archivePath, snapshotPath string, out io.Writer) error {
 		return err
 	}
 	var draft bjtDraft
-	if json.Unmarshal(raw, &draft) != nil || draft.Status != "offline-pilot-not-published" ||
+	if err := bjtbundle.DecodeJSON(raw, &draft); err != nil {
+		return fmt.Errorf("invalid J5 draft: %w", err)
+	}
+	if draft.Status != "offline-pilot-not-published" ||
 		draft.SourceTemplate != j5PilotSlug || draft.Source != j5PilotSource || len(draft.Questions) == 0 || len(draft.Questions) > 3 {
 		return errors.New("expected unapproved draft for the exact J5 practice pilot")
 	}
@@ -116,7 +121,10 @@ func planBJTPilot(archivePath, snapshotPath string, out io.Writer) error {
 		Source    string
 		Questions []bjtSourceQuestion
 	}
-	if json.Unmarshal(anchorJSON, &anchor) != nil || anchor.Template != j5PilotSlug ||
+	if err := bjtbundle.DecodeJSON(anchorJSON, &anchor); err != nil {
+		return fmt.Errorf("invalid J5 anchor: %w", err)
+	}
+	if anchor.Template != j5PilotSlug ||
 		anchor.Source != j5PilotSource || len(anchor.Questions) != len(draft.Questions) {
 		return errors.New("invalid J5 pilot source anchors")
 	}
@@ -136,7 +144,13 @@ func planBJTPilot(archivePath, snapshotPath string, out io.Writer) error {
 			Questions []bjtSourceQuestion
 		}
 	}
-	if len(liveJSON) > maxPilotSnapshot || json.Unmarshal(liveJSON, &live) != nil || live.ID != j5PilotID ||
+	if len(liveJSON) > maxPilotSnapshot {
+		return errors.New("oversized J5 snapshot")
+	}
+	if err := bjtbundle.DecodeJSON(liveJSON, &live); err != nil {
+		return fmt.Errorf("invalid J5 live: %w", err)
+	}
+	if live.ID != j5PilotID ||
 		live.Slug != j5PilotSlug || live.Type != "practice" || live.Level != "J5" {
 		return errors.New("snapshot is not the exact free J5 practice template")
 	}

@@ -292,6 +292,8 @@ func NewRouter(deps Dependencies) http.Handler {
 
 	// M7: Media metadata and streaming — public (no auth required).
 	if deps.MediaStore != nil && deps.MediaBucket != nil {
+		r.Method(http.MethodHead, "/api/media/{id}", getMediaMetadataHandler(deps.MediaStore, deps.Logger))
+		r.Method(http.MethodHead, "/api/media/{id}/stream", streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger))
 		r.Get("/api/media/{id}", getMediaMetadataHandler(deps.MediaStore, deps.Logger))
 		r.Get("/api/media/{id}/stream", streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger))
 	}
@@ -1738,7 +1740,11 @@ func NewRouter(deps Dependencies) http.Handler {
 	if deps.QuizTemplateStore != nil {
 		r.Get("/api/quiz/templates", listTemplatesHandler(deps.QuizTemplateStore, deps.Logger))
 		r.Get("/api/quiz/templates/{id}", getTemplateHandler(deps.QuizTemplateStore, deps.Logger))
-		r.Get("/api/quiz/templates/{id}/printable", getPrintableTemplateHandler(deps.QuizTemplateStore, deps.Logger))
+		printable := http.Handler(getPrintableTemplateHandler(deps.QuizTemplateStore, deps.Logger))
+		if deps.SessionStore != nil {
+			printable = authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)(printable)
+		}
+		r.Method(http.MethodGet, "/api/quiz/templates/{id}/printable", printable)
 	}
 
 	// P0-L5: Revenge mode — learner session-guarded; CSRF for writes.

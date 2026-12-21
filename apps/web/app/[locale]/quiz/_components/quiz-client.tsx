@@ -1807,7 +1807,7 @@ export function QuizQuestionPanel({
   const [selected, setSelected] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<"sure" | "guessing" | null>(null);
 
-  // Options are deterministically shuffled by the backend per (sessionId, questionId)
+  // Options are deterministically shuffled by the backend per BJT question ID
   // while keeping canonical optionKey bound to its text; UI displays positional A/B/C/D badges.
   const options = useMemo(() => question.question?.options ?? [], [question.question?.options]);
   const handleAnswer = useCallback(

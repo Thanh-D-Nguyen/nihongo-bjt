@@ -3,6 +3,7 @@ package httpserver
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -13,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 )
 
 // ── P1-A2.2: Admin Assessment — Question Bank Sub-Domain (7 routes) ─────────
@@ -328,6 +330,23 @@ ORDER BY a.created_at DESC LIMIT 30`, id)
 	}
 }
 
+func allowQuestionLinks(w http.ResponseWriter, r *http.Request, logger *slog.Logger, tx pgx.Tx, id string, audio, image *string) bool {
+	err := media.LockQuestionLink(r.Context(), tx, id, "audio/mpeg", audio)
+	if err == nil {
+		err = media.LockQuestionLink(r.Context(), tx, id, "image/webp", image)
+	}
+	if errors.Is(err, media.ErrQuestionLink) || errors.Is(err, pgx.ErrNoRows) {
+		writeJSONError(w, media.ErrQuestionLink.Error(), http.StatusConflict)
+		return false
+	}
+	if err != nil {
+		logger.Error("validate question media", "error", err)
+		writeJSONError(w, "internal error", http.StatusInternalServerError)
+		return false
+	}
+	return true
+}
+
 // adminAssessmentQuestionBankCreateHandler implements POST /api/admin/assessment/question-bank.
 func adminAssessmentQuestionBankCreateHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
@@ -380,6 +399,9 @@ func adminAssessmentQuestionBankCreateHandler(db *pgxpool.Pool, logger *slog.Log
 		}
 		defer tx.Rollback(ctx)
 
+		if !allowQuestionLinks(w, r, logger, tx, "", req.AudioURL, req.ImageURL) {
+			return
+		}
 		var createdID string
 		err = tx.QueryRow(ctx, `
 INSERT INTO assessment.bjt_question (section_id, prompt, scenario, explanation_vi, skill_tag, difficulty,
@@ -475,6 +497,20 @@ func adminAssessmentQuestionBankPatchHandler(db *pgxpool.Pool, logger *slog.Logg
 
 		ctx := r.Context()
 
+		fail := func(err error) {
+			logger.Error("patch question", "error", err)
+			writeJSONError(w, "internal error", http.StatusInternalServerError)
+		}
+		tx, err := db.Begin(ctx)
+		if err != nil {
+			fail(err)
+			return
+		}
+		defer tx.Rollback(ctx)
+		if !allowQuestionLinks(w, r, logger, tx, id, req.AudioURL, req.ImageURL) {
+			return
+		}
+
 		// Fetch before state
 		type Before struct {
 			SectionID     string   `json:"sectionId"`
@@ -487,9 +523,9 @@ func adminAssessmentQuestionBankPatchHandler(db *pgxpool.Pool, logger *slog.Logg
 			Status        string   `json:"status"`
 		}
 		var before Before
-		err := db.QueryRow(ctx, `
+		err = tx.QueryRow(ctx, `
 SELECT section_id, prompt, scenario, explanation_vi, skill_tag, difficulty, tags, status
-FROM assessment.bjt_question WHERE id = $1`, id).Scan(
+FROM assessment.bjt_question WHERE id = $1 FOR UPDATE`, id).Scan(
 			&before.SectionID, &before.Prompt, &before.Scenario, &before.ExplanationVi,
 			&before.SkillTag, &before.Difficulty, &before.Tags, &before.Status)
 		if err != nil {
@@ -584,28 +620,40 @@ FROM assessment.bjt_question WHERE id = $1`, id).Scan(
 			query := "UPDATE assessment.bjt_question SET " + joinStrings(setClauses, ", ") +
 				" WHERE id = $" + itoa(argIdx)
 			args = append(args, id)
-			if _, err := db.Exec(ctx, query, args...); err != nil {
-				logger.Error("patch question", "error", err)
-				writeJSONError(w, "internal error", http.StatusInternalServerError)
+			if _, err := tx.Exec(ctx, query, args...); err != nil {
+				fail(err)
 				return
 			}
 		}
 
 		// Replace options if provided
 		if len(req.Options) > 0 {
-			db.Exec(ctx, "DELETE FROM assessment.bjt_question_option WHERE question_id = $1", id)
+			if _, err = tx.Exec(ctx, "DELETE FROM assessment.bjt_question_option WHERE question_id = $1", id); err != nil {
+				fail(err)
+				return
+			}
 			for _, o := range req.Options {
-				db.Exec(ctx, `INSERT INTO assessment.bjt_question_option (question_id, option_key, text, is_correct)
-VALUES ($1, $2, $3, $4)`, id, o.OptionKey, o.Text, o.IsCorrect)
+				if _, err = tx.Exec(ctx, `INSERT INTO assessment.bjt_question_option (question_id, option_key, text, is_correct)
+VALUES ($1, $2, $3, $4)`, id, o.OptionKey, o.Text, o.IsCorrect); err != nil {
+					fail(err)
+					return
+				}
 			}
 		}
 
 		// Write audit
 		beforeJSON, _ := json.Marshal(before)
 		afterJSON, _ := json.Marshal(map[string]any{"updated": true})
-		db.Exec(ctx, `INSERT INTO ops.admin_audit_log (action, actor_id, target_id, target_type, reason, after, before, created_at)
+		if _, err = tx.Exec(ctx, `INSERT INTO ops.admin_audit_log (action, actor_id, target_id, target_type, reason, after, before, created_at)
 VALUES ('admin.assessment.question.updated', $1, $2, 'assessment.question', $3, $4, $5, NOW())`,
-			identity.ActorID, id, req.Reason, afterJSON, beforeJSON)
+			identity.ActorID, id, req.Reason, afterJSON, beforeJSON); err != nil {
+			fail(err)
+			return
+		}
+		if err = tx.Commit(ctx); err != nil {
+			fail(err)
+			return
+		}
 
 		// Return detail view
 		detailHandler := adminAssessmentQuestionBankDetailHandler(db, logger)
