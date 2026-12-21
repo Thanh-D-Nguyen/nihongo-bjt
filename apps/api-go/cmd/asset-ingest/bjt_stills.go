@@ -18,7 +18,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-//go:embed j5_stills/*.webp j4_stills/*.webp j3_stills/*.webp
+//go:embed j5_stills/*.webp j4_stills/*.webp j3_stills/*.webp j2_stills/*.webp
 var bjtStillFiles embed.FS
 
 const j5StillBatch = "j5-original-stills-v1"
@@ -98,7 +98,7 @@ func operateBJTStills(ctx context.Context, db *pgxpool.Pool, root, mode, batch s
 		id := uuid.NewSHA1(uuid.NameSpaceURL, []byte(batch+":"+item.questionID+":"+item.imageSHA)).String()
 		x := j5StillPrepared{j5Still: item, id: id, key: "bjt-practice/" + id, url: "/api/media/" + id + "/stream", data: data}
 		provenance := map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA}
-		if (batch == j5VisualBatch && item.section == "LR_SITUATION") || ((batch == j4VisualBatch || batch == j3VisualBatch) && item.section != "LC_SCENE") {
+		if (batch == j5VisualBatch && item.section == "LR_SITUATION") || ((batch == j4VisualBatch || batch == j3VisualBatch || batch == j2VisualBatch) && item.section != "LC_SCENE") {
 			provenance["typeface"] = "Noto Sans CJK JP; SIL Open Font License 1.1; rasterized glyphs only"
 		}
 		x.provenance, _ = json.Marshal(provenance)
