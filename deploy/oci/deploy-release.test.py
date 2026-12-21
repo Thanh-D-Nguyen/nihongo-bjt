@@ -77,10 +77,10 @@ elif name == "docker" and args == ["exec", "oci-caddy-1", "cat", "/etc/caddy/Cad
 elif name == "docker" and args[:4] in (["exec", "oci-caddy-1", "caddy", "validate"], ["exec", "oci-caddy-1", "caddy", "reload"]):
     if args[3] == "reload":
         state["reloads"].append((root / "base/deploy/oci/Caddyfile").read_text())
-elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-j3-visual-stills"]:
+elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-j2-visual-stills"]:
     assert state["curls"] == 4 and state["gh"] == 3
     assert (root / "base/runtime/release-sha").read_text() == sha + "\n"
-    assert (root / "base/runtime/j3-original-visuals-bjt844-v1/attempted-by-sha").read_text() == sha + "\n"
+    assert (root / "base/runtime/j2-original-visuals-bjt845-v1/attempted-by-sha").read_text() == sha + "\n"
     state["batch"].append(args[-1])
     if (mode == "batch-check-fails" and args[-1] == "check") or (mode == "batch-apply-fails" and args[-1] == "apply"):
         (root / "state.json").write_text(json.dumps(state))
@@ -142,7 +142,11 @@ def check_release(scenario):
         previous_j4.mkdir()
         (previous_j4 / "attempted-by-sha").write_text(OLD_SHA + "\n")
         (previous_j4 / "applied").write_text(OLD_SHA + "\n")
-        batch_dir = base / "runtime/j3-original-visuals-bjt844-v1"
+        previous_j3 = base / "runtime/j3-original-visuals-bjt844-v1"
+        previous_j3.mkdir()
+        (previous_j3 / "attempted-by-sha").write_text(OLD_SHA + "\n")
+        (previous_j3 / "applied").write_text(OLD_SHA + "\n")
+        batch_dir = base / "runtime/j2-original-visuals-bjt845-v1"
         if scenario in ("batch-already-applied", "batch-past-failure"):
             batch_dir.mkdir()
             (batch_dir / "attempted-by-sha").write_text(OLD_SHA + "\n")
@@ -197,6 +201,9 @@ def check_release(scenario):
         assert (previous_j4 / "attempted-by-sha").read_text() == OLD_SHA + "\n"
         assert (previous_j4 / "applied").read_text() == OLD_SHA + "\n"
         assert sorted(p.name for p in previous_j4.iterdir()) == ["applied", "attempted-by-sha"]
+        assert (previous_j3 / "attempted-by-sha").read_text() == OLD_SHA + "\n"
+        assert (previous_j3 / "applied").read_text() == OLD_SHA + "\n"
+        assert sorted(p.name for p in previous_j3.iterdir()) == ["applied", "attempted-by-sha"]
         state = json.loads((root / "state.json").read_text())
         calls = [json.loads(line) for line in (root / "calls.jsonl").read_text().splitlines()]
         if scenario == "unbaselined":

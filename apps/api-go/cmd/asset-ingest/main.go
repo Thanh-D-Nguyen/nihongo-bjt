@@ -59,6 +59,7 @@ func main() {
 	bjtVisuals := flag.String("bjt-visual-stills", "", "explicit original J5 visual art for questions 5, 9–12 and 31–35: check, apply, or undo")
 	bjtJ4Visuals := flag.String("bjt-j4-visual-stills", "", "explicit original J4 visual art: check, apply, or undo")
 	bjtJ3Visuals := flag.String("bjt-j3-visual-stills", "", "explicit original J3 visual art: check, apply, or undo")
+	bjtJ2Visuals := flag.String("bjt-j2-visual-stills", "", "explicit original J2 visual art: check, apply, or undo")
 	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
 	bundle := flag.String("bjt-bundle", "", "offline 2026-12-21 BJT package directory (read only)")
@@ -100,7 +101,7 @@ func main() {
 		}
 		return
 	}
-	if *bjtStills != "" || *bjtDocuments != "" || *bjtScenes != "" || *bjtVisuals != "" || *bjtJ4Visuals != "" || *bjtJ3Visuals != "" {
+	if *bjtStills != "" || *bjtDocuments != "" || *bjtScenes != "" || *bjtVisuals != "" || *bjtJ4Visuals != "" || *bjtJ3Visuals != "" || *bjtJ2Visuals != "" {
 		// Standalone mode ensures none of the older bulk publishers can run.
 		if flag.NFlag() != 1 || flag.NArg() != 0 {
 			fmt.Fprintln(os.Stderr, "J5 stills operation cannot be combined with other arguments")
@@ -122,6 +123,9 @@ func main() {
 		}
 		if *bjtJ3Visuals != "" {
 			mode, batch, items, target = *bjtJ3Visuals, j3VisualBatch, j3VisualStills, j3VisualTarget
+		}
+		if *bjtJ2Visuals != "" {
+			mode, batch, items, target = *bjtJ2Visuals, j2VisualBatch, j2VisualStills, j2VisualTarget
 		}
 		if err := runBJTStills(mode, batch, target, items, os.Stdout); err != nil {
 			fmt.Fprintln(os.Stderr, err)
