@@ -60,6 +60,21 @@ type scanRow func(...any) error
 
 func (s scanRow) Scan(dst ...any) error { return s(dst...) }
 
+// Integration tests exercise stored links. The in-memory fixtures have no
+// separate assessment rows beyond the snapshot supplied by QueryRow.
+type emptyQuestionLinks struct{ pgx.Rows }
+
+func (emptyQuestionLinks) Next() bool { return false }
+func (emptyQuestionLinks) Close()     {}
+func (emptyQuestionLinks) Err() error { return nil }
+
+func (db *publishDB) Query(_ context.Context, sql string, _ ...any) (pgx.Rows, error) {
+	if !strings.Contains(sql, "link.mime,link.url") {
+		return nil, fmt.Errorf("unexpected query: %s", sql)
+	}
+	return emptyQuestionLinks{}, nil
+}
+
 func (db *publishDB) QueryRow(_ context.Context, sql string, args ...any) pgx.Row {
 	return scanRow(func(dst ...any) error {
 		if strings.Contains(sql, "SELECT COALESCE(id=") {
@@ -72,7 +87,7 @@ func (db *publishDB) QueryRow(_ context.Context, sql string, args ...any) pgx.Ro
 			*dst[0].(*string) = db.environment
 			return nil
 		}
-		if strings.Contains(sql, "jsonb_object_agg") {
+		if strings.Contains(sql, "jsonb_object_agg(id::text,image_alt)") {
 			got := map[string]*string{}
 			for _, id := range args[0].([]string) {
 				got[id] = db.alts[id]
@@ -149,6 +164,9 @@ func (db *publishDB) QueryRow(_ context.Context, sql string, args ...any) pgx.Ro
 	})
 }
 func (db *publishDB) Exec(_ context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	if sql == "LOCK TABLE assessment.bjt_question IN SHARE MODE NOWAIT" {
+		return pgconn.NewCommandTag("LOCK TABLE"), nil
+	}
 	db.writes++
 	id := args[0].(string)
 	if strings.Contains(sql, "INSERT INTO media.asset") {

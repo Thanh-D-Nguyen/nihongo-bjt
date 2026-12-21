@@ -1,0 +1,308 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-1224",
+  "title": "BJT R6 guard stream aliases and preserve rollback after metadata PATCH",
+  "start_head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Outside references including archived, wrong MIME, query and uppercase UUID block dry-run, publication, conflicting assignments and undo without changing stage."
+      },
+      {
+        "id": "AC2",
+        "text": "Real metadata PATCH cannot replace or extend BJT provenance. Rollback preserves edited sources and checks immutable receipt bindings."
+      }
+    ],
+    "expected_behavior": "Compare stream identity across stored and incoming links. Protect system provenance and allow rollback with editorial source URLs.",
+    "observed_behavior": "Outside question stream variants bypass publication and undo. Metadata PATCH can invalidate the batch.",
+    "rollback_plan": "Keep the publication receipt for revocation. Restore lost anchors only from verified backups. Revert the Go changes after inspecting links and preserving edited metadata. No migration."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestBJTR6OutsideStreams",
+      "expect": "publish(publication.json) = 2348"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestBJTR6FinalCheck",
+      "expect": "want outside conflict"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestBJTR6LinkGuard",
+      "expect": "want stream conflict"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestBJTR6MetadataRollback",
+      "expect": "missing or inconsistent staged mapping"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T13:10:25.521Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T13:10:25.817Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T13:10:26.093Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T13:16:56.258Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T13:26:49.865Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-21T13:54:48.950Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T13:54:58.327Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T13:54:59.067Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T13:16:55.818Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJTR6OutsideStreams|TestBJTR6FinalCheck|TestBJTR6LinkGuard|TestBJTR6MetadataRollback)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6OutsideStreams",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJTR6OutsideStreams === RUN TestBJTR6OutsideStreams/query bjt_r6_test.go:47: publish-dry-run(publication.json) = 0, <nil>, want 0, reason \"c72a103f-31d4-49dc-a9f6-3778bbc170b0\" --- FAIL: TestBJTR6OutsideStreams/query (5.85s) === RUN TestBJTR6OutsideStreams/uppercase bjt_r6_test.go:47: pu…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6FinalCheck",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJTR6FinalCheck bjt_r6_test.go:69: publish after concurrent alias = 2348, <nil>, want outside conflict --- FAIL: TestBJTR6FinalCheck (15.22s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6LinkGuard",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJTR6LinkGuard bjt_r6_test.go:90: LockQuestionLink(\"/api/media/5ab0f270-7931-467a-a0f8-ada3cdd085f5/stream?v=1\") = <nil>, want stream conflict bjt_r6_test.go:94: LockQuestionLink(\"/api/media/5ab0f270-7931-467a-a0f8-ada3cdd085f5/stream\") = <nil>, want stream conflict --- FAIL: TestBJTR6Li…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6MetadataRollback",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJTR6MetadataRollback === RUN TestBJTR6MetadataRollback/empty_source 2026/12/21 22:16:09 INFO request method=PATCH path=/api/admin/media/508b8e25-f25f-4cc9-a738-611748a79cf0/metadata status=200 duration=2.6375ms bytes=61 bjt_r6_test.go:130: publish-rollback(publication.json) = 0, missing…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestBJTR6OutsideStreams": "publish(publication.json) = 2348",
+        "go:./cmd/asset-ingest:TestBJTR6FinalCheck": "want outside conflict",
+        "go:./cmd/asset-ingest:TestBJTR6LinkGuard": "want stream conflict",
+        "go:./cmd/asset-ingest:TestBJTR6MetadataRollback": "missing or inconsistent staged mapping"
+      },
+      "fingerprint": "06a1249ff237b51c42cdc34cdf4ec55878d2c99a1e5ec2b46373a333644fd4d7"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T13:19:57.310Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJTR6OutsideStreams|TestBJTR6FinalCheck|TestBJTR6LinkGuard|TestBJTR6MetadataRollback)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6OutsideStreams",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6FinalCheck",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6LinkGuard",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6MetadataRollback",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "aefa127843ad822e179f428e40e8b4b454cd2ee447297b0f4bf950aabd35360e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T13:26:47.226Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJTR6OutsideStreams|TestBJTR6FinalCheck|TestBJTR6LinkGuard|TestBJTR6MetadataRollback)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6OutsideStreams",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6FinalCheck",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6LinkGuard",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/asset-ingest:TestBJTR6MetadataRollback",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2649ffa5f0d39ecc564564f115280aa8f9e07eec1f7d7d1873eeb8a7859c3afa"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T13:38:23.410Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2912,
+        "executed": 2912,
+        "passed": 2909,
+        "failed": 3,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 3 failing test(s), 3 failing package(s))",
+      "fingerprint": "2649ffa5f0d39ecc564564f115280aa8f9e07eec1f7d7d1873eeb8a7859c3afa"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T13:54:48.463Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2912,
+        "executed": 2912,
+        "passed": 2912,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2912 passed, 0 allowed skip(s)",
+      "fingerprint": "2649ffa5f0d39ecc564564f115280aa8f9e07eec1f7d7d1873eeb8a7859c3afa"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T13:54:57.815Z",
+      "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent Codex session /root/review (BJT-1224 R6 follow-up)",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "25d3b744b44e011b5bcfd51d6058511c7836c2f38c74b27621d71b265635e0a3",
+      "attested": true,
+      "fingerprint": "2649ffa5f0d39ecc564564f115280aa8f9e07eec1f7d7d1873eeb8a7859c3afa"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T13:54:59.054Z",
+    "head": "5dab8e9ec34f8f982e6729803841eb3bae41935f",
+    "fingerprint": "2649ffa5f0d39ecc564564f115280aa8f9e07eec1f7d7d1873eeb8a7859c3afa",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_ingest.go": "6e730c91afca00acfe805509de2dbd463bde9c99",
+      "apps/api-go/cmd/asset-ingest/bjt_ingest_test.go": "50072c591fb5f265df4282e07624e7a973ddc17c",
+      "apps/api-go/cmd/asset-ingest/bjt_publish.go": "ca9892e34e6ea9a46c62dacc1480717b10784f49",
+      "apps/api-go/cmd/asset-ingest/bjt_publish_test.go": "585ac8f4753a18283dfc7dfdbb2c02e8221a5099",
+      "apps/api-go/cmd/asset-ingest/bjt_r6_test.go": "4e1038165e1706918ec5a99526df20a4c4b21e2c",
+      "apps/api-go/internal/httpserver/handler_admin_media_companion_privacy.go": "533352cf1ca8a93ae854af04fc36f18df0287595",
+      "apps/api-go/internal/media/question_link.go": "30ec7d45e93f88a1243f1dfd718bdbdae8c09657"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

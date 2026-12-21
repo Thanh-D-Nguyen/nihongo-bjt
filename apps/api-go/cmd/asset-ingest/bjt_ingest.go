@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 )
 
 // Private staging only. GetAsset requires active status. No audience or
@@ -86,7 +87,7 @@ func withBJTTransaction(p bjtbundle.Plan, mode string, run func(context.Context,
 	// The final inventory check must see outside links committed since
 	// preflight. The advisory lock serializes lifecycle operations and the
 	// publisher holds ordered asset and inventory row locks through commit.
-	if mode == "publish" {
+	if mode == "publish" || mode == "undo" {
 		opts.IsoLevel = pgx.ReadCommitted
 	}
 	if mode == "publish-dry-run" {
@@ -105,6 +106,13 @@ func withBJTTransaction(p bjtbundle.Plan, mode string, run func(context.Context,
 		return 0, err
 	}
 	return n, tx.Commit(ctx)
+}
+
+// Fence even direct SQL writers from the final link scan through commit.
+// Fail on contention instead of waiting while holding asset and question locks.
+func lockQuestionWrites(ctx context.Context, tx pgx.Tx) error {
+	_, err := tx.Exec(ctx, "LOCK TABLE assessment.bjt_question IN SHARE MODE NOWAIT")
+	return err
 }
 
 // No existing row is edited. The backup records the empty registry baseline,
@@ -138,6 +146,18 @@ func stageFiles(ctx context.Context, tx pgx.Tx, root, dir, backup, mode string, 
 	if mode == "apply" {
 		if err = stageBlobs(root, dir, p.Items); err != nil {
 			return 0, err
+		}
+	}
+	if mode == "undo" && len(pending) > 0 {
+		if err := lockQuestionWrites(ctx, tx); err != nil {
+			return 0, err
+		}
+		forbidden := make(map[string]media.QuestionBinding, len(pending))
+		for _, x := range pending {
+			forbidden[x.ID] = media.QuestionBinding{}
+		}
+		if err := media.CheckQuestionLinks(ctx, tx, forbidden); err != nil {
+			return 0, fmt.Errorf("refusing undo: %w", err)
 		}
 	}
 	for _, x := range pending {
@@ -228,8 +248,7 @@ func changeStage(ctx context.Context, tx pgx.Tx, x bjtbundle.Item, mode string, 
  VALUES($1,$2,$3,$4,$5,$6,$7::jsonb || jsonb_build_object('stage',$8::jsonb),'blocked','pending_review',now())`, x.ID, stageFolder+"/"+x.ID, x.MIME, x.Bytes, x.SHA256, x.Provider, x.Provenance, a)
 	}
 	// Rows were locked and compared in stageExists. Keep immutable blobs for recovery.
-	tag, err := tx.Exec(ctx, `DELETE FROM media.asset WHERE id=$1 AND status='blocked' AND rights_status='pending_review'
- AND NOT EXISTS (SELECT 1 FROM assessment.bjt_question WHERE audio_url=$2 OR image_url=$2)`, x.ID, "/api/media/"+x.ID+"/stream")
+	tag, err := tx.Exec(ctx, `DELETE FROM media.asset WHERE id=$1 AND status='blocked' AND rights_status='pending_review'`, x.ID)
 	if err != nil {
 		return err
 	}

@@ -14,6 +14,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 )
 
 // ── P1-A15: Admin Media + Companion + Privacy (16 routes) ───────────────────
@@ -265,7 +266,8 @@ func adminMediaMetadataPatchHandler(db *pgxpool.Pool, logger *slog.Logger) http.
 		defer tx.Rollback(ctx)
 		// Get before state
 		var beforeJSON json.RawMessage
-		err = tx.QueryRow(ctx, `SELECT row_to_json(t) FROM (SELECT license, rights_status, source_url, provenance, accessibility, status FROM media.asset WHERE id=$1 FOR UPDATE) t`, id).Scan(&beforeJSON)
+		var asset media.Asset
+		err = tx.QueryRow(ctx, `SELECT to_jsonb(t)-'object_key',t.object_key FROM (SELECT object_key,license,rights_status,source_url,provenance,accessibility,status FROM media.asset WHERE id=$1 FOR UPDATE) t`, id).Scan(&beforeJSON, &asset.StorageKey)
 		if errors.Is(err, pgx.ErrNoRows) {
 			writeJSONError(w, "media asset not found", http.StatusNotFound)
 			return
@@ -276,6 +278,11 @@ func adminMediaMetadataPatchHandler(db *pgxpool.Pool, logger *slog.Logger) http.
 		}
 		if beforeJSON == nil {
 			writeJSONError(w, "media asset not found", http.StatusNotFound)
+			return
+		}
+
+		if len(req.Provenance) > 0 && (asset.IsBJTStaging() || asset.IsPublicBJTPractice()) {
+			writeJSONError(w, "BJT provenance is managed by the media importer", http.StatusConflict)
 			return
 		}
 

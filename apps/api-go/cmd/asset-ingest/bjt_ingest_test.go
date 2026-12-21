@@ -3,8 +3,10 @@ package main
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -20,6 +22,13 @@ type testRegistry struct {
 	exists, conflict bool
 }
 
+func (db *testRegistry) Query(_ context.Context, sql string, _ ...any) (pgx.Rows, error) {
+	if !strings.Contains(sql, "link.mime,link.url") {
+		return nil, fmt.Errorf("unexpected query: %s", sql)
+	}
+	return emptyQuestionLinks{}, nil
+}
+
 func (db *testRegistry) QueryRow(context.Context, string, ...any) pgx.Row { return db }
 func (db *testRegistry) Scan(dst ...any) error {
 	if id, ok := dst[0].(*string); ok {
@@ -33,6 +42,9 @@ func (db *testRegistry) Scan(dst ...any) error {
 	return nil
 }
 func (db *testRegistry) Exec(_ context.Context, sql string, args ...any) (pgconn.CommandTag, error) {
+	if sql == "LOCK TABLE assessment.bjt_question IN SHARE MODE NOWAIT" {
+		return pgconn.NewCommandTag("LOCK TABLE"), nil
+	}
 	db.exists = bytes.Contains([]byte(sql), []byte("INSERT INTO"))
 	return pgconn.NewCommandTag("UPDATE 1"), nil
 }

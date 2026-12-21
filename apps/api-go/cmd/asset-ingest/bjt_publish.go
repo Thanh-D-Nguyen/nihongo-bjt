@@ -170,14 +170,17 @@ func (b binding) active() binding {
 	return b
 }
 
-// Writes lock both sides of the binding and
-// compare the full stage provenance, including the question and source SHA.
+// Rollback still requires every receipt field (including exact nested rights
+// evidence), but preserves extra editorial keys and source/accessibility edits.
 func currentBinding(ctx context.Context, tx pgx.Tx, x bjtbundle.Item, dry, rollback bool, saved **anchor, questionStatus, stageBatch *string) (binding, error) {
 	b := binding{Asset: x.ID, Question: x.QuestionID, MIME: x.MIME}
 	const query = `SELECT a.status,a.rights_status,a.license,CASE WHEN a.mime_type='audio/mpeg' THEN q.audio_url ELSE q.image_url END,a.provenance->'publication',q.status,a.provenance->'stage'->>'Batch'
  FROM media.asset a JOIN assessment.bjt_question q ON q.id=$1
  WHERE a.id=$2 AND a.object_key=$3 AND a.mime_type=$4 AND a.byte_size=$5 AND a.checksum_sha256=$6
- AND a.provider=$7 AND jsonb_typeof(a.provenance->'stage')='object' AND (a.provenance-'stage'-'publication')=$8::jsonb AND a.owner_user_id IS NULL AND a.source_url IS NULL AND ($9::boolean OR a.accessibility IS NULL)`
+ AND a.provider=$7 AND jsonb_typeof(a.provenance->'stage')='object' AND a.owner_user_id IS NULL
+ AND CASE WHEN $9::boolean THEN NOT EXISTS (
+  SELECT 1 FROM jsonb_each($8::jsonb) p WHERE a.provenance->p.key IS DISTINCT FROM p.value)
+ ELSE (a.provenance-'stage'-'publication')=$8::jsonb AND a.source_url IS NULL AND a.accessibility IS NULL END`
 	sql := query
 	if !dry {
 		sql += " FOR UPDATE OF a,q"
@@ -394,6 +397,9 @@ func bindBundle(ctx context.Context, tx pgx.Tx, dir, path, mode string, p bjtbun
 		return 0, nil
 	}
 	if !undo {
+		if err := lockQuestionWrites(ctx, tx); err != nil {
+			return 0, err
+		}
 		if err := verifyQuestions(ctx, tx, p, false, true); err != nil {
 			return 0, err
 		}
@@ -483,16 +489,16 @@ func verifyQuestions(ctx context.Context, tx pgx.Tx, p bjtbundle.Plan, dry, repl
 	var conflicts []string
 	// Catch orphaned active batches even if someone cleared their question URLs,
 	// and stream references from other tests (including archived clones).
-	if err := tx.QueryRow(ctx, `WITH relevant AS (
- SELECT id, status, mime_type, provenance->>'questionId' AS question_id, provenance->>'manifest' AS manifest
- FROM media.asset WHERE object_key LIKE 'bjt-staging/%' AND provenance->>'questionId'=ANY($1::text[])
- ), conflicting_links AS (
- SELECT question_id AS id FROM relevant WHERE status='active' AND manifest IS DISTINCT FROM $2
- UNION SELECT q.id::text FROM assessment.bjt_question q
- CROSS JOIN LATERAL (VALUES (q.audio_url,'audio/mpeg'),(q.image_url,'image/webp')) AS link(url,mime)
- JOIN relevant a ON link.url='/api/media/'||a.id::text||'/stream'
- WHERE NOT (q.id::text=ANY($1::text[])) OR q.id::text<>a.question_id OR link.mime<>a.mime_type)
- SELECT array_agg(id) FROM conflicting_links`, p.QuestionIDs, p.ManifestSHA).Scan(&conflicts); err != nil {
+	var bindings map[string]media.QuestionBinding
+	if err := tx.QueryRow(ctx, `WITH conflicting_links AS (
+ SELECT id,status,mime_type,provenance->>'questionId' AS question_id,provenance->>'manifest' AS manifest
+ FROM media.asset WHERE object_key LIKE 'bjt-staging/%' AND provenance->>'questionId'=ANY($1::text[]))
+ SELECT array_agg(question_id) FILTER (WHERE status='active' AND manifest IS DISTINCT FROM $2),
+ jsonb_object_agg(id,jsonb_build_object('question',question_id,'mime',mime_type))
+ FROM conflicting_links`, p.QuestionIDs, p.ManifestSHA).Scan(&conflicts, &bindings); err != nil {
+		return err
+	}
+	if err := media.CheckQuestionLinks(ctx, tx, bindings); err != nil {
 		return err
 	}
 
