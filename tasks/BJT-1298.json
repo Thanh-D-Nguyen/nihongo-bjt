@@ -28,8 +28,8 @@
       "DATABASE",
       "CROSS_CUTTING"
     ],
-    "change_kind": "bugfix",
-    "rationale": ""
+    "change_kind": "characterization",
+    "rationale": "BJT-1298 verifies behavior already merged at 1ab2b272. The original bugfix RED against 2d5d9b1a remains in evidence. A tasks-only range has no production delta to revert, so reproduce that exact regression by restoring the old mock_exam condition under sensitivity and run the same test on the unchanged merged code."
   },
   "red_exception": null,
   "red_targets": [
@@ -40,7 +40,21 @@
       "expect": "expected 'D' to be '4'"
     }
   ],
-  "sensitivity": null,
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/web/app/[locale]/battle/_components/battle-match-client.tsx",
+      "find": "if (gameType === \"mock_exam\" || gameType === \"mock_exam_sprint\" || gameType === \"listening_challenge\") return String(idx + 1);",
+      "replace": "if (gameType === \"mock_exam\") return String(idx + 1);"
+    },
+    "targets": [
+      {
+        "runner": "vitest",
+        "file": "apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts",
+        "test": "resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+        "expect": "expected 'D' to be '4'"
+      }
+    ]
+  },
   "deletion": null,
   "risk_acknowledgements": [],
   "state": "CLOSED",
@@ -79,6 +93,21 @@
       "state": "CLOSED",
       "at": "2026-12-21T15:43:06.833Z",
       "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T16:10:34.935Z",
+      "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T16:10:49.909Z",
+      "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T16:10:58.909Z",
+      "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce"
     }
   ],
   "evidence": [
@@ -314,17 +343,63 @@
       },
       "message": "2913 passed, 0 allowed skip(s)",
       "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-21T16:10:46.750Z",
+      "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/web/app/[locale]/battle/_components/battle-match-client.tsx",
+        "find": "if (gameType === \"mock_exam\" || gameType === \"mock_exam_sprint\" || gameType === \"listening_challenge\") return String(idx + 1);",
+        "replace": "if (gameType === \"mock_exam\") return String(idx + 1);"
+      },
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+          "outcome": "FAIL",
+          "excerpt": "expected 'D' to be '4' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam": "expected 'D' to be '4'"
+      },
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-21T16:10:51.105Z",
+      "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-match-client.shuffle.test.ts::resolveBattleAnswerDisplayLabel > maps canonical correctOptionKey to 1-based positional number for mock_exam",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740"
     }
   ],
   "closed": {
-    "at": "2026-12-21T15:43:06.816Z",
-    "head": "2d5d9b1a0241af9a4dd7bff0d202c74eb356829a",
+    "at": "2026-12-21T16:10:58.895Z",
+    "head": "9e484a33edbc5f02bb9aa959d65e7e78b3f5d6ce",
     "fingerprint": "383a3e446e29e2864f1a180d1b2a77b6ea0e1ccf027f8af664e11b2af674c740",
     "status": "VERIFIED",
     "gates": {
       "acceptance": "PASS",
-      "red": "PASS",
       "green": "PASS",
+      "sensitivity": "PASS",
       "rollback_analysis": "PASS",
       "suite_go": "PASS",
       "suite_frontend": "PASS",
