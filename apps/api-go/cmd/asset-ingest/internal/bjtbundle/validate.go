@@ -21,6 +21,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 )
 
 // This one-off batch is anchored to the coordinator's exact export, including
@@ -53,6 +54,16 @@ func (q bundleSource) required() (bool, bool) {
 	audio := strings.HasPrefix(q.Section, "LC_") || strings.HasPrefix(q.Section, "LR_")
 	document := q.Section == "RC_INTEGRATED" || q.Section == "RC_EXPRESSION" && (strings.Contains(q.Prompt, "\n") || strings.Contains(q.Prompt, "社内報に"))
 	return audio, document || audio && q.Section != "LC_STATEMENT" || q.Alt != "" || q.Brief != ""
+}
+
+// A target image can carry its own alt even outside the bundle. For linked
+// rows, use the independently pinned set of 600 visuals, not that alt.
+func (q Question) bundleRequirements(row bundleRow) (bool, bool) {
+	audio, image := q.required()
+	if q.ImageURL != nil && *q.ImageURL != "" {
+		image = row.ImageRequired
+	}
+	return audio, image
 }
 
 type bundleRow struct {
@@ -174,7 +185,7 @@ func checkBundleRows(root string, original []bundleSource, rows []bundleRow, out
 		if _, err := rights(m.Image); err != nil {
 			return err
 		}
-		a, b := q.required()
+		a, b := q.bundleRequirements(m)
 		if !filepath.IsLocal(q.ID) || filepath.Base(q.ID) != q.ID || seen[q.ID] || m.ID != q.ID || m.Test != q.Test || m.Section != q.Section || m.AudioRequired != a || m.ImageRequired != b {
 			return fmt.Errorf("identity or requirement drift at row %d", i)
 		}
@@ -312,7 +323,7 @@ func checkAnchors(src []bundleSource, rows []bundleRow) error {
 	if len(src) != len(rows) {
 		return errors.New("source/manifest length mismatch")
 	}
-	var anchors, prior strings.Builder
+	var anchors, visuals strings.Builder
 	var audio, images int
 	for i, q := range src {
 		id, err := uuid.Parse(q.ID)
@@ -325,24 +336,26 @@ func checkAnchors(src []bundleSource, rows []bundleRow) error {
 		if q.AudioURL != nil && *q.AudioURL != "" {
 			return fmt.Errorf("unexpected prior audio URL %s", q.ID)
 		}
-		if q.ImageURL != nil && *q.ImageURL != "" {
-			fmt.Fprintf(&prior, "%s:%s\n", q.ID, *q.ImageURL)
+		if q.ImageURL != nil && *q.ImageURL != "" && media.LearnerBJTURL(q.ImageURL) == nil {
+			return fmt.Errorf("invalid prior BJT image URL %s", q.ID)
 		}
 		fmt.Fprintf(&anchors, "%s:%s:%s\n", q.ID, q.Section, q.Test)
-		a, b := q.required()
+		a, b := q.bundleRequirements(rows[i])
 		if a {
 			audio++
 		}
 		if b {
 			images++
+			fmt.Fprintln(&visuals, q.ID)
 		}
 	}
 	if len(src) != 846 || bundleSHA([]byte(anchors.String())) != "ef6dcc9ce1aebf158387e4326f936dd19a5321003ec7c062e37df0191189351e" || audio != 504 || images != 600 {
 		return fmt.Errorf("BJT UUID order, section or media count drift (%d audio, %d images)", audio, images)
 	}
-	// Pin the five original question/stream pairs independently of editorial overrides.
-	if bundleSHA([]byte(prior.String())) != "7fd7749273cc04eff1629dcdd162abf266dca1d9568f17edba0c1840a72df5a1" {
-		return errors.New("prior BJT image URL drift")
+	// The approved export SHA pins each prior link. Changing a link cannot
+	// change the bundle's image membership, even with a fresh export SHA.
+	if bundleSHA([]byte(visuals.String())) != "5ae7359e4c0056a71633dbe4c2e9bafdb4f5a25da3fdc7170855f2de93b43a89" {
+		return errors.New("BJT visual inventory drift")
 	}
 	return nil
 }

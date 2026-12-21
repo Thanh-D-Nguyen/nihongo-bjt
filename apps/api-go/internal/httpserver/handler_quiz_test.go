@@ -101,14 +101,19 @@ func TestQuizAssessmentJourneyAndOwnership(t *testing.T) {
 		if lastQuestion == "" || len(questionData.Question.Options) != 2 {
 			t.Fatalf("question contract missing content/options: %s", questionRes.Body.String())
 		}
+		// Submit one correct and one incorrect answer using the displayed keys.
+		wantText := []string{"Correct answer", "Incorrect answer"}[i]
+		var selected string
 		for _, option := range questionData.Question.Options {
 			if _, leaksAnswer := option["isCorrect"]; leaksAnswer {
 				t.Fatal("question response exposed the correct answer")
 			}
+			if option["text"] == wantText {
+				selected, _ = option["optionKey"].(string)
+			}
 		}
-		selected := "A"
-		if i == 1 {
-			selected = "B"
+		if selected == "" {
+			t.Fatalf("missing display key for %q: %v", wantText, questionData.Question.Options)
 		}
 		answerRes := quizRequest(t, router, rawToken, http.MethodPost, "/api/quiz/session/"+sessionID+"/answer", fmt.Sprintf(`{"questionId":%q,"selectedOption":%q}`, lastQuestion, selected))
 		if answerRes.Code != http.StatusCreated {

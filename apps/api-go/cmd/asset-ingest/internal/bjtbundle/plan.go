@@ -75,7 +75,7 @@ func stagePlan(original []bundleSource, rows []bundleRow, sha string, source ...
 				transcript = q.Script
 			} else {
 				c.Images++
-				// Coordinator R2: keep the legacy J5 links; never stage a replacement.
+				// Keep existing target links, including their editorial alt text.
 				if original[i].ImageURL != nil && *original[i].ImageURL != "" {
 					c.PriorImages++
 					continue

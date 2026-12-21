@@ -72,8 +72,19 @@ func TestGetPrintableTemplateUsesCanonicalAssessmentSchema(t *testing.T) {
 		t.Fatalf("printable section mismatch: %+v", got.Sections)
 	}
 	question := got.Sections[0].Questions[0]
-	if question.Number != 1 || question.CorrectAnswer != "A" || question.CorrectKey != "A" || len(question.Options) != 2 || question.AudioScript != nil {
+	if question.Number != 1 || len(question.Options) != 2 || question.AudioScript != nil {
 		t.Fatalf("printable question mismatch: %+v", question)
+	}
+	// The answer follows the displayed position of 正解 after shuffling.
+	first, second := question.Options[0], question.Options[1]
+	if first.Key != "A" || second.Key != "B" {
+		t.Fatalf("printable positions mismatch: %+v", question.Options)
+	}
+	if second.Text == "正解" {
+		first, second = second, first
+	}
+	if first.Text != "正解" || second.Text != "別の答え" || question.CorrectAnswer != first.Key || question.CorrectKey != first.Key {
+		t.Fatalf("printable answer mismatch: %+v", question)
 	}
 
 	_, err = db.Exec(ctx, `INSERT INTO assessment.bjt_mock_test (slug, title_vi, type, status, updated_at)

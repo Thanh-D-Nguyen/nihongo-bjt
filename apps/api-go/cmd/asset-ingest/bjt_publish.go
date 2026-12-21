@@ -41,13 +41,6 @@ type publicationReceipt struct {
 	Alts map[string]*string `json:",omitempty"`
 }
 
-// Coordinator R2 decision: the five legacy J5 image links stay bound, so the
-// batch stages 504 audio and 595 image assets (the bundle still verifies 600 images).
-const (
-	bjtItems  = 1099
-	bjtImages = 595
-)
-
 func digest(raw []byte) string { return fmt.Sprintf("%x", sha256.Sum256(raw)) }
 
 func (r *publicationReceipt) encode() ([]byte, error) {
@@ -201,19 +194,38 @@ func bindBundle(ctx context.Context, tx pgx.Tx, dir, path, mode string, p bjtbun
 	if !dry && !undo && (mode != "publish" || len(p.Blockers()) != 0) {
 		return 0, errors.New("invalid or unverified publication")
 	}
-	if !p.Complete || len(p.Items) != bjtItems || !undo && len(p.QuestionIDs) != 846 {
-		return 0, fmt.Errorf("expected 846 questions and %d assets", bjtItems)
+	// Rollback has only the original receipt. The registry count, item digest
+	// and database publication anchor below must still match that exact batch.
+	items := len(p.Items)
+	seen := map[string]bool{}
+	if !p.Complete || items < 504 || items > 504+600 {
+		return 0, errors.New("invalid BJT asset inventory")
+	}
+	if !undo {
+		expected := 504 + 600
+		for _, section := range p.Sections {
+			expected -= section.PriorImages
+		}
+		if len(p.QuestionIDs) != 846 || items != expected {
+			return 0, fmt.Errorf("expected 846 questions and %d assets", expected)
+		}
+		for _, q := range p.Questions {
+			if q.ImageURL != nil && *q.ImageURL != "" {
+				// Reserve this mapping just as if it had already been bound.
+				seen[q.ID+":image/webp"] = true
+			}
+		}
 	}
 	var count, active int
 	registry := `SELECT status FROM media.asset WHERE provenance->>'manifest'=$1 ORDER BY id`
 	if !dry {
 		registry += " FOR UPDATE"
 	}
-	if err := tx.QueryRow(ctx, `SELECT count(*),count(*) FILTER(WHERE status='active') FROM (`+registry+`) batch`, p.ManifestSHA).Scan(&count, &active); err != nil || count != bjtItems {
-		return 0, fmt.Errorf("expected exactly %d assets for manifest, got %d (%v)", bjtItems, count, err)
+	if err := tx.QueryRow(ctx, `SELECT count(*),count(*) FILTER(WHERE status='active') FROM (`+registry+`) batch`, p.ManifestSHA).Scan(&count, &active); err != nil || count != items {
+		return 0, fmt.Errorf("expected exactly %d assets for manifest, got %d (%v)", items, count, err)
 	}
 	if !undo {
-		if err := verifyQuestions(ctx, tx, p, dry, active == bjtItems); err != nil {
+		if err := verifyQuestions(ctx, tx, p, dry, active == items); err != nil {
 			return 0, err
 		}
 	}
@@ -227,7 +239,6 @@ func bindBundle(ctx context.Context, tx pgx.Tx, dir, path, mode string, p bjtbun
 		}
 	}
 	current := make([]binding, len(p.Items))
-	seen := map[string]bool{}
 	audio, images, staged := 0, 0, 0
 	for i, x := range p.Items {
 		key := x.QuestionID + ":" + x.MIME
@@ -277,7 +288,7 @@ func bindBundle(ctx context.Context, tx pgx.Tx, dir, path, mode string, p bjtbun
 			return 0, fmt.Errorf("conflicting publication question %s asset %s", x.QuestionID, x.ID)
 		}
 	}
-	if audio != 504 || images != bjtImages || staged != 0 && staged != bjtItems {
+	if audio != 504 || images != items-504 || staged != 0 && staged != items {
 		return 0, fmt.Errorf("inconsistent batch: audio=%d, images=%d, staged=%d", audio, images, staged)
 	}
 	alts := map[string]string{}

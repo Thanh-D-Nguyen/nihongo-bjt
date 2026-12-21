@@ -300,10 +300,6 @@ func streamMediaHandler(store *media.Store, bucket *blob.Bucket, logger *slog.Lo
 			return
 		}
 
-		if r.Method == http.MethodHead && !asset.IsBJTStaging() {
-			writeJSONError(w, "method not allowed", http.StatusMethodNotAllowed)
-			return
-		}
 		if asset.IsBJTStaging() {
 			w = noStoreStream{w}
 			w.Header().Set("Cache-Control", "no-store")

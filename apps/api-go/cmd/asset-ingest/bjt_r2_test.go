@@ -23,6 +23,11 @@ type r2Batch struct {
 
 func newR2Batch(t *testing.T) *r2Batch {
 	t.Helper()
+	return newBatchWithPrior(t, 5)
+}
+
+func newBatchWithPrior(t *testing.T, kept int) *r2Batch {
+	t.Helper()
 	ctx := context.Background()
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -33,7 +38,7 @@ func newR2Batch(t *testing.T) *r2Batch {
 		t.Fatal(err)
 	}
 	t.Cleanup(db.Close)
-	root, path, p, _ := stagedFixture(t, "/api/media/"+uuid.NewString()+"/stream")
+	root, path, p, _ := stagedWithPrior(t, "/api/media/"+uuid.NewString()+"/stream", kept)
 	t.Setenv("DATABASE_URL", dsn)
 	t.Setenv("MEDIA_BASE_PATH", root)
 	b := &r2Batch{db, root, path + ".stage", path, uuid.NewString(), p}
@@ -72,7 +77,7 @@ func newR2Batch(t *testing.T) *r2Batch {
 		}
 		x.Provenance = []byte(fmt.Sprintf(`{"manifest":%q,"questionId":%q}`, b.p.ManifestSHA, x.QuestionID))
 	}
-	b.run(t, "apply", b.stage, 1099, "")
+	b.run(t, "apply", b.stage, 1104-kept, "")
 	return b
 }
 
@@ -250,4 +255,26 @@ func TestBJTR3_PermutationDrift(t *testing.T) {
 		t.Fatal(err)
 	}
 	b.run(t, "publish-dry-run", "", 0, "bjtDisplayPermutation")
+}
+
+func TestBJTR4_PreservePriorImages(t *testing.T) {
+	b := newBatchWithPrior(t, 34)
+	ctx := context.Background()
+	check := func(want int) {
+		t.Helper()
+		var kept, total int
+		if err := b.db.QueryRow(ctx, `SELECT count(*) FILTER (WHERE image_url=$2),count(image_url)
+			FROM assessment.bjt_question WHERE id::text=ANY($1)`, b.p.QuestionIDs, b.p.Questions[504].ImageURL).Scan(&kept, &total); err != nil || kept != 34 || total != want {
+			t.Fatalf("kept %d of %d, want 34 of %d: %v", kept, total, want, err)
+		}
+	}
+	check(34)
+	b.run(t, "publish-dry-run", b.pub, 0, "")
+	b.run(t, "publish", b.pub, 2290, "")
+	check(600)
+	b.run(t, "publish", b.pub, 0, "")
+	b.run(t, "publish-rollback", b.pub, 2290, "")
+	b.run(t, "publish-rollback", b.pub, 0, "")
+	b.run(t, "undo", b.stage, 1070, "")
+	check(34)
 }

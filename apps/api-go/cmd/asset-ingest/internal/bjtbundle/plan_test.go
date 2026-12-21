@@ -75,3 +75,16 @@ func TestBJTR2_N1F3StagePlan(t *testing.T) {
 		t.Errorf("alt fill = %q/%q, want manifest alt only where the source alt is empty", p.Items[0].Alt, p.Items[1].Alt)
 	}
 }
+
+func TestBJTR4_PriorImageOutsideBundle(t *testing.T) {
+	url := "/api/media/496b44ee-b3b3-5884-816f-2df598e4987e/stream"
+	q := Question{ID: "q", Section: "RC_VOCAB_GRAMMAR", ImageURL: &url, Alt: "既存"}
+	row := bundleRow{ID: q.ID, Section: q.Section}
+	if err := checkBundleRows("", []Question{q}, []bundleRow{row}, io.Discard); err != nil {
+		t.Fatalf("unrelated linked image changed bundle requirements: %v", err)
+	}
+	p, err := stagePlan([]Question{q}, []bundleRow{row}, "abc")
+	if err != nil || len(p.Items) != 0 || p.Sections[q.Section].PriorImages != 0 {
+		t.Fatalf("unrelated image counted against bundle: %+v, %v", p, err)
+	}
+}

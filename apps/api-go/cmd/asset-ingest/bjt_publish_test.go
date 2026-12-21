@@ -182,6 +182,11 @@ func (db *publishDB) Exec(_ context.Context, sql string, args ...any) (pgconn.Co
 
 func stagedFixture(t *testing.T, prior string) (string, string, bjtbundle.Plan, *publishDB) {
 	t.Helper()
+	return stagedWithPrior(t, prior, 5)
+}
+
+func stagedWithPrior(t *testing.T, prior string, kept int) (string, string, bjtbundle.Plan, *publishDB) {
+	t.Helper()
 	dir := t.TempDir()
 	path := filepath.Join(dir, "publication.json")
 	p := bjtbundle.Plan{Complete: true, ManifestSHA: digest([]byte("{}")), SourceSHA: "export", Evidence: bjtbundle.Evidence{SidecarSHA: "sha", SidecarRows: 504, VerifiedAudio: 504, VerifiedImages: 600}}
@@ -191,18 +196,18 @@ func stagedFixture(t *testing.T, prior string) (string, string, bjtbundle.Plan, 
 		p.Questions = append(p.Questions, bjtbundle.Question{ID: fmt.Sprint(i), Options: []bjtbundle.Option{{Key: "A", Correct: true}}})
 	}
 
+	p.Sections = map[string]bjtbundle.Counts{"LC_SCENE": {Audio: 504, Images: 600, PriorImages: kept}}
 	for i := 0; i < 1104; i++ {
 		x := bjtbundle.Item{ID: fmt.Sprintf("asset%d", i), QuestionID: p.QuestionIDs[i%600], MIME: "image/webp", SHA256: "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", Bytes: 3}
 		if i < 504 {
 			x.MIME, x.Provider = "audio/mpeg", "ElevenLabs"
 		}
 		b := &binding{Asset: x.ID, Question: x.QuestionID, MIME: x.MIME, Status: "blocked", Rights: "pending_review"}
-		if i >= 504 && i < 509 {
-			// Legacy J5 links stay bound: no staged image (coordinator R2 decision).
+		if i >= 504 && i < 504+kept {
 			p.Questions[i%600].ImageURL = &prior
 			continue
 		}
-		if i >= 509 && i < 659 {
+		if i >= 504+kept && i < 654+kept {
 			x.Alt = fmt.Sprint("alt ", i)
 		}
 		if i == 1 {
