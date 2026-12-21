@@ -77,10 +77,10 @@ elif name == "docker" and args == ["exec", "oci-caddy-1", "cat", "/etc/caddy/Cad
 elif name == "docker" and args[:4] in (["exec", "oci-caddy-1", "caddy", "validate"], ["exec", "oci-caddy-1", "caddy", "reload"]):
     if args[3] == "reload":
         state["reloads"].append((root / "base/deploy/oci/Caddyfile").read_text())
-elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-scene-stills"]:
+elif name == "docker" and args[:4] == ["exec", "oci-api-1", "/app/asset-ingest", "-bjt-visual-stills"]:
     assert state["curls"] == 4 and state["gh"] == 3
     assert (root / "base/runtime/release-sha").read_text() == sha + "\n"
-    assert (root / "base/runtime/j5-original-scenes-02-03-07-v1/attempted-by-sha").read_text() == sha + "\n"
+    assert (root / "base/runtime/j5-original-visuals-05-09-12-31-35-v1/attempted-by-sha").read_text() == sha + "\n"
     state["batch"].append(args[-1])
     if (mode == "batch-check-fails" and args[-1] == "check") or (mode == "batch-apply-fails" and args[-1] == "apply"):
         (root / "state.json").write_text(json.dumps(state))
@@ -129,7 +129,12 @@ def check_release(scenario):
         prior_docs.mkdir()
         (prior_docs / "attempted-by-sha").write_text(OLD_SHA + "\n")
         (prior_docs / "applied").write_text(OLD_SHA + "\n")
-        batch_dir = base / "runtime/j5-original-scenes-02-03-07-v1"
+        previous_scene = base / "runtime/j5-original-scenes-02-03-07-v1"
+        previous_scene.mkdir()
+        (previous_scene / "applied").write_text(OLD_SHA + "\n")
+        (previous_scene / "attempted-by-sha").write_text(OLD_SHA + "\n")
+        (old_batch / "attempted-by-sha").write_text(OLD_SHA + "\n")
+        batch_dir = base / "runtime/j5-original-visuals-05-09-12-31-35-v1"
         if scenario in ("batch-already-applied", "batch-past-failure"):
             batch_dir.mkdir()
             (batch_dir / "attempted-by-sha").write_text(OLD_SHA + "\n")
@@ -172,6 +177,12 @@ def check_release(scenario):
                                 env=env, capture_output=True, text=True, timeout=15)
         detail = f"{scenario}: exit {result.returncode}\n{result.stdout}\n{result.stderr}"
         assert (root / "verified").read_text() == "verified", detail
+        assert (previous_scene / "applied").read_text() == OLD_SHA + "\n"
+        assert (previous_scene / "attempted-by-sha").read_text() == OLD_SHA + "\n"
+        assert sorted(p.name for p in previous_scene.iterdir()) == ["applied", "attempted-by-sha"]
+        assert (old_batch / "attempted-by-sha").read_text() == OLD_SHA + "\n"
+        assert (old_batch / "applied").read_text() == OLD_SHA + "\n"
+        assert sorted(p.name for p in old_batch.iterdir()) == ["applied", "attempted-by-sha"]
         state = json.loads((root / "state.json").read_text())
         calls = [json.loads(line) for line in (root / "calls.jsonl").read_text().splitlines()]
         if scenario == "unbaselined":

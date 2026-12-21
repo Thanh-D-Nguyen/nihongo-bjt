@@ -92,7 +92,11 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 		}
 		id := uuid.NewSHA1(uuid.NameSpaceURL, []byte(batch+":"+item.questionID+":"+item.imageSHA)).String()
 		x := j5StillPrepared{j5Still: item, id: id, key: "bjt-practice/" + id, url: "/api/media/" + id + "/stream", data: data}
-		x.provenance, _ = json.Marshal(map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA})
+		provenance := map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA}
+		if batch == j5VisualBatch && item.section == "LR_SITUATION" {
+			provenance["typeface"] = "Noto Sans CJK JP; SIL Open Font License 1.1; rasterized glyphs only"
+		}
+		x.provenance, _ = json.Marshal(provenance)
 		var status, kind, slug, level string
 		var image, alt *string
 		var q bjtSourceQuestion
@@ -207,14 +211,24 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 					return err
 				}
 			}
-			if _, err = tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=$2,image_alt=$3,updated_at=now() WHERE id=$1`, x.questionID, x.url, x.alt); err != nil {
+			tag, err := tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=$2,image_alt=$3,updated_at=now()
+       WHERE id=$1 AND image_url IS NULL AND image_alt=$4`, x.questionID, x.url, x.alt, x.previousAlt)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return fmt.Errorf("pending J5 image compare-and-set failed: %s", x.questionID)
 			}
 			changed++
 		}
 		if mode == "undo" && x.linked {
-			if _, err = tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=NULL,image_alt=$2,updated_at=now() WHERE id=$1`, x.questionID, x.previousAlt); err != nil {
+			tag, err := tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=NULL,image_alt=$2,updated_at=now()
+       WHERE id=$1 AND image_url=$3 AND image_alt=$4`, x.questionID, x.previousAlt, x.url, x.alt)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return fmt.Errorf("linked J5 image compare-and-set failed: %s", x.questionID)
 			}
 			if _, err = tx.Exec(ctx, `UPDATE media.asset SET status='blocked',rights_status='blocked',updated_at=now() WHERE id=$1`, x.id); err != nil {
 				return err

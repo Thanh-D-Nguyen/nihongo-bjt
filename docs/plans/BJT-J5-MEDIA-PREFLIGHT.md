@@ -106,3 +106,37 @@ semantics of the earlier batches. Old operator modes remain available.
 Q4 and Q6 are excluded. Prompt, options, grade, audio, and historical
 learner data are not affected. Compare all three live question bindings and
 WebP hashes after release; do not retry any failed one-shot automatically.
+
+## J5 original scene and sign stills (questions 5, 9–12, 31–35)
+
+Editorial approval binds to recovered manifest SHA-256
+`63348151e4782ffc5ef7b7a26ad3183077622270345197c98b3c43f84af6eae1`
+and the ten embedded byte digests, including the revised open-empty-wallet
+Q11 (SHA-256 `8298f6a36a0260aeb7bcab39f288fb029d242cfa916faddc3e0d599285c5b973`).
+The source serving commit is `09be9c342c590fbae55064ed14a38deed75b7616`,
+tree `a586fd0f495c4ca2261e96d7b33546b35d9f64d8`. Isolated local
+verification uses a synthetic commit for that exact reconstructed tree
+(all changed GitHub blobs checked against their object IDs); the production
+commit must use the real upstream commit as its parent.
+
+Kiokoto-original hand-authored Pillow scenes and document graphics; no stock
+artwork or logos. The five signs are faithful copies of the prompt's original
+stimulus values without a marked answer, typeset in Noto Sans CJK JP under
+[SIL Open Font License 1.1](https://github.com/notofonts/noto-cjk/blob/main/Sans/LICENSE).
+Only rasterized glyphs are shipped; no font binaries. Editorial QA inspected
+scene previews at 375px and signs at 327px content width. The offline, private
+artwork checkpoint contains the exact artwork/previews, renderer, snapshot,
+font copyright and audit manifest; the application image embeds only WebPs.
+
+The bounded editorial operation `-bjt-visual-stills check|apply|undo` uses
+`j5-original-visuals-05-09-12-31-35-v1`, independent of all existing
+markers. It runs after exact SHA readiness and current main, inside the
+existing Oracle deploy lock, with a durable claim before check/apply.
+The transaction rejects a non-NULL pending image URL even when empty, or any
+image-alt/source mismatch; bind and undo compare exact snapshots. Failure
+does not undo healthy app serving and does not retry automatically. Operator
+undo restores the original NULL URL and alt only when the exact bound URL
+and alt still match, and blocks the asset rather than deleting its bytes.
+Q4, Q6, Q8 and Q38 remain excluded. No prompts, options, grade, audio, learner
+data or paid assets change. Validate all ten new and eight prior WebP URLs
+and exact hashes after deployment, together with all eighty canonical rows.

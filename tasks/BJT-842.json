@@ -1,0 +1,285 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-842",
+  "title": "Publish ten original J5 visual stimuli",
+  "start_head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+  "preexisting_changes": {
+    "node_modules": "symlink:8e05b5c607ce0e410d4d5f56d3e6b6383fac9b07"
+  },
+  "spec": {
+    "problem": "Ten independently reviewed J5 public visual stimuli are absent.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Bind Q5, Q9–12 and Q31–35 to immutable media only if all canonical source fields and exact old alt with NULL URL match."
+      },
+      {
+        "id": "AC2",
+        "text": "Preserve the eight existing images and markers, paid forms and all text, options, audio and learner data; document originals and OFL fonts."
+      },
+      {
+        "id": "AC3",
+        "text": "CI and Oracle pass once, and all 18 live streams are checked byte-for-byte."
+      },
+      {
+        "id": "AC4",
+        "text": "Q5, Q9–12 and Q31–35 bind original immutable WebPs only if canonical fields and prior NULL image URL/alt match."
+      },
+      {
+        "id": "AC5",
+        "text": "Preserve prior eight published images and markers, paid forms and all source text/answers/sessions; validate source, originality and Noto OFL for sign glyphs."
+      },
+      {
+        "id": "AC6",
+        "text": "Dedicated production claim remains one-shot; CI, Oracle and public byte readback required."
+      }
+    ],
+    "expected_behavior": "Bind images to the exact free J5 source rows only, with production lock and one-shot marker.",
+    "observed_behavior": "",
+    "rollback_plan": "Operator undo exact owned IDs only, restores NULL URL plus original alt and blocks assets; production marker remains. Do not automate retry or undo after uncertain receipt."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "modify",
+    "rationale": "Transactional editorial image bindings and scoped Oracle one-shot deployment; no migration, paid assets or learner changes."
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestJ5VisualStillsOperator",
+      "expect": "exact ten J5 original visuals operator must return"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T09:11:57.694Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T09:12:00.494Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T09:12:01.108Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T09:13:40.065Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T09:14:20.391Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-21T09:33:59.333Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T09:34:03.465Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T09:34:05.270Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T09:13:09.487Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5VisualStillsOperator",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestJ5VisualStillsOperator bjt_stills_visuals_test.go:33: build: exit status 1 error obtaining VCS status: exit status 128 Use -buildvcs=false to disable VCS stamping. --- FAIL: TestJ5VisualStillsOperator (0.19s)",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"exact ten J5 original visuals operator must return\""
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestJ5VisualStillsOperator": "exact ten J5 original visuals operator must return"
+      },
+      "fingerprint": "850ab54eedb76780735f126f43f5a6ef73e17dcfe14717acd218600bfdd02322"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T09:13:39.906Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5VisualStillsOperator",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestJ5VisualStillsOperator bjt_stills_visuals_test.go:101: exact ten J5 original visuals operator must return check (0 changes): exit status 2 flag provided but not defined: -bjt-visual-stills Usage of /tmp/TestJ5VisualStillsOperator44481790/001/asset-ingest: -apply write validated files (de…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestJ5VisualStillsOperator": "exact ten J5 original visuals operator must return"
+      },
+      "fingerprint": "850ab54eedb76780735f126f43f5a6ef73e17dcfe14717acd218600bfdd02322"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T09:14:19.540Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5VisualStillsOperator",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "256689dcecfa6e82cfdf0e790155f33a3971dcdeb8983aeb57f2ef56f3f3295b"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T09:14:20.827Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/deploy-release.sh && python3 deploy/oci/deploy-release.test.py",
+      "exit_code": 1,
+      "fingerprint": "256689dcecfa6e82cfdf0e790155f33a3971dcdeb8983aeb57f2ef56f3f3295b"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T09:15:34.213Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5VisualStillsOperator",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09240b28f5efa6626c943db4111bbbf1cf9e8e765d7f8f41c9f5aef9f2244df7"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T09:16:00.103Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/deploy-release.sh && python3 deploy/oci/deploy-release.test.py",
+      "exit_code": 0,
+      "fingerprint": "09240b28f5efa6626c943db4111bbbf1cf9e8e765d7f8f41c9f5aef9f2244df7"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-21T09:33:57.024Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2820,
+        "executed": 2820,
+        "passed": 2820,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2820 passed, 0 allowed skip(s)",
+      "fingerprint": "09240b28f5efa6626c943db4111bbbf1cf9e8e765d7f8f41c9f5aef9f2244df7"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T09:34:02.959Z",
+      "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "independent-bjt835-release-review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "b5343f97a753446716e941b807dacc183caef4fa9d7c0de162c3af072e1da715",
+      "attested": true,
+      "fingerprint": "09240b28f5efa6626c943db4111bbbf1cf9e8e765d7f8f41c9f5aef9f2244df7"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T09:34:05.257Z",
+    "head": "5d1532df3ee0fa75145d52eb370209cdbad1679f",
+    "fingerprint": "09240b28f5efa6626c943db4111bbbf1cf9e8e765d7f8f41c9f5aef9f2244df7",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_stills.go": "d1ea5115aa36529ca0cb88bf78b57f98cbe07e17",
+      "apps/api-go/cmd/asset-ingest/bjt_stills_visuals.go": "0417b0132d8780aabfbd600a33b9cde069785a77",
+      "apps/api-go/cmd/asset-ingest/bjt_stills_visuals_test.go": "4abf14dc31b9b3b81f7b707839068abb0cb6954c",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q05.webp": "92a6391f70b05401bf4c235ed9c7b31c850ba712",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q09.webp": "0f83b0f599663a18f027b30389fad319cb0ff0b9",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q10.webp": "0531f9885f94dbf1727a3589e7ae7a28719ade80",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q11.webp": "bf5ccea79bcfbef78f3bad1cad7df0ee43d40878",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q12.webp": "56d8d21e1f4b447faadcfa1f06fc67c785285278",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q31.webp": "cf54bebd326d0aa8d38d814e641311fa7ee03260",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q32.webp": "a17010f7c60a68b271deaf37307198d202b9e90e",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q33.webp": "e8ac501933e1dafe5cd2b5ede9af045ce50fef97",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q34.webp": "57a7655de1e3f838e517152b4f275b7228cd8df8",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q35.webp": "f50622c26a62dbe6452a25597bf6e25704999146",
+      "apps/api-go/cmd/asset-ingest/main.go": "d674b106259767a0843f429ffcfe24497e328b56",
+      "deploy/oci/deploy-release.sh": "06084efce107e71ccc501b498ecb808d4dcba086",
+      "deploy/oci/deploy-release.test.py": "20204670209afa14b6ff340ae6750f1fe945dd11",
+      "docs/plans/BJT-J5-MEDIA-PREFLIGHT.md": "5335f9486626d783ddd5a10f29453ec9b36a0521"
+    }
+  }
+}
