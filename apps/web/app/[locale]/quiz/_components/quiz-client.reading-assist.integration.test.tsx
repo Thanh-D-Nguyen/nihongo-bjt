@@ -557,3 +557,26 @@ describe("BJT-834 editorial credit", () => {
     expect(render("practice", "javascript:alert(1)")).not.toContain("Voice attribution");
   });
 });
+
+describe("restored public short listening media", () => {
+  it("enables short-form credit and closed transcript only with the server flag and mock type", () => {
+    function render(mode: string, publicShortAudioRecovery?: boolean) {
+      const base = practiceVideoProps(null, mode, "LR_DOCUMENT");
+      return renderToStaticMarkup(<QuizQuestionPanel {...base} question={{
+        session: base.question.session,
+        question: {
+          ...base.question.question,
+          publicShortAudioRecovery,
+          audioAttribution: { credit: "Editorial voice", licenseUrl: "https://creativecommons.org/licenses/by/3.0/" }
+        }
+      }} />);
+    }
+    const eligible = render("mock", true);
+    expect(eligible).toContain("Editorial voice");
+    expect(eligible).toContain("Switch to text practice");
+    expect(eligible).not.toContain("Existing Japanese script sent in practice");
+    expect(render("mock")).not.toContain("Editorial voice");
+    expect(render("official", true)).not.toContain("Editorial voice");
+    expect(render("official", true)).not.toContain("Switch to text practice");
+  });
+});

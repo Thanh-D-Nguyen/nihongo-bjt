@@ -35,8 +35,15 @@ func isBJTPracticeListening(testType, sectionCode string) bool {
 	return testType == "practice" && (strings.HasPrefix(sectionCode, "LC") || strings.HasPrefix(sectionCode, "LR"))
 }
 
-func resolveBJTPracticeAudioAttribution(ctx context.Context, assets *media.Store, audioURL *string, testType, sectionCode string) (*bjtPracticeAudioAttribution, error) {
-	if !isBJTPracticeListening(testType, sectionCode) || audioURL == nil {
+// Public short-form audio recovery is an explicit exception, not a mock reclassification.
+func isBJTPublicShortAudio(testType, status, slug, sectionCode string) bool {
+	return testType == "mock" && status == "published" &&
+		(slug == "bjt-production-bjt-j5" || slug == "bjt-production-bjt-j4") &&
+		(strings.HasPrefix(sectionCode, "LC") || strings.HasPrefix(sectionCode, "LR"))
+}
+
+func resolveBJTPracticeAudioAttribution(ctx context.Context, assets *media.Store, audioURL *string, eligible bool) (*bjtPracticeAudioAttribution, error) {
+	if !eligible || audioURL == nil {
 		return nil, nil
 	}
 	assetPath, ok := strings.CutPrefix(*audioURL, "/api/media/")

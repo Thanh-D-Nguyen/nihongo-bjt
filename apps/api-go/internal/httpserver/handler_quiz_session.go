@@ -240,11 +240,13 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 			var id, prompt, skill, code string
 			var scenario, audioScript, audioURL, imageURL, imageAlt *string
 			var videoBinding []byte
-			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_script,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code,q.quality_flags->'bjtPracticeVideo'
+			var templateSlug, templateStatus string
+			err = db.QueryRow(r.Context(), `SELECT q.id,q.prompt,q.scenario,q.audio_script,q.audio_url,q.image_url,q.image_alt,q.skill_tag,s.code,q.quality_flags->'bjtPracticeVideo',t.slug,t.status
 				FROM assessment.quiz_session qs JOIN assessment.bjt_test_section s ON s.test_id=qs.test_id
 				JOIN assessment.bjt_question q ON q.section_id=s.id AND q.status='published'
+				JOIN assessment.bjt_mock_test t ON t.id=qs.test_id
 				WHERE qs.id=$1 ORDER BY s.display_order,q.created_at,q.id OFFSET $2 LIMIT 1`, session.ID, session.CurrentQuestionNo).
-				Scan(&id, &prompt, &scenario, &audioScript, &audioURL, &imageURL, &imageAlt, &skill, &code, &videoBinding)
+				Scan(&id, &prompt, &scenario, &audioScript, &audioURL, &imageURL, &imageAlt, &skill, &code, &videoBinding, &templateSlug, &templateStatus)
 			if err != nil {
 				logger.Error("quiz question lookup failed", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -280,7 +282,11 @@ func quizSessionQuestionHandler(db *pgxpool.Pool, plans *studyplan.Store, logger
 			} else if video != nil {
 				question["videoStimulus"] = video
 			}
-			credit, creditErr := resolveBJTPracticeAudioAttribution(r.Context(), assets, audioURL, session.TestType, code)
+			publicShortAudio := isBJTPublicShortAudio(session.TestType, templateStatus, templateSlug, code)
+			if publicShortAudio {
+				question["publicShortAudioRecovery"] = true
+			}
+			credit, creditErr := resolveBJTPracticeAudioAttribution(r.Context(), assets, audioURL, isBJTPracticeListening(session.TestType, code) || publicShortAudio)
 			if creditErr != nil {
 				logger.Warn("practice audio credit lookup failed", "question_id", id, "error", creditErr)
 			} else if credit != nil {

@@ -1,0 +1,254 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-840",
+  "title": "Recover credited listening audio on the restored public BJT J5 and J4 short forms",
+  "start_head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+  "preexisting_changes": {
+    "pnpm-workspace.yaml": "89b7b0344d5d7ce20c3efb51970d9adef540d558",
+    "turbo.json": "9862e94793f55b38d5d20151b0b82290814e5a26"
+  },
+  "spec": {
+    "problem": "The two restored public short forms are mock rows and miss free practice audio recovery and rights-checked credit.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Exact published public J5/J4 short mock LC/LR questions get rights-checked visible attribution, closed transcript and explicit retry; other mock/official and video behavior are unchanged."
+      }
+    ],
+    "expected_behavior": "Only exact published short LC/LR gets closed transcript/retry and guarded approved credit; ordinary mocks and official remain unchanged.",
+    "observed_behavior": "Eligible short mocks have legacy open transcript and no voice credit.",
+    "rollback_plan": "No database schema, user data, or media publication changes; revert optional response field and player opt-in."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "AUTH_SECURITY",
+      "DATABASE",
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+      "test": "restored public short listening media > enables short-form credit and closed transcript only with the server flag and mock type",
+      "expect": "Editorial voice"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T07:01:31.787Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T07:01:32.193Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T07:01:32.638Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T07:01:40.850Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T07:01:46.633Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T07:31:43.458Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T07:32:18.301Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T07:01:40.739Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::restored public short listening media > enables short-form credit and closed transcript only with the server flag and mock type",
+          "outcome": "FAIL",
+          "excerpt": "expected '<article class=\"overflow-hidden round…' to contain 'Editorial voice'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::restored public short listening media > enables short-form credit and closed transcript only with the server flag and mock type": "Editorial voice"
+      },
+      "fingerprint": "0c9fe02704e56ef6a9bc02546ca8b02cfbaad743b35d0c28799fd433356b1d77"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T07:01:46.340Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::restored public short listening media > enables short-form credit and closed transcript only with the server flag and mock type",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T07:19:42.358Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2818,
+        "executed": 2818,
+        "passed": 2818,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2818 passed, 0 allowed skip(s)",
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T07:29:07.157Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1000,
+        "executed": 1000,
+        "passed": 1000,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 993,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T07:29:18.960Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent short-media source review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Exact 768663c9 source diff, base d5c1f010, owned fingerprint 5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b.",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T07:29:42.650Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/scratch/e33cf3ff4b31/bjt840-runtime/browser.sh",
+      "exit_code": 1,
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-21T07:30:55.562Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/scratch/e33cf3ff4b31/bjt840-runtime/browser.sh",
+      "exit_code": 1,
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T07:31:17.417Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/scratch/e33cf3ff4b31/bjt840-runtime/browser.sh",
+      "exit_code": 1,
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-21T07:31:43.187Z",
+      "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/scratch/e33cf3ff4b31/bjt840-runtime/browser.sh",
+      "exit_code": 0,
+      "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T07:32:18.289Z",
+    "head": "d5c1f010bc872be5f78b4e3a6758ff985313df97",
+    "fingerprint": "5143eee754412b1558f47ba9e13061a8013552152b850eab87552fe56825c52b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "browser_e2e": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_quiz_audio_credit_test.go": "5b092e730a5aff8074f0d16a5c1be27da6b5e2af",
+      "apps/api-go/internal/httpserver/handler_quiz_session.go": "a02af69a647c3ffc6a9b8058377bef1852e37463",
+      "apps/api-go/internal/httpserver/quiz_video_stimulus.go": "c59f08a0ff9929a33c064db28124497238977418",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx": "f8c2c968e92cda78e5f755dd7a346d7303b3c3d8",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "fa2b57a3b1c60bdfbef4f77cfcd465f440d2a04c"
+    }
+  }
+}
