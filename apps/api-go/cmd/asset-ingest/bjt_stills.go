@@ -18,10 +18,15 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 )
 
-//go:embed j5_stills/*.webp
-var j5StillFiles embed.FS
+//go:embed j5_stills/*.webp j4_stills/*.webp j3_stills/*.webp
+var bjtStillFiles embed.FS
 
 const j5StillBatch = "j5-original-stills-v1"
+
+// bjtStillTarget is compiled into each operator mode, never supplied by runtime input.
+type bjtStillTarget struct{ templateID, slug, level, folder string }
+
+var j5StillTarget = bjtStillTarget{j5PilotID, j5PilotSlug, "J5", "j5_stills"}
 
 // These two original, reviewed stills do not depend on the draft narration.
 // Each expected source digest uses the same normalization as -bjt-plan.
@@ -45,7 +50,7 @@ type j5StillReceipt struct {
 	SHA256   string `json:"sha256"`
 }
 
-func runJ5Stills(mode, batch string, items []j5Still, out io.Writer) error {
+func runBJTStills(mode, batch string, target bjtStillTarget, items []j5Still, out io.Writer) error {
 	if mode != "check" && mode != "apply" && mode != "undo" {
 		return errors.New("expected check, apply, or undo")
 	}
@@ -60,17 +65,17 @@ func runJ5Stills(mode, batch string, items []j5Still, out io.Writer) error {
 		return errors.New("invalid BJT runtime database configuration")
 	}
 	defer db.Close()
-	return operateJ5Stills(ctx, db, root, mode, batch, items, out)
+	return operateBJTStills(ctx, db, root, mode, batch, target, items, out)
 }
 
-func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch string, items []j5Still, out io.Writer) error {
+func operateBJTStills(ctx context.Context, db *pgxpool.Pool, root, mode, batch string, target bjtStillTarget, items []j5Still, out io.Writer) error {
 	txOptions := pgx.TxOptions{IsoLevel: pgx.Serializable}
 	if mode == "check" {
 		txOptions.AccessMode = pgx.ReadOnly
 	}
 	tx, err := db.BeginTx(ctx, txOptions)
 	if err != nil {
-		return fmt.Errorf("open J5 editorial transaction: %w", err)
+		return fmt.Errorf("open %s editorial transaction: %w", target.level, err)
 	}
 	defer tx.Rollback(ctx)
 	suffix := ""
@@ -86,7 +91,7 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 	prepared := make([]j5StillPrepared, 0, len(items))
 	dst := filepath.Join(root, "bjt-practice")
 	for _, item := range items {
-		data, err := j5StillFiles.ReadFile("j5_stills/" + item.file)
+		data, err := bjtStillFiles.ReadFile(target.folder + "/" + item.file)
 		if err != nil || fmt.Sprintf("%x", sha256.Sum256(data)) != item.imageSHA {
 			return errors.New("J5 image digest mismatch")
 		}
@@ -95,7 +100,11 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 		}
 		id := uuid.NewSHA1(uuid.NameSpaceURL, []byte(batch+":"+item.questionID+":"+item.imageSHA)).String()
 		x := j5StillPrepared{j5Still: item, id: id, key: "bjt-practice/" + id, url: "/api/media/" + id + "/stream", data: data}
-		x.provenance, _ = json.Marshal(map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA})
+		provenance := map[string]string{"source": "Original illustration created for Kiokoto; no stock media", "audience": "bjt_free_practice", "releaseBatch": batch, "questionId": item.questionID, "sourceSha256": item.sourceSHA}
+		if (batch == j5VisualBatch && item.section == "LR_SITUATION") || ((batch == j4VisualBatch || batch == j3VisualBatch) && item.section != "LC_SCENE") {
+			provenance["typeface"] = "Noto Sans CJK JP; SIL Open Font License 1.1; rasterized glyphs only"
+		}
+		x.provenance, _ = json.Marshal(provenance)
 		var status, kind, slug, level string
 		var image, alt *string
 		var q bjtSourceQuestion
@@ -104,11 +113,11 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
    FROM assessment.bjt_question q JOIN assessment.bjt_test_section s ON s.id=q.section_id
    JOIN assessment.bjt_mock_test t ON t.id=s.test_id
    WHERE q.id=$1 AND t.id=$2 AND t.status='published'` + suffix
-		if err = tx.QueryRow(ctx, query, item.questionID, j5PilotID).Scan(&q.Prompt, &q.Scenario, &q.Section, &kind, &slug, &level, &status, &image, &alt); err != nil {
+		if err = tx.QueryRow(ctx, query, item.questionID, target.templateID).Scan(&q.Prompt, &q.Scenario, &q.Section, &kind, &slug, &level, &status, &image, &alt); err != nil {
 			return fmt.Errorf("question unavailable: %s: %w", item.questionID, err)
 		}
-		if kind != "practice" || slug != j5PilotSlug || level != "J5" || status != "published" || q.Section != item.section {
-			return errors.New("expected published free J5 practice target")
+		if kind != "practice" || slug != target.slug || level != target.level || status != "published" || q.Section != item.section {
+			return fmt.Errorf("expected published free %s practice target", target.level)
 		}
 		optQuery := "SELECT option_key,text,is_correct FROM assessment.bjt_question_option WHERE question_id=$1"
 		if mode != "check" {
@@ -214,14 +223,24 @@ func operateJ5Stills(ctx context.Context, db *pgxpool.Pool, root, mode, batch st
 					return err
 				}
 			}
-			if _, err = tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=$2,image_alt=$3,updated_at=now() WHERE id=$1`, x.questionID, x.url, x.alt); err != nil {
+			tag, err := tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=$2,image_alt=$3,updated_at=now()
+       WHERE id=$1 AND image_url IS NULL AND image_alt=$4`, x.questionID, x.url, x.alt, x.previousAlt)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return fmt.Errorf("pending J5 image compare-and-set failed: %s", x.questionID)
 			}
 			changed++
 		}
 		if mode == "undo" && x.linked {
-			if _, err = tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=NULL,image_alt=$2,updated_at=now() WHERE id=$1`, x.questionID, x.previousAlt); err != nil {
+			tag, err := tx.Exec(ctx, `UPDATE assessment.bjt_question SET image_url=NULL,image_alt=$2,updated_at=now()
+       WHERE id=$1 AND image_url=$3 AND image_alt=$4`, x.questionID, x.previousAlt, x.url, x.alt)
+			if err != nil {
 				return err
+			}
+			if tag.RowsAffected() != 1 {
+				return fmt.Errorf("linked J5 image compare-and-set failed: %s", x.questionID)
 			}
 			if _, err = tx.Exec(ctx, `UPDATE media.asset SET status='blocked',rights_status='blocked',updated_at=now() WHERE id=$1`, x.id); err != nil {
 				return err

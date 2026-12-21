@@ -110,41 +110,41 @@ printf '\nOracle release ready: %s at https://%s/vi\n' "$DEPLOY_SHA" "$OCI_PUBLI
 # The app is now serving. A bounded editorial operation must not trigger app
 # rollback after that point, even if its own DB transaction fails.
 trap - ERR INT TERM
-batch_id=j5-original-documents-37-39-40-v1
+batch_id=j3-original-visuals-bjt844-v1
 batch_dir="$base/runtime/$batch_id"
 if [ -e "$batch_dir" ]; then
   if [ -f "$batch_dir/applied" ]; then
-    printf 'J5 editorial batch %s already applied; no action.\n' "$batch_id"
+    printf 'J3 editorial batch %s already applied; no action.\n' "$batch_id"
   else
-    printf '::warning::J5 editorial batch %s was already attempted; automation will not retry.\n' "$batch_id"
+    printf '::warning::J3 editorial batch %s was already attempted; automation will not retry.\n' "$batch_id"
   fi
   exit 0
 fi
 if ! latest_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"; then
-  printf '::warning::J5 editorial batch skipped: could not verify current main. App release remains ready.\n' >&2
+  printf '::warning::J3 editorial batch skipped: could not verify current main. App release remains ready.\n' >&2
   exit 4
 fi
 if [ "$latest_sha" != "$DEPLOY_SHA" ]; then
-  printf 'J5 editorial batch skipped: release superseded before promotion.\n'
+  printf 'J3 editorial batch skipped: release superseded before promotion.\n'
   exit 0
 fi
 # This atomic, durable claim is never removed by deploy or undo. A crash or
 # failure is intentionally not auto-retried. An operator can reconcile it.
 if ! mkdir -m 700 "$batch_dir"; then
-  printf '::warning::Could not claim the one-time J5 editorial batch. App release remains ready.\n' >&2
+  printf '::warning::Could not claim the one-time J3 editorial batch. App release remains ready.\n' >&2
   exit 4
 fi
 if ! printf '%s\n' "$DEPLOY_SHA" > "$batch_dir/attempted-by-sha"; then
-  printf '::warning::Could not record J5 editorial attempt SHA. App release remains ready.\n' >&2
+  printf '::warning::Could not record J3 editorial attempt SHA. App release remains ready.\n' >&2
   exit 4
 fi
-if ! docker exec oci-api-1 /app/asset-ingest -bjt-document-stills check ||
-   ! docker exec oci-api-1 /app/asset-ingest -bjt-document-stills apply; then
-  printf '::warning::J5 editorial batch did not complete; app release remains ready. No automated retry.\n' >&2
+if ! docker exec oci-api-1 /app/asset-ingest -bjt-j3-visual-stills check ||
+   ! docker exec oci-api-1 /app/asset-ingest -bjt-j3-visual-stills apply; then
+  printf '::warning::J3 editorial batch did not complete; app release remains ready. No automated retry.\n' >&2
   exit 4
 fi
 if ! printf '%s\n' "$DEPLOY_SHA" > "$batch_dir/applied"; then
-  printf '::warning::J5 editorial command succeeded, but writing its receipt failed. Reconcile without retry.\n' >&2
+  printf '::warning::J3 editorial command succeeded, but writing its receipt failed. Reconcile without retry.\n' >&2
   exit 4
 fi
-printf 'J5 editorial batch %s applied by %s.\n' "$batch_id" "$DEPLOY_SHA"
+printf 'J3 editorial batch %s applied by %s.\n' "$batch_id" "$DEPLOY_SHA"

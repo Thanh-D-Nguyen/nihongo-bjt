@@ -99,8 +99,20 @@ func TestBJT834EditorialAudioCredit(t *testing.T) {
 	}
 	exec(`UPDATE media.asset SET rights_status='cleared' WHERE id=$1`, audioID)
 	exec(`UPDATE assessment.bjt_mock_test SET type='mock' WHERE id=$1`, testID)
-	if bytes.Contains(body(), []byte("audioAttribution")) {
-		t.Fatal("mock must not expose new practice audio credit")
+	if b := body(); bytes.Contains(b, []byte("audioAttribution")) || bytes.Contains(b, []byte("publicShortAudioRecovery")) {
+		t.Fatal("ordinary mock must not get practice audio recovery")
+	}
+	for _, slug := range []string{"bjt-production-bjt-j5", "bjt-production-bjt-j4"} {
+		exec(`UPDATE assessment.bjt_mock_test SET slug=$2 WHERE id=$1`, testID, slug)
+		startedShort := quizRequest(t, router, token, http.MethodPost, "/api/quiz/start", fmt.Sprintf(`{"templateId":%q}`, testID))
+		if startedShort.Code != http.StatusCreated || json.Unmarshal(startedShort.Body.Bytes(), &start) != nil || start.ID == "" {
+			t.Fatalf("start restored short %s: %d %s", slug, startedShort.Code, startedShort.Body.String())
+		}
+		endpoint = "/api/quiz/session/" + start.ID + "/question"
+		if b := body(); !bytes.Contains(b, []byte(`"publicShortAudioRecovery":true`)) ||
+			!bytes.Contains(b, []byte(`"credit":"Mei editorial credit"`)) || !bytes.Contains(b, []byte(`"testType":"mock"`)) {
+			t.Fatalf("published restored short %s missing recovery or credit, or changed type: %s", slug, b)
+		}
 	}
 	exec(`UPDATE assessment.bjt_question SET audio_url='tts://speak?text=private-transcript' WHERE section_id IN (SELECT id FROM assessment.bjt_test_section WHERE test_id=$1)`, testID)
 	if bytes.Contains(body(), []byte("tts://")) {
@@ -179,6 +191,25 @@ func TestBJTP1_5LearnerMediaJSON(t *testing.T) {
 			if err != nil || bytes.Contains(data, []byte("SECRET")) || bytes.Contains(data, []byte("/api/media/")) != (url == valid) {
 				t.Errorf("%T(%q)=%s,%v want only exact stream", dto, url, data, err)
 			}
+		}
+	}
+}
+
+func TestBJTPublicShortAudioEligibility(t *testing.T) {
+	// Select by exact slug; preserve existing mock/official semantics.
+	for _, tc := range []struct {
+		mode, status, slug, section string
+		want                        bool
+	}{
+		{"mock", "published", "bjt-production-bjt-j5", "LC_SCENE", true},
+		{"mock", "published", "bjt-production-bjt-j4", "LR_DOCUMENT", true},
+		{"mock", "draft", "bjt-production-bjt-j5", "LC_SCENE", false},
+		{"mock", "published", "bjt-production-bjt-j3", "LC_SCENE", false},
+		{"official", "published", "bjt-production-bjt-j5", "LC_SCENE", false},
+		{"mock", "published", "bjt-production-bjt-j4", "RC_EXPRESSION", false},
+	} {
+		if got := isBJTPublicShortAudio(tc.mode, tc.status, tc.slug, tc.section); got != tc.want {
+			t.Errorf("public short media: %+v returned %t", tc, got)
 		}
 	}
 }

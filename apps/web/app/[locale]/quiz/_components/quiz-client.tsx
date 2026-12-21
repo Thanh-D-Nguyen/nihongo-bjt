@@ -143,6 +143,7 @@ interface PracticeVideoLabels {
 interface QuestionPayload {
   question?: {
     audioAttribution?: PracticeAudioAttribution | null;
+    publicShortAudioRecovery?: boolean;
     audioScript?: string | null;
     audioUrl?: string | null;
     id: string;
@@ -1867,6 +1868,8 @@ export function QuizQuestionPanel({
   const videoStimulus = isListening && question.session.testType === "practice"
     ? validatePracticeVideo(question.question.videoStimulus)
     : null;
+  const practiceAudioRecovery = question.session.testType === "practice" ||
+    (question.session.testType === "mock" && question.question.publicShortAudioRecovery === true);
   const listeningFallback = (
     <>
       {(question.session.testType === "practice" || question.session.testType === "mock") &&
@@ -1879,8 +1882,8 @@ export function QuizQuestionPanel({
         )}
       <BjtAudioPlayer
         key={JSON.stringify([question.session.id, question.question.id])}
-        practiceRecovery={question.session.testType === "practice" ? labels.practiceAudioRecovery : undefined}
-        attribution={question.session.testType === "practice" ? validatePracticeAudioAttribution(question.question.audioAttribution) : null}
+        practiceRecovery={practiceAudioRecovery ? labels.practiceAudioRecovery : undefined}
+        attribution={practiceAudioRecovery ? validatePracticeAudioAttribution(question.question.audioAttribution) : null}
         audioUrl={question.question.audioUrl}
         audioScript={question.question.audioScript}
         sectionCode={question.question.sectionCode}
