@@ -41,7 +41,27 @@
       "expect": "interrupted speech shows a false playback error"
     }
   ],
-  "sensitivity": null,
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/ttsaudio/lesson.go",
+      "find": "\"件名\": true",
+      "replace": "\"件名\": false"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/ttsaudio",
+        "test": "TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+        "expect": "subject label is content"
+      },
+      {
+        "runner": "go",
+        "package": "./internal/ttsaudio",
+        "test": "TestLessonCleaningSpecAndFilenamesAreLocked",
+        "expect": "64611a3a81420bed8e5748b75a68a7c2be99437be6c1c20b7c6d1652772f478a"
+      }
+    ]
+  },
   "deletion": null,
   "risk_acknowledgements": [],
   "state": "VERIFYING",
@@ -110,6 +130,16 @@
       "state": "VERIFYING",
       "at": "2026-12-22T05:18:16.963Z",
       "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T07:05:14.824Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T07:06:08.429Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed"
     }
   ],
   "evidence": [
@@ -876,6 +906,355 @@
       },
       "message": "go test failed (exit 1; 4 failing test(s), 2 failing package(s))",
       "fingerprint": "3f0bdf3c3963e2c8100851e72a748d20eac179390993c66480c43a32c66764d8"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-22T07:04:50.734Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-22T07:05:12.822Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/ttsaudio/lesson.go",
+        "find": "text = lessonDirection.ReplaceAllString(text, \"\")",
+        "replace": "_ = lessonDirection"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime lesson_test.go:72: telephone direction line: CleanLessonText(\"（電話）\\n担当者：もしもし、営業部の田中です。\") = \"（電話）。もしもし、営業部の田中です。\", want \"もしもし、営業部の田中です。\" lesson_test.go:72: memo header line: CleanLessonText(\"【業務メモ】\\n件名：会議の日程について\\n対応：明日までに連絡します。\")…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime": "telephone direction line"
+      },
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-22T07:05:23.523Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "sensitivity",
+      "outcome": "INSENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/ttsaudio/lesson.go",
+        "find": "\"件名\": true",
+        "replace": "\"件名\": false"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime lesson_test.go:72: memo header line: CleanLessonText(\"【業務メモ】\\n件名：会議の日程について\\n対応：明日までに連絡します。\") = \"会議の日程について。明日までに連絡します。\", want \"件名：会議の日程について。明日までに連絡します。\" lesson_test.go:72: subject label is content: CleanLessonText(\"件名：見積もりについて\") …",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"telephone direction line\""
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonCleaningSpecAndFilenamesAreLocked lesson_test.go:48: LessonSentenceFilename(\"【業務メモ】\\n件名：会議の日程について\") = \"2167266522c2a8d8907ac0cdc6b7c82adde8fbce8420007cfb195b035e9a4f0d.mp3\", want \"64611a3a81420bed8e5748b75a68a7c2be99437be6c1c20b7c6d1652772f478a.mp3\" --- FAIL: TestLessonCleaningSpec…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime": "telephone direction line",
+        "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked": "64611a3a81420bed8e5748b75a68a7c2be99437be6c1c20b7c6d1652772f478a"
+      },
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-22T07:05:51.782Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/ttsaudio/lesson.go",
+        "find": "\"件名\": true",
+        "replace": "\"件名\": false"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime lesson_test.go:72: memo header line: CleanLessonText(\"【業務メモ】\\n件名：会議の日程について\\n対応：明日までに連絡します。\") = \"会議の日程について。明日までに連絡します。\", want \"件名：会議の日程について。明日までに連絡します。\" lesson_test.go:72: subject label is content: CleanLessonText(\"件名：見積もりについて\") …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonCleaningSpecAndFilenamesAreLocked lesson_test.go:48: LessonSentenceFilename(\"【業務メモ】\\n件名：会議の日程について\") = \"2167266522c2a8d8907ac0cdc6b7c82adde8fbce8420007cfb195b035e9a4f0d.mp3\", want \"64611a3a81420bed8e5748b75a68a7c2be99437be6c1c20b7c6d1652772f478a.mp3\" --- FAIL: TestLessonCleaningSpec…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime": "subject label is content",
+        "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked": "64611a3a81420bed8e5748b75a68a7c2be99437be6c1c20b7c6d1652772f478a"
+      },
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-22T07:06:06.642Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 35,
+      "at": "2026-12-22T07:07:13.431Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1021,
+        "executed": 1021,
+        "passed": 1021,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 36,
+      "at": "2026-12-22T07:24:05.102Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "tasks/JFIVE-522.json",
+          "summary": "suite_go has no PASS at the reviewed fingerprint f5d76dfa (gate STALE). The last full run (#29, fp 3f0bdf3c) failed 4 tests in 2 packages and found 2918 of the 2940 tests that #27 found at the same fi…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/ttsaudio/lesson.go",
+          "summary": "RewriteLessonAudio adds a hosted clip URL to activities that keep audioAssetStatus tts_ready and audioProvider browser_tts, the combination BJT_LESSON_DATA_GUIDE.md and the seed validator (FAKE_TTS_UR…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx",
+          "summary": "Shadowing falls back to speakJapanese(example.japanese), which only trims, so the browser voice reads the speaker label every seeded example starts with, plus any directions; the README makes this fal…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "No HTTP-level test shows GET /api/levels/lessons/{slug} resolving hosted clips through deps.Config; the existing handler tests use an empty Config and never read audioUrl, so removing the RewriteLesso…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/vocab_images.go",
+          "summary": "The final lookup(&headword) hashes the same as vocabart.Filename(headword, nil), so any reading miss gets the no-reading artwork (homograph risk); the branch is untested and contradicts TestVocabImage…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/cmd/lesson-audio/generate.go",
+          "summary": "manifest.json still labels clips 'lesson-sentence v1' although the locked spec is v2, and a manifest reloaded from an earlier run keeps its old header."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/cmd/lesson-audio/ingest.go",
+          "summary": "Ingest stores the target as given (possibly relative) and Undo skips missing files silently, so rollback with the wrong working directory or --target reports removed=0 and exits 0; phase 2 uses rename…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/openapi.json",
+          "summary": "/api/kanji, /api/kanji/{id}, /api/levels/{code}/vocabulary and /api/levels/lessons/{slug} still have no 200 schema and /api/content/lexemes/{id} has an empty one, so illustrationAlt, imageAlt, the tri…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/_components/level-detail-client.tsx",
+          "summary": "New UI strings are hard-coded via local() instead of messages/*.json, the lesson badge replaces the catalog's 'Đã hoàn thành'/'完了' with 'Đã học'/'学習済み', and Recall is open-book because the vocabulary …"
+        }
+      ],
+      "package_sha256": "a7fbd2f7856124b17589ab38df0c0a64111b3ef65301a501c3c7342d0c9eaa8d",
+      "fingerprint": "f5d76dfaa7c4e72482612944ed60a392821375331b0d7e0100561882fcdac931"
+    },
+    {
+      "seq": 37,
+      "at": "2026-12-22T07:31:24.924Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 38,
+      "at": "2026-12-22T07:32:34.265Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1021,
+        "executed": 1021,
+        "passed": 1021,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 39,
+      "at": "2026-12-22T07:45:45.006Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2924,
+        "executed": 2924,
+        "passed": 2921,
+        "failed": 3,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 3 failing test(s), 1 failing package(s))",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 40,
+      "at": "2026-12-22T08:06:17.995Z",
+      "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2913,
+        "executed": 2913,
+        "passed": 2912,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
     }
   ],
   "closed": null,

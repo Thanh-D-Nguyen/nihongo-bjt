@@ -189,7 +189,7 @@ func TestGenerateSynthesizesOnceNormalizesAndKeepsTheKeySecret(t *testing.T) {
 	if err := json.Unmarshal(manifest, &m); err != nil {
 		t.Fatal(err)
 	}
-	if len(m.Files) != 4 || m.Loudnorm != "loudnorm=I=-16:TP=-1.5:LRA=11" || m.Scheme != "kokoro-jf_alpha-v1" {
+	if len(m.Files) != 4 || m.Loudnorm != "loudnorm=I=-16:TP=-1.5:LRA=11" || m.Scheme != "kokoro-jf_alpha-v1" || m.Cleaning != "lesson-sentence v2 (ttsaudio.CleanLessonText)" {
 		t.Errorf("manifest = %+v", m)
 	}
 	for _, f := range m.Files {
@@ -421,5 +421,20 @@ func TestPlanAcceptsJ1PlusLessons(t *testing.T) {
 	plan, err := readPlan(out)
 	if err != nil || len(plan) != 1 || plan[0].Filename != ttsaudio.LessonSentenceFilename("承知いたしました。") {
 		t.Fatalf("J1+ plan = %+v, %v", plan, err)
+	}
+}
+
+// Review J5 cleaning v2 minor: a stage produced under another cleaning spec is
+// never resumed into a v2 manifest (its clips were named by the old texts).
+func TestGenerateRefusesAStageFromAnotherCleaningSpec(t *testing.T) {
+	stage := t.TempDir()
+	old := `{"scheme":"kokoro-jf_alpha-v1","cleaning":"lesson-sentence v1 (ttsaudio.CleanLessonText)","files":[]}`
+	if err := os.WriteFile(filepath.Join(stage, "manifest.json"), []byte(old), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	g := Generator{Stage: stage, Log: io.Discard, Normalize: func(_ context.Context, in []byte) ([]byte, error) { return in, nil }}
+	_, err := g.Run(context.Background(), nil)
+	if err == nil || !strings.Contains(err.Error(), "lesson-sentence v1") {
+		t.Fatalf("Run on a v1 stage: err = %v, want a cleaning spec mismatch", err)
 	}
 }

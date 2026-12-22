@@ -12,24 +12,56 @@ import (
 // or activity script clip.
 const LessonSentenceKind = "lesson-sentence"
 
-// Locked cleaning spec (v1). Hosted clips are named by the hash of the cleaned
-// text, so any change here renames every lesson clip already ingested: bump it
-// only together with a regeneration, and update the golden test.
+// Locked cleaning spec (v2, coordinator decision D1). Hosted clips are named by
+// the hash of the cleaned text, so any change here renames every lesson clip
+// whose cleaned text changes: bump it only together with a regeneration, and
+// update the golden test.
 var (
+	// lessonDirection matches the stage directions the browser voice drops
+	// (stripDirections in the web BJT audio player): 【…】 and （…）, which may
+	// span lines.
+	lessonDirection = regexp.MustCompile(`【[^】]*】|（[^）]*）`)
 	lessonTimestamp = regexp.MustCompile(`^\d{1,2}:\d{2}\s*`)
-	lessonSpeaker   = regexp.MustCompile(`^[^\s：:。、！？]{1,12}[：:]\s*`)
+	lessonSpeaker   = regexp.MustCompile(`^([^\s：:。、！？]{1,12})[：:]\s*`)
 )
 
+// lessonContentLabels are "label：" prefixes that are part of what is read,
+// not a speaker name.
+var lessonContentLabels = map[string]bool{"件名": true}
+
+// lessonClockHour matches the hour of a clock time ("10" of "10:30"), which
+// is never a speaker.
+var lessonClockHour = regexp.MustCompile(`^\d+$`)
+
+// lessonSpeakerPrefix returns the length of a leading speaker label in line
+// ("新入社員：" but not "件名：" or the "10:" of "10:30"), or 0.
+func lessonSpeakerPrefix(line string) int {
+	m := lessonSpeaker.FindStringSubmatchIndex(line)
+	if m == nil {
+		return 0
+	}
+	if label := line[m[2]:m[3]]; lessonContentLabels[label] || lessonClockHour.MatchString(label) {
+		return 0
+	}
+	return m[1]
+}
+
 // CleanLessonText turns a lesson example or activity audio script into the
-// text that is spoken: per line it drops a leading "10:24" timestamp and a
-// "話者：" speaker label, skips blank lines, and joins lines with "。" unless the
-// previous line already ends in 。！？….
+// text that is spoken. It first drops the stage directions 【…】 and （…）.
+// Then, per line, it drops a chat stamp ("10:24 " directly before a speaker
+// label; a clock time that starts a sentence is kept) and a "話者：" speaker
+// label ("件名：" is kept), skips blank lines, and joins lines with "。" unless
+// the previous line already ends in 。！？….
 func CleanLessonText(text string) string {
+	text = lessonDirection.ReplaceAllString(text, "")
 	var out strings.Builder
 	needStop := false
 	for _, line := range strings.Split(text, "\n") {
-		line = lessonTimestamp.ReplaceAllString(strings.TrimSpace(line), "")
-		line = lessonSpeaker.ReplaceAllString(line, "")
+		line = strings.TrimSpace(line)
+		if stamp := lessonTimestamp.FindString(line); stamp != "" && lessonSpeakerPrefix(line[len(stamp):]) > 0 {
+			line = line[len(stamp):]
+		}
+		line = line[lessonSpeakerPrefix(line):]
 		if line == "" {
 			continue
 		}

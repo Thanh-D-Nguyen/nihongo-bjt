@@ -11,23 +11,56 @@ This is the official producer of the ElevenLabs clips that the API serves from
 The command calls the same Go functions as the handlers, so a produced file is
 always the one the API looks up. The voice does not affect the file name.
 
-## Locked cleaning spec (lesson-sentence v1)
+## Locked cleaning spec (lesson-sentence v2)
 
-`ttsaudio.CleanLessonText` runs per line. It trims the line, drops a leading
-`H:MM`/`HH:MM` timestamp and a leading speaker label of at most 12 characters
-ending in `：`/`:`, and skips blank lines. It then joins the lines with `。`,
-except after a line that already ends in `。！？…`.
+`ttsaudio.CleanLessonText` first removes the stage directions `【…】` and `（…）`
+(also across lines), as the browser voice does (`stripDirections`). Then, per
+line, it trims the line and drops:
 
-`TestLessonCleaningSpecAndFilenamesAreLocked` pins this behaviour and its file
-names. Changing the spec renames every clip whose cleaned text changes; those
-clips stop resolving until they are regenerated. Plan and generate again with
-`--cache` pointing at the hosted clips, so only the renamed ones are
-synthesized, and update the golden test in the same change.
+- a chat stamp: an `H:MM`/`HH:MM` time at the line start, but only when a
+  speaker label follows it (`10:24 新入社員：…`). A clock time that starts a
+  sentence (`10:30から会議です。`) is kept.
+- a speaker label: at most 12 characters ending in `：`/`:`. `件名：` is not a
+  speaker and is kept, and neither is the hour of a clock time (`10:`).
 
-Known v1 limits (pending a decision): it keeps the stage directions `（…）` and
-`【…】` that the browser voice strips, so J5 telephone and memo scripts speak
-「電話」 and 「業務メモ」. It also treats any short `label：` as a speaker, so
-「件名：…」 loses 件名, and an `H:MM` time at the start of a line is dropped.
+It skips blank lines and joins the lines with `。`, except after a line that
+already ends in `。！？…`.
+
+`TestLessonCleaningSpecAndFilenamesAreLocked` and
+`TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime` pin this
+behaviour and its file names. A changed spec renames every clip whose cleaned
+text changes; those clips stop resolving until they are regenerated. Plan and
+generate again with `--cache` pointing at the hosted clips, so only the renamed
+ones are synthesized, and update the golden test in the same change.
+
+Other labels such as `宛先：`, `議題：` or `状況：` are still read as speakers and
+dropped (decision D1 narrowed the rule to `件名` only), so an email script is
+spoken as 「先輩。件名：…」.
+
+### v1 → v2 migration (decision D1, 2026-12-22)
+
+Only clips whose cleaned text changed get a new file name; every other hosted
+clip keeps its name. Measured on the repository seed (`plan --from-json`, v1 vs
+v2 binary), new file names per level:
+
+| level | new clips | characters |
+|---|---|---|
+| J5 | 25 | 1137 |
+| J4 / J3 / J2 / J1 | 10 each | 445 / 651 / 642 / 663 |
+| J1+ | 10 | 785 |
+
+The production database may differ from the seed: run `plan --level <L>`
+against it, then `generate --cache <hosted mirror>` to get the real list.
+
+- **J5:** the coordinator regenerates and ingests the renamed J5 clips.
+- **J4–J1 (and J1+):** the renamed clips wait for the ElevenLabs credit reset
+  on 2026-12-26. Until they are hosted, the API returns `audioUrl: null` for
+  those rows (or a stored generated recording, if one is valid), and clients
+  fall back to on-device browser speech. This is the intended behaviour, not
+  an outage.
+- The v1 files those rows used to resolve are no longer looked up. They are
+  harmless; remove them only with the `rollback` manifest of the run that
+  installed them.
 
 ## Usage
 
@@ -57,6 +90,9 @@ How `generate` works:
 - **Cache:** a valid clip already in `--out` or in a `--cache` directory is never
   synthesized again. `manifest.json` is saved after every clip, so an
   interrupted run resumes where it stopped.
+  The manifest records the cleaning spec (`lesson-sentence v2`); `generate`
+  refuses a stage whose manifest names another spec, so use a fresh `--out`
+  after a spec change.
 - **Synthesis:** it calls `POST /v1/text-to-speech/{voice}?output_format=mp3_44100_128`
   with `model_id` `eleven_multilingual_v2` (`--model` overrides it). It retries
   on 429 and 5xx, but not on 4xx, so quota and auth errors stop the run.

@@ -173,16 +173,23 @@ func verifyEntry(e Entry) error {
 	return nil
 }
 
+// cleaningSpec names the ttsaudio.CleanLessonText version the plan texts and
+// file names were produced with; bump it with the locked spec.
+const cleaningSpec = "lesson-sentence v2 (ttsaudio.CleanLessonText)"
+
 func (g Generator) Run(ctx context.Context, plan []Entry) (GenerateResult, error) {
 	var result GenerateResult
 	if err := os.MkdirAll(g.Stage, 0o755); err != nil {
 		return result, err
 	}
 	manifestPath := filepath.Join(g.Stage, "manifest.json")
-	manifest := Manifest{Scheme: "kokoro-jf_alpha-v1", Cleaning: "lesson-sentence v1 (ttsaudio.CleanLessonText)", Model: g.Model, Loudnorm: loudnorm}
+	manifest := Manifest{Scheme: "kokoro-jf_alpha-v1", Cleaning: cleaningSpec, Model: g.Model, Loudnorm: loudnorm}
 	if data, err := os.ReadFile(manifestPath); err == nil {
 		if err := json.Unmarshal(data, &manifest); err != nil {
 			return result, fmt.Errorf("%s: %w", manifestPath, err)
+		}
+		if manifest.Cleaning != cleaningSpec {
+			return result, fmt.Errorf("%s was produced with cleaning %q, not %q: use a fresh --out", manifestPath, manifest.Cleaning, cleaningSpec)
 		}
 	}
 	recorded := map[string]bool{}
