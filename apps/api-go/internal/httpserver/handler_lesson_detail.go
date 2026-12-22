@@ -7,6 +7,7 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"regexp"
 	"strings"
 
@@ -285,7 +286,7 @@ func lessonAudio(raw json.RawMessage, audio ttsaudio.Resolver) (json.RawMessage,
 				continue
 			}
 			source, _ := item[key].(string)
-			legacy := legacyLessonAudioURL(item)
+			legacy := legacyLessonAudioURL(item, field == "activities")
 			item["audioUrl"] = nil
 			cleaned := cleanLessonAudioText(source)
 			if cleaned == "" {
@@ -304,16 +305,21 @@ func lessonAudio(raw json.RawMessage, audio ttsaudio.Resolver) (json.RawMessage,
 }
 
 // legacyLessonAudioURL returns a stored recording URL that the seed contract
-// accepts as generated audio: an HTTPS URL on a row whose audioAssetStatus is
-// "generated" (examples carry no status and keep any HTTPS URL they had).
-func legacyLessonAudioURL(item map[string]any) string {
-	url, _ := item["audioUrl"].(string)
-	url = strings.TrimSpace(url)
-	if !strings.HasPrefix(url, "https://") {
+// accepts as generated audio. Activities need audioAssetStatus "generated"
+// with provider provenance; examples carry neither and only need the URL.
+// Either way the URL must parse as HTTPS with a hostname.
+func legacyLessonAudioURL(item map[string]any, activity bool) string {
+	raw, _ := item["audioUrl"].(string)
+	raw = strings.TrimSpace(raw)
+	if parsed, err := url.Parse(raw); err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" {
 		return ""
 	}
-	if status, present := item["audioAssetStatus"]; present && status != "generated" {
-		return ""
+	if activity {
+		status, _ := item["audioAssetStatus"].(string)
+		provider, _ := item["audioProvider"].(string)
+		if status != "generated" || strings.TrimSpace(provider) == "" {
+			return ""
+		}
 	}
-	return url
+	return raw
 }

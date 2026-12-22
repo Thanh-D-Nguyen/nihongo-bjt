@@ -21508,7 +21508,8 @@
                         "description": "Origin of glossVi: gloss = the kanji's Vietnamese meaning; han_viet = compatibility fallback to the Hán Việt reading (not a meaning); null when glossVi is null.",
                         "enum": [
                           "gloss",
-                          "han_viet"
+                          "han_viet",
+                          null
                         ],
                         "nullable": true,
                         "type": "string"
