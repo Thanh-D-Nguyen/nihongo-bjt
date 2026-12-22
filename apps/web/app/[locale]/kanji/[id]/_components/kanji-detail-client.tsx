@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StudyImage, type Media, Listen, local } from "../../../_components/study-media";
 import Link from "next/link";
 
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
@@ -14,6 +15,7 @@ interface KanjiComponent {
 }
 
 interface KanjiExample {
+  audioUrl?: string;
   id: string;
   word: string;
   reading: string | null;
@@ -21,7 +23,7 @@ interface KanjiExample {
   hanViet: string | null;
 }
 
-interface KanjiDetail {
+interface KanjiDetail extends Media {
   id: string;
   character: string;
   meaningVi: string | null;
@@ -32,6 +34,9 @@ interface KanjiDetail {
   strokeCount: number | null;
   level: number | null;
   frequency: number | null;
+  tip?: string;
+  detail?: string;
+  readingAudio?: { reading: string; audioUrl: string }[];
   strokeSvgPath: string | null;
   components?: KanjiComponent[];
   examples: KanjiExample[];
@@ -116,10 +121,20 @@ export function KanjiDetailClient({
       {/* Character display */}
       <div className="mt-6 flex flex-col items-center">
         <div className="flex h-36 w-36 items-center justify-center rounded-2xl border border-border bg-surface shadow-sm">
-          <span className="jp-text text-7xl font-bold text-ink" lang="ja">{item.character}</span>
+          <span className="jp-text text-7xl font-bold text-ink" lang="ja">
+            {item.character}
+          </span>
         </div>
-        <p className="mt-3 text-lg font-medium text-ink">{item.meaningVi}</p>
-        {item.glossVi ? <p className="mt-1 text-center text-sm text-ink/80">{item.glossVi}</p> : null}
+        <Listen url={item.audioUrl} text={item.character} locale={locale} />
+        <StudyImage src={item.illustrationUrl} alt={item.illustrationAlt} />
+        {item.meaningVi && (
+          <p className="mt-3 text-sm text-muted">
+            {local(locale, "Hán Việt", "Sino-Vietnamese", "漢越音")} · {item.meaningVi}
+          </p>
+        )}
+        {item.glossVi ? (
+          <p className="mt-1 text-center text-lg font-semibold text-ink">{item.glossVi}</p>
+        ) : null}
         {item.level != null ? (
           <span className="mt-1 rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
             N{item.level}
@@ -140,18 +155,31 @@ export function KanjiDetailClient({
 
       {/* Readings + stats */}
       <div className="mt-6 grid grid-cols-2 gap-3">
-        {item.onyomi ? (
-          <div className="rounded-xl border border-border bg-surface p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{labels.onyomi}</p>
-            <p className="jp-text mt-1 text-sm font-medium text-ink" lang="ja">{item.onyomi}</p>
-          </div>
-        ) : null}
-        {item.kunyomi ? (
-          <div className="rounded-xl border border-border bg-surface p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{labels.kunyomi}</p>
-            <p className="jp-text mt-1 text-sm font-medium text-ink" lang="ja">{item.kunyomi}</p>
-          </div>
-        ) : null}
+        {(["onyomi", "kunyomi"] as const).map((field) =>
+          item[field] ? (
+            <div key={field} className="rounded-xl border border-border bg-surface p-3">
+              <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                {labels[field]}
+              </p>
+              <p className="jp-text mt-1 text-sm font-medium text-ink" lang="ja">
+                {item[field]
+                  .split(/[\s、,;；，]+/)
+                  .filter(Boolean)
+                  .map((token, i) => (
+                    <span key={i} className="mr-2 inline-flex items-center">
+                      {i ? " " : ""}
+                      {token}
+                      <Listen
+                        locale={locale}
+                        text={token}
+                        url={item.readingAudio?.find((a) => a.reading === token)?.audioUrl}
+                      />
+                    </span>
+                  ))}
+              </p>
+            </div>
+          ) : null
+        )}
         {item.strokeCount != null ? (
           <div className="rounded-xl border border-border bg-surface p-3">
             <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
@@ -162,12 +190,35 @@ export function KanjiDetailClient({
         ) : null}
         {item.frequency != null ? (
           <div className="rounded-xl border border-border bg-surface p-3">
-            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{labels.frequency}</p>
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+              {labels.frequency}
+            </p>
             <p className="mt-1 text-sm font-medium tabular-nums text-ink">#{item.frequency}</p>
           </div>
         ) : null}
       </div>
 
+      {item.tip && (
+        <aside className="mt-5 rounded-xl bg-accent/10 p-4 text-ink">
+          <h2 className="font-bold">{local(locale, "Mẹo nhớ", "Memory aid", "覚え方")}</h2>
+          <p className="whitespace-pre-line">{plain(item.tip)}</p>
+        </aside>
+      )}
+      {item.detail
+        ?.split("##")
+        .map(plain)
+        .filter(Boolean)
+        .map((part, index) => (
+          <p className="mt-4 whitespace-pre-line leading-7 text-ink" key={index}>
+            {part}
+          </p>
+        ))}
+      {item.strokeSvgPath && (
+        <StudyImage
+          src={`/api/kanji/${item.id}/stroke`}
+          alt={local(locale, "Thứ tự nét", "Stroke order", "筆順") + " " + item.character}
+        />
+      )}
       {/* Components / radicals — cross-linked to kanji detail */}
       {item.components?.length ? (
         <section className="mt-6">
@@ -181,7 +232,9 @@ export function KanjiDetailClient({
                 href={`/${locale}/kanji/${c.id}`}
                 key={c.id}
               >
-                <span className="jp-text text-lg font-bold text-ink" lang="ja">{c.character}</span>
+                <span className="jp-text text-lg font-bold text-ink" lang="ja">
+                  {c.character}
+                </span>
                 {c.hanViet ? <span className="text-xs text-muted">({c.hanViet})</span> : null}
               </Link>
             ))}
@@ -197,17 +250,22 @@ export function KanjiDetailClient({
           </h2>
           <ul className="mt-2 space-y-2">
             {item.examples.map((ex) => (
-              <li key={ex.id}>
+              <li className="flex items-center gap-2" key={ex.id}>
+                <Listen locale={locale} text={ex.word} url={ex.audioUrl} />
                 <Link
-                  className="block rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-accent/40 hover:bg-surface-subtle"
+                  className="block flex-1 rounded-xl border border-border bg-surface px-4 py-3 transition-colors hover:border-accent/40 hover:bg-surface-subtle"
                   href={`/${locale}/dictionary/${ex.id}`}
                 >
                   <div className="flex flex-wrap items-baseline gap-2">
-                    <span className="jp-text text-sm font-semibold text-ink" lang="ja">{ex.word}</span>
-                    {ex.reading ? <span className="jp-text text-xs text-muted" lang="ja">{ex.reading}</span> : null}
-                    {ex.hanViet ? (
-                      <span className="text-xs text-muted">({ex.hanViet})</span>
+                    <span className="jp-text text-sm font-semibold text-ink" lang="ja">
+                      {ex.word}
+                    </span>
+                    {ex.reading ? (
+                      <span className="jp-text text-xs text-muted" lang="ja">
+                        {ex.reading}
+                      </span>
                     ) : null}
+                    {ex.hanViet ? <span className="text-xs text-muted">({ex.hanViet})</span> : null}
                   </div>
                   {ex.meaningVi ? (
                     <p className="mt-0.5 text-xs text-muted">{ex.meaningVi}</p>
@@ -236,4 +294,12 @@ export function KanjiDetailClient({
       </nav>
     </div>
   );
+}
+
+function plain(value: string) {
+  return value
+    .replace(/<br\s*\/?\s*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/\*\*/g, "")
+    .trim();
 }

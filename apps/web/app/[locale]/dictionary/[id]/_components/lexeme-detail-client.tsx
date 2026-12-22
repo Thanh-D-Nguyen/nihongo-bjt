@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StudyImage, type Media, Listen } from "../../../_components/study-media";
 import Link from "next/link";
 
 import { useGoAuth } from "../../../../../lib/go-auth-provider";
@@ -8,6 +9,8 @@ import { AnnotatedJapaneseText } from "../../../../../components/reading-assist/
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
 import { displayLexemeReading } from "../../../../../lib/dictionary-display";
 import { ContentActions, type ContentActionLabels } from "../../../_components/content-actions";
+
+import { PitchAccentDisplay } from "../../../search/_components/pitch-accent-display";
 
 interface Sense {
   id: string;
@@ -18,13 +21,15 @@ interface Sense {
     exampleSentence: {
       id: string;
       japaneseText: string;
+      audioUrl?: string;
+      imageUrl?: string;
       reading: string | null;
       translationVi: string | null;
     } | null;
   }>;
 }
 
-interface LexemeDetail {
+interface LexemeDetail extends Media {
   id: string;
   headword: string;
   reading: string | null;
@@ -95,7 +100,9 @@ export function LexemeDetailClient({
         const res = await learnerApiFetchOptional(`/api/content/lexemes/${id}`);
         if (res.ok) {
           setItem(await res.json());
-          const kanjiRes = await learnerApiFetchOptional(`/api/kanji/by-word/${encodeURIComponent(id)}`);
+          const kanjiRes = await learnerApiFetchOptional(
+            `/api/kanji/by-word/${encodeURIComponent(id)}`
+          );
           if (kanjiRes?.ok) {
             const kData: unknown = await kanjiRes.json();
             if (Array.isArray(kData)) setKanjiList(kData as KanjiInWord[]);
@@ -116,7 +123,9 @@ export function LexemeDetailClient({
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="h-8 w-48 animate-pulse rounded bg-surface-subtle" />
         <div className="mt-4 space-y-3">
-          {[1, 2, 3].map((i) => <div className="h-16 animate-pulse rounded-xl bg-surface-subtle" key={i} />)}
+          {[1, 2, 3].map((i) => (
+            <div className="h-16 animate-pulse rounded-xl bg-surface-subtle" key={i} />
+          ))}
         </div>
       </div>
     );
@@ -126,7 +135,10 @@ export function LexemeDetailClient({
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 text-center">
         <p className="text-sm text-muted">{error ? labels.error : labels.notFound}</p>
-        <Link className="mt-2 inline-block text-sm font-medium text-accent hover:underline" href={`/${locale}/search?scope=lexeme`}>
+        <Link
+          className="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+          href={`/${locale}/search?scope=lexeme`}
+        >
           ← {labels.back}
         </Link>
       </div>
@@ -135,14 +147,26 @@ export function LexemeDetailClient({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
-      <Link className="text-sm font-medium text-accent hover:underline" href={`/${locale}/search?scope=lexeme`}>
+      <Link
+        className="text-sm font-medium text-accent hover:underline"
+        href={`/${locale}/search?scope=lexeme`}
+      >
         ← {labels.back}
       </Link>
 
       <div className="mt-4">
+        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
+        <PitchAccentDisplay pronunciation={item.pronunciation} />
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="jp-text text-3xl font-bold text-ink" lang="ja">{item.headword}</h1>
-          {item.reading ? <span className="jp-text text-lg text-muted" lang="ja">{displayLexemeReading(item.reading)}</span> : null}
+          <h1 className="jp-text text-3xl font-bold text-ink" lang="ja">
+            {item.headword}
+          </h1>
+          <Listen text={item.headword} locale={locale} url={item.audioUrl} />
+          {item.reading ? (
+            <span className="jp-text text-lg text-muted" lang="ja">
+              {displayLexemeReading(item.reading)}
+            </span>
+          ) : null}
           {item.jlptLevel ? (
             <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
               {item.jlptLevel}
@@ -168,7 +192,11 @@ export function LexemeDetailClient({
       {kanjiList.length > 0 ? (
         <section className="mt-6">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
-            {locale === "ja" ? "構成漢字" : locale === "en" ? "Kanji in this word" : "Chữ Hán trong từ"}
+            {locale === "ja"
+              ? "構成漢字"
+              : locale === "en"
+                ? "Kanji in this word"
+                : "Chữ Hán trong từ"}
           </h2>
           <div className="mt-2 flex flex-wrap gap-2">
             {kanjiList.map((k) => (
@@ -177,7 +205,9 @@ export function LexemeDetailClient({
                 href={`/${locale}/kanji/${k.id}`}
                 key={k.id}
               >
-                <span className="jp-text text-lg font-bold text-ink" lang="ja">{k.character}</span>
+                <span className="jp-text text-lg font-bold text-ink" lang="ja">
+                  {k.character}
+                </span>
                 {k.meaningVi ? <span className="text-xs text-muted">{k.meaningVi}</span> : null}
               </Link>
             ))}
@@ -187,9 +217,14 @@ export function LexemeDetailClient({
 
       {item.senses.length > 0 ? (
         <section className="mt-6 space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{labels.senses}</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            {labels.senses}
+          </h2>
           {item.senses.map((sense, idx) => (
-            <div className="rounded-xl border border-border bg-surface p-4 shadow-sm" key={sense.id}>
+            <div
+              className="rounded-xl border border-border bg-surface p-4 shadow-sm"
+              key={sense.id}
+            >
               <div className="flex flex-wrap items-baseline gap-2">
                 <span className="text-xs font-bold tabular-nums text-muted">{idx + 1}</span>
                 {sense.partOfSpeech ? (
@@ -204,6 +239,16 @@ export function LexemeDetailClient({
                   {sense.exampleLinks.map((el) =>
                     el.exampleSentence ? (
                       <li className="text-sm" key={el.exampleSentence.id}>
+                        <StudyImage
+                          thumb
+                          src={el.exampleSentence.imageUrl}
+                          alt={el.exampleSentence.translationVi}
+                        />
+                        <Listen
+                          locale={locale}
+                          text={el.exampleSentence.japaneseText}
+                          url={el.exampleSentence.audioUrl}
+                        />
                         {userId ? (
                           <AnnotatedJapaneseText
                             analyzePath="/api/reading-assist/analyze"
@@ -214,10 +259,14 @@ export function LexemeDetailClient({
                             userId={userId}
                           />
                         ) : (
-                          <p className="jp-text font-medium text-ink" lang="ja">{el.exampleSentence.japaneseText}</p>
+                          <p className="jp-text font-medium text-ink" lang="ja">
+                            {el.exampleSentence.japaneseText}
+                          </p>
                         )}
                         {el.exampleSentence.reading ? (
-                          <p className="jp-text text-xs text-muted" lang="ja">{el.exampleSentence.reading}</p>
+                          <p className="jp-text text-xs text-muted" lang="ja">
+                            {el.exampleSentence.reading}
+                          </p>
                         ) : null}
                         {el.exampleSentence.translationVi ? (
                           <p className="text-xs text-muted">{el.exampleSentence.translationVi}</p>
@@ -234,10 +283,16 @@ export function LexemeDetailClient({
 
       {/* Cross-links */}
       <nav className="mt-8 flex flex-wrap gap-2 border-t border-border pt-4">
-        <Link className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink" href={`/${locale}/search?scope=kanji`}>
+        <Link
+          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          href={`/${locale}/search?scope=kanji`}
+        >
           {locale === "ja" ? "漢字 →" : "Kanji →"}
         </Link>
-        <Link className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink" href={`/${locale}/search?scope=grammar`}>
+        <Link
+          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          href={`/${locale}/search?scope=grammar`}
+        >
           {locale === "ja" ? "文法 →" : locale === "en" ? "Grammar →" : "Ngữ pháp →"}
         </Link>
       </nav>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { StudyImage, type Media } from "../../../_components/study-media";
 import Link from "next/link";
 
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
@@ -16,7 +17,7 @@ interface GrammarPointDetailItem {
   position: number;
 }
 
-interface GrammarPointDetail {
+interface GrammarPointDetail extends Media {
   id: string;
   pattern: string;
   meaningVi: string | null;
@@ -71,7 +72,9 @@ export function GrammarDetailClient({
       <div className="mx-auto max-w-2xl px-4 py-8">
         <div className="h-8 w-48 animate-pulse rounded bg-surface-subtle" />
         <div className="mt-4 space-y-3">
-          {[1, 2].map((i) => <div className="h-24 animate-pulse rounded-xl bg-surface-subtle" key={i} />)}
+          {[1, 2].map((i) => (
+            <div className="h-24 animate-pulse rounded-xl bg-surface-subtle" key={i} />
+          ))}
         </div>
       </div>
     );
@@ -81,7 +84,10 @@ export function GrammarDetailClient({
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 text-center">
         <p className="text-sm text-muted">{error ? labels.error : labels.notFound}</p>
-        <Link className="mt-2 inline-block text-sm font-medium text-accent hover:underline" href={`/${locale}/search?scope=grammar`}>
+        <Link
+          className="mt-2 inline-block text-sm font-medium text-accent hover:underline"
+          href={`/${locale}/search?scope=grammar`}
+        >
           ← {labels.back}
         </Link>
       </div>
@@ -90,25 +96,27 @@ export function GrammarDetailClient({
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
-      <Link className="text-sm font-medium text-accent hover:underline" href={`/${locale}/search?scope=grammar`}>
+      <Link
+        className="text-sm font-medium text-accent hover:underline"
+        href={`/${locale}/search?scope=grammar`}
+      >
         ← {labels.back}
       </Link>
 
       <div className="mt-4">
+        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
         <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="jp-text text-2xl font-bold text-ink" lang="ja">{item.pattern}</h1>
+          <h1 className="jp-text text-2xl font-bold text-ink" lang="ja">
+            {item.pattern}
+          </h1>
           {item.jlptLevel ? (
             <span className="rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
               {item.jlptLevel}
             </span>
           ) : null}
-          {item.category ? (
-            <span className="text-xs text-muted">{item.category}</span>
-          ) : null}
+          {item.category ? <span className="text-xs text-muted">{item.category}</span> : null}
         </div>
-        {item.meaningVi ? (
-          <p className="mt-2 text-base text-muted">{item.meaningVi}</p>
-        ) : null}
+        {item.meaningVi ? <p className="mt-2 text-base text-muted">{item.meaningVi}</p> : null}
       </div>
 
       {/* Actions: bookmark + flashcard */}
@@ -122,9 +130,12 @@ export function GrammarDetailClient({
         />
       </div>
 
+      <StudyImage src={item.exampleImageUrl} alt={item.exampleImageAlt} />
       {item.details.length > 0 ? (
         <section className="mt-6 space-y-4">
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">{labels.details}</h2>
+          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted">
+            {labels.details}
+          </h2>
           {item.details.map((d, idx) => (
             <div className="rounded-xl border border-border bg-surface p-4 shadow-sm" key={d.id}>
               <div className="flex flex-wrap items-baseline gap-2">
@@ -135,20 +146,32 @@ export function GrammarDetailClient({
               </div>
               {d.explanation ? (
                 <div className="mt-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{labels.explanation}</p>
-                  <GrammarRichText className="mt-0.5 text-muted" html={d.explanation} />
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    {labels.explanation}
+                  </p>
+                  <GrammarRichText
+                    className="mt-0.5 whitespace-pre-line text-muted"
+                    html={d.explanation}
+                  />
                 </div>
               ) : null}
               {d.note ? (
                 <div className="mt-2 rounded-lg border border-warning/25 bg-warning-bg p-2.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-warning">{labels.note}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-warning">
+                    {labels.note}
+                  </p>
                   <p className="mt-0.5 text-sm text-ink">{d.note}</p>
                 </div>
               ) : null}
               {d.synopsis ? (
                 <div className="mt-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">{labels.synopsis}</p>
-                  <p className="mt-0.5 text-sm text-muted">{d.synopsis}</p>
+                  <p className="text-[10px] font-semibold uppercase tracking-wider text-muted">
+                    {labels.synopsis}
+                  </p>
+                  <GrammarRichText
+                    className="mt-0.5 whitespace-pre-line text-muted"
+                    html={d.synopsis}
+                  />
                 </div>
               ) : null}
             </div>
@@ -158,10 +181,16 @@ export function GrammarDetailClient({
 
       {/* Cross-links */}
       <nav className="mt-8 flex flex-wrap gap-2 border-t border-border pt-4">
-        <Link className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink" href={`/${locale}/search?scope=lexeme`}>
+        <Link
+          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          href={`/${locale}/search?scope=lexeme`}
+        >
           {locale === "ja" ? "辞書 →" : locale === "en" ? "Dictionary →" : "Từ điển →"}
         </Link>
-        <Link className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink" href={`/${locale}/search?scope=kanji`}>
+        <Link
+          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          href={`/${locale}/search?scope=kanji`}
+        >
           {locale === "ja" ? "漢字 →" : "Kanji →"}
         </Link>
       </nav>
