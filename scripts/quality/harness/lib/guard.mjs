@@ -87,14 +87,16 @@ export function decideTaskRecordEdit(root, relPath, newContent) {
 }
 
 const WRITE_TOOL = /(?:^|[;&|(]|\s)(?:sed\s+(?:-[a-zA-Z]*i\b|--in-place)|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|truncate|patch|install|dd|git\s+(?:apply|am|checkout|restore|mv|rm))(?=\s)/u;
-const REDIRECT = /(?<![0-9&<>=-])>{1,2}\s*["']?([^\s;&|)<>"'`{}]+)/gu;
+// Consume quoted source as a unit, so interpreter comparisons and arrows
+// are not mistaken for redirections. File descriptors can precede any >.
+const REDIRECT = /"(?:\\.|[^"\\])*"|'[^']*'|>(?:>|\||&)?\s*((?:"[^"]*"|'[^']*'|[^\s;&|()<>"'`{}])+)/gu;
 const HARNESS_COMMAND = /^\s*(?:pnpm\s+(?:run\s+)?quality\b|node\s+scripts\/quality\/harness\/cli\.mjs\b|(?:bash\s+)?scripts\/quality\/[\w-]+\.sh\b)/u;
 
 function repoRelative(root, token) {
-  const rel = token.startsWith("/") ? path.relative(root, token) : token.replace(/^\.\//u, "");
+  const rel = path.relative(root, path.resolve(root, token));
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.startsWith("-")) return null;
   // Harness-local state (tasks/.active, .logs/, .review/) may not exist yet; it is never a branch name.
-  if (rel.startsWith("tasks/.")) return rel;
+  if (rel.startsWith("tasks/.") || /^tasks\/[^/]+\.json$/u.test(rel)) return rel;
   // Only tokens that name an existing path or a file in an existing directory
   // (excludes branch names like feature/x and URL fragments).
   if (!existsSync(path.join(root, rel)) && !existsSync(path.join(root, path.dirname(rel)))) return null;
@@ -104,13 +106,13 @@ function repoRelative(root, token) {
 
 /** Heuristic shell write detection: repo-relative paths a write-ish command may modify. */
 export function shellWriteTargets(root, command) {
-  if (HARNESS_COMMAND.test(command) && !/[;&|`]|\$\(/u.test(command)) return [];
   const out = new Set();
   for (const m of command.matchAll(REDIRECT)) {
-    if (m[1] === "/dev/null" || m[1].startsWith("&")) continue;
-    const rel = repoRelative(root, m[1].replace(/^["']|["']$/gu, ""));
+    if (!m[1] || m[1] === "/dev/null") continue;
+    const rel = repoRelative(root, m[1].replace(/["']/gu, ""));
     if (rel) out.add(rel);
   }
+  if (HARNESS_COMMAND.test(command) && !/[;&|`]|\$\(/u.test(command)) return [...out];
   if (WRITE_TOOL.test(command)) {
     for (const token of command.match(/[A-Za-z0-9_./@[\]-]+/gu) ?? []) {
       const rel = repoRelative(root, token);

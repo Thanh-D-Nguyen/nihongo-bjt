@@ -340,4 +340,35 @@ describe("CI-648 autonomy cannot loosen gates", () => {
     const ctx = { root: fx.dir, policy: loadPolicy(fx.dir) };
     await expect(executionCommand(ctx, fx.task("FX-1"), "recover", { kind: "missing-history", task_id: "FX-1", retry: { argv: ["node", "-e", "process.exit(0)"] } }), "CI648-A8 recover").rejects.toThrow(/smuggle/u);
   });
+
+  it("CI648-A9 global options and quoted harness operations preserve review and decision checks", () => {
+    fx = makeFixture();
+    for (const prefix of ["pnpm --silent quality", "pnpm -s run quality", "pnpm -C 'some dir' --filter web run --silent quality", "corepack pnpm --dir=. 'quality' task", '"pnpm" "--reporter=silent" run "quality"', "npm --silent run quality --", cli]) {
+      expect(bash(`${prefix} review record>/dev/null --verdict APPROVE`), "CI648-A9 redirect").toBe("deny");
+      expect(bash(`${prefix} review record --mode human --verdict APPROVE`), `CI648-A9 ${prefix}`).toBe("deny");
+      expect(bash(`${prefix} 'review' "record" --mode='fresh_session'`)).toBe("ask");
+      expect(bash(`${prefix} "decision" answer --id abc '--choice' "approve_once"`)).toBe("ask");
+      expect(bash(`${prefix} decision answer --id abc --choice=cancel`)).toBe("allow");
+    }
+  });
+
+  it("CI648-A10 harness redirects cannot overwrite task records or journals", () => {
+    fx = makeFixture();
+    fx.run("begin", "FX-1", "redirect");
+    for (const dest of ["> tasks/.logs/autonomy/workspace.json", ">> 'tasks/.review/FX-1.out.md'", '2>"tasks/FX-1.json"', "1>>tasks/.logs/x", "&> tasks/FX-1.json", ">|tasks/FX-1.json", ">&tasks/FX-1.json"]) {
+      expect(bash(`pnpm quality status ${dest}`), `CI648-A10 ${dest}`).toBe("deny");
+    }
+    expect(bash("pnpm quality status >/dev/null 2>&1")).toBe("allow");
+    fx.write("tasks/.active", "NOPE-1\n");
+    expect(bash("pnpm quality status 2>apps/api-go/internal/calc/calc.go")).toBe("deny");
+  });
+
+  it("CI648-A11 inline arrow reads stay allowed while real writes remain denied", () => {
+    fx = makeFixture();
+    expect(bash('node -e "[].map(x=>x) // tasks/FX-1.json"'), "CI648-A11 arrow").toBe("allow");
+    expect(bash(`node -e "require('./tasks/FX-1.json').evidence.filter(e => e.seq > 1)"`)).toBe("allow");
+    for (const cmd of [`node -e "[1].map(x=>require('fs').writeFileSync('tasks/FX-1.json',x))"`, `bash -lc 'echo x >tasks/FX-1.json'`, `bash -e -c 'echo x >tasks/FX-1.json'`, `bash -c 'echo x >tasks/FX-1.json'`, `node -e "console.log(1)" >tasks/FX-1.json`]) {
+      expect(bash(cmd), `CI648-A11 ${cmd}`).toBe("deny");
+    }
+  });
 });

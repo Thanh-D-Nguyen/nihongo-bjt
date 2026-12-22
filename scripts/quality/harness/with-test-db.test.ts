@@ -27,14 +27,14 @@ const dir = process.env.WTD_STUB_DIR;
 const tool = path.basename(process.argv[1]);
 const argv = process.argv.slice(2);
 const env = Object.fromEntries(["PGHOST", "PGPORT", "PGUSER", "PGPASSWORD", "PGDATABASE", "PGHOSTADDR", "PGSERVICE", "PGSERVICEFILE", "PGOPTIONS", "DATABASE_URL"].map((k) => [k, process.env[k] ?? null]));
-let parent;
-if (tool === "pnpm") parent = require("node:child_process").spawnSync("ps", ["-o", "args=", "-p", String(process.ppid)], { encoding: "utf8" }).stdout.trim();
+const parent = process.env.WTD_PARENT;
 fs.appendFileSync(path.join(dir, "calls.jsonl"), JSON.stringify({ tool, argv, env, parent }) + "\\n");
 `;
 
 const STUBS: Record<string, string> = {
   psql: `${RECORD}
 const sql = argv[argv.findIndex((a) => /^-[A-Za-z]*c$/u.test(a)) + 1] ?? "";
+if (/CREATE DATABASE/u.test(sql) && process.env.WTD_INTERRUPT_CREATE === "1") process.kill(process.ppid, "SIGTERM");
 if (/CREATE DATABASE/u.test(sql) && process.env.WTD_FAIL_CREATE === "1") { process.stderr.write("ERROR: database already exists\\n"); process.exit(1); }
 `,
   pg_isready: RECORD,
@@ -51,6 +51,8 @@ if (argv[0] && fs.existsSync(argv[0])) {
   port = argv[argv.indexOf("--port") + 1];
   rdir = argv[argv.indexOf("--dir") + 1];
 }
+// Simulate losing a bind race: a foreign Redis answers while ours is shutting down.
+if (process.env.WTD_FOREIGN_REDIS === "1") setTimeout(() => process.exit(1), 1000);
 fs.writeFileSync(path.join(dir, "redis-" + port + ".pid"), String(process.pid));
 fs.appendFileSync(path.join(dir, "redis-dirs"), rdir + "\\n");
 process.on("SIGTERM", () => { fs.appendFileSync(path.join(dir, "redis-stopped"), port + "\\n"); process.exit(0); });
@@ -70,6 +72,11 @@ const COMMAND = `
 const fs = require("node:fs");
 const out = process.env.WTD_STUB_DIR + "/command.json";
 // When hanging, also start a grandchild (like bash -> pnpm -> prisma) that must not outlive the run.
+if (process.env.WTD_RESIST === "1") {
+  process.on("SIGTERM", () => {});
+  setTimeout(() => { fs.writeFileSync(out + ".watchdog", "expired"); process.exit(1); }, 12000);
+  process.kill(process.ppid, "SIGTERM");
+}
 const grandchild = process.env.WTD_HANG === "1" ? require("node:child_process").spawn(process.execPath, ["-e", "setInterval(() => {}, 1000)"], { stdio: "ignore" }).pid : null;
 fs.writeFileSync(out, JSON.stringify({ TEST_DATABASE_URL: process.env.TEST_DATABASE_URL, TEST_REDIS_URL: process.env.TEST_REDIS_URL, pid: process.pid, grandchild }));
 if (process.env.WTD_HANG === "1") setInterval(() => {}, 1000);
@@ -81,13 +88,22 @@ function makeStubs() {
     writeFileSync(path.join(stub, tool), `#!/usr/bin/env node\n${body}`);
     chmodSync(path.join(stub, tool), 0o755);
   }
+  // Redis is a file-backed stub. Give its port probe a deterministic answer without opening a socket.
+  writeFileSync(path.join(stub, "node"), `#!/bin/bash
+if [[ "$1" == -e && "$2" == *"createServer().listen(0,"* ]]; then echo 16379; exit 0; fi
+exec "$WTD_NODE" "$@"
+`);
+  chmodSync(path.join(stub, "node"), 0o755);
+  // Capture the real provisioning shell arguments at startup, including where ps is sandboxed.
+  writeFileSync(path.join(stub, "bash"), '#!/bin/bash\nexport WTD_PARENT="$*"\nexec /bin/bash "$@"\n');
+  chmodSync(path.join(stub, "bash"), 0o755);
   writeFileSync(path.join(stub, "command.js"), COMMAND);
   writeFileSync(path.join(stub, "calls.jsonl"), "");
   return stub;
 }
 
 function env(dir: string, extra: Record<string, string> = {}) {
-  return { ...process.env, PATH: `${dir}:${process.env.PATH}`, WTD_STUB_DIR: dir, WITH_TEST_DB_MODE: "local", TEST_REDIS_URL: "redis://127.0.0.1:1", ...extra };
+  return { ...process.env, PATH: `${dir}:${process.env.PATH}`, WTD_NODE: process.execPath, WTD_STUB_DIR: dir, WITH_TEST_DB_MODE: "local", TEST_REDIS_URL: "redis://127.0.0.1:1", ...extra };
 }
 
 const calls = (dir: string): Call[] => readFileSync(path.join(dir, "calls.jsonl"), "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
@@ -141,6 +157,7 @@ describe("CI-648 with-test-db.sh local mode", () => {
     expect(seen.TEST_DATABASE_URL).toBe(`postgresql://tester:s3cr%40t-pw@127.0.0.1:5432/${created}`);
     const prisma = all.filter((c) => c.tool === "pnpm");
     expect(prisma.length).toBeGreaterThan(0);
+    for (const c of prisma) expect(c.parent, "CI648-W2 capture provisioning argv").toContain("provision-test-schema.sh");
     for (const c of prisma) expect(c.env.DATABASE_URL).toContain(`/${created}`);
   });
 
@@ -155,7 +172,8 @@ describe("CI-648 with-test-db.sh local mode", () => {
     const { TEST_REDIS_URL: _keep, ...rest } = env(dir, { WTD_FOREIGN_REDIS: "1" });
     const foreign = spawnSync("bash", [SCRIPT, process.execPath, path.join(dir, "command.js")], { env: rest, encoding: "utf8", timeout: 90_000 });
     expect(existsSync(path.join(dir, "command.json")), `CI648-W3 ran against a foreign redis\n${foreign.stderr}`).toBe(false);
-    expect(foreign.status, "CI648-W3 foreign exit").not.toBe(0);
+    expect(foreign.status, "CI648-W3 foreign exit").toBe(1);
+    expect(foreign.stderr).toContain("a foreign Redis answered");
     expect(calls(dir).filter((c) => c.tool === "psql").map(sqlOf).filter((s) => /DROP DATABASE/u.test(s))).toHaveLength(1);
   });
 
@@ -188,6 +206,32 @@ describe("CI-648 with-test-db.sh local mode", () => {
     for (const d of redisDirs) {
       expect(path.basename(d), "CI648-W4 redis dir prefix").toMatch(/^with-test-db-redis\./u);
       expect(existsSync(d), `CI648-W4 redis dir ${d} left behind`).toBe(false);
+    }
+  });
+
+  it("CI648-W5 a direct child ignoring TERM is killed before cleanup", () => {
+    const dir = makeStubs();
+    const r = run(dir, { WTD_RESIST: "1" });
+    expect(existsSync(path.join(dir, "command.json")), r.stderr).toBe(true);
+    expect(existsSync(path.join(dir, "command.json.watchdog")), `CI648-W5 exceeded deadline ${r.stderr}`).toBe(false);
+    expect(r.stderr, "CI648-W5 bounded shutdown").toContain("forcing still-running");
+    expect(r.status).toBe(143);
+    const { pid } = JSON.parse(readFileSync(path.join(dir, "command.json"), "utf8"));
+    expect(() => process.kill(pid, 0)).toThrow(/ESRCH/u);
+    expect(calls(dir).map(sqlOf).filter((s) => s.startsWith("DROP DATABASE"))).toHaveLength(1);
+  });
+
+  it("CI648-W6 interruption at CREATE drops exactly the database successfully created", () => {
+    const dir = makeStubs();
+    for (const fail of ["0", "1"]) {
+      writeFileSync(path.join(dir, "calls.jsonl"), "");
+      const r = run(dir, { WTD_INTERRUPT_CREATE: "1", WTD_FAIL_CREATE: fail });
+      const sql = calls(dir).map(sqlOf);
+      const db = sql.find((s) => s.startsWith("CREATE DATABASE"))?.split('"')[1];
+      expect(db, "CI648-W6 CREATE").toMatch(DB_NAME);
+      expect(sql.filter((s) => s.startsWith("DROP DATABASE")), `CI648-W6 fail=${fail}`).toEqual(fail === "1" ? [] : [`DROP DATABASE IF EXISTS "${db}" WITH (FORCE)`]);
+      expect(r.status, "CI648-W6 deferred signal exit").toBe(143);
+      expect(existsSync(path.join(dir, "command.json"))).toBe(false);
     }
   });
 });

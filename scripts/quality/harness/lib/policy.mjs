@@ -49,6 +49,15 @@ export function compilePolicy(raw) {
   if (Object.values(raw.gates).some((g) => g.ci_job !== undefined) && !(/^[\w.-]+\/[\w.-]+$/u.test(ci?.repository ?? "") && /^\.github\/workflows\/[\w.-]+\.ya?ml$/u.test(ci?.workflow ?? "") && Array.isArray(ci?.events) && ci.events.length)) {
     problems.push("gates with ci_job need ci_evidence {repository: owner/name, workflow: .github/workflows/<file>.yml, events: [...]}");
   }
+  if (ci) {
+    const required = [ci.workflow, "scripts/quality/verify-go.sh", "scripts/quality/provision-test-schema.sh",
+      "scripts/quality/check-go-test-report.mjs", "scripts/quality/verify-frontend.sh",
+      "scripts/quality/check-frontend-debt.mjs", "scripts/quality/frontend-debt-lib.mjs"];
+    for (const file of required) {
+      const pin = ci.trusted_blobs?.[file];
+      if (typeof pin !== "string" || !/^[0-9a-f]{40}$/u.test(pin)) problems.push(`ci_evidence.trusted_blobs needs a Git blob id for ${file}`);
+    }
+  }
   const pathRules = raw.path_rules.map((rule) => {
     if (rule.requires_any && rule.requires_any !== "*") checkClasses(`path rule ${rule.kind}`, rule.requires_any);
     return { ...rule, regexps: compileGlobs(rule.globs) };

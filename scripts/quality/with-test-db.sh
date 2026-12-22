@@ -33,8 +33,12 @@ esac
 child_pid=""
 run_child() {
   local status=0
+  # Without a controlling input terminal, isolate the command group so even
+  # grandchildren can be signalled when the host restricts process listing.
+  if ! [ -t 0 ]; then set -m; fi
   "$@" <&0 &
   child_pid=$!
+  set +m
   wait "$child_pid" || status=$?
   child_pid=""
   return "$status"
@@ -50,26 +54,31 @@ stop_child() {
   local status=0 tree pid alive=""
   if [ -n "$child_pid" ] && kill -0 "$child_pid" 2>/dev/null; then
     # The whole tree (e.g. bash -> pnpm -> prisma), so nothing outlives the database it uses.
-    tree="$child_pid $(descendants "$child_pid" | tr '\n' ' ')"
-    for pid in $tree; do kill -TERM "$pid" 2>/dev/null || echo "with-test-db: process $pid had already exited" >&2; done
-    wait "$child_pid" 2>/dev/null || status=$?
+    tree="$(descendants "$child_pid" | tr '\n' ' ')"
+    if kill -0 -- "-$child_pid" 2>/dev/null; then tree="-$child_pid $tree"; else tree="$child_pid $tree"; fi
+    for pid in $tree; do kill -TERM -- "$pid" 2>/dev/null || echo "with-test-db: process $pid had already exited" >&2; done
     for _ in $(seq 1 20); do
       alive=""
-      for pid in $tree; do if kill -0 "$pid" 2>/dev/null; then alive="$alive $pid"; fi; done
+      for pid in $tree; do if kill -0 -- "$pid" 2>/dev/null; then alive="$alive $pid"; fi; done
       [ -n "$alive" ] || break
       sleep 0.25
     done
     if [ -n "$alive" ]; then
       echo "with-test-db: forcing still-running process(es)$alive" >&2
-      for pid in $alive; do kill -KILL "$pid" 2>/dev/null || echo "with-test-db: process $pid exited meanwhile" >&2; done
+      for pid in $alive; do kill -KILL -- "$pid" 2>/dev/null || echo "with-test-db: process $pid exited meanwhile" >&2; done
     fi
+    # Reap only after the bounded grace period and any required escalation.
+    wait "$child_pid" 2>/dev/null || status=$?
     echo "with-test-db: interrupted command stopped (status $status)" >&2
   fi
   child_pid=""
 }
-trap 'exit 129' HUP
-trap 'exit 130' INT
-trap 'exit 143' TERM
+exit_on_signal() {
+  trap 'exit 129' HUP
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+}
+exit_on_signal
 
 if [ "$mode" = local ]; then
   admin_url="${WITH_TEST_DB_ADMIN_URL:-postgresql://${USER:-$(id -un)}@127.0.0.1:5432/postgres}"
@@ -126,8 +135,16 @@ if [ "$mode" = local ]; then
   }
   trap cleanup EXIT
   PGDATABASE="$admin_db" pg_isready -q || { echo "with-test-db: local PostgreSQL not reachable at $pg_host:$pg_port" >&2; exit 1; }
-  admin_sql "CREATE DATABASE \"$db\""
-  created=1
+  # Bash dispatches pending signals immediately after foreground psql returns.
+  # Defer exit until its result has established whether we own this database.
+  pending=0 create_status=0
+  trap 'pending=129' HUP
+  trap 'pending=130' INT
+  trap 'pending=143' TERM
+  if admin_sql "CREATE DATABASE \"$db\""; then created=1; else create_status=$?; fi
+  exit_on_signal
+  if [ "$pending" -ne 0 ]; then exit "$pending"; fi
+  if [ "$create_status" -ne 0 ]; then exit "$create_status"; fi
   TEST_DATABASE_URL="postgresql://${pg_user}${pg_pass_enc:+:$pg_pass_enc}@${pg_host}:${pg_port}/${db}"
   export TEST_DATABASE_URL
   echo "with-test-db: local mode, disposable database $db on $pg_host:$pg_port" >&2

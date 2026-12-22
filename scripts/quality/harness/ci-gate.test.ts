@@ -25,7 +25,12 @@ const DISCOUNT_IMPL = "func Discount(total int) int { if total >= 100 { return t
 
 type Json = Record<string, unknown>;
 // The GitHub facts a ci_gate record carries (run_status/run_conclusion are informational, not digested).
-const OBSERVED = ["run_id", "run_attempt", "workflow_path", "repository", "head_repository", "event", "head_sha", "run_url", "job_name", "job_found", "job_id", "job_head_sha", "job_status", "job_conclusion", "job_completed_at", "job_url"];
+const OBSERVED = ["run_id", "run_attempt", "workflow_path", "repository", "head_repository", "event", "head_sha", "pr_base_sha", "run_url", "job_name", "job_found", "job_id", "job_head_sha", "job_status", "job_conclusion", "job_completed_at", "job_url"];
+const redigest = (e: Json) => {
+  const stable = Object.fromEntries(Object.keys(e).filter((k) => OBSERVED.includes(k)).sort().map((k) => [k, e[k]]));
+  e.observation_sha256 = createHash("sha256").update(JSON.stringify(stable)).digest("hex");
+};
+
 let fx: Fixture | undefined;
 let stubDir: string | undefined;
 afterEach(() => {
@@ -149,10 +154,6 @@ describe("CI-648 ci_gate evidence", () => {
 
     // A careful forger also recomputes the record's own digest (the algorithm is
     // public), so only the live GitHub re-fetch can catch those edits.
-    const redigest = (e: Json) => {
-      const stable = Object.fromEntries(Object.keys(e).filter((k) => OBSERVED.includes(k)).sort().map((k) => [k, e[k]]));
-      e.observation_sha256 = createHash("sha256").update(JSON.stringify(stable)).digest("hex");
-    };
     const tamper = (label: string, reason: RegExp, edit: (e: Json) => void) => {
       fx!.git("reset", "-q", "--hard", closedHead);
       const t = fx!.task("FX-1");
@@ -181,6 +182,63 @@ describe("CI-648 ci_gate evidence", () => {
     const r = fx.runWith(stubGh(ciRun(401, sha)), "evidence", "ci", "--run", "401", "--gate", "suite_go");
     expect(r.out, "CI648-C4 owned workflow").toMatch(/owns \.github\/workflows\/ci\.yml/u);
     expect(r.code).not.toBe(0);
+    expect(ciEvidence()).toEqual([]);
+  });
+
+  it("CI648-C5 malformed evidence sequences and offline forgeries fail close and check", () => {
+    fx = makeFixture();
+    const sha = goTaskCommitted();
+    const env = stubGh(ciRun(501, sha));
+    const rec = fx.runWith(env, "evidence", "ci", "--run", "501");
+    expect(rec.code, `CI648-C5 record ${rec.out}`).toBe(0);
+    const open = fx.task("FX-1");
+    expect(fx.runWith(env, "close").code).toBe(0);
+    const closed = fx.task("FX-1");
+    const offline = stubGh({});
+    for (const seq of [undefined, null, "3", 0, -1, 1.5, Number.MAX_SAFE_INTEGER + 1, open.evidence[0].seq, open.evidence.at(-1).seq]) {
+      for (const [original, args] of [[open, ["close", "--task", "FX-1"]], [closed, ["check", "--base", fx.base]]] as const) {
+        const task = structuredClone(original);
+        const record = task.evidence.at(-1);
+        Object.assign(record, { seq, head_sha: "f".repeat(40), job_head_sha: "f".repeat(40), commit: "f".repeat(40) });
+        redigest(record);
+        fx.saveTask("FX-1", task);
+        const result = fx.runWith(offline, ...args);
+        const label = `CI648-C5 ${args[0]} seq=${seq} ${result.out}`;
+        expect(result.code, label).toBe(1);
+        expect(result.out, label).toMatch(seq === open.evidence.at(-1).seq ? /cannot be re-verified/u : /evidence sequence/u);
+      }
+    }
+  });
+
+  it("CI648-C6 successful jobs require the trusted workflow and verification scripts even outside task ownership", () => {
+    fx = makeFixture();
+    const sha = changeCommitted();
+    for (const file of [WORKFLOW, "scripts/quality/verify-go.sh", "scripts/quality/provision-test-schema.sh"]) {
+      fx.write(file, fx.read(file) + "\n# different contract\n");
+      const other = fx.commit("unrelated task changes CI");
+      fx.git("restore", "--source", sha, "--", file);
+      const r = fx.runWith(stubGh(ciRun(601, other)), "evidence", "ci", "--run", "601");
+      expect(r.out, `CI648-C6 ${file} ${r.out}`).toContain(`untrusted CI content: ${file}`);
+      expect(r.code).toBe(1);
+      fx.commit("restore trusted CI");
+    }
+    expect(ciEvidence()).toEqual([]);
+    const pr = (base: string) => ciRun(602, sha, { run: { event: "pull_request", pull_requests: [{ head: { sha }, base: { sha: base } }] } });
+    const record = (base: string) => fx!.runWith(stubGh(pr(base)), "evidence", "ci", "--run", "602");
+    expect(record(fx.git("rev-parse", "HEAD")).out).toMatch(/PR base/u);
+    expect(record(fx.base).code).toBe(0);
+  });
+
+  it("CI648-C7 incomplete jobs pages cannot establish uniqueness", () => {
+    fx = makeFixture();
+    const sha = changeCommitted();
+    const map = ciRun(701, sha);
+    const endpoint = `repos/${REPO}/actions/runs/701/attempts/1/jobs`;
+    const first = map[endpoint] as Json;
+    first.total_count = 101;
+    const r = fx.runWith(stubGh(map), "evidence", "ci", "--run", "701");
+    expect(r.out, `CI648-C7 ${r.out}`).toMatch(/incomplete jobs/u);
+    expect(r.code).toBe(2);
     expect(ciEvidence()).toEqual([]);
   });
 });

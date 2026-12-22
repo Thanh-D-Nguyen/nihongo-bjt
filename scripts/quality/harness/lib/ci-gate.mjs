@@ -10,7 +10,7 @@
 // so the binding is to the declared job (e.g. go-checks runs verify-go.sh).
 import { spawnSync } from "node:child_process";
 
-import { blobsAt, commitExists, fingerprint } from "./git.mjs";
+import { blobsAt, commitExists, fingerprint, isAncestor } from "./git.mjs";
 import { redact, sha256, toolFailure, violation } from "./util.mjs";
 
 const SHA_RE = /^[0-9a-f]{40}$/u;
@@ -47,8 +47,9 @@ export function fetchObservation(policy, gate, runId, attempt, api = ghApi) {
   const number = attempt ?? api(base).run_attempt;
   if (!Number.isInteger(Number(number)) || Number(number) < 1) throw toolFailure(`run ${runId} has no usable attempt number`);
   const run = api(`${base}/attempts/${number}`);
-  const jobs = api(`${base}/attempts/${number}/jobs?per_page=100`).jobs;
-  if (!Array.isArray(jobs)) throw toolFailure(`run ${runId} attempt ${number}: unexpected jobs response`);
+  const page = api(`${base}/attempts/${number}/jobs?per_page=100`);
+  const jobs = page?.jobs;
+  if (!Array.isArray(jobs) || page.total_count !== jobs.length) throw toolFailure(`run ${runId} attempt ${number}: incomplete jobs response, cannot establish uniqueness`);
   const named = jobs.filter((j) => j?.name === job);
   return observation(run, named.length === 1 ? named[0] : null, job);
 }
@@ -62,6 +63,8 @@ export function observation(run, job, expectedJob) {
     head_repository: run?.head_repository?.full_name ?? null,
     event: run?.event ?? null,
     head_sha: run?.head_sha ?? null,
+    pr_base_sha: run?.event === "pull_request" && run.pull_requests?.length === 1 && run.pull_requests[0]?.head?.sha === run.head_sha
+      ? run.pull_requests[0].base?.sha ?? null : null,
     run_url: run?.html_url ?? null,
     run_status: run?.status ?? null,
     run_conclusion: run?.conclusion ?? null,
@@ -102,7 +105,19 @@ export function observationProblems(policy, gate, obs, { root, ownedPaths, fp })
   if (ownedWorkflow.length) problems.push(`the task owns ${ownedWorkflow.join(", ")}: CI evidence cannot certify a change to the workflow that produces it`);
   if (SHA_RE.test(obs.head_sha ?? "") && root) {
     if (!commitExists(root, obs.head_sha)) problems.push(`run head ${obs.head_sha} is not in local history (fetch it first)`);
-    else if (fingerprint(blobsAt(root, obs.head_sha, ownedPaths)) !== fp) problems.push(`run head ${obs.head_sha.slice(0, 12)} does not contain the task's files at the verified content (fingerprint mismatch)`);
+    else {
+      // Default PR checkout tests a merge. Only accept a head already containing the reported base.
+      if (obs.event === "pull_request" && (!SHA_RE.test(obs.pr_base_sha ?? "") || !isAncestor(root, obs.pr_base_sha, obs.head_sha))) {
+        problems.push(`run ${id}: missing or unmerged PR base, update the branch and rerun CI`);
+      }
+      const pins = cfg.trusted_blobs;
+      const blobs = blobsAt(root, obs.head_sha, [...new Set([...ownedPaths, ...Object.keys(pins)])]);
+      for (const [file, trusted] of Object.entries(pins)) {
+        if (blobs[file] !== trusted) problems.push(`untrusted CI content: ${file} at run head ${obs.head_sha.slice(0, 12)}`);
+      }
+      const owned = Object.fromEntries(ownedPaths.map((file) => [file, blobs[file]]));
+      if (fingerprint(owned) !== fp) problems.push(`run head ${obs.head_sha.slice(0, 12)} does not contain the task's files at the verified content (fingerprint mismatch)`);
+    }
   }
   return problems;
 }
@@ -128,8 +143,14 @@ export function reverifyCiGates(policy, root, task, evaluation, files, api = ghA
   const problems = [];
   const fp = fingerprint(files);
   for (const [gate, status] of Object.entries(evaluation.gates)) {
-    if (status.status !== "PASS" || status.ci_evidence === undefined) continue;
-    const e = task.evidence.find((x) => x.seq === status.ci_evidence);
+    if (status.status !== "PASS" || status.evidence_kind !== "ci_gate") continue;
+    const seq = status.ci_evidence;
+    const records = task.evidence.filter((x) => x?.seq === seq);
+    const [e] = records;
+    if (!Number.isSafeInteger(seq) || seq < 1 || records.length !== 1 || e.kind !== "ci_gate" || e.gate !== gate) {
+      problems.push(`gate ${gate}: cannot resolve selected ci_gate evidence sequence ${seq}`);
+      continue;
+    }
     let obs;
     try {
       obs = fetchObservation(policy, gate, e.run_id, e.run_attempt, api);

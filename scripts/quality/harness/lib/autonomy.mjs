@@ -198,11 +198,29 @@ export async function withExecutionStore(root, policy, taskId, operation) {
   } finally { closeSync(fd); unlinkSync(lock); }
 }
 
-const HARNESS_CLI = String.raw`(?:pnpm\s+(?:run\s+)?quality|harness\/cli\.mjs)`;
+// Match the script name after package-manager options (including options with
+// values and "run" flags). Never cross a command boundary to find an operation.
+const HARNESS_CLI = /(?:\b(?:pnpm|npm|yarn)\b[^;&|\n]*?\squality|harness\/cli\.mjs)\s+(?:--\s+)?(?:task\s+)?(review|decision)\s+([^;&|\n]*)/gu;
+
+function harnessOperation(command) {
+  const normalized = command.replace(/["']/gu, "").replace(/\d*(?:[<>]{1,2}|>\|)\s*[^\s;&|]+/gu, " ");
+  let permission = null;
+  for (const [, group, args] of normalized.matchAll(HARNESS_CLI)) {
+    if (group === "review" && /(?:^|\s)record(?:\s|$)/u.test(args)) {
+      const modes = [...args.matchAll(/(?:^|\s)--mode[=\s]+(\S+)/gu)];
+      if (modes.at(-1)?.[1] !== "fresh_session") return "fabricate_evidence";
+      permission = "attest_review";
+    }
+    if (group === "decision" && /(?:^|\s)answer(?:\s|$)/u.test(args) && /--choice[=\s]+approve_/u.test(args)) permission = "grant_consent";
+  }
+  return permission;
+}
+
 const INLINE_CODE = /(?:^|[\s;&|(])(?:node|nodejs|python[0-9.]*|perl|ruby|php|deno|bun|osascript|bash|sh|zsh)\s+(?:[^;&|]*?\s)?(?:-e|--eval|-p|--print|-c|eval)(?=[\s=]|$)/u;
 const TASK_STATE = /\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u;
 // Reading task records inline (require/readFileSync/json.load) stays allowed; writing them is forgery.
-const WRITE_API = /\b(?:write(?:File)?(?:Sync)?|appendFile(?:Sync)?|createWriteStream|rename(?:Sync)?|unlink(?:Sync)?|rmSync|rmdirSync|truncate(?:Sync)?|copyFile(?:Sync)?|cpSync|write_text|write_bytes|json\.dump|shutil|os\.(?:remove|replace|rename)|open\s*\([^)]*,\s*["'][^"']*[wax+])|>{1,2}/u;
+const WRITE_API = /\b(?:write(?:File)?(?:Sync)?|appendFile(?:Sync)?|createWriteStream|rename(?:Sync)?|unlink(?:Sync)?|rmSync|rmdirSync|truncate(?:Sync)?|copyFile(?:Sync)?|cpSync|write_text|write_bytes|json\.dump|shutil|os\.(?:remove|replace|rename)|open\s*\([^)]*,\s*["'][^"']*[wax+])/u;
+const SHELL_REDIRECT = /\b(?:ba|z)?sh\s+(?:-\S+\s+)*-[a-zA-Z]*c\b[^\n]*>/u;
 // Executing the hook (via a JS runtime or directly in command position); reading/linting it is fine.
 const HOOK_EXEC = /(?:(?:^|[\s;&|(])(?:node|nodejs|bun|deno\s+run)\s+(?:-\S+\s+)*|(?:^|[;&|(])\s*(?:env\s+)?(?:\w+=\S*\s+)*)["']?[^\s;&|"']*harness\/hook\.mjs\b/u;
 
@@ -215,14 +233,12 @@ export function shellAction(command) {
   if (/\b(?:rm|git\s+rm)\b[^;&]*\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u.test(command)) return action("delete_unverified_evidence", "Delete durable task/recovery evidence without verified preservation");
   // Host hook events attest a human's native permission; an agent replaying them forges it.
   if (HOOK_EXEC.test(command)) return action("fabricate_evidence", "Forge a host hook event");
-  if (INLINE_CODE.test(command) && TASK_STATE.test(command) && WRITE_API.test(command)) return action("fabricate_evidence", "Write task evidence/consent state through an arbitrary program");
-  if (new RegExp(`${HARNESS_CLI}\\s+review\\s+record\\b`, "u").test(command)) {
-    // --mode defaults to human. The agent is never the human; reviewer output still needs a human to vouch for it.
-    if (/--mode[=\s]+["']?fresh_session\b/u.test(command)) return action("attest_review", "Record a review verdict from reviewer output");
-    return action("fabricate_evidence", "Self-attest a human review");
-  }
+  if (TASK_STATE.test(command) && ((INLINE_CODE.test(command) && WRITE_API.test(command)) || SHELL_REDIRECT.test(command))) return action("fabricate_evidence", "Write task evidence/consent state through an arbitrary program");
+  const operation = harnessOperation(command);
+  if (operation === "fabricate_evidence") return action(operation, "Self-attest a human review");
+  if (operation === "attest_review") return action(operation, "Record a review verdict from reviewer output");
   if (/\bQUALITY_REVIEW_CMD\s*=/u.test(command)) return action("attest_review", "Choose the reviewer command for the independent review");
-  if (new RegExp(`${HARNESS_CLI}\\s+decision\\s+answer\\b[^;&|]*--choice[=\\s]+["']?approve_`, "u").test(command)) return action("grant_consent", "Approve a pending consequential decision");
+  if (operation === "grant_consent") return action(operation, "Approve a pending consequential decision");
   if (/\b(?:sudo|doas)\s|chmod\s+[^;&]*777|curl[^;&|]*\|\s*(?:sh|bash)/u.test(command)) return action("privileged_configuration", "Privileged or untrusted installation/configuration");
   if (/git\s+push\b[^;&]*(?:--force(?:-with-lease)?|-f\b)|git\s+(?:reset\s+--hard|clean\s+-[a-zA-Z]*f)/u.test(command)) return action("history_rewrite", "Rewrite history or discard unverified workspace data");
   if (/docker\s+(?:compose\b[^;&]*\bdown\b[^;&]*(?:-v\b|--volumes)|volume\s+rm|system\s+prune[^;&]*--volumes)|\b(?:DROP\s+(?:DATABASE|SCHEMA|TABLE)|TRUNCATE\s+(?:TABLE\s+)?\w+)\b|\brm\s+[^;&]*-(?:[a-zA-Z]*[rf])\b|\b(?:redis-cli\b[^;&]*FLUSH(?:ALL|DB))\b/iu.test(command)) return action("delete_persistent_data", "Destroy potentially persistent data");

@@ -197,6 +197,13 @@ export function evaluate(policy, task, ctx) {
   const fp = ctx.fingerprint ?? fingerprint(owned);
   const ownedPaths = Object.keys(owned);
   const { gates: required, errors } = requiredGates(policy, task, ownedPaths, findings);
+  // Never select a gate (including local gates) from an ambiguous evidence log.
+  const sequences = Array.isArray(task.evidence) ? task.evidence.map((entry) => entry?.seq) : null;
+  if (!sequences || sequences.some((seq) => !Number.isSafeInteger(seq) || seq < 1) || new Set(sequences).size !== sequences.length) {
+    const detail = "evidence sequence numbers must be unique positive safe integers";
+    const gates = Object.fromEntries([...required.keys()].map((gate) => [gate, { status: "INVALID", detail }]));
+    return { required, errors: [...errors, detail], gates, status: "INVALID", findingsProblems: [], noChanges: !ownedPaths.length, fingerprint: fp };
+  }
   const execution = localExecutionSummary(ctx.root, policy, task.id) ?? task.execution;
   const waitingForDecision = execution?.status === "WAITING_FOR_DECISION" || execution?.decisions?.some((d) => ["WAITING_FOR_DECISION", "ANSWERED", "EXECUTING", "UNKNOWN_OUTCOME"].includes(d.status));
   if (waitingForDecision) errors.push("pending decision/uncertain execution must be resolved before closure");
@@ -292,7 +299,7 @@ export function evaluate(policy, task, ctx) {
           // Offline here; close and the lifecycle check re-fetch the run from GitHub.
           const problems = ciEvidenceProblems(policy, gate, e, ownedPaths, fp);
           if (problems.length) return { status: e.fingerprint !== fp ? "STALE" : "INVALID", detail: `ci_gate: ${problems.join("; ")}` };
-          return { status: "PASS", detail: `CI job ${e.job_name} success at ${e.head_sha.slice(0, 12)} (run ${e.run_id}, ${e.event}); re-verified against GitHub by close/check`, ci_evidence: e.seq };
+          return { status: "PASS", detail: `CI job ${e.job_name} success at ${e.head_sha.slice(0, 12)} (run ${e.run_id}, ${e.event}); re-verified against GitHub by close/check`, evidence_kind: e.kind, ci_evidence: e.seq };
         }
         if (e.kind === "blocked") {
           if (e.fingerprint !== fp) return { status: "STALE", detail: "code changed after the blocker/recovery evidence" };
