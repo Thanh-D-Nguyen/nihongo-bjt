@@ -5,17 +5,26 @@ This is the official producer of the ElevenLabs clips that the API serves from
 
 | kind | used by | file name (API lookup) | text sent to TTS | default voice |
 |---|---|---|---|---|
-| `lesson-sentence` | lesson `dialogue[].japanese` (pilot lessons), `examples[].japanese`, `activities[].audioScript` (`GET /api/levels/lessons/{slug}`) | `ttsaudio.LessonSentenceFilename(source)` = `sha256("kokoro-jf_alpha-v1\0lesson-sentence\0" + CleanLessonText(source))` | `CleanLessonText(source)` | dialogue: by character, `voice: "female"` Misaki, `"male"` Shinya (`--voice-female`/`--voice-male`); examples: Misaki `WA0wu3TfzoIurycrEuhD`; activities: Shinya `g9Qq79KlHjY1vKHB58DR` |
+| `lesson-sentence` | lesson `examples[].japanese`, `activities[].audioScript` (`GET /api/levels/lessons/{slug}`), and dialogue turns without a `female`/`male` voice | `ttsaudio.LessonSentenceFilename(source)` = `sha256("kokoro-jf_alpha-v1\0lesson-sentence\0" + CleanLessonText(source))` | `CleanLessonText(source)` | examples: Misaki `WA0wu3TfzoIurycrEuhD`; activities: Shinya `g9Qq79KlHjY1vKHB58DR`; a dialogue turn without a character voice: the example voice |
+| `lesson-dialogue` | pilot lesson `dialogue[].japanese` with `voice: "female"`/`"male"` (WEB-648) | `ttsaudio.LessonDialogueFilename(voice, source)` = `sha256("kokoro-jf_alpha-v1\0lesson-dialogue\0" + voice + "\0" + CleanLessonText(source))`; the plan line carries `"character": voice` and `generate` checks the name against it | `CleanLessonText(source)` | by character: `female` Misaki, `male` Shinya (`--voice-female`/`--voice-male`) |
 | `word` | level vocabulary, lexeme cards and lesson `vocabulary[]` (`WordURL(japanese, reading)`) | `ttsaudio.KokoroWordFilename(headword, reading)` | `ttsaudio.SpokenWord` (the kana reading) | Misaki |
 
-A lesson sentence used both as a dialogue turn and elsewhere is planned once:
-the first use (dialogue rows come first) keeps its voice. Lesson vocabulary is
+A dialogue turn's clip is bound to its character voice. It never reuses an
+example or activity recording of the same sentence (those may be in another
+voice), and the female and male turns of one sentence are two files. Existing
+`lesson-sentence` clips keep their names. A lesson sentence used more than once
+as an example or activity is planned once: the first use keeps its voice. The
+name binds the character (`female`/`male`), not the ElevenLabs voice id: after
+changing `--voice-female`/`--voice-male`, regenerate those clips without
+`--cache`. Lesson vocabulary is
 not planned from lessons; it resolves the level vocabulary word clips, so a
 lesson word outside the level's JLPT list stays on browser speech until its
 word clip is produced.
 
 The command calls the same Go functions as the handlers, so a produced file is
-always the one the API looks up. The voice does not affect the file name.
+always the one the API looks up. The voice does not affect the file name of a
+`lesson-sentence` or `word` clip; a `lesson-dialogue` name includes the
+character voice.
 
 ## Locked cleaning spec (lesson-sentence v2)
 

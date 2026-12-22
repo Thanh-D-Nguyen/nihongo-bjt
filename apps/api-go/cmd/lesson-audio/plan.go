@@ -33,11 +33,14 @@ var jlptForLevel = map[string]string{"J5": "N5", "J4": "N4", "J3": "N3", "J2": "
 // Entry is one clip to synthesize. Filename is the API's lookup key; Text is
 // exactly what is sent to the TTS engine.
 type Entry struct {
-	Kind     string   `json:"kind"` // "lesson-sentence" | "word"
+	Kind     string   `json:"kind"` // "lesson-sentence" | "lesson-dialogue" | "word"
 	Filename string   `json:"filename"`
 	Text     string   `json:"text"`
 	Voice    string   `json:"voice"`
 	Sources  []string `json:"sources"` // where the clip is used (deduplicated by Filename)
+	// Dialogue turns only: the character voice ("female"/"male") their file
+	// name is bound to, next to Text.
+	Character string `json:"character,omitempty"`
 	// Word clips only: the dictionary identity their file name is bound to.
 	Headword string  `json:"headword,omitempty"`
 	Reading  *string `json:"reading,omitempty"`
@@ -82,7 +85,9 @@ func (v Voices) dialogueVoice(turn string) string {
 }
 
 // BuildPlan lists every clip, deduplicated by file name (first use keeps its
-// voice; later uses are appended to Sources), in input order.
+// voice; later uses are appended to Sources), in input order. Dialogue turns
+// with a character voice have their own voice-bound file names, so they never
+// merge with an example or activity of the same sentence.
 func BuildPlan(rows Rows, voices Voices) ([]Entry, error) {
 	var plan []Entry
 	index := map[string]int{}
@@ -108,7 +113,7 @@ func BuildPlan(rows Rows, voices Voices) ([]Entry, error) {
 			case "dialogue":
 				voice = voices.dialogueVoice(clip.Voice)
 			}
-			add(Entry{Kind: ttsaudio.LessonSentenceKind, Filename: clip.Filename, Text: clip.Text, Voice: voice},
+			add(Entry{Kind: clip.Kind(), Filename: clip.Filename, Text: clip.Text, Voice: voice, Character: clip.Voice},
 				fmt.Sprintf("%s/%s/%s[%d]", lesson.Level, lesson.Slug, clip.Field, clip.Index))
 		}
 	}

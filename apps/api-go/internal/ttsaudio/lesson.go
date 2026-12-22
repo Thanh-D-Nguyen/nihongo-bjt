@@ -12,6 +12,53 @@ import (
 // or activity script clip.
 const LessonSentenceKind = "lesson-sentence"
 
+// LessonDialogueKind is the KokoroFilename kind of a pilot dialogue turn
+// (WEB-648). Its identity is (voice, cleaned text), so a turn never reuses an
+// example or activity clip of the same sentence recorded in another voice,
+// and a female and a male turn with the same words are different files.
+const LessonDialogueKind = "lesson-dialogue"
+
+// dialogueVoices are the character voices a dialogue turn can name. A turn
+// with any other voice is treated as an example sentence (lesson-sentence
+// identity, example voice).
+var dialogueVoices = map[string]bool{"female": true, "male": true}
+
+// LessonDialogueVoice is the character voice that names a dialogue turn's clip
+// ("female" or "male"), or "" when the turn's voice is not one of them.
+func LessonDialogueVoice(voice string) string {
+	if dialogueVoices[voice] {
+		return voice
+	}
+	return ""
+}
+
+// LessonDialogueFilename is the hosted clip name of a dialogue turn spoken in
+// voice: KokoroFilename(LessonDialogueKind, voice, CleanLessonText(source))
+// for a female or male turn, the lesson-sentence name otherwise, "" when
+// nothing speakable remains.
+func LessonDialogueFilename(voice, source string) string {
+	kind, fields := lessonClipIdentity("dialogue", voice, CleanLessonText(source))
+	if kind == "" {
+		return ""
+	}
+	return KokoroFilename(kind, fields...)
+}
+
+// lessonClipIdentity is the KokoroFilename kind and fields of a cleaned row:
+// dialogue turns with a character voice are bound to it; everything else is a
+// lesson sentence. kind is "" when cleaned is empty.
+func lessonClipIdentity(field, voice, cleaned string) (string, []string) {
+	if cleaned == "" {
+		return "", nil
+	}
+	if field == "dialogue" {
+		if v := LessonDialogueVoice(voice); v != "" {
+			return LessonDialogueKind, []string{v, cleaned}
+		}
+	}
+	return LessonSentenceKind, []string{cleaned}
+}
+
 // Locked cleaning spec (v2, coordinator decision D1). Hosted clips are named by
 // the hash of the cleaned text, so any change here renames every lesson clip
 // whose cleaned text changes: bump it only together with a regeneration, and
@@ -90,14 +137,25 @@ type LessonClip struct {
 	Index    int
 	Source   string // raw japanese / audioScript
 	Text     string // CleanLessonText(Source): what is synthesized
-	Filename string // KokoroFilename(LessonSentenceKind, Text)
+	Filename string // KokoroFilename(c.Kind(), [Voice,] Text)
 	// Voice is the character voice of a dialogue turn ("female" or "male"),
-	// "" for examples and activities. It does not affect the file name.
+	// "" for examples, activities and turns without a known voice. A
+	// non-empty Voice is part of the file name (LessonDialogueKind).
 	Voice string
 }
 
+// Kind is the KokoroFilename kind of the clip: LessonDialogueKind for a
+// voice-bound dialogue turn, LessonSentenceKind otherwise.
+func (c LessonClip) Kind() string {
+	if c.Voice != "" {
+		return LessonDialogueKind
+	}
+	return LessonSentenceKind
+}
+
 // lessonAudioFields maps a lesson content array to the field holding its text.
-// dialogue[] (pilot lessons, WEB-648) is resolved exactly like examples.
+// dialogue[] (pilot lessons, WEB-648) is resolved like examples, but under
+// the voice-bound LessonDialogueKind identity.
 var lessonAudioFields = []struct{ field, key string }{
 	{"dialogue", "japanese"},
 	{"examples", "japanese"},
@@ -113,6 +171,15 @@ func decodeLessonContent(raw json.RawMessage) (map[string]any, error) {
 	}
 	content, _ := value.(map[string]any)
 	return content, nil
+}
+
+// rowVoice is the character voice of a dialogue turn, "" for other rows.
+func rowVoice(field string, item map[string]any) string {
+	if field != "dialogue" {
+		return ""
+	}
+	voice, _ := item["voice"].(string)
+	return voice
 }
 
 // visitLessonRows calls fn for every example/activity object in content.
@@ -144,12 +211,13 @@ func LessonClips(raw json.RawMessage) ([]LessonClip, error) {
 	var clips []LessonClip
 	visitLessonRows(content, func(field string, index int, item map[string]any, source string) {
 		text := CleanLessonText(source)
-		if text == "" {
+		kind, fields := lessonClipIdentity(field, rowVoice(field, item), text)
+		if kind == "" {
 			return
 		}
-		clip := LessonClip{Field: field, Index: index, Source: source, Text: text, Filename: KokoroFilename(LessonSentenceKind, text)}
-		if field == "dialogue" {
-			clip.Voice, _ = item["voice"].(string)
+		clip := LessonClip{Field: field, Index: index, Source: source, Text: text, Filename: KokoroFilename(kind, fields...)}
+		if kind == LessonDialogueKind {
+			clip.Voice = fields[0]
 		}
 		clips = append(clips, clip)
 	})
@@ -175,13 +243,15 @@ func RewriteLessonAudio(raw json.RawMessage, audio Resolver) (json.RawMessage, e
 	visitLessonRows(content, func(field string, _ int, item map[string]any, source string) {
 		legacy := legacyLessonAudioURL(item, field == "activities")
 		item["audioUrl"] = nil
-		cleaned := CleanLessonText(source)
-		if cleaned == "" {
+		kind, fields := lessonClipIdentity(field, rowVoice(field, item), CleanLessonText(source))
+		if kind == "" {
 			return
 		}
 		// Prefer a resolved local clip; otherwise keep a valid generated
-		// recording instead of silently downgrading it to browser TTS.
-		if url := audio.KokoroURL(LessonSentenceKind, cleaned); url != nil {
+		// recording instead of silently downgrading it to browser TTS. A
+		// dialogue turn only resolves its own voice-bound clip, never an
+		// example recording of the same sentence.
+		if url := audio.KokoroURL(kind, fields...); url != nil {
 			item["audioUrl"] = *url
 		} else if legacy != "" {
 			item["audioUrl"] = legacy

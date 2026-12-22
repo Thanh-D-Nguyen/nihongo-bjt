@@ -160,6 +160,13 @@ func verifyEntry(e Entry) error {
 		if want := ttsaudio.KokoroFilename(ttsaudio.LessonSentenceKind, e.Text); want != e.Filename {
 			return fmt.Errorf("%s does not match its text (want %s)", e.Filename, want)
 		}
+	case ttsaudio.LessonDialogueKind:
+		if ttsaudio.LessonDialogueVoice(e.Character) == "" {
+			return fmt.Errorf("%s: dialogue character %q is not female or male", e.Filename, e.Character)
+		}
+		if want := ttsaudio.KokoroFilename(ttsaudio.LessonDialogueKind, e.Character, e.Text); want != e.Filename {
+			return fmt.Errorf("%s does not match its character and text (want %s)", e.Filename, want)
+		}
 	case kindWord:
 		if want := ttsaudio.KokoroWordFilename(e.Headword, e.Reading); want != e.Filename {
 			return fmt.Errorf("%s does not match headword %q and reading (want %s)", e.Filename, e.Headword, want)

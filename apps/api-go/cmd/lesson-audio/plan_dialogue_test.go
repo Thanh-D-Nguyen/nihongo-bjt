@@ -29,7 +29,15 @@ func TestPlanVoicesDialogueTurnsByCharacter(t *testing.T) {
 	}
 	got := map[string]string{}
 	for _, entry := range plan {
-		if entry.Kind != ttsaudio.LessonSentenceKind {
+		if wantKind := "lesson-sentence"; entry.Sources[0] != "J5/j5-w01-l01/examples[0]" {
+			wantKind = "lesson-dialogue"
+			if c := entryCharacter(t, entry); c != "female" && c != "male" {
+				t.Errorf("dialogue entry %+v has no character", entry)
+			}
+			if err := verifyEntry(entry); err != nil {
+				t.Errorf("verifyEntry(%+v) = %v", entry, err)
+			}
+		} else if entry.Kind != wantKind {
 			t.Errorf("entry %+v is not a lesson sentence", entry)
 		}
 		for _, source := range entry.Sources {
@@ -44,4 +52,82 @@ func TestPlanVoicesDialogueTurnsByCharacter(t *testing.T) {
 	if len(got) != len(want) {
 		t.Errorf("planned sources = %v, want %v", got, want)
 	}
+}
+
+// Review WEB-648 P1: an example of the same sentence that is planned first
+// (an earlier lesson, Misaki) no longer absorbs a male dialogue turn. The turn
+// is its own voice-bound clip and is planned with Shinya.
+func TestPlanDialogueTurnDoesNotBorrowAnExampleVoice(t *testing.T) {
+	const text = "こちらこそ、よろしくお願いします。"
+	rows := Rows{Lessons: []LessonRow{
+		{Level: "J5", Slug: "j5-w01-l04", LessonContent: json.RawMessage(`{"examples":[{"japanese":"こちらこそ、よろしくお願いします。"}]}`)},
+		{Level: "J5", Slug: "j5-w01-l01", LessonContent: json.RawMessage(`{"dialogue":[{"speakerJa":"先輩","voice":"male","japanese":"こちらこそ、よろしくお願いします。"}]}`)},
+	}}
+	plan, err := BuildPlan(rows, Voices{Word: VoiceMisaki, Example: VoiceMisaki, Activity: VoiceShinya})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(plan) != 2 {
+		t.Fatalf("plan = %+v, want the example and the dialogue turn as two clips", plan)
+	}
+	example, turn := plan[0], plan[1]
+	if example.Filename != ttsaudio.LessonSentenceFilename(text) || example.Voice != VoiceMisaki {
+		t.Errorf("example entry = %+v", example)
+	}
+	if want := ttsaudio.KokoroFilename("lesson-dialogue", "male", text); turn.Filename != want || turn.Filename == example.Filename {
+		t.Errorf("dialogue filename = %s, want %s (example %s)", turn.Filename, want, example.Filename)
+	}
+	if turn.Kind != "lesson-dialogue" || entryCharacter(t, turn) != "male" || turn.Voice != VoiceShinya || turn.Text != text {
+		t.Errorf("dialogue entry = %+v, want lesson-dialogue/male voiced by Shinya", turn)
+	}
+	if len(turn.Sources) != 1 || turn.Sources[0] != "J5/j5-w01-l01/dialogue[0]" {
+		t.Errorf("dialogue sources = %v", turn.Sources)
+	}
+	if err := verifyEntry(turn); err != nil {
+		t.Errorf("verifyEntry(dialogue) = %v", err)
+	}
+	// A hand-edited plan cannot store the male clip under the female name.
+	if err := verifyEntry(withCharacter(t, turn, "female")); err == nil {
+		t.Errorf("verifyEntry accepted a dialogue entry whose character does not match its file name")
+	}
+	if err := verifyEntry(withCharacter(t, turn, "")); err == nil {
+		t.Errorf("verifyEntry accepted a dialogue entry without a character")
+	}
+}
+
+// entryCharacter and withCharacter go through the plan JSON ("character"), the
+// format generate reads back, rather than the Go field.
+func entryCharacter(t *testing.T, e Entry) string {
+	t.Helper()
+	fields := entryFields(t, e)
+	character, _ := fields["character"].(string)
+	return character
+}
+
+func withCharacter(t *testing.T, e Entry, character string) Entry {
+	t.Helper()
+	fields := entryFields(t, e)
+	fields["character"] = character
+	data, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out Entry
+	if err := json.Unmarshal(data, &out); err != nil {
+		t.Fatal(err)
+	}
+	return out
+}
+
+func entryFields(t *testing.T, e Entry) map[string]any {
+	t.Helper()
+	data, err := json.Marshal(e)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var fields map[string]any
+	if err := json.Unmarshal(data, &fields); err != nil {
+		t.Fatal(err)
+	}
+	return fields
 }
