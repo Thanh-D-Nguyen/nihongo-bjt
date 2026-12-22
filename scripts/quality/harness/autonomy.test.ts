@@ -311,6 +311,8 @@ describe("CI-648 autonomy cannot loosen gates", () => {
       expect(bash(command), `CI648-A5 ${command}`).toBe("deny");
     }
     expect(bash(`node -e "console.log(1)"`)).toBe("allow");
+    expect(bash(`node -e "console.log(require('./tasks/FX-1.json').state)"`), "reading a task record inline is not forgery").toBe("allow");
+    expect(bash(`python3 -c "import json; print(json.load(open('tasks/FX-1.json'))['state'])"`)).toBe("allow");
     for (const command of ["pnpm exec eslint scripts/quality/harness/hook.mjs", "cat scripts/quality/harness/hook.mjs", "git diff -- scripts/quality/harness/hook.mjs"]) expect(bash(command), command).toBe("allow");
     expect(bash("CLAUDE_PROJECT_DIR=. scripts/quality/harness/hook.mjs < event.json")).toBe("deny");
   });

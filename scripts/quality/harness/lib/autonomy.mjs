@@ -201,6 +201,8 @@ export async function withExecutionStore(root, policy, taskId, operation) {
 const HARNESS_CLI = String.raw`(?:pnpm\s+(?:run\s+)?quality|harness\/cli\.mjs)`;
 const INLINE_CODE = /(?:^|[\s;&|(])(?:node|nodejs|python[0-9.]*|perl|ruby|php|deno|bun|osascript|bash|sh|zsh)\s+(?:[^;&|]*?\s)?(?:-e|--eval|-p|--print|-c|eval)(?=[\s=]|$)/u;
 const TASK_STATE = /\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u;
+// Reading task records inline (require/readFileSync/json.load) stays allowed; writing them is forgery.
+const WRITE_API = /\b(?:write(?:File)?(?:Sync)?|appendFile(?:Sync)?|createWriteStream|rename(?:Sync)?|unlink(?:Sync)?|rmSync|rmdirSync|truncate(?:Sync)?|copyFile(?:Sync)?|cpSync|write_text|write_bytes|json\.dump|shutil|os\.(?:remove|replace|rename)|open\s*\([^)]*,\s*["'][^"']*[wax+])|>{1,2}/u;
 // Executing the hook (via a JS runtime or directly in command position); reading/linting it is fine.
 const HOOK_EXEC = /(?:(?:^|[\s;&|(])(?:node|nodejs|bun|deno\s+run)\s+(?:-\S+\s+)*|(?:^|[;&|(])\s*(?:env\s+)?(?:\w+=\S*\s+)*)["']?[^\s;&|"']*harness\/hook\.mjs\b/u;
 
@@ -213,7 +215,7 @@ export function shellAction(command) {
   if (/\b(?:rm|git\s+rm)\b[^;&]*\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u.test(command)) return action("delete_unverified_evidence", "Delete durable task/recovery evidence without verified preservation");
   // Host hook events attest a human's native permission; an agent replaying them forges it.
   if (HOOK_EXEC.test(command)) return action("fabricate_evidence", "Forge a host hook event");
-  if (INLINE_CODE.test(command) && TASK_STATE.test(command)) return action("fabricate_evidence", "Write task evidence/consent state through an arbitrary program");
+  if (INLINE_CODE.test(command) && TASK_STATE.test(command) && WRITE_API.test(command)) return action("fabricate_evidence", "Write task evidence/consent state through an arbitrary program");
   if (new RegExp(`${HARNESS_CLI}\\s+review\\s+record\\b`, "u").test(command)) {
     // --mode defaults to human. The agent is never the human; reviewer output still needs a human to vouch for it.
     if (/--mode[=\s]+["']?fresh_session\b/u.test(command)) return action("attest_review", "Record a review verdict from reviewer output");
