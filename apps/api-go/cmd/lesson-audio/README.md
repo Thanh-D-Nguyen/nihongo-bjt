@@ -5,8 +5,14 @@ This is the official producer of the ElevenLabs clips that the API serves from
 
 | kind | used by | file name (API lookup) | text sent to TTS | default voice |
 |---|---|---|---|---|
-| `lesson-sentence` | lesson `examples[].japanese`, `activities[].audioScript` (`GET /api/levels/lessons/{slug}`) | `ttsaudio.LessonSentenceFilename(source)` = `sha256("kokoro-jf_alpha-v1\0lesson-sentence\0" + CleanLessonText(source))` | `CleanLessonText(source)` | examples: Misaki `WA0wu3TfzoIurycrEuhD`; activities: Shinya `g9Qq79KlHjY1vKHB58DR` |
-| `word` | level vocabulary and lexeme cards (`WordURL`) | `ttsaudio.KokoroWordFilename(headword, reading)` | `ttsaudio.SpokenWord` (the kana reading) | Misaki |
+| `lesson-sentence` | lesson `dialogue[].japanese` (pilot lessons), `examples[].japanese`, `activities[].audioScript` (`GET /api/levels/lessons/{slug}`) | `ttsaudio.LessonSentenceFilename(source)` = `sha256("kokoro-jf_alpha-v1\0lesson-sentence\0" + CleanLessonText(source))` | `CleanLessonText(source)` | dialogue: by character, `voice: "female"` Misaki, `"male"` Shinya (`--voice-female`/`--voice-male`); examples: Misaki `WA0wu3TfzoIurycrEuhD`; activities: Shinya `g9Qq79KlHjY1vKHB58DR` |
+| `word` | level vocabulary, lexeme cards and lesson `vocabulary[]` (`WordURL(japanese, reading)`) | `ttsaudio.KokoroWordFilename(headword, reading)` | `ttsaudio.SpokenWord` (the kana reading) | Misaki |
+
+A lesson sentence used both as a dialogue turn and elsewhere is planned once:
+the first use (dialogue rows come first) keeps its voice. Lesson vocabulary is
+not planned from lessons; it resolves the level vocabulary word clips, so a
+lesson word outside the level's JLPT list stays on browser speech until its
+word clip is produced.
 
 The command calls the same Go functions as the handlers, so a produced file is
 always the one the API looks up. The voice does not affect the file name.

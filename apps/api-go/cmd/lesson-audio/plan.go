@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -18,8 +19,8 @@ import (
 
 // Default ElevenLabs voices (approved by the coordinator).
 const (
-	VoiceMisaki = "WA0wu3TfzoIurycrEuhD" // female: vocabulary and example sentences
-	VoiceShinya = "g9Qq79KlHjY1vKHB58DR" // male: activity scripts (dialogue/listening)
+	VoiceMisaki = "WA0wu3TfzoIurycrEuhD" // female: vocabulary, example sentences, female dialogue turns
+	VoiceShinya = "g9Qq79KlHjY1vKHB58DR" // male: activity scripts (listening), male dialogue turns
 )
 
 const kindWord = "word"
@@ -62,7 +63,23 @@ type Rows struct {
 	Vocabulary []VocabRow  `json:"vocabulary"`
 }
 
-type Voices struct{ Word, Example, Activity string }
+// Voices picks the ElevenLabs voice per clip kind. Female and Male voice the
+// characters of a pilot dialogue (dialogue[].voice); empty means Misaki and
+// Shinya.
+type Voices struct{ Word, Example, Activity, Female, Male string }
+
+// dialogueVoice is the voice of a dialogue turn by its character: female turns
+// Misaki, male turns Shinya (or the configured override). A turn without a
+// known voice falls back to the example voice.
+func (v Voices) dialogueVoice(turn string) string {
+	switch turn {
+	case "female":
+		return cmp.Or(v.Female, VoiceMisaki)
+	case "male":
+		return cmp.Or(v.Male, VoiceShinya)
+	}
+	return v.Example
+}
 
 // BuildPlan lists every clip, deduplicated by file name (first use keeps its
 // voice; later uses are appended to Sources), in input order.
@@ -85,8 +102,11 @@ func BuildPlan(rows Rows, voices Voices) ([]Entry, error) {
 		}
 		for _, clip := range clips {
 			voice := voices.Example
-			if clip.Field == "activities" {
+			switch clip.Field {
+			case "activities":
 				voice = voices.Activity
+			case "dialogue":
+				voice = voices.dialogueVoice(clip.Voice)
 			}
 			add(Entry{Kind: ttsaudio.LessonSentenceKind, Filename: clip.Filename, Text: clip.Text, Voice: voice},
 				fmt.Sprintf("%s/%s/%s[%d]", lesson.Level, lesson.Slug, clip.Field, clip.Index))
@@ -115,6 +135,8 @@ func runPlan(ctx context.Context, args []string, env func(string) string) error 
 	fs.StringVar(&voices.Word, "voice-word", VoiceMisaki, "ElevenLabs voice for vocabulary")
 	fs.StringVar(&voices.Example, "voice-example", VoiceMisaki, "ElevenLabs voice for lesson examples")
 	fs.StringVar(&voices.Activity, "voice-activity", VoiceShinya, "ElevenLabs voice for activity scripts")
+	fs.StringVar(&voices.Female, "voice-female", VoiceMisaki, "ElevenLabs voice for female dialogue turns")
+	fs.StringVar(&voices.Male, "voice-male", VoiceShinya, "ElevenLabs voice for male dialogue turns")
 	if err := fs.Parse(args); err != nil {
 		return err
 	}

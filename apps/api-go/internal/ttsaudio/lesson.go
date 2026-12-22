@@ -86,15 +86,20 @@ func LessonSentenceFilename(source string) string {
 
 // LessonClip is one audio-bearing row of a lesson's content.
 type LessonClip struct {
-	Field    string // "examples" or "activities"
+	Field    string // "dialogue", "examples" or "activities"
 	Index    int
 	Source   string // raw japanese / audioScript
 	Text     string // CleanLessonText(Source): what is synthesized
 	Filename string // KokoroFilename(LessonSentenceKind, Text)
+	// Voice is the character voice of a dialogue turn ("female" or "male"),
+	// "" for examples and activities. It does not affect the file name.
+	Voice string
 }
 
 // lessonAudioFields maps a lesson content array to the field holding its text.
+// dialogue[] (pilot lessons, WEB-648) is resolved exactly like examples.
 var lessonAudioFields = []struct{ field, key string }{
+	{"dialogue", "japanese"},
 	{"examples", "japanese"},
 	{"activities", "audioScript"},
 }
@@ -137,19 +142,25 @@ func LessonClips(raw json.RawMessage) ([]LessonClip, error) {
 		return nil, err
 	}
 	var clips []LessonClip
-	visitLessonRows(content, func(field string, index int, _ map[string]any, source string) {
+	visitLessonRows(content, func(field string, index int, item map[string]any, source string) {
 		text := CleanLessonText(source)
 		if text == "" {
 			return
 		}
-		clips = append(clips, LessonClip{Field: field, Index: index, Source: source, Text: text, Filename: KokoroFilename(LessonSentenceKind, text)})
+		clip := LessonClip{Field: field, Index: index, Source: source, Text: text, Filename: KokoroFilename(LessonSentenceKind, text)}
+		if field == "dialogue" {
+			clip.Voice, _ = item["voice"].(string)
+		}
+		clips = append(clips, clip)
 	})
 	return clips, nil
 }
 
-// RewriteLessonAudio sets audioUrl on every example and activity: a hosted
-// cleaned clip first, else a stored recording the seed contract accepts as
-// generated, else null (clients fall back to on-device speech).
+// RewriteLessonAudio sets audioUrl on every dialogue turn, example and
+// activity: a hosted cleaned clip first, else a stored recording the seed
+// contract accepts as generated, else null (clients fall back to on-device
+// speech). Lesson vocabulary gets the hosted word clip (Resolver.WordURL), else
+// null.
 func RewriteLessonAudio(raw json.RawMessage, audio Resolver) (json.RawMessage, error) {
 	if len(raw) == 0 {
 		return raw, nil
@@ -176,7 +187,32 @@ func RewriteLessonAudio(raw json.RawMessage, audio Resolver) (json.RawMessage, e
 			item["audioUrl"] = legacy
 		}
 	})
+	rewriteLessonVocabularyAudio(content, audio)
 	return json.Marshal(content)
+}
+
+// rewriteLessonVocabularyAudio sets vocabulary[].audioUrl to the hosted word
+// clip of (japanese, reading), the same file the level vocabulary serves.
+func rewriteLessonVocabularyAudio(content map[string]any, audio Resolver) {
+	rows, _ := content["vocabulary"].([]any)
+	for _, row := range rows {
+		item, ok := row.(map[string]any)
+		if !ok {
+			continue
+		}
+		item["audioUrl"] = nil
+		headword, _ := item["japanese"].(string)
+		if strings.TrimSpace(headword) == "" {
+			continue
+		}
+		var reading *string
+		if value, ok := item["reading"].(string); ok {
+			reading = &value
+		}
+		if url := audio.WordURL(headword, reading); url != nil {
+			item["audioUrl"] = *url
+		}
+	}
 }
 
 // legacyLessonAudioURL returns a stored recording URL that the seed contract
