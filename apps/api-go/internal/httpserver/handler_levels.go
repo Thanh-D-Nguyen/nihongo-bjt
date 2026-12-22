@@ -239,6 +239,7 @@ type levelKanjiCard struct {
 	Character       string          `json:"character"`
 	MeaningVi       *string         `json:"meaningVi"`
 	GlossVi         *string         `json:"glossVi"`
+	GlossSource     *string         `json:"glossSource"` // "gloss" | "han_viet" | null
 	Onyomi          *string         `json:"onyomi"`
 	Kunyomi         *string         `json:"kunyomi"`
 	Level           int             `json:"level"`
@@ -331,14 +332,9 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				var glossVi *string
 				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &glossVi, &card.Onyomi, &card.Kunyomi,
 					&card.Level, &imagePath, &card.Tip, &card.StrokeCount, &card.Components, &card.Examples)
-				// Report #59: the Vietnamese meaning when the kanji has one, else its Hán Việt reading.
-				card.GlossVi = card.MeaningVi
-				if glossVi != nil && strings.TrimSpace(*glossVi) != "" {
-					card.GlossVi = glossVi
-				}
 				card.AudioURL = audio.KokoroURL("kanji", card.Character)
 				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
-				card.IllustrationAlt = kanjiAlt(card.IllustrationURL, card.Character, card.GlossVi)
+				setKanjiCardGloss(&card, glossVi)
 				item = card
 			} else {
 				var raw json.RawMessage
@@ -450,4 +446,34 @@ func japaneseFurigana(ctx context.Context, db *pgxpool.Pool, texts []string) ([]
 		}
 	}
 	return result, nil
+}
+
+// setKanjiCardGloss fills the card's meaning fields. glossVi keeps the
+// report #59 compatibility fallback (real gloss, else the Hán Việt reading);
+// glossSource tells clients which one it is so the reading is never shown or
+// announced as a meaning. The alt text only uses the real gloss.
+func setKanjiCardGloss(card *levelKanjiCard, glossVi *string) {
+	gloss := realKanjiGloss(glossVi)
+	card.GlossVi, card.GlossSource = nil, nil
+	if gloss != nil {
+		source := "gloss"
+		card.GlossVi, card.GlossSource = gloss, &source
+	} else if hanViet := realKanjiGloss(card.MeaningVi); hanViet != nil {
+		source := "han_viet"
+		card.GlossVi, card.GlossSource = hanViet, &source
+	}
+	card.IllustrationAlt = kanjiAlt(card.IllustrationURL, card.Character, gloss)
+}
+
+// realKanjiGloss trims a stored meaning and treats blank values (including
+// ideographic spaces) as missing.
+func realKanjiGloss(gloss *string) *string {
+	if gloss == nil {
+		return nil
+	}
+	trimmed := strings.TrimSpace(*gloss)
+	if trimmed == "" {
+		return nil
+	}
+	return &trimmed
 }

@@ -285,11 +285,35 @@ func lessonAudio(raw json.RawMessage, audio ttsaudio.Resolver) (json.RawMessage,
 				continue
 			}
 			source, _ := item[key].(string)
+			legacy := legacyLessonAudioURL(item)
 			item["audioUrl"] = nil
-			if cleaned := cleanLessonAudioText(source); cleaned != "" {
-				item["audioUrl"] = audio.KokoroURL("lesson-sentence", cleaned)
+			cleaned := cleanLessonAudioText(source)
+			if cleaned == "" {
+				continue
+			}
+			// Prefer a resolved local clip; otherwise keep a valid generated
+			// recording instead of silently downgrading it to browser TTS.
+			if url := audio.KokoroURL("lesson-sentence", cleaned); url != nil {
+				item["audioUrl"] = *url
+			} else if legacy != "" {
+				item["audioUrl"] = legacy
 			}
 		}
 	}
 	return json.Marshal(content)
+}
+
+// legacyLessonAudioURL returns a stored recording URL that the seed contract
+// accepts as generated audio: an HTTPS URL on a row whose audioAssetStatus is
+// "generated" (examples carry no status and keep any HTTPS URL they had).
+func legacyLessonAudioURL(item map[string]any) string {
+	url, _ := item["audioUrl"].(string)
+	url = strings.TrimSpace(url)
+	if !strings.HasPrefix(url, "https://") {
+		return ""
+	}
+	if status, present := item["audioAssetStatus"]; present && status != "generated" {
+		return ""
+	}
+	return url
 }

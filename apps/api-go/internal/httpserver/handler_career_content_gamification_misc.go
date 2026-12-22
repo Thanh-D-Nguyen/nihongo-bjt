@@ -247,10 +247,10 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 					continue
 				}
 				l.ImageURL = vocabImageURL(cfg, l.Headword, l.Reading)
-				l.ImageAlt = wordAlt(l.ImageURL, l.Headword, l.Reading, l.ShortMeaningVi)
 				l.AudioURL = ttsAudioResolver(cfg).WordURL(l.Headword, l.Reading)
 				// Asset URLs above are named from the stored reading; only the response is reordered.
 				l.Reading = commonReadingFirst(l.Reading, commonKana)
+				l.ImageAlt = wordAlt(l.ImageURL, l.Headword, l.Reading, l.ShortMeaningVi) // describes the displayed order
 				lexemes = append(lexemes, l)
 				if len(lexemes) == limit {
 					break
@@ -338,9 +338,9 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 		audio := ttsAudioResolver(cfg)
 		ld.AudioURL = audio.WordURL(ld.Headword, ld.Reading)
 		ld.ImageURL = vocabImageURL(cfg, ld.Headword, ld.Reading)
-		ld.ImageAlt = wordAlt(ld.ImageURL, ld.Headword, ld.Reading, ld.ShortMeaningVi)
 		// Asset URLs above are named from the stored reading; only the response is reordered.
 		ld.Reading = commonReadingFirst(ld.Reading, commonKanaFromPronunciation(ld.Pronunciation))
+		ld.ImageAlt = wordAlt(ld.ImageURL, ld.Headword, ld.Reading, ld.ShortMeaningVi) // describes the displayed order
 
 		const senseQ = `SELECT id::text, position, meaning_vi, part_of_speech FROM content.lexeme_sense
 			WHERE lexeme_id = $1 ORDER BY position ASC LIMIT 20`

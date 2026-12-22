@@ -510,13 +510,20 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 		if endpoint.path == "kanji" {
 			var cards []struct {
 				GlossVi         string `json:"glossVi"`
+				GlossSource     string `json:"glossSource"`
 				IllustrationURL string `json:"illustrationUrl"`
+				IllustrationAlt string `json:"illustrationAlt"`
 			}
 			if err := json.Unmarshal(rr.Body.Bytes(), &cards); err != nil || len(cards) != 1 {
 				t.Fatalf("GET %s decoded %v (%v), want one kanji card", req.URL, cards, err)
 			}
-			if cards[0].GlossVi != "kanji kiểm thử" || cards[0].IllustrationURL != "https://study.example/api/media/kanji-illustrations/u20000.webp" {
-				t.Errorf("GET %s card = %+v, want canonical gloss and hosted illustration", req.URL, cards[0])
+			// NOTE (review J5 R1 P1-3): meaning_vi is the Hán Việt reading. glossVi keeps
+			// the report #59 fallback for compatibility, but glossSource must say so and
+			// the alt text must not announce the reading as the kanji's meaning.
+			if cards[0].GlossVi != "kanji kiểm thử" || cards[0].GlossSource != "han_viet" ||
+				cards[0].IllustrationAlt != "Ảnh minh họa kanji "+kanjiChar ||
+				cards[0].IllustrationURL != "https://study.example/api/media/kanji-illustrations/u20000.webp" {
+				t.Errorf("GET %s card = %+v, want Hán Việt fallback flagged, gloss-free alt and hosted illustration", req.URL, cards[0])
 			}
 		}
 		for _, expected := range endpoint.nested {
@@ -545,12 +552,21 @@ func TestLevelReferenceTabsReturnCanonicalRowsWithSearchAndPagination(t *testing
 			t.Fatalf("GET %s with negative offset: expected 400, got %d: %s", endpoint.path, invalid.Code, invalid.Body.String())
 		}
 	}
-	if _, err := db.Exec(context.Background(), `UPDATE content.kanji SET image_path = NULL, meaning_vi = NULL WHERE id = $1`, kanjiID); err != nil {
+	if _, err := db.Exec(context.Background(), `UPDATE content.kanji SET gloss_vi = ' nghĩa thật ' WHERE id = $1`, kanjiID); err != nil {
+		t.Fatal(err)
+	}
+	withGloss := httptest.NewRecorder()
+	router.ServeHTTP(withGloss, httptest.NewRequest(http.MethodGet, "/api/levels/J1/kanji?q="+url.QueryEscape(kanjiChar), nil))
+	if body := withGloss.Body.String(); withGloss.Code != http.StatusOK || !strings.Contains(body, `"glossVi":"nghĩa thật","glossSource":"gloss"`) ||
+		!strings.Contains(body, `"illustrationAlt":"Ảnh minh họa kanji `+kanjiChar+` — nghĩa thật"`) {
+		t.Errorf("GET level kanji with a real gloss = %d %s, want trimmed gloss flagged as gloss in card and alt", withGloss.Code, body)
+	}
+	if _, err := db.Exec(context.Background(), `UPDATE content.kanji SET image_path = NULL, meaning_vi = NULL, gloss_vi = '　' WHERE id = $1`, kanjiID); err != nil {
 		t.Fatal(err)
 	}
 	withoutArt := httptest.NewRecorder()
 	router.ServeHTTP(withoutArt, httptest.NewRequest(http.MethodGet, "/api/levels/J1/kanji?q="+url.QueryEscape(kanjiChar), nil))
-	if withoutArt.Code != http.StatusOK || !strings.Contains(withoutArt.Body.String(), `"glossVi":null`) || strings.Contains(withoutArt.Body.String(), `"illustrationUrl"`) {
+	if withoutArt.Code != http.StatusOK || !strings.Contains(withoutArt.Body.String(), `"glossVi":null,"glossSource":null`) || strings.Contains(withoutArt.Body.String(), `"illustrationUrl"`) {
 		t.Errorf("GET level kanji without artwork or meaning = %d %s, want 200 with null gloss and omitted illustration URL", withoutArt.Code, withoutArt.Body.String())
 	}
 }

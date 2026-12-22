@@ -87,6 +87,7 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}
+			k.GlossVi = realKanjiGloss(k.GlossVi) // blank gloss is missing, never a meaning
 			k.IllustrationURL = resolveKanjiIllustrationURL(k.Character, imagePath, nil, baseURL)
 			k.IllustrationAlt = kanjiAlt(k.IllustrationURL, k.Character, k.GlossVi)
 			kanjis = append(kanjis, k)
@@ -174,6 +175,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			}
 			return
 		}
+		kd.GlossVi = realKanjiGloss(kd.GlossVi) // blank gloss is missing, never a meaning
 		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
 		kd.IllustrationAlt = kanjiAlt(kd.IllustrationURL, kd.Character, kd.GlossVi)
 		audio := ttsAudioResolver(cfg)
