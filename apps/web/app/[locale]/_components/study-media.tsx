@@ -42,6 +42,19 @@ export function StudyImage({
 
 let stopCurrent: (() => void) | undefined;
 
+/** Stop whatever clip or speech is playing and make `stop` the current playback. */
+export function claimPlayback(stop: () => void) {
+  const previous = stopCurrent;
+  stopCurrent = undefined;
+  if (previous && previous !== stop) previous();
+  stopCurrent = stop;
+}
+
+/** Forget `stop` once its playback ended on its own. */
+export function releasePlayback(stop: () => void) {
+  if (stopCurrent === stop) stopCurrent = undefined;
+}
+
 export function Listen({
   url,
   text,
@@ -68,15 +81,15 @@ export function Listen({
   );
   if (!url && !fallback) return null;
   function play() {
-    stopCurrent?.();
     setFailed(false);
     const audio = player.current;
     const stop = () => {
       if (audio) audio.pause();
       else cancelJapaneseSpeech();
-      stopCurrent = undefined;
+      releasePlayback(stop);
     };
-    owner.current = stopCurrent = stop;
+    claimPlayback(stop);
+    owner.current = stop;
     const error = () => {
       if (stopCurrent === stop) setFailed(true);
     };

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Listen } from "../../../../../_components/study-media";
+import { Listen, claimPlayback, releasePlayback } from "../../../../../_components/study-media";
 import { Production, Recall, Shadowing, type Example, type Word } from "./lesson-practice";
 import Link from "next/link";
 
@@ -1037,6 +1037,7 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
     }
     cancelJapaneseSpeechSynthesis();
     setIsPlaying(false);
+    releasePlayback(stop);
   }, []);
 
   useEffect(() => stop, [stop]);
@@ -1044,6 +1045,8 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
   const play = useCallback(() => {
     if (!activity.audioScript || isPlaying) return;
     setHasError(false);
+    // Shares the page-wide "one clip at a time" slot with every Listen button.
+    claimPlayback(stop);
     if (activity.audioUrl) {
       const audio = new Audio(activity.audioUrl);
       audioRef.current = audio;
@@ -1051,11 +1054,13 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
       audio.onended = () => {
         audioRef.current = null;
         setIsPlaying(false);
+        releasePlayback(stop);
       };
       audio.onerror = () => {
         audioRef.current = null;
         setIsPlaying(false);
         setHasError(true);
+        releasePlayback(stop);
       };
       void audio.play().catch(() => {
         setIsPlaying(false);
@@ -1065,13 +1070,17 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
     }
     speakJapaneseWithBrowserTts(activity.audioScript, {
       onStart: () => setIsPlaying(true),
-      onEnd: () => setIsPlaying(false),
+      onEnd: () => {
+        setIsPlaying(false);
+        releasePlayback(stop);
+      },
       onError: () => {
         setIsPlaying(false);
         setHasError(true);
+        releasePlayback(stop);
       }
     });
-  }, [activity, isPlaying]);
+  }, [activity, isPlaying, stop]);
 
   const generated = Boolean(activity.audioUrl);
   return (

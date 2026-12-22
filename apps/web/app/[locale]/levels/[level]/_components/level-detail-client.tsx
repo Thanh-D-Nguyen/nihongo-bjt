@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
@@ -89,10 +89,12 @@ export function LevelDetailClient({
   const [level, setLevel] = useState<LevelDef | null>(null);
   const [tab, setTab] = useState<Tab>("lessons");
   const [lessons, setLessons] = useState<LessonSummary[]>([]);
-  const [items, setItems] = useState<unknown[]>([]);
+  // Rows belong to the tab + query that requested them; a different key never renders them.
+  const [tabData, setTabData] = useState<{ key: string; items: unknown[] } | null>(null);
+  const [loadingKey, setLoadingKey] = useState<string | null>(null);
+  const requestSeq = useRef(0);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
-  const [tabLoading, setTabLoading] = useState(false);
   const [offset, setOffset] = useState(0);
   const [error, setError] = useState(false);
   const PAGE = 30;
@@ -120,25 +122,36 @@ export function LevelDetailClient({
   const loadTab = useCallback(
     async (t: Tab, q: string, off: number, append: boolean) => {
       if (t === "lessons") return;
-      setTabLoading(true);
+      const seq = ++requestSeq.current;
+      const key = tabKey(t, q);
+      setLoadingKey(key);
+      let rows: unknown[] = [];
       try {
         const params = new URLSearchParams({ limit: String(PAGE), offset: String(off) });
         if (q) params.set("q", q);
         const res = await learnerApiFetchOptional(`/api/levels/${code}/${t}?${params}`);
         if (res.ok) {
-          const data = await res.json();
-          setItems((prev) => (append ? [...prev, ...data] : data));
+          const data: unknown = await res.json();
+          if (Array.isArray(data)) rows = data;
         }
       } catch {
         /* non-critical */
-      } finally {
-        setTabLoading(false);
       }
+      // A newer tab, query or page request superseded this one: drop the late response.
+      if (seq !== requestSeq.current) return;
+      setTabData((prev) =>
+        append && prev?.key === key
+          ? { key, items: [...prev.items, ...rows] }
+          : { key, items: rows }
+      );
+      setLoadingKey(null);
     },
     [code]
   );
 
   useEffect(() => {
+    requestSeq.current += 1; // invalidate in-flight requests, including Load more pages
+    setLoadingKey(null);
     if (tab === "lessons") return;
     setOffset(0);
     const t = setTimeout(() => void loadTab(tab, query, 0, false), 300);
@@ -173,6 +186,10 @@ export function LevelDetailClient({
     );
   }
 
+  const currentKey = tabKey(tab, query);
+  const tabReady = tabData?.key === currentKey;
+  const items = tabReady ? tabData.items : [];
+  const tabLoading = loadingKey === currentKey;
   const tabs: { key: Tab; label: string }[] = [
     { key: "lessons", label: labels.tabLessons },
     { key: "vocabulary", label: labels.tabVocabulary },
@@ -229,7 +246,7 @@ export function LevelDetailClient({
             <div className="mt-4 flex flex-wrap gap-2">
               {primaryLesson ? (
                 <Link
-                  className="inline-flex items-center rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90"
+                  className="inline-flex min-h-11 items-center rounded-lg px-4 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90"
                   href={`/${locale}/levels/${code}/lessons/${primaryLesson.slug}`}
                   style={{ background: level.color }}
                 >
@@ -237,7 +254,7 @@ export function LevelDetailClient({
                 </Link>
               ) : null}
               <Link
-                className="inline-flex items-center rounded-lg bg-[#101827] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0F172A]"
+                className="inline-flex min-h-11 items-center rounded-lg bg-[#101827] px-4 py-2 text-xs font-bold text-white shadow-sm hover:bg-[#0F172A]"
                 href={`/${locale}/quiz`}
               >
                 {labels.practiceQuiz} →
@@ -298,7 +315,7 @@ export function LevelDetailClient({
               value={query}
             />
 
-            {tabLoading && items.length === 0 ? (
+            {!tabReady ? (
               <div className="space-y-2">
                 {[1, 2, 3].map((i) => (
                   <div className="h-14 animate-pulse rounded-xl bg-[#F3F4F6]" key={i} />
@@ -333,6 +350,10 @@ export function LevelDetailClient({
       </div>
     </div>
   );
+}
+
+function tabKey(tab: Tab, query: string) {
+  return `${tab}\u0000${query}`;
 }
 
 /* ── Lessons list ────────────────────────────── */
@@ -370,7 +391,7 @@ function LessonsList({
           <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#64748B]">
             {labels.tabLessons}
           </p>
-          <p className="mt-1 text-sm text-[#334155]">
+          <p className="mt-1 text-sm text-ink">
             {lessons.length} {labels.tabLessons.toLowerCase()} · {totalItems}{" "}
             {labels.itemsLabel ?? "items"}
           </p>
@@ -563,8 +584,10 @@ function KanjiGrid({ items, locale }: ListProps) {
     Media & {
       id: string;
       character: string;
-      glossVi?: string;
-      meaningVi?: string;
+      glossVi?: string | null;
+      /** "gloss" = real meaning; "han_viet" = glossVi is only the Hán Việt reading. */
+      glossSource?: "gloss" | "han_viet" | null;
+      meaningVi?: string | null;
       onyomi?: string;
       kunyomi?: string;
       tip?: string;
@@ -579,7 +602,13 @@ function KanjiGrid({ items, locale }: ListProps) {
             <strong className="block text-4xl" lang="ja">
               {r.character}
             </strong>
-            <span className="line-clamp-2 font-semibold">{r.glossVi ?? r.meaningVi}</span>
+            {r.glossSource === "gloss" && r.glossVi ? (
+              <span className="line-clamp-2 font-semibold">{r.glossVi}</span>
+            ) : r.meaningVi?.trim() ? (
+              <span className="line-clamp-2 text-sm text-muted">
+                {local(locale, "Hán Việt", "Sino-Vietnamese", "漢越音")} · {r.meaningVi.trim()}
+              </span>
+            ) : null}
             <span className="line-clamp-2 text-muted" lang="ja">
               {[r.onyomi, r.kunyomi]
                 .filter(Boolean)

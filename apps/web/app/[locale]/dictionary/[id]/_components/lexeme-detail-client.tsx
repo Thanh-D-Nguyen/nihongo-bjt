@@ -286,13 +286,13 @@ export function LexemeDetailClient({
       {/* Cross-links */}
       <nav className="mt-8 flex flex-wrap gap-2 border-t border-border pt-4">
         <Link
-          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
           href={`/${locale}/search?scope=kanji`}
         >
           {locale === "ja" ? "漢字 →" : "Kanji →"}
         </Link>
         <Link
-          className="inline-flex min-h-9 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
+          className="inline-flex min-h-11 items-center rounded-lg border border-border bg-surface px-3 py-1.5 text-xs font-medium text-muted transition-colors hover:border-accent/30 hover:text-ink"
           href={`/${locale}/search?scope=grammar`}
         >
           {locale === "ja" ? "文法 →" : locale === "en" ? "Grammar →" : "Ngữ pháp →"}
