@@ -30,6 +30,7 @@
     "packages/**/*.tsx",
     "scripts/**/*.ts",
     "playwright.config.ts",
+    "playwright.staging.config.ts",
     "vitest.config.ts",
     "prisma.config.ts",
     "eslint.config.mjs"
