@@ -7,6 +7,7 @@ import {
   validateTaxonomyCoverage
 } from "./curriculum-coverage-validator.js";
 import { validateDuplicates } from "./duplicate-validator.js";
+import { validatePilotContent } from "./pilot-content-validator.js";
 import { validateSchema } from "./schema-validator.js";
 
 function increment(map: Record<string, number>, key: string): void {
@@ -20,7 +21,8 @@ export function validateBjtLessons(units: ProductionLessonUnit[]): ValidationRep
     ...validateContentQuality(units),
     ...validateAnswerDistribution(units),
     ...validateDuplicates(units),
-    ...validateTaxonomyCoverage(units)
+    ...validateTaxonomyCoverage(units),
+    ...validatePilotContent(units)
   ];
   const errors = issues.filter((issue) => issue.severity === "error");
   const warnings = issues.filter((issue) => issue.severity === "warning");

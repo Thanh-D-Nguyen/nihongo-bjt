@@ -49,11 +49,41 @@ export interface VocabularySeed {
   japanese: string;
   reading: string;
   meaningVi: string;
+  /** Pilot lessons (WEB-648) only: a typical collocation and an example sentence. */
+  collocationJa?: string;
+  collocationVi?: string;
+  exampleJa?: string;
+  exampleVi?: string;
 }
 
 export interface GrammarSeed {
   pattern: string;
   explanationVi: string;
+  /** Pilot lessons (WEB-648) only: form, a confusable contrast and a Vietnamese learner pitfall. */
+  structureJa?: string;
+  contrastJa?: string;
+  contrastVi?: string;
+  pitfallVi?: string;
+}
+
+/** One turn of a pilot lesson dialogue (WEB-648). */
+export interface DialogueTurn {
+  speakerJa: string;
+  speakerVi: string;
+  /** Character voice: the audio producer picks Misaki (female) or Shinya (male). */
+  voice: "female" | "male";
+  japanese: string;
+  vietnamese: string;
+  /** Kana reading of the whole turn, for the furigana toggle. */
+  reading: string;
+}
+
+/** A pilot production task: a situation, the learner answers, then sees a model. */
+export interface ProductionTask {
+  promptJa: string;
+  promptVi: string;
+  modelJa: string;
+  modelVi: string;
 }
 
 export interface FocusSeed {
@@ -170,6 +200,10 @@ export interface LessonDocument {
   vietnameseLearnerPitfalls: string[];
   activities: LessonActivity[];
   summaryVi: string[];
+  /** Pilot lessons (WEB-648) only. */
+  dialogue?: DialogueTurn[];
+  /** Pilot lessons (WEB-648) only. */
+  productionTasks?: ProductionTask[];
   analytics: {
     recommendationTopics: string[];
     skillTags: string[];

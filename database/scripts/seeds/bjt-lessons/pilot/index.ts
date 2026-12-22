@@ -1,0 +1,78 @@
+import type {
+  DialogueTurn,
+  GrammarSeed,
+  LessonDocument,
+  ProductionTask,
+  VocabularySeed
+} from "../types.js";
+import { J1_PILOT } from "./j1.js";
+import { J2_PILOT } from "./j2.js";
+import { J3_PILOT } from "./j3.js";
+import { J4_PILOT } from "./j4.js";
+import { J5_PILOT } from "./j5.js";
+
+// WEB-648 pilot: five w01-l01 lessons get the new lesson standard (a real
+// two-person dialogue, enriched vocabulary and grammar, production tasks).
+// The enrichment is keyed by slug and merged into the generated document, so
+// every other lesson stays byte-identical. Content lives in one file per level
+// so it can be reviewed apart from this logic.
+
+export type VocabularyEnrichment = Required<
+  Pick<VocabularySeed, "collocationJa" | "collocationVi" | "exampleJa" | "exampleVi">
+>;
+export type GrammarEnrichment = Required<
+  Pick<GrammarSeed, "structureJa" | "contrastJa" | "contrastVi" | "pitfallVi">
+>;
+
+export interface PilotLesson {
+  dialogue: DialogueTurn[];
+  /** By the generated vocabulary item's japanese. */
+  vocabulary: Record<string, VocabularyEnrichment>;
+  /** By the generated grammar item's pattern. */
+  grammar: Record<string, GrammarEnrichment>;
+  productionTasks: ProductionTask[];
+}
+
+export const PILOT_LESSONS: Readonly<Record<string, PilotLesson>> = {
+  "j5-w01-l01": J5_PILOT,
+  "j4-w01-l01": J4_PILOT,
+  "j3-w01-l01": J3_PILOT,
+  "j2-w01-l01": J2_PILOT,
+  "j1-w01-l01": J1_PILOT
+};
+
+/** Extra study minutes: listening + shadowing the dialogue, and the two tasks. */
+function pilotMinutes(pilot: PilotLesson): number {
+  return Math.round(pilot.dialogue.length * 0.5 + pilot.productionTasks.length * 1.5);
+}
+
+/**
+ * Returns the document unchanged (same object) for a regular lesson, and the
+ * enriched pilot document otherwise. A pilot entry that names a word or a
+ * grammar point the lesson does not have is a build error, so the content
+ * cannot silently drift from the curriculum.
+ */
+export function applyPilotEnrichment(slug: string, document: LessonDocument): LessonDocument {
+  const pilot = PILOT_LESSONS[slug];
+  if (!pilot) return document;
+  const words = new Set(document.vocabulary.map((word) => word.japanese));
+  const patterns = new Set(document.grammar.map((item) => item.pattern));
+  const unknown = [
+    ...Object.keys(pilot.vocabulary).filter((key) => !words.has(key)),
+    ...Object.keys(pilot.grammar).filter((key) => !patterns.has(key))
+  ];
+  if (unknown.length)
+    throw new Error(`Pilot ${slug} enriches unknown items: ${unknown.join(", ")}`);
+  const { analytics, ...rest } = document;
+  return {
+    ...rest,
+    vocabulary: document.vocabulary.map((word) => ({
+      ...word,
+      ...pilot.vocabulary[word.japanese]
+    })),
+    grammar: document.grammar.map((item) => ({ ...item, ...pilot.grammar[item.pattern] })),
+    dialogue: pilot.dialogue,
+    productionTasks: pilot.productionTasks,
+    analytics: { ...analytics, expectedMinutes: analytics.expectedMinutes + pilotMinutes(pilot) }
+  };
+}

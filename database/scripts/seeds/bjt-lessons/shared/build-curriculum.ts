@@ -9,6 +9,7 @@ import {
 } from "./constants.js";
 import { answerKeyAt, placeCorrectOption, previousSeedKey, rotate } from "./helpers.js";
 import { stableContentHash, stableUuid } from "./id-factory.js";
+import { applyPilotEnrichment } from "../pilot/index.js";
 import {
   BLANK,
   casualForm,
@@ -1162,12 +1163,11 @@ export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLesso
       const unitType = unitTypeAt(unitOrder);
       const seedKey = `bjt-lessons:v1:${blueprint.level}:w${String(week.week).padStart(2, "0")}:u${unitOrder}`;
       const title = titleFor(week, unitOrder, unitType);
-      const lessonContent = buildDocument(
-        blueprint,
-        week,
-        unitOrder,
-        unitType,
-        weekPlan[offset] ?? []
+      const slug = slugFor(blueprint, week.week, unitOrder, unitType);
+      // Regular lessons get the generated document back unchanged (WEB-648).
+      const lessonContent = applyPilotEnrichment(
+        slug,
+        buildDocument(blueprint, week, unitOrder, unitType, weekPlan[offset] ?? [])
       );
       const estimatedDurationMin = lessonContent.analytics.expectedMinutes;
       const base = {
@@ -1178,7 +1178,7 @@ export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLesso
         unitType,
         unitOrder,
         sortOrder: (week.week - 1) * UNITS_PER_WEEK + unitOrder,
-        slug: slugFor(blueprint, week.week, unitOrder, unitType),
+        slug,
         titleVi: title.vi,
         titleJa: title.ja,
         descriptionVi: `${week.scenarioVi} Trọng tâm là ${unitType === "lesson" ? `“${clause(week.focuses[unitOrder - 1]?.meaningVi ?? "")}”` : `tổng hợp chủ đề “${week.themeVi}”`}.`,

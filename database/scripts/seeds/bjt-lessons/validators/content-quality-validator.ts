@@ -1,7 +1,7 @@
 import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
 
 const FORBIDDEN = [/\bTODO\b/i, /\bTBD\b/i, /placeholder/i, /sample content/i, /bài học số\s*\d+/i];
-const VIETNAMESE_DIACRITICS =
+export const VIETNAMESE_DIACRITICS =
   /[ăâđêôơưàáạảãằắặẳẵầấậẩẫèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹĂÂĐÊÔƠƯÀÁẠẢÃẰẮẶẲẴẦẤẬẨẪÈÉẸẺẼỀẾỆỂỄÌÍỊỈĨÒÓỌỎÕỒỐỘỔỖỜỚỢỞỠÙÚỤỦŨỪỨỰỬỮỲÝỴỶỸ]/u;
 
 function visitStrings(
