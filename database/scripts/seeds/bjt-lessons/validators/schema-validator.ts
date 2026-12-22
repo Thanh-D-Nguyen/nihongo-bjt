@@ -1,5 +1,22 @@
 import { ACTIVITY_TYPES, ANSWER_KEYS, BJT_LEVELS, STIMULUS_TYPES, UNIT_TYPES } from "../types.js";
-import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
+import type { LessonActivity, ProductionLessonUnit, ValidationIssue } from "../types.js";
+
+// Only guard fields dereferenced by the curriculum checks. Report semantic
+// issues (answer, option count, audio provenance, etc.) in their own validators.
+export function canTraverseActivity(row: LessonActivity): boolean {
+  return (
+    row !== null &&
+    typeof row === "object" &&
+    !Array.isArray(row) &&
+    typeof row.explanationJa === "string" &&
+    typeof row.explanationVi === "string" &&
+    (row.audioUrl == null || typeof row.audioUrl === "string") &&
+    Array.isArray(row.options) &&
+    row.options.every(
+      (option) => typeof option?.text === "string" && typeof option.rationaleVi === "string"
+    )
+  );
+}
 
 export function validateSchema(units: ProductionLessonUnit[]): ValidationIssue[] {
   const issues: ValidationIssue[] = [];

@@ -71,6 +71,11 @@ type Rows struct {
 // Shinya.
 type Voices struct{ Word, Example, Activity, Female, Male string }
 
+func (v *Voices) dialogueFlags(fs *flag.FlagSet) {
+	fs.StringVar(&v.Female, "voice-female", VoiceMisaki, "ElevenLabs voice for female dialogue turns")
+	fs.StringVar(&v.Male, "voice-male", VoiceShinya, "ElevenLabs voice for male dialogue turns")
+}
+
 // dialogueVoice is the voice of a dialogue turn by its character: female turns
 // Misaki, male turns Shinya (or the configured override). A turn without a
 // known voice falls back to the example voice.
@@ -140,8 +145,7 @@ func runPlan(ctx context.Context, args []string, env func(string) string) error 
 	fs.StringVar(&voices.Word, "voice-word", VoiceMisaki, "ElevenLabs voice for vocabulary")
 	fs.StringVar(&voices.Example, "voice-example", VoiceMisaki, "ElevenLabs voice for lesson examples")
 	fs.StringVar(&voices.Activity, "voice-activity", VoiceShinya, "ElevenLabs voice for activity scripts")
-	fs.StringVar(&voices.Female, "voice-female", VoiceMisaki, "ElevenLabs voice for female dialogue turns")
-	fs.StringVar(&voices.Male, "voice-male", VoiceShinya, "ElevenLabs voice for male dialogue turns")
+	voices.dialogueFlags(fs)
 	if err := fs.Parse(args); err != nil {
 		return err
 	}

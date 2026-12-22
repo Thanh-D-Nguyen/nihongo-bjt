@@ -51,6 +51,42 @@ describe("pilot content validation", () => {
     );
   });
 
+  it.each([
+    ["3です。", "さんです。", "です。"],
+    ["3つあります。", "みっつあります。", "つあります。"],
+    ["２人です。", "ふたりです。", "にんです。"],
+    ["資料は3枚です。", "しりょうはさんまいです。", "しりょうはまいです。"],
+    ["会議は15時です。", "かいぎはじゅうごじです。", "かいぎはじです。"],
+    ["会議は15時です。", "かいぎはじゅうごじです。", "かいぎはごじです。"],
+    ["09時05分です。", "くじごふんです。", "くじふんです。"],
+    ["4時30分です。", "よじさんじゅっぷんです。", "よじぷんです。"],
+    ["合計は800円です。", "ごうけいははっぴゃくえんです。", "ごうけいはえんです。"]
+  ])("requires the complete numeric reading of %s (case %#)", (japanese, complete, partial) => {
+    expect(codes(changeTurn({ japanese, reading: complete }))).not.toContain(
+      "PILOT_DIALOGUE_READING"
+    );
+    expect(codes(changeTurn({ japanese, reading: partial }))).toContain("PILOT_DIALOGUE_READING");
+  });
+
+  it.each([null, false, 42, "invalid", [], {}, { options: [null] }])(
+    "reports a malformed activity without losing valid rows (case %#)",
+    (value) => {
+      const activities = lesson.activities.map((row, i) => (i === 1 ? value : row));
+      const broken = { ...pilot, lessonContent: { ...lesson, activities } } as ProductionLessonUnit;
+      const validate = () => validateBjtLessons([broken]);
+      expect(validate).not.toThrow();
+      const report = validate();
+      expect(report.errors).toContainEqual({
+        severity: "error",
+        code: "INVALID_ACTIVITY",
+        message: expect.stringContaining("activities[1]"),
+        level: pilot.levelCode,
+        seedKey: pilot.seedKey
+      });
+      expect(report.levels[pilot.levelCode]?.exerciseCount).toBe(activities.length - 1);
+    }
+  );
+
   it("still checks partial enrichment on a regular lesson", () => {
     const plain = unit("j5-w01-l02");
     const vocabulary = plain.lessonContent.vocabulary.map((word) => ({

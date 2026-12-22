@@ -38,6 +38,75 @@ function isVietnamese(value: unknown): value is string {
   return typeof value === "string" && /\p{Script=Latin}{2,}/u.test(value.normalize());
 }
 
+const DIGITS = ["ぜろ", "いち", "に", "さん", "よん", "ご", "ろく", "なな", "はち", "きゅう"];
+const OBJECTS = [
+  "",
+  "ひとつ",
+  "ふたつ",
+  "みっつ",
+  "よっつ",
+  "いつつ",
+  "むっつ",
+  "ななつ",
+  "やっつ",
+  "ここのつ"
+];
+
+function cardinal(n: number): string {
+  if (n < 10) return DIGITS[n]!;
+  const place = n >= 10000 ? 10000 : n >= 1000 ? 1000 : n >= 100 ? 100 : 10;
+  const count = Math.floor(n / place);
+  const unit =
+    place === 10000 ? "まん" : place === 1000 ? "せん" : place === 100 ? "ひゃく" : "じゅう";
+  const irregular: Record<number, string> = {
+    300: "さんびゃく",
+    600: "ろっぴゃく",
+    800: "はっぴゃく",
+    3000: "さんぜん",
+    8000: "はっせん"
+  };
+  const prefix = count === 1 && place !== 10000 ? "" : cardinal(count);
+  const head = irregular[count * place] ?? prefix + unit;
+  return head + (n % place ? cardinal(n % place) : "");
+}
+
+// Expand the number and its counter together before matching literal kana.
+// Longer numbers and identifiers with leading zeros are read digit by digit.
+function spokenNumber(_: string, digits: string, counter: string): string {
+  if (digits.length > 8 || (!counter && /^0./.test(digits)))
+    return Array.from(digits, (d) => DIGITS[Number(d)]).join("") + counter;
+  const n = Number(digits);
+  const base = cardinal(n);
+  switch (counter) {
+    case "つ":
+      return OBJECTS[n] || base + "つ";
+    case "人":
+      return n === 1 ? "ひとり" : n === 2 ? "ふたり" : base.replace(/よん$/, "よ") + "にん";
+    case "時":
+      return (
+        base
+          .replace(/よん$/, "よ")
+          .replace(/なな$/, "しち")
+          .replace(/きゅう$/, "く") + "じ"
+      );
+    case "分": {
+      const stem = base
+        .replace(/いち$/, "いっ")
+        .replace(/ろく$/, "ろっ")
+        .replace(/はち$/, "はっ")
+        .replace(/じゅう$/, "じゅっ")
+        .replace(/く$/, "っ");
+      return stem + (/[っん]$/.test(stem) ? "ぷん" : "ふん");
+    }
+    case "枚":
+      return base + "まい";
+    case "円":
+      return base + "えん";
+    default:
+      return base;
+  }
+}
+
 // Check the literal kana runs in order, anchored at both ends. Every intervening
 // kanji group needs a reading. This does not decide how to pronounce a kanji.
 function hasWholeReading(source: unknown, reading: unknown): boolean {
@@ -45,7 +114,10 @@ function hasWholeReading(source: unknown, reading: unknown): boolean {
   const normalized = reading.normalize();
   if (!KANA.test(normalized) || /[^ぁ-ゖァ-ヺー\p{P}\s]/u.test(normalized)) return false;
   const kana = normalized.replace(/[\p{P}\s]/gu, "");
-  const script = source.normalize().replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
+  const script = source
+    .normalize("NFKC")
+    .replace(/(\d+)([つ人時分枚円]?)/gu, spokenNumber)
+    .replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
   const parts = script.split(/[\p{Script=Han}々]+/u);
   const prefix = parts[0]!;
   if (parts.length === 1) return kana === prefix;

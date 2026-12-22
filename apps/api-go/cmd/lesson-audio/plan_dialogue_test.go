@@ -1,7 +1,12 @@
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"io"
+	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
@@ -92,6 +97,59 @@ func TestPlanDialogueTurnDoesNotBorrowAnExampleVoice(t *testing.T) {
 	}
 	if err := verifyEntry(withCharacter(t, turn, "")); err == nil {
 		t.Errorf("verifyEntry accepted a dialogue entry without a character")
+	}
+}
+
+func TestGenerateRejectsMismatchedDialogueVoice(t *testing.T) {
+	rows := Rows{Lessons: []LessonRow{{LessonContent: json.RawMessage(
+		`{"dialogue":[{"voice":"male","japanese":"こちらこそ、よろしくお願いします。"}]}`,
+	)}}}
+	plan, err := BuildPlan(rows, defaultVoices())
+	if err != nil || len(plan) != 1 {
+		t.Fatalf("BuildPlan(male) = %+v, %v, want one entry", plan, err)
+	}
+	turn := plan[0]
+	turn.Voice = VoiceMisaki
+	g := Generator{Stage: t.TempDir(), Log: io.Discard, Synth: synthFunc(func(_ context.Context, voice, text string) ([]byte, error) {
+		t.Fatalf("Synthesize(%q, %q) called for mismatched male voice", voice, text)
+		return nil, nil
+	})}
+	if _, err := g.Run(context.Background(), []Entry{turn}); err == nil || !strings.Contains(err.Error(), "voice") {
+		t.Errorf("Generator.Run(%+v) error = %v, want voice mismatch", turn, err)
+	}
+}
+
+func TestGenerateUsesConfiguredDialogueVoices(t *testing.T) {
+	rows := Rows{Lessons: []LessonRow{{Level: "J5", LessonContent: json.RawMessage(
+		`{"dialogue":[{"voice":"male","japanese":"はい。"},{"voice":"female","japanese":"どうぞ。"}]}`,
+	)}}}
+	dir := t.TempDir()
+	source := filepath.Join(dir, "rows.json")
+	path := filepath.Join(dir, "plan.jsonl")
+	data, err := json.Marshal(rows)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(source, data, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	voices := []string{"--voice-male", "custom-m", "--voice-female", "custom-f"}
+	env := func(string) string { return "" }
+	planArgs := []string{"--level", "J5", "--from-json", source, "--out", path}
+	if err := runPlan(context.Background(), append(planArgs, voices...), env); err != nil {
+		t.Fatalf("runPlan(%v) = %v, want success", voices, err)
+	}
+	plan, err := readPlan(path)
+	if err != nil || len(plan) != 2 || plan[0].Voice != "custom-m" || plan[1].Voice != "custom-f" {
+		t.Fatalf("readPlan(%q) = %+v, %v, want custom-m and custom-f", path, plan, err)
+	}
+	args := []string{"--plan", path, "--out", dir, "--dry-run"}
+	if err := runGenerate(context.Background(), args, env); err == nil {
+		t.Error("runGenerate(custom plan, defaults) succeeded, want voice mismatch")
+	}
+	configured := append(args, voices...)
+	if err := runGenerate(context.Background(), configured, env); err != nil {
+		t.Errorf("runGenerate(%v) = %v, want success", configured, err)
 	}
 }
 

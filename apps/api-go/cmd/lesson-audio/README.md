@@ -14,9 +14,12 @@ example or activity recording of the same sentence (those may be in another
 voice), and the female and male turns of one sentence are two files. Existing
 `lesson-sentence` clips keep their names. A lesson sentence used more than once
 as an example or activity is planned once: the first use keeps its voice. The
-name binds the character (`female`/`male`), not the ElevenLabs voice id: after
-changing `--voice-female`/`--voice-male`, regenerate those clips without
-`--cache`. Lesson vocabulary is
+name binds the character (`female`/`male`) independently of the ElevenLabs voice ID.
+Supply the same `--voice-female` and `--voice-male` overrides to both `plan` and
+`generate`. Generation checks each dialogue entry against the configured voice
+before cache lookup or synthesis, including during `--dry-run`. After changing
+voices, regenerate those clips in a fresh `--out` directory without `--cache`.
+Lesson vocabulary is
 not planned from lessons; it resolves the level vocabulary word clips, so a
 lesson word outside the level's JLPT list stays on browser speech until its
 word clip is produced.

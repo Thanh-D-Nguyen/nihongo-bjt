@@ -136,6 +136,7 @@ type GenerateResult struct {
 // Generator synthesizes missing plan entries into Stage.
 type Generator struct {
 	Stage     string
+	Voices    Voices
 	CacheDirs []string // already hosted clips (e.g. a mirror of tts-audio): never regenerated
 	Synth     Synthesizer
 	Normalize Normalizer
@@ -149,9 +150,14 @@ func validClip(path string) bool {
 	return err == nil && len(data) >= ttsaudio.MinBytes && len(data) <= ttsaudio.MaxServeBytes && ttsaudio.LooksLikeMP3(data)
 }
 
-// verifyEntry rejects a plan line whose name does not match its text, so a
-// hand-edited plan cannot store a clip under another sentence's key.
+// verifyEntry checks a plan line against the default character voices.
 func verifyEntry(e Entry) error {
+	return verifyEntryWithVoices(e, Voices{})
+}
+
+// A dialogue filename identifies the character. Only the generator's own
+// configuration can establish which provider voice should speak that part.
+func verifyEntryWithVoices(e Entry, voices Voices) error {
 	if !ttsaudio.IsValidFilename(e.Filename) {
 		return fmt.Errorf("invalid filename %q", e.Filename)
 	}
@@ -166,6 +172,9 @@ func verifyEntry(e Entry) error {
 		}
 		if want := ttsaudio.KokoroFilename(ttsaudio.LessonDialogueKind, e.Character, e.Text); want != e.Filename {
 			return fmt.Errorf("%s does not match its character and text (want %s)", e.Filename, want)
+		}
+		if want := voices.dialogueVoice(e.Character); e.Voice != want {
+			return fmt.Errorf("%s: voice %q does not match --voice-%s %q", e.Filename, e.Voice, e.Character, want)
 		}
 	case kindWord:
 		if want := ttsaudio.KokoroWordFilename(e.Headword, e.Reading); want != e.Filename {
@@ -227,7 +236,7 @@ func (g Generator) Run(ctx context.Context, plan []Entry) (GenerateResult, error
 		return writeAtomic(manifestPath, append(data, '\n'))
 	}
 	for _, e := range plan {
-		if err := verifyEntry(e); err != nil {
+		if err := verifyEntryWithVoices(e, g.Voices); err != nil {
 			return result, err
 		}
 		if hosted := g.hosted(e.Filename); hosted {
@@ -325,6 +334,8 @@ func runGenerate(ctx context.Context, args []string, env func(string) string) er
 	apiBase := fs.String("api-base", defaultAPIBase, "ElevenLabs API origin")
 	ffmpeg := fs.String("ffmpeg", "ffmpeg", "ffmpeg binary (needs libmp3lame)")
 	dryRun := fs.Bool("dry-run", false, "list clips that would be generated; no API calls")
+	var voices Voices
+	voices.dialogueFlags(fs)
 	var caches multiFlag
 	fs.Var(&caches, "cache", "directory of already hosted clips to skip (repeatable)")
 	if err := fs.Parse(args); err != nil {
@@ -342,7 +353,7 @@ func runGenerate(ctx context.Context, args []string, env func(string) string) er
 		return errors.New("ELEVENLABS_API_KEY is not set")
 	}
 	g := Generator{
-		Stage: *stage, CacheDirs: caches, Model: *model, DryRun: *dryRun, Log: os.Stdout,
+		Stage: *stage, Voices: voices, CacheDirs: caches, Model: *model, DryRun: *dryRun, Log: os.Stdout,
 		Synth:     ElevenLabs{BaseURL: *apiBase, Key: key, Model: *model, Client: &http.Client{Timeout: 90 * time.Second}, Retries: 3},
 		Normalize: FFmpegLoudnorm(*ffmpeg),
 	}

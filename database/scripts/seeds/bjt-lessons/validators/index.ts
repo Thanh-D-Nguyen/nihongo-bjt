@@ -1,5 +1,10 @@
 import { BJT_LEVELS } from "../types.js";
-import type { LevelValidationSummary, ProductionLessonUnit, ValidationReport } from "../types.js";
+import type {
+  LevelValidationSummary,
+  ProductionLessonUnit,
+  ValidationIssue,
+  ValidationReport
+} from "../types.js";
 import { answerCountsFor, validateAnswerDistribution } from "./answer-distribution-validator.js";
 import { validateContentQuality } from "./content-quality-validator.js";
 import {
@@ -8,16 +13,32 @@ import {
 } from "./curriculum-coverage-validator.js";
 import { validateDuplicates } from "./duplicate-validator.js";
 import { hasLessonDocument, validatePilotContent } from "./pilot-content-validator.js";
-import { validateSchema } from "./schema-validator.js";
+import { canTraverseActivity, validateSchema } from "./schema-validator.js";
 
 function increment(map: Record<string, number>, key: string): void {
   map[key] = (map[key] ?? 0) + 1;
 }
 
 export function validateBjtLessons(input: ProductionLessonUnit[]): ValidationReport {
-  // Report missing documents before running checks that traverse their fields.
-  const units = input.filter(hasLessonDocument);
+  // Keep original row indices in diagnostics and valid siblings in all summaries.
+  const malformed: ValidationIssue[] = [];
+  const units = input.filter(hasLessonDocument).map((unit) => {
+    const content = unit.lessonContent;
+    const activities = content.activities.filter((activity, index) => {
+      if (canTraverseActivity(activity)) return true;
+      malformed.push({
+        severity: "error",
+        code: "INVALID_ACTIVITY",
+        message: `activities[${index}] must be an activity object with explanations and options.`,
+        level: unit.levelCode,
+        seedKey: unit.seedKey
+      });
+      return false;
+    });
+    return { ...unit, lessonContent: { ...content, activities } };
+  });
   const issues = [
+    ...malformed,
     ...validateSchema(units),
     ...validateCurriculumCompleteness(units),
     ...validateContentQuality(units),
