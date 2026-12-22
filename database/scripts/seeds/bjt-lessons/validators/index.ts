@@ -7,14 +7,16 @@ import {
   validateTaxonomyCoverage
 } from "./curriculum-coverage-validator.js";
 import { validateDuplicates } from "./duplicate-validator.js";
-import { validatePilotContent } from "./pilot-content-validator.js";
+import { hasLessonDocument, validatePilotContent } from "./pilot-content-validator.js";
 import { validateSchema } from "./schema-validator.js";
 
 function increment(map: Record<string, number>, key: string): void {
   map[key] = (map[key] ?? 0) + 1;
 }
 
-export function validateBjtLessons(units: ProductionLessonUnit[]): ValidationReport {
+export function validateBjtLessons(input: ProductionLessonUnit[]): ValidationReport {
+  // Report missing documents before running checks that traverse their fields.
+  const units = input.filter(hasLessonDocument);
   const issues = [
     ...validateSchema(units),
     ...validateCurriculumCompleteness(units),
@@ -22,7 +24,7 @@ export function validateBjtLessons(units: ProductionLessonUnit[]): ValidationRep
     ...validateAnswerDistribution(units),
     ...validateDuplicates(units),
     ...validateTaxonomyCoverage(units),
-    ...validatePilotContent(units)
+    ...validatePilotContent(input)
   ];
   const errors = issues.filter((issue) => issue.severity === "error");
   const warnings = issues.filter((issue) => issue.severity === "warning");

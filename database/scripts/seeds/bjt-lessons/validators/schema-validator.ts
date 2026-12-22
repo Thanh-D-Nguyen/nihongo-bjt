@@ -91,14 +91,14 @@ export function validateSchema(units: ProductionLessonUnit[]): ValidationIssue[]
         message: "At least two learning objectives are required.",
         ...context
       });
-    if (unit.lessonContent.vocabulary.length < 6)
+    if (!Array.isArray(unit.lessonContent.vocabulary) || unit.lessonContent.vocabulary.length < 6)
       issues.push({
         severity: "error",
         code: "VOCABULARY_TOO_SMALL",
         message: "At least six vocabulary items are required.",
         ...context
       });
-    if (unit.lessonContent.grammar.length < 2)
+    if (!Array.isArray(unit.lessonContent.grammar) || unit.lessonContent.grammar.length < 2)
       issues.push({
         severity: "error",
         code: "GRAMMAR_TOO_SMALL",

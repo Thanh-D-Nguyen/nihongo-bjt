@@ -1,117 +1,183 @@
+import { PILOT_LESSONS } from "../pilot/index.js";
 import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
-// WEB-648 pilot lesson standard. The fields are optional, so a regular lesson
-// (no dialogue, no enrichment) is not checked here at all; a lesson that
-// carries any pilot field must carry the whole standard.
+const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"];
+const GRAMMAR_FIELDS = ["structureJa", "contrastJa", "contrastVi", "pitfallVi"];
+const PRODUCTION_FIELDS = ["promptJa", "promptVi", "modelJa", "modelVi"];
+const KANA = /[ぁ-ゖァ-ヺ]/u;
+const JAPANESE = /[ぁ-ゖァ-ヺ\p{Script=Han}]/u;
 
-const MIN_TURNS = 8;
-const MAX_TURNS = 12;
-const KANA_READING = /^[぀-ゟ゠-ヿ　-〿！-／：-？ ー・…]+$/u;
-const HAS_KANA = /[぀-ゟ゠-ヿ]/u;
-const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"] as const;
-const GRAMMAR_FIELDS = ["structureJa", "contrastJa", "contrastVi", "pitfallVi"] as const;
-const PRODUCTION_FIELDS = ["promptJa", "promptVi", "modelJa", "modelVi"] as const;
-const JAPANESE_FIELDS = new Set([
-  "collocationJa",
-  "exampleJa",
-  "structureJa",
-  "contrastJa",
-  "promptJa",
-  "modelJa"
-]);
+type ReportError = (code: string, message: string) => void;
 
-const filled = (value: unknown) => typeof value === "string" && value.trim().length > 0;
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
-function isPilot(unit: ProductionLessonUnit): boolean {
+// Other curriculum checks traverse these containers unconditionally.
+export function hasLessonDocument(unit: ProductionLessonUnit): boolean {
   const content = unit.lessonContent;
   return (
-    content.dialogue !== undefined ||
-    content.productionTasks !== undefined ||
-    content.vocabulary.some((word) => VOCABULARY_FIELDS.some((field) => field in word)) ||
-    content.grammar.some((item) => GRAMMAR_FIELDS.some((field) => field in item))
+    isRecord(content) &&
+    Array.isArray(content.learningObjectives) &&
+    Array.isArray(content.activities) &&
+    isRecord(content.workplaceScenario)
   );
+}
+
+function isJapanese(value: unknown): value is string {
+  return (
+    typeof value === "string" &&
+    JAPANESE.test(value) &&
+    !VIETNAMESE_DIACRITICS.test(value.normalize())
+  );
+}
+
+// Grammar tips can quote Japanese, but must also contain a Latin word.
+function isVietnamese(value: unknown): value is string {
+  return typeof value === "string" && /\p{Script=Latin}{2,}/u.test(value.normalize());
+}
+
+// Check the literal kana runs in order, anchored at both ends. Every intervening
+// kanji group needs a reading. This does not decide how to pronounce a kanji.
+function hasWholeReading(source: unknown, reading: unknown): boolean {
+  if (!isJapanese(source) || typeof reading !== "string") return false;
+  const normalized = reading.normalize();
+  if (!KANA.test(normalized) || /[^ぁ-ゖァ-ヺー\p{P}\s]/u.test(normalized)) return false;
+  const kana = normalized.replace(/[\p{P}\s]/gu, "");
+  const script = source.normalize().replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
+  const parts = script.split(/[\p{Script=Han}々]+/u);
+  const prefix = parts[0]!;
+  if (parts.length === 1) return kana === prefix;
+  // Allow contractions and compound readings, but not a token for a sentence.
+  if (kana.length < Math.ceil(script.length * 0.75) || !kana.startsWith(prefix)) return false;
+  let offset = prefix.length;
+  for (let i = 1; i < parts.length; i++) {
+    const part = parts[i]!;
+    const next =
+      i === parts.length - 1 ? kana.length - part.length : kana.indexOf(part, offset + 1);
+    if (next <= offset || !kana.startsWith(part, next) || !KANA.test(kana.slice(offset, next)))
+      return false;
+    offset = next + part.length;
+  }
+  return true;
+}
+
+function hasFields(rows: unknown, fields: string[]): boolean {
+  return (
+    Array.isArray(rows) && rows.some((row) => isRecord(row) && fields.some((field) => field in row))
+  );
+}
+
+function checkRows(
+  rows: unknown,
+  name: string,
+  count: number,
+  fields: string[],
+  code: string,
+  error: ReportError
+) {
+  if (!Array.isArray(rows) || rows.length !== count) {
+    error(code, `${name} must contain ${count} entries.`);
+    return;
+  }
+  for (const [index, row] of rows.entries()) {
+    if (!isRecord(row)) {
+      error(code, `${name}[${index}] must be an object.`);
+      continue;
+    }
+    for (const field of fields) {
+      const check = field.endsWith("Ja") ? isJapanese : isVietnamese;
+      if (!check(row[field]))
+        error(code, `${name}[${index}].${field} needs text in the indicated language.`);
+    }
+  }
+}
+
+function checkDialogue(rows: unknown, error: ReportError) {
+  if (!Array.isArray(rows) || rows.length < 8 || rows.length > 12)
+    error("PILOT_DIALOGUE_TURNS", "Pilot dialogue must contain 8–12 turns.");
+  if (!Array.isArray(rows)) return;
+
+  const speakers = new Map<string, { label: string; voice: string }>();
+  let previous: string | undefined;
+  for (const [index, turn] of rows.entries()) {
+    const where = `dialogue[${index}]`;
+    if (!isRecord(turn)) {
+      error("PILOT_DIALOGUE_TEXT", `${where} must be an object.`);
+      continue;
+    }
+    const { speakerJa, speakerVi, voice, japanese, vietnamese, reading } = turn;
+    if (!hasWholeReading(japanese, reading))
+      error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
+    if (
+      !isJapanese(japanese) ||
+      !isVietnamese(vietnamese) ||
+      !isJapanese(speakerJa) ||
+      !isVietnamese(speakerVi)
+    ) {
+      error(
+        "PILOT_DIALOGUE_TEXT",
+        `${where} needs Japanese and Vietnamese text and speaker labels.`
+      );
+      continue;
+    }
+    const known = speakers.get(speakerJa);
+    if (previous === speakerJa || (known && known.label !== speakerVi))
+      error("PILOT_DIALOGUE_SPEAKERS", `${where} repeats a speaker or changes their label.`);
+    previous = speakerJa;
+    if ((voice !== "female" && voice !== "male") || (known && known.voice !== voice)) {
+      error("PILOT_DIALOGUE_VOICES", `${where} has an invalid or inconsistent voice.`);
+      continue;
+    }
+    if (!known) speakers.set(speakerJa, { label: speakerVi, voice });
+  }
+  const cast = [...speakers.values()];
+  if (speakers.size !== 2 || new Set(cast.map((person) => person.label)).size !== 2)
+    error(
+      "PILOT_DIALOGUE_SPEAKERS",
+      "Pilot dialogue needs two distinct speakers in both languages."
+    );
+  if (new Set(cast.map((person) => person.voice)).size !== 2)
+    error("PILOT_DIALOGUE_VOICES", "Pilot dialogue needs one female and one male voice.");
 }
 
 export function validatePilotContent(units: ProductionLessonUnit[]): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
   for (const unit of units) {
-    if (!isPilot(unit)) continue;
-    const context = { level: unit.levelCode, seedKey: unit.seedKey } as const;
-    const error = (code: string, message: string) =>
-      issues.push({ severity: "error", code, message, ...context });
+    const error: ReportError = (code, message) =>
+      issues.push({
+        severity: "error",
+        code,
+        message,
+        level: unit.levelCode,
+        seedKey: unit.seedKey
+      });
     const content = unit.lessonContent;
-
-    const dialogue = content.dialogue ?? [];
-    if (dialogue.length < MIN_TURNS || dialogue.length > MAX_TURNS)
-      error("PILOT_DIALOGUE_TURNS", `Pilot dialogue has ${dialogue.length} turns (8–12 required).`);
-    const speakers = new Map<string, string>();
-    dialogue.forEach((turn, index) => {
-      const where = `dialogue[${index}]`;
-      if (![turn.speakerJa, turn.speakerVi, turn.japanese, turn.vietnamese].every(filled))
-        error(
-          "PILOT_DIALOGUE_TEXT",
-          `${where} needs speakerJa, speakerVi, japanese and vietnamese.`
-        );
-      if (VIETNAMESE_DIACRITICS.test(turn.japanese) || VIETNAMESE_DIACRITICS.test(turn.speakerJa))
-        error("PILOT_DIALOGUE_TEXT", `${where} has Vietnamese text in a Japanese field.`);
-      if (!filled(turn.reading) || !KANA_READING.test(turn.reading) || !HAS_KANA.test(turn.reading))
-        error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
-      if (turn.voice !== "female" && turn.voice !== "male")
-        error("PILOT_DIALOGUE_VOICES", `${where} voice must be female or male.`);
-      const known = speakers.get(turn.speakerJa);
-      if (known !== undefined && known !== turn.voice)
-        error("PILOT_DIALOGUE_VOICES", `${where} changes the voice of ${turn.speakerJa}.`);
-      speakers.set(turn.speakerJa, turn.voice);
-      if (index > 0 && dialogue[index - 1]?.speakerJa === turn.speakerJa)
-        error("PILOT_DIALOGUE_SPEAKERS", `${where} does not alternate speakers.`);
-    });
-    if (speakers.size !== 2)
-      error(
-        "PILOT_DIALOGUE_SPEAKERS",
-        `Pilot dialogue needs exactly two speakers, found ${speakers.size}.`
-      );
-    const voices = new Set(dialogue.map((turn) => turn.voice));
-    if (!voices.has("female") || !voices.has("male"))
-      error("PILOT_DIALOGUE_VOICES", "Pilot dialogue needs one female and one male voice.");
-
-    for (const word of content.vocabulary) {
-      if (!VOCABULARY_FIELDS.every((field) => filled(word[field])))
-        error(
-          "PILOT_VOCABULARY_ENRICHMENT",
-          `${word.japanese} needs collocation and example (Ja + Vi).`
-        );
-      for (const field of VOCABULARY_FIELDS)
-        if (JAPANESE_FIELDS.has(field) && VIETNAMESE_DIACRITICS.test(word[field] ?? ""))
-          error("PILOT_VOCABULARY_ENRICHMENT", `${word.japanese}.${field} has Vietnamese text.`);
+    if (!hasLessonDocument(unit)) {
+      error("PILOT_CONTENT", "Expected a lesson document.");
+      continue;
     }
-    for (const item of content.grammar) {
-      if (!GRAMMAR_FIELDS.every((field) => filled(item[field])))
-        error("PILOT_GRAMMAR_ENRICHMENT", `${item.pattern} needs structure, contrast and pitfall.`);
-      for (const field of GRAMMAR_FIELDS)
-        if (JAPANESE_FIELDS.has(field) && VIETNAMESE_DIACRITICS.test(item[field] ?? ""))
-          error("PILOT_GRAMMAR_ENRICHMENT", `${item.pattern}.${field} has Vietnamese text.`);
-    }
-
-    const tasks = content.productionTasks ?? [];
-    if (tasks.length !== 2)
-      error(
-        "PILOT_PRODUCTION_TASKS",
-        `Pilot lesson needs two production tasks, found ${tasks.length}.`
-      );
-    tasks.forEach((task, index) => {
-      if (!PRODUCTION_FIELDS.every((field) => filled(task[field])))
-        error(
-          "PILOT_PRODUCTION_TASKS",
-          `productionTasks[${index}] needs prompt and model (Ja + Vi).`
-        );
-      for (const field of PRODUCTION_FIELDS)
-        if (JAPANESE_FIELDS.has(field) && VIETNAMESE_DIACRITICS.test(task[field]))
-          error(
-            "PILOT_PRODUCTION_TASKS",
-            `productionTasks[${index}].${field} has Vietnamese text.`
-          );
-    });
+    const { dialogue, productionTasks, vocabulary, grammar } = content;
+    if (
+      !Object.hasOwn(PILOT_LESSONS, unit.slug) &&
+      dialogue === undefined &&
+      productionTasks === undefined &&
+      !hasFields(vocabulary, VOCABULARY_FIELDS) &&
+      !hasFields(grammar, GRAMMAR_FIELDS)
+    )
+      continue;
+    checkDialogue(dialogue, error);
+    checkRows(vocabulary, "vocabulary", 6, VOCABULARY_FIELDS, "PILOT_VOCABULARY_ENRICHMENT", error);
+    checkRows(grammar, "grammar", 2, GRAMMAR_FIELDS, "PILOT_GRAMMAR_ENRICHMENT", error);
+    checkRows(
+      productionTasks,
+      "productionTasks",
+      2,
+      PRODUCTION_FIELDS,
+      "PILOT_PRODUCTION_TASKS",
+      error
+    );
   }
   return issues;
 }
