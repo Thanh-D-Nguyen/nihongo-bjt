@@ -112,7 +112,7 @@ export function shellWriteTargets(root, command) {
     if (!m[1] || m[1] === "/dev/null") continue;
     const token = m[1].replace(/["']/gu, "").replace(/^\$(?:PWD(?=\/|$)|\{PWD\})/u, () => root);
     // Keep unknown writes visible to the hook even if loading the active task fails.
-    if (/[$`*?\[{}\\]|^~/u.test(token)) {
+    if (/[$`*?[{}\\]|^~/u.test(token)) {
       out.add(DYNAMIC_REDIRECT);
       continue;
     }
