@@ -65,7 +65,7 @@
   },
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -146,6 +146,11 @@
       "state": "VALID_RED",
       "at": "2026-12-22T12:03:13.299Z",
       "head": "c514f4242bb1b2e357f35d3d80cb32d1513eb868"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T12:03:50.789Z",
+      "head": "e5b6376ff4166882ca966ad1fd6c28e63469eec4"
     }
   ],
   "evidence": [
@@ -1340,6 +1345,88 @@
       },
       "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
       "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 45,
+      "at": "2026-12-22T12:03:47.005Z",
+      "head": "e5b6376ff4166882ca966ad1fd6c28e63469eec4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
+    },
+    {
+      "seq": 46,
+      "at": "2026-12-22T12:07:00.577Z",
+      "head": "e5b6376ff4166882ca966ad1fd6c28e63469eec4",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1022,
+        "executed": 1022,
+        "passed": 1022,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1001,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
+    },
+    {
+      "seq": 47,
+      "at": "2026-12-22T12:09:59.619Z",
+      "head": "e5b6376ff4166882ca966ad1fd6c28e63469eec4",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
     }
   ],
   "closed": null,
