@@ -25,14 +25,32 @@ export function ciJobFor(policy, gate) {
   return def?.type === "suite" && typeof def.ci_job === "string" && def.ci_job ? def.ci_job : null;
 }
 
-/** `gh api <endpoint>` → parsed JSON. Any failure is a TOOL_FAILURE: no answer is never a pass. */
+// Allow only the relative paths constructed by fetchObservation.
+const ACTIONS_PATH = /^repos\/[\w-]+\/(?!\.{1,2}\/)[\w.-]+\/actions\/runs\/[1-9]\d*(?:\/attempts\/[1-9]\d*(?:\/jobs\?per_page=100)?)?$/u;
+const ACCEPT = "Accept: application/vnd.github+json";
+const OPTIONS = { encoding: "utf8", timeout: 60_000, maxBuffer: 32 * 1024 * 1024 };
+
+function publicGet(endpoint) {
+  // Disable curlrc first so local defaults cannot add credentials or follow redirects.
+  const r = spawnSync("curl", [
+    "-q", "--silent", "--show-error", "--header", ACCEPT,
+    "--write-out", "\\n%{http_code}", `https://api.github.com/${endpoint}`
+  ], OPTIONS);
+  if (r.error || r.status !== 0) {
+    throw toolFailure(`public GET ${endpoint} failed: ${redact(r.error?.message ?? r.stderr, 300)}`);
+  }
+  if (!r.stdout.endsWith("\n200")) throw toolFailure(`public GET ${endpoint} did not return HTTP 200`);
+  return r.stdout.slice(0, -4);
+}
+
 export function ghApi(endpoint) {
-  const r = spawnSync("gh", ["api", "-H", "Accept: application/vnd.github+json", endpoint], { encoding: "utf8", timeout: 60_000, maxBuffer: 32 * 1024 * 1024 });
-  if (r.error || r.status !== 0) throw toolFailure(`gh api ${endpoint} failed: ${redact(r.error?.message ?? r.stderr ?? `exit ${r.status}`, 300)}`);
+  if (typeof endpoint !== "string" || !ACTIONS_PATH.test(endpoint)) throw toolFailure("invalid GitHub Actions endpoint");
+  const r = spawnSync("gh", ["api", "-H", ACCEPT, endpoint], OPTIONS);
+  const body = r.error || r.status !== 0 ? publicGet(endpoint) : r.stdout;
   try {
-    return JSON.parse(r.stdout);
+    return JSON.parse(body);
   } catch {
-    throw toolFailure(`gh api ${endpoint} returned non-JSON output`);
+    throw toolFailure(`GitHub API ${endpoint} returned non-JSON output`);
   }
 }
 

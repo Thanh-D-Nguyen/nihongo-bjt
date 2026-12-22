@@ -5,11 +5,12 @@
 // "the declared job succeeded on this repo's CI workflow for exactly these
 // files" fails closed. `gh` is a stub on PATH (as in deploy-gate-lag.test.ts).
 import { createHash } from "node:crypto";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ghApi } from "./lib/ci-gate.mjs";
 import { CALC_GO, CALC_TEST_GO, addGoTest, makeFixture, type Fixture } from "./fixture";
 
 const REPO = "Thanh-D-Nguyen/nihongo-bjt";
@@ -34,6 +35,7 @@ const redigest = (e: Json) => {
 let fx: Fixture | undefined;
 let stubDir: string | undefined;
 afterEach(() => {
+  vi.unstubAllEnvs();
   fx?.cleanup();
   fx = undefined;
   if (stubDir) rmSync(stubDir, { recursive: true, force: true });
@@ -59,6 +61,7 @@ function stubGh(map: Record<string, Json>) {
     ].join("\n")
   );
   chmodSync(path.join(stubDir, "gh"), 0o755);
+  writeFileSync(path.join(stubDir, "curl"), "#!/bin/sh\nexit 7\n", { mode: 0o755 });
   return { PATH: `${stubDir}:${process.env.PATH}` };
 }
 
@@ -240,5 +243,42 @@ describe("CI-648 ci_gate evidence", () => {
     expect(r.out, `CI648-C7 ${r.out}`).toMatch(/incomplete jobs/u);
     expect(r.code).toBe(2);
     expect(ciEvidence()).toEqual([]);
+  });
+});
+
+describe("CI648 public API", () => {
+  const endpoint = `repos/${REPO}/actions/runs/42/attempts/1/jobs?per_page=100`;
+
+  function setup(script: string, map: Record<string, Json> = {}) {
+    vi.stubEnv("PATH", stubGh(map).PATH);
+    writeFileSync(path.join(stubDir!, "curl"), "#!/bin/sh\n" + script);
+  }
+
+  it("reads public JSON after gh fails", () => {
+    setup(`[ "$1" = -q ] || exit 1
+echo "$@" | grep -F 'Accept: application/vnd.github+json' >/dev/null || exit 1
+echo "$@" | grep -F 'https://api.github.com/${endpoint}' >/dev/null || exit 1
+printf '{"jobs":[]}\\n200'`);
+    expect(ghApi(endpoint)).toEqual({ jobs: [] });
+  });
+
+  it("reports TOOL_FAILURE for HTTP, transport and JSON failures", () => {
+    for (const script of ["exit 7", "echo '{}'; echo 302", "echo '{}'; echo 403", "echo bad; echo 200"]) {
+      setup(script);
+      expect(() => ghApi(endpoint)).toThrow(expect.objectContaining({ code: 2 }));
+    }
+  });
+
+  it("rejects injected endpoints before gh", () => {
+    for (const bad of ["https://example.org", "//example.org", "repos/../x", "repos/%2e%2e/x", "repos/\\host", "--hostname"]) {
+      setup("exit 1", { [bad]: {} });
+      expect(() => ghApi(bad)).toThrow(expect.objectContaining({ code: 2 }));
+    }
+  });
+
+  it("skips public lookup when gh succeeds", () => {
+    setup('touch "$0.called"', { [endpoint.split("?")[0]]: { id: 42 } });
+    expect(ghApi(endpoint)).toEqual({ id: 42 });
+    expect(existsSync(path.join(stubDir!, "curl.called"))).toBe(false);
   });
 });

@@ -373,7 +373,7 @@ Suites record execution accounting (`discovered/executed/passed/failed/skipped/e
 | Production edits wait for SPECIFIED/CLASSIFIED/VALID_RED | LOCAL (Claude Code `PreToolUse` hook) | sessions without project hooks (`--bare`, other CLIs), any program writing files (`node -e`, scripts), `QUALITY_GUARD=off` set by a human |
 | Evidence fields written only by the harness | LOCAL (hook denies tool edits) | hand-written JSON. CI then recomputes what it can: classes, gates, fingerprints, freshness, RED/GREEN/sensitivity replay, deletion scan, suite results (CI re-runs every suite) |
 | No unexpected skips / tool failure ≠ pass / zero tests ≠ pass | CI (suites + accounting) | none |
-| `ci_gate` evidence (suite satisfied by its CI job, §16.7) | CI + LOCAL (`check`/`close` re-fetch the run via `gh`; mismatch/no answer fails) | PLATFORM: who can push to the repository / re-run workflows |
+| `ci_gate` evidence (suite satisfied by its CI job, §16.7) | CI + LOCAL (`check`/`close` re-fetch the run via the GitHub API; mismatch/no answer fails) | PLATFORM: who can push to the repository / re-run workflows |
 | Debt identity ratchets; baselines never written by CI; canonical baseline path | CI | baseline expansion with acknowledgement + review |
 | BLOCKED needs the blocker protocol; PARTIAL never reported as VERIFIED | LOCAL + CI | — |
 | A PARTIAL task merges only when accepted | CI (`QUALITY_ACCEPT_PARTIAL` from PR label `quality:accept-partial`) | PLATFORM: who may label PRs |
@@ -386,13 +386,15 @@ Limitations: replay of *dependent* tasks in one PR needs their intermediate comm
 
 ### 16.7 CI as the gate — `ci_gate` evidence (CI-648)
 
-A suite gate whose policy entry names a CI job (`gates.suite_go.ci_job = go-checks`, `gates.suite_frontend.ci_job = checks`) can be satisfied by that job's CI run instead of a local run. `suite_harness` has no `ci_job`: it runs inside the lifecycle job, which cannot pass before the task is closed. Flow: commit the task's code, let CI run, then `pnpm quality evidence ci --run <run id> [--attempt N] [--gate suite_go]`. The harness fetches the run attempt and its jobs with `gh api` and records `ci_gate` evidence only if **all** of these hold (otherwise nothing is recorded):
+A suite gate whose policy entry names a CI job (`gates.suite_go.ci_job = go-checks`, `gates.suite_frontend.ci_job = checks`) can be satisfied by that job's CI run instead of a local run. `suite_harness` has no `ci_job`: it runs inside the lifecycle job, which cannot pass before the task is closed. Flow: commit the task's code, let CI run, then `pnpm quality evidence ci --run <run id> [--attempt N] [--gate suite_go]`. The harness fetches the run attempt and its jobs through the GitHub API and records `ci_gate` evidence only if **all** of these hold (otherwise nothing is recorded):
 
 - the run is `ci_evidence.workflow` (`.github/workflows/ci.yml`) of `ci_evidence.repository`, and its head repository is the same repository (fork runs never certify);
 - the event is `push` or `pull_request`. A PR attempt must report one matching head and a base commit already in that head's history. Missing metadata or a diverged base requires a fresh run on an up-to-date branch. This guards against additional merge content on the default PR checkout. The harness relies on GitHub's reported association and does not independently attest runner state.
 - the jobs response accounts for the entire attempt (`total_count` equals the number returned). More than one page fails closed. Exactly one job with the declared name ran on the run's head SHA and is `completed`/`success`. The workflow conclusion is informational because the same run's `lifecycle` job fails while the task is open.
 - the run's head SHA is a full commit in local history. Its task-owned blobs match the fingerprint. Its workflow, verification scripts, provisioning script and audit helpers match every Git blob ID in `ci_evidence.trusted_blobs`, regardless of task ownership.
 - the task does not own `.github/workflows/**`. A workflow cannot certify a change to itself.
+
+Both recording and re-verification accept only relative Actions run, attempt and jobs paths. They try authenticated `gh api` first. If the command fails, `curl` retries with an unauthenticated HTTPS GET to `api.github.com` using `Accept: application/vnd.github+json`, without following redirects. Public access is subject to rate limits. Transport errors on retry, any fallback status other than 200 and invalid JSON from either successful command produce `TOOL_FAILURE`. The same evidence checks apply to both responses.
 
 Evidence sequences must be unique positive safe integers across the entire task. `evaluate` rejects malformed logs before selecting evidence. It validates GitHub facts, the observation digest, policy and fingerprint offline. For every suite satisfied by a `ci_gate`, `close` and `check` resolve the exact record, fetch the attempt again and repeat both content checks. Missing, ambiguous, edited or unreachable records fail closed. The lifecycle job uses a step-scoped read-only `GH_TOKEN`. Replay covers RED and GREEN offline. See `CI648-C1..C7` in `ci-gate.test.ts`.
 
