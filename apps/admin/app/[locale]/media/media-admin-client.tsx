@@ -363,7 +363,6 @@ export function MediaAdminClient({
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- asset param reserved for signed URL implementation
   function thumb(_a: Asset): string | null {
     // Thumbnail preview requires a signed admin GET URL endpoint (partial_schema_pending).
     return null;
