@@ -3,7 +3,8 @@ import type {
   GrammarSeed,
   LessonDocument,
   ProductionTask,
-  VocabularySeed
+  VocabularySeed,
+  WeekSeed
 } from "../types.js";
 import { J1_PILOT } from "./j1.js";
 import { J2_PILOT } from "./j2.js";
@@ -31,6 +32,12 @@ export interface PilotLesson {
   /** By the generated grammar item's pattern. */
   grammar: Record<string, GrammarEnrichment>;
   productionTasks: ProductionTask[];
+  /**
+   * The person the generated part of this lesson (examples, activities,
+   * assessment prompts) addresses, when the pilot dialogue's counterpart
+   * differs from the level default. Applied to this lesson only.
+   */
+  counterpart?: { ja: string; vi: string };
 }
 
 export const PILOT_LESSONS: Readonly<Record<string, PilotLesson>> = {
@@ -40,6 +47,17 @@ export const PILOT_LESSONS: Readonly<Record<string, PilotLesson>> = {
   "j2-w01-l01": J2_PILOT,
   "j1-w01-l01": J1_PILOT
 };
+
+/**
+ * The week a pilot lesson is generated from: the level week, with the pilot's
+ * counterpart when it has one. Every other lesson (also the rest of the week)
+ * gets the same week object back, so its content and hash do not change.
+ */
+export function pilotWeek(slug: string, week: WeekSeed): WeekSeed {
+  const counterpart = PILOT_LESSONS[slug]?.counterpart;
+  if (!counterpart) return week;
+  return { ...week, counterpartRoleJa: counterpart.ja, counterpartRoleVi: counterpart.vi };
+}
 
 /** Extra study minutes: listening + shadowing the dialogue, and the two tasks. */
 function pilotMinutes(pilot: PilotLesson): number {

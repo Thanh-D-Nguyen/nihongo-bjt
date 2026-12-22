@@ -6,7 +6,7 @@ import { turn, type PilotSpeaker } from "./turn.js";
 // his past work and who will train him. Plain polite form; short full Vietnamese.
 
 const junior: PilotSpeaker = { speakerJa: "若手社員", speakerVi: "Nhân viên trẻ", voice: "male" };
-const chief: PilotSpeaker = { speakerJa: "主任", speakerVi: "Chủ nhiệm", voice: "female" };
+const chief: PilotSpeaker = { speakerJa: "主任", speakerVi: "Trưởng nhóm", voice: "female" };
 
 export const J4_PILOT: PilotLesson = {
   dialogue: [
@@ -14,13 +14,13 @@ export const J4_PILOT: PilotLesson = {
       junior,
       "主任、おはようございます。今日から営業部に配属されたホアンです。よろしくお願いします。",
       "しゅにん、おはようございます。きょうからえいぎょうぶにはいぞくされたホアンです。よろしくおねがいします。",
-      "Chào chị, em là Hoàng, mới về phòng ạ."
+      "Chào chị buổi sáng. Em là Hoàng, từ hôm nay được phân về phòng kinh doanh. Mong chị giúp đỡ ạ."
     ),
     turn(
       chief,
       "ホアンさん、よろしく。主任の佐藤です。前はどんな業務をしていましたか。",
       "ホアンさん、よろしく。しゅにんのさとうです。まえはどんなぎょうむをしていましたか。",
-      "Chào Hoàng, chị là Sato. Trước đây em làm việc gì?"
+      "Chào Hoàng, chị là Sato, trưởng nhóm. Trước đây em làm công việc gì?"
     ),
     turn(
       junior,
@@ -76,7 +76,7 @@ export const J4_PILOT: PilotLesson = {
       collocationJa: "営業部に配属される",
       collocationVi: "được phân về phòng kinh doanh",
       exampleJa: "四月に東京支社へ配属されました。",
-      exampleVi: "Tháng tư tôi về chi nhánh Tokyo."
+      exampleVi: "Tháng tư tôi được phân về chi nhánh Tokyo."
     },
     経験: {
       collocationJa: "経験がある／経験を積む",
@@ -94,13 +94,13 @@ export const J4_PILOT: PilotLesson = {
       collocationJa: "業務内容／日常業務",
       collocationVi: "nội dung / việc hằng ngày",
       exampleJa: "まず業務の流れを覚えてください。",
-      exampleVi: "Trước hết hãy nắm quy trình việc."
+      exampleVi: "Trước hết hãy nắm quy trình làm việc."
     },
     指導: {
       collocationJa: "指導を受ける",
       collocationVi: "được hướng dẫn",
       exampleJa: "先輩の指導を受けながら仕事を覚えます。",
-      exampleVi: "Vừa được kèm vừa học việc."
+      exampleVi: "Tôi học việc dưới sự hướng dẫn của tiền bối."
     },
     慣れる: {
       collocationJa: "仕事に慣れる",
@@ -112,16 +112,18 @@ export const J4_PILOT: PilotLesson = {
   grammar: {
     "～たことがあります": {
       structureJa:
-        "動詞た形＋ことがあります。　否定：～たことがありません。　例：大阪に出張したことがあります。",
+        "動詞た形＋ことがあります。　否定：～たことがありません。　例：大阪に出張したことがあります。　昨日の出来事を伝えるときは「昨日、大阪に出張しました」。",
       contrastJa: "電話で答えたことがあります。／電話で答えることがあります。",
       contrastVi: "た形 + ことがある: đã từng; 辞書形 + ことがある: thỉnh thoảng có làm.",
-      pitfallVi: "Dùng cho việc vừa làm hôm qua (「昨日行ったことがあります」) là sai."
+      pitfallVi:
+        "Khi kể việc cụ thể đã làm hôm qua, dùng 「昨日行きました」. Khi nói về trải nghiệm, dùng 「行ったことがあります」."
     },
     "～ことになりました": {
       structureJa:
-        "動詞辞書形・ない形＋ことになりました。　例：来月から名古屋に転勤することになりました。",
+        "動詞辞書形・ない形＋ことになりました。　例：来月から名古屋に転勤することになりました。　誰が決めたかよりも、決まった内容に焦点を当てる。",
       contrastJa: "私が指導することになりました。／私が指導することにしました。",
-      contrastVi: "ことになった: tổ chức quyết; ことにした: tự mình quyết.",
+      contrastVi:
+        "ことになった diễn tả việc đã được quyết định hoặc sắp xếp. ことにした nhấn mạnh quyết định của chính người nói.",
       pitfallVi: "Dùng ことにしました khi công ty phân công nghe như tự ý quyết định."
     }
   },

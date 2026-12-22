@@ -43,7 +43,7 @@ export const J2_PILOT: PilotLesson = {
       leader,
       "技術面の意思決定の権限は、開発部にお任せしたいと考えております。",
       "ぎじゅつめんのいしけっていのけんげんは、かいはつぶにおまかせしたいとかんがえております。",
-      "Giao bên chị."
+      "Tôi đề xuất giao quyền quyết định kỹ thuật cho phòng phát triển."
     ),
     turn(
       head,
@@ -55,13 +55,13 @@ export const J2_PILOT: PilotLesson = {
       leader,
       "週次の定例会議において、各部門の責任者と合意したうえで承認する形を想定しております。",
       "しゅうじのていれいかいぎにおいて、かくぶもんのせきにんしゃとごういしたうえでしょうにんするかたちをそうていしております。",
-      "Duyệt ở họp tuần."
+      "Dự kiến duyệt tại cuộc họp hằng tuần, sau khi các trưởng bộ phận thống nhất."
     ),
     turn(
       head,
       "責任範囲が重なる部分については、あらかじめ文書で明確にしておいてください。",
       "せきにんはんいがかさなるぶぶんについては、あらかじめぶんしょでめいかくにしておいてください。",
-      "Ghi rõ chồng lấn."
+      "Hãy ghi rõ trước phần trách nhiệm chồng chéo."
     ),
     turn(
       leader,
@@ -87,7 +87,7 @@ export const J2_PILOT: PilotLesson = {
       collocationJa: "権限を与える／権限の範囲内で判断する",
       collocationVi: "trao quyền",
       exampleJa: "この金額であれば、課長の権限で決裁できることになっている。",
-      exampleVi: "tự duyệt được"
+      exampleVi: "Mức này thuộc thẩm quyền phê duyệt của trưởng ban."
     },
     責任範囲: {
       collocationJa: "責任範囲を明確にする",
@@ -116,14 +116,15 @@ export const J2_PILOT: PilotLesson = {
   },
   grammar: {
     "～を担う": {
-      structureJa: "［役割・責任］＋を担う（書き言葉・改まった話し言葉）　例：次世代の育成を担う。",
+      structureJa:
+        "［役割・責任］＋を担う（書き言葉・改まった話し言葉）　意味：重要な役割や責任を自分の仕事として引き受ける。　例：次世代の育成を担う。",
       contrastJa: "調整役を担います。（責任を負う）／調整を手伝います。（補助する）",
       contrastVi: "gánh chính, khác phụ giúp",
       pitfallVi: "việc nhỏ: phóng đại"
     },
     "～において": {
       structureJa:
-        "［場所・場面・分野］＋において／～における＋名詞（「で」の改まった形）　例：本会議における決定事項。",
+        "［場所・場面・分野］＋において／～における＋名詞（「で」の改まった形）　意味：会議・文書・式典など改まった場面で、場所や分野を示す。　例：本会議における決定事項。",
       contrastJa: "定例会議において承認する。（文書・式辞）／定例会議で承認する。（会話）",
       contrastVi: "văn viết, trang trọng",
       pitfallVi: "chuyện thường: cứng"
@@ -135,7 +136,7 @@ export const J2_PILOT: PilotLesson = {
         "他部門の部長に、新プロジェクトでの自分の役割と、各部門に任せる判断を説明してください。",
       promptVi: "vai trò, quyền giao",
       modelJa:
-        "全体の調整役は私が担います。技術面の意思決定は開発部に、価格の判断は営業部にお任せし、その結果を私が一元的に管理いたします。",
+        "私が全体の調整役を担います。技術面の意思決定は開発部に、価格の判断は営業部にお任せし、その結果を私が一元的に管理いたします。",
       modelVi: "tôi điều phối, giao quyền"
     },
     {
@@ -143,7 +144,7 @@ export const J2_PILOT: PilotLesson = {
         "責任範囲が重なり、二つの部門が同じ作業をしていました。定例会議で改善策を提案してください。",
       promptVi: "đề xuất sửa",
       modelJa:
-        "本プロジェクトにおいて、作業の重複が二件確認されました。来週までに責任範囲の一覧を作成し、各部門の合意を得たうえで運用したいと考えております。",
+        "本プロジェクトにおいて、二つの部門が同じ作業を行っていることが確認されました。来週までに責任範囲の一覧を作成し、各部門の合意を得たうえで運用したいと考えております。",
       modelVi: "lập bảng, xin đồng thuận"
     }
   ]

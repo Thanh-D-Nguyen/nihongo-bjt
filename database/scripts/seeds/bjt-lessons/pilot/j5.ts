@@ -43,7 +43,7 @@ export const J5_PILOT: PilotLesson = {
       senior,
       "ランさんですね。どこから来ましたか。",
       "ランさんですね。どこからきましたか。",
-      "Lan nhỉ. Em từ đâu đến?"
+      "Tên em là Lan nhỉ. Em đến từ đâu vậy?"
     ),
     turn(
       newHire,
@@ -53,15 +53,15 @@ export const J5_PILOT: PilotLesson = {
     ),
     turn(
       senior,
-      "そうですか。この部署は営業部です。わたしも営業です。",
-      "そうですか。このぶしょはえいぎょうぶです。わたしもえいぎょうです。",
-      "Vậy à. Phòng này là phòng kinh doanh. Anh cũng làm kinh doanh."
+      "そうですか。わたしも営業部です。同じ部署ですね。",
+      "そうですか。わたしもえいぎょうぶです。おなじぶしょですね。",
+      "Vậy à. Anh cũng ở phòng kinh doanh. Chúng ta cùng phòng nhỉ."
     ),
     turn(
       newHire,
-      "営業部ですね。今日からよろしくお願いします。",
-      "えいぎょうぶですね。きょうからよろしくおねがいします。",
-      "Phòng kinh doanh ạ. Từ hôm nay mong anh giúp đỡ ạ."
+      "はい。今日からよろしくお願いします。",
+      "はい。きょうからよろしくおねがいします。",
+      "Vâng. Từ hôm nay mong anh giúp đỡ ạ."
     ),
     turn(
       senior,
@@ -110,7 +110,7 @@ export const J5_PILOT: PilotLesson = {
   },
   grammar: {
     "～です": {
-      structureJa: "［名前・名詞］＋です。　否定：［名詞］＋ではありません。",
+      structureJa: "［名前・名詞］＋です。　否定：［名詞］＋ではありません。　例：田中です。",
       contrastJa: "グエンです。／グエンだ。",
       contrastVi:
         "です là thể lịch sự, dùng khi tự giới thiệu ở công ty; だ là thể thường, không dùng với người mới gặp.",
@@ -118,27 +118,28 @@ export const J5_PILOT: PilotLesson = {
         "Người Việt hay bỏ です (chỉ nói 「グエン。」) hoặc thêm さん cho chính mình: 「グエンさんです」 là sai."
     },
     "～から来ました": {
-      structureJa: "［国・町］＋から来ました。　質問：どこから来ましたか。",
+      structureJa:
+        "［国・町］＋から来ました。　質問：どこから来ましたか。　例：ハノイから来ました。",
       contrastJa: "ベトナムから来ました。／ベトナム人です。",
-      contrastVi: "から来ました nói nơi mình đến; ～人です nói quốc tịch.",
+      contrastVi: "～から来ました cho biết mình đến từ đâu. ～人です cho biết quốc tịch.",
       pitfallVi: "Hay nhầm trợ từ: 「ベトナムに来ました」 nghĩa là đã đến Việt Nam, ngược hẳn ý."
     }
   },
   productionTasks: [
     {
       promptJa: "初日の朝です。部署の先輩に挨拶して、名前と出身を言ってください。",
-      promptVi: "Sáng ngày đầu đi làm. Chào tiền bối cùng phòng, nói tên và nơi bạn đến.",
+      promptVi:
+        "Sáng ngày đầu đi làm, hãy chào tiền bối cùng phòng, giới thiệu tên và cho biết bạn đến từ đâu.",
       modelJa:
         "おはようございます。初めまして、グエンです。ベトナムから来ました。今日からよろしくお願いします。",
       modelVi:
-        "Chào buổi sáng. Rất hân hạnh, tôi là Nguyễn, đến từ Việt Nam. Từ hôm nay mong anh chị giúp đỡ."
+        "Chào buổi sáng ạ. Rất hân hạnh được làm quen, em là Nguyễn. Em đến từ Việt Nam. Từ hôm nay mong anh chị giúp đỡ ạ."
     },
     {
-      promptJa:
-        "先輩はあなたの名前がよく聞こえませんでした。もう一度ゆっくり名前を言ってください。",
-      promptVi: "Tiền bối chưa nghe rõ tên bạn. Hãy nói lại tên thật chậm.",
+      promptJa: "先輩が「もう一度お願いします」と言いました。ゆっくり名前を言ってください。",
+      promptVi: "Tiền bối nhờ bạn nói lại. Hãy nói chậm tên của bạn.",
       modelJa: "すみません。グエン・ティ・ランです。ランと呼んでください。",
-      modelVi: "Xin lỗi anh. Tôi là Nguyễn Thị Lan. Anh cứ gọi tôi là Lan."
+      modelVi: "Em xin lỗi anh. Em là Nguyễn Thị Lan. Anh cứ gọi em là Lan ạ."
     }
   ]
 };

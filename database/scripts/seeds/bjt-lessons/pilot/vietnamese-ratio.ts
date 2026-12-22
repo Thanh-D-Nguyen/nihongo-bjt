@@ -67,10 +67,19 @@ export function countCharacters(
 export const ratio = ({ vietnamese, japanese }: CharacterCount) =>
   vietnamese + japanese === 0 ? 0 : vietnamese / (vietnamese + japanese);
 
-/** Only the WEB-648 sections: dialogue, vocabulary/grammar enrichment, production tasks. */
-export function pilotSectionValues(content: LessonDocument): unknown[] {
+/**
+ * Only the WEB-648 sections: dialogue, vocabulary/grammar enrichment, production
+ * tasks. A dialogue turn counts its script and its translation only. The kana
+ * reading repeats the script, and the speaker labels (speakerJa, speakerVi) are
+ * repeated on every turn, and the player does not show speakerVi. Counting them
+ * would distort the instructional ratio (review WEB-648: half of J1's dialogue
+ * Vietnamese was speakerVi).
+ */
+export function pilotSectionValues(
+  content: Pick<LessonDocument, "dialogue" | "vocabulary" | "grammar" | "productionTasks">
+): unknown[] {
   return [
-    (content.dialogue ?? []).map(({ reading: _reading, ...turn }) => turn),
+    (content.dialogue ?? []).map(({ japanese, vietnamese }) => ({ japanese, vietnamese })),
     content.vocabulary.map(({ collocationJa, collocationVi, exampleJa, exampleVi }) => ({
       collocationJa,
       collocationVi,
@@ -93,9 +102,9 @@ export interface PilotRatio {
   payload: number;
   /** The whole lessonContent without the kana reading fields. */
   payloadWithoutReadings: number;
-  /** Only the pilot sections, kana readings excluded. */
+  /** Instructional sections without dialogue readings or speaker labels. */
   pilotSections: number;
-  /** The same lesson before the pilot (the generated document). */
+  /** Generated base without enrichment, retaining any scoped counterpart correction. */
   before: number;
   /** Characters of dialogue[].japanese: what the audio producer synthesizes. */
   dialogueJapaneseCharacters: number;
@@ -135,7 +144,7 @@ export function pilotRatios(): PilotRatio[] {
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
   console.log(
-    "slug         before   payload  payload-no-reading  pilot-sections  dialogue-ja-chars"
+    "slug           base   payload  payload-no-reading  pilot-sections  dialogue-ja-chars"
   );
   let characters = 0;
   for (const row of pilotRatios()) {

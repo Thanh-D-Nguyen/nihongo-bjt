@@ -9,7 +9,7 @@ import {
 } from "./constants.js";
 import { answerKeyAt, placeCorrectOption, previousSeedKey, rotate } from "./helpers.js";
 import { stableContentHash, stableUuid } from "./id-factory.js";
-import { applyPilotEnrichment } from "../pilot/index.js";
+import { applyPilotEnrichment, pilotWeek } from "../pilot/index.js";
 import {
   BLANK,
   casualForm,
@@ -1167,7 +1167,7 @@ export function buildLevelCurriculum(blueprint: LevelBlueprint): ProductionLesso
       // Regular lessons get the generated document back unchanged (WEB-648).
       const lessonContent = applyPilotEnrichment(
         slug,
-        buildDocument(blueprint, week, unitOrder, unitType, weekPlan[offset] ?? [])
+        buildDocument(blueprint, pilotWeek(slug, week), unitOrder, unitType, weekPlan[offset] ?? [])
       );
       const estimatedDurationMin = lessonContent.analytics.expectedMinutes;
       const base = {

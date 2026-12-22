@@ -45,13 +45,13 @@ export const J3_PILOT: PilotLesson = {
       chief,
       "協力会社との窓口をお願いします。仕様の変更は、必ず私に相談してください。",
       "きょうりょくがいしゃとのまどぐちをおねがいします。しようのへんこうは、かならずわたしにそうだんしてください。",
-      "Làm đầu mối; đổi gì phải bàn."
+      "Hãy làm đầu mối với đối tác. Đổi thông số phải hỏi tôi trước."
     ),
     turn(
       owner,
       "承知しました。協力会社への定例の連絡は、週に一度まとめて行うことになっております。",
       "しょうちしました。きょうりょくがいしゃへのていれいのれんらくは、しゅうにいちどまとめておこなうことになっております。",
-      "Quy định: tuần một lần."
+      "Theo quy định, mỗi tuần tổng hợp và báo đối tác một lần."
     ),
     turn(
       chief,
@@ -63,7 +63,7 @@ export const J3_PILOT: PilotLesson = {
       owner,
       "かしこまりました。先方にも、私が新しい窓口になったとご連絡いたします。",
       "かしこまりました。せんぽうにも、わたしがあたらしいまどぐちになったとごれんらくいたします。",
-      "Sẽ báo đối tác."
+      "Tôi sẽ báo đối tác rằng tôi là đầu mối mới."
     ),
     turn(
       chief,
@@ -116,7 +116,8 @@ export const J3_PILOT: PilotLesson = {
         "［業務・案件］＋を担当しております。（「担当しています」の丁重な言い方）　例：営業部で東日本エリアを担当しております。",
       contrastJa: "本件を担当しております。／本件を担当していらっしゃいます。",
       contrastVi: "おります khiêm nhường (mình); いらっしゃる tôn kính (người khác).",
-      pitfallVi: "Dùng いらっしゃる cho mình, hoặc nói cộc 「担当です」."
+      pitfallVi:
+        "Không dùng いらっしゃる cho bản thân. Khi lần đầu giới thiệu với đối tác, nên nói rõ 「本件を担当しております」."
     },
     "～ことになっております": {
       structureJa:
@@ -136,11 +137,12 @@ export const J3_PILOT: PilotLesson = {
     },
     {
       promptJa:
-        "協力会社から、仕様の変更を直接開発チームに頼みたいと言われました。社内の決まりを伝えてください。",
-      promptVi: "Đối tác muốn nhờ thẳng đội kỹ thuật. Nêu quy định.",
+        "仕様変更の依頼はすべてあなたが受け付ける決まりです。協力会社から開発チームに直接依頼したいと言われました。社内の決まりを伝えてください。",
+      promptVi:
+        "Mọi yêu cầu đổi thông số đều qua bạn. Đối tác muốn nhờ thẳng đội kỹ thuật. Nêu quy định.",
       modelJa:
-        "恐れ入りますが、仕様の変更は窓口の私を通していただくことになっております。内容を伺い、課長と確認いたします。",
-      modelVi: "Phải qua đầu mối; sẽ hỏi trưởng ban."
+        "恐れ入りますが、仕様変更のご依頼は、すべて私どもが窓口となって承ることになっております。内容を伺ったうえで、上司に確認いたします。",
+      modelVi: "Mọi yêu cầu đều qua chúng tôi; tôi sẽ hỏi cấp trên."
     }
   ]
 };

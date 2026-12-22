@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { countCharacters, pilotRatios, ratio } from "./vietnamese-ratio.js";
+import { countCharacters, pilotRatios, pilotSectionValues, ratio } from "./vietnamese-ratio.js";
 
 // WEB-648 pilot standard: the Vietnamese share of the pilot sections tracks
 // the level target (J5 60% → J1 15%, ±10 points), and the whole lesson payload
@@ -27,6 +27,25 @@ describe("pilot Vietnamese ratio", () => {
     expect(ratio({ vietnamese: 0, japanese: 0 })).toBe(0);
   });
 
+  it("the pilot-section ratio counts turn scripts and translations, not speaker labels or readings", () => {
+    const content = {
+      dialogue: [
+        {
+          speakerJa: "新入社員",
+          speakerVi: "Nhân viên mới",
+          voice: "female",
+          japanese: "はい。",
+          vietnamese: "Vâng.",
+          reading: "はい。"
+        }
+      ],
+      vocabulary: [],
+      grammar: [],
+      productionTasks: []
+    } satisfies Parameters<typeof pilotSectionValues>[0];
+    expect(countCharacters(pilotSectionValues(content))).toEqual({ vietnamese: 4, japanese: 2 });
+  });
+
   it("keeps each pilot lesson's pilot sections within 10 points of the level target", () => {
     for (const row of pilotRatios()) {
       const target = TARGET[row.slug];
@@ -38,7 +57,7 @@ describe("pilot Vietnamese ratio", () => {
     }
   });
 
-  it("lowers the payload Vietnamese below the pre-pilot lesson and level by level", () => {
+  it("lowers the payload Vietnamese below the generated base and level by level", () => {
     const rows = pilotRatios();
     expect(rows.map((row) => row.slug)).toEqual(Object.keys(TARGET));
     for (const row of rows) expect(row.payload, row.slug).toBeLessThan(row.before);

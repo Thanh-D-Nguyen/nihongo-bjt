@@ -46,14 +46,55 @@ const bySlug = (slug: string) => {
   expect(unit, slug).toBeTruthy();
   return unit!;
 };
-// The conjugated form of each lesson grammar point the dialogue must contain.
-const GRAMMAR_IN_DIALOGUE: Record<string, string[]> = {
-  "j5-w01-l01": ["です", "から来ました"],
-  "j4-w01-l01": ["たことがあります", "ことになりました"],
-  "j3-w01-l01": ["を担当しております", "ことになっております"],
-  "j2-w01-l01": ["を担", "において"],
-  "j1-w01-l01": ["を厭わ", "に越したことはない"]
-};
+// Match a complete form in each context. In particular, 担当する is not 担う.
+const TARGETS: Record<string, { dialogue: string; example: string; model: string; task: number }> =
+  {
+    "～です": { task: 1, dialogue: "グエンです", example: "です。", model: "ランです" },
+    "～から来ました": {
+      task: 0,
+      dialogue: "から来ました",
+      example: "から来ました",
+      model: "から来ました"
+    },
+    "～たことがあります": {
+      task: 0,
+      dialogue: "たことがあります",
+      example: "たことがあります",
+      model: "たことがあります"
+    },
+    "～ことになりました": {
+      task: 1,
+      dialogue: "ことになりました",
+      example: "ことになりました",
+      model: "ことになりました"
+    },
+    "～を担当しております": {
+      task: 0,
+      dialogue: "を担当しております",
+      example: "を担当しております",
+      model: "を担当しております"
+    },
+    "～ことになっております": {
+      task: 1,
+      dialogue: "ことになっております",
+      example: "ことになっております",
+      model: "ことになっております"
+    },
+    "～を担う": { task: 0, dialogue: "を担います", example: "を担う", model: "を担います" },
+    "～において": { task: 1, dialogue: "において", example: "における", model: "において" },
+    "～を厭わない": {
+      task: 1,
+      dialogue: "を厭いません",
+      example: "を厭わない",
+      model: "を厭いません"
+    },
+    "～に越したことはない": {
+      task: 0,
+      dialogue: "に越したことはありません",
+      example: "に越したことはない",
+      model: "に越したことはありません"
+    }
+  };
 const KANA = /^[぀-ヿ　-〿！-～ ー・、。！？「」（）…]+$/u;
 
 describe("WEB-648 pilot lessons", () => {
@@ -95,11 +136,46 @@ describe("WEB-648 pilot lessons", () => {
   it("each pilot dialogue uses the lesson's vocabulary and grammar", () => {
     for (const slug of PILOT_SLUGS) {
       const lesson = content(bySlug(slug));
-      const script = (lesson.dialogue ?? []).map((turn) => turn.japanese).join("");
-      const usedWords = lesson.vocabulary.filter((word) => script.includes(word.japanese));
-      expect(usedWords.length, `${slug} vocabulary in dialogue`).toBeGreaterThanOrEqual(4);
-      for (const form of GRAMMAR_IN_DIALOGUE[slug] ?? [])
-        expect(script, `${slug} uses ${form}`).toContain(form);
+      const lines = (lesson.dialogue ?? []).map((turn) => turn.japanese);
+      const usedWords = lesson.vocabulary.filter((word) =>
+        lines.some((line) => line.includes(word.japanese))
+      );
+      expect(usedWords.length, `${slug} vocabulary in dialogue`).toBe(6);
+      for (const { pattern, structureJa } of lesson.grammar) {
+        const forms = TARGETS[pattern]!;
+        expect(
+          lines.some((line) => line.includes(forms.dialogue)),
+          `${slug} dialogue ${pattern}`
+        ).toBe(true);
+        expect(structureJa?.split("例：")[1] ?? "", `${slug} example ${pattern}`).toContain(
+          forms.example
+        );
+        expect(lesson.productionTasks?.[forms.task]?.modelJa, `${slug} model ${pattern}`).toContain(
+          forms.model
+        );
+      }
+    }
+  });
+
+  it("does not count 担当する or a bare stem as 担う", () => {
+    const forms = TARGETS["～を担う"]!;
+    for (const text of ["営業を担当する", "営業を担当します", "営業を担"]) {
+      for (const form of [forms.dialogue, forms.example, forms.model])
+        expect(text).not.toContain(form);
+    }
+  });
+
+  it("addresses the J1 pilot assessments and explanations to the section chief", () => {
+    const lesson = bySlug("j1-w01-l01").lessonContent;
+    expect(JSON.stringify(lesson)).not.toMatch(/執行役員|giám đốc điều hành/iu);
+    const prompts = lesson.activities.filter(
+      (activity) => activity.questionType === "politeness_check"
+    );
+    expect(prompts).toHaveLength(2);
+    for (const activity of prompts) {
+      expect(activity.prompt).toContain("課長に対して");
+      expect(activity.promptVi).toContain("trưởng ban");
+      expect(activity.explanationVi).toContain("trưởng ban");
     }
   });
 
