@@ -8,6 +8,11 @@ export type Word = {
   reading: string;
   meaningVi: string;
   audioUrl?: string | null;
+  /** Pilot lessons (WEB-648) only. */
+  collocationJa?: string;
+  collocationVi?: string;
+  exampleJa?: string;
+  exampleVi?: string;
 };
 export type Example = {
   japanese: string;

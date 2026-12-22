@@ -55,11 +55,36 @@ const compare: Example = {
   audioUrl: "/compare.mp3"
 };
 
-function lessonWith(examples: Example[]) {
+// levelCode is the lesson's own level from the payload (the API's value).
+const activityWithDialogue = {
+  id: "activity-dialogue",
+  questionType: "speaker_intent",
+  stimulusType: "dialogue",
+  scenarioJa: "会議の連絡",
+  scenarioVi: "Bối cảnh: thông báo họp.",
+  stimulusText: "課長：明日の会議は十時からです。\n新入社員：承知しました。",
+  audioScript: null,
+  audioAssetStatus: "not_required",
+  audioUrl: null,
+  audioProvider: null,
+  audioVoice: null,
+  audioVersion: null,
+  prompt: "課長は何を伝えましたか。",
+  promptVi: "Trưởng phòng đã truyền đạt điều gì?",
+  answer: "A",
+  explanationJa: "会議の開始時刻を伝えています。",
+  explanationVi: "Trưởng phòng báo giờ bắt đầu cuộc họp.",
+  options: [
+    { key: "A", text: "会議の時間", isCorrect: true, rationaleVi: "Đúng nội dung." },
+    { key: "B", text: "会議の場所", isCorrect: false, rationaleVi: "Không được nhắc." }
+  ]
+};
+
+function lessonWith(examples: Example[], levelCode = "J5", activities: unknown[] = []) {
   return {
     id: "lesson-id",
     slug: "lesson-test",
-    levelCode: "J5",
+    levelCode,
     sortOrder: 1,
     titleVi: "Bài",
     titleJa: "課",
@@ -97,7 +122,7 @@ function lessonWith(examples: Example[]) {
       politenessHierarchyVi: "",
       vietnameseLearnerPitfalls: [],
       summaryVi: [],
-      activities: []
+      activities
     }
   };
 }
@@ -137,13 +162,21 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render(examples: Example[] = [line1, line2, compare], levelCode = "J5") {
-  apiFetch.mockReset().mockResolvedValueOnce(new Response(JSON.stringify(lessonWith(examples))));
+async function render(
+  examples: Example[] = [line1, line2, compare],
+  levelCode = "J5",
+  { routeLevel = levelCode, activities = [] as unknown[] } = {}
+) {
+  apiFetch
+    .mockReset()
+    .mockResolvedValueOnce(
+      new Response(JSON.stringify(lessonWith(examples, levelCode, activities)))
+    );
   await act(async () => {
     root.render(
       <LessonDetailClient
         slug="lesson-test"
-        levelCode={levelCode}
+        levelCode={routeLevel}
         labels={vietnamese.lessonDetail}
         locale="vi"
       />
@@ -413,5 +446,183 @@ describe("Lesson dialogue player", () => {
     await render([]);
     expect(host.querySelector('[data-testid="lesson-dialogue"]')).toBeNull();
     expect(host.textContent).toContain(vietnamese.lessonDetail.examplesSection);
+  });
+  // ── WEB-648: independent review fixes of WEB-647 and the upgraded player ──
+
+  it("a late ended or error of a retired audio node never changes a restarted session", async () => {
+    await render();
+    await click("Nghe lại dòng 1");
+    const retired = audio("/line1.mp3");
+    await click("Dừng phát");
+    expect(paused).toContain("/line1.mp3");
+    await click("Phát cả hội thoại");
+    expect(played).toEqual(["/line1.mp3", "/line1.mp3"]);
+    expect(current()).toEqual([0]);
+    await act(async () => {
+      retired.dispatchEvent(new Event("ended"));
+    });
+    expect(current()).toEqual([0]);
+    expect(played).toHaveLength(2);
+    await act(async () => {
+      retired.dispatchEvent(new Event("error"));
+    });
+    expect(current()).toEqual([0]);
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    // The new session still advances on its own clip.
+    await fire("/line1.mp3", "ended");
+    expect(current()).toEqual([1]);
+    expect(played).toEqual(["/line1.mp3", "/line1.mp3", "/line2.mp3"]);
+  });
+
+  it("repeating the line that is playing uses a fresh clip and ignores the old one", async () => {
+    await render();
+    const elements: HTMLMediaElement[] = [];
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementation(function (
+      this: HTMLMediaElement
+    ) {
+      played.push(this.getAttribute("src") ?? "");
+      elements.push(this);
+      return Promise.resolve();
+    });
+    await click("Nghe lại dòng 1");
+    await click("Nghe lại dòng 1");
+    expect(played).toEqual(["/line1.mp3", "/line1.mp3"]);
+    expect(elements[1]).not.toBe(elements[0]);
+    expect(paused).toContain("/line1.mp3");
+    await act(async () => {
+      elements[0]!.dispatchEvent(new Event("ended"));
+    });
+    expect(current()).toEqual([0]);
+    await act(async () => {
+      elements[1]!.dispatchEvent(new Event("ended"));
+    });
+    expect(current()).toEqual([]);
+  });
+
+  it("a finished clip is paused and its late ended does not advance a new Play all", async () => {
+    await render();
+    await click("Nghe lại dòng 1");
+    const finished = audio("/line1.mp3");
+    await fire("/line1.mp3", "ended");
+    expect(paused).toContain("/line1.mp3");
+    await click("Phát cả hội thoại");
+    expect(current()).toEqual([0]);
+    await act(async () => {
+      finished.dispatchEvent(new Event("ended"));
+    });
+    expect(current()).toEqual([0]);
+    expect(played).toEqual(["/line1.mp3", "/line1.mp3"]);
+  });
+
+  it("levelCode from the lesson payload wins over the route segment", async () => {
+    await render(undefined, "J1", { routeLevel: "J5" });
+    expect(button("Hiện tiếng Việt").getAttribute("aria-expanded")).toBe("false");
+    expect(dialogue().textContent).not.toContain(line1.vietnamese);
+    expect(comparisons().textContent).not.toContain(compare.vietnamese);
+  });
+
+  it("the route level is the fallback when the payload has no levelCode", async () => {
+    await render(undefined, "", { routeLevel: "J1" });
+    expect(dialogue().textContent).not.toContain(line1.vietnamese);
+  });
+
+  it("Vietnamese default at J1+ is shown=false and the toggle reveals it", () =>
+    checkVietnamese("J1+", false));
+
+  it("the shadowing gap floor is 1.5 s for a 0.2 s clip", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Chế độ nói theo");
+    Object.defineProperty(audio("/line1.mp3"), "duration", { value: 0.2, configurable: true });
+    await click("Phát cả hội thoại");
+    await fire("/line1.mp3", "ended");
+    await act(async () => vi.advanceTimersByTime(1499));
+    expect(played).toEqual(["/line1.mp3"]);
+    expect(dialogue().textContent).toContain("Nói theo…");
+    await act(async () => vi.advanceTimersByTime(1));
+    expect(played).toEqual(["/line1.mp3", "/line2.mp3"]);
+    expect(current()).toEqual([1]);
+  });
+
+  it("a new gap started after Stop survives the old gap's deadline", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Chế độ nói theo");
+    Object.defineProperty(audio("/line1.mp3"), "duration", { value: 3, configurable: true });
+    Object.defineProperty(audio("/line2.mp3"), "duration", { value: 4, configurable: true });
+    await click("Phát cả hội thoại");
+    await fire("/line1.mp3", "ended"); // old gap: deadline at 3000 ms
+    await act(async () => vi.advanceTimersByTime(1000));
+    await click("Dừng phát");
+    expect(dialogue().textContent).not.toContain("Nói theo…");
+    await click("Nghe lại dòng 2");
+    await fire("/line2.mp3", "ended"); // new gap: deadline at 5000 ms
+    await act(async () => vi.advanceTimersByTime(2500));
+    expect(dialogue().textContent).toContain("Nói theo…");
+    expect(current()).toEqual([1]);
+    await act(async () => vi.advanceTimersByTime(1500));
+    expect(dialogue().textContent).not.toContain("Nói theo…");
+    expect(current()).toEqual([]);
+    expect(played).toEqual(["/line1.mp3", "/line2.mp3"]);
+  });
+
+  it("a rejected play() shows the error and stops the chain", async () => {
+    await render();
+    vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(function (
+      this: HTMLMediaElement
+    ) {
+      played.push(this.getAttribute("src") ?? "");
+      return Promise.reject(new DOMException("blocked", "NotAllowedError"));
+    });
+    await click("Phát cả hội thoại");
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      "Không phát được âm thanh hội thoại"
+    );
+    expect(current()).toEqual([]);
+    await fire("/line1.mp3", "ended");
+    expect(played).toEqual(["/line1.mp3"]);
+  });
+
+  it("dialogue lines come from examples only, never from activity stimulusText", async () => {
+    await render(undefined, "J5", { activities: [activityWithDialogue] });
+    expect(lines()).toHaveLength(2);
+    expect(dialogue().textContent).not.toContain("明日の会議は十時からです。");
+    expect(host.textContent).toContain("明日の会議は十時からです。");
+    await click("Phát cả hội thoại");
+    await fire("/line1.mp3", "ended");
+    await fire("/line2.mp3", "ended");
+    expect(played).toEqual(["/line1.mp3", "/line2.mp3"]);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
+
+  it("offers 1.25x for the regular dialogue clip and browser speech", async () => {
+    await render([line1, { ...line2, audioUrl: null }]);
+    await click("1.25×");
+    expect(button("1.25×").getAttribute("aria-pressed")).toBe("true");
+    await click("Phát cả hội thoại");
+    expect(audio("/line1.mp3").playbackRate).toBe(1.25);
+    await fire("/line1.mp3", "ended");
+    expect(speech.speak).toHaveBeenCalledWith(
+      "おはよう。今日もよろしく。",
+      expect.objectContaining({ rate: 1.25 })
+    );
+  });
+
+  it("role-play on the regular dialogue mutes the chosen speaker's line", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Nhập vai 先輩");
+    expect(button("Nhập vai 先輩").getAttribute("aria-pressed")).toBe("true");
+    await click("Phát cả hội thoại");
+    await fire("/line1.mp3", "ended");
+    expect(played).toEqual(["/line1.mp3"]);
+    expect(current()).toEqual([1]);
+    expect(dialogue().textContent).toContain("Lượt của bạn");
+    await act(async () => vi.advanceTimersByTime(4000));
+    expect(current()).toEqual([]);
+    expect(played).toEqual(["/line1.mp3"]);
   });
 });

@@ -109,7 +109,10 @@ afterEach(async () => {
 });
 
 async function render(levelCode: string) {
-  apiFetch.mockReset().mockResolvedValueOnce(new Response(JSON.stringify(lesson)));
+  // The payload carries the lesson's own level, as the API does.
+  apiFetch
+    .mockReset()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ ...lesson, levelCode })));
   await act(async () => {
     root.render(
       <LessonDetailClient slug="lesson-test" levelCode={levelCode} labels={labels} locale="vi" />
@@ -180,4 +183,5 @@ describe("ActivityCard Vietnamese by level", () => {
   it("J3 keeps the explanation Vietnamese behind a toggle", () => explanationHidden("J3"));
   it("J2 hides scenario, prompt and explanation Vietnamese", () => allHidden("J2"));
   it("J1 hides scenario, prompt and explanation Vietnamese", () => allHidden("J1"));
+  it("J1+ hides scenario, prompt and explanation Vietnamese like J1", () => allHidden("J1+"));
 });

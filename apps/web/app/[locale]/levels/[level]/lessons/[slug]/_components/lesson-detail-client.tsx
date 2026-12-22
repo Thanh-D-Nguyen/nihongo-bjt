@@ -11,8 +11,16 @@ import { Production, Recall, Shadowing, type Example, type Word } from "./lesson
 import {
   LessonDialoguePlayer,
   activityVietnamese,
-  showsVietnameseByDefault
+  showsVietnameseByDefault,
+  type DialogueTurn
 } from "./lesson-dialogue-player";
+import {
+  GrammarEnrichment,
+  ProductionTasks,
+  WordEnrichment,
+  type GrammarPoint,
+  type ProductionTask
+} from "./lesson-pilot";
 import Link from "next/link";
 
 import {
@@ -74,7 +82,7 @@ interface ProductionLessonContent {
   };
   knowledgePoints: string[];
   vocabulary: Word[];
-  grammar: Array<{ pattern: string; explanationVi: string }>;
+  grammar: GrammarPoint[];
   businessUsageVi: string;
   examples: Example[];
   nuanceNotesVi: string[];
@@ -82,6 +90,10 @@ interface ProductionLessonContent {
   vietnameseLearnerPitfalls: string[];
   activities: LessonActivity[];
   summaryVi: string[];
+  /** Pilot lessons (WEB-648) only. */
+  dialogue?: DialogueTurn[];
+  /** Pilot lessons (WEB-648) only. */
+  productionTasks?: ProductionTask[];
 }
 
 interface LessonActivity {
@@ -480,7 +492,9 @@ export function LessonDetailClient({
           <RichLessonSections
             key={lesson.id}
             locale={locale}
-            levelCode={levelCode}
+            // The lesson's own level decides how much Vietnamese is shown; the
+            // route segment is only a fallback (a J1 lesson opened under /J5/).
+            levelCode={lesson.levelCode?.trim() || levelCode}
             content={lesson.lessonContent}
             labels={labels}
             onAllActivitiesChecked={handleAllActivitiesChecked}
@@ -826,8 +840,36 @@ function RichLessonSections({
         </div>
       </section>
 
+      {content.dialogue?.length ? (
+        // Pilot lessons: hear the whole conversation first, before the words.
+        <section className="rounded-2xl border border-border bg-surface p-5">
+          <h2 className="text-base font-bold text-ink">
+            {local(locale, "Hội thoại", "Dialogue", "会話")}
+          </h2>
+          <p className="mt-1 text-sm text-muted">
+            {local(
+              locale,
+              "Nghe trọn hội thoại trước, rồi mới mở chữ, cách đọc và tiếng Việt.",
+              "Listen to the whole conversation first, then open the text, reading and Vietnamese.",
+              "まず会話全体を聞いてから、文字・読み方・訳を確認しましょう。"
+            )}
+          </p>
+          <div className="mt-3">
+            <LessonDialoguePlayer
+              dialogue={content.dialogue}
+              levelCode={levelCode}
+              locale={locale}
+              testId="lesson-pilot-dialogue"
+            />
+          </div>
+        </section>
+      ) : null}
+
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div
+          className="rounded-2xl border border-border bg-surface p-5"
+          data-testid="lesson-vocabulary"
+        >
           <h2 className="text-base font-bold text-ink">{labels.vocabularyFocusSection}</h2>
           <dl className="mt-3 divide-y divide-[#E2E8F0]">
             {content.vocabulary.map((item) => (
@@ -852,11 +894,15 @@ function RichLessonSections({
                     text={item.reading || item.japanese}
                   />
                 </dd>
+                <WordEnrichment word={item} />
               </div>
             ))}
           </dl>
         </div>
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div
+          className="rounded-2xl border border-border bg-surface p-5"
+          data-testid="lesson-grammar"
+        >
           <h2 className="text-base font-bold text-ink">{labels.grammarFocusSection}</h2>
           <div className="mt-3 space-y-3">
             {content.grammar.map((item) => (
@@ -865,6 +911,7 @@ function RichLessonSections({
                   {item.pattern}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-muted">{item.explanationVi}</p>
+                <GrammarEnrichment item={item} levelCode={levelCode} locale={locale} />
                 <Production pattern={item.pattern} locale={locale} examples={content.examples} />
               </div>
             ))}
@@ -916,6 +963,12 @@ function RichLessonSections({
       </section>
 
       <Recall words={content.vocabulary} locale={locale} />
+
+      <ProductionTasks
+        tasks={content.productionTasks ?? []}
+        levelCode={levelCode}
+        locale={locale}
+      />
 
       <section>
         <h2 className="text-lg font-bold text-ink">{labels.practiceSection}</h2>
