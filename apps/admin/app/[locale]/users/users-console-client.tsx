@@ -224,8 +224,8 @@ export function UsersConsoleClient({
   locale: string;
   um: UserManagementLabels;
 }) {
-  const t = (k: keyof UserManagementLabels | string) =>
-    (um as Record<string, string>)[k] ?? k;
+  const t = useCallback((k: keyof UserManagementLabels | string) =>
+    (um as Record<string, string>)[k] ?? k, [um]);
   const router = useRouter();
 
   const accTypeLabel = (v: string | undefined) => {
@@ -347,7 +347,7 @@ export function UsersConsoleClient({
     } finally {
       setListLoading(false);
     }
-  }, [canList, applied, page, pageSize]);
+  }, [canList, applied, page, pageSize, t]);
 
   const loadPlans = useCallback(async () => {
     if (!canMRead) {

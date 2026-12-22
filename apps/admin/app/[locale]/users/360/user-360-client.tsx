@@ -169,7 +169,7 @@ export function User360Client({
   locale: string;
   um: Labels;
 }) {
-  const t = (k: string) => um[k] ?? k;
+  const t = useCallback((k: string) => um[k] ?? k, [um]);
   const searchParams = useSearchParams();
   const initialId = (searchParams?.get("id") ?? "").trim();
 
@@ -243,8 +243,7 @@ export function User360Client({
     } else {
       setReasonModalOpen(true);
     }
-    // react-hooks not configured for this app, intentional dep list
-  }, [targetId]);
+  }, [targetId, lookupUser]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,7 +293,7 @@ export function User360Client({
     const ms = grant.expiresAt - Date.now();
     if (ms <= 0) return null;
     return Math.ceil(ms / 60000);
-  }, [grant, detail]);
+  }, [grant]);
 
   // Support note modal state
   const [noteOpen, setNoteOpen] = useState(false);

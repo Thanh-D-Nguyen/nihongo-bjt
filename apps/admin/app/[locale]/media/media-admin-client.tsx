@@ -245,7 +245,7 @@ export function MediaAdminClient({
 
   const total = list?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const pageRows = list?.items ?? [];
+  const pageRows = useMemo(() => list?.items ?? [], [list?.items]);
 
   const kpis = useMemo(() => {
     const items = pageRows;

@@ -204,7 +204,7 @@ export function GrowthCampaignsClient({
   labels: Labels;
   locale: string;
 }) {
-  const t = (k: string) => labels[k] ?? k;
+  const t = useCallback((k: string) => labels[k] ?? k, [labels]);
   const [perms, setPerms] = useState<Set<string> | null>(null);
   const canManage = perms != null && perms.has("growth.manage");
 
