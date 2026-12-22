@@ -25,6 +25,7 @@ git add tasks/WEB-42.json ...                                  # the task record
 | Brand-new module (test cannot compile against base) | `classify ... --red-exception new_component --reason "..."` → sensitivity + review replace RED |
 | Removing a feature | `classify FUNCTION_DELETION --kind delete`, removal RED, `pnpm quality deletion --symbol X --audit "..."` |
 | E2E / infra / search evidence | `pnpm quality evidence browser_e2e -- pnpm test:e2e e2e/auth.spec.ts` |
+| suite_go / suite_frontend already green in CI for the committed code | `pnpm quality evidence ci --run <GitHub run id> [--gate suite_go]` — fetched via `gh`, re-verified by `close`/`check` (policy §16.7) |
 | External dependency really unavailable | `pnpm quality block <gate> --protocol blocker.json` (protocol: policy §16.4) → task closes PARTIAL |
 | Weakening change you really intend (`.skip`, baseline growth…) | add `{ "finding": "<id from status>", "reason": "..." }` to `risk_acknowledgements`; review becomes mandatory |
 | A file was already modified when the task began | it is not owned; `pnpm quality claim <path>` if the task changes it (`disown` hands a file back) |

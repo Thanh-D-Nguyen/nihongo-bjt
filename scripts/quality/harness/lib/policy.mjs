@@ -43,6 +43,11 @@ export function compilePolicy(raw) {
   for (const [id, g] of Object.entries(raw.gates)) {
     if (g.type === "suite" && !Array.isArray(g.command)) problems.push(`suite gate ${id} has no command`);
     if (g.blockable && !Array.isArray(g.known_alternatives)) problems.push(`blockable gate ${id} must list known_alternatives`);
+    if (g.ci_job !== undefined && (g.type !== "suite" || typeof g.ci_job !== "string" || !g.ci_job)) problems.push(`gate ${id}: ci_job is only valid as a non-empty job name on a suite gate`);
+  }
+  const ci = raw.ci_evidence;
+  if (Object.values(raw.gates).some((g) => g.ci_job !== undefined) && !(/^[\w.-]+\/[\w.-]+$/u.test(ci?.repository ?? "") && /^\.github\/workflows\/[\w.-]+\.ya?ml$/u.test(ci?.workflow ?? "") && Array.isArray(ci?.events) && ci.events.length)) {
+    problems.push("gates with ci_job need ci_evidence {repository: owner/name, workflow: .github/workflows/<file>.yml, events: [...]}");
   }
   const pathRules = raw.path_rules.map((rule) => {
     if (rule.requires_any && rule.requires_any !== "*") checkClasses(`path rule ${rule.kind}`, rule.requires_any);

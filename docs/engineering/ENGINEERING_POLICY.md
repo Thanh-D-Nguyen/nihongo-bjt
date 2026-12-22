@@ -373,6 +373,7 @@ Suites record execution accounting (`discovered/executed/passed/failed/skipped/e
 | Production edits wait for SPECIFIED/CLASSIFIED/VALID_RED | LOCAL (Claude Code `PreToolUse` hook) | sessions without project hooks (`--bare`, other CLIs), any program writing files (`node -e`, scripts), `QUALITY_GUARD=off` set by a human |
 | Evidence fields written only by the harness | LOCAL (hook denies tool edits) | hand-written JSON. CI then recomputes what it can: classes, gates, fingerprints, freshness, RED/GREEN/sensitivity replay, deletion scan, suite results (CI re-runs every suite) |
 | No unexpected skips / tool failure ≠ pass / zero tests ≠ pass | CI (suites + accounting) | none |
+| `ci_gate` evidence (suite satisfied by its CI job, §16.7) | CI + LOCAL (`check`/`close` re-fetch the run via `gh`; mismatch/no answer fails) | PLATFORM: who can push to the repository / re-run workflows |
 | Debt identity ratchets; baselines never written by CI; canonical baseline path | CI | baseline expansion with acknowledgement + review |
 | BLOCKED needs the blocker protocol; PARTIAL never reported as VERIFIED | LOCAL + CI | — |
 | A PARTIAL task merges only when accepted | CI (`QUALITY_ACCEPT_PARTIAL` from PR label `quality:accept-partial`) | PLATFORM: who may label PRs |
@@ -382,6 +383,18 @@ Suites record execution accounting (`discovered/executed/passed/failed/skipped/e
 | Required checks block merge | PLATFORM_SETTING_REQUIRED (branch protection on `main`: require `checks`, `go-checks`, `lifecycle`; disallow direct pushes) | repository admins |
 
 Limitations: replay of *dependent* tasks in one PR needs their intermediate commits (merge or rebase merge). If no historical commit matches a task's closed artifacts, replay fails closed; supersession never skips an entire task. Production files rewritten by a later task are validated by that task's replay and the suites on the final tree; unchanged files retain their final GREEN/sensitivity checks. Keep dependent tasks in separate PRs, or do not squash.
+
+### 16.7 CI as the gate — `ci_gate` evidence (CI-648)
+
+A suite gate whose policy entry names a CI job (`gates.suite_go.ci_job = go-checks`, `gates.suite_frontend.ci_job = checks`) can be satisfied by that job's CI run instead of a local run. `suite_harness` has no `ci_job`: it runs inside the lifecycle job, which cannot pass before the task is closed. Flow: commit the task's code, let CI run, then `pnpm quality evidence ci --run <run id> [--attempt N] [--gate suite_go]`. The harness fetches the run attempt and its jobs with `gh api` and records `ci_gate` evidence only if **all** of these hold (otherwise nothing is recorded):
+
+- the run is `ci_evidence.workflow` (`.github/workflows/ci.yml`) of `ci_evidence.repository`, and its head repository is the same repository (fork runs never certify);
+- the event is `push` or `pull_request`;
+- the declared job exists exactly once, ran on the run's head SHA, and is `completed`/`success`. The workflow conclusion is recorded but not required: while the task is open, the same run's `lifecycle` job fails by design;
+- the run's head SHA is a full commit in local history whose blobs for the task's owned files equal the task fingerprint. CI green on another SHA or on other content never counts;
+- the task does not own `.github/workflows/**`: a workflow cannot certify a change to itself.
+
+The record holds the GitHub facts plus `observation_sha256` and the fingerprint. `evaluate` validates them offline (structure, digest, policy, fingerprint). `close` and `check` (locally and `--ci`, with the lifecycle job's read-only `GH_TOKEN`) fetch the same run attempt again and require identical facts. A hand-edited, re-digested, foreign, failed, re-bound or unreachable record fails closed. A red, missing or still-running CI run, or one on a different SHA, leaves the gate unpassed. `replay` does not re-verify ci_gate (it is a check concern). Tests: `CI648-C1..C4` in `ci-gate.test.ts`. Limitation: on `pull_request`, GitHub tests the merge commit of the head and the base. The binding is to the head SHA's task files; `check` on the merged range still recomputes everything else.
 
 ## 17. Autonomy-first execution, recovery, and decisions
 

@@ -9,6 +9,7 @@ import { changedSinceRev, dirtyPaths, fingerprint, headSha, worktreeBlobs } from
 import { isTaskRecord, isVolatile, pathRule, requiredGates } from "./policy.mjs";
 import { targetId, validateTarget } from "./runners.mjs";
 import { localExecutionSummary, validateRecoveryBlocker } from "./autonomy.mjs";
+import { ciEvidenceProblems, ciJobFor } from "./ci-gate.mjs";
 import { nowIso, readJson, toolFailure, violation, writeJson } from "./util.mjs";
 
 export const TASK_SCHEMA = "nihongo-task/1";
@@ -285,8 +286,14 @@ export function evaluate(policy, task, ctx) {
       }
       case "suite":
       case "command": {
-        const e = latest(task, (x) => (x.kind === def.type || x.kind === "blocked") && x.gate === gate);
-        if (!e) return { status: "MISSING", detail: def.type === "suite" ? "not run (pnpm quality verify)" : `not run (pnpm quality evidence ${gate} -- <command>)` };
+        const e = latest(task, (x) => (x.kind === def.type || x.kind === "blocked" || (def.type === "suite" && x.kind === "ci_gate")) && x.gate === gate);
+        if (!e) return { status: "MISSING", detail: def.type === "suite" ? `not run (pnpm quality verify${ciJobFor(policy, gate) ? `, or pnpm quality evidence ci --run <id> for CI job ${ciJobFor(policy, gate)}` : ""})` : `not run (pnpm quality evidence ${gate} -- <command>)` };
+        if (e.kind === "ci_gate") {
+          // Offline here; close and the lifecycle check re-fetch the run from GitHub.
+          const problems = ciEvidenceProblems(policy, gate, e, ownedPaths, fp);
+          if (problems.length) return { status: e.fingerprint !== fp ? "STALE" : "INVALID", detail: `ci_gate: ${problems.join("; ")}` };
+          return { status: "PASS", detail: `CI job ${e.job_name} success at ${e.head_sha.slice(0, 12)} (run ${e.run_id}, ${e.event}); re-verified against GitHub by close/check`, ci_evidence: e.seq };
+        }
         if (e.kind === "blocked") {
           if (e.fingerprint !== fp) return { status: "STALE", detail: "code changed after the blocker/recovery evidence" };
           const problems = validateBlockerProtocol(policy, gate, e.protocol, task, fp);

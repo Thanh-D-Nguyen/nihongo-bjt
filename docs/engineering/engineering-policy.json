@@ -453,6 +453,7 @@
         "scripts/quality/verify-go.sh"
       ],
       "summary": "go",
+      "ci_job": "go-checks",
       "needs_db": true,
       "known_alternatives": [
         "with-test-db-docker",
@@ -469,6 +470,7 @@
         "scripts/quality/verify-frontend.sh"
       ],
       "summary": "frontend",
+      "ci_job": "checks",
       "known_alternatives": [
         "pnpm-install-frozen-lockfile"
       ],
@@ -967,6 +969,15 @@
   "exempt_from_task": [
     "doc"
   ],
+  "ci_evidence": {
+    "repository": "Thanh-D-Nguyen/nihongo-bjt",
+    "workflow": ".github/workflows/ci.yml",
+    "events": [
+      "push",
+      "pull_request"
+    ],
+    "note": "A suite gate with ci_job is satisfied by ci_gate evidence: `pnpm quality evidence ci --run <id>` fetches the run attempt and that job via gh; recorded only when the job completed with success, the run is this repository's CI workflow (same-repository head, push or pull_request) and its head commit contains exactly the task's files (fingerprint). close and the lifecycle check re-fetch it; a mismatch or no answer fails closed. A task that owns .github/workflows/** cannot use it. The run conclusion is informational: the lifecycle job fails while the task is open."
+  },
   "merge_policy": {
     "partial_requires_acceptance": true,
     "partial_acceptance_env": "QUALITY_ACCEPT_PARTIAL",
@@ -987,6 +998,7 @@
     "required_self_test_files": [
       "scripts/quality/harness/policy.test.ts",
       "scripts/quality/harness/autonomy.test.ts",
+      "scripts/quality/harness/ci-gate.test.ts",
       "scripts/quality/harness/recovery.test.ts",
       "scripts/autonomy-regression.test.ts",
       "scripts/quality/harness/guard.test.ts",
