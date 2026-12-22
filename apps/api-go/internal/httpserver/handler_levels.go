@@ -233,6 +233,8 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 }
 
 type levelKanjiCard struct {
+	Tip             *string         `json:"tip"`
+	StrokeCount     *int            `json:"strokeCount"`
 	ID              string          `json:"id"`
 	Character       string          `json:"character"`
 	MeaningVi       *string         `json:"meaningVi"`
@@ -244,6 +246,7 @@ type levelKanjiCard struct {
 	Examples        json.RawMessage `json:"examples"`
 	AudioURL        *string         `json:"audioUrl"`
 	IllustrationURL *string         `json:"illustrationUrl,omitempty"`
+	IllustrationAlt *string         `json:"illustrationAlt"`
 }
 
 type levelVocabularyCard struct {
@@ -255,6 +258,7 @@ type levelVocabularyCard struct {
 	Senses         json.RawMessage `json:"senses"`
 	AudioURL       *string         `json:"audioUrl"`
 	ImageURL       *string         `json:"imageUrl"`
+	ImageAlt       *string         `json:"imageAlt"`
 }
 
 type levelGrammarCard struct {
@@ -264,7 +268,9 @@ type levelGrammarCard struct {
 	JLPTLevel       *string         `json:"jlptLevel"`
 	Details         json.RawMessage `json:"details"`
 	ImageURL        *string         `json:"imageUrl,omitempty"`
+	ImageAlt        *string         `json:"imageAlt"`
 	ExampleImageURL *string         `json:"exampleImageUrl,omitempty"`
+	ExampleImageAlt *string         `json:"exampleImageAlt"`
 }
 
 func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
@@ -289,7 +295,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				FROM content.lexeme l WHERE l.status='active' AND string_to_array(l.jlpt_level, ',') && $1::text[]
 				AND ($2='' OR l.headword ILIKE '%'||$2||'%' OR l.reading ILIKE '%'||$2||'%' OR l.short_meaning_vi ILIKE '%'||$2||'%') ORDER BY l.headword,l.id LIMIT $3 OFFSET $4`
 		case "kanji":
-			sql = `SELECT k.id, k.character, k.meaning_vi, k.gloss_vi, k.onyomi, k.kunyomi, k.level, k.image_path,
+			sql = `SELECT k.id, k.character, k.meaning_vi, k.gloss_vi, k.onyomi, k.kunyomi, k.level, k.image_path,k.tip,k.stroke_count,
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('component',c.character,'meaningVi',c.han_viet) ORDER BY c.position) FROM (SELECT * FROM content.kanji_component WHERE kanji_id=k.id ORDER BY position LIMIT 4) c),'[]'::jsonb),
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('word',e.word,'reading',e.reading,'meaningVi',e.meaning_vi) ORDER BY e.position) FROM (SELECT * FROM content.kanji_example WHERE kanji_id=k.id ORDER BY position LIMIT 4) e),'[]'::jsonb)
 				FROM content.kanji k WHERE k.status='active' AND k.level=$1
@@ -324,7 +330,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				var imagePath *string
 				var glossVi *string
 				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &glossVi, &card.Onyomi, &card.Kunyomi,
-					&card.Level, &imagePath, &card.Components, &card.Examples)
+					&card.Level, &imagePath, &card.Tip, &card.StrokeCount, &card.Components, &card.Examples)
 				// Report #59: the Vietnamese meaning when the kanji has one, else its Hán Việt reading.
 				card.GlossVi = card.MeaningVi
 				if glossVi != nil && strings.TrimSpace(*glossVi) != "" {
@@ -332,6 +338,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				}
 				card.AudioURL = audio.KokoroURL("kanji", card.Character)
 				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
+				card.IllustrationAlt = kanjiAlt(card.IllustrationURL, card.Character, card.GlossVi)
 				item = card
 			} else {
 				var raw json.RawMessage
@@ -341,6 +348,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelVocabularyCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = vocabImageURL(cfg, card.Headword, card.Reading)
+					card.ImageAlt = wordAlt(card.ImageURL, card.Headword, card.Reading, card.ShortMeaningVi)
 					card.AudioURL = audio.WordURL(card.Headword, card.Reading)
 					item = card
 				}
@@ -348,7 +356,9 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelGrammarCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = grammarImageURL(cfg, card.ID)
+					card.ImageAlt = mediaAlt(card.ImageURL, "Ảnh minh họa ngữ pháp "+card.Pattern, &card.MeaningVi)
 					card.ExampleImageURL = exampleImageURL(cfg, card.ID)
+					card.ExampleImageAlt = mediaAlt(card.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+card.Pattern, nil)
 					item = card
 				}
 			}

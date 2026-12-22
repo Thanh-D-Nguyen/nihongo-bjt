@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"unicode"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/kanjiart"
@@ -38,7 +39,21 @@ func hostedImageDirectory(cfg *config.Config, dirname string) string {
 }
 
 func vocabImageURL(cfg *config.Config, headword string, reading *string) *string {
-	return hostedImageURL(cfg, vocabart.DirName, vocabart.Filename(headword, reading))
+	lookup := func(r *string) *string { return hostedImageURL(cfg, vocabart.DirName, vocabart.Filename(headword, r)) }
+	if url := lookup(reading); url != nil || reading == nil || strings.TrimSpace(*reading) == "" {
+		return url
+	}
+	for _, token := range strings.FieldsFunc(*reading, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("、,;；，", r) }) {
+		if token != *reading {
+			if url := lookup(&token); url != nil {
+				return url
+			}
+		}
+	}
+	if *reading == headword {
+		return nil
+	}
+	return lookup(&headword)
 }
 
 func hostedImageURL(cfg *config.Config, dirname, name string) *string {
@@ -64,4 +79,24 @@ func hostedImageURL(cfg *config.Config, dirname, name string) *string {
 	}
 	url := origin + "/api/media/" + dirname + "/" + name
 	return &url
+}
+
+func mediaAlt(url *string, label string, meaning *string) *string {
+	if url == nil {
+		return nil
+	}
+	if meaning != nil && strings.TrimSpace(*meaning) != "" {
+		chars := []rune(strings.TrimSpace(*meaning))
+		label += " — " + string(chars[:min(60, len(chars))])
+	}
+	return &label
+}
+func wordAlt(url *string, word string, reading, meaning *string) *string {
+	if reading != nil && *reading != "" {
+		word += " (" + *reading + ")"
+	}
+	return mediaAlt(url, "Ảnh minh họa cho từ "+word, meaning)
+}
+func kanjiAlt(url *string, character string, gloss *string) *string {
+	return mediaAlt(url, "Ảnh minh họa kanji "+character, gloss)
 }

@@ -43,6 +43,14 @@ func TestVocabImageURLRequiresTheExactHeadwordAndReading(t *testing.T) {
 	if url == nil || *url != "https://kiokoto.com"+vocabImageRoute+"/"+name {
 		t.Fatalf("hosted image URL = %v", url)
 	}
+	multi := "おう、あう;別"
+	if got := vocabImageURL(cfg, "会う", &multi); got == nil || *got != *url {
+		t.Fatal("missing token artwork")
+	}
+	empty := ""
+	if vocabImageURL(cfg, "会う", &empty) != nil {
+		t.Fatal("unexpected artwork")
+	}
 	response := httptest.NewRecorder()
 	NewRouter(Dependencies{Config: cfg, Logger: testLogger()}).ServeHTTP(response, httptest.NewRequest(http.MethodGet, *url, nil))
 	if response.Code != http.StatusOK || response.Header().Get("Content-Type") != "image/webp" {

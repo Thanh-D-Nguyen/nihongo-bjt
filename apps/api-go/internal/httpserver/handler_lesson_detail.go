@@ -1,10 +1,13 @@
 package httpserver
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 	"log/slog"
 	"net/http"
+	"regexp"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
@@ -123,6 +126,12 @@ func getLessonDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerF
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
+		lesson.LessonContent, err = lessonAudio(lesson.LessonContent, ttsAudioResolver(nil))
+		if err != nil {
+			logger.Error("resolve lesson audio", "error", err)
+			writeJSONError(w, "internal error", 500)
+			return
+		}
 		writeJSON(w, http.StatusOK, lesson)
 	}
 }
@@ -231,4 +240,56 @@ func updateLessonProgressHandler(db *pgxpool.Pool, logger *slog.Logger) http.Han
 		}
 		writeJSON(w, http.StatusOK, map[string]bool{"isCompleted": *request.Completed})
 	}
+}
+
+var lessonTimestamp = regexp.MustCompile(`^\d{1,2}:\d{2}\s*`)
+var lessonSpeaker = regexp.MustCompile(`^[^\s：:。、！？]{1,12}[：:]\s*`)
+
+func cleanLessonAudioText(text string) string {
+	var out strings.Builder
+	needStop := false
+	for _, line := range strings.Split(text, "\n") {
+		line = lessonTimestamp.ReplaceAllString(strings.TrimSpace(line), "")
+		line = lessonSpeaker.ReplaceAllString(line, "")
+		if line == "" {
+			continue
+		}
+		if needStop {
+			out.WriteString("。")
+		}
+		out.WriteString(line)
+		needStop = !strings.HasSuffix(line, "。") && !strings.HasSuffix(line, "！") && !strings.HasSuffix(line, "？") && !strings.HasSuffix(line, "…")
+	}
+	return strings.TrimSpace(out.String())
+}
+
+func lessonAudio(raw json.RawMessage, audio ttsaudio.Resolver) (json.RawMessage, error) {
+	if len(raw) == 0 {
+		return raw, nil
+	}
+	decoder := json.NewDecoder(bytes.NewReader(raw))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil {
+		return nil, err
+	}
+	content, ok := value.(map[string]any)
+	if !ok {
+		return raw, nil
+	}
+	for field, key := range map[string]string{"examples": "japanese", "activities": "audioScript"} {
+		rows, _ := content[field].([]any)
+		for _, row := range rows {
+			item, ok := row.(map[string]any)
+			if !ok {
+				continue
+			}
+			source, _ := item[key].(string)
+			item["audioUrl"] = nil
+			if cleaned := cleanLessonAudioText(source); cleaned != "" {
+				item["audioUrl"] = audio.KokoroURL("lesson-sentence", cleaned)
+			}
+		}
+	}
+	return json.Marshal(content)
 }

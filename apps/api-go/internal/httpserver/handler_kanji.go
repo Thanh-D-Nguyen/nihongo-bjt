@@ -52,6 +52,7 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 			Level           *int    `json:"level,omitempty"`
 			Frequency       *int    `json:"frequency,omitempty"`
 			IllustrationURL *string `json:"illustrationUrl,omitempty"`
+			IllustrationAlt *string `json:"illustrationAlt"`
 		}
 
 		var query string
@@ -87,6 +88,7 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 				return
 			}
 			k.IllustrationURL = resolveKanjiIllustrationURL(k.Character, imagePath, nil, baseURL)
+			k.IllustrationAlt = kanjiAlt(k.IllustrationURL, k.Character, k.GlossVi)
 			kanjis = append(kanjis, k)
 		}
 		if err := rows.Err(); err != nil {
@@ -149,6 +151,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Tip             *string `json:"tip,omitempty"`
 			ImagePath       *string `json:"imagePath,omitempty"`
 			IllustrationURL *string `json:"illustrationUrl,omitempty"`
+			IllustrationAlt *string `json:"illustrationAlt"`
 			StrokeSvgPath   *string `json:"strokeSvgPath,omitempty"`
 			StrokeSvgHash   *string `json:"strokeSvgHash,omitempty"`
 			// ReadingAudio lists hosted TTS clips per raw reading token.
@@ -172,6 +175,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			return
 		}
 		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
+		kd.IllustrationAlt = kanjiAlt(kd.IllustrationURL, kd.Character, kd.GlossVi)
 		audio := ttsAudioResolver(cfg)
 		kd.AudioURL = audio.KokoroURL("kanji", kd.Character)
 		kd.ReadingAudio = kanjiReadingAudioList(audio, kd.Onyomi, kd.Kunyomi)
