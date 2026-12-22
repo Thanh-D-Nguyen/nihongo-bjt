@@ -203,7 +203,10 @@ export async function withExecutionStore(root, policy, taskId, operation) {
 const HARNESS_CLI = /(?:\b(?:pnpm|npm|yarn)\b[^;&|\n]*?\squality|harness\/cli\.mjs)\s+(?:--\s+)?(?:task\s+)?(review|decision)\s+([^;&|\n]*)/gu;
 
 function harnessOperation(command) {
-  const normalized = command.replace(/["']/gu, "").replace(/\d*(?:[<>]{1,2}|>\|)\s*[^\s;&|]+/gu, " ");
+  // Consume descriptor duplication (including its ampersand) before splitting commands.
+  const normalized = command.replace(/["']/gu, "")
+    .replace(/\d*[<>]&[ \t]*(?:\d+-?|-)/gu, " ")
+    .replace(/\d*(?:&>>?|>\||[<>]{1,2})[ \t]*[^\s;&|<>]+/gu, " ");
   let permission = null;
   for (const [, group, args] of normalized.matchAll(HARNESS_CLI)) {
     if (group === "review" && /(?:^|\s)record(?:\s|$)/u.test(args)) {

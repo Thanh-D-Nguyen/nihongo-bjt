@@ -114,15 +114,27 @@ if [ "$mode" = local ]; then
   tmp_root="${TMPDIR:-/tmp}"
   redis_prefix="${tmp_root%/}/with-test-db-redis"
   created=0 cleaned=0 redis_pid="" redis_dir=""
+  stop_redis() {
+    [ -n "$redis_pid" ] || return 0
+    local status=0
+    if kill -TERM "$redis_pid" 2>/dev/null; then
+      for _ in $(seq 1 20); do
+        kill -0 "$redis_pid" 2>/dev/null || break
+        sleep 0.1
+      done
+      if kill -0 "$redis_pid" 2>/dev/null; then
+        kill -KILL "$redis_pid" 2>/dev/null || echo "with-test-db: redis $redis_pid exited meanwhile" >&2
+      fi
+    fi
+    wait "$redis_pid" 2>/dev/null || status=$?
+    echo "with-test-db: private redis $redis_pid stopped (status $status)" >&2
+    redis_pid=""
+  }
   cleanup() {
     [ "$cleaned" = 0 ] || return 0
     cleaned=1
-    local status=0
     stop_child
-    if [ -n "$redis_pid" ]; then
-      kill "$redis_pid" >/dev/null 2>&1 || echo "with-test-db: redis $redis_pid was already stopped" >&2
-      wait "$redis_pid" 2>/dev/null || status=$?
-    fi
+    stop_redis
     case "$redis_dir" in
       "") ;;
       "$redis_prefix".*) if [ -d "$redis_dir" ]; then rm -rf -- "$redis_dir"; fi ;;
@@ -170,11 +182,7 @@ if [ "$mode" = local ]; then
       done
       [ "$redis_ok" = 0 ] || break
       echo "with-test-db: private redis attempt $attempt on port $redis_port failed" >&2
-      kill "$redis_pid" >/dev/null 2>&1 || echo "with-test-db: redis attempt $attempt had already exited" >&2
-      redis_status=0
-      wait "$redis_pid" 2>/dev/null || redis_status=$?
-      echo "with-test-db: failed redis attempt exited with status $redis_status" >&2
-      redis_pid=""
+      stop_redis
     done
     if [ "$redis_ok" != 1 ]; then
       echo "with-test-db: could not start a private redis-server (port race or a foreign Redis answered)" >&2

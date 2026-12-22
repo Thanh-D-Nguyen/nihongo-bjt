@@ -89,7 +89,8 @@ export function decideTaskRecordEdit(root, relPath, newContent) {
 const WRITE_TOOL = /(?:^|[;&|(]|\s)(?:sed\s+(?:-[a-zA-Z]*i\b|--in-place)|perl\s+-[a-zA-Z]*i|tee|cp|mv|rm|truncate|patch|install|dd|git\s+(?:apply|am|checkout|restore|mv|rm))(?=\s)/u;
 // Consume quoted source as a unit, so interpreter comparisons and arrows
 // are not mistaken for redirections. File descriptors can precede any >.
-const REDIRECT = /"(?:\\.|[^"\\])*"|'[^']*'|>(?:>|\||&)?\s*((?:"[^"]*"|'[^']*'|[^\s;&|()<>"'`{}])+)/gu;
+const DYNAMIC_REDIRECT = Symbol("unresolved shell redirect");
+const REDIRECT = /"(?:\\.|[^"\\])*"|'[^']*'|>(?:>|\||&)?\s*((?:"[^"]*"|'[^']*'|[^\s;&|()<>"'])+)/gu;
 const HARNESS_COMMAND = /^\s*(?:pnpm\s+(?:run\s+)?quality\b|node\s+scripts\/quality\/harness\/cli\.mjs\b|(?:bash\s+)?scripts\/quality\/[\w-]+\.sh\b)/u;
 
 function repoRelative(root, token) {
@@ -109,7 +110,13 @@ export function shellWriteTargets(root, command) {
   const out = new Set();
   for (const m of command.matchAll(REDIRECT)) {
     if (!m[1] || m[1] === "/dev/null") continue;
-    const rel = repoRelative(root, m[1].replace(/["']/gu, ""));
+    const token = m[1].replace(/["']/gu, "").replace(/^\$(?:PWD(?=\/|$)|\{PWD\})/u, () => root);
+    // Keep unknown writes visible to the hook even if loading the active task fails.
+    if (/[$`*?\[{}\\]|^~/u.test(token)) {
+      out.add(DYNAMIC_REDIRECT);
+      continue;
+    }
+    const rel = repoRelative(root, token);
     if (rel) out.add(rel);
   }
   if (HARNESS_COMMAND.test(command) && !/[;&|`]|\$\(/u.test(command)) return [...out];
@@ -151,6 +158,7 @@ export function decideToolCall(root, policy, toolName, toolInput = {}) {
     const classification = action && classifyAction(policy, action);
     if (classification?.class === "FORBIDDEN") return deny(classification.reason);
     for (const rel of shellWriteTargets(root, command)) {
+      if (rel === DYNAMIC_REDIRECT) return deny("Cannot resolve shell redirect destination safely.");
       if (isHarnessState(policy, rel)) return harnessStateDenied(rel);
       const rule = pathRule(policy, rel);
       if (rule.kind === "task_record" && rel.endsWith(".json")) {

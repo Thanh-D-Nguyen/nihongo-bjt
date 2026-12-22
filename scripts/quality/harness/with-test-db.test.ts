@@ -55,7 +55,11 @@ if (argv[0] && fs.existsSync(argv[0])) {
 if (process.env.WTD_FOREIGN_REDIS === "1") setTimeout(() => process.exit(1), 1000);
 fs.writeFileSync(path.join(dir, "redis-" + port + ".pid"), String(process.pid));
 fs.appendFileSync(path.join(dir, "redis-dirs"), rdir + "\\n");
-process.on("SIGTERM", () => { fs.appendFileSync(path.join(dir, "redis-stopped"), port + "\\n"); process.exit(0); });
+if (process.env.WTD_REDIS_RESIST === "1") {
+  process.once("SIGTERM", () => {
+    setTimeout(() => { fs.writeFileSync(path.join(dir, "redis-watchdog"), "expired"); process.exit(1); }, 6000);
+  });
+} else process.on("SIGTERM", () => { fs.appendFileSync(path.join(dir, "redis-stopped"), port + "\\n"); process.exit(0); });
 setInterval(() => {}, 1000);
 `,
   "redis-cli": `${RECORD}
@@ -220,6 +224,17 @@ describe("CI-648 with-test-db.sh local mode", () => {
     expect(() => process.kill(pid, 0)).toThrow(/ESRCH/u);
     expect(calls(dir).map(sqlOf).filter((s) => s.startsWith("DROP DATABASE"))).toHaveLength(1);
   });
+
+  it("CI648-W7 Redis ignoring TERM cannot block cleanup", () => {
+    const dir = makeStubs();
+    const r = run(dir, { TEST_REDIS_URL: "", WTD_REDIS_RESIST: "1" });
+    expect(existsSync(path.join(dir, "redis-watchdog")), "CI648-W7 exceeded deadline").toBe(false);
+    expect(r.status, r.stderr).toBe(0);
+    const pid = Number(readFileSync(path.join(dir, "redis-16379.pid"), "utf8"));
+    expect(() => process.kill(pid, 0), "CI648-W7 Redis survived cleanup").toThrow(/ESRCH/u);
+    expect(existsSync(readFileSync(path.join(dir, "redis-dirs"), "utf8").trim())).toBe(false);
+    expect(calls(dir).map(sqlOf).filter((s) => s.startsWith("DROP DATABASE"))).toHaveLength(1);
+  }, 75000);
 
   it("CI648-W6 interruption at CREATE drops exactly the database successfully created", () => {
     const dir = makeStubs();

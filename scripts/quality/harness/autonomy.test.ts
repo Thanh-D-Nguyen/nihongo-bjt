@@ -322,8 +322,17 @@ describe("CI-648 autonomy cannot loosen gates", () => {
     fx.run("begin", "FX-1", "bad pointer");
     fx.write("tasks/.active", "NOPE-1\n");
     const hook = path.join(REPO_ROOT, "scripts/quality/harness/hook.mjs");
-    const r = spawnSync(process.execPath, [hook], { cwd: fx.dir, env: { ...process.env, CLAUDE_PROJECT_DIR: fx.dir, QUALITY_GUARD: "" }, input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_use_id: "w", tool_input: { command: "echo x > apps/api-go/internal/calc/calc.go" } }), encoding: "utf8" });
-    expect(r.stdout, "CI648-A6 shell write allowed on guard error").toContain('"permissionDecision":"deny"');
+    for (const command of [
+      "echo x > apps/api-go/internal/calc/calc.go",
+      "pnpm quality 2>&1 review record",
+      'pnpm quality status > "$PWD/tasks/.logs/autonomy/workspace.json"',
+      "pnpm quality status >> ${PWD}/tasks/.review/FX-1.md",
+      'pnpm quality status 2>"${PWD}/tasks/FX-1.json"',
+      'pnpm quality status > "$OUT"'
+    ]) {
+      const r = spawnSync(process.execPath, [hook], { cwd: fx.dir, env: { ...process.env, CLAUDE_PROJECT_DIR: fx.dir, QUALITY_GUARD: "" }, input: JSON.stringify({ hook_event_name: "PreToolUse", tool_name: "Bash", tool_use_id: "w", tool_input: { command } }), encoding: "utf8" });
+      expect(r.stdout, `CI648-A6 allowed ${command}`).toContain('"permissionDecision":"deny"');
+    }
   });
 
   it("CI648-A7 the broker itself rejects a FORBIDDEN continuation or command", () => {
@@ -361,6 +370,31 @@ describe("CI-648 autonomy cannot loosen gates", () => {
     expect(bash("pnpm quality status >/dev/null 2>&1")).toBe("allow");
     fx.write("tasks/.active", "NOPE-1\n");
     expect(bash("pnpm quality status 2>apps/api-go/internal/calc/calc.go")).toBe("deny");
+  });
+
+  it("CI648-A12 descriptor duplication preserves harness permissions", () => {
+    fx = makeFixture();
+    for (const command of ["pnpm --silent quality 2>&1 review record", "pnpm quality review 2>&1 record", "pnpm quality review record 2>&1 --mode human"]) {
+      expect(bash(command), "CI648-A12 hook").toBe("deny");
+      expect(() => newDecision(policy, empty(), "FX-1", workspace, action(), { step: "x", argv: ["bash", "-c", command] })).toThrow(/FORBIDDEN/u);
+    }
+    expect(bash("pnpm quality decision answer --id D1 2>&1 --choice approve_once")).toBe("ask");
+    expect(bash("pnpm quality review record 2>&1 --mode fresh_session")).toBe("ask");
+  });
+
+  it("CI648-A13 expanded redirect destinations fail closed", () => {
+    fx = makeFixture();
+    fx.run("begin", "FX-1", "redirect");
+    for (const active of ["FX-1", "NOPE-1"]) {
+      fx.write("tasks/.active", active + "\n");
+      for (const file of ["tasks/.logs/autonomy/workspace.json", "tasks/.review/FX-1.md", "tasks/FX-1.json"]) {
+        for (const op of [">", ">>", "2>"]) {
+          for (const dest of ['"$PWD/' + file + '"', '${PWD}/' + file, '"$OUT"', '${DIR}/' + file, '$(destination)']) {
+            expect(bash(`pnpm quality status ${op} ${dest}`), `CI648-A13 ${dest}`).toBe("deny");
+          }
+        }
+      }
+    }
   });
 
   it("CI648-A11 inline arrow reads stay allowed while real writes remain denied", () => {
