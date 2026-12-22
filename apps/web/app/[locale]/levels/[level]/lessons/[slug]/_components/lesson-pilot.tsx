@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { local } from "../../../../../_components/study-media";
 import { collapsesVietnamese } from "./lesson-dialogue-player";
 
 // WEB-648 pilot lesson sections. Every field is optional: regular lessons
@@ -23,39 +22,47 @@ export type ProductionTask = {
   modelVi: string;
 };
 
+/** UI copy of the pilot sections (messages/*.json lessonDetail.pilot). */
+export type PilotLabels = {
+  showVietnamese: string;
+  hideVietnamese: string;
+  showExplanationVi: string;
+  hideExplanationVi: string;
+  contrast: string;
+  commonMistake: string;
+  productionSection: string;
+  yourAnswer: string;
+  showModel: string;
+  hideModel: string;
+  selfCheck: string;
+  fitsSituation: string;
+  usesPattern: string;
+  rightPoliteness: string;
+};
+
 const control = "min-h-11 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-accent/10";
 const entry = "w-full rounded-xl border border-border bg-surface px-3 py-3 text-base text-ink";
 
 function VietnameseToggle({
   shown,
   onToggle,
-  locale,
+  labels,
   explanation = false
 }: {
   shown: boolean;
   onToggle: () => void;
-  locale: string;
+  labels: PilotLabels;
   explanation?: boolean;
 }) {
   return (
     <button type="button" className={control} aria-expanded={shown} onClick={onToggle}>
       {explanation
         ? shown
-          ? local(
-              locale,
-              "Ẩn giải thích tiếng Việt",
-              "Hide Vietnamese explanation",
-              "ベトナム語の解説を隠す"
-            )
-          : local(
-              locale,
-              "Hiện giải thích tiếng Việt",
-              "Show Vietnamese explanation",
-              "ベトナム語の解説を表示"
-            )
+          ? labels.hideExplanationVi
+          : labels.showExplanationVi
         : shown
-          ? local(locale, "Ẩn tiếng Việt", "Hide Vietnamese", "ベトナム語を隠す")
-          : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
+          ? labels.hideVietnamese
+          : labels.showVietnamese}
     </button>
   );
 }
@@ -93,11 +100,11 @@ export function WordEnrichment({
 export function GrammarEnrichment({
   item,
   levelCode,
-  locale
+  labels
 }: {
   item: GrammarPoint;
   levelCode: string;
-  locale: string;
+  labels: PilotLabels;
 }) {
   const collapsed = collapsesVietnamese(levelCode);
   const [showVi, setShowVi] = useState(!collapsed);
@@ -112,9 +119,7 @@ export function GrammarEnrichment({
       )}
       {item.contrastJa && (
         <p>
-          <span className="font-semibold text-ink">
-            {local(locale, "Đối chiếu", "Contrast", "比較")}:{" "}
-          </span>
+          <span className="font-semibold text-ink">{labels.contrast}: </span>
           <span className="text-ink" lang="ja">
             {item.contrastJa}
           </span>
@@ -123,7 +128,7 @@ export function GrammarEnrichment({
       {collapsed && hasVietnamese && (
         <VietnameseToggle
           explanation
-          locale={locale}
+          labels={labels}
           shown={showVi}
           onToggle={() => setShowVi(!showVi)}
         />
@@ -131,9 +136,7 @@ export function GrammarEnrichment({
       {showVi && item.contrastVi && <p className="text-muted">{item.contrastVi}</p>}
       {showVi && item.pitfallVi && (
         <p className="rounded-lg bg-warning-soft px-3 py-2 text-warning">
-          <span className="font-semibold">
-            {local(locale, "Lỗi hay gặp", "Common mistake", "よくある間違い")}:{" "}
-          </span>
+          <span className="font-semibold">{labels.commonMistake}: </span>
           {item.pitfallVi}
         </p>
       )}
@@ -145,11 +148,11 @@ export function GrammarEnrichment({
 export function ProductionTasks({
   tasks,
   levelCode,
-  locale
+  labels
 }: {
   tasks: ProductionTask[];
   levelCode: string;
-  locale: string;
+  labels: PilotLabels;
 }) {
   if (!tasks.length) return null;
   return (
@@ -157,16 +160,14 @@ export function ProductionTasks({
       className="space-y-3 rounded-2xl border border-border bg-surface p-5 text-ink"
       data-testid="lesson-production-tasks"
     >
-      <h2 className="font-bold">
-        {local(locale, "Tự nói trong tình huống", "Say it in context", "場面で言ってみよう")}
-      </h2>
+      <h2 className="font-bold">{labels.productionSection}</h2>
       {tasks.map((task, index) => (
         <ProductionTaskCard
           key={index}
           task={task}
           index={index}
           levelCode={levelCode}
-          locale={locale}
+          labels={labels}
         />
       ))}
     </section>
@@ -177,21 +178,17 @@ function ProductionTaskCard({
   task,
   index,
   levelCode,
-  locale
+  labels
 }: {
   task: ProductionTask;
   index: number;
   levelCode: string;
-  locale: string;
+  labels: PilotLabels;
 }) {
   const collapsed = collapsesVietnamese(levelCode);
   const [showModel, setShowModel] = useState(false);
   const [showModelVi, setShowModelVi] = useState(!collapsed);
-  const criteria = [
-    local(locale, "Đúng tình huống", "Fits the situation", "場面に合っている"),
-    local(locale, "Dùng mẫu của bài", "Uses the lesson pattern", "課の表現を使った"),
-    local(locale, "Lịch sự đúng mức", "Right politeness", "丁寧さが適切")
-  ];
+  const criteria = [labels.fitsSituation, labels.usesPattern, labels.rightPoliteness];
   return (
     <article className="space-y-2 rounded-xl bg-paper p-4 text-sm">
       <p className="text-base font-semibold leading-7" lang="ja">
@@ -199,7 +196,7 @@ function ProductionTaskCard({
       </p>
       <p className="text-muted">{task.promptVi}</p>
       <label className="block font-medium">
-        {local(locale, "Câu trả lời của bạn", "Your answer", "あなたの答え")}
+        {labels.yourAnswer}
         <textarea className={entry + " mt-1 font-normal"} lang="ja" rows={3} />
       </label>
       <button
@@ -208,9 +205,7 @@ function ProductionTaskCard({
         aria-expanded={showModel}
         onClick={() => setShowModel(!showModel)}
       >
-        {showModel
-          ? local(locale, "Ẩn đáp án mẫu", "Hide model answer", "模範解答を隠す")
-          : local(locale, "Hiện đáp án mẫu", "Show model answer", "模範解答を見る")}
+        {showModel ? labels.hideModel : labels.showModel}
       </button>
       {showModel && (
         <div className="space-y-1 rounded-lg bg-surface px-3 py-2">
@@ -219,7 +214,7 @@ function ProductionTaskCard({
           </p>
           {collapsed && (
             <VietnameseToggle
-              locale={locale}
+              labels={labels}
               shown={showModelVi}
               onToggle={() => setShowModelVi(!showModelVi)}
             />
@@ -228,9 +223,7 @@ function ProductionTaskCard({
         </div>
       )}
       <fieldset>
-        <legend className="font-semibold">
-          {local(locale, "Tự đánh giá", "Self-check", "自己評価")}
-        </legend>
+        <legend className="font-semibold">{labels.selfCheck}</legend>
         {criteria.map((label) => (
           <label className="flex min-h-11 items-center gap-2" key={label}>
             <input className="size-5 accent-accent" type="checkbox" />

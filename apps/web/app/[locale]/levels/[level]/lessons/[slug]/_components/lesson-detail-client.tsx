@@ -12,6 +12,7 @@ import {
   LessonDialoguePlayer,
   activityVietnamese,
   showsVietnameseByDefault,
+  type DialoguePlayerLabels,
   type DialogueTurn
 } from "./lesson-dialogue-player";
 import {
@@ -19,6 +20,7 @@ import {
   ProductionTasks,
   WordEnrichment,
   type GrammarPoint,
+  type PilotLabels,
   type ProductionTask
 } from "./lesson-pilot";
 import Link from "next/link";
@@ -205,6 +207,9 @@ interface Labels {
   loginToSave: string;
   savingProgress: string;
   progressError: string;
+  /** The player's copy plus the pilot dialogue section heading and intro. */
+  dialoguePlayer: DialoguePlayerLabels & { dialogueSection: string; dialogueIntro: string };
+  pilot: PilotLabels;
 }
 
 /* ── Main Component ────────────────────────── */
@@ -844,21 +849,14 @@ function RichLessonSections({
         // Pilot lessons: hear the whole conversation first, before the words.
         <section className="rounded-2xl border border-border bg-surface p-5">
           <h2 className="text-base font-bold text-ink">
-            {local(locale, "Hội thoại", "Dialogue", "会話")}
+            {labels.dialoguePlayer.dialogueSection}
           </h2>
-          <p className="mt-1 text-sm text-muted">
-            {local(
-              locale,
-              "Nghe trọn hội thoại trước, rồi mới mở chữ, cách đọc và tiếng Việt.",
-              "Listen to the whole conversation first, then open the text, reading and Vietnamese.",
-              "まず会話全体を聞いてから、文字・読み方・訳を確認しましょう。"
-            )}
-          </p>
+          <p className="mt-1 text-sm text-muted">{labels.dialoguePlayer.dialogueIntro}</p>
           <div className="mt-3">
             <LessonDialoguePlayer
               dialogue={content.dialogue}
               levelCode={levelCode}
-              locale={locale}
+              labels={labels.dialoguePlayer}
               testId="lesson-pilot-dialogue"
             />
           </div>
@@ -911,7 +909,7 @@ function RichLessonSections({
                   {item.pattern}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-muted">{item.explanationVi}</p>
-                <GrammarEnrichment item={item} levelCode={levelCode} locale={locale} />
+                <GrammarEnrichment item={item} levelCode={levelCode} labels={labels.pilot} />
                 <Production pattern={item.pattern} locale={locale} examples={content.examples} />
               </div>
             ))}
@@ -926,7 +924,7 @@ function RichLessonSections({
           <LessonDialoguePlayer
             examples={content.examples.slice(0, 2)}
             levelCode={levelCode}
-            locale={locale}
+            labels={labels.dialoguePlayer}
           />
           {content.examples.length > 2 && (
             <div className="space-y-3" data-testid="lesson-comparisons">
@@ -967,7 +965,7 @@ function RichLessonSections({
       <ProductionTasks
         tasks={content.productionTasks ?? []}
         levelCode={levelCode}
-        locale={locale}
+        labels={labels.pilot}
       />
 
       <section>

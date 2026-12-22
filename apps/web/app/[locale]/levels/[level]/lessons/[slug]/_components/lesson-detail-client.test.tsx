@@ -28,7 +28,7 @@ vi.mock("next/link", () => ({
 
 type Props = Parameters<typeof LessonDetailClient>[0];
 
-const labels = Object.fromEntries(
+const flatLabels = Object.fromEntries(
   [
     "pageTitle",
     "backToLevel",
@@ -87,7 +87,13 @@ const labels = Object.fromEntries(
     "activitiesLabel",
     "retryAnswer"
   ].map((key) => [key, key])
-) as unknown as Props["labels"];
+);
+// WEB-648: the dialogue player and pilot sections read nested catalog groups.
+const labels = {
+  ...flatLabels,
+  dialoguePlayer: vietnamese.lessonDetail.dialoguePlayer,
+  pilot: vietnamese.lessonDetail.pilot
+} as unknown as Props["labels"];
 
 const lesson = {
   id: "lesson-id",

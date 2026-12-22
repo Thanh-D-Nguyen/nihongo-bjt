@@ -7,6 +7,8 @@ import type { ReactNode } from "react";
 
 import { LessonDetailClient } from "./lesson-detail-client";
 import vietnamese from "../../../../../../../messages/vi.json";
+import english from "../../../../../../../messages/en.json";
+import japanese from "../../../../../../../messages/ja.json";
 
 // WEB-648 pilot lessons (lessonContent.dialogue, enriched vocabulary/grammar,
 // productionTasks), rendered through LessonDetailClient with a mocked lesson API.
@@ -188,18 +190,17 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-async function render(levelCode = "J5", overrides: Record<string, unknown> = {}) {
+async function render(
+  levelCode = "J5",
+  overrides: Record<string, unknown> = {},
+  { labels = vietnamese.lessonDetail, locale = "vi" } = {}
+) {
   apiFetch
     .mockReset()
     .mockResolvedValueOnce(new Response(JSON.stringify(pilotLesson(levelCode, overrides))));
   await act(async () => {
     root.render(
-      <LessonDetailClient
-        slug="j5-w01-l01"
-        levelCode={levelCode}
-        labels={vietnamese.lessonDetail}
-        locale="vi"
-      />
+      <LessonDetailClient slug="j5-w01-l01" levelCode={levelCode} labels={labels} locale={locale} />
     );
   });
   await act(async () => {
@@ -370,6 +371,72 @@ describe("Pilot lesson dialogue", () => {
     expect(pilotText()).not.toContain("Lượt của bạn");
   });
 
+  it("changing the role while a turn is audible stops the session", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Phát cả hội thoại");
+    expect(played).toEqual(["/turn1.mp3"]);
+    expect(current()).toEqual([0]);
+    // The learner takes the role of the speaker whose clip is playing.
+    await click("Nhập vai 新入社員");
+    expect(button("Nhập vai 新入社員").getAttribute("aria-pressed")).toBe("true");
+    expect(current()).toEqual([]);
+    expect(paused).toContain("/turn1.mp3");
+    expect(button("Phát cả hội thoại")).toBeTruthy();
+    expect(pilotText()).not.toContain("Lượt của bạn");
+    // The retired clip's late ended does not continue the old session.
+    await fire("/turn1.mp3", "ended");
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(played).toEqual(["/turn1.mp3"]);
+    expect(current()).toEqual([]);
+    expect(speech.speak).not.toHaveBeenCalled();
+    // A new Play all uses the new role: the first turn is now muted.
+    await click("Phát cả hội thoại");
+    expect(played).toEqual(["/turn1.mp3"]);
+    expect(pilotText()).toContain("Lượt của bạn");
+  });
+
+  it("changing the role during a muted gap stops the session and hides the script", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Nhập vai 新入社員");
+    await click("Phát cả hội thoại");
+    expect(current()).toEqual([0]);
+    expect(pilotText()).toContain("Lượt của bạn");
+    expect(turnItems()[0]!.textContent).toContain(turns[0]!.japanese);
+    await click("Nhập vai 新入社員");
+    expect(button("Nhập vai 新入社員").getAttribute("aria-pressed")).toBe("false");
+    expect(current()).toEqual([]);
+    expect(pilotText()).not.toContain("Lượt của bạn");
+    // Blind again: the revealed script of the muted turn is hidden.
+    expect(pilotText()).not.toContain(turns[0]!.japanese);
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(played).toEqual([]);
+    expect(speech.speak).not.toHaveBeenCalled();
+  });
+
+  it("changing the role during a shadowing gap of role-play stops the session", async () => {
+    await render();
+    vi.useFakeTimers();
+    await click("Chế độ nói theo");
+    await click("Nhập vai 先輩");
+    await click("Phát cả hội thoại");
+    await fire("/turn1.mp3", "ended");
+    // Turn 1 is audible: shadowing waits after it before the muted turn 2.
+    expect(current()).toEqual([0]);
+    expect(pilotText()).toContain("Nói theo…");
+    await click("Nhập vai 新入社員");
+    expect(button("Nhập vai 新入社員").getAttribute("aria-pressed")).toBe("true");
+    expect(button("Nhập vai 先輩").getAttribute("aria-pressed")).toBe("false");
+    expect(current()).toEqual([]);
+    expect(pilotText()).not.toContain("Nói theo…");
+    expect(pilotText()).not.toContain("Lượt của bạn");
+    await act(async () => vi.advanceTimersByTime(10_000));
+    expect(played).toEqual(["/turn1.mp3"]);
+    expect(speech.speak).not.toHaveBeenCalled();
+    expect(current()).toEqual([]);
+  });
+
   it("a muted first turn waits before the partner's clip plays", async () => {
     await render();
     vi.useFakeTimers();
@@ -460,5 +527,45 @@ describe("Pilot vocabulary, grammar and production", () => {
     expect(host.querySelector('[data-testid="lesson-pilot-dialogue"]')).toBeNull();
     expect(host.querySelector('[data-testid="lesson-production-tasks"]')).toBeNull();
     expect(section("lesson-dialogue")).toBeTruthy();
+  });
+});
+
+describe("Pilot UI copy from the message catalog", () => {
+  it("the dialogue player and pilot sections read their labels from lessonDetail", async () => {
+    const labels = structuredClone(vietnamese.lessonDetail);
+    labels.dialoguePlayer.playAll = "CATALOG play all";
+    labels.dialoguePlayer.playRole = "CATALOG role {speaker}";
+    labels.dialoguePlayer.repeatLine = "CATALOG repeat {line}";
+    labels.dialoguePlayer.dialogueSection = "CATALOG dialogue";
+    labels.pilot.showModel = "CATALOG model";
+    labels.pilot.productionSection = "CATALOG production";
+    await render("J5", {}, { labels });
+    expect(button("CATALOG play all")).toBeTruthy();
+    expect(button("CATALOG role 先輩")).toBeTruthy();
+    expect(button("CATALOG repeat 2")).toBeTruthy();
+    expect(host.textContent).toContain("CATALOG dialogue");
+    const tasks = section("lesson-production-tasks");
+    expect(tasks.textContent).toContain("CATALOG production");
+    expect(button("CATALOG model", tasks)).toBeTruthy();
+  });
+
+  it("renders the pilot player in English from en.json", async () => {
+    await render("J5", {}, { labels: english.lessonDetail, locale: "en" });
+    expect(button(english.lessonDetail.dialoguePlayer.playAll)).toBeTruthy();
+    expect(button("Play 先輩")).toBeTruthy();
+    expect(host.textContent).toContain(english.lessonDetail.pilot.productionSection);
+  });
+
+  it("vi, en and ja define the same non-empty dialogue player and pilot keys", () => {
+    for (const group of ["dialoguePlayer", "pilot"] as const) {
+      const keys = Object.keys(vietnamese.lessonDetail[group]).sort();
+      expect(keys.length, group).toBeGreaterThan(10);
+      for (const catalog of [english, japanese]) {
+        expect(Object.keys(catalog.lessonDetail[group]).sort(), group).toEqual(keys);
+      }
+      for (const catalog of [vietnamese, english, japanese])
+        for (const value of Object.values(catalog.lessonDetail[group]))
+          expect(String(value).trim(), group).not.toBe("");
+    }
   });
 });

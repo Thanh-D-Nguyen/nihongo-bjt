@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { claimPlayback, local, releasePlayback } from "../../../../../_components/study-media";
+import { claimPlayback, releasePlayback } from "../../../../../_components/study-media";
 import { cancelJapaneseSpeech, speakJapanese } from "../../../../../../../lib/japanese-speech";
 import type { Example } from "./lesson-practice";
 
@@ -16,6 +16,37 @@ export type DialogueTurn = {
   reading?: string;
   audioUrl?: string | null;
 };
+
+/** UI copy of the player (messages/*.json lessonDetail.dialoguePlayer). */
+export type DialoguePlayerLabels = {
+  playAll: string;
+  stop: string;
+  shadowing: string;
+  showText: string;
+  hideText: string;
+  showReading: string;
+  hideReading: string;
+  showVietnamese: string;
+  hideVietnamese: string;
+  rolePlay: string;
+  rolePlayHint: string;
+  /** "{speaker}" is the speaker label. */
+  playRole: string;
+  /** "{line}" is the 1-based line number. */
+  repeatLine: string;
+  /** "{label}" is A or B. */
+  speakerFallback: string;
+  listenFirst: string;
+  listenRepeat: string;
+  shadowPrompt: string;
+  yourTurn: string;
+  playbackError: string;
+};
+
+/** Fills one "{name}" placeholder of a catalog string. */
+export function fill(template: string, name: string, value: string | number) {
+  return template.replace(`{${name}}`, String(value));
+}
 
 const control =
   "min-h-11 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-accent/10 aria-pressed:bg-accent/10";
@@ -85,13 +116,13 @@ export function LessonDialoguePlayer({
   examples,
   dialogue,
   levelCode,
-  locale,
+  labels,
   testId = "lesson-dialogue"
 }: {
   examples?: Example[];
   dialogue?: DialogueTurn[];
   levelCode: string;
-  locale: string;
+  labels: DialoguePlayerLabels;
   testId?: string;
 }) {
   const blind = dialogue !== undefined;
@@ -113,10 +144,10 @@ export function LessonDialoguePlayer({
               ...example,
               script,
               labelled: speaker !== null,
-              speaker: speaker ?? local(locale, "Người ", "Speaker ", "話者") + fallback
+              speaker: speaker ?? fill(labels.speakerFallback, "label", fallback)
             };
           }),
-    [dialogue, examples, locale]
+    [dialogue, examples, labels.speakerFallback]
   );
   const speakers = useMemo(() => [...new Set(lines.map((line) => line.speaker))], [lines]);
   const hasReading = lines.some((line) => line.reading);
@@ -258,8 +289,15 @@ export function LessonDialoguePlayer({
 
   if (!lines.length) return null;
   const isPlaying = active !== null;
-  const allLabel = local(locale, "Phát cả hội thoại", "Play the dialogue", "会話を再生");
-  const stopLabel = local(locale, "Dừng phát", "Stop", "停止");
+  const allLabel = labels.playAll;
+  const stopLabel = labels.stop;
+  // A role change takes effect on the next Play all: a running session (a
+  // playing turn, a muted turn or a shadowing gap) is stopped, so the current
+  // turn never keeps the old role's audio or "your turn" state.
+  const chooseRole = (speaker: string) => {
+    stop();
+    setRole(role === speaker ? null : speaker);
+  };
   return (
     <div className="space-y-3 rounded-xl border border-border p-4" data-testid={testId}>
       <div className="flex flex-wrap items-center gap-1">
@@ -299,7 +337,7 @@ export function LessonDialoguePlayer({
           aria-pressed={shadowing}
           onClick={() => setShadowing(!shadowing)}
         >
-          {local(locale, "Chế độ nói theo", "Shadowing mode", "シャドーイング")}
+          {labels.shadowing}
         </button>
         <button
           type="button"
@@ -307,9 +345,7 @@ export function LessonDialoguePlayer({
           aria-expanded={showScript}
           onClick={() => setShowScript(!showScript)}
         >
-          {showScript
-            ? local(locale, "Ẩn chữ", "Hide text", "非表示")
-            : local(locale, "Hiện chữ", "Show text", "表示")}
+          {showScript ? labels.hideText : labels.showText}
         </button>
         {hasReading && (
           <button
@@ -318,9 +354,7 @@ export function LessonDialoguePlayer({
             aria-pressed={showReading}
             onClick={() => setShowReading(!showReading)}
           >
-            {showReading
-              ? local(locale, "Ẩn cách đọc", "Hide reading", "読み方を隠す")
-              : local(locale, "Hiện cách đọc", "Show reading", "読み方を表示")}
+            {showReading ? labels.hideReading : labels.showReading}
           </button>
         )}
         <button
@@ -329,53 +363,32 @@ export function LessonDialoguePlayer({
           aria-expanded={showVi}
           onClick={() => setShowVi(!showVi)}
         >
-          {showVi
-            ? local(locale, "Ẩn tiếng Việt", "Hide Vietnamese", "ベトナム語を隠す")
-            : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
+          {showVi ? labels.hideVietnamese : labels.showVietnamese}
         </button>
       </div>
       {speakers.length > 1 && (
         <div
           className="flex flex-wrap items-center gap-1"
           role="group"
-          aria-label={local(locale, "Nhập vai", "Role-play", "ロールプレイ")}
+          aria-label={labels.rolePlay}
         >
-          <span className="text-sm text-muted">
-            {local(
-              locale,
-              "Chọn vai để tự nói lượt đó:",
-              "Pick a role to speak its turns:",
-              "自分が話す役を選ぶ："
-            )}
-          </span>
+          <span className="text-sm text-muted">{labels.rolePlayHint}</span>
           {speakers.map((speaker) => (
             <button
               key={speaker}
               type="button"
               className={control}
               aria-pressed={role === speaker}
-              onClick={() => setRole(role === speaker ? null : speaker)}
+              onClick={() => chooseRole(speaker)}
             >
-              {local(locale, "Nhập vai ", "Play ", "役：") + speaker}
+              {fill(labels.playRole, "speaker", speaker)}
             </button>
           ))}
         </div>
       )}
       {!showScript && (
         <p className="rounded-lg border border-dashed border-border px-3 py-2 text-center text-sm text-muted">
-          {blind
-            ? local(
-                locale,
-                "Nghe trước, chưa nhìn chữ — bấm “Hiện chữ” khi cần",
-                "Listen first without the text — show it when you need it",
-                "まず文字を見ずに聞いてみよう"
-              )
-            : local(
-                locale,
-                "Nghe rồi nói theo, không nhìn chữ",
-                "Listen, then repeat without the text",
-                "文字を見ずに聞いて繰り返す"
-              )}
+          {blind ? labels.listenFirst : labels.listenRepeat}
         </p>
       )}
       <ol className="space-y-2">
@@ -411,9 +424,7 @@ export function LessonDialoguePlayer({
                 )}
                 <button
                   type="button"
-                  aria-label={
-                    local(locale, "Nghe lại dòng ", "Repeat line ", "もう一度聞く ") + (index + 1)
-                  }
+                  aria-label={fill(labels.repeatLine, "line", index + 1)}
                   onClick={() => play([index], { rolePlay: false })}
                   className="ml-auto inline-grid size-11 place-items-center rounded-full text-accent hover:bg-accent/10"
                 >
@@ -438,17 +449,12 @@ export function LessonDialoguePlayer({
               )}
               {gap === "shadow" && active === index && (
                 <p role="status" className="mt-1 text-sm font-semibold text-accent">
-                  {local(locale, "Nói theo…", "Your turn…", "続けて言ってみよう…")}
+                  {labels.shadowPrompt}
                 </p>
               )}
               {yourTurn && (
                 <p role="status" className="mt-1 text-sm font-semibold text-accent">
-                  {local(
-                    locale,
-                    "Lượt của bạn — nói theo script",
-                    "Your turn — say the line",
-                    "あなたの番です — 台本を見て言いましょう"
-                  )}
+                  {labels.yourTurn}
                 </p>
               )}
             </li>
@@ -457,12 +463,7 @@ export function LessonDialoguePlayer({
       </ol>
       {failed && (
         <p role="alert" className="text-sm text-[#B91C1C]">
-          {local(
-            locale,
-            "Không phát được âm thanh hội thoại.",
-            "The dialogue audio could not be played.",
-            "会話の音声を再生できませんでした。"
-          )}
+          {labels.playbackError}
         </p>
       )}
     </div>
