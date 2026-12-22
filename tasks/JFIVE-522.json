@@ -1427,6 +1427,60 @@
       },
       "message": "",
       "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
+    },
+    {
+      "seq": 48,
+      "at": "2026-12-22T12:29:53.783Z",
+      "head": "d52cc258fab13409e7e4d6d34c98882ad8e54eeb",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx",
+          "summary": "Shadowing falls back to speakJapanese(example.japanese), which only trims. Seeded examples[0] and [1] always start with a role label (新入社員：…), so when no hosted clip resolves (renamed J4–J1+ rows unti…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/ttsaudio/lesson.go",
+          "summary": "RewriteLessonAudio adds a hosted clip URL to activities that still report audioAssetStatus tts_ready and audioProvider browser_tts, a combination BJT_LESSON_DATA_GUIDE.md and the seed validator (FAKE_…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "No HTTP test resolves a hosted lesson clip through deps.Config (lesson-detail tests use an empty Config and never read audioUrl), so removing the RewriteLessonAudio call passes every test. Level vocab…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/vocab_images.go",
+          "summary": "The last fallback lookup(&headword) hashes the same as vocabart.Filename(headword, nil), so any reading miss gets the no-reading artwork (homograph risk for kanji headwords). The branch is untested, a…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/_components/study-media.tsx",
+          "summary": "local() hard-codes 25 UI strings across study-media, lesson-practice, level-detail and kanji-detail, against the AGENTS.md rule that user-facing text goes through i18n keys. The lesson badge replaces …"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/openapi.json",
+          "summary": "/api/kanji, /api/kanji/{id}, /api/levels/{code}/vocabulary and /api/levels/lessons/{slug} still have no 200 schema and LexemeDetail is empty, so illustrationAlt, imageAlt and the lesson audioUrl stay …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/cmd/lesson-audio/ingest.go",
+          "summary": "Phase 2 installs with os.Rename, which replaces a file created after the phase-1 existence check, while the README says ingest never overwrites. The rollback record keeps --target as given (a relative…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-client.tsx",
+          "summary": "Untested changes beyond AC1: kanji tip and detail text, lexeme pitch accent, grammar synopsis now rendered as (DOMPurify-sanitized) HTML, and the new level lesson-progress block."
+        }
+      ],
+      "package_sha256": "18b86d07849ed3d3a261336d24c0f5df2fef92bc747e573f3270001e78185c46",
+      "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
     }
   ],
   "closed": null,
