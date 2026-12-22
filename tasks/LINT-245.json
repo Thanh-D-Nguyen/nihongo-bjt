@@ -1,0 +1,153 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "LINT-245",
+  "title": "Clear repository ESLint debt",
+  "start_head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Repository ESLint reports zero errors and warnings without suppressions, affected typechecks and tests stay green"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY",
+      "CI_QUALITY_SYSTEM",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "refactor",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-22T04:01:41.811Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-22T04:01:50.837Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-22T04:02:39.843Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-22T04:12:52.050Z",
+      "head": "c7077f132e39376b5dc418fbc881105f8212733c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-22T04:07:47.285Z",
+      "head": "c7077f132e39376b5dc418fbc881105f8212733c",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 295,
+        "failed": 7,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "4d6cceec4a155e87bca0333a14465041c88fd7129c4ff52dffb869ff145cc136"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-22T04:09:14.812Z",
+      "head": "c7077f132e39376b5dc418fbc881105f8212733c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1016,
+        "executed": 1016,
+        "passed": 1016,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 999,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d52151efe9a6ad083d2a0b4745756bcfe8dc7d2be431b5d1bc00cf915b7ca82e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-22T04:12:43.746Z",
+      "head": "c7077f132e39376b5dc418fbc881105f8212733c",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "d52151efe9a6ad083d2a0b4745756bcfe8dc7d2be431b5d1bc00cf915b7ca82e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-22T04:14:20.300Z",
+      "head": "c7077f132e39376b5dc418fbc881105f8212733c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1016,
+        "executed": 1016,
+        "passed": 1016,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 999,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d52151efe9a6ad083d2a0b4745756bcfe8dc7d2be431b5d1bc00cf915b7ca82e"
+    }
+  ],
+  "closed": null
+}
