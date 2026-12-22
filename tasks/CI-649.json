@@ -1,0 +1,141 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "CI-649",
+  "title": "Grant lifecycle read-only GitHub Actions access for CI evidence verification",
+  "start_head": "742b97cafd4c075d0d63b0d0613664cd02d83bf9",
+  "preexisting_changes": {
+    "docs/engineering/ENGINEERING_POLICY.md": "a92d48c1c246cacd93e720671e10453605ecce0e",
+    "docs/engineering/engineering-policy.json": "8d78bba43be73d5da246dfe4963a648071f56e55",
+    "scripts/quality/README.md": "a00fa84020c73e330edcb9ba0c5214b7808bd072",
+    "scripts/quality/harness/autonomy.test.ts": "2a9d7b5569ee78d02b29c1ff48cd228878e6c452",
+    "scripts/quality/harness/ci-gate.test.ts": "2fba2459bb1e78d49bb83548b9d857da43f54121",
+    "scripts/quality/harness/cli.mjs": "852b833933b73106375bfc003aa8df1ce08ce273",
+    "scripts/quality/harness/fixture.ts": "6fc09ae04d52c4204359b5b3a3c6d3b0446672c7",
+    "scripts/quality/harness/lib/autonomy.mjs": "cb5954cccd6ff3cee1a12be3fafd421432ca266f",
+    "scripts/quality/harness/lib/check.mjs": "711263d0d7021712061263c71ed02a068da3d706",
+    "scripts/quality/harness/lib/ci-gate.mjs": "b985e234b619e09458a84228e61a0b685d28820c",
+    "scripts/quality/harness/lib/guard.mjs": "593a5d564397ef21e9ca30e307ffedb512bd8147",
+    "scripts/quality/harness/lib/policy.mjs": "807597efbfa23b0456348d558ed6ed87d950e60c",
+    "scripts/quality/harness/lib/task.mjs": "190dbe2c7d3ad60b32a8b37ae89e3f93c3eeed8e",
+    "scripts/quality/harness/with-test-db.test.ts": "3442f3d6c6f00c16e01e4b6a48281610dad786a8",
+    "scripts/quality/provision-test-schema.sh": "d0e6d8c148fc96818a491fb33b4a60efed64d425",
+    "scripts/quality/with-test-db.sh": "5f925bebb1b84863dc1db7d949d6a74cdefbf8b9"
+  },
+  "spec": {
+    "problem": "The lifecycle check must read the certifying job via gh without granting write access or sharing the token with other steps.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Only .github/workflows/ci.yml is owned. Lifecycle grants contents and actions read and passes GH_TOKEN solely to Lifecycle check. Existing commands and checks remain intact."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the six additions and update the reviewed workflow pin. CI evidence requiring an authenticated re-fetch would then be unavailable."
+  },
+  "classification": {
+    "classes": [
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "config_only",
+    "reason": "Adoption of the six workflow permission and token configuration lines in a683a66e. GitHub grants these at runtime. Verify the additive diff, pinned bytes and suite_harness locally, require independent review and check actual token access in Actions.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-22T18:26:11.421Z",
+      "head": "742b97cafd4c075d0d63b0d0613664cd02d83bf9"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-22T18:26:11.722Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-22T18:26:12.003Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-22T18:33:14.286Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-22T18:28:09.747Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 326,
+        "executed": 326,
+        "passed": 325,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "failed: scripts/quality/harness/adversarial.test.ts > RE-REVIEW-2 replay for a PR that is behind main > replays dependent tasks against their own start, not the newer main tip",
+      "fingerprint": "32b8faa8867d660299f1e804e8d2f62d39182f6e56382b7fd53c5cd72c241420"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-22T18:30:43.700Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 326,
+        "executed": 326,
+        "passed": 324,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "failed: scripts/quality/harness/adversarial.test.ts > REVIEW-M4 dependent tasks in one range > each task's RED is replayed against its own start, not the range base; failed: scripts/quality/harness/adversarial.test.ts > RE-REVIEW-2 replay for a PR that is behind main > replays dependent tasks against their own start, not the newer main tip",
+      "fingerprint": "32b8faa8867d660299f1e804e8d2f62d39182f6e56382b7fd53c5cd72c241420"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-22T18:33:14.129Z",
+      "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 326,
+        "executed": 326,
+        "passed": 326,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "32b8faa8867d660299f1e804e8d2f62d39182f6e56382b7fd53c5cd72c241420"
+    }
+  ],
+  "closed": null
+}

@@ -86,7 +86,8 @@ if (dir) {
 process.exit(result === "PASS" ? 0 : 1);
 `;
 
-const COPY_FROM_REPO = [".github/workflows/ci.yml", ".github/workflows/deploy-gcp.yml", ".claude/settings.json"];
+const COPY_FROM_REPO = [".github/workflows/ci.yml", ".github/workflows/deploy-gcp.yml", ".claude/settings.json",
+  "scripts/quality/check-go-test-report.mjs", "scripts/quality/check-frontend-debt.mjs", "scripts/quality/frontend-debt-lib.mjs"];
 
 function sh(cwd: string, cmd: string, args: string[], env: Record<string, string> = {}) {
   return spawnSync(cmd, args, { cwd, encoding: "utf8", env: { ...process.env, ...env }, maxBuffer: 64 * 1024 * 1024 });

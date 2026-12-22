@@ -25,6 +25,7 @@ git add tasks/WEB-42.json ...                                  # the task record
 | Brand-new module (test cannot compile against base) | `classify ... --red-exception new_component --reason "..."` → sensitivity + review replace RED |
 | Removing a feature | `classify FUNCTION_DELETION --kind delete`, removal RED, `pnpm quality deletion --symbol X --audit "..."` |
 | E2E / infra / search evidence | `pnpm quality evidence browser_e2e -- pnpm test:e2e e2e/auth.spec.ts` |
+| suite_go / suite_frontend already green in CI for the committed code | `pnpm quality evidence ci --run <GitHub run id> [--gate suite_go]` — fetched via `gh`, re-verified by `close`/`check` (policy §16.7) |
 | External dependency really unavailable | `pnpm quality block <gate> --protocol blocker.json` (protocol: policy §16.4) → task closes PARTIAL |
 | Weakening change you really intend (`.skip`, baseline growth…) | add `{ "finding": "<id from status>", "reason": "..." }` to `risk_acknowledgements`; review becomes mandatory |
 | A file was already modified when the task began | it is not owned; `pnpm quality claim <path>` if the task changes it (`disown` hands a file back) |
@@ -74,7 +75,7 @@ TEST_DATABASE_URL=postgresql://... scripts/quality/verify-all.sh # existing disp
 | `verify-all.sh` | `verify-go.sh` + `verify-frontend.sh` |
 | `verify-go.sh` | gofmt · `go vet` · `go test -json` with PostgreSQL integration → `check-go-test-report.mjs` · `go test -race` · ARM64 Linux build. Fails without `TEST_DATABASE_URL`; `--unit-only` prints an explicit PARTIAL result |
 | `verify-frontend.sh` | `pnpm typecheck` · `check-frontend-debt.mjs` · `pnpm build` |
-| `with-test-db.sh <cmd>` | Throwaway PostgreSQL 17 container + `provision-test-schema.sh`, exports `TEST_DATABASE_URL`, runs `<cmd>`, removes the container |
+| `with-test-db.sh <cmd>` | Throwaway PostgreSQL 17 container + `provision-test-schema.sh`, exports `TEST_DATABASE_URL`, runs `<cmd>`, removes the container. Without a Docker daemon (or `WITH_TEST_DB_MODE=local`): a disposable `nihongo_test_*` database on a loopback-only server (`WITH_TEST_DB_ADMIN_URL`, strictly `postgres[ql]://[user[:pw]@](127.0.0.1\|localhost)[:port][/db]`, credentials via `PG*` env, never argv) + a private redis-server verified by pid; INT/TERM/HUP stop the command tree, then drop only the database this run created |
 | `provision-test-schema.sh <url>` | Prisma migrations + `apps/api-go/internal/postgres/migrations/*.sql` on an empty database |
 | `verify-harness.sh` | Quality-system invariants + harness unit / lifecycle e2e / adversarial mutation tests (zero skips allowed) |
 | `verify-ci-passed.sh <sha>` | Release gate used by `deploy-gcp.yml`: refuses unless CI succeeded for exactly that SHA on a push to main |

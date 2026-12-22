@@ -83,7 +83,9 @@
       "history_rewrite",
       "paid_external_action",
       "privileged_configuration",
-      "outside_workspace_irreversible"
+      "outside_workspace_irreversible",
+      "grant_consent",
+      "attest_review"
     ],
     "forbidden": [
       "expose_known_secret",
@@ -451,6 +453,7 @@
         "scripts/quality/verify-go.sh"
       ],
       "summary": "go",
+      "ci_job": "go-checks",
       "needs_db": true,
       "known_alternatives": [
         "with-test-db-docker",
@@ -467,6 +470,7 @@
         "scripts/quality/verify-frontend.sh"
       ],
       "summary": "frontend",
+      "ci_job": "checks",
       "known_alternatives": [
         "pnpm-install-frozen-lockfile"
       ],
@@ -965,6 +969,24 @@
   "exempt_from_task": [
     "doc"
   ],
+  "ci_evidence": {
+    "repository": "Thanh-D-Nguyen/nihongo-bjt",
+    "workflow": ".github/workflows/ci.yml",
+    "events": [
+      "push",
+      "pull_request"
+    ],
+    "trusted_blobs": {
+      ".github/workflows/ci.yml": "63ed635e5eb61c8f6055cd7d384b51b5e67b1b31",
+      "scripts/quality/verify-go.sh": "35995afdaedcf8c3cd8203936e48a4a0747915a0",
+      "scripts/quality/provision-test-schema.sh": "d0e6d8c148fc96818a491fb33b4a60efed64d425",
+      "scripts/quality/check-go-test-report.mjs": "d4e0cd4a19deb9890c3f6a5c2ec9bdfee52b54ff",
+      "scripts/quality/verify-frontend.sh": "3261e5e92480e5239087e47a57982ab00d71b972",
+      "scripts/quality/check-frontend-debt.mjs": "76aced3e7a0986c1127fd5d37f4589d789b69eef",
+      "scripts/quality/frontend-debt-lib.mjs": "41e14a4be058835ff1787c5c9be925418d40db63"
+    },
+    "note": "A suite gate with ci_job is satisfied by ci_gate evidence: `pnpm quality evidence ci --run <id>` fetches the run attempt and that job via gh; recorded only when the job completed with success, the run is this repository's CI workflow (same-repository head, push or pull_request) and its head commit contains exactly the task's files (fingerprint). close and the lifecycle check re-fetch it; a mismatch or no answer fails closed. A task that owns .github/workflows/** cannot use it. The run conclusion is informational: the lifecycle job fails while the task is open."
+  },
   "merge_policy": {
     "partial_requires_acceptance": true,
     "partial_acceptance_env": "QUALITY_ACCEPT_PARTIAL",
@@ -985,6 +1007,8 @@
     "required_self_test_files": [
       "scripts/quality/harness/policy.test.ts",
       "scripts/quality/harness/autonomy.test.ts",
+      "scripts/quality/harness/ci-gate.test.ts",
+      "scripts/quality/harness/with-test-db.test.ts",
       "scripts/quality/harness/recovery.test.ts",
       "scripts/autonomy-regression.test.ts",
       "scripts/quality/harness/guard.test.ts",

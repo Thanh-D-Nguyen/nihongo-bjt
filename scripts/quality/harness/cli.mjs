@@ -10,6 +10,7 @@
 //   pnpm quality deletion --symbol X --audit "consumers checked: ..."
 //   pnpm quality verify [--suite suite_go]     required suites with execution accounting
 //   pnpm quality evidence <gate> -- <command>  record a command gate (e2e, infra validation)
+//   pnpm quality evidence ci --run <id> [--gate suite_go]   suite gate satisfied by its CI job (fetched via gh)
 //   pnpm quality block <gate> --protocol f.json   BLOCKED with the blocker protocol
 //   pnpm quality recover --request f.json        repair, verify, retry the original command
 //   pnpm quality decision inspect|request --input f.json
@@ -41,6 +42,7 @@ import { judgeGreen, judgeRed, runTargets, targetId, validateTarget } from "./li
 import { runSelfTest } from "./lib/selftest.mjs";
 import { writeSuiteSummary } from "./lib/summary.mjs";
 import { executionCommand } from "./lib/execution.mjs";
+import { ciJobFor, fetchObservation, observationDigest, observationProblems, reverifyCiGates } from "./lib/ci-gate.mjs";
 import {
   activeTaskId,
   appendEvidence,
@@ -420,6 +422,7 @@ const commands = {
   evidence(ctx, args) {
     const task = currentTask(ctx, args);
     const gate = args.positional[0];
+    if (gate === "ci") return recordCiEvidence(ctx, task, args);
     const def = ctx.policy.raw.gates[gate];
     if (!def || def.type !== "command") throw violation(`usage: pnpm quality evidence <command gate> -- <command...> (command gates: ${Object.entries(ctx.policy.raw.gates).filter(([, g]) => g.type === "command").map(([id]) => id).join(", ")})`);
     if (!args.rest?.length) throw violation("missing command after --");
@@ -572,9 +575,10 @@ const commands = {
     for (const gate of orderedGates(evaluation)) {
       const s = evaluation.gates[gate];
       const def = ctx.policy.raw.gates[gate];
-      const e = lastOf((x) => (x.gate === gate && ["suite", "command", "blocked"].includes(x.kind)) || (def.type === x.kind) || (gate === "deletion_audit" && x.kind === "deletion_scan"));
+      const e = lastOf((x) => (x.gate === gate && ["suite", "command", "blocked", "ci_gate"].includes(x.kind)) || (def.type === x.kind) || (gate === "deletion_audit" && x.kind === "deletion_scan"));
       let detail = s.detail;
       if (e?.kind === "suite") detail = `\`${e.command}\` exit ${e.exit_code}; ${JSON.stringify(e.accounting)}`;
+      else if (e?.kind === "ci_gate") detail = `CI job ${e.job_name} ${e.job_conclusion} at \`${e.head_sha}\` (${e.event}): ${e.job_url ?? e.run_url}`;
       else if (e?.kind === "command") detail = `\`${e.command}\` exit ${e.exit_code}`;
       else if (e?.kind === "red" || e?.kind === "green" || e?.kind === "sensitivity") detail = `${(e.commands ?? []).map((c) => `\`${c}\``).join("; ")} → ${e.outcome}`;
       else if (e?.kind === "review") detail = `${e.reviewer} (${e.mode}): ${e.verdict}, open findings ${e.open_findings}`;
@@ -597,6 +601,9 @@ const commands = {
       throw violation(`cannot close ${task.id}: verification is ${evaluation.status}${invariants.length ? ` and ${invariants.length} quality-system invariant(s) fail` : ""}`);
     }
     const owned = ownedBlobs(ctx.root, ctx.policy, task);
+    const ciProblems = reverifyCiGates(ctx.policy, ctx.root, task, evaluation, owned);
+    for (const p of ciProblems) console.log(`  ! ${p}`);
+    if (ciProblems.length) throw violation(`cannot close ${task.id}: ci_gate evidence does not re-verify against GitHub`);
     task.closed = {
       at: new Date().toISOString(),
       head: headSha(ctx.root),
@@ -639,7 +646,8 @@ const commands = {
     if (inPlace && !process.env.GITHUB_ACTIONS && !flag(args, "i-know-this-rewrites-files")) {
       throw violation("--ci replays in place and temporarily rewrites files; it is meant for disposable CI checkouts");
     }
-    const r = lifecycleCheck(ctx.root, ctx.policy, { base, head });
+    // Replay re-executes RED/GREEN/sensitivity only; ci_gate re-verification belongs to `check`.
+    const r = lifecycleCheck(ctx.root, ctx.policy, { base, head, verifyCi: false });
     const tasks = r.tasks.map((t) => t.task);
     if (!tasks.length) {
       console.log("No closed tasks in this range — nothing to replay.");
@@ -803,6 +811,42 @@ const commands = {
     console.log(header.map((l) => l.replace(/^\/\/ ?/u, "")).join("\n"));
   }
 };
+
+/**
+ * `pnpm quality evidence ci --run <id> [--attempt N] [--gate suite_go]...`
+ * The harness asks GitHub; nothing about the outcome is taken from the caller.
+ * Only a passing observation is recorded; any rejection records nothing.
+ */
+function recordCiEvidence(ctx, task, args) {
+  const runId = flag(args, "run");
+  if (!runId || runId === true) throw violation("usage: pnpm quality evidence ci --run <GitHub Actions run id> [--attempt N] [--gate <suite gate>]");
+  const attemptFlag = flag(args, "attempt");
+  const attempt = attemptFlag === undefined ? undefined : Number(attemptFlag);
+  if (attempt !== undefined && !(Number.isInteger(attempt) && attempt > 0)) throw violation("--attempt must be a positive integer");
+  const owned = ownedBlobs(ctx.root, ctx.policy, task);
+  const fp = fingerprint(owned);
+  const { evaluation } = localEvaluation(ctx, task);
+  const wanted = flagList(args, "gate");
+  const gates = wanted.length ? wanted : orderedGates(evaluation).filter((g) => ciJobFor(ctx.policy, g));
+  if (!gates.length) throw violation("no required suite gate of this task can be satisfied by CI evidence (policy gates.<id>.ci_job)");
+  const rejected = [];
+  for (const gate of gates) {
+    if (!ciJobFor(ctx.policy, gate)) {
+      rejected.push(`${gate}: cannot be satisfied by CI evidence (no ci_job in the policy)`);
+      continue;
+    }
+    const obs = fetchObservation(ctx.policy, gate, runId, attempt);
+    const problems = observationProblems(ctx.policy, gate, obs, { root: ctx.root, ownedPaths: Object.keys(owned), fp });
+    if (problems.length) {
+      rejected.push(...problems.map((p) => `${gate}: ${p}`));
+      continue;
+    }
+    appendEvidence(ctx.root, task, { kind: "ci_gate", gate, ...obs, commit: obs.head_sha, observation_sha256: observationDigest(obs), fingerprint: fp });
+    console.log(`${gate}: CI job ${obs.job_name} success at ${short(obs.head_sha)} (run ${obs.run_id} attempt ${obs.run_attempt}, ${obs.event}) recorded as ci_gate evidence.`);
+  }
+  persist(ctx, task);
+  if (rejected.length) throw violation(`CI evidence rejected (nothing recorded for these gates):\n  - ${rejected.join("\n  - ")}`);
+}
 
 function currentTaskOrClosed(ctx, args) {
   const id = flag(args, "task") ?? activeTaskId(ctx.root, ctx.policy);
