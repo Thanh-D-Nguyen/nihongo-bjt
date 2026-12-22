@@ -129,13 +129,17 @@ function RecallWord({
 export function Shadowing({
   example,
   locale,
-  index
+  index,
+  defaultShowVietnamese = true
 }: {
   example: Example;
   locale: string;
   index: number;
+  /** false: the Vietnamese starts hidden behind its own toggle (higher levels). */
+  defaultShowVietnamese?: boolean;
 }) {
   const [show, setShow] = useState(true);
+  const [showVi, setShowVi] = useState(defaultShowVietnamese);
   const [rate, setRate] = useState(1);
   return (
     <article className="space-y-2 rounded-xl border border-border p-4">
@@ -177,8 +181,24 @@ export function Shadowing({
           <p className="whitespace-pre-line text-lg leading-8 text-ink" lang="ja">
             {example.japanese}
           </p>
-          <p className="text-sm text-muted">{example.vietnamese}</p>
-          {example.noteVi && <p className="text-sm text-muted">{example.noteVi}</p>}
+          {!defaultShowVietnamese && (
+            <button
+              type="button"
+              className={control}
+              aria-expanded={showVi}
+              onClick={() => setShowVi(!showVi)}
+            >
+              {showVi
+                ? local(locale, "Ẩn tiếng Việt", "Hide Vietnamese", "ベトナム語を隠す")
+                : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
+            </button>
+          )}
+          {showVi && (
+            <>
+              <p className="text-sm text-muted">{example.vietnamese}</p>
+              {example.noteVi && <p className="text-sm text-muted">{example.noteVi}</p>}
+            </>
+          )}
         </>
       ) : (
         <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted">

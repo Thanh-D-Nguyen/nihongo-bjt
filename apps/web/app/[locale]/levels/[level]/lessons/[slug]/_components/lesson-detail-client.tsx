@@ -1,8 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Listen, claimPlayback, releasePlayback } from "../../../../../_components/study-media";
+import {
+  Listen,
+  claimPlayback,
+  local,
+  releasePlayback
+} from "../../../../../_components/study-media";
 import { Production, Recall, Shadowing, type Example, type Word } from "./lesson-practice";
+import {
+  LessonDialoguePlayer,
+  activityVietnamese,
+  showsVietnameseByDefault
+} from "./lesson-dialogue-player";
 import Link from "next/link";
 
 import {
@@ -470,6 +480,7 @@ export function LessonDetailClient({
           <RichLessonSections
             key={lesson.id}
             locale={locale}
+            levelCode={levelCode}
             content={lesson.lessonContent}
             labels={labels}
             onAllActivitiesChecked={handleAllActivitiesChecked}
@@ -743,11 +754,13 @@ function localizeLessonTextVi(text: string): string {
 
 function RichLessonSections({
   locale,
+  levelCode,
   content,
   labels,
   onAllActivitiesChecked
 }: {
   locale: string;
+  levelCode: string;
   content: ProductionLessonContent;
   labels: Labels;
   onAllActivitiesChecked?: () => void;
@@ -861,10 +874,29 @@ function RichLessonSections({
 
       <section className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="text-base font-bold text-ink">{labels.examplesSection}</h2>
+        {/* examples[0..1] are the dialogue; the rest compare forms and are never played with it. */}
         <div className="mt-3 space-y-3">
-          {content.examples.map((example, index) => (
-            <Shadowing example={example} index={index} key={index} locale={locale} />
-          ))}
+          <LessonDialoguePlayer
+            examples={content.examples.slice(0, 2)}
+            levelCode={levelCode}
+            locale={locale}
+          />
+          {content.examples.length > 2 && (
+            <div className="space-y-3" data-testid="lesson-comparisons">
+              <h3 className="text-sm font-bold text-ink">
+                {local(locale, "Câu so sánh", "Comparison sentences", "比較の例文")}
+              </h3>
+              {content.examples.slice(2).map((example, offset) => (
+                <Shadowing
+                  example={example}
+                  index={offset + 2}
+                  key={offset + 2}
+                  locale={locale}
+                  defaultShowVietnamese={showsVietnameseByDefault(levelCode)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -894,6 +926,8 @@ function RichLessonSections({
               index={index}
               key={activity.id}
               labels={labels}
+              levelCode={levelCode}
+              locale={locale}
               onChecked={handleActivityChecked}
             />
           ))}
@@ -919,15 +953,23 @@ function ActivityCard({
   activity,
   index,
   labels,
+  levelCode,
+  locale,
   onChecked
 }: {
   activity: LessonActivity;
   index: number;
   labels: Labels;
+  levelCode: string;
+  locale: string;
   onChecked?: (id: string) => void;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
+  // Display only: higher levels keep the Vietnamese one tap away.
+  const vietnamese = activityVietnamese(levelCode);
+  const [showPromptVi, setShowPromptVi] = useState(vietnamese !== "hidden");
+  const [showExplanationVi, setShowExplanationVi] = useState(vietnamese === "full");
   const isCorrect = checked && selected === activity.answer;
   return (
     <article className="rounded-2xl border border-border bg-surface p-5">
@@ -938,7 +980,19 @@ function ActivityCard({
           <span>· {labels.stimulusTypes[activity.stimulusType]}</span>
         ) : null}
       </div>
-      <p className="mt-3 text-sm leading-6 text-muted">{activity.scenarioVi}</p>
+      {vietnamese === "hidden" && (activity.scenarioVi || activity.promptVi) && (
+        <button
+          className={toggleClass}
+          aria-expanded={showPromptVi}
+          onClick={() => setShowPromptVi(!showPromptVi)}
+          type="button"
+        >
+          {showPromptVi
+            ? local(locale, "Ẩn tiếng Việt", "Hide Vietnamese", "ベトナム語を隠す")
+            : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
+        </button>
+      )}
+      {showPromptVi && <p className="mt-3 text-sm leading-6 text-muted">{activity.scenarioVi}</p>}
       <p
         className="mt-2 whitespace-pre-line rounded-xl bg-paper p-3 text-base leading-8 text-ink"
         lang="ja"
@@ -953,7 +1007,11 @@ function ActivityCard({
       <p className="mt-4 text-base font-semibold leading-7 text-ink" lang="ja">
         {activity.prompt}
       </p>
-      <p className="mt-1 text-sm leading-6 text-muted">{localizeLessonTextVi(activity.promptVi)}</p>
+      {showPromptVi && (
+        <p className="mt-1 text-sm leading-6 text-muted">
+          {localizeLessonTextVi(activity.promptVi)}
+        </p>
+      )}
       <div className="mt-3 grid gap-2">
         {activity.options.map((option) => {
           const selectedOption = selected === option.key;
@@ -1015,14 +1073,41 @@ function ActivityCard({
           <p className="mt-2 text-sm leading-6" lang="ja">
             {activity.explanationJa}
           </p>
-          <p className="mt-1 text-sm leading-6">
-            {labels.explanationLabel}: {activity.explanationVi}
-          </p>
+          {vietnamese !== "full" && activity.explanationVi && (
+            <button
+              className={toggleClass}
+              aria-expanded={showExplanationVi}
+              onClick={() => setShowExplanationVi(!showExplanationVi)}
+              type="button"
+            >
+              {showExplanationVi
+                ? local(
+                    locale,
+                    "Ẩn giải thích tiếng Việt",
+                    "Hide Vietnamese explanation",
+                    "ベトナム語の解説を隠す"
+                  )
+                : local(
+                    locale,
+                    "Hiện giải thích tiếng Việt",
+                    "Show Vietnamese explanation",
+                    "ベトナム語の解説を表示"
+                  )}
+            </button>
+          )}
+          {showExplanationVi && (
+            <p className="mt-1 text-sm leading-6">
+              {labels.explanationLabel}: {activity.explanationVi}
+            </p>
+          )}
         </div>
       ) : null}
     </article>
   );
 }
+
+const toggleClass =
+  "mt-2 block min-h-11 rounded-xl px-3 text-sm font-semibold underline-offset-2 hover:underline";
 
 function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; labels: Labels }) {
   const [isPlaying, setIsPlaying] = useState(false);
