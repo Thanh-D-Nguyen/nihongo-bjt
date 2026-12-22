@@ -75,7 +75,7 @@ TEST_DATABASE_URL=postgresql://... scripts/quality/verify-all.sh # existing disp
 | `verify-all.sh` | `verify-go.sh` + `verify-frontend.sh` |
 | `verify-go.sh` | gofmt · `go vet` · `go test -json` with PostgreSQL integration → `check-go-test-report.mjs` · `go test -race` · ARM64 Linux build. Fails without `TEST_DATABASE_URL`; `--unit-only` prints an explicit PARTIAL result |
 | `verify-frontend.sh` | `pnpm typecheck` · `check-frontend-debt.mjs` · `pnpm build` |
-| `with-test-db.sh <cmd>` | Throwaway PostgreSQL 17 container + `provision-test-schema.sh`, exports `TEST_DATABASE_URL`, runs `<cmd>`, removes the container |
+| `with-test-db.sh <cmd>` | Throwaway PostgreSQL 17 container + `provision-test-schema.sh`, exports `TEST_DATABASE_URL`, runs `<cmd>`, removes the container. Without a Docker daemon (or `WITH_TEST_DB_MODE=local`): a disposable `nihongo_test_*` database on a loopback-only server (`WITH_TEST_DB_ADMIN_URL`, strictly `postgres[ql]://[user[:pw]@](127.0.0.1\|localhost)[:port][/db]`, credentials via `PG*` env, never argv) + a private redis-server verified by pid; INT/TERM/HUP stop the command tree, then drop only the database this run created |
 | `provision-test-schema.sh <url>` | Prisma migrations + `apps/api-go/internal/postgres/migrations/*.sql` on an empty database |
 | `verify-harness.sh` | Quality-system invariants + harness unit / lifecycle e2e / adversarial mutation tests (zero skips allowed) |
 | `verify-ci-passed.sh <sha>` | Release gate used by `deploy-gcp.yml`: refuses unless CI succeeded for exactly that SHA on a push to main |

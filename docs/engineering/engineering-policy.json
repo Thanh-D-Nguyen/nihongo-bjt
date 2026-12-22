@@ -999,6 +999,7 @@
       "scripts/quality/harness/policy.test.ts",
       "scripts/quality/harness/autonomy.test.ts",
       "scripts/quality/harness/ci-gate.test.ts",
+      "scripts/quality/harness/with-test-db.test.ts",
       "scripts/quality/harness/recovery.test.ts",
       "scripts/autonomy-regression.test.ts",
       "scripts/quality/harness/guard.test.ts",
