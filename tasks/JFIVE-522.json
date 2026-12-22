@@ -21,10 +21,11 @@
       "API_CONTRACT",
       "DOMAIN_LOGIC",
       "DATABASE",
-      "CROSS_CUTTING"
+      "CROSS_CUTTING",
+      "CI_QUALITY_SYSTEM"
     ],
     "change_kind": "modify",
-    "rationale": ""
+    "rationale": "lint-debt lane merge touched playwright.staging.config.ts + frontend-debt-baseline.json (baseline tightened, not weakened)"
   },
   "red_exception": null,
   "red_targets": [
@@ -64,7 +65,7 @@
   },
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -140,6 +141,11 @@
       "state": "VERIFYING",
       "at": "2026-12-22T07:06:08.429Z",
       "head": "2bb2a9b818f62a920d983140fa2bf7d43e1753ed"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T12:03:13.299Z",
+      "head": "c514f4242bb1b2e357f35d3d80cb32d1513eb868"
     }
   ],
   "evidence": [
