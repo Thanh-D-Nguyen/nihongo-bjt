@@ -1255,6 +1255,85 @@
       },
       "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
       "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 41,
+      "at": "2026-12-22T09:34:04.467Z",
+      "head": "8a8f5764ec96f86b047b8c02ffc17fc338657eaa",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": -1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 42,
+      "at": "2026-12-22T10:52:19.769Z",
+      "head": "8a8f5764ec96f86b047b8c02ffc17fc338657eaa",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2919,
+        "executed": 2919,
+        "passed": 2919,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 0 failing test(s), 1 failing package(s))",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 43,
+      "at": "2026-12-22T11:14:40.186Z",
+      "head": "8a8f5764ec96f86b047b8c02ffc17fc338657eaa",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2942,
+        "executed": 2942,
+        "passed": 2940,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 2 failing test(s), 1 failing package(s))",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
+    },
+    {
+      "seq": 44,
+      "at": "2026-12-22T11:42:12.666Z",
+      "head": "8a8f5764ec96f86b047b8c02ffc17fc338657eaa",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 2942,
+        "executed": 2942,
+        "passed": 2942,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "93296016b511ca17766ef4baaafe64dfc72e7f8d1fef786ab8c657ebbdaff427"
     }
   ],
   "closed": null,
@@ -1367,6 +1446,60 @@
         "status": "COMPLETED",
         "at": "2026-12-22T05:13:27.319Z",
         "answered_at": "2026-12-22T05:18:05.497Z",
+        "execution": "alternative"
+      },
+      {
+        "id": "b79a72ca-cfe9-4507-a563-f912941156c1",
+        "task": "JFIVE-522",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "e5e0792cd999036cec5d805c0ec3330efb12afa2bbb9d2bf3d6be538f44618aa",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "ls -la /tmp/j5cv2/; rm -f /tmp/j5cv2/la-v1 /tmp/j5cv2/la-v2; df -h /System/Volumes/Data | tail -1"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "e5e0792cd999036cec5d805c0ec3330efb12afa2bbb9d2bf3d6be538f44618aa",
+          "environment": "local"
+        },
+        "digest": "100f3d77c775f13e83c538fd0d08002debc834e8d91cfee18f5c6879a5cdb21e",
+        "continuation": {
+          "step": "native:toolu_01DB9yytqczfn5cn9sSTAZGQ",
+          "native_tool_use_id": "toolu_01DB9yytqczfn5cn9sSTAZGQ"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-22T08:27:09.462Z",
+        "answered_at": "2026-12-22T08:27:15.428Z",
         "execution": "alternative"
       }
     ]
