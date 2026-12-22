@@ -92,7 +92,7 @@ function RecallWord({
       {result === undefined ? (
         <div className="mt-2 flex flex-wrap gap-1">
           <button
-            className="min-h-11 rounded-xl bg-accent px-4 font-semibold text-white disabled:opacity-50"
+            className="min-h-11 rounded-xl bg-action px-4 font-semibold text-white disabled:opacity-50"
             disabled={!value}
             type="submit"
           >

@@ -216,7 +216,8 @@ export function LessonDetailClient({
       try {
         const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}`);
         if (res.ok) {
-          const data: LessonData & { isCompleted: boolean; canSaveProgress: boolean } = await res.json();
+          const data: LessonData & { isCompleted: boolean; canSaveProgress: boolean } =
+            await res.json();
           setLesson(data);
           setIsCompleted(data.isCompleted);
           setCanSaveProgress(data.canSaveProgress);
@@ -380,9 +381,7 @@ export function LessonDetailClient({
                 {lesson.sortOrder}
               </span>
               <div className="min-w-0 flex-1">
-                <h1 className="text-2xl font-black tracking-tight text-ink">
-                  {lesson.titleVi}
-                </h1>
+                <h1 className="text-2xl font-black tracking-tight text-ink">{lesson.titleVi}</h1>
                 <p className="mt-0.5 text-sm leading-loose text-muted" lang="ja">
                   <FuriganaText segments={lesson.titleJaFurigana} text={lesson.titleJa} />
                 </p>
@@ -406,43 +405,55 @@ export function LessonDetailClient({
                 <LessonMetric label={labels.kanjiSection} value={kanjis.length} />
                 <LessonMetric label={labels.grammarSection} value={grammarCount} />
               </div>
-              {canSaveProgress ? <button
-                className={`mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all disabled:cursor-wait disabled:opacity-60 ${
-                  isCompleted
-                    ? "bg-success-soft text-success"
-                    : "border border-border bg-surface text-muted hover:border-success hover:text-success"
-                }`}
-                onClick={handleToggleComplete}
-                disabled={savingProgress}
-                type="button"
-              >
-                {isCompleted ? (
-                  <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                ) : (
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" strokeWidth="2" />
-                    <path
-                      d="M9 12l2 2 4-4"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-                {savingProgress ? labels.savingProgress : isCompleted ? labels.completed : labels.markComplete}
-              </button> : <Link
-                className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-center text-xs font-bold text-muted hover:border-success hover:text-success"
-                href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/levels/${levelCode}/lessons/${slug}`)}`}
-              >
-                {labels.loginToSave}
-              </Link>}
-              {progressError ? <p className="mt-2 text-xs text-rose-700" role="alert">{labels.progressError}</p> : null}
+              {canSaveProgress ? (
+                <button
+                  className={`mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all disabled:cursor-wait disabled:opacity-60 ${
+                    isCompleted
+                      ? "bg-success-soft text-success"
+                      : "border border-border bg-surface text-muted hover:border-success hover:text-success"
+                  }`}
+                  onClick={handleToggleComplete}
+                  disabled={savingProgress}
+                  type="button"
+                >
+                  {isCompleted ? (
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  ) : (
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" strokeWidth="2" />
+                      <path
+                        d="M9 12l2 2 4-4"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {savingProgress
+                    ? labels.savingProgress
+                    : isCompleted
+                      ? labels.completed
+                      : labels.markComplete}
+                </button>
+              ) : (
+                <Link
+                  className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-center text-xs font-bold text-muted hover:border-success hover:text-success"
+                  href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/levels/${levelCode}/lessons/${slug}`)}`}
+                >
+                  {labels.loginToSave}
+                </Link>
+              )}
+              {progressError ? (
+                <p className="mt-2 text-xs text-rose-700" role="alert">
+                  {labels.progressError}
+                </p>
+              ) : null}
               <div className="mt-3 flex items-center justify-between text-xs text-muted">
                 <span>
                   {totalItems + richActivityCount} {labels.itemsInLesson}
@@ -606,9 +617,7 @@ export function LessonDetailClient({
               </svg>
               <div className="min-w-0">
                 <p className="text-[10px] text-muted">{labels.prevLesson}</p>
-                <p className="truncate text-xs font-medium text-ink">
-                  {lesson.prevLesson.titleVi}
-                </p>
+                <p className="truncate text-xs font-medium text-ink">{lesson.prevLesson.titleVi}</p>
               </div>
             </Link>
           ) : (
@@ -621,9 +630,7 @@ export function LessonDetailClient({
             >
               <div className="min-w-0">
                 <p className="text-[10px] text-muted">{labels.nextLesson}</p>
-                <p className="truncate text-xs font-medium text-ink">
-                  {lesson.nextLesson.titleVi}
-                </p>
+                <p className="truncate text-xs font-medium text-ink">{lesson.nextLesson.titleVi}</p>
               </div>
               <svg
                 className="h-4 w-4 shrink-0 text-muted group-hover:text-[#3B82F6]"
@@ -656,9 +663,7 @@ export function LessonDetailClient({
               {`${labels.pageTitle} ${lesson.sortOrder}`}
             </span>
             <span>·</span>
-            <span>
-              {`${totalItems + richActivityCount} ${labels.itemsInLesson}`}
-            </span>
+            <span>{`${totalItems + richActivityCount} ${labels.itemsInLesson}`}</span>
             {isCompleted ? (
               <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-medium text-success">
                 <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
@@ -789,7 +794,8 @@ function RichLessonSections({
             {localizeLessonTextVi(content.workplaceScenario.contextVi)}
           </p>
           <p className="mt-3 text-xs leading-5 text-muted">
-            {localizeLessonTextVi(content.workplaceScenario.problemVi)} {localizeLessonTextVi(content.workplaceScenario.desiredOutcomeVi)}
+            {localizeLessonTextVi(content.workplaceScenario.problemVi)}{" "}
+            {localizeLessonTextVi(content.workplaceScenario.desiredOutcomeVi)}
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
@@ -801,7 +807,9 @@ function RichLessonSections({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-6 text-muted">{localizeLessonTextVi(content.businessUsageVi)}</p>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            {localizeLessonTextVi(content.businessUsageVi)}
+          </p>
         </div>
       </section>
 
@@ -824,7 +832,12 @@ function RichLessonSections({
                 </div>
                 <dd className="flex items-center gap-2 text-right text-sm text-muted">
                   {item.meaningVi}
-                  <Listen fallback locale={locale} url={item.audioUrl} text={item.reading || item.japanese} />
+                  <Listen
+                    fallback
+                    locale={locale}
+                    url={item.audioUrl}
+                    text={item.reading || item.japanese}
+                  />
                 </dd>
               </div>
             ))}
@@ -921,7 +934,9 @@ function ActivityCard({
       <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-wide text-muted">
         <span>#{index + 1}</span>
         <span>{labels.activityTypes?.[activity.questionType]}</span>
-        {labels.stimulusTypes?.[activity.stimulusType] ? <span>· {labels.stimulusTypes[activity.stimulusType]}</span> : null}
+        {labels.stimulusTypes?.[activity.stimulusType] ? (
+          <span>· {labels.stimulusTypes[activity.stimulusType]}</span>
+        ) : null}
       </div>
       <p className="mt-3 text-sm leading-6 text-muted">{activity.scenarioVi}</p>
       <p
@@ -961,7 +976,9 @@ function ActivityCard({
               <span className="mr-2 font-bold">{option.key}.</span>
               <span lang="ja">{option.text}</span>
               {checked && (selectedOption || option.isCorrect) ? (
-                <span className="mt-1 block text-xs text-muted">{localizeLessonTextVi(option.rationaleVi)}</span>
+                <span className="mt-1 block text-xs text-muted">
+                  {localizeLessonTextVi(option.rationaleVi)}
+                </span>
               ) : null}
             </button>
           );

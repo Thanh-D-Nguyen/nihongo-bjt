@@ -6,10 +6,10 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
-	"unicode"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/kanjiart"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/vocabart"
 )
 
@@ -43,7 +43,7 @@ func vocabImageURL(cfg *config.Config, headword string, reading *string) *string
 	if url := lookup(reading); url != nil || reading == nil || strings.TrimSpace(*reading) == "" {
 		return url
 	}
-	for _, token := range strings.FieldsFunc(*reading, func(r rune) bool { return unicode.IsSpace(r) || strings.ContainsRune("、,;；，", r) }) {
+	for _, token := range ttsaudio.ReadingTokens(*reading) {
 		if token != *reading {
 			if url := lookup(&token); url != nil {
 				return url
