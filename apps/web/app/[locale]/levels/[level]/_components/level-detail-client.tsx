@@ -216,7 +216,7 @@ export function LevelDetailClient({
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-4xl font-black tracking-tight text-[#111827]">{level.code}</h1>
               {levelNameWithoutCode(level.nameVi, level.code) ? (
-                <span className="text-sm font-bold text-[#475569]">
+                <span className="text-sm font-bold text-muted">
                   {levelNameWithoutCode(level.nameVi, level.code)}
                 </span>
               ) : null}
@@ -224,8 +224,8 @@ export function LevelDetailClient({
                 {level.scoreMin}–{level.scoreMax} · ≈ {level.jlptEquiv}
               </span>
             </div>
-            <p className="mt-3 text-sm leading-6 text-[#334155]">{level.descriptionVi}</p>
-            <p className="mt-1 text-sm text-[#64748B]">{level.descriptionJa}</p>
+            <p className="mt-3 text-sm leading-6 text-ink">{level.descriptionVi}</p>
+            <p className="mt-1 text-sm text-muted">{level.descriptionJa}</p>
             <div className="mt-4 flex flex-wrap gap-2">
               {primaryLesson ? (
                 <Link
@@ -586,7 +586,11 @@ function KanjiGrid({ items, locale }: ListProps) {
                 .map((v) => v?.split(/[\s、,]+/)[0])
                 .join(" · ")}
             </span>
-            {r.tip && <span className="line-clamp-2">{r.tip.replace(/<[^>]*>/g, "")}</span>}
+            {r.tip && (
+              <span className="line-clamp-2 text-sm text-muted">
+                {r.tip.replace(/<[^>]*>/g, "")}
+              </span>
+            )}
           </Link>
           <Listen url={r.audioUrl} text={r.character} locale={locale} />
         </li>

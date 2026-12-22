@@ -65,7 +65,14 @@ function RecallWord({
   const value = normalize(answer);
   return (
     <form
-      className="rounded-xl bg-paper p-3"
+      className={
+        "rounded-xl border p-3 " +
+        (result === undefined
+          ? "border-transparent bg-paper"
+          : result
+            ? "border-success/30 bg-success-soft"
+            : "border-warning/30 bg-warning-soft")
+      }
       onSubmit={(event) => {
         event.preventDefault();
         if (value)
@@ -75,7 +82,7 @@ function RecallWord({
       <label className="block space-y-2">
         <span className="font-semibold">{word.meaningVi}</span>
         <input
-          className={entry}
+          className={entry + " disabled:text-muted"}
           lang="ja"
           autoComplete="off"
           placeholder={local(
@@ -103,14 +110,14 @@ function RecallWord({
           </button>
         </div>
       ) : (
-        <p role="status" className="mt-2 text-sm">
-          <strong className={result ? "text-success" : "text-ink"}>
+        <p role="status" className="mt-2 text-sm text-ink">
+          <strong className={result ? "text-success" : "text-warning"}>
             {result
               ? local(locale, "Đúng", "Correct", "正解")
               : local(locale, "Chưa đúng", "Not recalled", "要復習")}
           </strong>{" "}
           ·{" "}
-          <span lang="ja">
+          <span className="text-base font-semibold" lang="ja">
             {word.japanese}（{word.reading}）
           </span>
         </p>
@@ -141,20 +148,22 @@ export function Shadowing({
           url={example.audioUrl}
           rate={rate}
         />
-        {[0.75, 1].map((speed) => (
-          <button
-            key={speed}
-            type="button"
-            aria-pressed={rate === speed}
-            onClick={() => setRate(speed)}
-            className={control + " min-w-11 aria-pressed:bg-accent/10"}
-          >
-            {speed}×
-          </button>
-        ))}
+        <span className="inline-flex rounded-xl border border-border p-0.5">
+          {[0.75, 1].map((speed) => (
+            <button
+              key={speed}
+              type="button"
+              aria-pressed={rate === speed}
+              onClick={() => setRate(speed)}
+              className="min-h-11 min-w-11 rounded-lg px-2 text-sm font-semibold tabular-nums text-muted aria-pressed:bg-accent/10 aria-pressed:text-accent"
+            >
+              {speed}×
+            </button>
+          ))}
+        </span>
         <button
           type="button"
-          className={control}
+          className={control + " ml-auto"}
           aria-expanded={show}
           onClick={() => setShow(!show)}
         >
@@ -163,14 +172,23 @@ export function Shadowing({
             : local(locale, "Hiện chữ", "Show text", "表示")}
         </button>
       </div>
-      {show && (
+      {show ? (
         <>
-          <p className="whitespace-pre-line text-base leading-8 text-ink" lang="ja">
+          <p className="whitespace-pre-line text-lg leading-8 text-ink" lang="ja">
             {example.japanese}
           </p>
           <p className="text-sm text-muted">{example.vietnamese}</p>
-          <p className="text-sm text-muted">{example.noteVi}</p>
+          {example.noteVi && <p className="text-sm text-muted">{example.noteVi}</p>}
         </>
+      ) : (
+        <p className="rounded-lg border border-dashed border-border px-3 py-4 text-center text-sm text-muted">
+          {local(
+            locale,
+            "Nghe rồi nói theo, không nhìn chữ",
+            "Listen, then repeat without the text",
+            "文字を見ずに聞いて繰り返す"
+          )}
+        </p>
       )}
     </article>
   );

@@ -125,10 +125,11 @@ export function KanjiDetailClient({
             {item.character}
           </span>
         </div>
-        <Listen url={item.audioUrl} text={item.character} locale={locale} />
-        <StudyImage src={item.illustrationUrl} alt={item.illustrationAlt} />
+        <span className="mt-2">
+          <Listen url={item.audioUrl} text={item.character} locale={locale} />
+        </span>
         {item.meaningVi && (
-          <p className="mt-3 text-sm text-muted">
+          <p className="mt-2 text-sm text-muted">
             {local(locale, "Hán Việt", "Sino-Vietnamese", "漢越音")} · {item.meaningVi}
           </p>
         )}
@@ -140,6 +141,7 @@ export function KanjiDetailClient({
             N{item.level}
           </span>
         ) : null}
+        <StudyImage src={item.illustrationUrl} alt={item.illustrationAlt} />
       </div>
 
       {/* Actions: bookmark + flashcard */}

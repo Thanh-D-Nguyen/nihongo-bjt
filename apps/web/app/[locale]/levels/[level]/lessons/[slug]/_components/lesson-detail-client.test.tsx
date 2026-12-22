@@ -353,8 +353,14 @@ it("scores independent recall once and keeps shadowing and self-check local", as
   };
   await click("Chưa nhớ — xem đáp án");
   expect(host.textContent).toContain("1/2 tự nhớ");
+  const verdicts = [...host.querySelectorAll('form [role="status"] strong')];
+  expect(verdicts.map((v) => v.textContent)).toEqual(["Đúng", "Chưa đúng"]);
+  expect(verdicts.map((v) => v.className)).toEqual(["text-success", "text-warning"]);
+  expect(host.querySelectorAll("form")[1]!.textContent).toContain("朝（あさ）");
   await click("Ẩn chữ");
   expect(host.textContent).not.toContain("Buổi sáng.");
+  expect(host.textContent).toContain("Nghe rồi nói theo, không nhìn chữ");
+  expect([...host.querySelectorAll("button")].some((b) => b.textContent === "Hiện chữ")).toBe(true);
   expect(host.querySelector('audio[src="/sentence.mp3"]')).toBeTruthy();
   await click("Xem ví dụ của bài");
   expect(host.textContent).toContain("朝です。");

@@ -104,7 +104,6 @@ export function GrammarDetailClient({
       </Link>
 
       <div className="mt-4">
-        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
         <div className="flex flex-wrap items-baseline gap-3">
           <h1 className="jp-text text-2xl font-bold text-ink" lang="ja">
             {item.pattern}
@@ -117,6 +116,7 @@ export function GrammarDetailClient({
           {item.category ? <span className="text-xs text-muted">{item.category}</span> : null}
         </div>
         {item.meaningVi ? <p className="mt-2 text-base text-muted">{item.meaningVi}</p> : null}
+        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
       </div>
 
       {/* Actions: bookmark + flashcard */}

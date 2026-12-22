@@ -34,7 +34,7 @@ export function StudyImage({
       className={
         thumb
           ? "size-16 shrink-0 rounded-xl object-contain"
-          : "mx-auto max-h-72 w-full rounded-2xl object-contain"
+          : "mx-auto my-4 block max-h-48 w-full object-contain"
       }
     />
   ) : null;

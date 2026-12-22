@@ -155,9 +155,8 @@ export function LexemeDetailClient({
       </Link>
 
       <div className="mt-4">
-        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
         <PitchAccentDisplay pronunciation={item.pronunciation} />
-        <div className="flex flex-wrap items-baseline gap-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="jp-text text-3xl font-bold text-ink" lang="ja">
             {item.headword}
           </h1>
@@ -176,6 +175,7 @@ export function LexemeDetailClient({
         {item.shortMeaningVi ? (
           <p className="mt-1 text-sm text-muted">{item.shortMeaningVi}</p>
         ) : null}
+        <StudyImage src={item.imageUrl} alt={item.imageAlt} />
       </div>
 
       {/* Actions: bookmark + flashcard */}
@@ -238,39 +238,41 @@ export function LexemeDetailClient({
                 <ul className="mt-3 space-y-2 border-l border-border pl-3">
                   {sense.exampleLinks.map((el) =>
                     el.exampleSentence ? (
-                      <li className="text-sm" key={el.exampleSentence.id}>
-                        <StudyImage
-                          thumb
-                          src={el.exampleSentence.imageUrl}
-                          alt={el.exampleSentence.translationVi}
-                        />
+                      <li className="flex items-start gap-2 text-sm" key={el.exampleSentence.id}>
                         <Listen
                           locale={locale}
                           text={el.exampleSentence.japaneseText}
                           url={el.exampleSentence.audioUrl}
                         />
-                        {userId ? (
-                          <AnnotatedJapaneseText
-                            analyzePath="/api/reading-assist/analyze"
-                            analyticsPath="/api/reading-assist/analytics"
-                            displayMode="hover"
-                            labels={readingAssistLabels}
-                            text={el.exampleSentence.japaneseText}
-                            userId={userId}
+                        <div className="min-w-0 flex-1">
+                          {userId ? (
+                            <AnnotatedJapaneseText
+                              analyzePath="/api/reading-assist/analyze"
+                              analyticsPath="/api/reading-assist/analytics"
+                              displayMode="hover"
+                              labels={readingAssistLabels}
+                              text={el.exampleSentence.japaneseText}
+                              userId={userId}
+                            />
+                          ) : (
+                            <p className="jp-text font-medium text-ink" lang="ja">
+                              {el.exampleSentence.japaneseText}
+                            </p>
+                          )}
+                          {el.exampleSentence.reading ? (
+                            <p className="jp-text text-xs text-muted" lang="ja">
+                              {el.exampleSentence.reading}
+                            </p>
+                          ) : null}
+                          {el.exampleSentence.translationVi ? (
+                            <p className="text-xs text-muted">{el.exampleSentence.translationVi}</p>
+                          ) : null}
+                          <StudyImage
+                            thumb
+                            src={el.exampleSentence.imageUrl}
+                            alt={el.exampleSentence.translationVi}
                           />
-                        ) : (
-                          <p className="jp-text font-medium text-ink" lang="ja">
-                            {el.exampleSentence.japaneseText}
-                          </p>
-                        )}
-                        {el.exampleSentence.reading ? (
-                          <p className="jp-text text-xs text-muted" lang="ja">
-                            {el.exampleSentence.reading}
-                          </p>
-                        ) : null}
-                        {el.exampleSentence.translationVi ? (
-                          <p className="text-xs text-muted">{el.exampleSentence.translationVi}</p>
-                        ) : null}
+                        </div>
                       </li>
                     ) : null
                   )}
