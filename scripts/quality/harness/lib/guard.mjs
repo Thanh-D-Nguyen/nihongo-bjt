@@ -93,6 +93,8 @@ const HARNESS_COMMAND = /^\s*(?:pnpm\s+(?:run\s+)?quality\b|node\s+scripts\/qual
 function repoRelative(root, token) {
   const rel = token.startsWith("/") ? path.relative(root, token) : token.replace(/^\.\//u, "");
   if (!rel || rel.startsWith("..") || path.isAbsolute(rel) || rel.startsWith("-")) return null;
+  // Harness-local state (tasks/.active, .logs/, .review/) may not exist yet; it is never a branch name.
+  if (rel.startsWith("tasks/.")) return rel;
   // Only tokens that name an existing path or a file in an existing directory
   // (excludes branch names like feature/x and URL fragments).
   if (!existsSync(path.join(root, rel)) && !existsSync(path.join(root, path.dirname(rel)))) return null;
@@ -118,6 +120,13 @@ export function shellWriteTargets(root, command) {
   return [...out];
 }
 
+/** Consent journals, recovery traces and review packages/outputs are written only by the harness. */
+export function isHarnessState(policy, rel) {
+  const dirs = [policy.raw.harness.logs_dir, policy.raw.harness.review_dir].filter(Boolean);
+  return dirs.some((d) => rel === d || rel.startsWith(`${d}/`));
+}
+const harnessStateDenied = (rel) => deny(`${rel} is harness-written state (consent journal / recovery trace / review package). Agents never edit it; use pnpm quality commands.`);
+
 /** Hook entry point decision for a Claude Code tool call. */
 export function decideToolCall(root, policy, toolName, toolInput = {}) {
   if (["Write", "Edit", "MultiEdit", "NotebookEdit"].includes(toolName)) {
@@ -126,6 +135,7 @@ export function decideToolCall(root, policy, toolName, toolInput = {}) {
     const abs = path.resolve(root, file);
     const rel = path.relative(root, abs);
     if (rel.startsWith("..") || path.isAbsolute(rel)) return allow("outside the repository");
+    if (isHarnessState(policy, rel)) return harnessStateDenied(rel);
     const decision = decidePath(root, policy, rel);
     if (decision.decision === "deny") return decision;
     if (pathRule(policy, rel).kind === "task_record" && rel.endsWith(".json") && !rel.includes("/.")) {
@@ -139,6 +149,7 @@ export function decideToolCall(root, policy, toolName, toolInput = {}) {
     const classification = action && classifyAction(policy, action);
     if (classification?.class === "FORBIDDEN") return deny(classification.reason);
     for (const rel of shellWriteTargets(root, command)) {
+      if (isHarnessState(policy, rel)) return harnessStateDenied(rel);
       const rule = pathRule(policy, rel);
       if (rule.kind === "task_record" && rel.endsWith(".json")) {
         return deny(`Shell writes to task records bypass evidence protection (${rel}). Use pnpm quality commands or the Edit tool for declarations.`);

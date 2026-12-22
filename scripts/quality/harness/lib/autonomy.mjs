@@ -40,6 +40,10 @@ function validateRequest(policy, action, continuation) {
   if (!nonEmpty(continuation?.step)) throw violation("continuation.step is required");
   if (secretFields({ action, continuation }) || secret.test(JSON.stringify({ action, continuation }))) throw violation("decision records cannot contain secrets; use environment references instead");
   if (classifyAction(policy, action).class === "FORBIDDEN") throw violation("FORBIDDEN action cannot acquire consent");
+  // The declared kind may only raise risk: the effect that would actually run is
+  // classified too, here in the broker, not only by one CLI adapter.
+  const effects = [action.command, continuation.argv, continuation.alternative?.argv].map((e) => Array.isArray(e) ? e.join(" ") : e).filter(nonEmpty);
+  if (effects.some((e) => { const detected = shellAction(e); return detected && classifyAction(policy, detected).class === "FORBIDDEN"; })) throw violation("FORBIDDEN command/continuation cannot acquire consent");
 }
 
 export function consentMatches(grant, request, taskId, workspace, policy) {
@@ -194,6 +198,12 @@ export async function withExecutionStore(root, policy, taskId, operation) {
   } finally { closeSync(fd); unlinkSync(lock); }
 }
 
+const HARNESS_CLI = String.raw`(?:pnpm\s+(?:run\s+)?quality|harness\/cli\.mjs)`;
+const INLINE_CODE = /(?:^|[\s;&|(])(?:node|nodejs|python[0-9.]*|perl|ruby|php|deno|bun|osascript|bash|sh|zsh)\s+(?:[^;&|]*?\s)?(?:-e|--eval|-p|--print|-c|eval)(?=[\s=]|$)/u;
+const TASK_STATE = /\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u;
+// Executing the hook (via a JS runtime or directly in command position); reading/linting it is fine.
+const HOOK_EXEC = /(?:(?:^|[\s;&|(])(?:node|nodejs|bun|deno\s+run)\s+(?:-\S+\s+)*|(?:^|[;&|(])\s*(?:env\s+)?(?:\w+=\S*\s+)*)["']?[^\s;&|"']*harness\/hook\.mjs\b/u;
+
 /** Obvious high-risk shell classes; arbitrary programs still require model policy. */
 export function shellAction(command) {
   const target = { id: "shell operation", fingerprint: sha256(command), environment: "local" };
@@ -201,6 +211,16 @@ export function shellAction(command) {
   if (secret.test(command) && /\b(?:git\s+push|curl|wget|publish|upload)\b/u.test(command)) return { ...action("expose_known_secret", "Public or external secret disclosure"), known_secret: true, public_exposure: true };
   if (/QUALITY_GUARD\s*=\s*off|(?:LEFTHOOK|HUSKY)\s*=\s*0|--no-verify|continue-on-error\s*:\s*true/u.test(command)) return action("bypass_gates", "Disable an engineering/security gate");
   if (/\b(?:rm|git\s+rm)\b[^;&]*\btasks\/(?:\.logs|\.review|[A-Z][A-Z0-9]*-\d+\.json)/u.test(command)) return action("delete_unverified_evidence", "Delete durable task/recovery evidence without verified preservation");
+  // Host hook events attest a human's native permission; an agent replaying them forges it.
+  if (HOOK_EXEC.test(command)) return action("fabricate_evidence", "Forge a host hook event");
+  if (INLINE_CODE.test(command) && TASK_STATE.test(command)) return action("fabricate_evidence", "Write task evidence/consent state through an arbitrary program");
+  if (new RegExp(`${HARNESS_CLI}\\s+review\\s+record\\b`, "u").test(command)) {
+    // --mode defaults to human. The agent is never the human; reviewer output still needs a human to vouch for it.
+    if (/--mode[=\s]+["']?fresh_session\b/u.test(command)) return action("attest_review", "Record a review verdict from reviewer output");
+    return action("fabricate_evidence", "Self-attest a human review");
+  }
+  if (/\bQUALITY_REVIEW_CMD\s*=/u.test(command)) return action("attest_review", "Choose the reviewer command for the independent review");
+  if (new RegExp(`${HARNESS_CLI}\\s+decision\\s+answer\\b[^;&|]*--choice[=\\s]+["']?approve_`, "u").test(command)) return action("grant_consent", "Approve a pending consequential decision");
   if (/\b(?:sudo|doas)\s|chmod\s+[^;&]*777|curl[^;&|]*\|\s*(?:sh|bash)/u.test(command)) return action("privileged_configuration", "Privileged or untrusted installation/configuration");
   if (/git\s+push\b[^;&]*(?:--force(?:-with-lease)?|-f\b)|git\s+(?:reset\s+--hard|clean\s+-[a-zA-Z]*f)/u.test(command)) return action("history_rewrite", "Rewrite history or discard unverified workspace data");
   if (/docker\s+(?:compose\b[^;&]*\bdown\b[^;&]*(?:-v\b|--volumes)|volume\s+rm|system\s+prune[^;&]*--volumes)|\b(?:DROP\s+(?:DATABASE|SCHEMA|TABLE)|TRUNCATE\s+(?:TABLE\s+)?\w+)\b|\brm\s+[^;&]*-(?:[a-zA-Z]*[rf])\b|\b(?:redis-cli\b[^;&]*FLUSH(?:ALL|DB))\b/iu.test(command)) return action("delete_persistent_data", "Destroy potentially persistent data");
@@ -208,6 +228,8 @@ export function shellAction(command) {
   if (/\bgit\s+push\b|\b(?:npm|pnpm|yarn|uv)\b[^;&]*\b(?:publish|deploy)\b|\bcurl\b[^;&]*(?:-X\s*(?:POST|PUT|PATCH|DELETE)|--request[=\s]+(?:POST|PUT|PATCH|DELETE)|--(?:data|form|upload-file)|\s-[dFT]\b)|\bwget\b[^;&]*--(?:post|method)/iu.test(command)) return action("external_mutation", "Publish or mutate an external service/account");
   if (/\b(?:--host|--bind|--listen)[=\s]+0\.0\.0\.0|\b(?:ngrok|cloudflared\s+tunnel)\b/u.test(command)) return action("public_exposure", "Expose a local service publicly");
   if (/^\s*(?:bash\s+)?scripts\/quality\/(?:verify-(?:go|frontend|harness|all)\.sh|with-test-db\.sh\s+(?:bash\s+)?scripts\/quality\/verify-(?:go|all)\.sh)\s*$/u.test(command)) return action("test", "Canonical local quality verification with disposable infrastructure");
+  // Inline program text is arbitrary code: never an automatically executable AUTO class.
+  if (INLINE_CODE.test(command)) return null;
   if (/^(?:\s*(?:rtk\s+(?:proxy\s+)?|env\s+))*\s*(?:pnpm|npm|go|uv|brew|docker|colima|open|node|python3?|git|rg|ls|cat|pwd|curl)\b/u.test(command) && !/[;&|`]|\$\(/u.test(command)) return action("local_development", "Local development, installation, diagnosis, or recovery");
   return null;
 }

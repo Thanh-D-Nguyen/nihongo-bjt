@@ -11,7 +11,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import { decideToolCall } from "./lib/guard.mjs";
+import { decideToolCall, shellWriteTargets } from "./lib/guard.mjs";
 import { toplevel } from "./lib/git.mjs";
 import { loadPolicy, pathRule } from "./lib/policy.mjs";
 import { activeTaskId, loadTask } from "./lib/task.mjs";
@@ -42,10 +42,12 @@ if (process.env.QUALITY_GUARD !== "off") {
       await nativeOutcome({ root, policy }, input);
       process.exit(0);
     }
-    const id = activeTaskId(root, policy);
-    const task = id ? loadTask(root, policy, id) : null;
+    // Decide first: decidePath itself denies writes when the active task cannot be
+    // loaded, so a bogus tasks/.active pointer cannot turn into a guard error.
     const d = decideToolCall(root, policy, tool, input.tool_input ?? {});
     let context;
+    const id = d.decision === "ask" ? activeTaskId(root, policy) : null;
+    const task = id ? loadTask(root, policy, id) : null;
     if (d.decision === "ask" && task) {
       const pending = await nativeDecision({ root, policy }, task, input, d.action);
       context = `WAITING_FOR_DECISION ${pending.id}. Prefer AskUserQuestion with meaningful choices. Cancel via pnpm quality decision answer --id ${pending.id} --choice cancel; continue independent work. Native permission authorizes only this exact tool operation, no reusable consent.`;
@@ -61,7 +63,15 @@ if (process.env.QUALITY_GUARD !== "off") {
         return false;
       }
     })();
-    if (tool === "Bash" && shellAction(String(input.tool_input?.command ?? "")) || tool !== "Bash" && file && !isDoc) respond("deny", `guard error (failing closed): ${error?.message ?? error}. Diagnose/recover the guard locally.`);
+    const command = String(input.tool_input?.command ?? "");
+    const shellWrites = (() => {
+      try {
+        return shellWriteTargets(toplevel(process.env.CLAUDE_PROJECT_DIR || process.cwd()), command).length > 0;
+      } catch {
+        return true; // cannot tell what it writes: fail closed
+      }
+    })();
+    if (tool === "Bash" && (shellAction(command) || shellWrites) || tool !== "Bash" && file && !isDoc) respond("deny", `guard error (failing closed): ${error?.message ?? error}. Diagnose/recover the guard locally.`);
     else process.stderr.write(`[quality guard] error (allowed): ${error?.message ?? error}\n`);
   }
 }

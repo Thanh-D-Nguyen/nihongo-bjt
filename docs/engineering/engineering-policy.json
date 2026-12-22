@@ -83,7 +83,9 @@
       "history_rewrite",
       "paid_external_action",
       "privileged_configuration",
-      "outside_workspace_irreversible"
+      "outside_workspace_irreversible",
+      "grant_consent",
+      "attest_review"
     ],
     "forbidden": [
       "expose_known_secret",
