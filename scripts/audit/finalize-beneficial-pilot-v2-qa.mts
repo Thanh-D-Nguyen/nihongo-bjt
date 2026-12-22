@@ -1,9 +1,9 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
-const scope = JSON.parse(await readFile(resolve(process.cwd(), "audit/p6c-beneficial-pilot-v2-db-scope.json"), "utf8"));
-const current = JSON.parse(await readFile(resolve(process.cwd(), "audit/p6c-ai-batch-1-qa.json"), "utf8"));
-const byId = new Map(current.assets.map((asset: any) => [asset.questionId, asset]));
-const assets = scope.candidates.map((candidate: any) => {
+const scope: { candidates: Array<{ questionId: string; dbQuestionId: string; level: string; section: string }> } = JSON.parse(await readFile(resolve(process.cwd(), "audit/p6c-beneficial-pilot-v2-db-scope.json"), "utf8"));
+const current: { assets: Array<{ questionId: string }> } = JSON.parse(await readFile(resolve(process.cwd(), "audit/p6c-ai-batch-1-qa.json"), "utf8"));
+const byId = new Map(current.assets.map((asset) => [asset.questionId, asset]));
+const assets = scope.candidates.map((candidate) => {
   const asset = byId.get(candidate.dbQuestionId);
   if (!asset) throw new Error(`pilot asset missing ${candidate.dbQuestionId}`);
   return {

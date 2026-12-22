@@ -1,3 +1,4 @@
+import type { ImageRequirementRecord } from "./classify-bjt-image-requirements.js";
 import { config } from "dotenv"; config();
 import { createPrismaClient } from "../../packages/database/src/index.js";
 import { J5_DATA } from "../../database/scripts/seeds/bjt/bjt-questions/j5.js";
@@ -10,14 +11,14 @@ import { OFFICIAL_MOCK_FORMS } from "../../database/scripts/seeds/bjt/official-m
 import fs from "node:fs";
 
 const p = createPrismaClient(process.env.DATABASE_URL!);
-const briefs = JSON.parse(fs.readFileSync("audit/bjt-image-requirements.json", "utf8"));
+const briefs: { records: ImageRequirementRecord[] } = JSON.parse(fs.readFileSync("audit/bjt-image-requirements.json", "utf8"));
 const oldPilot = new Set(
-  JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v2-qa.json", "utf8")).assets.map((a: any) => a.stableQuestionId)
+  JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v2-qa.json", "utf8")).assets.map((a: { stableQuestionId: string }) => a.stableQuestionId)
 );
 
 // HIGH-priority BENEFICIAL + AI_GENERATED, excluding the already-generated pilot.
 const pool = briefs.records.filter(
-  (r: any) =>
+  (r) =>
     r.beneficialPriority === "HIGH" &&
     r.requirement === "BENEFICIAL" &&
     r.generationMode === "AI_GENERATED" &&
@@ -25,13 +26,13 @@ const pool = briefs.records.filter(
 );
 
 // diversity: round-robin over levels
-const byLevel = new Map<string, any[]>();
+const byLevel = new Map<string, ImageRequirementRecord[]>();
 for (const r of pool) {
   if (!byLevel.has(r.level)) byLevel.set(r.level, []);
   byLevel.get(r.level)!.push(r);
 }
 const levels = [...byLevel.keys()].sort();
-const selected: any[] = [];
+const selected: ImageRequirementRecord[] = [];
 let added = true;
 while (selected.length < 10 && added) {
   added = false;
@@ -45,10 +46,10 @@ while (selected.length < 10 && added) {
 const source = new Map<string, string>();
 for (const d of [J5_DATA, J4_DATA, J3_DATA, J2_DATA, J1_DATA, J1PLUS_DATA]) {
   let n = 0;
-  for (const s of (d as any).sections) for (const q of s.questions)
-    source.set(`${(d as any).slug}:${s.code}:${String(n++).padStart(4, "0")}`, q.prompt);
+  for (const s of d.sections) for (const q of s.questions)
+    source.set(`${d.slug}:${s.code}:${String(n++).padStart(4, "0")}`, q.prompt);
 }
-for (const d of OFFICIAL_MOCK_FORMS as any[]) {
+for (const d of OFFICIAL_MOCK_FORMS) {
   let n = 0;
   for (const s of d.sections) for (const q of s.questions)
     source.set(`${d.slug}:${s.code}:${String(n++).padStart(4, "0")}`, q.prompt);

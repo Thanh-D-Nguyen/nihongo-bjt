@@ -2,14 +2,14 @@ import { config } from "dotenv"; config();
 import { createPrismaClient } from "../../packages/database/src/index.js";
 import fs from "node:fs";
 const p = createPrismaClient(process.env.DATABASE_URL!);
-const scope = JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v3-db-scope.json", "utf8"));
+const scope: { candidates: Array<{ questionId: string; dbQuestionId: string; level: string; section: string }> } = JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v3-db-scope.json", "utf8"));
 // textRisk classifications come from manual visual inspection; see QA record below.
-const manualQa = JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v3-manual-qa.json", "utf8"));
+const manualQa: { assets: Array<{ questionId: string; visualQaStatus: string; textRisk: string; notes?: string }> } = JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v3-manual-qa.json", "utf8"));
 const assets = [];
 for (const c of scope.candidates) {
   const q = await p.bjtQuestion.findUnique({ where: { id: c.dbQuestionId }, select: { imageUrl: true, qualityFlags: true } });
-  const gen = ((q?.qualityFlags ?? {}) as any).imageGeneration ?? null;
-  const qa = manualQa.assets.find((a: any) => a.questionId === c.questionId);
+  const gen = ((q?.qualityFlags ?? {}) as { imageGeneration?: { objectKey?: string } }).imageGeneration ?? null;
+  const qa = manualQa.assets.find((a) => a.questionId === c.questionId);
   if (!qa) throw new Error(`missing manual QA for ${c.questionId}`);
   assets.push({
     questionId: c.questionId,
