@@ -9,7 +9,7 @@ import {
   cn
 } from "@nihongo-bjt/ui";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { adminApiFetch } from "@/lib/admin-api";
 
@@ -288,12 +288,10 @@ export function User360Client({
     void lookupUser(targetId, newGrant);
   };
 
-  const grantTimeLeft = useMemo(() => {
-    if (!grant) return null;
-    const ms = grant.expiresAt - Date.now();
-    if (ms <= 0) return null;
-    return Math.ceil(ms / 60000);
-  }, [grant]);
+  // Derived from expiresAt on every render (not memoized): a detail reload keeps the same grant
+  // object, and a memo keyed on it would freeze the countdown at its first value.
+  const grantMsLeft = grant ? grant.expiresAt - Date.now() : 0;
+  const grantTimeLeft = grantMsLeft > 0 ? Math.ceil(grantMsLeft / 60000) : null;
 
   // Support note modal state
   const [noteOpen, setNoteOpen] = useState(false);

@@ -51,6 +51,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-22T04:12:52.050Z",
       "head": "c7077f132e39376b5dc418fbc881105f8212733c"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-22T04:28:30.181Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-22T04:33:28.915Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09"
     }
   ],
   "evidence": [
@@ -147,6 +157,100 @@
       },
       "message": "no debt beyond the committed baseline",
       "fingerprint": "d52151efe9a6ad083d2a0b4745756bcfe8dc7d2be431b5d1bc00cf915b7ca82e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-22T04:28:23.666Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 295,
+        "failed": 7,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "failed: scripts/quality/harness/search-reindex-workflow.test.ts > Search rebuild workflow for Oracle > rebuilds in a one-off api container while holding the deploy lock; failed: scripts/quality/harness/search-reindex-workflow.test.ts > Search rebuild workflow for Oracle > refuses to rebuild from an empty projection; failed: scripts/quality/harness/search-reindex-workflow.test.ts > Search rebuild w…",
+      "fingerprint": "c70e0fda827b9af9a8c45c9cd7505e3e3d81abe9be77325e24aee36b2875e9b7"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-22T04:29:43.925Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1017,
+        "executed": 1017,
+        "passed": 1017,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "c70e0fda827b9af9a8c45c9cd7505e3e3d81abe9be77325e24aee36b2875e9b7"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-22T04:33:23.123Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "c70e0fda827b9af9a8c45c9cd7505e3e3d81abe9be77325e24aee36b2875e9b7"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-22T04:34:39.556Z",
+      "head": "e9dd37755f4a34446d6fe6fe0e2ac4d57bcbee09",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1017,
+        "executed": 1017,
+        "passed": 1017,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "c70e0fda827b9af9a8c45c9cd7505e3e3d81abe9be77325e24aee36b2875e9b7"
     }
   ],
   "closed": null
