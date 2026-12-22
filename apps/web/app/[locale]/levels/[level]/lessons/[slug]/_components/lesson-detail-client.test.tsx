@@ -186,3 +186,40 @@ describe("LessonDetailClient", () => {
 		expect(link?.getAttribute("href")).toBe("/vi/login?returnTo=%2Fvi%2Flevels%2FJ1%2Flessons%2Flesson-test");
 	});
 });
+
+it("scores independent recall once and keeps shadowing and self-check local", async () => {
+  apiFetch.mockReset().mockResolvedValueOnce(response({
+    ...lesson, lessonContent: {
+      ...richContent,
+      vocabulary: [
+        { japanese: "学校", reading: "がっこう", meaningVi: "Trường" },
+        { japanese: "朝", reading: "あさ", meaningVi: "Sáng" }
+      ],
+      examples: [{ japanese: "朝です。", vietnamese: "Buổi sáng.", audioUrl: "/sentence.mp3" }]
+    }
+  }));
+  await renderLesson();
+  const form = host.querySelector("form")!;
+  expect(form, "recall before quiz").toBeTruthy();
+  expect(form.textContent).not.toContain("学校");
+  const input = form.querySelector("input")!;
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(input, " か\u3099っ こう ");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await act(async () => form.requestSubmit());
+  expect(host.textContent).toContain("1/2 tự nhớ");
+  const click = async (label: string) => {
+    const button = [...host.querySelectorAll("button")].find(b => b.textContent === label)!;
+    await act(async () => button.click());
+  };
+  await click("Chưa nhớ — xem đáp án");
+  expect(host.textContent).toContain("1/2 tự nhớ");
+  await click("Ẩn chữ");
+  expect(host.textContent).not.toContain("Buổi sáng.");
+  expect(host.querySelector('audio[src="/sentence.mp3"]')).toBeTruthy();
+  await click("Xem ví dụ của bài");
+  expect(host.textContent).toContain("朝です。");
+  expect(host.querySelectorAll('input[type="checkbox"]')).toHaveLength(3);
+  expect(apiFetch).toHaveBeenCalledTimes(1);
+});

@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Listen } from "../../../../../_components/study-media";
+import { Production, Recall, Shadowing, type Example, type Word } from "./lesson-practice";
 import Link from "next/link";
 
 import {
@@ -61,10 +63,10 @@ interface ProductionLessonContent {
     relationship: string;
   };
   knowledgePoints: string[];
-  vocabulary: Array<{ japanese: string; reading: string; meaningVi: string }>;
+  vocabulary: Word[];
   grammar: Array<{ pattern: string; explanationVi: string }>;
   businessUsageVi: string;
-  examples: Array<{ japanese: string; vietnamese: string; noteVi: string }>;
+  examples: Example[];
   nuanceNotesVi: string[];
   politenessHierarchyVi: string;
   vietnameseLearnerPitfalls: string[];
@@ -455,6 +457,8 @@ export function LessonDetailClient({
 
         {lesson.lessonContent?.schemaVersion ? (
           <RichLessonSections
+            key={lesson.id}
+            locale={locale}
             content={lesson.lessonContent}
             labels={labels}
             onAllActivitiesChecked={handleAllActivitiesChecked}
@@ -733,10 +737,12 @@ function localizeLessonTextVi(text: string): string {
 }
 
 function RichLessonSections({
+  locale,
   content,
   labels,
   onAllActivitiesChecked
 }: {
+  locale: string;
   content: ProductionLessonContent;
   labels: Labels;
   onAllActivitiesChecked?: () => void;
@@ -816,7 +822,10 @@ function RichLessonSections({
                     {item.reading}
                   </dd>
                 </div>
-                <dd className="text-right text-sm text-muted">{item.meaningVi}</dd>
+                <dd className="flex items-center gap-2 text-right text-sm text-muted">
+                  {item.meaningVi}
+                  <Listen fallback locale={locale} url={item.audioUrl} text={item.reading || item.japanese} />
+                </dd>
               </div>
             ))}
           </dl>
@@ -830,6 +839,7 @@ function RichLessonSections({
                   {item.pattern}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-muted">{item.explanationVi}</p>
+                <Production pattern={item.pattern} locale={locale} examples={content.examples} />
               </div>
             ))}
           </div>
@@ -839,14 +849,8 @@ function RichLessonSections({
       <section className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="text-base font-bold text-ink">{labels.examplesSection}</h2>
         <div className="mt-3 space-y-3">
-          {content.examples.map((example) => (
-            <article className="rounded-xl border border-border p-4" key={example.japanese}>
-              <p className="whitespace-pre-line text-base leading-8 text-ink" lang="ja">
-                {example.japanese}
-              </p>
-              <p className="mt-1 text-sm text-muted">{example.vietnamese}</p>
-              <p className="mt-2 text-xs leading-5 text-muted">{example.noteVi}</p>
-            </article>
+          {content.examples.map((example, index) => (
+            <Shadowing example={example} index={index} key={index} locale={locale} />
           ))}
         </div>
       </section>
@@ -865,6 +869,8 @@ function RichLessonSections({
           ))}
         </ul>
       </section>
+
+      <Recall words={content.vocabulary} locale={locale} />
 
       <section>
         <h2 className="text-lg font-bold text-ink">{labels.practiceSection}</h2>
@@ -1021,7 +1027,7 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
   const play = useCallback(() => {
     if (!activity.audioScript || isPlaying) return;
     setHasError(false);
-    if (activity.audioAssetStatus === "generated" && activity.audioUrl) {
+    if (activity.audioUrl) {
       const audio = new Audio(activity.audioUrl);
       audioRef.current = audio;
       audio.onplay = () => setIsPlaying(true);
@@ -1050,7 +1056,7 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
     });
   }, [activity, isPlaying]);
 
-  const generated = activity.audioAssetStatus === "generated" && Boolean(activity.audioUrl);
+  const generated = Boolean(activity.audioUrl);
   return (
     <div className="mt-3 rounded-xl border border-[#BFDBFE] bg-accent-soft p-3">
       <div className="flex flex-wrap items-center gap-3">
