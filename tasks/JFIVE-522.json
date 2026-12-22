@@ -65,7 +65,7 @@
   },
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -151,6 +151,21 @@
       "state": "VERIFYING",
       "at": "2026-12-22T12:03:50.789Z",
       "head": "e5b6376ff4166882ca966ad1fd6c28e63469eec4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T12:35:51.997Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T12:37:02.579Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T13:05:21.602Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d"
     }
   ],
   "evidence": [
@@ -1481,6 +1496,166 @@
       ],
       "package_sha256": "18b86d07849ed3d3a261336d24c0f5df2fef92bc747e573f3270001e78185c46",
       "fingerprint": "268d12de97aa61e1470c4ff1876237a210ac2d3e950a63a55b73a9b82594f203"
+    },
+    {
+      "seq": 49,
+      "at": "2026-12-22T12:35:48.213Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "60b587846217b6a3c5292992b773eb8cbbda7a60771e00e84ac2a41f8c39a9fd"
+    },
+    {
+      "seq": 50,
+      "at": "2026-12-22T12:36:58.046Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime|TestLessonCleaningSpecAndFilenamesAreLocked)$ ./internal/ttsaudio"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningV2StripsDirectionsAndKeepsSubjectAndClockTime",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonCleaningSpecAndFilenamesAreLocked",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d0577d6ec162cf74fb92e9bdac661cb80d4b67cc0461fe0946a367c7a437d618"
+    },
+    {
+      "seq": 51,
+      "at": "2026-12-22T12:39:31.952Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 302,
+        "executed": 302,
+        "passed": 302,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "d0577d6ec162cf74fb92e9bdac661cb80d4b67cc0461fe0946a367c7a437d618"
+    },
+    {
+      "seq": 52,
+      "at": "2026-12-22T12:40:31.755Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1022,
+        "executed": 1022,
+        "passed": 1022,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1001,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d0577d6ec162cf74fb92e9bdac661cb80d4b67cc0461fe0946a367c7a437d618"
+    },
+    {
+      "seq": 53,
+      "at": "2026-12-22T12:51:55.079Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2942,
+        "executed": 2942,
+        "passed": 2940,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 2 failing test(s), 1 failing package(s))",
+      "fingerprint": "d0577d6ec162cf74fb92e9bdac661cb80d4b67cc0461fe0946a367c7a437d618"
+    },
+    {
+      "seq": 54,
+      "at": "2026-12-22T13:05:18.145Z",
+      "head": "c4e453cbe0bcc0b5eda83c95af5aa559e983a06d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 54,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVocabImageURLRequiresTheExactHeadwordAndReading vocab_images_test.go:48: missing token artwork --- FAIL: TestVocabImageURLRequiresTheExactHeadwordAndReading (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "FAIL",
+          "excerpt": "interrupted speech shows a false playback error: expected true to be false // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading": "missing token artwork",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech": "interrupted speech shows a false playback error"
+      },
+      "fingerprint": "d0577d6ec162cf74fb92e9bdac661cb80d4b67cc0461fe0946a367c7a437d618"
     }
   ],
   "closed": null,
