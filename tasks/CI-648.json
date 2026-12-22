@@ -190,12 +190,30 @@
       "file": "scripts/quality/harness/with-test-db.test.ts",
       "test": "CI-648 with-test-db.sh local mode > CI648-W6 interruption at CREATE drops exactly the database successfully created",
       "expect": "CI648-W6"
+    },
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/autonomy.test.ts",
+      "test": "CI-648 autonomy cannot loosen gates > CI648-A12 descriptor duplication preserves harness permissions",
+      "expect": "CI648-A12"
+    },
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/autonomy.test.ts",
+      "test": "CI-648 autonomy cannot loosen gates > CI648-A13 expanded redirect destinations fail closed",
+      "expect": "CI648-A13"
+    },
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/with-test-db.test.ts",
+      "test": "CI-648 with-test-db.sh local mode > CI648-W7 Redis ignoring TERM cannot block cleanup",
+      "expect": "CI648-W7"
     }
   ],
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "RED_REQUIRED",
   "history": [
     {
       "state": "CREATED",
@@ -236,6 +254,11 @@
       "state": "VERIFYING",
       "at": "2026-12-22T18:27:18.659Z",
       "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-22T19:03:03.356Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416"
     }
   ],
   "evidence": [
@@ -1432,6 +1455,401 @@
       },
       "message": "",
       "fingerprint": "0e1df0f4966d9b643afafc619bf453d1b2ef7987337d0ffc19d422abe0cf47a5"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-22T19:03:02.544Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "git add -A -- . failed (exit 128): error: unable to create temporary file: Operation not permitted error: .agents/skills/bjt-deck-flashcard-management/SKILL.md: failed to insert into database error: unable to index file '.agents/skills/bjt-deck-flashcard-management/SKILL.md' fatal: updating files failed",
+      "expects": {
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A1 an agent tool call cannot self-record a human review": "CI648-A1",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A2 recording reviewer output or approving a decision needs native human permission": "CI648-A2",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A3 an agent cannot pick its own reviewer command": "CI648-A3",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A4 consent journals and review packages are not editable by agent tools": "CI648-A4",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A5 forged hook events and inline-interpreter task writes are forbidden": "CI648-A5",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A6 a guard error never lets a shell write through": "CI648-A6",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A7 the broker itself rejects a FORBIDDEN continuation or command": "CI648-A7",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A8 inline interpreter code is never an AUTO recovery retry": "CI648-A8",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C1 success of go-checks at the certified commit satisfies suite_go, closes, checks and replays": "CI648-C1",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C2 failed, mismatched, foreign, fork, other-workflow, other-event and missing-job runs are rejected": "CI648-C2",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C3 hand-edited or forged ci_gate evidence fails the lifecycle check, and an unreachable GitHub fails closed": "CI648-C3",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C4 a task that owns the CI workflow cannot certify itself with that workflow": "CI648-C4",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W1 refuses admin URLs that could reach another server before any client runs": "CI648-W1",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W2 a loopback URL reaches only 127.0.0.1, ignores hostile PG env and keeps the password out of argv": "CI648-W2",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W3 never drops a database it did not create, and a foreign redis on the port is never used": "CI648-W3",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W4 SIGTERM during the command drops the database, stops the private redis and removes only its own dir": "CI648-W4",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A9 global options and quoted harness operations preserve review and decision checks": "CI648-A9",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A10 harness redirects cannot overwrite task records or journals": "CI648-A10",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A11 inline arrow reads stay allowed while real writes remain denied": "CI648-A11",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C5 malformed evidence sequences and offline forgeries fail close and check": "CI648-C5",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C6 successful jobs require the trusted workflow and verification scripts even outside task ownership": "CI648-C6",
+        "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C7 incomplete jobs pages cannot establish uniqueness": "CI648-C7",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W5 a direct child ignoring TERM is killed before cleanup": "CI648-W5",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W6 interruption at CREATE drops exactly the database successfully created": "CI648-W6",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A12 descriptor duplication preserves harness permissions": "CI648-A12",
+        "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A13 expanded redirect destinations fail closed": "CI648-A13",
+        "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W7 Redis ignoring TERM cannot block cleanup": "CI648-W7"
+      },
+      "fingerprint": "25b0fe8e6705de8f8104a017ee2610451967a4cc2f1754be934d82eb537cbf60"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-22T19:05:02.221Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/autonomy.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run scripts/quality/harness/ci-gate.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run scripts/quality/harness/with-test-db.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A1 an agent tool call cannot self-record a human review",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A2 recording reviewer output or approving a decision needs native human permission",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A3 an agent cannot pick its own reviewer command",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A4 consent journals and review packages are not editable by agent tools",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A5 forged hook events and inline-interpreter task writes are forbidden",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A6 a guard error never lets a shell write through",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A7 the broker itself rejects a FORBIDDEN continuation or command",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A8 inline interpreter code is never an AUTO recovery retry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C1 success of go-checks at the certified commit satisfies suite_go, closes, checks and replays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C2 failed, mismatched, foreign, fork, other-workflow, other-event and missing-job runs are rejected",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C3 hand-edited or forged ci_gate evidence fails the lifecycle check, and an unreachable GitHub fails closed",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C4 a task that owns the CI workflow cannot certify itself with that workflow",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W1 refuses admin URLs that could reach another server before any client runs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W2 a loopback URL reaches only 127.0.0.1, ignores hostile PG env and keeps the password out of argv",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W3 never drops a database it did not create, and a foreign redis on the port is never used",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W4 SIGTERM during the command drops the database, stops the private redis and removes only its own dir",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A9 global options and quoted harness operations preserve review and decision checks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A10 harness redirects cannot overwrite task records or journals",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A11 inline arrow reads stay allowed while real writes remain denied",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C5 malformed evidence sequences and offline forgeries fail close and check",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C6 successful jobs require the trusted workflow and verification scripts even outside task ownership",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C7 incomplete jobs pages cannot establish uniqueness",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W5 a direct child ignoring TERM is killed before cleanup",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W6 interruption at CREATE drops exactly the database successfully created",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A12 descriptor duplication preserves harness permissions",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A13 expanded redirect destinations fail closed",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W7 Redis ignoring TERM cannot block cleanup",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1c5abc8fc534fd85e433a3d7b0fb78af4f72ac7dfec7f8278f2ff312023da819"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-22T19:06:19.276Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 2,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "620440e25daab9e33bf1c31f53806858e0b9ed48faba370907d47b849408dfd8"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-22T19:08:00.444Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/autonomy.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run scripts/quality/harness/ci-gate.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run scripts/quality/harness/with-test-db.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A1 an agent tool call cannot self-record a human review",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A2 recording reviewer output or approving a decision needs native human permission",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A3 an agent cannot pick its own reviewer command",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A4 consent journals and review packages are not editable by agent tools",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A5 forged hook events and inline-interpreter task writes are forbidden",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A6 a guard error never lets a shell write through",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A7 the broker itself rejects a FORBIDDEN continuation or command",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A8 inline interpreter code is never an AUTO recovery retry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C1 success of go-checks at the certified commit satisfies suite_go, closes, checks and replays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C2 failed, mismatched, foreign, fork, other-workflow, other-event and missing-job runs are rejected",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C3 hand-edited or forged ci_gate evidence fails the lifecycle check, and an unreachable GitHub fails closed",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C4 a task that owns the CI workflow cannot certify itself with that workflow",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W1 refuses admin URLs that could reach another server before any client runs",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W2 a loopback URL reaches only 127.0.0.1, ignores hostile PG env and keeps the password out of argv",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W3 never drops a database it did not create, and a foreign redis on the port is never used",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W4 SIGTERM during the command drops the database, stops the private redis and removes only its own dir",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A9 global options and quoted harness operations preserve review and decision checks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A10 harness redirects cannot overwrite task records or journals",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A11 inline arrow reads stay allowed while real writes remain denied",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C5 malformed evidence sequences and offline forgeries fail close and check",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C6 successful jobs require the trusted workflow and verification scripts even outside task ownership",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/ci-gate.test.ts::CI-648 ci_gate evidence > CI648-C7 incomplete jobs pages cannot establish uniqueness",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W5 a direct child ignoring TERM is killed before cleanup",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W6 interruption at CREATE drops exactly the database successfully created",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A12 descriptor duplication preserves harness permissions",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/autonomy.test.ts::CI-648 autonomy cannot loosen gates > CI648-A13 expanded redirect destinations fail closed",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:scripts/quality/harness/with-test-db.test.ts::CI-648 with-test-db.sh local mode > CI648-W7 Redis ignoring TERM cannot block cleanup",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "620440e25daab9e33bf1c31f53806858e0b9ed48faba370907d47b849408dfd8"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-22T19:09:38.215Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 329,
+        "executed": 329,
+        "passed": 328,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "failed: scripts/quality/harness/adversarial.test.ts > RE-REVIEW-2 replay for a PR that is behind main > replays dependent tasks against their own start, not the newer main tip",
+      "fingerprint": "620440e25daab9e33bf1c31f53806858e0b9ed48faba370907d47b849408dfd8"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-22T19:11:43.685Z",
+      "head": "5b9455eaa877a4903934a76ce3372779c37f7416",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 329,
+        "executed": 329,
+        "passed": 329,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "620440e25daab9e33bf1c31f53806858e0b9ed48faba370907d47b849408dfd8"
     }
   ],
   "closed": null,
