@@ -1,11 +1,12 @@
+import type { ImageRequirementRecord } from "./classify-bjt-image-requirements.js";
 import { config } from "dotenv"; config();
 import { createPrismaClient } from "../../packages/database/src/index.js";
 import fs from "node:fs";
 const p = createPrismaClient(process.env.DATABASE_URL!);
 const scope = JSON.parse(fs.readFileSync("audit/p6c-beneficial-pilot-v2-db-scope.json", "utf8"));
-const briefs = JSON.parse(fs.readFileSync("audit/bjt-image-requirements.json", "utf8"));
+const briefs: { records: ImageRequirementRecord[] } = JSON.parse(fs.readFileSync("audit/bjt-image-requirements.json", "utf8"));
 for (const candidate of scope.candidates) {
-  const brief = briefs.records.find((record: any) => record.questionId === candidate.questionId)?.imageBrief;
+  const brief = briefs.records.find((record) => record.questionId === candidate.questionId)?.imageBrief;
   if (!brief || brief.requirement !== "BENEFICIAL" || brief.generationMode !== "AI_GENERATED") throw new Error(`invalid pilot brief ${candidate.questionId}`);
   const scenePrompt = `Supplemental contextual scene only; it must not carry tested answer evidence. Scene: ${brief.scene ?? brief.accessibilityAlt}.`;
   const prompt = scenePrompt;

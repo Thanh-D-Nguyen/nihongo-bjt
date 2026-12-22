@@ -13,7 +13,6 @@ import {
   loadCachedAppearance,
   saveAppearance
 } from "../../lib/appearance";
-import { learnerApiFetch } from "../../lib/learner-api";
 
 export function AppearanceSync() {
   const auth = useGoAuth();

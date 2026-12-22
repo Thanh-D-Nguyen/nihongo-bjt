@@ -47,7 +47,7 @@ const TYPES = ["meaning_match", "cloze", "word_order", "translation", "listening
 const PLACEMENTS = ["practice_tab", "post_review", "daily_hub"];
 
 export function ExercisesAdminClient({ labels }: { labels: Labels }) {
-  const t = (k: string) => (labels[k] as string) ?? k;
+  const t = useCallback((k: string) => (labels[k] as string) ?? k, [labels]);
   const types = (labels.types ?? {}) as Record<string, string>;
   const placements = (labels.placements ?? {}) as Record<string, string>;
 
@@ -102,7 +102,7 @@ export function ExercisesAdminClient({ labels }: { labels: Labels }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => { void loadList(); }, [loadList]);
 

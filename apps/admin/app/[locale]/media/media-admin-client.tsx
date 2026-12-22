@@ -245,7 +245,7 @@ export function MediaAdminClient({
 
   const total = list?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const pageRows = list?.items ?? [];
+  const pageRows = useMemo(() => list?.items ?? [], [list?.items]);
 
   const kpis = useMemo(() => {
     const items = pageRows;
@@ -363,7 +363,6 @@ export function MediaAdminClient({
     }
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- asset param reserved for signed URL implementation
   function thumb(_a: Asset): string | null {
     // Thumbnail preview requires a signed admin GET URL endpoint (partial_schema_pending).
     return null;

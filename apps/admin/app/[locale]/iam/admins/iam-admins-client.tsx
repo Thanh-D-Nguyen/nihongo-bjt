@@ -159,7 +159,7 @@ export function IamAdminsClient({
   labels: Labels;
   locale: string;
 }) {
-  const t = (k: string) => labels[k] ?? k;
+  const t = useCallback((k: string) => labels[k] ?? k, [labels]);
 
   // Permission set drives UX gating. Backend re-enforces RBAC on every mutation.
   const [perms, setPerms] = useState<Set<string> | null>(null);
@@ -278,7 +278,7 @@ export function IamAdminsClient({
       setListLoading(false);
     }
     // labels are stable per render; we intentionally exclude `t` to avoid re-running every keystroke.
-  }, [debouncedSearch, roleFilter, statusFilter, page]);
+  }, [debouncedSearch, roleFilter, statusFilter, page, t]);
 
   useEffect(() => {
     void loadList();
@@ -302,7 +302,7 @@ export function IamAdminsClient({
     } finally {
       setDetailLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     if (!selectedId) {

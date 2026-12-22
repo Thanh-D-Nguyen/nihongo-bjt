@@ -51,7 +51,7 @@ function statusTone(s: string): "neutral" | "warning" | "danger" {
 }
 
 export function DeckAdminClient({ labels }: { labels: Labels }) {
-  const t = (k: string) => labels[k] ?? k;
+  const t = useCallback((k: string) => labels[k] ?? k, [labels]);
 
   const [perms, setPerms] = useState<Set<string> | null>(null);
   const canWrite = perms != null && perms.has("admin.content.write");
@@ -104,7 +104,7 @@ export function DeckAdminClient({ labels }: { labels: Labels }) {
       setListError(null);
       setList((await r.json()) as ListResponse);
     } catch { setListError(t("error")); }
-  }, [debounced, statusFilter, visibilityFilter, page]);
+  }, [debounced, statusFilter, visibilityFilter, page, t]);
 
   useEffect(() => { void loadList(); }, [loadList]);
 
