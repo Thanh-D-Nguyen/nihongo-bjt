@@ -1,0 +1,995 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "JFIVE-522",
+  "title": "J5 lesson media and practice",
+  "start_head": "e0b5c67998fb70909748b206a6473130006a9740",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Resolve token artwork and cleaned lesson audio, expose media and alt on cards and details, enable recall, shadowing and grammar practice without changing progress"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the read-only SELECT projection and additive response fields with the web commits. No stored data changes."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestVocabImageURLRequiresTheExactHeadwordAndReading",
+      "expect": "missing token artwork"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx",
+      "test": "activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+      "expect": "interrupted speech shows a false playback error"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-22T01:04:50.801Z",
+      "head": "e0b5c67998fb70909748b206a6473130006a9740"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-22T01:04:58.756Z",
+      "head": "e0b5c67998fb70909748b206a6473130006a9740"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-22T01:05:23.016Z",
+      "head": "e0b5c67998fb70909748b206a6473130006a9740"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T01:05:53.022Z",
+      "head": "e0b5c67998fb70909748b206a6473130006a9740"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T01:15:39.662Z",
+      "head": "a17f1fc416aa40032c9e755e37ab7f7e11f99606"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T01:22:25.629Z",
+      "head": "936cb3fc6173f171f0014e3febef567d746c5f03"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T01:24:24.602Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-22T02:01:56.364Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T02:13:51.172Z",
+      "head": "bd6e374ea196dabeb69e9ce4d071f1a6e4fc28d2"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-22T05:05:17.982Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "WAITING_FOR_DECISION",
+      "at": "2026-12-22T05:10:51.910Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T05:18:07.391Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T05:18:16.963Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-22T01:05:52.792Z",
+      "head": "e0b5c67998fb70909748b206a6473130006a9740",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVocabImageURLRequiresTheExactHeadwordAndReading vocab_images_test.go:47: missing token artwork --- FAIL: TestVocabImageURLRequiresTheExactHeadwordAndReading (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading": "missing token artwork"
+      },
+      "fingerprint": "8a1d06c5718c665b51f5bc69818c4255b98cb8ddba1678e68911f00e66ffd648"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-22T01:15:37.240Z",
+      "head": "a17f1fc416aa40032c9e755e37ab7f7e11f99606",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d0d210c1e2eac4dd2dc8f68ea7de5293e033bedeff5b061ade7064197387ea75"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-22T01:22:22.884Z",
+      "head": "936cb3fc6173f171f0014e3febef567d746c5f03",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 21,
+        "executed": 21,
+        "passed": 19,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "d0d210c1e2eac4dd2dc8f68ea7de5293e033bedeff5b061ade7064197387ea75"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-22T01:23:37.544Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 1006,
+        "executed": 1006,
+        "passed": 1004,
+        "failed": 2,
+        "failed_new": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 997,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 2
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "e3aabf8f350975160b6744e9c40301df44746d166507a7fdd201252415c33310"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-22T01:24:23.510Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "fc96bf260a675055344d1570fdc623c027204e22ad1b75e15584fc5241b26656"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-22T01:25:48.177Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1006,
+        "executed": 1006,
+        "passed": 1006,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 997,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "fc96bf260a675055344d1570fdc623c027204e22ad1b75e15584fc5241b26656"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-22T01:35:40.603Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2915,
+        "executed": 2915,
+        "passed": 2914,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "fc96bf260a675055344d1570fdc623c027204e22ad1b75e15584fc5241b26656"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-22T02:01:55.195Z",
+      "head": "1323d5a048f48f7bcc7543de3a7daf73ca3de205",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2915,
+        "executed": 2915,
+        "passed": 2915,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2915 passed, 0 allowed skip(s)",
+      "fingerprint": "fc96bf260a675055344d1570fdc623c027204e22ad1b75e15584fc5241b26656"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-22T02:13:49.539Z",
+      "head": "bd6e374ea196dabeb69e9ce4d071f1a6e4fc28d2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5336040ec44a9dee1a7428423bdc316429b922e91157b12337d61ba4c66e46fa"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-22T02:15:15.135Z",
+      "head": "bd6e374ea196dabeb69e9ce4d071f1a6e4fc28d2",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1006,
+        "executed": 1006,
+        "passed": 1006,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 997,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "5336040ec44a9dee1a7428423bdc316429b922e91157b12337d61ba4c66e46fa"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-22T02:40:38.430Z",
+      "head": "bd6e374ea196dabeb69e9ce4d071f1a6e4fc28d2",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 2915,
+        "executed": 2915,
+        "passed": 2915,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "5336040ec44a9dee1a7428423bdc316429b922e91157b12337d61ba4c66e46fa"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-22T03:12:02.696Z",
+      "head": "6c0c16185bd7c289428eee6c7b370c18d1ad65ce",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "046811225c5e75e480da414b57b9b005974a1fc73b4343855e5961cce3f091b0"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-22T03:47:13.175Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2712b01510492ed06790fe6ad21153d6ce32746f9e1878dd76b6d1aee81f094f"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-22T03:48:16.880Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1016,
+        "executed": 1016,
+        "passed": 1016,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 999,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "2712b01510492ed06790fe6ad21153d6ce32746f9e1878dd76b6d1aee81f094f"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-22T04:11:48.594Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2927,
+        "executed": 2927,
+        "passed": 2926,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "2712b01510492ed06790fe6ad21153d6ce32746f9e1878dd76b6d1aee81f094f"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-22T04:29:45.712Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2918,
+        "executed": 2918,
+        "passed": 2918,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 0 failing test(s), 1 failing package(s))",
+      "fingerprint": "2712b01510492ed06790fe6ad21153d6ce32746f9e1878dd76b6d1aee81f094f"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-22T04:57:04.366Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 4,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "Cleaned lesson audio can never resolve in production: KokoroURL('lesson-sentence', cleaned) has no producer (asset-ingest accepts only audio-kanji/audio-vocab batches; nothing on this branch, main or …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+          "summary": "Interrupting activity TTS now shows a false playback error: claimPlayback from any Listen button calls the activity's stop(), which cancels speech synthesis; Chromium then fires onerror (interrupted) …"
+        },
+        {
+          "severity": "major",
+          "file": "docs/openapi.json",
+          "summary": "Contract only partly updated for an API_CONTRACT change: imageAlt (level vocabulary, lexeme list/detail, grammar list/detail, level grammar), exampleImageAlt, illustrationAlt (level kanji, /api/kanji,…"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/JFIVE-522.json",
+          "summary": "suite_go has no PASS at the reviewed fingerprint 2712b015: evidence 15 had 1 failing test (2927 discovered) and evidence 16 had 0 failing tests but 1 failing package with only 2918 discovered, which f…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "The handler builds ttsAudioResolver(nil), bypassing deps.Config (TTSAudioDir/MediaBasePath/validated TTSAudioBaseURL) unlike every other media handler, and no HTTP-level test covers the lessonContent …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "lessonSpeaker strips any colon-terminated prefix of up to 12 characters, so an in-line clock time is mangled (会議は10:30から becomes 30から), and Go's ASCII-only whitespace class doesn't exclude the ideogra…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/vocab_images.go",
+          "summary": "The final lookup(&headword) fallback equals vocabart.Filename(headword, nil), so no-reading artwork attaches to any lexeme whose reading misses (homograph risk), contradicting the exact headword+readi…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/_components/study-media.tsx",
+          "summary": "Listen with fallback shows an error instead of speaking when its URL fails; the new UI strings are hard-coded through local() rather than messages/*.json, and the server alt text is Vietnamese-only on…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/kanji/[id]/_components/kanji-detail-client.tsx",
+          "summary": "Scope beyond AC1 with no tests: kanji tip/detail/stroke-order/reading clips, lexeme pitch accent and layout, grammar synopsis now rendered as (DOMPurify-sanitized) HTML, and the level lessons list pro…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx",
+          "summary": "Recall is not independent: the same words and readings are shown in the vocabulary section above (the test only inspects the form); answers also aren't normalized across hiragana and katakana."
+        }
+      ],
+      "package_sha256": "624ca3d907f8c71da622f5f99204cfe67b9dd097dae32b2de3a86e95e6c10e9c",
+      "fingerprint": "2712b01510492ed06790fe6ad21153d6ce32746f9e1878dd76b6d1aee81f094f"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-22T05:05:15.037Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 12,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/lesson_audio_legacy_test.go:20:15: undefined: lessonAudio internal/httpserver/lesson_audio_legacy_test.go:77:4: undefined: setKanjiCardGloss internal/https…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "FAIL",
+          "excerpt": "interrupted speech shows a false playback error: expected true to be false // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading": "missing token artwork",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech": "interrupted speech shows a false playback error"
+      },
+      "fingerprint": "e9618d6aee89c363bd17d0099a78a50dbe7ba8ce9cb14d96f28fc29f0e08194b"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-22T05:10:50.128Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 15,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVocabImageURLRequiresTheExactHeadwordAndReading vocab_images_test.go:48: missing token artwork --- FAIL: TestVocabImageURLRequiresTheExactHeadwordAndReading (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "FAIL",
+          "excerpt": "interrupted speech shows a false playback error: expected true to be false // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading": "missing token artwork",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech": "interrupted speech shows a false playback error"
+      },
+      "fingerprint": "6c6139ab27dde3e65faa85bfff81517b43b2287cc906ddd77f9e52606fae1130"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-22T05:18:15.090Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-22T05:30:27.855Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2936,
+        "executed": 2936,
+        "passed": 2935,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-22T05:31:41.122Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1016,
+        "executed": 1016,
+        "passed": 1016,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 999,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-22T05:46:26.340Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2936,
+        "executed": 2936,
+        "passed": 2935,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-22T05:52:56.623Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1020,
+        "executed": 1020,
+        "passed": 1020,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-22T06:12:03.883Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/ttsaudio/lesson.go",
+          "summary": "Locked v1 CleanLessonText makes hosted clips say different words from the displayed text: it keeps the （…）/【…】 stage directions that the replaced browser path strips (stripDirections), so J5 telephone…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/cmd/lesson-audio/ingest.go",
+          "summary": "Resume/ingest bookkeeping breaks the documented rollback guarantee: regenerating a clip already in manifest.json keeps the stale sha256 (the !recorded check skips the update), so Ingest aborts mid-bat…"
+        },
+        {
+          "severity": "major",
+          "file": "tasks/JFIVE-522.json",
+          "summary": "suite_go is still FAIL at the reviewed fingerprint 504828b7 (evidence 21 and 23: 1 failing test in 1 package, unnamed); non-DB tests of the touched packages pass locally, so the likely candidates are …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx",
+          "summary": "Shadowing fallback speaks raw example.japanese via speakJapanese, so on every level without hosted clips (J4 to J1+) the speaker label of examples[0] and [1] (always 「役割：…」) is read aloud and repeated…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+          "summary": "A second Play press before onplay calls claimPlayback(stop) with previous === stop, which is skipped, and audioRef is overwritten, so the first Audio keeps playing, overlaps and cannot be stopped; now…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/ttsaudio/lesson.go",
+          "summary": "RewriteLessonAudio attaches hosted ElevenLabs URLs to activities that still report audioAssetStatus tts_ready / audioProvider browser_tts, contradicting BJT_LESSON_DATA_GUIDE.md and the validator FAKE…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_lesson_detail.go",
+          "summary": "No HTTP-level test checks that GET /api/levels/lessons/{slug} resolves hosted clips via deps.Config (existing tests use an empty Config and never assert audioUrl); the error path logs no slug and uses…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/openapi.json",
+          "summary": "/api/kanji, /api/kanji/{id}, /api/levels/{code}/vocabulary and /api/levels/lessons/{slug} have no 200 schema, so the new illustrationAlt, imageAlt and lessonContent audioUrl stay undocumented (the doc…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/vocab_images.go",
+          "summary": "Final lookup(&headword) equals vocabart.Filename(headword, nil), so no-reading artwork attaches to any reading miss (homograph risk); untested, and TestVocabImageURLRequiresTheExactHeadwordAndReading …"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/cmd/lesson-audio/plan.go",
+          "summary": "Word entries are not bound to their file name (verifyEntry only checks the text is kana), so a hand-edited plan can store any kana under any word key; jlptForLevel duplicates httpserver.levelFilters a…"
+        }
+      ],
+      "package_sha256": "9d114c4697f3c3f4b5df54d482feb4e425e766663afa20f7d4a67ae9be6c4e54",
+      "fingerprint": "504828b774e9674f9030fe8c3588400865d7ca96700b00e84bcd98cf26c768bb"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-22T06:14:56.462Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVocabImageURLRequiresTheExactHeadwordAndReading)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVocabImageURLRequiresTheExactHeadwordAndReading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-tts-interrupt.test.tsx::activity speech that is stopped on purpose is not a playback error > shows no playback error after pressing Stop on browser speech",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3f0bdf3c3963e2c8100851e72a748d20eac179390993c66480c43a32c66764d8"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-22T06:41:22.472Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 2940,
+        "executed": 2940,
+        "passed": 2940,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "3f0bdf3c3963e2c8100851e72a748d20eac179390993c66480c43a32c66764d8"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-22T06:42:31.866Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1021,
+        "executed": 1021,
+        "passed": 1021,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1000,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "3f0bdf3c3963e2c8100851e72a748d20eac179390993c66480c43a32c66764d8"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-22T06:57:37.216Z",
+      "head": "c2a8fa8816051a95339d1fd4a25cc469b015fa65",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2918,
+        "executed": 2918,
+        "passed": 2914,
+        "failed": 4,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 4 failing test(s), 2 failing package(s))",
+      "fingerprint": "3f0bdf3c3963e2c8100851e72a748d20eac179390993c66480c43a32c66764d8"
+    }
+  ],
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "99205cb8-b3e3-4be7-bc75-ef16e659246b",
+        "task": "JFIVE-522",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "2e04443be580c3373fd4abff9e5a34abc89985a3958da4eaa9dc2540d0bdad5f",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "cd /Users/thanhnguyen/orca/workspaces/nihongo-bjt/lessons-j5-pilot; rm -rf /tmp/j5-basecheck; git worktree add -q /tmp/j5-basecheck HEAD 2>&1 | tail -2; cd /tmp/j5-basecheck; for f in $(git diff --name-only e0b5c679 HEAD -- apps/api-go | grep -v _test.go); do git checkout e0b5c679 -- \"$f\"; done; cd apps/api-go; timeout 900 go vet ./internal/httpserver 2>&1 | head -40"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "2e04443be580c3373fd4abff9e5a34abc89985a3958da4eaa9dc2540d0bdad5f",
+          "environment": "local"
+        },
+        "digest": "64c7efee57aef67e104bca6f0fad2a76cef4a253367c6bc243d654b44fcb87b9",
+        "continuation": {
+          "step": "native:toolu_01D1t4cjo29cZz9fHoJ5c6qE",
+          "native_tool_use_id": "toolu_01D1t4cjo29cZz9fHoJ5c6qE"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-22T05:06:02.182Z",
+        "answered_at": "2026-12-22T05:18:03.347Z",
+        "execution": "alternative"
+      },
+      {
+        "id": "f22f0406-2911-4dad-ae10-585438c83ce1",
+        "task": "JFIVE-522",
+        "action": {
+          "kind": "external_mutation",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "5a5ffe5ebf796254f9e912cfb5540638d73739ed8a7606396e115afce920387c",
+            "environment": "local"
+          },
+          "impact": "External account/service action; verify scope and identity",
+          "command": "cd /Users/thanhnguyen/orca/workspaces/nihongo-bjt/lessons-j5-pilot/apps/api-go/internal/httpserver; grep -n \"JLPTEquiv:\" *.go | head -8; grep -n \"ssh\\|scp\" /tmp/j5_push.sh /tmp/j5_lifecycle_run.sh 2>/dev/null | head -5"
+        },
+        "impact": "External account/service action; verify scope and identity",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "5a5ffe5ebf796254f9e912cfb5540638d73739ed8a7606396e115afce920387c",
+          "environment": "local"
+        },
+        "digest": "0eb0fc7acf16480cadd3531194edc6b5d108cc7eefbe29d730338f79313a23af",
+        "continuation": {
+          "step": "native:toolu_01TJMWzgG6i1yZtfZeTeAe8m",
+          "native_tool_use_id": "toolu_01TJMWzgG6i1yZtfZeTeAe8m"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-22T05:13:27.319Z",
+        "answered_at": "2026-12-22T05:18:05.497Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}

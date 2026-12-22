@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 // listKanjiHandler implements GET /api/kanji.
@@ -87,9 +88,9 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}
-			k.GlossVi = realKanjiGloss(k.GlossVi) // blank gloss is missing, never a meaning
+			k.GlossVi = studymedia.RealGloss(k.GlossVi) // blank gloss is missing, never a meaning
 			k.IllustrationURL = resolveKanjiIllustrationURL(k.Character, imagePath, nil, baseURL)
-			k.IllustrationAlt = kanjiAlt(k.IllustrationURL, k.Character, k.GlossVi)
+			k.IllustrationAlt = studymedia.KanjiAlt(k.IllustrationURL, k.Character, k.GlossVi)
 			kanjis = append(kanjis, k)
 		}
 		if err := rows.Err(); err != nil {
@@ -175,9 +176,9 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			}
 			return
 		}
-		kd.GlossVi = realKanjiGloss(kd.GlossVi) // blank gloss is missing, never a meaning
+		kd.GlossVi = studymedia.RealGloss(kd.GlossVi) // blank gloss is missing, never a meaning
 		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
-		kd.IllustrationAlt = kanjiAlt(kd.IllustrationURL, kd.Character, kd.GlossVi)
+		kd.IllustrationAlt = studymedia.KanjiAlt(kd.IllustrationURL, kd.Character, kd.GlossVi)
 		audio := ttsAudioResolver(cfg)
 		kd.AudioURL = audio.KokoroURL("kanji", kd.Character)
 		kd.ReadingAudio = kanjiReadingAudioList(audio, kd.Onyomi, kd.Kunyomi)

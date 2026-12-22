@@ -413,7 +413,7 @@ func NewRouter(deps Dependencies) http.Handler {
 			lessons = authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)(lessons)
 		}
 		r.Method(http.MethodGet, "/api/levels/{code}/lessons", levelReadRateLimit(levelReadLimiter, "lessons", deps.Logger, trustedProxyCIDRs, lessons))
-		lessonDetail := http.Handler(getLessonDetailHandler(deps.DBPool, deps.Logger))
+		lessonDetail := http.Handler(getLessonDetailHandler(deps.DBPool, deps.Logger, deps.Config))
 		if deps.SessionStore != nil {
 			lessonDetail = authn.OptionalLearnerGuard(deps.SessionStore, guardCfg)(lessonDetail)
 		}

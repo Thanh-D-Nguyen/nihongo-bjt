@@ -80,23 +80,3 @@ func hostedImageURL(cfg *config.Config, dirname, name string) *string {
 	url := origin + "/api/media/" + dirname + "/" + name
 	return &url
 }
-
-func mediaAlt(url *string, label string, meaning *string) *string {
-	if url == nil {
-		return nil
-	}
-	if meaning != nil && strings.TrimSpace(*meaning) != "" {
-		chars := []rune(strings.TrimSpace(*meaning))
-		label += " — " + string(chars[:min(60, len(chars))])
-	}
-	return &label
-}
-func wordAlt(url *string, word string, reading, meaning *string) *string {
-	if reading != nil && *reading != "" {
-		word += " (" + *reading + ")"
-	}
-	return mediaAlt(url, "Ảnh minh họa cho từ "+word, meaning)
-}
-func kanjiAlt(url *string, character string, gloss *string) *string {
-	return mediaAlt(url, "Ảnh minh họa kanji "+character, gloss)
-}

@@ -15,6 +15,7 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 func levelReadRateLimit(limiter *authn.RateLimiter, endpoint string, logger *slog.Logger, trustedProxyCIDRs []*net.IPNet, next http.Handler) http.Handler {
@@ -344,7 +345,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelVocabularyCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = vocabImageURL(cfg, card.Headword, card.Reading)
-					card.ImageAlt = wordAlt(card.ImageURL, card.Headword, card.Reading, card.ShortMeaningVi)
+					card.ImageAlt = studymedia.WordAlt(card.ImageURL, card.Headword, card.Reading, card.ShortMeaningVi)
 					card.AudioURL = audio.WordURL(card.Headword, card.Reading)
 					item = card
 				}
@@ -352,9 +353,9 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelGrammarCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = grammarImageURL(cfg, card.ID)
-					card.ImageAlt = mediaAlt(card.ImageURL, "Ảnh minh họa ngữ pháp "+card.Pattern, &card.MeaningVi)
+					card.ImageAlt = studymedia.Alt(card.ImageURL, "Ảnh minh họa ngữ pháp "+card.Pattern, &card.MeaningVi)
 					card.ExampleImageURL = exampleImageURL(cfg, card.ID)
-					card.ExampleImageAlt = mediaAlt(card.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+card.Pattern, nil)
+					card.ExampleImageAlt = studymedia.Alt(card.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+card.Pattern, nil)
 					item = card
 				}
 			}
@@ -453,27 +454,7 @@ func japaneseFurigana(ctx context.Context, db *pgxpool.Pool, texts []string) ([]
 // glossSource tells clients which one it is so the reading is never shown or
 // announced as a meaning. The alt text only uses the real gloss.
 func setKanjiCardGloss(card *levelKanjiCard, glossVi *string) {
-	gloss := realKanjiGloss(glossVi)
-	card.GlossVi, card.GlossSource = nil, nil
-	if gloss != nil {
-		source := "gloss"
-		card.GlossVi, card.GlossSource = gloss, &source
-	} else if hanViet := realKanjiGloss(card.MeaningVi); hanViet != nil {
-		source := "han_viet"
-		card.GlossVi, card.GlossSource = hanViet, &source
-	}
-	card.IllustrationAlt = kanjiAlt(card.IllustrationURL, card.Character, gloss)
-}
-
-// realKanjiGloss trims a stored meaning and treats blank values (including
-// ideographic spaces) as missing.
-func realKanjiGloss(gloss *string) *string {
-	if gloss == nil {
-		return nil
-	}
-	trimmed := strings.TrimSpace(*gloss)
-	if trimmed == "" {
-		return nil
-	}
-	return &trimmed
+	var gloss *string
+	card.GlossVi, card.GlossSource, gloss = studymedia.KanjiGloss(glossVi, card.MeaningVi)
+	card.IllustrationAlt = studymedia.KanjiAlt(card.IllustrationURL, card.Character, gloss)
 }

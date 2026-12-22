@@ -1028,8 +1028,13 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Each play() owns one session. stop() ends it before cancelling, so the
+  // "interrupted" error, AbortError or late onstart of a stopped or replaced
+  // playback is ignored instead of showing an error or a stale playing state.
+  const session = useRef(0);
 
   const stop = useCallback(() => {
+    session.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -1045,40 +1050,42 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
   const play = useCallback(() => {
     if (!activity.audioScript || isPlaying) return;
     setHasError(false);
+    // A press before the previous clip started: end that one first, since
+    // claimPlayback skips stopping its own owner.
+    if (audioRef.current) stop();
     // Shares the page-wide "one clip at a time" slot with every Listen button.
     claimPlayback(stop);
+    const id = ++session.current;
+    const current = () => session.current === id;
+    const finish = (failed: boolean) => {
+      if (!current()) return;
+      session.current += 1;
+      audioRef.current = null;
+      setIsPlaying(false);
+      if (failed) setHasError(true);
+      releasePlayback(stop);
+    };
     if (activity.audioUrl) {
       const audio = new Audio(activity.audioUrl);
       audioRef.current = audio;
-      audio.onplay = () => setIsPlaying(true);
-      audio.onended = () => {
-        audioRef.current = null;
-        setIsPlaying(false);
-        releasePlayback(stop);
+      audio.onplay = () => {
+        if (current()) setIsPlaying(true);
       };
-      audio.onerror = () => {
-        audioRef.current = null;
-        setIsPlaying(false);
-        setHasError(true);
-        releasePlayback(stop);
-      };
-      void audio.play().catch(() => {
-        setIsPlaying(false);
-        setHasError(true);
+      audio.onended = () => finish(false);
+      audio.onerror = () => finish(true);
+      void audio.play().catch((error: unknown) => {
+        // AbortError: pause() or a new source interrupted play() on purpose.
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        finish(true);
       });
       return;
     }
     speakJapaneseWithBrowserTts(activity.audioScript, {
-      onStart: () => setIsPlaying(true),
-      onEnd: () => {
-        setIsPlaying(false);
-        releasePlayback(stop);
+      onStart: () => {
+        if (current()) setIsPlaying(true);
       },
-      onError: () => {
-        setIsPlaying(false);
-        setHasError(true);
-        releasePlayback(stop);
-      }
+      onEnd: () => finish(false),
+      onError: () => finish(true)
     });
   }, [activity, isPlaying, stop]);
 

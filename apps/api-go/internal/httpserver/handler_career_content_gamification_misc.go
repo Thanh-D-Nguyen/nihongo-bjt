@@ -17,6 +17,7 @@ import (
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 // ── Story Arcs ──────────────────────────────────────────────────────────────
@@ -250,7 +251,7 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 				l.AudioURL = ttsAudioResolver(cfg).WordURL(l.Headword, l.Reading)
 				// Asset URLs above are named from the stored reading; only the response is reordered.
 				l.Reading = commonReadingFirst(l.Reading, commonKana)
-				l.ImageAlt = wordAlt(l.ImageURL, l.Headword, l.Reading, l.ShortMeaningVi) // describes the displayed order
+				l.ImageAlt = studymedia.WordAlt(l.ImageURL, l.Headword, l.Reading, l.ShortMeaningVi) // describes the displayed order
 				lexemes = append(lexemes, l)
 				if len(lexemes) == limit {
 					break
@@ -340,7 +341,7 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 		ld.ImageURL = vocabImageURL(cfg, ld.Headword, ld.Reading)
 		// Asset URLs above are named from the stored reading; only the response is reordered.
 		ld.Reading = commonReadingFirst(ld.Reading, commonKanaFromPronunciation(ld.Pronunciation))
-		ld.ImageAlt = wordAlt(ld.ImageURL, ld.Headword, ld.Reading, ld.ShortMeaningVi) // describes the displayed order
+		ld.ImageAlt = studymedia.WordAlt(ld.ImageURL, ld.Headword, ld.Reading, ld.ShortMeaningVi) // describes the displayed order
 
 		const senseQ = `SELECT id::text, position, meaning_vi, part_of_speech FROM content.lexeme_sense
 			WHERE lexeme_id = $1 ORDER BY position ASC LIMIT 20`
@@ -490,9 +491,9 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 				continue
 			}
 			g.ImageURL = grammarImageURL(cfg, g.ID)
-			g.ImageAlt = mediaAlt(g.ImageURL, "Ảnh minh họa ngữ pháp "+g.Pattern, &g.MeaningVi)
+			g.ImageAlt = studymedia.Alt(g.ImageURL, "Ảnh minh họa ngữ pháp "+g.Pattern, &g.MeaningVi)
 			g.ExampleImageURL = exampleImageURL(cfg, g.ID)
-			g.ExampleImageAlt = mediaAlt(g.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+g.Pattern, nil)
+			g.ExampleImageAlt = studymedia.Alt(g.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+g.Pattern, nil)
 			items = append(items, g)
 		}
 		if items == nil {
@@ -541,9 +542,9 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.
 			return
 		}
 		gd.ImageURL = grammarImageURL(cfg, gd.ID)
-		gd.ImageAlt = mediaAlt(gd.ImageURL, "Ảnh minh họa ngữ pháp "+gd.Pattern, &gd.MeaningVi)
+		gd.ImageAlt = studymedia.Alt(gd.ImageURL, "Ảnh minh họa ngữ pháp "+gd.Pattern, &gd.MeaningVi)
 		gd.ExampleImageURL = exampleImageURL(cfg, gd.ID)
-		gd.ExampleImageAlt = mediaAlt(gd.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+gd.Pattern, nil)
+		gd.ExampleImageAlt = studymedia.Alt(gd.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+gd.Pattern, nil)
 
 		const detQ = `SELECT position, meaning_vi, explanation, note, synopsis
 			FROM content.grammar_point_detail WHERE grammar_point_id = $1 ORDER BY position ASC`

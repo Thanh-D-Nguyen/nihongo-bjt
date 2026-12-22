@@ -814,6 +814,11 @@
             "format": "uuid",
             "type": "string"
           },
+          "imageAlt": {
+            "description": "Vietnamese alt text for imageUrl, in display order: headword (reading) — meaning; null when that image is not published.",
+            "nullable": true,
+            "type": "string"
+          },
           "imageUrl": {
             "description": "Hosted vocabulary illustration for the exact headword and reading, when published.",
             "format": "uri-reference",
@@ -17350,8 +17355,18 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageAlt": {
+                        "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "exampleImageUrl": {
                         "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
+                      "imageAlt": {
+                        "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                        "nullable": true,
                         "type": "string"
                       },
                       "imageUrl": {
@@ -17408,8 +17423,18 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "exampleImageAlt": {
+                      "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "exampleImageUrl": {
                       "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                      "type": "string"
+                    },
+                    "imageAlt": {
+                      "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                      "nullable": true,
                       "type": "string"
                     },
                     "imageUrl": {
@@ -21376,8 +21401,18 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageAlt": {
+                        "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "exampleImageUrl": {
                         "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
+                      "imageAlt": {
+                        "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                        "nullable": true,
                         "type": "string"
                       },
                       "imageUrl": {
@@ -21523,6 +21558,11 @@
                         "format": "uuid",
                         "type": "string"
                       },
+                      "illustrationAlt": {
+                        "description": "Vietnamese alt text for illustrationUrl, using only the real gloss (never the Hán Việt reading); null when that image is not published.",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "illustrationUrl": {
                         "description": "Resolved public illustration URL. Omitted when no artwork resolves.",
                         "type": "string"
@@ -21541,6 +21581,16 @@
                       "onyomi": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "strokeCount": {
+                        "description": "Number of strokes; null when unknown.",
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "tip": {
+                        "description": "Study tip for the kanji; null when none is stored.",
+                        "nullable": true,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -21552,7 +21602,11 @@
                       "kunyomi",
                       "level",
                       "components",
-                      "examples"
+                      "examples",
+                      "tip",
+                      "strokeCount",
+                      "glossSource",
+                      "illustrationAlt"
                     ],
                     "type": "object"
                   },
