@@ -1,0 +1,1440 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-648",
+  "title": "Pilot 5 lessons (dialogue, enriched vocab/grammar, production) + dialogue player upgrade",
+  "start_head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Seed: the 5 pilot lessons (j5/j4/j3/j2/j1-w01-l01) carry dialogue (8-12 turns, 2 speakers, female+male voice, reading per turn), vocabulary collocation+example for all 6 words, grammar structure/contrast/pitfall for both patterns, and 2 production tasks; validators check these fields; every other lesson's contentHash is byte-identical to start_head"
+      },
+      {
+        "id": "AC2",
+        "text": "Go: RewriteLessonAudio resolves dialogue[].audioUrl from the hosted lesson-sentence clip of the turn text, and vocabulary[].audioUrl from Resolver.WordURL(japanese, reading) when hosted (null otherwise); LessonClips lists dialogue turns with their voice; lesson-audio plan assigns Misaki to female turns and Shinya to male turns"
+      },
+      {
+        "id": "AC3",
+        "text": "Player: lessonContent.dialogue renders an N-turn player above the examples; Play all/highlight/repeat/stop/shadowing gap/claimPlayback work for N turns; speed 0.75/1/1.25 for pilot and regular lessons; pilot starts blind (script and Vietnamese hidden) with toggles; furigana (reading) toggle default on J5-J4, off J3-J1; regular lessons keep WEB-647 defaults"
+      },
+      {
+        "id": "AC4",
+        "text": "Role-play: choosing a speaker mutes that speaker's turns: Play all skips their audio, waits a 1.5-4 s gap estimated from the turn length, shows 'Lượt của bạn' and reveals that turn's script; Stop during the gap ends it; turning role-play off plays normally"
+      },
+      {
+        "id": "AC5",
+        "text": "Lesson page: vocabulary shows collocation + example when present; grammar shows structure/contrast/pitfall with contrastVi/pitfallVi visible at J5-J3 and behind a toggle at J2-J1/J1+; production tasks section shows prompt, textarea and a reveal button for the model answer (modelVi by level)"
+      },
+      {
+        "id": "AC6",
+        "text": "WEB-647 review fixes: per-attempt media isolation (late ended/error on a retired audio node never advances or stops a new session, done pauses the clip); levelCode comes from lesson.levelCode with the route as fallback; J1+ behaves as J1; play() rejection (non-AbortError) shows the error and stops the chain; dialogue never uses activity stimulusText"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "No schema or migration change. Seed: revert the WEB-648 commits and re-run seed-bjt-lessons; the seed upserts by slug and skips equal contentHash, so only the 5 pilot rows (j5/j4/j3/j2/j1-w01-l01) are rewritten back to their 7ef88b42 content (pilot-lessons.test.ts proves the other 499 hashes are byte-identical). Removing the optional dialogue/productionTasks/enrichment fields is safe: the web client renders them only when present. Go: reverting lesson.go/plan.go only stops setting dialogue[]/vocabulary[] audioUrl (derived per request, nothing stored). No audio was generated or ingested by this task, so there is nothing to roll back in tts-audio."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "API_CONTRACT",
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/ttsaudio",
+      "test": "TestLessonDialogueTurnsResolveHostedClips",
+      "expect": "dialogue turn 0 audioUrl = <nil>"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/ttsaudio",
+      "test": "TestLessonVocabularyResolvesHostedWordClips",
+      "expect": "vocabulary[0].audioUrl = <nil>"
+    },
+    {
+      "runner": "go",
+      "package": "./cmd/lesson-audio",
+      "test": "TestPlanVoicesDialogueTurnsByCharacter",
+      "expect": "dialogue[0] voice = \"\""
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+      "expect": "expected [] to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+      "expect": "dialogue turns: expected 0 to be greater than or equal to 8"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+      "expect": "vocabulary in dialogue: expected 0"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+      "expect": "collocationJa: expected undefined to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+      "expect": "to include 'PILOT_DIALOGUE_TURNS'"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "test": "WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+      "expect": "to include 'PILOT_DIALOGUE_READING'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "test": "ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+      "expect": "not to contain 'Bối cảnh"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+      "expect": "expected [ 1 ] to deeply equal [ +0 ]"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+      "expect": "to include '/line1.mp3'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+      "expect": "button Hiện tiếng Việt: expected undefined to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+      "expect": "button Hiện tiếng Việt: expected undefined to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+      "expect": "button 1.25×: expected undefined to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+      "expect": "button Nhập vai 先輩: expected undefined to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > repeat plays only that pilot turn",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > turning role-play off plays every turn normally",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+      "expect": "lesson-pilot-dialogue: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+      "expect": "to contain '部署に配属される'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+      "expect": "to contain '［国・町］＋から来ました'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+      "expect": "to contain 'ベトナムから来ました／ベトナム人です'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+      "expect": "to contain '［国・町］＋から来ました'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+      "expect": "to contain '初日に部署の人へ自己紹介してください。'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "test": "Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+      "expect": "to contain '初日に部署の人へ自己紹介してください。'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one",
+      "expect": "not to be"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-22T17:04:39.330Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-22T17:04:50.018Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-22T17:04:55.563Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T17:10:51.842Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T17:26:09.554Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-22T17:10:51.389Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonDialogueTurnsResolveHostedClips|TestLessonVocabularyResolvesHostedWordClips)$ ./internal/ttsaudio",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPlanVoicesDialogueTurnsByCharacter)$ ./cmd/lesson-audio",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonDialogueTurnsResolveHostedClips lesson_dialogue_test.go:37: dialogue turn 0 audioUrl = <nil>, want /api/media/tts-audio/64c6e578479655310d104ce087ef9b156eb723adbeedaeb10d95dd6429434fed.mp3 lesson_dialogue_test.go:41: dialogue turn 1 audioUrl = /stale.mp3 (present true), want null l…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonVocabularyResolvesHostedWordClips lesson_dialogue_test.go:88: vocabulary[0].audioUrl = <nil>, want /api/media/tts-audio/83101451ceac510748173791d99f9ca3ebf6561966f89aba16858a6f0c33faf3.mp3 ({\"vocabulary\":[{\"japanese\":\"部署\",\"meaningVi\":\"phòng ban\",\"reading\":\"ぶしょ\"},{\"japanese\":\"名前\",\"m…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPlanVoicesDialogueTurnsByCharacter plan_dialogue_test.go:41: J5/j5-w01-l01/dialogue[1] voice = \"\", want \"g9Qq79KlHjY1vKHB58DR\" (plan [{Kind:lesson-sentence Filename:cedd955a7f3972702977722893727dd59eac53efeb50098f9b156a57bb59cd45.mp3 Text:お疲れ様です。 Voice:example-voice Sources:[J5/j5-w01-l0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 'j1-w01-l01', 'j2-w01-l01', …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 dialogue turns: expected 0 to be greater than or equal to 8",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 vocabulary in dialogue: expected 0 to be greater than or equal to 4",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 初めまして.collocationJa: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_TURNS'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_READING'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 1 ] to deeply equal [ +0 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to include '/line1.mp3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+          "outcome": "FAIL",
+          "excerpt": "button 1.25×: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+          "outcome": "FAIL",
+          "excerpt": "button Nhập vai 先輩: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '部署に配属される'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ3Bài học 11Bài課Tuần 1Bài…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ2Bài học 11Bài課Tuần 1Bài…' to contain 'ベトナムから来ました／ベトナム人です'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1+Bài học 11Bài課Tuần 1Bà…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips": "dialogue turn 0 audioUrl = <nil>",
+        "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips": "vocabulary[0].audioUrl = <nil>",
+        "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter": "dialogue[0] voice = \"\"",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash": "expected [] to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn": "dialogue turns: expected 0 to be greater than or equal to 8",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar": "vocabulary in dialogue: expected 0",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks": "collocationJa: expected undefined to be truthy",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice": "to include 'PILOT_DIALOGUE_TURNS'",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment": "to include 'PILOT_DIALOGUE_READING'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1": "not to contain 'Bối cảnh",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session": "expected [ 1 ] to deeply equal [ +0 ]",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all": "to include '/line1.mp3'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech": "button 1.25×: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line": "button Nhập vai 先輩: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip": "to contain '部署に配属される'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2": "to contain 'ベトナムから来ました／ベトナム人です'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle": "to contain '初日に部署の人へ自己紹介してください。'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle": "to contain '初日に部署の人へ自己紹介してください。'"
+      },
+      "fingerprint": "1ce9e1eb680bbbaaaf9dffdc4c6a0b2946f4d70b4b8a610230aaeb0ef127f926"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-22T17:25:35.317Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 19,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonDialogueTurnsResolveHostedClips|TestLessonVocabularyResolvesHostedWordClips)$ ./internal/ttsaudio",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPlanVoicesDialogueTurnsByCharacter)$ ./cmd/lesson-audio",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonDialogueTurnsResolveHostedClips lesson_dialogue_test.go:37: dialogue turn 0 audioUrl = <nil>, want /api/media/tts-audio/64c6e578479655310d104ce087ef9b156eb723adbeedaeb10d95dd6429434fed.mp3 lesson_dialogue_test.go:41: dialogue turn 1 audioUrl = /stale.mp3 (present true), want null l…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonVocabularyResolvesHostedWordClips lesson_dialogue_test.go:88: vocabulary[0].audioUrl = <nil>, want /api/media/tts-audio/83101451ceac510748173791d99f9ca3ebf6561966f89aba16858a6f0c33faf3.mp3 ({\"vocabulary\":[{\"japanese\":\"部署\",\"meaningVi\":\"phòng ban\",\"reading\":\"ぶしょ\"},{\"japanese\":\"名前\",\"m…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPlanVoicesDialogueTurnsByCharacter plan_dialogue_test.go:41: J5/j5-w01-l01/dialogue[0] voice = \"\", want \"WA0wu3TfzoIurycrEuhD\" (plan [{Kind:lesson-sentence Filename:cedd955a7f3972702977722893727dd59eac53efeb50098f9b156a57bb59cd45.mp3 Text:お疲れ様です。 Voice:example-voice Sources:[J5/j5-w01-l0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 'j1-w01-l01', 'j2-w01-l01', …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 dialogue turns: expected 0 to be greater than or equal to 8",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 vocabulary in dialogue: expected 0 to be greater than or equal to 4",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 初めまして.collocationJa: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_TURNS'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_READING'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 1 ] to deeply equal [ +0 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to include '/line1.mp3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+          "outcome": "FAIL",
+          "excerpt": "button 1.25×: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+          "outcome": "FAIL",
+          "excerpt": "button Nhập vai 先輩: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '部署に配属される'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ3Bài học 11Bài課Tuần 1Bài…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ2Bài học 11Bài課Tuần 1Bài…' to contain 'ベトナムから来ました／ベトナム人です'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1+Bài học 11Bài課Tuần 1Bà…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one",
+          "outcome": "FAIL",
+          "excerpt": "expected <audio src=\"/line1.mp3\" …(1)></audio> not to be <audio src=\"/line1.mp3\" …(1)></audio> // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips": "dialogue turn 0 audioUrl = <nil>",
+        "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips": "vocabulary[0].audioUrl = <nil>",
+        "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter": "dialogue[0] voice = \"\"",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash": "expected [] to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn": "dialogue turns: expected 0 to be greater than or equal to 8",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar": "vocabulary in dialogue: expected 0",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks": "collocationJa: expected undefined to be truthy",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice": "to include 'PILOT_DIALOGUE_TURNS'",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment": "to include 'PILOT_DIALOGUE_READING'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1": "not to contain 'Bối cảnh",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session": "expected [ 1 ] to deeply equal [ +0 ]",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all": "to include '/line1.mp3'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech": "button 1.25×: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line": "button Nhập vai 先輩: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip": "to contain '部署に配属される'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2": "to contain 'ベトナムから来ました／ベトナム人です'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle": "to contain '初日に部署の人へ自己紹介してください。'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle": "to contain '初日に部署の人へ自己紹介してください。'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one": "not to be"
+      },
+      "fingerprint": "e6b11e88a9c75c9442f71cfb989edd6403a26262a29fd2cdc196e849cba112fc"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-22T17:25:46.397Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 19,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonDialogueTurnsResolveHostedClips|TestLessonVocabularyResolvesHostedWordClips)$ ./internal/ttsaudio",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPlanVoicesDialogueTurnsByCharacter)$ ./cmd/lesson-audio",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonDialogueTurnsResolveHostedClips lesson_dialogue_test.go:37: dialogue turn 0 audioUrl = <nil>, want /api/media/tts-audio/64c6e578479655310d104ce087ef9b156eb723adbeedaeb10d95dd6429434fed.mp3 lesson_dialogue_test.go:41: dialogue turn 1 audioUrl = /stale.mp3 (present true), want null l…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLessonVocabularyResolvesHostedWordClips lesson_dialogue_test.go:88: vocabulary[0].audioUrl = <nil>, want /api/media/tts-audio/83101451ceac510748173791d99f9ca3ebf6561966f89aba16858a6f0c33faf3.mp3 ({\"vocabulary\":[{\"japanese\":\"部署\",\"meaningVi\":\"phòng ban\",\"reading\":\"ぶしょ\"},{\"japanese\":\"名前\",\"m…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPlanVoicesDialogueTurnsByCharacter plan_dialogue_test.go:41: J5/j5-w01-l01/dialogue[0] voice = \"\", want \"WA0wu3TfzoIurycrEuhD\" (plan [{Kind:lesson-sentence Filename:cedd955a7f3972702977722893727dd59eac53efeb50098f9b156a57bb59cd45.mp3 Text:お疲れ様です。 Voice:example-voice Sources:[J5/j5-w01-l0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ 'j1-w01-l01', 'j2-w01-l01', …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 dialogue turns: expected 0 to be greater than or equal to 8",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 vocabulary in dialogue: expected 0 to be greater than or equal to 4",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-l01 初めまして.collocationJa: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_TURNS'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_DIALOGUE_READING'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 1 ] to deeply equal [ +0 ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to include '/line1.mp3'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "button Hiện tiếng Việt: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+          "outcome": "FAIL",
+          "excerpt": "button 1.25×: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+          "outcome": "FAIL",
+          "excerpt": "button Nhập vai 先輩: expected undefined to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+          "outcome": "FAIL",
+          "excerpt": "lesson-pilot-dialogue: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '部署に配属される'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ3Bài học 11Bài課Tuần 1Bài…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ2Bài học 11Bài課Tuần 1Bài…' to contain 'ベトナムから来ました／ベトナム人です'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1+Bài học 11Bài課Tuần 1Bà…' to contain '［国・町］＋から来ました'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ5Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJTJ1Bài học 11Bài課Tuần 1Bài…' to contain '初日に部署の人へ自己紹介してください。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one",
+          "outcome": "FAIL",
+          "excerpt": "expected <audio src=\"/line1.mp3\" …(1)></audio> not to be <audio src=\"/line1.mp3\" …(1)></audio> // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips": "dialogue turn 0 audioUrl = <nil>",
+        "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips": "vocabulary[0].audioUrl = <nil>",
+        "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter": "dialogue[0] voice = \"\"",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash": "expected [] to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn": "dialogue turns: expected 0 to be greater than or equal to 8",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar": "vocabulary in dialogue: expected 0",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks": "collocationJa: expected undefined to be truthy",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice": "to include 'PILOT_DIALOGUE_TURNS'",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment": "to include 'PILOT_DIALOGUE_READING'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1": "not to contain 'Bối cảnh",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session": "expected [ 1 ] to deeply equal [ +0 ]",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all": "to include '/line1.mp3'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it": "button Hiện tiếng Việt: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech": "button 1.25×: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line": "button Nhập vai 先輩: expected undefined to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays": "lesson-pilot-dialogue: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip": "to contain '部署に配属される'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2": "to contain 'ベトナムから来ました／ベトナム人です'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+": "to contain '［国・町］＋から来ました'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle": "to contain '初日に部署の人へ自己紹介してください。'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle": "to contain '初日に部署の人へ自己紹介してください。'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one": "not to be"
+      },
+      "fingerprint": "e6b11e88a9c75c9442f71cfb989edd6403a26262a29fd2cdc196e849cba112fc"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-22T17:26:08.435Z",
+      "head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonDialogueTurnsResolveHostedClips|TestLessonVocabularyResolvesHostedWordClips)$ ./internal/ttsaudio",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPlanVoicesDialogueTurnsByCharacter)$ ./cmd/lesson-audio",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e6b11e88a9c75c9442f71cfb989edd6403a26262a29fd2cdc196e849cba112fc"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-22T17:28:06.073Z",
+      "head": "6350fcd2ffe97949575d2a8b48877c4c92e70c11",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1088,
+        "executed": 1088,
+        "passed": 1088,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1006,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e6b11e88a9c75c9442f71cfb989edd6403a26262a29fd2cdc196e849cba112fc"
+    }
+  ],
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "8b0fbf5d-f13a-4ea9-9e9d-a7ffaa5fd0a3",
+        "task": "WEB-648",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "1b8d4d4e50fd2dffaaac9f6df560b7b488216ad2ea28b8537e4c1c67a700295e",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "cd /Users/thanhnguyen/orca/workspaces/nihongo-bjt/dialogue-player; export PATH=\"$HOME/Library/Application Support/fnm/node-versions/v24.12.0/installation/bin:$PATH\"; printf '{ \"extends\": \"./tsconfig.json\", \"include\": [\"database/scripts/seeds/bjt-lessons/**/*.ts\"], \"exclude\": [] }\\n' > tsconfig.seedcheck.tmp.json; timeout 600 node_modules/.bin/tsc --noEmit -p tsconfig.seedcheck.tmp.json 2>&1 | tail -20; echo \"exit ${PIPESTATUS[0]}\"; rm -f tsconfig.seedcheck.tmp.json"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "1b8d4d4e50fd2dffaaac9f6df560b7b488216ad2ea28b8537e4c1c67a700295e",
+          "environment": "local"
+        },
+        "digest": "cb4d1b4cb5f9cc44e88d99fd93ac7be7bd608247d585eaacea6ae0620bbd45e0",
+        "continuation": {
+          "step": "native:toolu_01C4G3ie54whzKtiQkHAfpod",
+          "native_tool_use_id": "toolu_01C4G3ie54whzKtiQkHAfpod"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-22T17:23:37.490Z",
+        "answered_at": "2026-12-22T17:23:44.496Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}
