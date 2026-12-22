@@ -3,7 +3,26 @@
   "id": "WEB-648",
   "title": "Pilot 5 lessons (dialogue, enriched vocab/grammar, production) + dialogue player upgrade",
   "start_head": "7ef88b4229a800cd3fdfb6b413c01f25481421b9",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    ".github/workflows/ci.yml": "63ed635e5eb61c8f6055cd7d384b51b5e67b1b31",
+    "docs/engineering/ENGINEERING_POLICY.md": "a92d48c1c246cacd93e720671e10453605ecce0e",
+    "docs/engineering/engineering-policy.json": "8d78bba43be73d5da246dfe4963a648071f56e55",
+    "scripts/quality/README.md": "a00fa84020c73e330edcb9ba0c5214b7808bd072",
+    "scripts/quality/harness/autonomy.test.ts": "aab22d9cb527ee018ffc30ccfceb779c47ce22f1",
+    "scripts/quality/harness/ci-gate.test.ts": "2fba2459bb1e78d49bb83548b9d857da43f54121",
+    "scripts/quality/harness/cli.mjs": "852b833933b73106375bfc003aa8df1ce08ce273",
+    "scripts/quality/harness/fixture.ts": "6fc09ae04d52c4204359b5b3a3c6d3b0446672c7",
+    "scripts/quality/harness/hook.mjs": "0e723a30094262f83e14c3caeff27bceb9e4305e",
+    "scripts/quality/harness/lib/autonomy.mjs": "c573c05e3a879efec5696d55bafaf72bdb92d408",
+    "scripts/quality/harness/lib/check.mjs": "711263d0d7021712061263c71ed02a068da3d706",
+    "scripts/quality/harness/lib/ci-gate.mjs": "b985e234b619e09458a84228e61a0b685d28820c",
+    "scripts/quality/harness/lib/guard.mjs": "09c0323f5035fbca7c7af63f38f7c3f547bdf1c8",
+    "scripts/quality/harness/lib/policy.mjs": "807597efbfa23b0456348d558ed6ed87d950e60c",
+    "scripts/quality/harness/lib/task.mjs": "190dbe2c7d3ad60b32a8b37ae89e3f93c3eeed8e",
+    "scripts/quality/harness/with-test-db.test.ts": "2568714b60552320feb6060fda220652b5271ddf",
+    "scripts/quality/provision-test-schema.sh": "d0e6d8c148fc96818a491fb33b4a60efed64d425",
+    "scripts/quality/with-test-db.sh": "4a53e903f48a26ceb1b0272bda2907de40ecc059"
+  },
   "spec": {
     "problem": "",
     "acceptance": [
@@ -300,6 +319,16 @@
       "state": "VERIFYING",
       "at": "2026-12-22T18:06:46.933Z",
       "head": "e87b55a1b63065e290e50f4a01aabb1c9608294c"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-22T19:40:44.411Z",
+      "head": "6baa5117abd192558afa1f5102fb207805a61b32"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T19:41:09.780Z",
+      "head": "6baa5117abd192558afa1f5102fb207805a61b32"
     }
   ],
   "evidence": [
@@ -1847,6 +1876,32 @@
         }
       ],
       "fingerprint": "868ec8880bb025c7e8f8c6045ccd070d0273da3bfa4e488aab6628992f414d24"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-22T19:42:07.110Z",
+      "head": "6baa5117abd192558afa1f5102fb207805a61b32",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 1155,
+        "executed": 1155,
+        "passed": 1155,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1009,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "a later step of bash scripts/quality/verify-frontend.sh failed (exit 1)",
+      "fingerprint": "868ec8880bb025c7e8f8c6045ccd070d0273da3bfa4e488aab6628992f414d24"
     }
   ],
   "closed": null,
@@ -2016,5 +2071,98 @@
         "execution": "alternative"
       }
     ]
-  }
+  },
+  "claimed": [],
+  "disowned": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-649",
+      "at": "2026-12-22T19:40:42.690Z"
+    },
+    {
+      "path": "docs/engineering/ENGINEERING_POLICY.md",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:44.517Z"
+    },
+    {
+      "path": "docs/engineering/engineering-policy.json",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:46.248Z"
+    },
+    {
+      "path": "scripts/quality/README.md",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:47.986Z"
+    },
+    {
+      "path": "scripts/quality/harness/autonomy.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:49.710Z"
+    },
+    {
+      "path": "scripts/quality/harness/ci-gate.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:51.394Z"
+    },
+    {
+      "path": "scripts/quality/harness/cli.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:53.064Z"
+    },
+    {
+      "path": "scripts/quality/harness/fixture.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:54.647Z"
+    },
+    {
+      "path": "scripts/quality/harness/hook.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:56.236Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/autonomy.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:57.777Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/check.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:40:59.277Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/ci-gate.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:00.738Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/guard.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:02.165Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/policy.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:03.553Z"
+    },
+    {
+      "path": "scripts/quality/harness/lib/task.mjs",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:04.882Z"
+    },
+    {
+      "path": "scripts/quality/harness/with-test-db.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:06.186Z"
+    },
+    {
+      "path": "scripts/quality/provision-test-schema.sh",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:07.439Z"
+    },
+    {
+      "path": "scripts/quality/with-test-db.sh",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to CI-648",
+      "at": "2026-12-22T19:41:08.681Z"
+    }
+  ]
 }

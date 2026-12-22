@@ -19,7 +19,42 @@
     "scripts/quality/harness/lib/task.mjs": "190dbe2c7d3ad60b32a8b37ae89e3f93c3eeed8e",
     "scripts/quality/harness/with-test-db.test.ts": "3442f3d6c6f00c16e01e4b6a48281610dad786a8",
     "scripts/quality/provision-test-schema.sh": "d0e6d8c148fc96818a491fb33b4a60efed64d425",
-    "scripts/quality/with-test-db.sh": "5f925bebb1b84863dc1db7d949d6a74cdefbf8b9"
+    "scripts/quality/with-test-db.sh": "5f925bebb1b84863dc1db7d949d6a74cdefbf8b9",
+    "apps/api-go/cmd/lesson-audio/README.md": "4d9766d05e52be742e74132538840a5aae042e1c",
+    "apps/api-go/cmd/lesson-audio/generate.go": "29c9e3b05a021c74671bee7df08106cea80871ec",
+    "apps/api-go/cmd/lesson-audio/plan.go": "04b2d2c54568b68c469fa5567d7937b28f149262",
+    "apps/api-go/cmd/lesson-audio/plan_dialogue_test.go": "6d612df8f75f314f2c751fd7e225d4549bac583f",
+    "apps/api-go/internal/ttsaudio/lesson.go": "c1fe0dba72cb880b0dff73d43face7765d534a0e",
+    "apps/api-go/internal/ttsaudio/lesson_dialogue_test.go": "b049f41da2e35757c113fb26e9e1d2d79c1f0eb1",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx": "78daaa2270747b5850a58959c08c15e6409864a4",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx": "85a986d71c38c12f053da367dfdcec5061eaae14",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "672a9d92843f81e49ca081cab9672784d98a5e51",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx": "78a09b9dfb674b64e757ff8ee2a21ace810d43fa",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.tsx": "81a3d615cc62b471896c4050fb217923e96ebed7",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx": "5596dfafe2080627ed0b5a4bff982d9c0866a3ac",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.tsx": "3b6e56fa6cb7119e055125b1f38a9c180c6965f5",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx": "46bb7400f9930649fde0c51789db04624d3ec806",
+    "apps/web/messages/en.json": "15f503be830f0da8d11a13c5712d6bb645f2223c",
+    "apps/web/messages/ja.json": "6a124c46f19e939eb71bf321ee78a61062ae59ea",
+    "apps/web/messages/vi.json": "8aa9ec144d915cb94fca2afa80166969717fdefc",
+    "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "41d3c664b163a242efb38ca47b99a7bbd207eea3",
+    "database/scripts/seeds/bjt-lessons/pilot/index.ts": "b97486b3e9e1f6ee24425831d08a0eaae139be5f",
+    "database/scripts/seeds/bjt-lessons/pilot/j1.ts": "a951d3f44c95ecc41b538452ed6c62cfbbedec75",
+    "database/scripts/seeds/bjt-lessons/pilot/j2.ts": "2eef37590bd7201c8fb863b0af85cb14bf598e46",
+    "database/scripts/seeds/bjt-lessons/pilot/j3.ts": "1dcefa441b189994f5e9cc35423964520aae5e23",
+    "database/scripts/seeds/bjt-lessons/pilot/j4.ts": "1fa5a7ffb5b5a8b79cca4d530fea1082b3d228e1",
+    "database/scripts/seeds/bjt-lessons/pilot/j5.ts": "97850bd9b63d91bf2383ad6e76365ecae3373350",
+    "database/scripts/seeds/bjt-lessons/pilot/turn.ts": "2223c29e2c6bb57ae974ab0e59e464ce0dfe83b5",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "51b08ed9ee56c3731f46a200dd8becca2f814977",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts": "c599d8d009798b636e47fc25d73ddbaf66c8cc1a",
+    "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "0ce0fc746a1eb1ab35f8b6a43fe927a7db5a72e5",
+    "database/scripts/seeds/bjt-lessons/testdata/content-hashes-7ef88b42.json": "886ade94876873a48060e7404a73c6239815a17b",
+    "database/scripts/seeds/bjt-lessons/types.ts": "7123f69ee4e25d558817420e95fb7f972c4b73ff",
+    "database/scripts/seeds/bjt-lessons/validators/content-quality-validator.ts": "8c21f2643273047bdce96730ccec70db609e77e4",
+    "database/scripts/seeds/bjt-lessons/validators/index.ts": "bf82a63f0baa1fc398ed9259c70a0fb8c62e3225",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "52f7c5e6ab91cb8c9c3a2c0003050c88fa58ca04",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "84c129954855e141b487cb1ba35fd104f5bcc56c",
+    "database/scripts/seeds/bjt-lessons/validators/schema-validator.ts": "1f0a201341a0e193d5bc1c956a833f62e1e9351d"
   },
   "spec": {
     "problem": "The lifecycle check must read the certifying job via gh without granting write access or sharing the token with other steps.",
@@ -70,6 +105,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-22T18:33:14.286Z",
       "head": "8812bf7a076b2d269dfa3fc720caf3b2ef7d9ecb"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-22T19:42:11.948Z",
+      "head": "6baa5117abd192558afa1f5102fb207805a61b32"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-22T19:42:33.961Z",
+      "head": "6baa5117abd192558afa1f5102fb207805a61b32"
     }
   ],
   "evidence": [
@@ -137,5 +182,187 @@
       "fingerprint": "32b8faa8867d660299f1e804e8d2f62d39182f6e56382b7fd53c5cd72c241420"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/api-go/cmd/lesson-audio/README.md",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:10.839Z"
+    },
+    {
+      "path": "apps/api-go/cmd/lesson-audio/generate.go",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:12.053Z"
+    },
+    {
+      "path": "apps/api-go/cmd/lesson-audio/plan.go",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:13.321Z"
+    },
+    {
+      "path": "apps/api-go/cmd/lesson-audio/plan_dialogue_test.go",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:14.520Z"
+    },
+    {
+      "path": "apps/api-go/internal/ttsaudio/lesson.go",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:15.605Z"
+    },
+    {
+      "path": "apps/api-go/internal/ttsaudio/lesson_dialogue_test.go",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:16.639Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:17.646Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.test.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:18.627Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:19.585Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:20.527Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:21.451Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:22.345Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:23.204Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:23.947Z"
+    },
+    {
+      "path": "apps/web/messages/en.json",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:24.654Z"
+    },
+    {
+      "path": "apps/web/messages/ja.json",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:25.319Z"
+    },
+    {
+      "path": "apps/web/messages/vi.json",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:25.968Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:26.581Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/index.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:27.168Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:27.705Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:28.253Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:28.776Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:29.279Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:29.776Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/turn.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:30.256Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:30.721Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:31.153Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:31.566Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/testdata/content-hashes-7ef88b42.json",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:31.968Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/types.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:32.334Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/content-quality-validator.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:32.697Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/index.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:33.015Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:33.308Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:33.572Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/schema-validator.ts",
+      "reason": "Merged parallel work at 2b1d74a5 belongs to WEB-648",
+      "at": "2026-12-22T19:42:33.823Z"
+    }
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }
