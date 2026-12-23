@@ -44,5 +44,7 @@ export const J2_READINGS: Readonly<Record<string, string>> = {
   忘: "わす",
   困難: "こんなん",
   伴: "ともな",
-  帰: "かえ"
+  帰: "かえ",
+  簡潔: "かんけつ",
+  遅らせ: "おくらせ"
 };
