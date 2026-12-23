@@ -12,6 +12,7 @@ const TARGET = "おはようございます";
 const pilot = {
   levelCode: "J5",
   sortOrder: 1,
+  unitType: "lesson",
   titleVi: "Chào hỏi tại nơi làm việc",
   titleJa: `職場の挨拶：${TARGET}。`,
   lessonContent: { dialogue: [{ japanese: `${TARGET}。` }] }
@@ -41,4 +42,19 @@ it("the Vietnamese and English titles never fall back to the target sentence", a
 it("a regular lesson keeps its full Japanese title", async () => {
   const regular = { ...pilot, lessonContent: {} };
   expect(await title("ja", regular)).toBe(`J5 レッスン 1: 職場の挨拶：${TARGET}。 — Kiokoto`);
+});
+
+// WEB-655: 週間復習 and 実務チェック name the unit; there is no target sentence to hide.
+it("a review with a dialogue keeps its full Japanese title", async () => {
+  const review = { ...pilot, unitType: "review", sortOrder: 6, titleJa: "職場の挨拶：週間復習" };
+  expect(await title("ja", review)).toBe("J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto");
+});
+
+it("a checkpoint with a dialogue keeps its full Japanese title", async () => {
+  const checkpoint = { ...pilot, unitType: "checkpoint", sortOrder: 7, titleJa: "職場の挨拶：実務チェック" };
+  expect(await title("ja", checkpoint)).toBe("J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto");
+});
+
+it("a dialogue lesson of unknown type still leaves out the target sentence", async () => {
+  expect(await title("ja", { ...pilot, unitType: undefined })).toBe("J5 レッスン 1: 職場の挨拶 — Kiokoto");
 });

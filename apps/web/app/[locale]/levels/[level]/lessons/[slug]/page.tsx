@@ -10,7 +10,7 @@ import { LessonDetailClient } from "./_components/lesson-detail-client";
 
 const messages: Record<string, typeof vi> = { ja, vi, en };
 
-type LessonTitleInfo = { levelCode?: string; sortOrder?: number; titleVi?: string; titleJa?: string; lessonContent?: { dialogue?: unknown[] } | null };
+type LessonTitleInfo = { levelCode?: string; sortOrder?: number; unitType?: string; titleVi?: string; titleJa?: string; lessonContent?: { dialogue?: unknown[] } | null };
 
 /** Names the tab after the lesson, e.g. "J5 Bài 1: Chào buổi sáng — Kiokoto" (report #8). */
 export async function generateMetadata({
@@ -22,8 +22,10 @@ export async function generateMetadata({
   const t = messages[locale] ?? messages.vi;
   const lesson = await fetchPublicJson<LessonTitleInfo>(`/api/levels/lessons/${encodeURIComponent(slug)}`);
   // WEB-651: a pilot lesson starts with listening, so its tab must not show the target sentence.
-  const titleJa =
-    lesson?.titleJa && lesson.lessonContent?.dialogue?.length ? splitTitle(lesson.titleJa).topic : lesson?.titleJa;
+  // WEB-655: a review or checkpoint has none; its title ends in the unit label (週間復習, 実務チェック).
+  const hidesTarget =
+    lesson?.lessonContent?.dialogue?.length && lesson.unitType !== "review" && lesson.unitType !== "checkpoint";
+  const titleJa = lesson?.titleJa && hidesTarget ? splitTitle(lesson.titleJa).topic : lesson?.titleJa;
   const name = locale === "ja" ? titleJa || lesson?.titleVi : lesson?.titleVi || titleJa;
   if (!lesson || !name) return { title: `${t.lessonDetail.pageTitle} — Kiokoto` };
   const code = (lesson.levelCode || level).toUpperCase();
