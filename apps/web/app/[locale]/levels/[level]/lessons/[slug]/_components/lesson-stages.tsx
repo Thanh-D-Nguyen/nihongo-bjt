@@ -145,7 +145,12 @@ function StagesOf({
   const t = labels.stages;
   const content = lesson.lessonContent;
   const { topic } = splitTitle(lesson.titleJa);
-  const target = lessonTarget(lesson.titleJa, content.workplaceScenario.contextJa);
+  // A review or checkpoint covers the whole week: its title ends in the kind of
+  // unit ("週間復習", "実務チェック"), not in a sentence to practise.
+  const target =
+    lesson.unitType === "lesson"
+      ? lessonTarget(lesson.titleJa, content.workplaceScenario.contextJa)
+      : "";
   const hasStudy =
     content.vocabulary.length + content.grammar.length + content.examples.length > 0 ||
     contentGroups.length > 0;

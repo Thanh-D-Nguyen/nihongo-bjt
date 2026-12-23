@@ -1228,6 +1228,78 @@ describe("Pilot lesson authoring metadata", () => {
   });
 });
 
+describe("Weekly review and checkpoint with a dialogue", () => {
+  // The texts the curriculum generates for j5-w01-review and j5-w01-checkpoint:
+  // the title ends in the kind of unit, where a lesson has its target sentence.
+  const weekly = (unitType: "review" | "checkpoint", unitName: string, titleVi: string) => ({
+    unitType,
+    titleJa: `職場の挨拶：${unitName}`,
+    titleJaFurigana: [
+      { text: "職場", reading: "しょくば" },
+      { text: "の" },
+      { text: "挨拶", reading: "あいさつ" },
+      { text: `：${unitName}` }
+    ],
+    titleVi: `Chào hỏi tại nơi làm việc: ${titleVi}`,
+    lessonContent: {
+      ...content,
+      workplaceScenario: {
+        ...content.workplaceScenario,
+        contextJa:
+          "ベトナム人の新入社員が初日に同じ部署の人へ挨拶します。 この週の表現をまとめて確認します。"
+      },
+      examples: [
+        {
+          japanese: "新入社員：お先に失礼します。",
+          vietnamese: "Nhân viên mới: Tôi xin phép về trước.",
+          noteVi: "Nói với người còn ở lại, không dùng như lời chào khi đến."
+        },
+        {
+          japanese: "先輩：お疲れ様でした。",
+          vietnamese: "Tiền bối: Hôm nay bạn vất vả rồi.",
+          noteVi: "Câu đáp."
+        }
+      ]
+    }
+  });
+
+  /** Walks through all stages; none may present the kind of unit as a sentence. */
+  async function expectNoKeySentence(unit: ReturnType<typeof weekly>, unitName: string) {
+    await open(unit);
+    for (const name of ["listen", "understand", "speak", "check", "wrap"]) {
+      if (name !== "listen") await next();
+      expect(visibleStages()).toEqual([name]);
+      expect(host.innerHTML, name).not.toContain(unitName);
+      expect(host.querySelector('[aria-label="Nghe câu trọng tâm"]'), name).toBeNull();
+      if (name !== "understand") continue;
+      // The stage keeps its scenario and every example, speaker included.
+      expect(stage(name)!.textContent).toContain("この週の表現をまとめて確認します。");
+      expect(one("lesson-examples").textContent).toContain("お先に失礼します。");
+      expect(one("lesson-examples").textContent).toContain("お疲れ様でした。");
+    }
+    expect(stage("wrap")!.textContent).toContain(vietnamese.lessonDetail.stages.remember);
+    expect(stage("wrap")!.textContent).toContain("職場の挨拶");
+  }
+
+  it("a review shows no key sentence in any stage", async () => {
+    await expectNoKeySentence(weekly("review", "週間復習", "Ôn tập tuần"), "週間復習");
+  });
+
+  it("a checkpoint shows no key sentence in any stage", async () => {
+    const unit = weekly("checkpoint", "実務チェック", "Checkpoint thực hành");
+    await expectNoKeySentence(unit, "実務チェック");
+  });
+
+  it("a regular lesson keeps its key sentence and the button to hear it", async () => {
+    await open();
+    expect(host.innerHTML).not.toContain(TARGET);
+    await next();
+    expect(button("Nghe câu trọng tâm", stage("understand")!)).toBeTruthy();
+    await advance(3);
+    expect(stage("wrap")!.textContent).toContain(TARGET);
+  });
+});
+
 describe("Regular lessons", () => {
   it("keep the old layout without stages", async () => {
     await open({ lessonContent: { ...content, dialogue: undefined, productionTasks: undefined } });
