@@ -17,6 +17,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+// Seed HTML uses explicit closing tags and non-nested ruby. Decode numeric references
+// and the named punctuation/spacing below, without treating escaped tags as markup.
+function spansSentences(html: string): boolean {
+  const text = html
+    .replace(/<[^>]*>/gu, "")
+    .replace(/&excl;/gu, "!")
+    .replace(/&quest;/gu, "?")
+    .replace(/&nbsp;/gu, " ")
+    .replace(/&#(x[\da-f]+|\d+);/giu, (entity, digits: string) => {
+      const code = Number(/^[xX]/u.test(digits) ? "0" + digits : digits);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+    });
+  // Closing quotes and brackets can still belong to the first sentence.
+  return /[。！？!?]/u.test(text.replace(/[\s。！？!?\p{Pe}\p{Pf}"']+$/u, ""));
+}
+
+function hasSharedRuby(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasSharedRuby);
+  if (isRecord(value)) return Object.values(value).some(hasSharedRuby);
+  if (typeof value !== "string" || !/<ruby\b/iu.test(value)) return false;
+  for (const [, body] of value.matchAll(/<ruby\b[^>]*>(.*?)<\/ruby\s*>/gisu)) {
+    const base = body!.replace(/<(rt|rp)\b[^>]*>.*?<\/\1\s*>/gisu, "");
+    if (spansSentences(base)) return true;
+    for (const [, reading] of body!.matchAll(/<rt\b[^>]*>(.*?)<\/rt\s*>/gisu))
+      if (spansSentences(reading!)) return true;
+  }
+  return false;
+}
+
 // Other curriculum checks traverse these containers unconditionally.
 export function hasLessonDocument(unit: ProductionLessonUnit): boolean {
   const content = unit.lessonContent;
@@ -627,6 +656,8 @@ export function validatePilotContent(
         seedKey: unit.seedKey
       });
     const content = unit.lessonContent;
+    if (hasSharedRuby(content))
+      error("PILOT_SHARED_RUBY", "Keep each ruby base and reading within one sentence.");
     if (!hasLessonDocument(unit)) {
       error("PILOT_CONTENT", "Expected a lesson document.");
       continue;

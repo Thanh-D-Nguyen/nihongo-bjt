@@ -36,6 +36,44 @@ const readingIssues = (units: ProductionLessonUnit[], J5: Record<string, string>
   ]);
 
 describe("pilot content validation", () => {
+  it("rejects shared ruby in either sentence order in nested lesson text", () => {
+    for (const explanationVi of [
+      "<ruby>初めまして、グエンです。次の会議です。<rt>はじめまして、グエンです。つぎのかいぎです。</rt></ruby>",
+      "<ruby>次の会議です。初めまして、グエンです。<rt>つぎのかいぎです。はじめまして、グエンです。</rt></ruby>"
+    ]) {
+      expect(codes({ details: [{ explanationVi }] })).toContain("PILOT_SHARED_RUBY");
+    }
+  });
+
+  it.each([
+    "<ruby><rb>初めまして。</rb><rb>次です。</rb><rt>はじめまして。</rt><rt>つぎです。</rt></ruby>",
+    "<ruby>先！<rt>さき</rt>次<rt>つぎ</rt></ruby>",
+    "<ruby>次<rt>つぎ</rt><rt>さき？<b>つぎ</b></rt></ruby>",
+    "<ruby>先! 次</ruby>",
+    "<ruby>「先。」「次。」</ruby>",
+    "<ruby>次<rt>さき? つぎ</rt></ruby>",
+    "<RUBY lang='ja'>先&#x3002;\n次</RUBY>",
+    "<ruby>次<rt>さき&#65311;つぎ</rt></ruby>",
+    "<ruby>先&excl;次</ruby>"
+  ])("rejects a spanning ruby base or individual reading outside the pilots (case %#)", (text) => {
+    const plain = unit("j1plus-w01-l02");
+    const lessonContent = { ...plain.lessonContent, learningObjectives: [text] };
+    expect(validatePilotContent([{ ...plain, lessonContent }])).toContainEqual(
+      expect.objectContaining({ code: "PILOT_SHARED_RUBY", seedKey: plain.seedKey })
+    );
+  });
+
+  it.each([
+    "初めまして。次の会議です。",
+    "<ruby>「次です。」<rt>「つぎです。」</rt></ruby>",
+    "<ruby>次です。 <rp>（</rp><rt>つぎです。 </rt><rp>）</rp></ruby>",
+    "<ruby>会<rt>かい</rt>議<rt>ぎ</rt></ruby>",
+    "<ruby>会議<rt>かい。 </rt><rt>ぎ</rt></ruby>",
+    "<ruby>先。<rt>さき。</rt></ruby><ruby>次。<rt>つぎ。</rt></ruby>"
+  ])("allows plain sentences and single-sentence ruby (case %#)", (text) => {
+    expect(codes({ details: [{ explanationVi: text }] })).not.toContain("PILOT_SHARED_RUBY");
+  });
+
   it.each(["j5", "j4", "j3", "j2", "j1"])(
     "requires enrichment on the designated %s slug",
     (level) => {
