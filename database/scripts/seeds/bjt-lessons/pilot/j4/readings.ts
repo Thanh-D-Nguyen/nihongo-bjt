@@ -17,5 +17,7 @@ export const J4_READINGS: Readonly<Record<string, string>> = {
   印刷: "いんさつ",
   終: "お",
   七割: "ななわり",
-  遅: "おく"
+  遅: "おく",
+  削除: "さくじょ",
+  残: "のこ"
 };
