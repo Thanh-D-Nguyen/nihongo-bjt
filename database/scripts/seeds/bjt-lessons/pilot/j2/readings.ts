@@ -33,5 +33,6 @@ export const J2_READINGS: Readonly<Record<string, string>> = {
   列: "れつ",
   詫: "わ",
   棚卸し: "たなおろし",
-  練習: "れんしゅう"
+  練習: "れんしゅう",
+  沿: "そ"
 };
