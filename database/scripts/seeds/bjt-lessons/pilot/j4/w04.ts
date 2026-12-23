@@ -157,38 +157,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "予約表で名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong bảng đặt chỗ."
+        exampleJa: "予約が重複しています。",
+        exampleVi: "Đặt chỗ bị trùng."
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "予約表の削除を取り消しました。",
-        exampleVi: "Đã hủy xóa bảng đặt chỗ."
+        exampleJa: "この行は削除できますか。",
+        exampleVi: "Xóa dòng này được không?"
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "予約表の変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa bảng đặt chỗ."
+        exampleJa: "予約の履歴が残っています。",
+        exampleVi: "Vẫn còn lịch sử đặt chỗ."
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "予約表の修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa bảng đặt chỗ."
+        exampleJa: "名前だけでは判断できません。",
+        exampleVi: "Chỉ tên thì không kết luận được."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため予約表の番号を控えました。",
-        exampleVi: "Tôi ghi số trên bảng đặt chỗ cho chắc."
+        exampleJa: "念のため人数も聞きました。",
+        exampleVi: "Tôi hỏi cả số người cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "予約表の誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong bảng đặt chỗ."
+        exampleJa: "急な変更にも対応します。",
+        exampleVi: "Chúng tôi xử lý cả thay đổi gấp."
       }
     },
     grammar: {
@@ -269,38 +269,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "注文一覧で名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong danh sách đơn."
+        exampleJa: "注文の重複に気づきました。",
+        exampleVi: "Tôi nhận ra đơn trùng."
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "注文一覧の削除を取り消しました。",
-        exampleVi: "Đã hủy xóa danh sách đơn."
+        exampleJa: "削除する理由を入力します。",
+        exampleVi: "Tôi nhập lý do xóa."
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "注文一覧の変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa danh sách đơn."
+        exampleJa: "購入履歴を開いてください。",
+        exampleVi: "Hãy mở lịch sử mua hàng."
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "注文一覧の修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa danh sách đơn."
+        exampleJa: "正しいかどうか判断してください。",
+        exampleVi: "Hãy xem có đúng không."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため注文一覧の番号を控えました。",
-        exampleVi: "Tôi ghi số trên danh sách đơn cho chắc."
+        exampleJa: "念のため注文を読み上げます。",
+        exampleVi: "Tôi đọc lại đơn cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "注文一覧の誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong danh sách đơn."
+        exampleJa: "対応が早くて助かりました。",
+        exampleVi: "May nhờ anh xử lý nhanh."
       }
     },
     grammar: {
@@ -376,38 +376,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "配送記録で名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong sổ giao hàng."
+        exampleJa: "番号の重複はありません。",
+        exampleVi: "Không có mã trùng."
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "配送記録の削除を取り消しました。",
-        exampleVi: "Đã hủy xóa sổ giao hàng."
+        exampleJa: "古い住所を削除しました。",
+        exampleVi: "Tôi đã xóa địa chỉ cũ."
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "配送記録の変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa sổ giao hàng."
+        exampleJa: "配送履歴はどこですか。",
+        exampleVi: "Lịch sử giao hàng ở đâu?"
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "配送記録の修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa sổ giao hàng."
+        exampleJa: "一人で判断しないでください。",
+        exampleVi: "Đừng tự quyết một mình."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため配送記録の番号を控えました。",
-        exampleVi: "Tôi ghi số trên sổ giao hàng cho chắc."
+        exampleJa: "念のため地図を持ちます。",
+        exampleVi: "Tôi mang bản đồ cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "配送記録の誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong sổ giao hàng."
+        exampleJa: "再配達は明日対応します。",
+        exampleVi: "Mai tôi xử lý việc giao lại."
       }
     },
     grammar: {
@@ -503,38 +503,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "会員リストで名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong danh sách hội viên."
+        exampleJa: "重複した会員番号を調べます。",
+        exampleVi: "Tôi kiểm mã hội viên trùng."
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "会員リストの削除を取り消しました。",
-        exampleVi: "Đã hủy xóa danh sách hội viên."
+        exampleJa: "削除の許可を待っています。",
+        exampleVi: "Tôi đang chờ phép xóa."
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "会員リストの変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa danh sách hội viên."
+        exampleJa: "利用履歴も消えますか。",
+        exampleVi: "Lịch sử sử dụng cũng mất à?"
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "会員リストの修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa danh sách hội viên."
+        exampleJa: "最後の判断は店長に任せます。",
+        exampleVi: "Tôi để quản lý quyết định cuối."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため会員リストの番号を控えました。",
-        exampleVi: "Tôi ghi số trên danh sách hội viên cho chắc."
+        exampleJa: "念のため本人に確認しましょう。",
+        exampleVi: "Cứ hỏi chính chủ cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "会員リストの誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong danh sách hội viên."
+        exampleJa: "電話での対応は五時までです。",
+        exampleVi: "Chúng tôi tiếp điện thoại đến năm giờ."
       }
     },
     grammar: {
@@ -620,38 +620,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "申込書で名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong đơn đăng ký."
+        exampleJa: "重複を防ぐ方法があります。",
+        exampleVi: "Có cách ngăn trùng lặp."
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "申込書の削除を取り消しました。",
-        exampleVi: "Đã hủy xóa đơn đăng ký."
+        exampleJa: "添付した写真だけ削除します。",
+        exampleVi: "Tôi chỉ xóa ảnh đính kèm."
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "申込書の変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa đơn đăng ký."
+        exampleJa: "送信履歴を見直しました。",
+        exampleVi: "Tôi đã xem lại lịch sử gửi."
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "申込書の修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa đơn đăng ký."
+        exampleJa: "判断に迷ったら聞いてください。",
+        exampleVi: "Phân vân thì cứ hỏi."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため申込書の番号を控えました。",
-        exampleVi: "Tôi ghi số trên đơn đăng ký cho chắc."
+        exampleJa: "念のため控えを残します。",
+        exampleVi: "Tôi giữ bản sao cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "申込書の誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong đơn đăng ký."
+        exampleJa: "担当が順番に対応します。",
+        exampleVi: "Người phụ trách xử lý lần lượt."
       }
     },
     grammar: {
@@ -737,38 +737,38 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
       重複: {
         collocationJa: "重複を探す",
         collocationVi: "tìm mục trùng",
-        exampleJa: "請求書で名前の重複を探します。",
-        exampleVi: "Tôi tìm tên trùng trong hóa đơn."
+        exampleJa: "請求が重複していませんか。",
+        exampleVi: "Có tính tiền trùng không?"
       },
       削除: {
         collocationJa: "削除を取り消す",
         collocationVi: "hủy thao tác xóa",
-        exampleJa: "請求書の削除を取り消しました。",
-        exampleVi: "Đã hủy xóa hóa đơn."
+        exampleJa: "削除した日を記録します。",
+        exampleVi: "Tôi ghi lại ngày xóa."
       },
       履歴: {
         collocationJa: "変更履歴",
         collocationVi: "lịch sử sửa",
-        exampleJa: "請求書の変更履歴を見せてください。",
-        exampleVi: "Cho tôi xem lịch sử sửa hóa đơn."
+        exampleJa: "履歴に昨日の分がありません。",
+        exampleVi: "Lịch sử thiếu phần hôm qua."
       },
       判断: {
         collocationJa: "判断を仰ぐ",
         collocationVi: "xin ý kiến quyết định",
-        exampleJa: "請求書の修正は主任の判断を仰ぎます。",
-        exampleVi: "Tôi xin ý kiến trưởng nhóm về việc sửa hóa đơn."
+        exampleJa: "金額を見てから判断します。",
+        exampleVi: "Tôi xem số tiền rồi quyết định."
       },
       念のため: {
         collocationJa: "念のために控える",
         collocationVi: "ghi lại cho chắc",
-        exampleJa: "念のため請求書の番号を控えました。",
-        exampleVi: "Tôi ghi số trên hóa đơn cho chắc."
+        exampleJa: "念のため合計を比べました。",
+        exampleVi: "Tôi so tổng cho chắc."
       },
       対応: {
         collocationJa: "対応を記録する",
         collocationVi: "ghi cách xử lý",
-        exampleJa: "請求書の誤りへの対応を記録します。",
-        exampleVi: "Tôi ghi cách xử lý lỗi trong hóa đơn."
+        exampleJa: "対応の結果を報告してください。",
+        exampleVi: "Hãy báo kết quả xử lý."
       }
     },
     grammar: {
