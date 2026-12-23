@@ -5,7 +5,6 @@
 // the validator compares the two.
 export const J1_READINGS: Readonly<Record<string, string>> = {
   不可抗力: "ふかこうりょく",
-  不足: "ふそく",
   並: "なら",
   主張: "しゅちょう",
   伸: "の",
@@ -33,7 +32,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   教: "おし",
   東: "ひがし",
   渡: "わた",
-  短: "みじか",
   秋: "あき",
   線: "せん",
   縦: "たて",
@@ -42,7 +40,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   読: "よ",
   諮: "はか",
   買: "か",
-  足: "た",
   遅: "おく",
   達: "たっ",
   閉: "と",

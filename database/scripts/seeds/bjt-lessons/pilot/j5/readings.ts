@@ -46,7 +46,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   // Week 5
   遠い: "とおい",
   // Week 6
-  短: "みじか",
   読: "よ",
   忘: "わす",
   // Week 7
@@ -78,6 +77,5 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   線: "せん",
   駅: "えき",
   // Week 12
-  足: "た",
   届: "とど"
 };
