@@ -5,7 +5,6 @@
 // the validator compares the two.
 export const J1_READINGS: Readonly<Record<string, string>> = {
   不可抗力: "ふかこうりょく",
-  並: "なら",
   主張: "しゅちょう",
   伸: "の",
   使: "つか",

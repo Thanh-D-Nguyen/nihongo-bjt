@@ -16,5 +16,8 @@ export const J2_READINGS: Readonly<Record<string, string>> = {
   混: "ま",
   欄: "らん",
   古: "ふる",
-  倉庫: "そうこ"
+  倉庫: "そうこ",
+  渡: "わた",
+  助: "たす",
+  写真: "しゃしん"
 };
