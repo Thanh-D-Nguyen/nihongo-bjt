@@ -64,8 +64,51 @@ describe("pilot content validation", () => {
     );
   });
 
+  it.each(["しゃいん", "にゅうしゃいん"])(
+    "rejects the truncated reading %s for 新入社員 in the J5 dialogue",
+    (partial) => {
+      const reading = dialogue[1]!.reading.replace("しんにゅうしゃいん", partial);
+      expect(codes(changeTurn({ reading }, 1))).toContain("PILOT_DIALOGUE_READING");
+    }
+  );
+
+  it.each([
+    ["名前と名前です。", "なまえとなまえです。", "なまえとまえです。"],
+    ["こちらは図書館です。", "こちらはとしょかんです。", "こちらはとしょです。"],
+    ["今日は明日と違います。", "きょうはあしたとちがいます。", "きょうはあとちがいます。"],
+    ["大人です。", "おとなです。", "おです。"]
+  ])("checks each compound in %s independently", (japanese, complete, partial) => {
+    expect(codes(changeTurn({ japanese, reading: complete }))).not.toContain(
+      "PILOT_DIALOGUE_READING"
+    );
+    expect(codes(changeTurn({ japanese, reading: partial }))).toContain("PILOT_DIALOGUE_READING");
+  });
+
+  it.each([
+    ["j5", "えいぎょうぶ", "ぎょうぶ"],
+    ["j4", "しゅにん", "にん"],
+    ["j3", "かくにん", "にん"],
+    ["j2", "かいはつぶ", "かいはつ"],
+    ["j1", "けっさいけんげん", "けんげん"]
+  ])("rejects a truncated compound outside the %s vocabulary", (level, full, partial) => {
+    const original = unit(level + "-w01-l01");
+    const content = original.lessonContent;
+    const dialogue = content.dialogue!.map((turn) => ({
+      ...turn,
+      reading: turn.reading.replace(full, partial)
+    }));
+    const broken = { ...original, lessonContent: { ...content, dialogue } };
+    expect(validatePilotContent([broken])).toContainEqual(
+      expect.objectContaining({ code: "PILOT_DIALOGUE_READING", seedKey: original.seedKey })
+    );
+  });
+
   it.each([
     ["1本です。", "いっぽんです。", "いちほんです。"],
+    ["1 本です。", "いっぽんです。", "いちほんです。"],
+    ["1 人です。", "ひとりです。", "いちにんです。"],
+    ["３　つです。", "みっつです。", "さんつです。"],
+    ["6\t分です。", "ろっぷんです。", "ろくふんです。"],
     ["3本です。", "さんぼんです。", "さんほんです。"],
     ["6本です。", "ろっぽんです。", "ろくほんです。"],
     ["300本です。", "さんびゃっぽんです。", "さんびゃくほんです。"],
@@ -121,7 +164,8 @@ describe("pilot content validation", () => {
     ["1〜2です。", "いちにです。"],
     ["1×2です。", "いちにです。"],
     ["1%です。", "いちです。"],
-    ["1冊です。", "いちさつです。"]
+    ["1冊です。", "いちさつです。"],
+    ["1 冊です。", "いちさつです。"]
   ])("rejects unsupported numeric notation %s", (japanese, reading) => {
     expect(codes(changeTurn({ japanese, reading }))).toContain("PILOT_DIALOGUE_READING");
   });

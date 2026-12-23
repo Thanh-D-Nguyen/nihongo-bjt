@@ -136,9 +136,118 @@ function spokenNumber(digits: string, counter: string): string {
   }
 }
 
-// Check the literal kana runs in order, anchored at both ends. Every intervening
-// kanji group needs a reading. This does not decide how to pronounce a kanji.
-function hasWholeReading(source: unknown, reading: unknown): boolean {
+// Readings for contiguous kanji runs in the five pilot scripts that aren't
+// supplied by the respective lesson's vocabulary. Keep these independent of
+// turn.reading: a dropped syllable can still leave a plausible length.
+const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+  田中: "たなか",
+  一度: "いちど",
+  営業部: "えいぎょうぶ",
+  主任: "しゅにん",
+  今日: "きょう",
+  佐藤: "さとう",
+  会社: "かいしゃ",
+  事務: "じむ",
+  営業: "えいぎょう",
+  客様: "きゃくさま",
+  電話: "でんわ",
+  質問: "しつもん",
+  最初: "さいしょ",
+  仕事: "しごと",
+  頑張: "がんば",
+  来週: "らいしゅう",
+  一緒: "いっしょ",
+  山田商事: "やまだしょうじ",
+  課長: "かちょう",
+  失礼: "しつれい",
+  今月: "こんげつ",
+  本件: "ほんけん",
+  担当: "たんとう",
+  経理部: "けいりぶ",
+  先週引: "せんしゅうひ",
+  大阪支社: "おおさかししゃ",
+  連絡: "れんらく",
+  確認: "かくにん",
+  仕様: "しよう",
+  変更: "へんこう",
+  相談: "そうだん",
+  承知: "しょうち",
+  定例: "ていれい",
+  先方: "せんぽう",
+  遠慮: "えんりょ",
+  部長: "ぶちょう",
+  本日: "ほんじつ",
+  時間: "じかん",
+  説明: "せつめい",
+  今回: "こんかい",
+  案件: "あんけん",
+  役割: "やくわり",
+  全体: "ぜんたい",
+  各部門: "かくぶもん",
+  進捗: "しんちょく",
+  一元的: "いちげんてき",
+  管理: "かんり",
+  技術面: "ぎじゅつめん",
+  部門: "ぶもん",
+  開発部: "かいはつぶ",
+  安心: "あんしん",
+  仕様変更: "しようへんこう",
+  承認: "しょうにん",
+  週次: "しゅうじ",
+  定例会議: "ていれいかいぎ",
+  責任者: "せきにんしゃ",
+  合意: "ごうい",
+  想定: "そうてい",
+  部分: "ぶぶん",
+  文書: "ぶんしょ",
+  明確: "めいかく",
+  一覧: "いちらん",
+  作成: "さくせい",
+  全面的: "ぜんめんてき",
+  協力: "きょうりょく",
+  着任早々: "ちゃくにんそうそう",
+  情報: "じょうほう",
+  共有: "きょうゆう",
+  結論: "けつろん",
+  報告: "ほうこく",
+  雰囲気: "ふんいき",
+  職場: "しょくば",
+  問題: "もんだい",
+  確保: "かくほ",
+  現場: "げんば",
+  方針: "ほうしん",
+  言葉: "ことば",
+  日々: "ひび",
+  業務: "ぎょうむ",
+  判断: "はんだん",
+  五百万円以下: "ごひゃくまんえんいか",
+  決裁権限: "けっさいけんげん",
+  委譲: "いじょう",
+  結果: "けっか",
+  部下: "ぶか",
+  失敗: "しっぱい",
+  場合: "ばあい",
+  私自身: "わたしじしん",
+  責任: "せきにん",
+  心強: "こころづよ",
+  事態: "じたい",
+  悪化: "あっか"
+};
+
+function compoundReading(word: string, vocabulary: unknown): string {
+  const entry: unknown = Array.isArray(vocabulary)
+    ? vocabulary.find((row) => isRecord(row) && row.japanese === word)
+    : undefined;
+  if (
+    isRecord(entry) &&
+    typeof entry.reading === "string" &&
+    /^[ぁ-ゖァ-ヺー]+$/u.test(entry.reading)
+  )
+    return entry.reading;
+  return PILOT_COMPOUNDS[word] ?? word;
+}
+
+function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown): boolean {
   if (!isJapanese(source) || typeof reading !== "string") return false;
   const normalized = reading.normalize();
   if (!KANA.test(normalized) || /[^ぁ-ゖァ-ヺー\p{P}\s]/u.test(normalized)) return false;
@@ -153,23 +262,29 @@ function hasWholeReading(source: unknown, reading: unknown): boolean {
         minute === "00" ? hour + "時" : hour + "時" + minute + "分"
     )
     .replace(
-      /(?<![^\sぁ-ゖァ-ヺー\p{Script=Han}「『(、。])(\d+)([つ人時分枚円本年月日]|(?=$|[\sぁ-ゖァ-ヺー」』)、。!?]))/gu,
+      /(?<![^\sぁ-ゖァ-ヺー\p{Script=Han}「『(、。])(\d+)\s*([つ人時分枚円本年月日]|(?=$|[ぁ-ゖァ-ヺー」』)、。!?]))/gu,
       (_, digits: string, counter: string) => spokenNumber(digits, counter)
     );
   if (/\p{N}/u.test(expanded)) return false;
-  const script = expanded.replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
-  const parts = script.split(/[\p{Script=Han}々]+/u);
+  // Anchor each known compound to its reading before removing word boundaries.
+  const script = expanded
+    .replace(/[\p{Script=Han}々]{2,}/gu, (word) => compoundReading(word, vocabulary))
+    .replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
+  const parts = script.split(/([\p{Script=Han}々]+)/u);
   const prefix = parts[0]!;
   if (parts.length === 1) return kana === prefix;
-  // Allow contractions and compound readings, but not a token for a sentence.
-  if (kana.length < Math.ceil(script.length * 0.75) || !kana.startsWith(prefix)) return false;
+  if (!kana.startsWith(prefix)) return false;
   let offset = prefix.length;
-  for (let i = 1; i < parts.length; i++) {
-    const part = parts[i]!;
+  for (let i = 1; i < parts.length; i += 2) {
+    // Outside the vocabulary require a mora per kanji in this run. Small
+    // combining kana (e.g. ょ in きょ) do not contribute a separate mora.
+    const minimum = Array.from(parts[i]!).length;
+    const part = parts[i + 1]!;
     const next =
-      i === parts.length - 1 ? kana.length - part.length : kana.indexOf(part, offset + 1);
-    if (next <= offset || !kana.startsWith(part, next) || !KANA.test(kana.slice(offset, next)))
-      return false;
+      i + 1 === parts.length - 1 ? kana.length - part.length : kana.indexOf(part, offset + minimum);
+    if (next < offset + minimum || !kana.startsWith(part, next)) return false;
+    const run = kana.slice(offset, next).replace(/[ぁぃぅぇぉゃゅょァィゥェォャュョ]/gu, "");
+    if (!KANA.test(run) || run.length < minimum) return false;
     offset = next + part.length;
   }
   return true;
@@ -206,7 +321,7 @@ function checkRows(
   }
 }
 
-function checkDialogue(rows: unknown, error: ReportError) {
+function checkDialogue(rows: unknown, vocabulary: unknown, error: ReportError) {
   if (!Array.isArray(rows) || rows.length < 8 || rows.length > 12)
     error("PILOT_DIALOGUE_TURNS", "Pilot dialogue must contain 8–12 turns.");
   if (!Array.isArray(rows)) return;
@@ -220,7 +335,7 @@ function checkDialogue(rows: unknown, error: ReportError) {
       continue;
     }
     const { speakerJa, speakerVi, voice, japanese, vietnamese, reading } = turn;
-    if (!hasWholeReading(japanese, reading))
+    if (!hasWholeReading(japanese, reading, vocabulary))
       error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
     if (
       !isJapanese(japanese) ||
@@ -279,7 +394,7 @@ export function validatePilotContent(units: ProductionLessonUnit[]): ValidationI
       !hasFields(grammar, GRAMMAR_FIELDS)
     )
       continue;
-    checkDialogue(dialogue, error);
+    checkDialogue(dialogue, vocabulary, error);
     checkRows(vocabulary, "vocabulary", 6, VOCABULARY_FIELDS, "PILOT_VOCABULARY_ENRICHMENT", error);
     checkRows(grammar, "grammar", 2, GRAMMAR_FIELDS, "PILOT_GRAMMAR_ENRICHMENT", error);
     checkRows(
