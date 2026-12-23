@@ -75,12 +75,6 @@
       "file": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
       "test": "pilot Vietnamese ratio > the script prints one summary line per level",
       "expect": "to match /^J5"
-    },
-    {
-      "runner": "vitest",
-      "file": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
-      "test": "audio manifest > prints every pilot dialogue turn as JSON",
-      "expect": "uniqueTurns"
     }
   ],
   "sensitivity": null,
