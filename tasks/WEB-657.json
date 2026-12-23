@@ -565,6 +565,44 @@
         "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks": "PILOT_DIALOGUE_CLIP_TEXT"
       },
       "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T17:24:09.540Z",
+      "head": "60203e988579cb7511bf176d87a3e5e22d1ee2cc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
     }
   ],
   "closed": {

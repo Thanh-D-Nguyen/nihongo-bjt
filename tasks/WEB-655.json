@@ -513,6 +513,40 @@
         "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
       },
       "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T17:23:57.953Z",
+      "head": "60203e988579cb7511bf176d87a3e5e22d1ee2cc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
     }
   ],
   "closed": {
