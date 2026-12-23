@@ -1,0 +1,239 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-653",
+  "title": "Scaffold the 415 lesson enrichments per level and week",
+  "start_head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Each level J5-J1 has 12 week files whose record is part of PILOT_LESSONS, only holds slugs of its own week and never a pilot slug"
+      },
+      {
+        "id": "AC2",
+        "text": "Lessons without enrichment keep their contentHash; the five pilot lessons are unchanged"
+      },
+      {
+        "id": "AC3",
+        "text": "Each level has its own kana readings for the dialogue validator, so level lanes share no file"
+      },
+      {
+        "id": "AC4",
+        "text": "The ratio script prints a summary per level without changing how characters are counted"
+      },
+      {
+        "id": "AC5",
+        "text": "The audio manifest lists every dialogue turn with totals, unique turns and estimated credits per level, offline"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the WEB-653 commits. No schema or stored data changes: the generated documents, and so the seeded rows, are identical before and after (contentHash test)."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "test": "expansion week files > has twelve week files for every level",
+      "expect": "./j1/w01.ts"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reads a compound from the readings of the lesson's own level only",
+      "expect": "to deeply equal []"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "test": "pilot Vietnamese ratio > the script prints one summary line per level",
+      "expect": "to match /^J5"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "test": "audio manifest > prints every pilot dialogue turn as JSON",
+      "expect": "uniqueTurns"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:23:03.167Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:23:03.645Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:23:21.434Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:24:24.272Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:25:59.764Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:26:19.774Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T11:26:38.889Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:24:23.959Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ './j1/w01.ts', './j1/w02.ts', …(58) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "FAIL",
+          "excerpt": "expected [ { severity: 'error', …(4) } ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "FAIL",
+          "excerpt": "expected 'slug base payload payloa…' to match /^J5 +\\d+ +\\d+\\.\\d% +\\d+$/m",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "FAIL",
+          "excerpt": "expected '' to contain '\"uniqueTurns\"'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level": "./j1/w01.ts",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only": "to deeply equal []",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level": "to match /^J5",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON": "uniqueTurns"
+      },
+      "fingerprint": "12343a36e702f10a95782fd10692f93f3b3f8d4214f7b2b9e7fdc4b34c1cb973"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:25:58.320Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "04c5599352a0b997353909c1814a50e0638adbedce177d3970d419adf0da050c"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T11:26:37.575Z",
+      "head": "25a3ebf349965e54ac839a96cbbd8ae50aed9500",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "04c5599352a0b997353909c1814a50e0638adbedce177d3970d419adf0da050c"
+    }
+  ],
+  "closed": null
+}
