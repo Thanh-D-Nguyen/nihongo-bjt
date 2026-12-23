@@ -15,7 +15,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   冬: "ふゆ",
   食べ: "たべ",
   声: "こえ",
-  終: "お",
   帰: "かえ",
   挨拶: "あいさつ",
   楽: "たの",
@@ -58,7 +57,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   // Week 8
   空: "あ",
   // Week 9
-  赤: "あか",
   印刷: "いんさつ",
   困: "こま",
   青: "あお",
