@@ -32,5 +32,8 @@ export const J4_READINGS: Readonly<Record<string, string>> = {
   費用: "ひよう",
   高: "たか",
   賛成: "さんせい",
-  速: "はや"
+  速: "はや",
+  午後: "ごご",
+  替: "か",
+  準備: "じゅんび"
 };
