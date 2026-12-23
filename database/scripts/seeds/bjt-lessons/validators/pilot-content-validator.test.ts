@@ -149,6 +149,59 @@ describe("pilot content validation", () => {
     expect(readingIssues([pilot], readings)).toEqual([]);
   });
 
+  it("reports a longer level key that adds, drops, swaps or voices a shared reading", () => {
+    // Without the key each of these turns is an error, so the key may not make it pass.
+    for (const [word, reading] of [
+      ["悪化した", "あっかかした"],
+      ["悪化のため", "あっかかのため"],
+      ["悪化が悪化", "あっかがあか"],
+      ["悪化が悪化", "あかがあっか"],
+      ["会議の資料", "しりょうのかいぎ"],
+      ["会議と会議の資料", "かいぎとしりょうのしりょう"],
+      ["新入社員の", "じんにゅうしゃいんの"],
+      ["会社の", "がいしゃの"],
+      ["営業会議の", "えいぎょうがいぎの"],
+      ["営業部長", "えいぎょうぶあ"]
+    ] as const) {
+      const turn = { japanese: `${word}です。`, reading: `${reading}です。` };
+      expect(readingIssues(expansion(turn), {}), word).toEqual([
+        ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+      ]);
+      expect(readingIssues(expansion(turn), { [word]: reading }), word).toEqual([
+        ["PILOT_LEVEL_READING", word],
+        ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+      ]);
+    }
+  });
+
+  it("accepts a longer level key that reads every shared word in its place", () => {
+    const readings = {
+      悪化した: "あっかした",
+      悪化が悪化: "あっかがあっか",
+      会議の資料: "かいぎのしりょう",
+      // Shared words overlap: 営業, 営業部, 部長 and 部門.
+      営業部長の: "えいぎょうぶちょうの",
+      営業部門の: "えいぎょうぶもんの",
+      定例会議室: "ていれいかいぎしつ",
+      // 会社 is voiced after some kanji and not after others.
+      保険会社の: "ほけんがいしゃの",
+      協力会社側: "きょうりょくがいしゃがわ",
+      前会社: "ぜんかいしゃ",
+      // 上が is no shared word inside 以上.
+      以上が: "いじょうが"
+    };
+    expect(readingIssues([pilot], readings)).toEqual([]);
+    const turn = { japanese: "会議の資料です。", reading: "かいぎのしりょうです。" };
+    expect(readingIssues(expansion(turn), readings)).toEqual([]);
+  });
+
+  it("does not let a level key split a run of kanji", () => {
+    const turn = { japanese: "会議の資料です。", reading: "かいぎのありょうです。" };
+    expect(readingIssues(expansion(turn), { の資: "のあ", 料: "りょう" })).toEqual([
+      ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+    ]);
+  });
+
   it.each([
     ["ありがとう", "あ"],
     ["かな(", "かな"],

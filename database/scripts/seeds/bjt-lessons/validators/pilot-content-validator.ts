@@ -330,6 +330,8 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   事態: "じたい",
   悪化: "あっか"
 };
+/** Shared words that may be voiced after another kanji (株式会社). Reviewed like the readings. */
+const VOICED_AFTER_KANJI: Readonly<Record<string, string>> = { 会社: "がいしゃ" };
 
 type ToKana = (script: string) => string;
 
@@ -337,41 +339,76 @@ const KANA_WORD = /^[ぁ-ゖァ-ヺ][ぁ-ゖァ-ヺー]*$/u;
 /** Kanji, or kanji with kana. Nothing else, so a key is safe inside a RegExp. */
 const LEVEL_WORD = /^[ぁ-ゖァ-ヺー\p{Script=Han}]*\p{Script=Han}[ぁ-ゖァ-ヺー\p{Script=Han}]*$/u;
 const HAN_RUN = /\p{Script=Han}+/gu;
-const unvoiced = (kana: string) => kana.normalize("NFD").replace(/[\u3099\u309a]/gu, "");
-/** Whether the word is read inside the longer reading; its first kana may be voiced (株式会社). */
-const readsAs = (reading: string, kana: string) =>
-  [...reading].some(
-    (first, at) =>
-      unvoiced(first) === unvoiced(kana[0]!) && reading.startsWith(kana.slice(1), at + 1)
-  );
+const HAN = /\p{Script=Han}/u;
+const SOME_KANA = "[ぁ-ゖァ-ヺー]+";
+
+type SharedWord = { at: number; end: number; shared: string; kana: string };
+
+/**
+ * Every place in the word where a shared word stands. One kanji alone has several
+ * readings (行く, 行う), so there the longer key decides. With kana, a shared word
+ * starts its kanji run: 上が is not part of 以上が.
+ */
+function sharedWordsIn(chars: string[]): SharedWord[] {
+  return chars.flatMap((_, at) => {
+    const afterKanji = at > 0 && HAN.test(chars[at - 1]!);
+    const rest = chars.slice(at).join("");
+    return Object.entries(PILOT_COMPOUNDS)
+      .filter(
+        ([shared]) =>
+          shared.length > 1 && rest.startsWith(shared) && !(afterKanji && KANA.test(shared))
+      )
+      .map(([shared, reading]) => {
+        const voiced = afterKanji ? VOICED_AFTER_KANJI[shared] : undefined;
+        const kana = voiced ? `(?:${reading}|${voiced})` : reading;
+        return { at, end: at + shared.length, shared, kana };
+      });
+  });
+}
+
+/**
+ * The whole reading of the word when `fixed` is read as shared: the longest shared
+ * words around it as shared too, kana as written, and any kana for other kanji.
+ */
+function alignedReading(chars: string[], words: SharedWord[], fixed: SharedWord): RegExp {
+  let pattern = "";
+  for (let at = 0; at < chars.length; ) {
+    const [word] = words
+      .filter((w) => w.at === at && (w === fixed || w.end <= fixed.at || w.at >= fixed.end))
+      .sort((a, b) => b.end - a.end);
+    if (word) pattern += word.kana;
+    else if (!HAN.test(chars[at]!)) pattern += chars[at];
+    else if (!pattern.endsWith(SOME_KANA)) pattern += SOME_KANA;
+    at = word ? word.end : at + 1;
+  }
+  return new RegExp(`^${pattern}$`, "u");
+}
 
 /** Why a level may not add this reading, or undefined. */
 function levelReadingProblem(word: string, reading: unknown): string | undefined {
   if (!LEVEL_WORD.test(word)) return "must be kanji, with kana where it decides the reading";
   if (typeof reading !== "string" || !KANA_WORD.test(reading)) return "must have a kana value";
-  const spelled = new RegExp(`^${word.replace(HAN_RUN, "[ぁ-ゖァ-ヺー]+")}$`, "u");
+  const spelled = new RegExp(`^${word.replace(HAN_RUN, SOME_KANA)}$`, "u");
   if (!spelled.test(reading)) return "must keep the kana of the key as written";
   if (Object.hasOwn(PILOT_COMPOUNDS, word))
     return PILOT_COMPOUNDS[word] === reading ? undefined : "contradicts the shared reading";
-  // A longer key is matched first and would hide the shared words inside it. One
-  // kanji alone has several readings (行く, 行う), so there the longer key decides.
+  // A longer key is matched first and would hide the shared words inside it, so each
+  // of them must be read in its own place, with no kana added, missing or swapped.
   // A true exception (大人数) belongs in the shared readings, where it is reviewed.
-  const hidden = Object.entries(PILOT_COMPOUNDS).find(([shared, kana]) => {
-    const at = word.indexOf(shared);
-    if (shared.length === 1 || at < 0) return false;
-    // 上が is not part of 以上が: with kana, a shared word starts its kanji run.
-    if (KANA.test(shared) && /\p{Script=Han}$/u.test(word.slice(0, at))) return false;
-    return !readsAs(reading, kana);
-  });
-  return hidden && `contradicts the shared reading of ${hidden[0]} (${hidden[1]})`;
+  const chars = [...word];
+  const words = sharedWordsIn(chars);
+  const hidden = words.find((shared) => !alignedReading(chars, words, shared).test(reading));
+  return hidden && `contradicts the shared reading of ${hidden.shared} (${hidden.kana})`;
 }
 
 // Match mixed forms first (方がいい before 方が), then take each remaining kanji run as a whole.
+// A form that ends in kanji must end its run, or it would split 資料 after の資.
 function kanaWith(levelReadings: ReadonlyArray<[string, string]>): ToKana {
   const readings = new Map([...Object.entries(PILOT_COMPOUNDS), ...levelReadings]);
   const mixedForms = [...readings.keys()]
     .filter((word) => KANA.test(word))
-    .sort((a, b) => b.length - a.length);
+    .sort((a, b) => b.length - a.length)
+    .map((word) => (/\p{Script=Han}$/u.test(word) ? `${word}(?!\\p{Script=Han})` : word));
   const word = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
   return (script) => script.replace(word, (match) => readings.get(match) ?? match);
 }
