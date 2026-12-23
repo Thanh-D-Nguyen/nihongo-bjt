@@ -6,7 +6,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import viMessages from "../../messages/vi.json";
 
 // WEB-651: a pilot lesson (one with a dialogue) replaces the app tab bar with
-// its own bottom bar; a regular lesson keeps the tab bar.
+// its own bottom bar and hides the app header and footer; a regular lesson keeps them.
 
 const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }));
 vi.mock("next/navigation", () => ({
@@ -129,6 +129,24 @@ it("hides the app tab bar in a pilot lesson and restores it on leaving", async (
   expect(tabBar(), "tab bar in a pilot lesson").toBeNull();
   await open({ dialogue }, false);
   expect(tabBar()).toBeTruthy();
+});
+
+it("hides the app header, footer and tab bar padding in a pilot lesson only", async () => {
+  // The lesson has a header of its own; the app's is the one with the search.
+  const appHeader = () => host.querySelector('header [role="search"]');
+  const padded = () => !host.querySelector(".min-h-screen")!.classList.contains("[&>div]:pb-0");
+  await open({ dialogue });
+  expect(appHeader()).toBeNull();
+  expect(host.querySelector("footer")).toBeNull();
+  expect(padded()).toBe(false);
+  expect(host.textContent).toContain("Thoát bài học");
+  await open({ dialogue }, false);
+  expect(appHeader()).toBeTruthy();
+  expect(host.querySelector("footer")).toBeTruthy();
+  expect(padded()).toBe(true);
+  await open({});
+  expect(appHeader()).toBeTruthy();
+  expect(host.querySelector("footer")).toBeTruthy();
 });
 
 it("keeps the app tab bar in a regular lesson", async () => {

@@ -354,8 +354,10 @@ export function LearnerAppFrame({
   }
 
   return (
-    <AppShell>
+    // A pilot lesson has its own header and bottom bar; the shell padding is for the tab bar.
+    <AppShell className={lessonFocus ? "[&>div]:pb-0" : undefined}>
       <NavigationProgress label={nav.pageLoading ?? nav.sessionChecking} />
+      {lessonFocus ? null : (
       <header
         className={cn(
           "sticky top-0 z-40 -mx-4 mb-5 bg-paper/95 px-4 backdrop-blur-2xl transition-[box-shadow,border-color,min-height] duration-200 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 relative",
@@ -658,7 +660,9 @@ export function LearnerAppFrame({
 
         <AnnouncementStrip />
       </header>
+      )}
       <div className="flex-1">{children}</div>
+      {lessonFocus ? null : (
       <footer className="mt-14 border-t border-ink/10 py-8 pb-24 sm:py-10 lg:pb-10">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2fr)]">
           <div className="max-w-sm space-y-3">
@@ -696,6 +700,7 @@ export function LearnerAppFrame({
           <p>{nav.footerCopyright}</p>
         </div>
       </footer>
+      )}
       {/* Mobile / Tablet Bottom Navigation Bar */}
       {lessonFocus ? null : (
       <nav
