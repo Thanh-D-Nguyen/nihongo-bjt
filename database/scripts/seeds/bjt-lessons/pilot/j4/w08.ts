@@ -125,7 +125,7 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       {
         promptJa: "出張のため当番に入れないと伝えてください。",
         promptVi: "Báo không trực được vì công tác.",
-        modelJa: "出張と当番が重なったのでこうたいをお願いします。",
+        modelJa: "出張と当番が重なったので交代をお願いします。",
         modelVi: "Công tác trùng ca trực nên xin đổi."
       }
     ]
@@ -192,38 +192,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "火曜の面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp thứ ba có thể trùng giờ."
+        exampleJa: "会議と重なるので欠席します。",
+        exampleVi: "Trùng họp nên tôi xin vắng."
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "火曜の研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn thứ ba."
+        exampleJa: "時間の調整をお願いします。",
+        exampleVi: "Nhờ điều chỉnh giờ."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "火曜の発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình thứ ba."
+        exampleJa: "席を入れ替える必要があります。",
+        exampleVi: "Cần đổi chỗ ngồi."
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "火曜の訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm thứ ba được không?"
+        exampleJa: "訪問先に地図を送りました。",
+        exampleVi: "Tôi gửi bản đồ cho nơi sắp tới thăm."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "火曜の都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh thứ ba không."
+        exampleJa: "午後なら都合がいいです。",
+        exampleVi: "Chiều thì tiện."
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "火曜の変更は納期に影響しません。",
-        exampleVi: "Thay đổi thứ ba không ảnh hưởng hạn giao."
+        exampleJa: "雨の影響で電車が遅れました。",
+        exampleVi: "Tàu trễ do mưa."
       }
     },
     grammar: {
@@ -319,38 +319,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "水曜の面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp thứ tư có thể trùng giờ."
+        exampleJa: "当番が重なる日はありますか。",
+        exampleVi: "Có ngày nào trùng ca không?"
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "水曜の研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn thứ tư."
+        exampleJa: "今、両社で調整中です。",
+        exampleVi: "Hai công ty đang thu xếp."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "水曜の発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình thứ tư."
+        exampleJa: "朝と夜を入れ替える案が出ました。",
+        exampleVi: "Có đề xuất đổi ca sáng và tối."
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "水曜の訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm thứ tư được không?"
+        exampleJa: "訪問は来月になりました。",
+        exampleVi: "Chuyến thăm chuyển sang tháng sau."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "水曜の都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh thứ tư không."
+        exampleJa: "ご都合はいかがですか。",
+        exampleVi: "Lịch anh thế nào ạ?"
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "水曜の変更は納期に影響しません。",
-        exampleVi: "Thay đổi thứ tư không ảnh hưởng hạn giao."
+        exampleJa: "ほかの班にも影響が出ます。",
+        exampleVi: "Nhóm khác cũng bị ảnh hưởng."
       }
     },
     grammar: {
@@ -441,38 +441,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "木曜の面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp thứ năm có thể trùng giờ."
+        exampleJa: "締切が重なると大変です。",
+        exampleVi: "Các hạn trùng nhau thì vất vả."
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "木曜の研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn thứ năm."
+        exampleJa: "人数を調整しましょう。",
+        exampleVi: "Điều chỉnh số người nhé."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "木曜の発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình thứ năm."
+        exampleJa: "資料を入れ替えるのは誰ですか。",
+        exampleVi: "Ai thay tài liệu?"
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "木曜の訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm thứ năm được không?"
+        exampleJa: "訪問の準備ができました。",
+        exampleVi: "Đã chuẩn bị xong chuyến thăm."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "木曜の都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh thứ năm không."
+        exampleJa: "先方の都合で日が変わりました。",
+        exampleVi: "Ngày đổi theo lịch đối tác."
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "木曜の変更は納期に影響しません。",
-        exampleVi: "Thay đổi thứ năm không ảnh hưởng hạn giao."
+        exampleJa: "作業への影響は小さいです。",
+        exampleVi: "Ảnh hưởng đến công việc nhỏ."
       }
     },
     grammar: {
@@ -563,38 +563,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "金曜の面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp thứ sáu có thể trùng giờ."
+        exampleJa: "休みが重なる場合は連絡します。",
+        exampleVi: "Nếu trùng ngày nghỉ tôi sẽ báo."
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "金曜の研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn thứ sáu."
+        exampleJa: "調整が終わったら知らせます。",
+        exampleVi: "Thu xếp xong tôi báo."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "金曜の発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình thứ sáu."
+        exampleJa: "日付を入れ替えるだけです。",
+        exampleVi: "Chỉ đổi hai ngày cho nhau."
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "金曜の訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm thứ sáu được không?"
+        exampleJa: "明日の訪問は中止です。",
+        exampleVi: "Hủy chuyến thăm ngày mai."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "金曜の都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh thứ sáu không."
+        exampleJa: "都合のいい時間を教えてください。",
+        exampleVi: "Xin cho biết giờ tiện."
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "金曜の変更は納期に影響しません。",
-        exampleVi: "Thay đổi thứ sáu không ảnh hưởng hạn giao."
+        exampleJa: "変更の影響を調べます。",
+        exampleVi: "Tôi kiểm tác động của thay đổi."
       }
     },
     grammar: {
@@ -695,38 +695,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "来週初めの面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp đầu tuần sau có thể trùng giờ."
+        exampleJa: "仕事が重なる前に相談します。",
+        exampleVi: "Tôi trao đổi trước khi việc dồn lại."
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "来週初めの研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn đầu tuần sau."
+        exampleJa: "調整できるのは午後だけです。",
+        exampleVi: "Chỉ điều chỉnh được buổi chiều."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "来週初めの発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình đầu tuần sau."
+        exampleJa: "二人の担当を入れ替える予定です。",
+        exampleVi: "Dự định đổi việc của hai người."
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "来週初めの訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm đầu tuần sau được không?"
+        exampleJa: "初めての訪問で緊張しました。",
+        exampleVi: "Tôi hồi hộp trong lần đầu tới thăm."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "来週初めの都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh đầu tuần sau không."
+        exampleJa: "今日は都合が悪いです。",
+        exampleVi: "Hôm nay tôi không tiện."
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "来週初めの変更は納期に影響しません。",
-        exampleVi: "Thay đổi đầu tuần sau không ảnh hưởng hạn giao."
+        exampleJa: "出発時間に影響しますか。",
+        exampleVi: "Có ảnh hưởng giờ xuất phát không?"
       }
     },
     grammar: {
@@ -817,38 +817,38 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       重なる: {
         collocationJa: "時間が重なる",
         collocationVi: "trùng giờ",
-        exampleJa: "月末の面談と会議の時間が重なるかもしれません。",
-        exampleVi: "Phỏng vấn và họp cuối tháng có thể trùng giờ."
+        exampleJa: "出張と重なる日を避けます。",
+        exampleVi: "Tôi tránh ngày trùng chuyến công tác."
       },
       調整: {
         collocationJa: "日程を調整する",
         collocationVi: "chỉnh lịch",
-        exampleJa: "月末の研修の日程を調整しました。",
-        exampleVi: "Tôi đã chỉnh lịch tập huấn cuối tháng."
+        exampleJa: "日程の調整は私がします。",
+        exampleVi: "Tôi lo việc chỉnh lịch."
       },
       入れ替える: {
         collocationJa: "順番を入れ替える",
         collocationVi: "đổi thứ tự",
-        exampleJa: "月末の発表の順番を入れ替える案です。",
-        exampleVi: "Đề xuất đổi thứ tự thuyết trình cuối tháng."
+        exampleJa: "車を入れ替える場所はここです。",
+        exampleVi: "Đây là chỗ đổi xe."
       },
       訪問: {
         collocationJa: "訪問を延期する",
         collocationVi: "hoãn chuyến thăm",
-        exampleJa: "月末の訪問を延期してもいいですか。",
-        exampleVi: "Hoãn chuyến thăm cuối tháng được không?"
+        exampleJa: "訪問の目的を確認しました。",
+        exampleVi: "Tôi đã kiểm tra mục đích chuyến thăm."
       },
       都合: {
         collocationJa: "都合を聞く",
         collocationVi: "hỏi lịch rảnh",
-        exampleJa: "月末の都合を先方に聞きます。",
-        exampleVi: "Tôi hỏi đối tác có rảnh cuối tháng không."
+        exampleJa: "都合がついたら参加します。",
+        exampleVi: "Thu xếp được tôi sẽ dự."
       },
       影響: {
         collocationJa: "納期への影響",
         collocationVi: "ảnh hưởng hạn giao",
-        exampleJa: "月末の変更は納期に影響しません。",
-        exampleVi: "Thay đổi cuối tháng không ảnh hưởng hạn giao."
+        exampleJa: "交通への影響が心配です。",
+        exampleVi: "Tôi lo ảnh hưởng tới giao thông."
       }
     },
     grammar: {
