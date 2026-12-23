@@ -23,8 +23,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   忘: "わす",
   惜: "お",
   戻: "もど",
-  故障: "こしょう",
-  故障頻度: "こしょうひんど",
   教: "おし",
   東: "ひがし",
   渡: "わた",
@@ -41,7 +39,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   閉鎖: "へいさ",
   難: "むずか",
   音: "おと",
-  頻度: "ひんど",
   顔色: "かおいろ",
   高: "たか"
 };
