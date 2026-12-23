@@ -38,5 +38,7 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   多く: "おおく",
   声: "こえ",
   助かる: "たすかる",
-  原稿: "げんこう"
+  原稿: "げんこう",
+  倉庫: "そうこ",
+  登録: "とうろく"
 };
