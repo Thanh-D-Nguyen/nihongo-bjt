@@ -27,6 +27,24 @@ class FakeLessonSeedStore implements LessonSeedStore {
 
 const allOptions: SeedOptions = { dryRun: false };
 
+const weeklyUnits = () => {
+  const units = ALL_BJT_LESSON_UNITS.filter((unit) => unit.unitType !== "lesson");
+  expect(units).toHaveLength(144);
+  return units;
+};
+
+/** The five lessons of the week that a review or checkpoint closes, in order. */
+const lessonsOfWeek = (unit: ProductionLessonUnit) => {
+  const lessons = ALL_BJT_LESSON_UNITS.filter(
+    (other) =>
+      other.unitType === "lesson" &&
+      other.levelCode === unit.levelCode &&
+      other.weekNumber === unit.weekNumber
+  );
+  expect(lessons, unit.slug).toHaveLength(5);
+  return lessons;
+};
+
 describe("production BJT lesson curriculum", () => {
   it("contains a complete, validated 12-week curriculum for every canonical level", () => {
     const report = validateBjtLessons(ALL_BJT_LESSON_UNITS);
@@ -108,6 +126,80 @@ describe("production BJT lesson curriculum", () => {
       expect(focusOf(unit), unit.slug).toContain(
         meanings.map((meaning) => `“${meaning}”`).join(", ")
       );
+    }
+  });
+
+  it("a review and a checkpoint state the goals of the whole week", () => {
+    for (const slug of ["j5-w01-review", "j5-w01-checkpoint"]) {
+      const unit = ALL_BJT_LESSON_UNITS.find((candidate) => candidate.slug === slug)!;
+      const { learningObjectives, workplaceScenario, summaryVi } = unit.lessonContent;
+      expect(learningObjectives, slug).toEqual([
+        "Chào, tự giới thiệu và kết thúc trao đổi ngắn đúng thời điểm.",
+        "Nhận biết và sử dụng 5 câu của tuần 1 đúng vai trò, kênh giao tiếp và mức độ lịch sự.",
+        "Tổng hợp kiến thức tuần 1 dưới áp lực ngữ cảnh gần với BJT."
+      ]);
+      expect(workplaceScenario.goalVi, slug).toBe(
+        "chào, tự giới thiệu và kết thúc trao đổi ngắn đúng thời điểm"
+      );
+      expect(workplaceScenario.contextVi, slug).toBe(
+        "Nhân viên mới người Việt chào mọi người trong phòng ban vào ngày đầu. Trọng tâm của bài: tổng hợp chủ đề “Chào hỏi tại nơi làm việc”."
+      );
+      expect(summaryVi, slug).toEqual([
+        "Nắm được mục đích và sắc thái của 5 câu trong tuần 1.",
+        "Phân biệt lựa chọn phù hợp trong chủ đề “Chào hỏi tại nơi làm việc”.",
+        "Có thể xác nhận trách nhiệm và bước tiếp theo mà không làm mất thể diện của đối phương."
+      ]);
+    }
+  });
+
+  it("no review or checkpoint takes a goal or summary from one lesson", () => {
+    for (const unit of weeklyUnits()) {
+      const { learningObjectives, workplaceScenario, summaryVi } = unit.lessonContent;
+      const texts = [
+        ...learningObjectives,
+        workplaceScenario.goalVi,
+        workplaceScenario.contextVi,
+        ...summaryVi
+      ];
+      for (const lesson of lessonsOfWeek(unit)) {
+        const from = lesson.lessonContent;
+        const sentence = lesson.titleJa.slice(lesson.titleJa.indexOf("：") + 1);
+        expect(texts.join("\n"), unit.slug).not.toContain(sentence);
+        for (const own of [
+          from.learningObjectives[1],
+          from.workplaceScenario.goalVi,
+          from.workplaceScenario.contextVi,
+          from.summaryVi[0]
+        ])
+          expect(texts, unit.slug).not.toContain(own);
+      }
+      // What stands there instead is the week's own objective, theme and number.
+      const theme = unit.titleVi.slice(0, unit.titleVi.lastIndexOf(": "));
+      const scene = unit.lessonContent.activities[0]!.scenarioVi;
+      expect(learningObjectives[1], unit.slug).toBe(
+        `Nhận biết và sử dụng 5 câu của tuần ${unit.weekNumber} đúng vai trò, kênh giao tiếp và mức độ lịch sự.`
+      );
+      expect(`${workplaceScenario.goalVi}.`.toLowerCase(), unit.slug).toBe(
+        learningObjectives[0]!.toLowerCase()
+      );
+      expect(workplaceScenario.contextVi, unit.slug).toBe(
+        `${scene} Trọng tâm của bài: tổng hợp chủ đề “${theme}”.`
+      );
+      expect(summaryVi[0], unit.slug).toBe(
+        `Nắm được mục đích và sắc thái của 5 câu trong tuần ${unit.weekNumber}.`
+      );
+    }
+  });
+
+  it("a review or checkpoint shows a usage note only beside its sentence", () => {
+    for (const unit of weeklyUnits()) {
+      const { examples, nuanceNotesVi } = unit.lessonContent;
+      const lessonNotes = lessonsOfWeek(unit).map((lesson) => lesson.lessonContent.nuanceNotesVi);
+      for (const [note] of lessonNotes) expect(nuanceNotesVi, unit.slug).not.toContain(note);
+      // The two notes on business Japanese in general stay, and so does the note of the example.
+      expect(nuanceNotesVi, unit.slug).toHaveLength(2);
+      expect(nuanceNotesVi, unit.slug).toEqual(lessonNotes[4]!.slice(1));
+      expect(examples[0]?.noteVi, unit.slug).toBe(lessonNotes[4]![0]);
     }
   });
 

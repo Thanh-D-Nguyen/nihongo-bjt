@@ -100,23 +100,36 @@ const TARGETS: Record<string, { dialogue: string; example: string; model: string
 const KANA = /^[぀-ヿ　-〿！-～ ー・、。！？「」（）…]+$/u;
 
 /**
- * WEB-655 gave reviews and checkpoints a weekly first knowledge point in place
- * of the fifth lesson's. With that one line put back they must still hash to the
- * baseline, so nothing else in them changed. Lessons are compared as they are.
+ * WEB-655 and WEB-656 took six texts of the fifth lesson out of reviews and
+ * checkpoints. With exactly those put back they must still hash to the baseline,
+ * so nothing else in them changed. Lessons are compared as they are. What the
+ * weekly texts say is tested for all 144 documents in bjt-lessons.test.ts.
  */
-const hashBeforeWeeklyFocus = (unit: ProductionLessonUnit) => {
+const hashBeforeWeeklyTexts = (unit: ProductionLessonUnit) => {
   if (unit.unitType === "lesson") return unit.contentHash;
-  const fifth = bySlug(unit.slug.replace(/(?:review|checkpoint)$/u, "l05"));
+  const fifth = bySlug(unit.slug.replace(/(?:review|checkpoint)$/u, "l05")).lessonContent;
   const { contentHash: _contentHash, ...base } = unit;
-  const [, ...rest] = unit.lessonContent.knowledgePoints;
-  const knowledgePoints = [fifth.lessonContent.knowledgePoints[0], ...rest];
-  return stableContentHash({ ...base, lessonContent: { ...unit.lessonContent, knowledgePoints } });
+  const now = unit.lessonContent;
+  const lessonContent = {
+    ...now,
+    learningObjectives: now.learningObjectives.with(1, fifth.learningObjectives[1]!),
+    workplaceScenario: {
+      ...now.workplaceScenario,
+      goalVi: fifth.workplaceScenario.goalVi,
+      contextVi: fifth.workplaceScenario.contextVi
+    },
+    knowledgePoints: now.knowledgePoints.with(0, fifth.knowledgePoints[0]!),
+    // The usage note was dropped, the other five were reworded.
+    nuanceNotesVi: [fifth.nuanceNotesVi[0]!, ...now.nuanceNotesVi],
+    summaryVi: now.summaryVi.with(0, fifth.summaryVi[0]!)
+  };
+  return stableContentHash({ ...base, lessonContent });
 };
 
 describe("WEB-648 pilot lessons", () => {
   it("only the enriched lessons change their contentHash", () => {
     const changed = ALL_BJT_LESSON_UNITS.filter(
-      (unit) => startHashes[unit.slug] !== hashBeforeWeeklyFocus(unit)
+      (unit) => startHashes[unit.slug] !== hashBeforeWeeklyTexts(unit)
     ).map((unit) => unit.slug);
     expect(ALL_BJT_LESSON_UNITS).toHaveLength(Object.keys(startHashes).length);
     expect(changed.sort()).toEqual(Object.keys(PILOT_LESSONS).sort());

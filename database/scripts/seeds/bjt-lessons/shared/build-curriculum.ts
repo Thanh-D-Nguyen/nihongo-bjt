@@ -1031,6 +1031,8 @@ function buildDocument(
   type: UnitType,
   plans: ActivityPlan[]
 ): LessonDocument {
+  // A review or checkpoint takes its example sentences from the fifth lesson's line. It covers
+  // the whole week, so its goals, focus and summary must not name that line (WEB-655, WEB-656).
   const focusIndex = Math.min(unitOrder - 1, week.focuses.length - 1);
   const focus = week.focuses[focusIndex] as FocusSeed;
   const roles = sceneRoles(blueprint, week);
@@ -1060,7 +1062,7 @@ function buildDocument(
     schemaVersion: CONTENT_SCHEMA_VERSION,
     learningObjectives: [
       week.objectiveVi,
-      `Nhận biết và sử dụng “${focus.phraseJa}” đúng vai trò, kênh giao tiếp và mức độ lịch sự.`,
+      `Nhận biết và sử dụng ${type === "lesson" ? `“${focus.phraseJa}”` : `${week.focuses.length} câu của tuần ${week.week}`} đúng vai trò, kênh giao tiếp và mức độ lịch sự.`,
       type === "lesson"
         ? "Hoàn thành hoạt động lựa chọn, phản hồi, sửa lỗi và suy luận trong một phiên học độc lập."
         : `Tổng hợp kiến thức tuần ${week.week} dưới áp lực ngữ cảnh gần với BJT.`
@@ -1069,14 +1071,16 @@ function buildDocument(
       who: blueprint.speakerRoleJa,
       counterpart: roles.counterpartJa,
       relationship: week.relationship,
-      goalVi: focus.intentVi,
+      goalVi: type === "lesson" ? focus.intentVi : clause(week.objectiveVi),
       problemVi: week.problemVi,
       desiredOutcomeVi: week.desiredOutcomeVi,
       contextJa:
         type === "lesson"
           ? `${week.scenarioJa} この課では「${focus.phraseJa}」を練習します。`
           : `${week.scenarioJa} この週の表現をまとめて確認します。`,
-      contextVi: `${week.scenarioVi} Trọng tâm của bài: “${clause(focus.meaningVi)}”.`
+      // The staged lesson page cuts everything from "Trọng tâm của bài:" on (scenarioVi in
+      // lesson-content.ts), so the weekly text keeps that opening.
+      contextVi: `${week.scenarioVi} Trọng tâm của bài: ${type === "lesson" ? `“${clause(focus.meaningVi)}”` : `tổng hợp chủ đề “${week.themeVi}”`}.`
     },
     knowledgePoints: [
       // A review or checkpoint covers the whole week, so no single line is its focus (WEB-655).
@@ -1103,7 +1107,9 @@ function buildDocument(
       }
     ],
     nuanceNotesVi: [
-      sentence(focus.nuanceVi),
+      // This list does not name the sentence, so in a weekly unit the note would read as advice
+      // for all five; there it stays beside its sentence in the examples only.
+      ...(type === "lesson" ? [sentence(focus.nuanceVi)] : []),
       "Cùng một câu có thể thay đổi mức độ phù hợp tùy người nghe, thời điểm và trách nhiệm của người nói.",
       "Trong môi trường Nhật, nói giảm nhẹ không đồng nghĩa với né tránh: hành động tiếp theo vẫn phải cụ thể."
     ],
@@ -1115,7 +1121,7 @@ function buildDocument(
     ],
     activities,
     summaryVi: [
-      `Nắm được mục đích và sắc thái của “${focus.phraseJa}”.`,
+      `Nắm được mục đích và sắc thái của ${type === "lesson" ? `“${focus.phraseJa}”` : `${week.focuses.length} câu trong tuần ${week.week}`}.`,
       `Phân biệt lựa chọn phù hợp trong chủ đề “${week.themeVi}”.`,
       "Có thể xác nhận trách nhiệm và bước tiếp theo mà không làm mất thể diện của đối phương."
     ]
