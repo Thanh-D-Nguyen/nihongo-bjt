@@ -20,6 +20,7 @@ import {
 } from "../../../../../_components/study-media";
 import {
   hideSentences,
+  hideSentencesInHtml,
   lessonTarget,
   localizeLessonTextVi,
   mentions,
@@ -77,7 +78,7 @@ export type StageLabels = Record<Stage, string> & {
 };
 
 /** Takes the sentences the learner hid out of a text; the same text when none is hidden. */
-export type Quiet = (text: string) => string;
+export type Quiet = (text: string, as?: "html") => string;
 
 const card = "rounded-2xl border border-border bg-surface p-3";
 const heading = "text-base font-bold text-ink";
@@ -101,6 +102,8 @@ type Props = {
   locale: string;
   /** Extra words, kanji and grammar linked to the lesson, their texts passed through `quiet`. */
   contentGroups: (quiet: Quiet) => ReactNode[];
+  /** The learner hid or showed the Japanese text, so an earlier `quiet` is out of date. */
+  onTextSwitch: () => void;
   progress: {
     canSave: boolean;
     completed: boolean;
@@ -141,6 +144,7 @@ function StagesOf({
   labels,
   locale,
   contentGroups,
+  onTextSwitch,
   progress,
   onAllActivitiesChecked,
   renderActivity
@@ -366,6 +370,7 @@ function StagesOf({
                   <Understand
                     key={review ? "review" : "stages"}
                     contentGroups={contentGroups}
+                    onTextSwitch={onTextSwitch}
                     labels={labels}
                     lesson={lesson}
                     levelCode={levelCode}
@@ -687,6 +692,7 @@ function Understand({
   target,
   points,
   contentGroups,
+  onTextSwitch,
   levelCode,
   review,
   labels,
@@ -697,6 +703,7 @@ function Understand({
   /** Knowledge points that are neither metadata nor the target sentence. */
   points: string[];
   contentGroups: (quiet: Quiet) => ReactNode[];
+  onTextSwitch: () => void;
   levelCode: string;
   review: boolean;
   labels: Labels;
@@ -720,7 +727,8 @@ function Understand({
   );
   // Hidden sentences are hidden wherever the stage quotes them, not only in their own line.
   const scripts = [target, ...content.examples.map((e) => splitSpeaker(e.japanese).script)];
-  const quiet: Quiet = (text) => (showText ? text : hideSentences(text, scripts));
+  const quiet: Quiet = (text, as) =>
+    showText ? text : (as === "html" ? hideSentencesInHtml : hideSentences)(text, scripts);
   const quietly = (text?: string) => text && quiet(text);
   const situation = quiet(scenarioJa(content.workplaceScenario.contextJa));
   const keyName = local(locale, "câu trọng tâm", "key sentence", "キーセンテンス");
@@ -862,7 +870,10 @@ function Understand({
           labels={labels}
           locale={locale}
           onRate={setRate}
-          onShowText={setShowText}
+          onShowText={(shown) => {
+            setShowText(shown);
+            onTextSwitch();
+          }}
           quiet={quiet}
           rate={rate}
           showText={showText}
@@ -870,9 +881,9 @@ function Understand({
         />
       )}
 
-      <Notes items={notes.map(quiet)} open={review} title={labels.nuanceSection} />
+      <Notes items={notes.map((note) => quiet(note))} open={review} title={labels.nuanceSection} />
       <Notes
-        items={content.vietnameseLearnerPitfalls.map(quiet)}
+        items={content.vietnameseLearnerPitfalls.map((pitfall) => quiet(pitfall))}
         open={review}
         title={labels.commonMistakesSection}
       />

@@ -525,7 +525,7 @@ export function LessonDetailClient({
                         <p className="mt-1 text-xs text-muted line-clamp-2">
                           {inVietnamese(
                             pilot,
-                            grammarTextPreview(quiet(g.details[0].explanationVi))
+                            grammarTextPreview(quiet(g.details[0].explanationVi, "html"))
                           )}
                         </p>
                       ) : null}
@@ -562,6 +562,7 @@ export function LessonDetailClient({
           labels={labels}
           locale={locale}
           contentGroups={contentGroups}
+          onTextSwitch={() => setSelectedItem(null)}
           progress={{
             canSave: canSaveProgress,
             completed: isCompleted,
@@ -1587,7 +1588,7 @@ function GrammarDetail({
                 className="rounded-xl bg-[#F9FAFB] p-3 text-sm leading-relaxed text-[#4B5563]"
                 key={i}
               >
-                <GrammarRichText className="text-[#4B5563]" html={quiet(d.explanationVi)} />
+                <GrammarRichText className="text-[#4B5563]" html={quiet(d.explanationVi, "html")} />
               </div>
             ) : null
           )}

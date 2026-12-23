@@ -1113,6 +1113,93 @@ describe("Pilot lesson example practice", () => {
     expect(after).toEqual(before);
   });
 
+  // The same sentence as the browser shows it, written in other ways.
+  const written = [
+    ["a decimal reference", "初めまして&#12289;グエンです。"],
+    ["hexadecimal references", "&#x521D;めまして、グエン&#x3067;す&#x3002;"],
+    ["an invisible reference", "初めまして、&#8203;グエン&shy;です。"],
+    ["ruby", "<ruby>初<rt>はじ</rt></ruby>めまして、グエンです。"],
+    [
+      "ruby with parentheses",
+      "<ruby><b>初</b><rp>（</rp><rt>はじ</rt><rp>）</rp></ruby>めまして、グエンです。"
+    ],
+    [
+      "ruby and references",
+      "<ruby>&#21021;<rt>&#12399;&#12376;</rt></ruby>めまして&#x3001;グエンです。"
+    ]
+  ] as const;
+  const grammarSaying = (html: string) => [
+    {
+      contentType: "grammar",
+      sortOrder: 1,
+      content: {
+        id: "g1",
+        pattern: "～と申します",
+        meaningVi: "tự giới thiệu",
+        details: [
+          {
+            explanationVi: `<p><ruby>前<rt>まえ</rt></ruby> nói “${html}” <ruby>後<rt>あと</rt></ruby> &lt;b&gt; trước.</p>`
+          }
+        ]
+      }
+    }
+  ];
+  const grammarItem = () =>
+    [...stage("understand")!.querySelectorAll("button")].find((b) =>
+      b.textContent?.startsWith("～と申します")
+    )!;
+  const detailDialog = () =>
+    [...host.querySelectorAll('[role="dialog"]')].find((d) => d.querySelector('a[href^="/vi/"]'));
+
+  it("hidden text hides a sentence written with character references or ruby", async () => {
+    for (const [name, html] of written) {
+      // Each lesson starts at its first stage.
+      await act(async () => root.render(null));
+      window.localStorage.clear();
+      plainUrl();
+      await open({ contents: grammarSaying(html), lessonContent: withClips });
+      await next();
+      await click("Luyện nghe ví dụ", one("lesson-examples"));
+      const read = async () => {
+        const preview = grammarItem().textContent!;
+        await act(async () => grammarItem().click());
+        const dialog = detailDialog()!;
+        const texts = [preview, dialog.textContent!];
+        await click("Đóng", dialog);
+        return texts;
+      };
+      const before = await read();
+      expect(before[1], name).toContain("グエン");
+
+      await act(async () => japaneseText().click());
+      const hidden = await read();
+      for (const text of hidden) {
+        for (const part of ["初", "はじ", "めまして", "グエン", "&#", "（"])
+          expect(text, name).not.toContain(part);
+        // The text around it stays, with its own furigana and markup characters.
+        for (const part of ["…", "前", "まえ", "後", "あと", "<b> trước."])
+          expect(text, name).toContain(part);
+      }
+
+      await act(async () => japaneseText().click());
+      expect(await read(), name).toEqual(before);
+    }
+  });
+
+  it("switching the text closes a detail dialog that shows the old state", async () => {
+    await openLinked();
+    for (const shown of ["false", "true"]) {
+      await act(async () => grammarItem().click());
+      expect(detailDialog()).toBeDefined();
+      await act(async () => japaneseText().click());
+      expect(japaneseText().getAttribute("aria-checked")).toBe(shown);
+      expect(detailDialog()).toBeUndefined();
+    }
+    // Opened again, the dialog has the current state.
+    await act(async () => grammarItem().click());
+    expect(detailDialog()!.textContent).toContain("初めまして、グエンです。");
+  });
+
   it("shows the lesson examples while writing a sentence", async () => {
     await open();
     await advance(2);

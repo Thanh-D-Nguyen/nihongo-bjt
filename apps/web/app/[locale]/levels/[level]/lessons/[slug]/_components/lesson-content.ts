@@ -36,13 +36,14 @@ export function mentions(text: string, target: string): boolean {
 
 const FINAL_MARKS = "[。．.!！?？]*";
 const TAG = "<[^>]*>";
+/** Between the letters of a quote: spaces, characters without a width, tags. */
+const GAP = `(?:[\\s\\p{Cf}]|&nbsp;|${TAG})*`;
 
 /**
- * The text with "…" for every quote of a practised script, or of one of its
- * sentences. Words under five letters ("はい") are no giveaway and stay. The text
- * may be HTML: tags inside a quote do not break it up, and they are kept.
+ * Finds every quote of a practised script, or of one of its sentences. Words
+ * under five letters ("はい") are no giveaway and stay.
  */
-export function hideSentences(text: string, scripts: string[]): string {
+function quotesOf(scripts: string[]): RegExp | undefined {
   const cores = scripts
     .flatMap((script) => [
       script,
@@ -51,15 +52,67 @@ export function hideSentences(text: string, scripts: string[]): string {
     .map((script) => script.normalize("NFC").replace(/\s+|[。．.!！?？]+\s*$/gu, ""))
     .filter(Boolean)
     .sort((a, b) => b.length - a.length);
-  if (!cores.length) return text;
+  if (!cores.length) return undefined;
   const letter = (char: string) => char.replace(/[\\^$.*+?()[\]{}|]/u, "\\$&");
-  const quotes = cores.map((core) => [...core].map(letter).join(`(?:\\s|&nbsp;|${TAG})*`));
+  const quotes = cores.map((core) => [...core].map(letter).join(GAP));
+  return new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu");
+}
+
+/** The text with "…" for every quote; tags inside a quote are kept. */
+export function hideSentences(text: string, scripts: string[]): string {
+  const quotes = quotesOf(scripts);
+  if (!quotes) return text;
   return text
     .normalize("NFC")
-    .replace(
-      new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu"),
-      (quote) => "…" + (quote.match(new RegExp(TAG, "gu")) ?? []).join("")
-    );
+    .replace(quotes, (quote) => "…" + (quote.match(new RegExp(TAG, "gu")) ?? []).join(""));
+}
+
+/**
+ * hideSentences for HTML that is rendered as such (in the browser only). Quotes are
+ * found in the text a reader sees: character references decoded, ruby annotations
+ * left out. The annotations of a hidden quote are removed with it.
+ */
+export function hideSentencesInHtml(html: string, scripts: string[]): string {
+  const pattern = quotesOf(scripts);
+  if (!pattern) return html;
+  const { body, text, parts } = readHtml(html);
+  const quotes = [...text.matchAll(pattern)].reverse();
+  if (!quotes.length) return html;
+  for (const { index: start, 0: quote } of quotes) {
+    const end = start + quote.length;
+    for (const { node, at, length, annotation } of parts) {
+      if (annotation) {
+        if (at > start && at <= end) node.data = "";
+      } else if (at < end && at + length > start)
+        node.data =
+          node.data.slice(0, Math.max(0, start - at)) +
+          (at <= start ? "…" : "") +
+          node.data.slice(end - at);
+    }
+  }
+  return body.innerHTML;
+}
+
+/** The text of the HTML without ruby annotations, and where each text node stands in it. */
+function readHtml(html: string) {
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  const nodes = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+  const parts: Array<{ node: Text; at: number; length: number; annotation: boolean }> = [];
+  let text = "";
+  while (nodes.nextNode()) {
+    const node = nodes.currentNode as Text;
+    const annotation = node.parentElement!.closest("rt, rp, rtc") !== null;
+    if (annotation) {
+      // It belongs to the last letter before it, not to a space in between.
+      const at = text.replace(/[\s\p{Cf}]+$/u, "").length;
+      parts.push({ node, at, length: 0, annotation });
+    } else {
+      node.data = node.data.normalize("NFC");
+      parts.push({ node, at: text.length, length: node.data.length, annotation });
+      text += node.data;
+    }
+  }
+  return { body, text, parts };
 }
 
 /** The furigana of the target part of the title, or undefined when unknown. */
