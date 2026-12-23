@@ -152,38 +152,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "住所の確認の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc kiểm địa chỉ."
+        exampleJa: "進捗は表で確認できます。",
+        exampleVi: "Xem tiến độ trên bảng được."
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "住所の確認の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc kiểm địa chỉ nhé?"
+        exampleJa: "予定通りに始まりました。",
+        exampleVi: "Đã bắt đầu đúng lịch."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "住所の確認が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc kiểm địa chỉ chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "遅れる前に相談してください。",
+        exampleVi: "Hãy trao đổi trước khi trễ."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "住所の確認が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc kiểm địa chỉ bị ngưng."
+        exampleJa: "原因は住所の間違いです。",
+        exampleVi: "Nguyên nhân là sai địa chỉ."
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "住所の確認の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc kiểm địa chỉ đã vượt 70%."
+        exampleJa: "住所の七割が正しいです。",
+        exampleVi: "70% địa chỉ đúng."
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "住所の確認は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc kiểm địa chỉ."
+        exampleJa: "昼に届く見込みです。",
+        exampleVi: "Dự kiến trưa nhận được."
       }
     },
     grammar: {
@@ -279,38 +279,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "伝票整理の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc xếp phiếu."
+        exampleJa: "午後の進捗はいかがですか。",
+        exampleVi: "Chiều nay tiến độ thế nào?"
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "伝票整理の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc xếp phiếu nhé?"
+        exampleJa: "午後は伝票を整理する予定です。",
+        exampleVi: "Chiều tôi định xếp phiếu."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "伝票整理が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc xếp phiếu chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "伝票が遅れると困ります。",
+        exampleVi: "Phiếu tới trễ thì khó xử."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "伝票整理が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc xếp phiếu bị ngưng."
+        exampleJa: "原因が分かりましたか。",
+        exampleVi: "Đã rõ nguyên nhân chưa?"
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "伝票整理の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc xếp phiếu đã vượt 70%."
+        exampleJa: "七割まで来たら休みましょう。",
+        exampleVi: "Đạt 70% thì nghỉ nhé."
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "伝票整理は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc xếp phiếu."
+        exampleJa: "今日中に終わる見込みはありますか。",
+        exampleVi: "Liệu hôm nay có xong không?"
       }
     },
     grammar: {
@@ -391,38 +391,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "集計の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc tổng hợp."
+        exampleJa: "進捗を色で示します。",
+        exampleVi: "Tôi dùng màu thể hiện tiến độ."
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "集計の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc tổng hợp nhé?"
+        exampleJa: "予定を一時間早めました。",
+        exampleVi: "Đã đẩy lịch sớm một giờ."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "集計が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc tổng hợp chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "集計は少し遅れるそうです。",
+        exampleVi: "Nghe nói tổng hợp sẽ hơi trễ."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "集計が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc tổng hợp bị ngưng."
+        exampleJa: "遅れの原因を説明します。",
+        exampleVi: "Tôi giải thích lý do chậm."
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "集計の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc tổng hợp đã vượt 70%."
+        exampleJa: "合計の七割は送料です。",
+        exampleVi: "Phí gửi chiếm 70% tổng số."
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "集計は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc tổng hợp."
+        exampleJa: "明朝には結果が出る見込みです。",
+        exampleVi: "Dự kiến sáng mai có kết quả."
       }
     },
     grammar: {
@@ -503,38 +503,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "名簿作成の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc lập danh sách."
+        exampleJa: "毎週進捗を聞かれます。",
+        exampleVi: "Tuần nào tôi cũng được hỏi tiến độ."
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "名簿作成の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc lập danh sách nhé?"
+        exampleJa: "予定より二人増えました。",
+        exampleVi: "Tăng hai người so với dự kiến."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "名簿作成が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc lập danh sách chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "開始が遅れる場合もあります。",
+        exampleVi: "Cũng có lúc bắt đầu trễ."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "名簿作成が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc lập danh sách bị ngưng."
+        exampleJa: "同じミスの原因を探します。",
+        exampleVi: "Tôi tìm nguyên nhân lỗi lặp lại."
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "名簿作成の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc lập danh sách đã vượt 70%."
+        exampleJa: "名簿の七割を入力しました。",
+        exampleVi: "Tôi đã nhập 70% danh sách."
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "名簿作成は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc lập danh sách."
+        exampleJa: "見込みより早く集まりました。",
+        exampleVi: "Đã tập hợp sớm hơn dự kiến."
       }
     },
     grammar: {
@@ -625,38 +625,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "検品の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc kiểm hàng."
+        exampleJa: "進捗に問題はありません。",
+        exampleVi: "Tiến độ ổn."
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "検品の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc kiểm hàng nhé?"
+        exampleJa: "検品の予定が変わりました。",
+        exampleVi: "Lịch kiểm hàng đã đổi."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "検品が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc kiểm hàng chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "一時間遅れるかもしれません。",
+        exampleVi: "Có thể trễ một giờ."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "検品が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc kiểm hàng bị ngưng."
+        exampleJa: "機械の故障が原因でした。",
+        exampleVi: "Nguyên nhân là máy hỏng."
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "検品の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc kiểm hàng đã vượt 70%."
+        exampleJa: "七割は検品済みです。",
+        exampleVi: "70% đã kiểm xong."
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "検品は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc kiểm hàng."
+        exampleJa: "夕方には直る見込みです。",
+        exampleVi: "Dự kiến chiều tối sửa xong."
       }
     },
     grammar: {
@@ -752,38 +752,38 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
       進捗: {
         collocationJa: "進捗を報告する",
         collocationVi: "báo tiến độ",
-        exampleJa: "データ移行の進捗を毎朝報告します。",
-        exampleVi: "Mỗi sáng tôi báo tiến độ việc chuyển dữ liệu."
+        exampleJa: "進捗をメールで共有しました。",
+        exampleVi: "Tôi chia sẻ tiến độ qua thư."
       },
       予定: {
         collocationJa: "予定を立てる",
         collocationVi: "lên kế hoạch",
-        exampleJa: "データ移行の予定を一緒に立てませんか。",
-        exampleVi: "Cùng lên kế hoạch cho việc chuyển dữ liệu nhé?"
+        exampleJa: "作業は予定を過ぎています。",
+        exampleVi: "Việc đã quá giờ dự kiến."
       },
       遅れる: {
         collocationJa: "一日遅れる",
         collocationVi: "chậm một ngày",
-        exampleJa: "データ移行が一日遅れると次の班も困ります。",
-        exampleVi: "Nếu việc chuyển dữ liệu chậm một ngày, nhóm sau cũng gặp khó."
+        exampleJa: "移行が遅れる理由を教えてください。",
+        exampleVi: "Xin cho biết vì sao chuyển dữ liệu chậm."
       },
       原因: {
         collocationJa: "原因を調べる",
         collocationVi: "tìm nguyên nhân",
-        exampleJa: "データ移行が止まった原因を調べています。",
-        exampleVi: "Tôi đang tìm lý do việc chuyển dữ liệu bị ngưng."
+        exampleJa: "原因はまだ不明です。",
+        exampleVi: "Chưa rõ nguyên nhân."
       },
       七割: {
         collocationJa: "七割を超える",
         collocationVi: "vượt 70%",
-        exampleJa: "データ移行の進み具合は七割を超えました。",
-        exampleVi: "Tiến độ việc chuyển dữ liệu đã vượt 70%."
+        exampleJa: "もう七割も終わったのですか。",
+        exampleVi: "Đã xong tới 70% rồi à?"
       },
       見込み: {
         collocationJa: "完了の見込み",
         collocationVi: "dự kiến hoàn tất",
-        exampleJa: "データ移行は今夜完了の見込みです。",
-        exampleVi: "Dự kiến tối nay xong việc chuyển dữ liệu."
+        exampleJa: "復旧の見込みを聞きます。",
+        exampleVi: "Tôi hỏi dự kiến khi nào khôi phục."
       }
     },
     grammar: {
