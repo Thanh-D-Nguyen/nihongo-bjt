@@ -202,38 +202,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "出張の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin công tác."
+        exampleJa: "改善したい点が二つあります。",
+        exampleVi: "Có hai điểm muốn cải tiến."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "出張の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn công tác trực tuyến."
+        exampleJa: "出張の申請書はどこですか。",
+        exampleVi: "Đơn công tác ở đâu?"
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "出張の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký công tác tôi bỏ bước chép tên."
+        exampleJa: "転記は一度で済みます。",
+        exampleVi: "Chỉ cần chép lại một lần."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "出張の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký công tác."
+        exampleJa: "金額に入力ミスがありました。",
+        exampleVi: "Có lỗi nhập số tiền."
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "出張の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký công tác."
+        exampleJa: "別のやり方を試す時間があります。",
+        exampleVi: "Còn thời gian thử cách khác."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "出張の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu công tác hiệu quả hơn."
+        exampleJa: "仕事の効率が上がりました。",
+        exampleVi: "Hiệu suất làm việc đã tăng."
       }
     },
     grammar: {
@@ -329,38 +329,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "残業の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin làm thêm."
+        exampleJa: "小さな改善から始めましょう。",
+        exampleVi: "Bắt đầu từ cải tiến nhỏ nhé."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "残業の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn làm thêm trực tuyến."
+        exampleJa: "申請書に時間を記入します。",
+        exampleVi: "Tôi điền giờ vào đơn."
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "残業の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký làm thêm tôi bỏ bước chép tên."
+        exampleJa: "転記の回数を減らします。",
+        exampleVi: "Tôi giảm số lần chép lại."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "残業の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký làm thêm."
+        exampleJa: "入力ミスが半分になりました。",
+        exampleVi: "Lỗi nhập giảm còn một nửa."
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "残業の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký làm thêm."
+        exampleJa: "試す前に説明を読みます。",
+        exampleVi: "Tôi đọc hướng dẫn trước khi thử."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "残業の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu làm thêm hiệu quả hơn."
+        exampleJa: "効率のいい順番を教えてください。",
+        exampleVi: "Xin chỉ thứ tự hiệu quả."
       }
     },
     grammar: {
@@ -451,38 +451,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "交通費の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin chi phí đi lại."
+        exampleJa: "改善の効果を調べます。",
+        exampleVi: "Tôi kiểm hiệu quả cải tiến."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "交通費の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn chi phí đi lại trực tuyến."
+        exampleJa: "交通費の申請書を印刷しました。",
+        exampleVi: "Tôi đã in đơn chi phí đi lại."
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "交通費の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký chi phí đi lại tôi bỏ bước chép tên."
+        exampleJa: "領収書から金額を転記します。",
+        exampleVi: "Tôi chép số tiền từ biên lai."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "交通費の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký chi phí đi lại."
+        exampleJa: "入力ミスを見つけましたか。",
+        exampleVi: "Đã thấy lỗi nhập chưa?"
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "交通費の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký chi phí đi lại."
+        exampleJa: "まず私が試すことになりました。",
+        exampleVi: "Tôi được giao thử trước."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "交通費の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu chi phí đi lại hiệu quả hơn."
+        exampleJa: "電車のほうが効率的です。",
+        exampleVi: "Đi tàu hiệu quả hơn."
       }
     },
     grammar: {
@@ -563,38 +563,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "備品購入の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin mua thiết bị."
+        exampleJa: "画面を改善しました。",
+        exampleVi: "Đã cải tiến màn hình."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "備品購入の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn mua thiết bị trực tuyến."
+        exampleJa: "申請書を一枚ください。",
+        exampleVi: "Cho tôi một tờ đơn."
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "備品購入の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký mua thiết bị tôi bỏ bước chép tên."
+        exampleJa: "品名の転記に時間がかかります。",
+        exampleVi: "Chép tên hàng mất thời gian."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "備品購入の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký mua thiết bị."
+        exampleJa: "入力ミスはどの欄ですか。",
+        exampleVi: "Lỗi nhập ở ô nào?"
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "備品購入の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký mua thiết bị."
+        exampleJa: "新しい表を試す人を募集します。",
+        exampleVi: "Tôi tìm người thử bảng mới."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "備品購入の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu mua thiết bị hiệu quả hơn."
+        exampleJa: "作業効率を比べています。",
+        exampleVi: "Tôi đang so hiệu suất làm việc."
       }
     },
     grammar: {
@@ -680,38 +680,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "研修参加の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin dự tập huấn."
+        exampleJa: "改善案に賛成です。",
+        exampleVi: "Tôi đồng ý đề xuất cải tiến."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "研修参加の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn dự tập huấn trực tuyến."
+        exampleJa: "研修の申請書が届きました。",
+        exampleVi: "Đã nhận đơn tập huấn."
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "研修参加の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký dự tập huấn tôi bỏ bước chép tên."
+        exampleJa: "名簿への転記は不要です。",
+        exampleVi: "Không cần chép sang danh sách."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "研修参加の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký dự tập huấn."
+        exampleJa: "入力ミスがないか確認します。",
+        exampleVi: "Tôi kiểm xem có lỗi nhập không."
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "研修参加の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký dự tập huấn."
+        exampleJa: "全員で試すのは来週です。",
+        exampleVi: "Tuần sau cả nhóm thử."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "研修参加の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu dự tập huấn hiệu quả hơn."
+        exampleJa: "この方法なら効率が上がります。",
+        exampleVi: "Cách này sẽ tăng hiệu suất."
       }
     },
     grammar: {
@@ -807,38 +807,38 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
       改善: {
         collocationJa: "手順を改善する",
         collocationVi: "cải tiến quy trình",
-        exampleJa: "住所変更の申請手順を改善したいです。",
-        exampleVi: "Tôi muốn cải tiến quy trình xin đổi địa chỉ."
+        exampleJa: "改善の結果を発表します。",
+        exampleVi: "Tôi trình bày kết quả cải tiến."
       },
       申請書: {
         collocationJa: "申請書を提出する",
         collocationVi: "nộp đơn",
-        exampleJa: "住所変更の申請書をオンラインで提出します。",
-        exampleVi: "Tôi nộp đơn đổi địa chỉ trực tuyến."
+        exampleJa: "申請書の住所を直しました。",
+        exampleVi: "Tôi sửa địa chỉ trên đơn."
       },
       転記: {
         collocationJa: "転記を省く",
         collocationVi: "bỏ bước chép lại",
-        exampleJa: "住所変更の申請では名前の転記を省きます。",
-        exampleVi: "Khi đăng ký đổi địa chỉ tôi bỏ bước chép tên."
+        exampleJa: "転記の後で見直してください。",
+        exampleVi: "Chép xong hãy soát lại."
       },
       入力ミス: {
         collocationJa: "入力ミスを防ぐ",
         collocationVi: "ngăn lỗi nhập",
-        exampleJa: "住所変更の入力ミスを防ぐために例を載せました。",
-        exampleVi: "Tôi thêm ví dụ để tránh nhập sai khi đăng ký đổi địa chỉ."
+        exampleJa: "入力ミスの原因は何ですか。",
+        exampleVi: "Lý do nhập sai là gì?"
       },
       試す: {
         collocationJa: "新しい機能を試す",
         collocationVi: "thử chức năng mới",
-        exampleJa: "住所変更の申請で新しい機能を試す予定です。",
-        exampleVi: "Dự định thử chức năng mới khi đăng ký đổi địa chỉ."
+        exampleJa: "一週間試す予定です。",
+        exampleVi: "Dự định thử một tuần."
       },
       効率: {
         collocationJa: "効率を上げる",
         collocationVi: "tăng hiệu suất",
-        exampleJa: "住所変更の処理の効率を上げる方法を考えます。",
-        exampleVi: "Tôi tìm cách xử lý yêu cầu đổi địa chỉ hiệu quả hơn."
+        exampleJa: "効率だけで決めないでください。",
+        exampleVi: "Đừng chỉ dựa vào hiệu suất để quyết định."
       }
     },
     grammar: {
