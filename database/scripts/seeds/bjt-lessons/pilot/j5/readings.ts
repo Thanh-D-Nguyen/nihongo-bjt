@@ -73,7 +73,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   忙: "いそが",
   袋: "ふくろ",
   買: "か",
-  訳: "わけ",
   電車: "でんしゃ",
   遅れ: "おくれ",
   // Week 11

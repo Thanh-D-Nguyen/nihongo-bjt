@@ -47,7 +47,7 @@ export const J1_W04: Readonly<Record<string, PilotLesson>> = {
       turn(
         officer,
         "では、何もしないで様子を見るつもりか。",
-        "では、なんもしないでようすをみるつもりか。",
+        "では、なにもしないでようすをみるつもりか。",
         "Vậy cứ ngồi chờ?"
       ),
       turn(
