@@ -79,5 +79,5 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   駅: "えき",
   // Week 12
   足: "た",
-  届: "とど",
+  届: "とど"
 };
