@@ -3,19 +3,27 @@ import { fileURLToPath } from "node:url";
 
 import { describe, expect, it } from "vitest";
 
+import { ALL_BJT_LESSON_UNITS } from "../levels/index.js";
 import {
   countCharacters,
   levelSummaries,
   pilotRatios,
   pilotSectionValues,
-  ratio
+  ratio,
+  type CharacterCount
 } from "./vietnamese-ratio.js";
 
 // WEB-648 pilot standard: the Vietnamese share of the pilot sections tracks
 // the level target (J5 60% → J1 15%, ±10 points), and the whole lesson payload
 // gets less Vietnamese than before the pilot and less at every higher level.
 // Lessons enriched after the pilot meet the target of their level too.
-const TARGET: Record<string, number> = { J5: 0.6, J4: 0.5, J3: 0.35, J2: 0.25, J1: 0.15 };
+// In percent, so the limit is compared in whole characters: 0.45 - 0.35 > 0.1.
+const TARGET: Record<string, number> = { J5: 60, J4: 50, J3: 35, J2: 25, J1: 15 };
+const LIMIT = 10;
+const withinLimit = ({ vietnamese, japanese }: CharacterCount, target: number) => {
+  const all = vietnamese + japanese;
+  return all > 0 && Math.abs(100 * vietnamese - target * all) <= LIMIT * all;
+};
 const PILOT_SLUGS = ["j5-w01-l01", "j4-w01-l01", "j3-w01-l01", "j2-w01-l01", "j1-w01-l01"];
 
 describe("pilot Vietnamese ratio", () => {
@@ -55,11 +63,23 @@ describe("pilot Vietnamese ratio", () => {
     for (const row of pilotRatios()) {
       const target = TARGET[row.level];
       expect(target, row.slug).toBeDefined();
-      expect(
-        Math.abs(row.pilotSections - target!),
-        `${row.slug} ${row.pilotSections}`
-      ).toBeLessThanOrEqual(0.1);
+      const unit = ALL_BJT_LESSON_UNITS.find(({ slug }) => slug === row.slug)!;
+      const count = countCharacters(pilotSectionValues(unit.lessonContent));
+      expect(ratio(count), row.slug).toBe(row.pilotSections);
+      expect(withinLimit(count, target!), `${row.slug} ${row.pilotSections}`).toBe(true);
     }
+  });
+
+  it("accepts a lesson exactly 10 points away and rejects one more character", () => {
+    for (const target of Object.values(TARGET)) {
+      const high = 10 * (target + LIMIT);
+      const low = 10 * (target - LIMIT);
+      expect(withinLimit({ vietnamese: high, japanese: 1000 - high }, target)).toBe(true);
+      expect(withinLimit({ vietnamese: high + 1, japanese: 999 - high }, target)).toBe(false);
+      expect(withinLimit({ vietnamese: low, japanese: 1000 - low }, target)).toBe(true);
+      expect(withinLimit({ vietnamese: low - 1, japanese: 1001 - low }, target)).toBe(false);
+    }
+    expect(withinLimit({ vietnamese: 0, japanese: 0 }, TARGET.J1!)).toBe(false);
   });
 
   it("lowers the payload Vietnamese below the generated base and level by level", () => {

@@ -111,20 +111,12 @@ describe("production BJT lesson curriculum", () => {
     const focusOf = (unit: ProductionLessonUnit) => unit.lessonContent.knowledgePoints[0] ?? "";
     const meaningOf = (unit: ProductionLessonUnit) =>
       /^Trọng tâm: \S.*? \((.+)\)\.$/u.exec(focusOf(unit))?.[1] ?? "";
-    const weekly = ALL_BJT_LESSON_UNITS.filter((unit) => unit.unitType !== "lesson");
-    expect(weekly).toHaveLength(144);
-    for (const unit of weekly) {
-      const lessons = ALL_BJT_LESSON_UNITS.filter(
-        (other) =>
-          other.unitType === "lesson" &&
-          other.levelCode === unit.levelCode &&
-          other.weekNumber === unit.weekNumber
-      );
-      const meanings = lessons.map(meaningOf);
+    for (const unit of weeklyUnits()) {
+      const meanings = lessonsOfWeek(unit).map(meaningOf);
       expect(meanings.filter(Boolean), unit.slug).toHaveLength(5);
-      expect(lessons.map(focusOf), unit.slug).not.toContain(focusOf(unit));
-      expect(focusOf(unit), unit.slug).toContain(
-        meanings.map((meaning) => `“${meaning}”`).join(", ")
+      // The whole line, so no label or sentence of one lesson can stand beside the list.
+      expect(focusOf(unit), unit.slug).toBe(
+        `Ôn tập tuần ${unit.weekNumber}: ${meanings.map((meaning) => `“${meaning}”`).join(", ")}.`
       );
     }
   });

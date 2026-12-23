@@ -1,6 +1,6 @@
 import { readdirSync } from "node:fs";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PILOT_LESSONS, type PilotLesson } from "./index.js";
 
@@ -38,6 +38,31 @@ describe("expansion week files", () => {
         expect(own, `${path} ${slug}`).toContain(slug);
         expect(PILOT_LESSONS[slug], `${slug} is wired into PILOT_LESSONS`).toBe(lesson);
       }
+    }
+  });
+
+  // An empty week file gives the check above nothing to look for, so here every one holds a lesson.
+  it("wires every week file into PILOT_LESSONS, also while it is empty", async () => {
+    const lessons = Object.fromEntries(
+      LEVELS.flatMap((level) => WEEKS.map((week) => [`${level}-${week}-l02`, {} as PilotLesson]))
+    );
+    const file = (path: string) => new URL(path, import.meta.url).pathname;
+    vi.resetModules();
+    try {
+      for (const [slug, lesson] of Object.entries(lessons)) {
+        const [level, week] = slug.split("-") as [string, string];
+        vi.doMock(file(`./${level}/${week}.ts`), () => ({
+          [`${level}_${week}`.toUpperCase()]: { [slug]: lesson }
+        }));
+      }
+      const fresh = await import("./index.js");
+      const unwired = Object.keys(lessons).filter(
+        (slug) => fresh.PILOT_LESSONS[slug] !== lessons[slug]
+      );
+      expect(unwired).toEqual([]);
+    } finally {
+      for (const path of weekFiles) vi.doUnmock(file(path));
+      vi.resetModules();
     }
   });
 });

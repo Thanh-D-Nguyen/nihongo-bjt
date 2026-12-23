@@ -127,6 +127,15 @@ const hashBeforeWeeklyTexts = (unit: ProductionLessonUnit) => {
 };
 
 describe("WEB-648 pilot lessons", () => {
+  it("every contentHash is the hash of its own document", () => {
+    // The seed skips a row whose hash is unchanged, so a wrong one would lose updates.
+    const wrong = ALL_BJT_LESSON_UNITS.filter(
+      ({ contentHash, ...document }) => contentHash !== stableContentHash(document)
+    );
+    expect(ALL_BJT_LESSON_UNITS).toHaveLength(504);
+    expect(wrong.map((unit) => unit.slug)).toEqual([]);
+  });
+
   it("only the enriched lessons change their contentHash", () => {
     const changed = ALL_BJT_LESSON_UNITS.filter(
       (unit) => startHashes[unit.slug] !== hashBeforeWeeklyTexts(unit)
