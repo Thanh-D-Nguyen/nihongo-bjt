@@ -339,6 +339,29 @@
         }
       ],
       "fingerprint": "d8e4e2ecac64a9c27e5e521358a2a54c3c4cb315bed66826c65b4dd59be180c9"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-23T20:12:30.821Z",
+      "head": "e408abe2bc385f7c20fc23cbf7a840a63098db21",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e45fb878e0f9469caae2ca7fc56e53440de22419006ef90e28ef7ce88defb8dd"
     }
   ],
   "closed": null,
