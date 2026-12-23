@@ -334,6 +334,44 @@
         }
       ],
       "fingerprint": "8b02ef72a18c81a84d69fd6abbbde12afedd07f1e7cc0ff0314f535872329ec5"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T12:32:17.170Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5bb13d419202a4dbff9b49a2baac5ea2d6ac429ca7b420dda318cc1f24d7f78d"
     }
   ],
   "closed": null,

@@ -1,0 +1,150 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-660",
+  "title": "Hide practised sentences written with entities or ruby, and close stale details",
+  "start_head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "8c12a5078d75d6dbb18e64b5408b29f174537357"
+  },
+  "spec": {
+    "problem": "Review A2 found practised sentences that stay readable with the Japanese text off.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Text off: a practised sentence written with character references or ruby is not readable in the grammar preview or dialog, its furigana included"
+      },
+      {
+        "id": "AC2",
+        "text": "Text on again: preview and dialog show exactly the same as before"
+      },
+      {
+        "id": "AC3",
+        "text": "Switching the Japanese text while a detail dialog is open leaves no dialog with the old state"
+      }
+    ],
+    "expected_behavior": "Sentences are matched on the decoded text without ruby annotations, their annotations go with them, and switching the text closes an open dialog.",
+    "observed_behavior": "With the text off, a grammar explanation that writes the sentence with character references or ruby shows it in the preview and the dialog, and a dialog left open keeps the text state it was opened with.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text hides a sentence written with character references or ruby",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > switching the text closes a detail dialog that shows the old state",
+      "expect": "to be undefined"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:28:43.739Z",
+      "head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:28:43.999Z",
+      "head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:28:44.256Z",
+      "head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:29:10.220Z",
+      "head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:32:22.370Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:29:10.043Z",
+      "head": "4be140a404691a2d495ecdf2c381b3e5cd3db2b4",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence written with character references or ruby",
+          "outcome": "FAIL",
+          "excerpt": "a decimal reference: expected '～と申しますtự giới thiệu前 まえ nói “初めまして&#1…' not to contain '初'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > switching the text closes a detail dialog that shows the old state",
+          "outcome": "FAIL",
+          "excerpt": "expected <div …(3)>…(2)</div> to be undefined",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence written with character references or ruby": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > switching the text closes a detail dialog that shows the old state": "to be undefined"
+      },
+      "fingerprint": "1a78b512f48bda1083621b2e4aeb44508b1ce6ec775c13adb64f672d18343f27"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T12:32:22.004Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence written with character references or ruby",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > switching the text closes a detail dialog that shows the old state",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c89e71b2462813207cce053e370362716261d368bab84b112dc14d60ef56296f"
+    }
+  ],
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-659 after WEB-660 began",
+      "at": "2026-12-23T12:32:06.595Z"
+    }
+  ]
+}

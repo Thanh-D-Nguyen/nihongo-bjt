@@ -4,7 +4,9 @@
   "title": "Hide practised sentences in the linked words, kanji and grammar",
   "start_head": "b085f8bf423bf6800f92fbfbacec5bce687bb465",
   "preexisting_changes": {
-    "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9"
+    "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "d78437e78e2f2faaa9e9284a0b172aaa43fe5d60",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "8c12a5078d75d6dbb18e64b5408b29f174537357"
   },
   "spec": {
     "problem": "",
@@ -77,6 +79,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T12:09:10.348Z",
       "head": "ea99775d52a54ed3bfc8cd820eff4921e66b7c48"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:32:06.071Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:32:19.164Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4"
     }
   ],
   "evidence": [
@@ -206,6 +218,29 @@
         }
       ],
       "fingerprint": "a0b71f106bfae13226569f449c4dacd9ff0da793274b87c7594a24944ee7871e"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T12:32:18.730Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6e2267c8a729c86e8fe22d08fef9b7ed0f81f3612fcc3967cb064002c954d2cc"
     }
   ],
   "closed": null,
@@ -215,6 +250,16 @@
       "path": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
       "reason": "changed only by WEB-657, WEB-656, WEB-655 after WEB-658 began",
       "at": "2026-12-23T12:12:01.851Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "changed only by WEB-659 after WEB-658 began",
+      "at": "2026-12-23T12:32:05.649Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-659 after WEB-658 began",
+      "at": "2026-12-23T12:32:06.166Z"
     }
   ]
 }

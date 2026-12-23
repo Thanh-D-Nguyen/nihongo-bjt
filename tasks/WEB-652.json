@@ -259,6 +259,24 @@
         }
       ],
       "fingerprint": "b865e59b755f7424a120a66789228e2880fb21a0ebd9d105543585cb15c59e87"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:32:15.080Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e2504c69d01c5d9ffc5d0584254c7cc9425b70f870419dfde79a9c6570be45b8"
     }
   ],
   "closed": null,

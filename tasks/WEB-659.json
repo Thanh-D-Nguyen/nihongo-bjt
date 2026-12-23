@@ -1,0 +1,202 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-659",
+  "title": "Level readings must align with every shared word of a longer key",
+  "start_head": "736514f187c96ae3b6db2e60011b640e71d8d44c",
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "18b8b9b54c98e3ffb2a2a104aa9c5c7344595ab6",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "7fbee0700bb77cf28c7a7dd082ed508e94d9dc82",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "7117ea63a025cb21a32d8fc2b02b63dd9935eb90",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "a8bd5a078709a60dc9dffde7ae4897d24b63ec1b"
+  },
+  "spec": {
+    "problem": "Review A2 found long level keys that still make a wrong reading pass.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A longer level key is an error, and is not used, when a shared word in it has an added, missing, swapped or voiced kana at any occurrence"
+      },
+      {
+        "id": "AC2",
+        "text": "株式会社 → かぶしきがいしゃ and the other valid longer keys stay accepted; voicing is accepted only for a word of the reviewed list and only after a kanji"
+      },
+      {
+        "id": "AC3",
+        "text": "A key that ends inside a run of kanji does not split that run"
+      }
+    ],
+    "expected_behavior": "Every occurrence of a shared word is read at its own place with nothing added or missing; the first kana is voiced only for a reviewed word after another kanji.",
+    "observed_behavior": "A longer level key passes when each shared kana occurs anywhere in its value: 悪化した → あっかかした, 悪化が悪化 → あっかがあか, 会議の資料 → しりょうのかいぎ and a voiced first kana without ground are accepted, and the wrong turn then passes.",
+    "rollback_plan": "Revert the WEB-659 commit. Only the validator and its test change: documents, contentHash and seeded rows are identical."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > does not let a level key split a run of kanji",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:27:39.385Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:27:39.626Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:27:39.870Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:27:55.612Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T12:28:42.488Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:32:07.323Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T12:32:19.778Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:27:55.432Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading",
+          "outcome": "FAIL",
+          "excerpt": "悪化した: expected [] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key split a run of kanji",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING', …(1) ] ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key split a run of kanji": "to deeply equal"
+      },
+      "fingerprint": "365d8e99dde6c21e56c758aef3c2e1d892ab40776765e2ac6000b01a8dc15622"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T12:28:42.273Z",
+      "head": "736514f187c96ae3b6db2e60011b640e71d8d44c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key split a run of kanji",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e09179efb9073dd42e5c9050d9e7ebe2d95b96055f109eff71ae9a68db9f3767"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T12:32:19.552Z",
+      "head": "07ef8324b21c545f0968476579a934af2d58deb4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key split a run of kanji",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4279aed321ade719c4511ec747b24dc74c8e3b8f20e030584abdf53b3389ed79"
+    }
+  ],
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-660 after WEB-659 began",
+      "at": "2026-12-23T12:32:06.982Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-660 after WEB-659 began",
+      "at": "2026-12-23T12:32:07.419Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
+      "reason": "changed only by WEB-660 after WEB-659 began",
+      "at": "2026-12-23T12:32:07.787Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "changed only by WEB-660 after WEB-659 began",
+      "at": "2026-12-23T12:32:08.105Z"
+    }
+  ]
+}
