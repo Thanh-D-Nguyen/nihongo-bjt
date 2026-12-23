@@ -1,0 +1,86 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-650",
+  "title": "Document pilot split from CI-648 and deploy status",
+  "start_head": "57c4112728537fefe22e120e702bcdae4d6b7174",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: docs record the 2026-12-23 owner decision to split WEB-648 pilot from CI-648, what shipped, and that CI-648 harness guard work remains open on its lane"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: docs record the lifecycle replay structural limitation for tasks whose code landed on main before close, without changing any gate"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOC_ONLY"
+    ],
+    "change_kind": "non_behavioral",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T02:13:06.211Z",
+      "head": "57c4112728537fefe22e120e702bcdae4d6b7174"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T02:13:06.355Z",
+      "head": "57c4112728537fefe22e120e702bcdae4d6b7174"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T02:13:14.976Z",
+      "head": "57c4112728537fefe22e120e702bcdae4d6b7174"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T02:16:32.821Z",
+      "head": "57c4112728537fefe22e120e702bcdae4d6b7174"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T02:16:32.442Z",
+      "head": "57c4112728537fefe22e120e702bcdae4d6b7174",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-son-fresh-session",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "5b65e57a5630391ebb64acb4a7e11c49bc5ad8b3f41537609e1f039c78a9ffd7",
+      "attested": true,
+      "fingerprint": "9878ed5784f1875d396fd234182396e236e37d8323ccfcf814746878bc65f9d2"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-23T02:16:32.809Z",
+    "head": "57c4112728537fefe22e120e702bcdae4d6b7174",
+    "fingerprint": "9878ed5784f1875d396fd234182396e236e37d8323ccfcf814746878bc65f9d2",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS"
+    },
+    "files": {
+      "docs/PILOT_WEB648_CI648_SPLIT_20261223.md": "49f952bb66fb6404a02a410c85adab1c59879708"
+    }
+  }
+}
