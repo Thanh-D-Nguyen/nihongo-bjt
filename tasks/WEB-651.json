@@ -69,7 +69,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -105,6 +105,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T06:43:11.936Z",
       "head": "96e26cff69501fc1e306a61f8a035ee318b031f6"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T09:53:27.164Z",
+      "head": "ba4d3036652d858c83fab9fb02f22d40c0b62591"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T09:53:34.194Z",
+      "head": "ba4d3036652d858c83fab9fb02f22d40c0b62591"
     }
   ],
   "evidence": [
@@ -321,7 +331,70 @@
         }
       ],
       "fingerprint": "f1482bc3cc95cedf974961c0e77c844dfeca5c97330435453e63e09fc12c9d70"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T09:53:26.299Z",
+      "head": "ba4d3036652d858c83fab9fb02f22d40c0b62591",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 51300716217,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "ba4d3036652d858c83fab9fb02f22d40c0b62591",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51300716217",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 158474792939,
+      "job_head_sha": "ba4d3036652d858c83fab9fb02f22d40c0b62591",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-23T09:45:53Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51300716217/job/158474792939",
+      "commit": "ba4d3036652d858c83fab9fb02f22d40c0b62591",
+      "observation_sha256": "5291a2d2b1ed484b12c219211616132ac30647ff1403b85c873ee6d73fbb1dcb",
+      "fingerprint": "f1482bc3cc95cedf974961c0e77c844dfeca5c97330435453e63e09fc12c9d70"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-23T09:53:34.176Z",
+    "head": "ba4d3036652d858c83fab9fb02f22d40c0b62591",
+    "fingerprint": "f1482bc3cc95cedf974961c0e77c844dfeca5c97330435453e63e09fc12c9d70",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "5cac51daa5afc8a2560e1a54c1b45e6a983d5558",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "40e93fb24f203df284e86f69987ac3c7f77c666a",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "0e4f6a107d27c067f7a394faa12d6aad5833a19b",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.tsx": "5922799ac666f2e0937e54ceaf77ae2dd7b74c6f",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-focus.ts": "83bd5a1846ef8c74d137b4a4b2a89b4e286b7cde",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-japanese.tsx": "01beb53bd7e0b2b664c29e5bf82fcb6dc087d984",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-memory.ts": "2656fd50581fcb0f957725b0ed67d95d56f8d842",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx": "248e7a180ecc464f0f480f361d6d38bc1d90e7e3",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.tsx": "f73a8e202dacfeb8a4a0b70427e7b8f702987ee8",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx": "280da141b7c950127f9405847a6909a7c8fc3e1d",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stage-state.ts": "8fc37ea9e6b349770ef76694352c409809819819",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "4e5e83a63870a2f4627866b9413bd6525375bda8",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "21d53d67ecfb94502ed18de10a30abdf65561d0c",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-text-switch.tsx": "6f918dcecd66178ab37284e3a8e0a76512ba7fc6",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "8826233780f3753515327f669420aa814bc18886",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "4f757e7ae9751d8cb55288589a1b67279508ac68",
+      "apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx": "d43a1419956e9046fa08298e593a6e7d5d03f6f4",
+      "apps/web/app/_components/learner-app-frame.tsx": "ca0a78b5c60a0a078580ea1d7166f3ddb80133ff",
+      "apps/web/messages/en.json": "23c8dbf0ec6414a315b2d478f46e3910502a9635",
+      "apps/web/messages/ja.json": "40c1e8a8e1e33b5e6e60b44f17bf411ce74f3bd5",
+      "apps/web/messages/vi.json": "feb9e2b69e4c9c00edacfb766f418c096fc8a1b0"
+    }
+  }
 }
