@@ -104,7 +104,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -187,38 +187,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "店頭配布について担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc phát tại cửa hàng."
+        exampleJa: "発言の前に手を上げます。",
+        exampleVi: "Tôi giơ tay trước khi phát biểu."
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "店頭配布に関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc phát tại cửa hàng."
+        exampleJa: "店長の意見を聞きたいです。",
+        exampleVi: "Tôi muốn nghe ý kiến quản lý."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "店頭配布には賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc phát tại cửa hàng nhỉ."
+        exampleJa: "私は店頭配布に賛成です。",
+        exampleVi: "Tôi ủng hộ phát tại cửa hàng."
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "店頭配布に反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc phát tại cửa hàng."
+        exampleJa: "反対の人もいます。",
+        exampleVi: "Cũng có người phản đối."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "店頭配布の費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí phát tại cửa hàng?"
+        exampleJa: "印刷費用はいくらですか。",
+        exampleVi: "Chi phí in bao nhiêu?"
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "店頭配布以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc phát tại cửa hàng."
+        exampleJa: "安い方法を探します。",
+        exampleVi: "Tôi tìm cách rẻ."
       }
     },
     grammar: {
@@ -231,7 +231,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -309,38 +309,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "新聞折り込みについて担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc kẹp báo."
+        exampleJa: "発言を記録してください。",
+        exampleVi: "Hãy ghi lại lời phát biểu."
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "新聞折り込みに関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc kẹp báo."
+        exampleJa: "意見が二つに分かれました。",
+        exampleVi: "Có hai luồng ý kiến."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "新聞折り込みには賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc kẹp báo nhỉ."
+        exampleJa: "全員が賛成しました。",
+        exampleVi: "Mọi người đều tán thành."
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "新聞折り込みに反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc kẹp báo."
+        exampleJa: "費用の点で反対です。",
+        exampleVi: "Tôi phản đối vì chi phí."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "新聞折り込みの費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí kẹp báo?"
+        exampleJa: "費用が予算を超えます。",
+        exampleVi: "Chi phí vượt ngân sách."
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "新聞折り込み以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc kẹp báo."
+        exampleJa: "別の方法はありますか。",
+        exampleVi: "Có cách khác không?"
       }
     },
     grammar: {
@@ -353,7 +353,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -436,38 +436,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "駅前配布について担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc phát trước ga."
+        exampleJa: "次は誰が発言しますか。",
+        exampleVi: "Tiếp theo ai phát biểu?"
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "駅前配布に関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc phát trước ga."
+        exampleJa: "意見を一つ出しました。",
+        exampleVi: "Tôi đã góp một ý."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "駅前配布には賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc phát trước ga nhỉ."
+        exampleJa: "賛成なら手を上げてください。",
+        exampleVi: "Đồng ý thì giơ tay nhé."
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "駅前配布に反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc phát trước ga."
+        exampleJa: "駅前での配布には反対です。",
+        exampleVi: "Tôi phản đối phát trước ga."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "駅前配布の費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí phát trước ga?"
+        exampleJa: "場所を借りる費用も必要です。",
+        exampleVi: "Cần cả chi phí thuê chỗ."
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "駅前配布以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc phát trước ga."
+        exampleJa: "雨の日の配布方法を決めます。",
+        exampleVi: "Tôi chốt cách phát ngày mưa."
       }
     },
     grammar: {
@@ -480,7 +480,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -558,38 +558,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "速達について担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc chuyển phát nhanh."
+        exampleJa: "今の発言を取り消します。",
+        exampleVi: "Tôi xin rút lời vừa nói."
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "速達に関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc chuyển phát nhanh."
+        exampleJa: "同じ意見です。",
+        exampleVi: "Tôi cùng ý kiến."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "速達には賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc chuyển phát nhanh nhỉ."
+        exampleJa: "速達には賛成できません。",
+        exampleVi: "Tôi không thể tán thành chuyển nhanh."
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "速達に反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc chuyển phát nhanh."
+        exampleJa: "反対する理由が分かりました。",
+        exampleVi: "Tôi đã hiểu lý do phản đối."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "速達の費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí chuyển phát nhanh?"
+        exampleJa: "費用は会社が払います。",
+        exampleVi: "Công ty trả chi phí."
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "速達以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc chuyển phát nhanh."
+        exampleJa: "送る方法を変えました。",
+        exampleVi: "Tôi đã đổi cách gửi."
       }
     },
     grammar: {
@@ -602,7 +602,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -685,38 +685,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "宅配便について担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc chuyển tận nhà."
+        exampleJa: "短い発言でも助かります。",
+        exampleVi: "Góp lời ngắn cũng rất hữu ích."
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "宅配便に関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc chuyển tận nhà."
+        exampleJa: "率直な意見をお願いします。",
+        exampleVi: "Xin góp ý thẳng thắn."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "宅配便には賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc chuyển tận nhà nhỉ."
+        exampleJa: "半分以上が賛成です。",
+        exampleVi: "Hơn nửa đồng ý."
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "宅配便に反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc chuyển tận nhà."
+        exampleJa: "反対意見も聞きましょう。",
+        exampleVi: "Cùng nghe cả ý kiến phản đối nhé."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "宅配便の費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí chuyển tận nhà?"
+        exampleJa: "費用を半分にできますか。",
+        exampleVi: "Giảm nửa chi phí được không?"
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "宅配便以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc chuyển tận nhà."
+        exampleJa: "この方法なら早く届きます。",
+        exampleVi: "Cách này giao nhanh."
       }
     },
     grammar: {
@@ -729,7 +729,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
@@ -807,38 +807,38 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       発言: {
         collocationJa: "発言を求める",
         collocationVi: "mời phát biểu",
-        exampleJa: "ポスティングについて担当者に発言を求めました。",
-        exampleVi: "Tôi mời người phụ trách nói về việc bỏ hòm thư."
+        exampleJa: "発言の時間は一分です。",
+        exampleVi: "Mỗi lượt phát biểu một phút."
       },
       意見: {
         collocationJa: "意見を集める",
         collocationVi: "thu ý kiến",
-        exampleJa: "ポスティングに関する意見を集めています。",
-        exampleVi: "Tôi đang lấy ý kiến về việc bỏ hòm thư."
+        exampleJa: "意見が変わりました。",
+        exampleVi: "Tôi đã đổi ý."
       },
       賛成: {
         collocationJa: "賛成が多い",
         collocationVi: "nhiều người đồng ý",
-        exampleJa: "ポスティングには賛成が多いですね。",
-        exampleVi: "Nhiều người ủng hộ việc bỏ hòm thư nhỉ."
+        exampleJa: "賛成の人は何人ですか。",
+        exampleVi: "Có mấy người đồng ý?"
       },
       反対: {
         collocationJa: "反対の理由",
         collocationVi: "lý do phản đối",
-        exampleJa: "ポスティングに反対の理由を聞かせてください。",
-        exampleVi: "Cho biết vì sao anh phản đối việc bỏ hòm thư."
+        exampleJa: "私はその案に反対しました。",
+        exampleVi: "Tôi đã phản đối đề xuất đó."
       },
       費用: {
         collocationJa: "費用を抑える",
         collocationVi: "hạn chế chi phí",
-        exampleJa: "ポスティングの費用を抑えるにはどうしますか。",
-        exampleVi: "Làm sao giảm chi phí bỏ hòm thư?"
+        exampleJa: "追加の費用はかかりません。",
+        exampleVi: "Không tốn thêm chi phí."
       },
       方法: {
         collocationJa: "別の方法",
         collocationVi: "cách khác",
-        exampleJa: "ポスティング以外の方法も考えましょう。",
-        exampleVi: "Cùng nghĩ cách khác ngoài việc bỏ hòm thư."
+        exampleJa: "二つの方法を比べます。",
+        exampleVi: "Tôi so hai cách."
       }
     },
     grammar: {
@@ -851,7 +851,7 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点ときになる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
         contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
         contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
         pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
