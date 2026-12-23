@@ -64,6 +64,14 @@ describe("pilot content validation", () => {
     );
   });
 
+  it("rejects a plausible reading when the compound has no reference", () => {
+    expect(
+      codes(
+        changeTurn({ japanese: "技術開発部長です。", reading: "ぎじゅつかいはつぶちょうです。" })
+      )
+    ).toContain("PILOT_DIALOGUE_READING");
+  });
+
   it.each(["しゃいん", "にゅうしゃいん"])(
     "rejects the truncated reading %s for 新入社員 in the J5 dialogue",
     (partial) => {
@@ -85,6 +93,8 @@ describe("pilot content validation", () => {
   });
 
   it.each([
+    ["j5", "かた", "か"],
+    ["j4", "いっかげつ", "いかつ"],
     ["j5", "えいぎょうぶ", "ぎょうぶ"],
     ["j4", "しゅにん", "にん"],
     ["j3", "かくにん", "にん"],
@@ -103,7 +113,31 @@ describe("pilot content validation", () => {
     );
   });
 
+  it("rejects every single-kana deletion across all pilot turns", () => {
+    const accepted: string[] = [];
+    let turns = 0;
+    for (const original of ALL_BJT_LESSON_UNITS) {
+      const content = original.lessonContent;
+      const lines = content.dialogue ?? [];
+      for (const [index, turn] of lines.entries()) {
+        turns++;
+        for (const { index: pos } of turn.reading.matchAll(/[ぁ-ゖァ-ヺー]/gu)) {
+          const reading = turn.reading.slice(0, pos) + turn.reading.slice(pos + 1);
+          const dialogue = lines.map((line, i) => (i === index ? { ...line, reading } : line));
+          const broken = { ...original, lessonContent: { ...content, dialogue } };
+          const issues = validatePilotContent([broken]);
+          if (!issues.some(({ code }) => code === "PILOT_DIALOGUE_READING"))
+            accepted.push(`${original.slug} dialogue[${index}] at ${pos}`);
+        }
+      }
+    }
+    expect(turns).toBe(50);
+    expect(accepted).toEqual([]);
+  });
+
   it.each([
+    ["1時間です。", "いちじかんです。", "いちじかです。"],
+    ["4 時間です。", "よじかんです。", "よじかです。"],
     ["1本です。", "いっぽんです。", "いちほんです。"],
     ["1 本です。", "いっぽんです。", "いちほんです。"],
     ["1 人です。", "ひとりです。", "いちにんです。"],

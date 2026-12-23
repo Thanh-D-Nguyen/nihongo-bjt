@@ -118,15 +118,18 @@ function spokenNumber(digits: string, counter: string): string {
       return OBJECTS[n] || base + "つ";
     case "人":
       return n === 1 ? "ひとり" : n === 2 ? "ふたり" : base.replace(/よん$/, "よ") + "にん";
-    case "時":
+    case "時間":
+    case "時": {
+      const suffix = counter === "時間" ? "じかん" : "じ";
       // Hour zero is 零時 (れいじ), the standard reading; one canonical form is checked.
-      if (n === 0) return "れいじ";
+      if (n === 0) return "れい" + suffix;
       return (
         base
           .replace(/よん$/, "よ")
           .replace(/なな$/, "しち")
-          .replace(/きゅう$/, "く") + "じ"
+          .replace(/きゅう$/, "く") + suffix
       );
+    }
     case "枚":
       return base + "まい";
     case "円":
@@ -136,10 +139,77 @@ function spokenNumber(digits: string, counter: string): string {
   }
 }
 
-// Readings for contiguous kanji runs in the five pilot scripts that aren't
-// supplied by the respective lesson's vocabulary. Keep these independent of
-// turn.reading: a dropped syllable can still leave a plausible length.
+// Supplement the lesson vocabulary independently of turn.reading. Include
+// following kana where they distinguish readings of the same kanji.
 const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+  方: "かた",
+  働: "はたら",
+  初: "はじ",
+  願: "ねが",
+  呼: "よ",
+  来: "き",
+  同: "おな",
+  前: "まえ",
+  話: "はなし",
+  話し: "はなし",
+  答: "こた",
+  一か月: "いっかげつ",
+  一つ: "ひとつ",
+  私: "わたし",
+  早: "はや",
+  慣: "な",
+  分: "わ",
+  何: "なん",
+  聞: "き",
+  継: "つ",
+  受: "う",
+  移: "うつ",
+  必: "かなら",
+  週: "しゅう",
+  行: "おこな",
+  急: "いそ",
+  件: "けん",
+  日: "ひ",
+  新: "しん",
+  新しい: "あたらしい",
+  頼: "たの",
+  担: "にな",
+  任: "まか",
+  考: "かんが",
+  進: "すす",
+  形: "かたち",
+  重: "かさ",
+  皆さん: "みなさん",
+  皆: "みんな",
+  悪: "わる",
+  固: "かた",
+  上: "うえ",
+  上が: "あが",
+  変: "か",
+  人: "ひと",
+  責: "せ",
+  表: "おもて",
+  出: "で",
+  出し: "だし",
+  通: "とお",
+  対: "たい",
+  次: "つぎ",
+  委: "ゆだ",
+  代: "か",
+  負: "お",
+  厭: "いと",
+  起: "お",
+  越: "こ",
+  隠: "かく",
+  知: "し",
+  改: "あらた",
+  図書館: "としょかん",
+  明日: "あした",
+  違: "ちが",
+  大人: "おとな",
+  会議: "かいぎ",
+  資料: "しりょう",
+  合計: "ごうけい",
   田中: "たなか",
   一度: "いちど",
   営業部: "えいぎょうぶ",
@@ -234,6 +304,10 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   悪化: "あっか"
 };
 
+// Match mixed forms first, then take each remaining kanji run as a whole.
+const mixedForms = Object.keys(PILOT_COMPOUNDS).filter((word) => KANA.test(word));
+const PILOT_WORD = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
+
 function compoundReading(word: string, vocabulary: unknown): string {
   const entry: unknown = Array.isArray(vocabulary)
     ? vocabulary.find((row) => isRecord(row) && row.japanese === word)
@@ -262,32 +336,15 @@ function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown)
         minute === "00" ? hour + "時" : hour + "時" + minute + "分"
     )
     .replace(
-      /(?<![^\sぁ-ゖァ-ヺー\p{Script=Han}「『(、。])(\d+)\s*([つ人時分枚円本年月日]|(?=$|[ぁ-ゖァ-ヺー」』)、。!?]))/gu,
+      /(?<![^\sぁ-ゖァ-ヺー\p{Script=Han}「『(、。])(\d+)\s*(時間|[つ人時分枚円本年月日]|(?=$|[ぁ-ゖァ-ヺー」』)、。!?]))/gu,
       (_, digits: string, counter: string) => spokenNumber(digits, counter)
     );
   if (/\p{N}/u.test(expanded)) return false;
-  // Anchor each known compound to its reading before removing word boundaries.
+  // Preserve unknown kanji so they cannot match a kana-only reading.
   const script = expanded
-    .replace(/[\p{Script=Han}々]{2,}/gu, (word) => compoundReading(word, vocabulary))
+    .replace(PILOT_WORD, (word) => compoundReading(word, vocabulary))
     .replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
-  const parts = script.split(/([\p{Script=Han}々]+)/u);
-  const prefix = parts[0]!;
-  if (parts.length === 1) return kana === prefix;
-  if (!kana.startsWith(prefix)) return false;
-  let offset = prefix.length;
-  for (let i = 1; i < parts.length; i += 2) {
-    // Outside the vocabulary require a mora per kanji in this run. Small
-    // combining kana (e.g. ょ in きょ) do not contribute a separate mora.
-    const minimum = Array.from(parts[i]!).length;
-    const part = parts[i + 1]!;
-    const next =
-      i + 1 === parts.length - 1 ? kana.length - part.length : kana.indexOf(part, offset + minimum);
-    if (next < offset + minimum || !kana.startsWith(part, next)) return false;
-    const run = kana.slice(offset, next).replace(/[ぁぃぅぇぉゃゅょァィゥェォャュョ]/gu, "");
-    if (!KANA.test(run) || run.length < minimum) return false;
-    offset = next + part.length;
-  }
-  return true;
+  return kana === script;
 }
 
 function hasFields(rows: unknown, fields: string[]): boolean {
