@@ -286,6 +286,41 @@
         }
       ],
       "fingerprint": "455c10277c7dcdae44b0e9853b4a14617d17a204e37978f40318cccfd364feea"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T09:34:51.936Z",
+      "head": "a0fa7e7b50dbcf16a3e75bf7a25b5ed5fec8cd9d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::the Japanese title of a pilot lesson leaves out the target sentence",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx::hides the app header, footer and tab bar padding in a pilot lesson only",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f1482bc3cc95cedf974961c0e77c844dfeca5c97330435453e63e09fc12c9d70"
     }
   ],
   "closed": null
