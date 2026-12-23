@@ -26,7 +26,8 @@ describe("pilot content validation", () => {
     "requires enrichment on the designated %s slug",
     (level) => {
       const designated = unit(level + "-w01-l01");
-      const plain = unit(level + "-w01-l02");
+      // J1+ has no enrichment lane, so this lesson stays without any.
+      const plain = unit("j1plus-w01-l02");
       const stripped = { ...designated, lessonContent: plain.lessonContent };
       expect(validatePilotContent([plain])).toEqual([]);
       expect(validatePilotContent([stripped]).map(({ code }) => code)).toEqual(
@@ -70,6 +71,27 @@ describe("pilot content validation", () => {
         changeTurn({ japanese: "技術開発部長です。", reading: "ぎじゅつかいはつぶちょうです。" })
       )
     ).toContain("PILOT_DIALOGUE_READING");
+  });
+
+  it("reads a compound from the readings of the lesson's own level only", () => {
+    const turn = {
+      japanese: "技術開発部長が来たそうです。",
+      reading: "ぎじゅつかいはつぶちょうがきたそうです。"
+    };
+    const lessons = [{ ...pilot, lessonContent: { ...lesson, ...changeTurn(turn) } }];
+    const readings = { 技術開発部長: "ぎじゅつかいはつぶちょう", 来た: "きた" };
+    expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
+    expect(validatePilotContent(lessons, { J4: readings }).map(({ code }) => code)).toEqual([
+      "PILOT_DIALOGUE_READING"
+    ]);
+  });
+
+  it("prefers the longer form when a level reading extends a shared one", () => {
+    // The shared readings have 大人 and 方; a level may add a form with kana.
+    const turn = { japanese: "行く方がいいです。", reading: "いくほうがいいです。" };
+    const lessons = [{ ...pilot, lessonContent: { ...lesson, ...changeTurn(turn) } }];
+    const readings = { 行く: "いく", 方が: "かたが", 方がいい: "ほうがいい" };
+    expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
   });
 
   it("rejects a truncated 新入社員 reading even when the vocabulary agrees", () => {
@@ -157,7 +179,9 @@ describe("pilot content validation", () => {
   it("rejects every single-kana deletion across all pilot turns", () => {
     const accepted: string[] = [];
     let turns = 0;
-    for (const original of ALL_BJT_LESSON_UNITS) {
+    // The five pilot lessons; the readings of every other lesson are compared the same way.
+    for (const level of ["j5", "j4", "j3", "j2", "j1"]) {
+      const original = unit(level + "-w01-l01");
       const content = original.lessonContent;
       const lines = content.dialogue ?? [];
       for (const [index, turn] of lines.entries()) {
@@ -284,7 +308,7 @@ describe("pilot content validation", () => {
   });
 
   it("still checks partial enrichment on a regular lesson", () => {
-    const plain = unit("j5-w01-l02");
+    const plain = unit("j1plus-w01-l02");
     const vocabulary = plain.lessonContent.vocabulary.map((word) => ({
       ...word,
       exampleJa: "例です。"

@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { ALL_BJT_LESSON_UNITS } from "./levels/index.js";
+import { PILOT_LESSONS } from "./pilot/index.js";
 import type { ProductionLessonUnit } from "./types.js";
 import { validateBjtLessons } from "./validators/index.js";
 
 // WEB-648 pilot: five w01-l01 lessons get the new lesson standard. Every other
-// lesson must stay byte-identical (same contentHash as at start_head 7ef88b42),
-// so the seed rewrites exactly five rows.
+// lesson must stay byte-identical (same contentHash as at start_head 7ef88b42)
+// until its enrichment is written, so the seed rewrites exactly the enriched rows.
 const startHashes: Record<string, string> = JSON.parse(
   readFileSync(new URL("./testdata/content-hashes-7ef88b42.json", import.meta.url), "utf8")
 );
@@ -98,12 +99,13 @@ const TARGETS: Record<string, { dialogue: string; example: string; model: string
 const KANA = /^[぀-ヿ　-〿！-～ ー・、。！？「」（）…]+$/u;
 
 describe("WEB-648 pilot lessons", () => {
-  it("only the five pilot lessons change their contentHash", () => {
+  it("only the enriched lessons change their contentHash", () => {
     const changed = ALL_BJT_LESSON_UNITS.filter(
       (unit) => startHashes[unit.slug] !== unit.contentHash
     ).map((unit) => unit.slug);
     expect(ALL_BJT_LESSON_UNITS).toHaveLength(Object.keys(startHashes).length);
-    expect(changed.sort()).toEqual([...PILOT_SLUGS].sort());
+    expect(changed.sort()).toEqual(Object.keys(PILOT_LESSONS).sort());
+    expect(changed).toEqual(expect.arrayContaining(PILOT_SLUGS));
   });
 
   it("each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn", () => {

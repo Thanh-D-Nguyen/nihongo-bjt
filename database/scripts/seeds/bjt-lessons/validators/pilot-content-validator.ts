@@ -1,4 +1,4 @@
-import { PILOT_LESSONS } from "../pilot/index.js";
+import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
 import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
@@ -143,6 +143,7 @@ function spokenNumber(digits: string, counter: string): string {
 
 // Canonical pilot readings must stay independent of both vocabulary and dialogue.
 // Include following kana where they distinguish readings of the same kanji.
+// Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts.
 const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   方: "かた",
   働: "はたら",
@@ -328,11 +329,19 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   悪化: "あっか"
 };
 
-// Match mixed forms first, then take each remaining kanji run as a whole.
-const mixedForms = Object.keys(PILOT_COMPOUNDS).filter((word) => KANA.test(word));
-const PILOT_WORD = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
+type ToKana = (script: string) => string;
 
-function hasWholeReading(source: unknown, reading: unknown): boolean {
+// Match mixed forms first (方がいい before 方が), then take each remaining kanji run as a whole.
+function kanaWith(levelReadings: Readonly<Record<string, string>> = {}): ToKana {
+  const readings = new Map(Object.entries({ ...PILOT_COMPOUNDS, ...levelReadings }));
+  const mixedForms = [...readings.keys()]
+    .filter((word) => KANA.test(word))
+    .sort((a, b) => b.length - a.length);
+  const word = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
+  return (script) => script.replace(word, (match) => readings.get(match) ?? match);
+}
+
+function hasWholeReading(source: unknown, reading: unknown, toKana: ToKana): boolean {
   if (!isJapanese(source) || typeof reading !== "string") return false;
   const kana = reading.normalize().replace(SILENT_PUNCTUATION, "");
   if (!KANA.test(kana) || /[^ぁ-ゖァ-ヺー]/u.test(kana)) return false;
@@ -351,9 +360,7 @@ function hasWholeReading(source: unknown, reading: unknown): boolean {
     );
   if (/\p{N}/u.test(expanded)) return false;
   // Keep every unresolved token so it cannot match a kana-only reading.
-  const script = expanded
-    .replace(PILOT_WORD, (word) => PILOT_COMPOUNDS[word] ?? word)
-    .replace(SILENT_PUNCTUATION, "");
+  const script = toKana(expanded).replace(SILENT_PUNCTUATION, "");
   return kana === script;
 }
 
@@ -392,7 +399,7 @@ function normalizeSpeakerLabel(value: unknown): string {
   return typeof value === "string" ? value.normalize("NFKC").trim().replace(/\s+/gu, " ") : "";
 }
 
-function checkDialogue(rows: unknown, error: ReportError) {
+function checkDialogue(rows: unknown, toKana: ToKana, error: ReportError) {
   if (!Array.isArray(rows) || rows.length < 8 || rows.length > 12)
     error("PILOT_DIALOGUE_TURNS", "Pilot dialogue must contain 8–12 turns.");
   if (!Array.isArray(rows)) return;
@@ -408,7 +415,7 @@ function checkDialogue(rows: unknown, error: ReportError) {
     const { voice, japanese, vietnamese, reading } = turn;
     const speakerJa = normalizeSpeakerLabel(turn.speakerJa);
     const speakerVi = normalizeSpeakerLabel(turn.speakerVi);
-    if (!hasWholeReading(japanese, reading))
+    if (!hasWholeReading(japanese, reading, toKana))
       error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
     if (
       !isJapanese(japanese) ||
@@ -442,8 +449,12 @@ function checkDialogue(rows: unknown, error: ReportError) {
     error("PILOT_DIALOGUE_VOICES", "Pilot dialogue needs one female and one male voice.");
 }
 
-export function validatePilotContent(units: ProductionLessonUnit[]): ValidationIssue[] {
+export function validatePilotContent(
+  units: ProductionLessonUnit[],
+  levelReadings = EXPANSION_READINGS
+): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
+  const kana = new Map<string, ToKana>();
   for (const unit of units) {
     const error: ReportError = (code, message) =>
       issues.push({
@@ -467,7 +478,12 @@ export function validatePilotContent(units: ProductionLessonUnit[]): ValidationI
       !hasFields(grammar, GRAMMAR_FIELDS)
     )
       continue;
-    checkDialogue(dialogue, error);
+    let toKana = kana.get(unit.levelCode);
+    if (!toKana) {
+      toKana = kanaWith(levelReadings[unit.levelCode]);
+      kana.set(unit.levelCode, toKana);
+    }
+    checkDialogue(dialogue, toKana, error);
     checkRows(vocabulary, "vocabulary", 6, VOCABULARY_FIELDS, "PILOT_VOCABULARY_ENRICHMENT", error);
     checkRows(grammar, "grammar", 2, GRAMMAR_FIELDS, "PILOT_GRAMMAR_ENRICHMENT", error);
     checkRows(
