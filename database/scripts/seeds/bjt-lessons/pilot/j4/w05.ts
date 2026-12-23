@@ -107,17 +107,17 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。田中が今、会社にいないことを伝えます。例：あいにく田中は外出中です。",
+        contrastJa: "あいにく田中は外出中です。／田中はこれから外出します。",
+        contrastVi: "Đang ra ngoài và sắp ra ngoài.",
+        pitfallVi: "外出中 không cho biết giờ về."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。電話をつなげるのは田中が戻った後です。例：田中が戻りましたらお電話をおつなぎします。",
+        contrastJa: "田中が戻りましたらお電話をおつなぎします。／田中に今すぐおつなぎします。",
+        contrastVi: "Đợi về mới nối máy và nối máy ngay.",
+        pitfallVi: "戻りましたら lịch sự hơn 戻ったら."
       }
     },
     productionTasks: [
@@ -225,17 +225,18 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。用紙を用意している途中で、まだ届いていません。例：白い用紙はただいま手配中です。",
+        contrastJa: "白い用紙はただいま手配中です。／白い用紙は手配済みです。",
+        contrastVi: "Đang thu xếp và đã thu xếp xong.",
+        pitfallVi: "手配中 chưa chắc đã có hàng."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。種類が分かることが次の連絡の条件です。例：紙の種類が分かりましたら改めてご連絡します。",
+        contrastJa:
+          "紙の種類が分かりましたら改めてご連絡します。／紙の種類を先にお知らせください。",
+        contrastVi: "Biết loại giấy sẽ liên hệ và nhờ báo loại giấy trước.",
+        pitfallVi: "分かりましたら đặt điều kiện cho việc gọi."
       }
     },
     productionTasks: [
@@ -343,17 +344,18 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。別の電話が続いているため、今は取り次げません。例：名札の担当者は別の電話に対応中です。",
+        contrastJa: "名札の担当者は別の電話に対応中です。／名札の担当者は電話に出られます。",
+        contrastVi: "Đang nghe máy khác và có thể nghe máy.",
+        pitfallVi: "対応中 nói về người đang xử lý."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。電話をかけるのは会議に出ている担当者です。例：会議が終わりましたら担当からお電話します。",
+        contrastJa:
+          "会議が終わりましたら担当からお電話します。／会議が終わる前に私がご説明します。",
+        contrastVi: "Phụ trách gọi sau họp và tôi giải thích trước khi họp xong.",
+        pitfallVi: "会議 đi với が trước 終わる."
       }
     },
     productionTasks: [
@@ -466,17 +468,17 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。工場から答えが来るのを待っているところです。例：はんこの納期は工場に確認中です。",
+        contrastJa: "はんこの納期は工場に確認中です。／はんこの納期はもう決まりました。",
+        contrastVi: "Đang hỏi xưởng và đã chốt hạn.",
+        pitfallVi: "確認中 chưa phải câu trả lời chính thức."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。工場の返事が先で、お客様への連絡が後です。例：工場から返事がありましたら納期をお伝えします。",
+        contrastJa: "工場から返事がありましたら納期をお伝えします。／工場には納期を伝えました。",
+        contrastVi: "Đợi xưởng trả lời rồi báo và đã báo cho xưởng.",
+        pitfallVi: "から chỉ nơi gửi phản hồi."
       }
     },
     productionTasks: [
@@ -584,17 +586,18 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。準備は始まりましたが、箱はまだ出ていません。例：ご注文の箱は発送の準備中です。",
+        contrastJa: "ご注文の箱は発送の準備中です。／ご注文の箱は発送しました。",
+        contrastVi: "Đang chuẩn bị gửi và đã gửi thùng.",
+        pitfallVi: "準備中 khác với 発送済み."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。番号を確かめた後で自分から電話をします。例：番号を確認しましたらこちらからかけ直します。",
+        contrastJa:
+          "番号を確認しましたらこちらからかけ直します。／この番号にかけ直していただけますか？",
+        contrastVi: "Bên tôi sẽ gọi lại và nhờ khách gọi lại.",
+        pitfallVi: "こちらから nêu bên chủ động gọi."
       }
     },
     productionTasks: [
@@ -707,17 +710,17 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。今どの部署が伝票を扱っているかを示します。例：その伝票は経理で処理中です。",
+        contrastJa: "その伝票は経理で処理中です。／その伝票は経理に渡しました。",
+        contrastVi: "Kế toán đang xử lý và đã giao cho kế toán.",
+        pitfallVi: "処理中 nói đến công việc đang diễn ra."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。日付は約束できなくても、決まった後の連絡は約束できます。例：納期が決まりましたらすぐにお知らせします。",
+        contrastJa: "納期が決まりましたらすぐにお知らせします。／納期を今ここで決めます。",
+        contrastVi: "Sẽ báo ngay khi chốt và quyết định tại chỗ.",
+        pitfallVi: "決まりましたら không hứa giờ cụ thể."
       }
     },
     productionTasks: [
@@ -835,17 +838,17 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～中です": {
         structureJa:
-          "動作を表す名詞＋中です。「中」は「ちゅう」と読みます。今その動作が続いているので電話に出られないと伝えます。",
-        contrastJa: "会議中です。／会議の前です。",
-        contrastVi: "Đang họp và trước cuộc họp.",
-        pitfallVi: "Nối thẳng 中 vào 会議, tránh 会議の中です。"
+          "動作を表す名詞＋中です。二度目の電話でも調査が続いていると伝えます。例：先ほどの件はまだ調査中です。",
+        contrastJa: "先ほどの件はまだ調査中です。／先ほどの件は調査が終わりました。",
+        contrastVi: "Vẫn đang kiểm tra và đã kiểm tra xong.",
+        pitfallVi: "まだ nhấn việc còn tiếp diễn."
       },
       "～たら、～ます": {
         structureJa:
-          "動詞た形＋ら、動詞ます形＋ます。電話では「戻ったら」を「戻りましたら」にするとより丁寧です。",
-        contrastJa: "戻りましたら電話します。／戻る前に電話します。",
-        contrastVi: "Gọi sau khi về và trước khi về.",
-        pitfallVi: "戻る thành 戻ったら, tránh 戻るたら。"
+          "丁寧な条件の形「～ましたら」＋連絡や対応の言葉。田中が席に着いたときにすることを約束します。例：田中が席に戻りましたらその旨を申し伝えます。",
+        contrastJa: "田中が席に戻りましたらその旨を申し伝えます。／田中にはすでに伝えました。",
+        contrastVi: "Sẽ chuyển lời khi về chỗ và đã chuyển lời.",
+        pitfallVi: "申し伝えます dùng khi chuyển lời cho người bên mình."
       }
     },
     productionTasks: [

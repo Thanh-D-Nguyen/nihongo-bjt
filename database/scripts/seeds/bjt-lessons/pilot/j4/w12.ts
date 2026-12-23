@@ -102,17 +102,17 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。数が分かるまで出荷の準備を待ちます。例：青い箱を数えてから、出荷の準備をします。",
+        contrastJa: "青い箱を数えてから、出荷の準備をします。／準備しながら箱を数えます。",
+        contrastVi: "Đếm xong mới chuẩn bị và vừa chuẩn bị vừa đếm.",
+        pitfallVi: "数えてから quy định thứ tự."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。不足が分かったときの連絡先を示します。例：箱が足りない場合は、倉庫に電話します。",
+        contrastJa: "箱が足りない場合は、倉庫に電話します。／箱が足りないので、倉庫に電話します。",
+        contrastVi: "Nếu thiếu và vì đang thiếu thùng.",
+        pitfallVi: "場合は chưa khẳng định có thiếu."
       }
     },
     productionTasks: [
@@ -219,17 +219,17 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。報告は二枚の確認が終わった後です。例：二枚の表を比べてから、数を報告します。",
+        contrastJa: "二枚の表を比べてから、数を報告します。／表を比べる前に数を報告します。",
+        contrastVi: "So xong mới báo và báo trước khi so.",
+        pitfallVi: "比べてから đặt bước so trước."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。数え直す条件を差の大きさで決めます。例：二個の差がある場合は、もう一度数えます。",
+        contrastJa: "二個の差がある場合は、もう一度数えます。／二個の差があっても発送します。",
+        contrastVi: "Nếu lệch thì đếm lại và dù lệch vẫn gửi.",
+        pitfallVi: "ある場合 chỉ tình huống có chênh lệch."
       }
     },
     productionTasks: [
@@ -351,17 +351,17 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。倉庫の答えを待って発送日を知らせます。例：倉庫に聞いてから、発送日をお答えします。",
+        contrastJa: "倉庫に聞いてから、発送日をお答えします。／発送日を答えてから倉庫に聞きます。",
+        contrastVi: "Hỏi kho rồi trả lời và làm theo thứ tự ngược lại.",
+        pitfallVi: "聞く chuyển thành 聞いて."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。今日送れないときの代わりの便を示します。例：今日の発送が難しい場合は、明日の便にします。",
+        contrastJa: "今日の発送が難しい場合は、明日の便にします。／今日の発送は難しいです。",
+        contrastVi: "Nêu phương án dự phòng và báo hôm nay khó gửi.",
+        pitfallVi: "難しい đi thẳng với 場合."
       }
     },
     productionTasks: [
@@ -478,17 +478,18 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。返事を受け取ることが連絡の条件です。例：西の倉庫から返事をもらってから、連絡します。",
+        contrastJa:
+          "西の倉庫から返事をもらってから、連絡します。／西の倉庫に連絡して返事を待ちます。",
+        contrastVi: "Nhận phản hồi rồi liên lạc và liên lạc để chờ phản hồi.",
+        pitfallVi: "もらう đổi thành もらって."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。在庫が確かになったときにできることを述べます。例：在庫が確定した場合は、すぐに出荷できます。",
+        contrastJa: "在庫が確定した場合は、すぐに出荷できます。／在庫はすでに確定しています。",
+        contrastVi: "Nếu đã chốt và hiện đã chốt tồn kho.",
+        pitfallVi: "た trước 場合 không bảo đảm việc đã xảy ra."
       }
     },
     productionTasks: [
@@ -605,17 +606,18 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。店に出る時にはメモが残っています。例：引き継ぎのメモを残してから、店に行きます。",
+        contrastJa: "引き継ぎのメモを残してから、店に行きます。／店に着いてからメモを書きます。",
+        contrastVi: "Để lời nhắn trước khi đi và tới cửa hàng mới viết.",
+        pitfallVi: "残す đổi thành 残して."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。田中さんがいないときの渡し先を決めます。例：田中さんが不在の場合は、主任に渡します。",
+        contrastJa:
+          "田中さんが不在の場合は、主任に渡します。／田中さんが不在でも戻るまで待ちます。",
+        contrastVi: "Nếu vắng thì giao người khác và dù vắng vẫn chờ.",
+        pitfallVi: "不在 là danh từ nên thêm の."
       }
     },
     productionTasks: [
@@ -732,17 +734,17 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。不足の理由が分かるまで回答を待ちます。例：不足分を調べてから、山田商事に返答します。",
+        contrastJa: "不足分を調べてから、山田商事に返答します。／山田商事に返答しながら調べます。",
+        contrastVi: "Tra phần thiếu xong mới trả lời và vừa trả lời vừa tra.",
+        pitfallVi: "調べてから yêu cầu tra xong."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。保留する注文の種類を示します。例：追加の注文の場合は、回答を保留します。",
+        contrastJa: "追加の注文の場合は、回答を保留します。／追加の注文もすぐに受けます。",
+        contrastVi: "Tạm hoãn trả lời đơn bổ sung và nhận ngay cả đơn bổ sung.",
+        pitfallVi: "注文の場合 cần の sau 注文."
       }
     },
     productionTasks: [
@@ -859,17 +861,18 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てから、～": {
         structureJa:
-          "動詞て形＋から、次の動作。先の動作が終わるまで次に進まないことを明確にします。「する」は「してから」です。",
-        contrastJa: "調べてから答えます。／答えてから調べます。",
-        contrastVi: "Kiểm rồi trả lời và trả lời rồi mới kiểm.",
-        pitfallVi: "Đặt việc cần hoàn thành trước ở ngay trước てから。"
+          "動詞て形＋から、次の動作。更新には最後のメールの情報も使います。例：最後のメールを読んでから、表を更新します。",
+        contrastJa:
+          "最後のメールを読んでから、表を更新します。／表を更新する前にメールを読みます。",
+        contrastVi: "Cùng thứ tự đọc rồi cập nhật, khác cách diễn đạt.",
+        pitfallVi: "読んでから đặt việc đọc ở đầu câu."
       },
       "～場合は": {
         structureJa:
-          "動詞普通形＋場合は、名詞＋の場合は。起こるかもしれないことを先に言い、そのときの対応を後に続けます。",
-        contrastJa: "遅れる場合は電話します。／遅れたので電話しました。",
-        contrastVi: "Dự phòng khi trễ và lý do đã gọi.",
-        pitfallVi: "Tránh nối です trực tiếp với 場合は。"
+          "動詞普通形＋場合は、名詞＋の場合は。差の原因によって直す表を決めます。例：入力ミスだった場合は、二枚とも直します。",
+        contrastJa: "入力ミスだった場合は、二枚とも直します。／入力ミスがなければ直しません。",
+        contrastVi: "Nếu là lỗi nhập thì sửa và nếu không có lỗi thì thôi.",
+        pitfallVi: "だった nối danh từ với giả định về nguyên nhân."
       }
     },
     productionTasks: [

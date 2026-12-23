@@ -102,17 +102,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "名詞＋なので。午後を選ぶ理由は朝の会議です。例：朝は会議なので、午後に伺います。",
+        contrastJa: "朝は会議なので、午後に伺います。／朝の会議の後で伺います。",
+        contrastVi: "Vì có họp nên tới chiều và tới sau buổi họp.",
+        pitfallVi: "会議 là danh từ nên dùng なので."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。訪問の時間を変える作業を相手に頼みます。例：訪問を午後に移してもらえませんか？",
+        contrastJa: "訪問を午後に移してもらえませんか？／訪問を午後に移してもいいですか？",
+        contrastVi: "Nhờ người khác đổi và xin phép tự đổi.",
+        pitfallVi: "移す có dạng 移して."
       }
     },
     productionTasks: [
@@ -224,17 +224,18 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "動詞・い形容詞の普通形＋ので。三時を希望する理由を先に伝えます。例：二時には着けないので、三時にしてください。",
+        contrastJa:
+          "二時には着けないので、三時にしてください。／二時には着けませんが、三時なら着けます。",
+        contrastVi: "Nêu lý do xin đổi và so hai khả năng.",
+        pitfallVi: "着けない diễn tả không thể tới kịp."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。三時でよいかを先方に聞くよう頼んでいます。例：三時でいいか聞いてもらえませんか？",
+        contrastJa: "三時でいいか聞いてもらえませんか？／三時でいいか私が聞きましょうか？",
+        contrastVi: "Nhờ hỏi và đề nghị tự hỏi.",
+        pitfallVi: "か đánh dấu nội dung cần hỏi."
       }
     },
     productionTasks: [
@@ -351,17 +352,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "動詞・い形容詞の普通形＋ので。忙しい時間を避けて当番を選びます。例：午前は忙しいので、午後の受付をします。",
+        contrastJa: "午前は忙しいので、午後の受付をします。／午前は忙しくても受付をします。",
+        contrastVi: "Vì bận nên trực chiều và dù bận vẫn trực.",
+        pitfallVi: "忙しい nối thẳng với ので."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。交代してほしいのは明日の朝だけです。例：明日の朝だけ代わってもらえませんか？",
+        contrastJa: "明日の朝だけ代わってもらえませんか？／明日の朝は私が代わります。",
+        contrastVi: "Xin trực thay và nhận trực thay.",
+        pitfallVi: "代わって là thay người trực."
       }
     },
     productionTasks: [
@@ -473,17 +474,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "動詞・い形容詞の普通形＋ので。出発時刻が変わったため、印刷を急ぎます。例：出発が早まったので、今のうちに印刷します。",
+        contrastJa: "出発が早まったので、今のうちに印刷します。／出発が早まる前に印刷しました。",
+        contrastVi: "Vì giờ đi đã sớm lên và trước khi đổi giờ.",
+        pitfallVi: "早まった là thay đổi đã xảy ra."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。必要な部数まで伝えて印刷を頼みます。例：案内を五部刷ってもらえませんか？",
+        contrastJa: "案内を五部刷ってもらえませんか？／案内は五部で足りますか？",
+        contrastVi: "Nhờ in năm bản và hỏi năm bản có đủ không.",
+        pitfallVi: "刷る đổi thành 刷って."
       }
     },
     productionTasks: [
@@ -595,17 +596,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "名詞＋なので。午後に決まったことが連絡の理由です。例：午後に決まったので、受付にも知らせます。",
+        contrastJa: "午後に決まったので、受付にも知らせます。／午後に決まったら受付に知らせます。",
+        contrastVi: "Đã chốt nên báo và khi chốt sẽ báo.",
+        pitfallVi: "決まったので xác nhận lịch đã chốt."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。相手を通して全員に変更を知らせます。例：新しい時間を全員に伝えてもらえませんか？",
+        contrastJa: "新しい時間を全員に伝えてもらえませんか？／新しい時間を全員に伝えましたか？",
+        contrastVi: "Nhờ thông báo và hỏi đã thông báo chưa.",
+        pitfallVi: "伝えてもらう là nhờ chuyển tin."
       }
     },
     productionTasks: [
@@ -727,17 +728,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "動詞・い形容詞の普通形＋ので。短くするのは訪問ではなく会議です。例：訪問と重なるので、会議を短くします。",
+        contrastJa: "訪問と重なるので、会議を短くします。／訪問と重なっても会議は続けます。",
+        contrastVi: "Vì trùng lịch nên rút ngắn và dù trùng vẫn họp.",
+        pitfallVi: "重なる giữ đuôi る trước ので."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。会議の開始を後にずらすよう頼みます。例：会議を一時間遅らせてもらえませんか？",
+        contrastJa: "会議を一時間遅らせてもらえませんか？／会議に一時間遅れてもいいですか？",
+        contrastVi: "Nhờ lùi cuộc họp và xin đến muộn.",
+        pitfallVi: "遅らせる là chủ động lùi giờ."
       }
     },
     productionTasks: [
@@ -849,17 +850,17 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "動詞・い形容詞の普通形＋ので。名詞・な形容詞の現在肯定は「なので」です。先に理由を添えて、次にお願いを伝えます。",
-        contrastJa: "会議なので遅れます。／会議があるので遅れます。",
-        contrastVi: "Sau danh từ dùng なので, sau động từ dùng ので。",
-        pitfallVi: "Tránh nối thẳng 会議 với ので。"
+          "動詞・い形容詞の普通形＋ので。電車を選んだ事情を先に述べます。例：車が使えないので、電車で向かいます。",
+        contrastJa: "車が使えないので、電車で向かいます。／車が使えれば車で向かいます。",
+        contrastVi: "Vì thiếu xe nên đi tàu và nếu có xe thì đi xe.",
+        pitfallVi: "使えない là không dùng được."
       },
       "～てもらえませんか": {
         structureJa:
-          "動詞て形＋もらえませんか。相手に何かをしてほしいとき、都合を聞きながら頼みます。「替える」は「替えて」です。",
-        contrastJa: "替えてもらえませんか。／替えましょうか。",
-        contrastVi: "Nhờ đổi và đề nghị đổi giúp.",
-        pitfallVi: "Không dùng 替えるもらえませんか, cần thể て。"
+          "動詞て形＋もらえませんか。迎えに来る人に場所と時刻を伝えます。例：朝九時に駅まで迎えに来てもらえませんか？",
+        contrastJa: "朝九時に駅まで迎えに来てもらえませんか？／朝九時に駅まで迎えに行きます。",
+        contrastVi: "Nhờ đến đón và hứa đi đón.",
+        pitfallVi: "来てもらう nhìn từ phía người chờ."
       }
     },
     productionTasks: [

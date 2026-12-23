@@ -103,17 +103,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "「遅れる」のて形は「遅れて」です。開店に必要な机がまだ届かないので、まず何が遅れたかを言って謝ります。例：机のお届けが遅れて申し訳ありません。",
+        contrastJa: "開店の準備を遅らせて申し訳ありません。／開店の準備が遅れています。",
+        contrastVi: "Xin lỗi vì làm chậm khâu chuẩn bị khai trương và báo việc chuẩn bị đang trễ.",
+        pitfallVi: "Bên giao làm chậm việc của khách thì dùng 遅らせて."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "「三十分以内に」は、今から三十分たつまでの間に、という意味です。店が開く時刻とは分けて、電話の約束に使います。例：三十分以内に机の配達予定をお知らせします。",
+        contrastJa: "三十分以内に折り返します。／正午までに折り返します。",
+        contrastVi: "Gọi lại trong vòng 30 phút và gọi lại chậm nhất lúc 12 giờ trưa.",
+        pitfallVi: "三十分 là khoảng thời gian, 三十日 là ngày 30 hoặc 30 ngày."
       }
     },
     productionTasks: [
@@ -221,17 +221,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "昨日からいすを待っているお客様に謝ります。「待つ」のはお客様なので、店の人は「待たせて」を丁寧にして「お待たせして」と言います。例：昨日から長い間お待たせして申し訳ありません。",
+        contrastJa: "いすの件でお待たせしました。／いすの件でお待ちしていました。",
+        contrastVi: "Đã để khách đợi và đã đợi khách về việc ghế.",
+        pitfallVi: "お待ちしていました đảo vai người chờ."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "注文番号が分かった時から数えるなら、「確認してから」のあとに時間の長さを入れます。番号の数字と分けて聞きましょう。例：番号を伺ってから五分以内に注文を調べます。",
+        contrastJa: "五分以内に注文を確認します。／注文の確認に五分ほどかかります。",
+        contrastVi: "Kiểm đơn trong vòng 5 phút và mất khoảng 5 phút để kiểm.",
+        pitfallVi: "ほど chỉ ước lượng, không ấn định hạn."
       }
     },
     productionTasks: [
@@ -344,17 +344,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "棚は店を出ましたが、今ある場所が分かりません。「分かる」の否定を「分からなくて」にすると、答えられないことを謝れます。例：棚が今どこにあるか分からなくて申し訳ありません。",
+        contrastJa: "すぐにお答えできず、申し訳ありません。／ただいま配達先を確認しております。",
+        contrastVi: "Xin lỗi vì chưa thể trả lời ngay và báo đang kiểm tra nơi giao.",
+        pitfallVi: "Chưa rõ nguyên nhân thì đừng nói 配送会社のミスで."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "「一時間以内に」の前に「電話を切ってから」を置くと、いつからの一時間かが分かります。返事をするのは店の人です。例：電話を切ってから一時間以内に、棚の件で折り返します。",
+        contrastJa: "一時間以内に配達会社に聞きます。／一時間後に配達会社に聞きます。",
+        contrastVi: "Hỏi hãng giao hàng trong vòng một giờ và một giờ nữa mới hỏi.",
+        pitfallVi: "後に không có nghĩa là chậm nhất."
       }
     },
     productionTasks: [
@@ -477,17 +477,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "看板が届く時刻と電話をする時刻を、お客様が取り違えました。「説明が足りない」を「足りなくて」に変えて、説明した側から謝ります。例：先ほどの説明が足りなくて申し訳ありません。",
+        contrastJa: "分かりにくい言い方をして申し訳ありません。／もう一度ご説明します。",
+        contrastVi: "Xin lỗi vì nói khó hiểu và đề nghị giải thích lại.",
+        pitfallVi: "Tránh お間違えになって vì nghe như đổ lỗi cho khách."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "時間のあとに「以内に」をつけたら、何をするかまで言いましょう。看板の到着を約束できないときは、「連絡する」を使います。例：一時間以内にお店に確認の電話を入れます。",
+        contrastJa: "一時間以内に看板が届きます。／一時間以内に看板の件でご連絡します。",
+        contrastVi: "Biển hiệu sẽ tới và bên bán sẽ liên lạc trong vòng một giờ.",
+        pitfallVi: "Đừng lược ご連絡します khiến khách tưởng là hạn giao."
       }
     },
     productionTasks: [
@@ -605,17 +605,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "制服を届ける約束を守れなかったときは、できなかったことを「お届けできなくて」でつなぎます。次に、受け取れる時刻を聞きます。例：昨日のうちに制服をお届けできなくて申し訳ありません。",
+        contrastJa: "制服の配達が遅れてすみません。／制服の配達が遅れて申し訳ありません。",
+        contrastVi: "Cùng xin lỗi vì giao đồng phục trễ, câu sau trang trọng hơn.",
+        pitfallVi: "Dù lỡ hẹn hôm qua, vẫn có thể xin lỗi bằng ありません."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "お客様の希望は五時から六時までです。「以内に」で返事の早さを伝えるときは、この時間帯とは別に、必要な時間の長さを言います。例：十五分以内に夕方の配達ができるかお答えします。",
+        contrastJa: "五時から一時間以内に届けます。／五時ごろに届けます。",
+        contrastVi: "Giao trong vòng một giờ tính từ 5 giờ và giao khoảng 5 giờ.",
+        pitfallVi: "五時以内に không diễn tả khoảng 5 đến 6 giờ."
       }
     },
     productionTasks: [
@@ -728,17 +728,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "時計を待つお客様は昼に出かけます。二度手間になったことを謝るなら、「手間をかける」を「お手数をおかけして」にします。例：時計の件で何度もお手数をおかけして申し訳ありません。",
+        contrastJa: "お電話をいただいて恐縮です。／お電話のお手間を取らせて申し訳ありません。",
+        contrastVi: "Cảm kích vì khách gọi và xin lỗi vì khiến khách mất công gọi.",
+        pitfallVi: "Đừng dùng 電話して nếu chính khách là người phải gọi."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "店を出る前に返事がほしいお客様には、「以内に」の起点も伝えます。今が十時半なら、一時間以内は十一時半までです。例：今から一時間以内に時計の配達状況をお伝えします。",
+        contrastJa: "十一時半までにお返事します。／十一時半にお返事します。",
+        contrastVi: "Trả lời chậm nhất lúc 11 giờ rưỡi và trả lời đúng giờ đó.",
+        pitfallVi: "Không cộng thêm một giờ từ lúc khách rời cửa hàng."
       }
     },
     productionTasks: [
@@ -861,17 +861,17 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～て申し訳ありません": {
         structureJa:
-          "動詞て形＋申し訳ありません。まず相手が困っていることを具体的に挙げて謝ります。「待たせる」は「お待たせして」と言えます。",
-        contrastJa: "お待たせして申し訳ありません。／お待ちください。",
-        contrastVi: "Xin lỗi vì để đợi và yêu cầu đợi.",
-        pitfallVi: "Người khiến khách đợi là mình, tránh 待って申し訳ありません。"
+          "昨日の問い合わせにまだ返事をしていません。「遅くなる」は「遅くなって」とつなぎます。ライトの配達と返事のどちらが遅れたかを先に言います。例：ライトについてのお返事が遅くなって申し訳ありません。",
+        contrastJa: "ご連絡が遅れて申し訳ありません。／配達が遅れて申し訳ありません。",
+        contrastVi: "Xin lỗi vì liên hệ muộn và vì giao hàng muộn.",
+        pitfallVi: "Dùng ご連絡 khi xin lỗi về cuộc gọi đã hẹn."
       },
       "～以内に": {
         structureJa:
-          "時間の長さ＋以内に＋動作。今から数える長さを示します。時計の時刻を伝えるなら「三時までに」と言います。",
-        contrastJa: "一時間以内に電話します。／一時間後に電話します。",
-        contrastVi: "Trong vòng một giờ và một giờ sau.",
-        pitfallVi: "Không dùng 三時以内に khi hẹn trước ba giờ."
+          "「十分以内に」の「十分」はここでは時間の長さで、「じゅっぷん」と読みます。返事が来ないときも、分かったことだけを先に伝えます。例：配送会社から返事がなくても、十分以内に一度ご連絡します。",
+        contrastJa: "十分以内に状況をお知らせします。／十分ごとに状況をお知らせします。",
+        contrastVi: "Báo tình hình trong vòng 10 phút và cứ 10 phút báo một lần.",
+        pitfallVi: "ごとに hứa báo nhiều lần, khác 一度."
       }
     },
     productionTasks: [

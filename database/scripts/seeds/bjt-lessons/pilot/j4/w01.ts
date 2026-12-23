@@ -87,17 +87,17 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。案内した場所を先に言うと、どんな接客をしたかが分かります。例：靴売り場でお客様を案内したことがあります。",
+        contrastJa: "靴売り場でお客様を案内したことがあります。／昨日もお客様を案内しました。",
+        contrastVi: "Từng dẫn khách khác với hôm qua cũng dẫn khách.",
+        pitfallVi: "案内する đổi thành 案内した."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。受付に立つ人が決まり、その結果を皆に伝えます。例：午後は私が受付に立つことになりました。",
+        contrastJa: "午後は私が受付に立つことになりました。／自分から受付に立つことにしました。",
+        contrastVi: "Đã được phân công và tự quyết định trực quầy.",
+        pitfallVi: "立つ giữ nguyên trước こと."
       }
     },
     productionTasks: [
@@ -204,17 +204,17 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。一度だけでも、当番の経験として話せます。例：朝の当番を一度だけしたことがあります。",
+        contrastJa: "朝の当番を一度だけしたことがあります。／今朝は私が当番でした。",
+        contrastVi: "Từng trực một lần và trực sáng nay.",
+        pitfallVi: "一度だけ giới hạn số lần."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。誰が一覧を作るか、当番の仕事を説明します。例：当番が来客の名前をまとめることになりました。",
+        contrastJa: "当番が来客の名前をまとめることになりました。／当番が名前をまとめています。",
+        contrastVi: "Đã thống nhất cách làm và đang lập danh sách.",
+        pitfallVi: "まとめる không đổi sang quá khứ."
       }
     },
     productionTasks: [
@@ -316,17 +316,18 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。以前そう読んだ経験があっても、今回の読みは本人に聞きましょう。例：この名字を「さどう」と読んだことがあります。",
+        contrastJa:
+          "この名字を「さどう」と読んだことがあります。／この名字は「さどう」と読みます。",
+        contrastVi: "Từng đọc như vậy và khẳng định cách đọc.",
+        pitfallVi: "読む có dạng 読んだ."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。読み方を確認する方法が決まりました。例：本人に読み方を聞くことになりました。",
+        contrastJa: "本人に読み方を聞くことになりました。／本人に読み方を聞きたいです。",
+        contrastVi: "Đã thống nhất hỏi và muốn hỏi đương sự.",
+        pitfallVi: "聞きたい chỉ nói mong muốn."
       }
     },
     productionTasks: [
@@ -433,17 +434,17 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。練習した相手を「二人で」と添えます。例：昼休みに二人で練習したことがあります。",
+        contrastJa: "昼休みに二人で練習したことがあります。／昼休みは毎日練習します。",
+        contrastVi: "Đã từng tập cùng nhau và tập hằng ngày.",
+        pitfallVi: "毎日 nhấn thói quen."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。発音の練習をいつするか、決まった時間を知らせます。例：休憩の後で発音を練習することになりました。",
+        contrastJa: "休憩の後で発音を練習することになりました。／休憩の後で練習できます。",
+        contrastVi: "Đã xếp lịch tập và có thể tập.",
+        pitfallVi: "できます chỉ khả năng."
       }
     },
     productionTasks: [
@@ -560,17 +561,17 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。大勢の前でも話せることを経験で伝えます。例：大勢の前で自己紹介をしたことがあります。",
+        contrastJa: "大勢の前で自己紹介をしたことがあります。／これから皆さんに自己紹介をします。",
+        contrastVi: "Từng giới thiệu và sắp giới thiệu.",
+        pitfallVi: "これから hướng về tương lai."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。最初に話す人を「私から」で示します。例：私から順にあいさつすることになりました。",
+        contrastJa: "私から順にあいさつすることになりました。／私からあいさつしましょうか？",
+        contrastVi: "Đã chốt tôi nói trước và đề nghị nói trước.",
+        pitfallVi: "私から đánh dấu người đầu tiên."
       }
     },
     productionTasks: [
@@ -687,17 +688,18 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～たことがあります": {
         structureJa:
-          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
-        contrastJa: "案内したことがあります。／案内することがあります。",
-        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
-        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+          "動詞た形＋ことがあります。取引先の方に会った経験を丁寧に述べます。例：山田商事の方に一度お会いしたことがあります。",
+        contrastJa:
+          "山田商事の方に一度お会いしたことがあります。／明日初めて山田商事の方に会います。",
+        contrastVi: "Từng gặp một lần và mai mới gặp lần đầu.",
+        pitfallVi: "お会いした là cách nói khiêm nhường."
       },
       "～ことになりました": {
         structureJa:
-          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
-        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
-        contrastVi: "Được phân công và tự quyết định.",
-        pitfallVi: "Tránh にしました khi cấp trên phân công."
+          "動詞辞書形＋ことになりました。新人に決まった役目をお客様に知らせます。例：営業部の新人が玄関でお迎えすることになりました。",
+        contrastJa: "営業部の新人が玄関でお迎えすることになりました。／玄関までお迎えに行きます。",
+        contrastVi: "Phân công nhân viên mới và báo mình đi đón.",
+        pitfallVi: "お迎えする nói về phía đón khách."
       }
     },
     productionTasks: [

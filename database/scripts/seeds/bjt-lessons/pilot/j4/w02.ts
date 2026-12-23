@@ -97,17 +97,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。二つのリストを色で区別して尋ねます。例：何色のリストを開けばいいですか？",
+        contrastJa: "何色のリストを開けばいいですか？／青いリストを開いてもいいですか？",
+        contrastVi: "Hỏi nên mở màu nào và xin phép mở bản xanh.",
+        pitfallVi: "開く thành 開けば."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。青を選ぶ理由を自分の言葉で確かめます。例：青が最新版だということですか？",
+        contrastJa: "青が最新版だということですか？／青が最新版ですか？",
+        contrastVi: "Xác nhận cách hiểu lời dặn và hỏi bản nào mới.",
+        pitfallVi: "だ nối 最新版 với という."
       }
     },
     productionTasks: [
@@ -214,17 +214,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。保存する場所が分からないので「どこに」と聞きます。例：更新した表はどこに保存すればいいですか？",
+        contrastJa: "更新した表はどこに保存すればいいですか？／ここに表を保存できますか？",
+        contrastVi: "Hỏi nơi nên lưu và khả năng lưu ở đây.",
+        pitfallVi: "する chuyển thành すれば."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。修正も必要か、見るだけで十分かを確認します。例：会議用の表は見るだけでいいということですか？",
+        contrastJa: "会議用の表は見るだけでいいということですか？／会議用の表も直しましょうか？",
+        contrastVi: "Xác nhận chỉ xem và đề nghị sửa luôn.",
+        pitfallVi: "だけ giới hạn việc cần làm."
       }
     },
     productionTasks: [
@@ -336,17 +336,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。人数が分かっていても、一人分の部数は別に聞けます。例：三人分なら何部ずつ刷ればいいですか？",
+        contrastJa: "三人分なら何部ずつ刷ればいいですか？／三部ずつ刷りましょうか？",
+        contrastVi: "Hỏi số bản mỗi người và đề xuất ba bản.",
+        pitfallVi: "刷る thành 刷れば."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。配る数を一人ずつに分けて言い直します。例：一人に一部ずつ渡すということですか？",
+        contrastJa: "一人に一部ずつ渡すということですか？／一人に二部ずつ渡しました。",
+        contrastVi: "Xác nhận mỗi người một bản và báo đã phát hai bản.",
+        pitfallVi: "ずつ chỉ số lượng cho từng người."
       }
     },
     productionTasks: [
@@ -453,17 +453,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。名前の確認が済んだので、次に見る項目を尋ねます。例：名前の次は何を確認すればいいですか？",
+        contrastJa: "名前の次は何を確認すればいいですか？／名前はもう確認しましたか？",
+        contrastVi: "Hỏi việc tiếp theo và hỏi đã kiểm tra chưa.",
+        pitfallVi: "次は chuyển sang bước sau."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。全員の分をいつまでに直すか、期限を確かめます。例：今日中に全員分を直すということですか？",
+        contrastJa: "今日中に全員分を直すということですか？／今日から全員分を直すのですか？",
+        contrastVi: "Phải sửa xong trong ngày hay bắt đầu hôm nay.",
+        pitfallVi: "今日中に khác 今日から."
       }
     },
     productionTasks: [
@@ -570,17 +570,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。送り先を人の名前で答えてほしいときの聞き方です。例：誰にリストを送ればいいですか？",
+        contrastJa: "誰にリストを送ればいいですか？／私がリストを送りましょうか？",
+        contrastVi: "Hỏi người nhận và đề nghị gửi giúp.",
+        pitfallVi: "誰に chỉ người nhận."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。ほかの人には見せないという理解で合っているか聞きます。例：担当の方にだけ見せるということですか？",
+        contrastJa: "担当の方にだけ見せるということですか？／担当の方にも見せますか？",
+        contrastVi: "Chỉ cho người phụ trách xem hay cho họ xem thêm.",
+        pitfallVi: "にだけ giới hạn đối tượng."
       }
     },
     productionTasks: [
@@ -677,17 +677,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。間違いがある場所を欄の名前で教えてもらいます。例：どの欄を書き直せばいいですか？",
+        contrastJa: "どの欄を書き直せばいいですか？／この欄は書き直しましたか？",
+        contrastVi: "Hỏi cột cần sửa và hỏi đã sửa chưa.",
+        pitfallVi: "書き直す thành 書き直せば."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。直した後のファイルの種類を確かめます。例：修正後はPDFにするということですか？",
+        contrastJa: "修正後はPDFにするということですか？／修正前のPDFですか？",
+        contrastVi: "Xác nhận định dạng sau khi sửa và hỏi về bản cũ.",
+        pitfallVi: "後 là sau khi sửa."
       }
     },
     productionTasks: [
@@ -804,17 +804,17 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ばいいですか": {
         structureJa:
-          "動詞のば形＋いいですか。選び方や手順を相手に聞きます。使う→使えば、見る→見れば、する→すれば。",
-        contrastJa: "どれを使えばいいですか。／これを使ってもいいですか。",
-        contrastVi: "Hỏi nên chọn gì và xin phép dùng.",
-        pitfallVi: "使う chuyển thành 使えば, tránh 使うば。"
+          "動詞のば形＋いいですか。見せる側が、画面の選び方を相手に聞きます。例：会議ではどの画面を見せればいいですか？",
+        contrastJa: "会議ではどの画面を見せればいいですか？／この画面が見えますか？",
+        contrastVi: "Hỏi nên cho xem gì và hỏi có nhìn thấy không.",
+        pitfallVi: "見せる thành 見せれば."
       },
       "～ということですか": {
         structureJa:
-          "普通形＋ということですか。指示を自分の言葉で確かめます。名詞なら「期限は金曜ということですか」。",
-        contrastJa: "印刷するということですか。／印刷しましょうか。",
-        contrastVi: "Xác nhận chỉ thị và đề nghị làm.",
-        pitfallVi: "Không dùng します trước ということですか。"
+          "普通形＋ということですか。紙が要らないと聞いて、印刷を省いてよいか確かめます。例：明日は印刷しないということですか？",
+        contrastJa: "明日は印刷しないということですか？／明日は印刷できないのですか？",
+        contrastVi: "Xác nhận không in và hỏi có phải không in được.",
+        pitfallVi: "しない khác できない."
       }
     },
     productionTasks: [

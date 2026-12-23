@@ -87,17 +87,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。数を入れる欄を間違えたと認めます。例：単価の欄に数量を入れてしまいました。",
+        contrastJa: "単価の欄に数量を入れてしまいました。／単価の欄に数量を入れました。",
+        contrastVi: "Nhận sơ suất và thuật lại thao tác nhập.",
+        pitfallVi: "入れてしまう nhấn kết quả không mong muốn."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "名詞＋前です。まだ出していないので直す時間があります。例：見積書はまだ提出前です。",
+        contrastJa: "見積書はまだ提出前です。／見積書はもう提出済みです。",
+        contrastVi: "Chưa nộp và đã nộp báo giá.",
+        pitfallVi: "提出前 vẫn có thể sửa."
       }
     },
     productionTasks: [
@@ -209,17 +209,18 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。古い日付に気づかなかったことを悔やんでいます。例：先月の日付を見落としてしまいました。",
+        contrastJa: "先月の日付を見落としてしまいました。／先月の日付を確かめました。",
+        contrastVi: "Lỡ bỏ sót và đã kiểm tra ngày.",
+        pitfallVi: "見落とす thành 見落として."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "動詞辞書形＋前です。メールを受け取った時と値段が変わった時を比べます。例：そのメールが届いたのは価格を変える前です。",
+        contrastJa:
+          "そのメールが届いたのは価格を変える前です。／そのメールが届いたのは価格を変えた後です。",
+        contrastVi: "Thư có trước và sau khi đổi giá.",
+        pitfallVi: "変える không chuyển sang た trước 前."
       }
     },
     productionTasks: [
@@ -321,17 +322,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。添付は済みましたが、送信を止められるかもしれません。例：古い表を添付してしまいました。",
+        contrastJa: "古い表を添付してしまいました。／古い表を添付するところでした。",
+        contrastVi: "Đã lỡ đính kèm và suýt đính kèm.",
+        pitfallVi: "ところでした chưa chắc đã làm."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "動詞辞書形＋前です。ボタンを押していないことを強調します。例：今は送信ボタンを押す前です。",
+        contrastJa: "今は送信ボタンを押す前です。／今ボタンを押したところです。",
+        contrastVi: "Chưa bấm và vừa bấm nút gửi.",
+        pitfallVi: "押す前 khác với 押した後."
       }
     },
     productionTasks: [
@@ -443,17 +444,16 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。使う月を間違えて選んだことを報告します。例：別の月の表を選んでしまいました。",
+        contrastJa: "別の月の表を選んでしまいました。／別の月の表を選び直しました。",
+        contrastVi: "Lỡ chọn nhầm tháng và đã chọn lại.",
+        pitfallVi: "選ぶ thành 選んで."
       },
       "～前です": {
-        structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+        structureJa: "名詞＋前です。本文を調べる作業は始まっていません。例：本文はまだ確認前です。",
+        contrastJa: "本文はまだ確認前です。／本文は今確認中です。",
+        contrastVi: "Chưa kiểm và đang kiểm nội dung.",
+        pitfallVi: "確認前 khác 確認中."
       }
     },
     productionTasks: [
@@ -550,17 +550,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。二度目の足し算は余計だったと伝えます。例：送料を二度足してしまいました。",
+        contrastJa: "送料を二度足してしまいました。／送料を二度確認しました。",
+        contrastVi: "Lỡ cộng hai lần và kiểm hai lần.",
+        pitfallVi: "足す thành 足して."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "名詞＋前です。修正が済んでも上司の許可はまだです。例：修正版は上司の承認前です。",
+        contrastJa: "修正版は上司の承認前です。／修正版は上司の承認を得ました。",
+        contrastVi: "Bản sửa chưa duyệt và đã được duyệt.",
+        pitfallVi: "承認前 không nói bản sửa sai."
       }
     },
     productionTasks: [
@@ -677,17 +677,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。金額が小さくなった原因を説明します。例：金額のゼロを一つ落としてしまいました。",
+        contrastJa: "金額のゼロを一つ落としてしまいました。／金額のゼロを一つ足しました。",
+        contrastVi: "Lỡ thiếu một số không và thêm một số không.",
+        pitfallVi: "落とす ở đây là bỏ sót."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "動詞辞書形＋前です。社内で見つけたのでお客様はまだ見ていません。例：まだお客様に見せる前です。",
+        contrastJa: "まだお客様に見せる前です。／もうお客様にお見せしました。",
+        contrastVi: "Chưa cho khách xem và đã cho xem.",
+        pitfallVi: "見せる前 dùng dạng từ điển."
       }
     },
     productionTasks: [
@@ -804,17 +804,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～てしまいました": {
         structureJa:
-          "動詞て形＋しまいました。意図しなかった結果や残念な気持ちを伝えます。仕事の報告では何を間違えたかを具体的に言います。",
-        contrastJa: "消しました。／消してしまいました。",
-        contrastVi: "Báo đã xóa và tiếc vì lỡ xóa.",
-        pitfallVi: "Báo cấp trên dùng てしまいました thay cho ちゃった。"
+          "動詞て形＋しまいました。直し忘れた場所を一行に絞っています。例：一行だけ前の単価を残してしまいました。",
+        contrastJa: "一行だけ前の単価を残してしまいました。／一行だけ前の単価を残しておきました。",
+        contrastVi: "Lỡ để sót và cố ý giữ lại một dòng.",
+        pitfallVi: "ておきました cho thấy có chủ ý."
       },
       "～前です": {
         structureJa:
-          "名詞＋前です。動詞なら辞書形＋前です。まだその作業をしていないので、今なら直せると伝えるときに使います。",
-        contrastJa: "送信前です。／送信済みです。",
-        contrastVi: "Chưa gửi và đã gửi.",
-        pitfallVi: "Trước 前 dùng 送る, tránh 送った。"
+          "動詞辞書形＋前です。メールを出していない今なら交換できます。例：先方にメールを出す前です。",
+        contrastJa: "先方にメールを出す前です。／先方にメールを出した後です。",
+        contrastVi: "Trước và sau khi gửi cho đối tác.",
+        pitfallVi: "出す前 vẫn kịp thay tệp."
       }
     },
     productionTasks: [

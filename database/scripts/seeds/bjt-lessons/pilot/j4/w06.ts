@@ -93,17 +93,18 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。二つのうち、開く順番を指定して頼みます。例：先に小さいファイルを開いていただけますか？",
+        contrastJa:
+          "先に小さいファイルを開いていただけますか？／先に小さいファイルを開きましょうか？",
+        contrastVi: "Nhờ mở và đề nghị mình mở trước.",
+        pitfallVi: "開く đổi thành 開いて."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。受け取ったという返事の期限を示します。例：正午までに受信のご連絡をお願いします。",
+        contrastJa: "正午までに受信のご連絡をお願いします。／正午にメールを送ります。",
+        contrastVi: "Nhờ báo đã nhận chậm nhất buổi trưa và gửi đúng trưa.",
+        pitfallVi: "正午までに cho phép trả lời sớm."
       }
     },
     productionTasks: [
@@ -216,17 +217,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。数字が正しいか、相手に見てもらいます。例：右端の合計を見ていただけますか？",
+        contrastJa: "右端の合計を見ていただけますか？／右端の合計が見えますか？",
+        contrastVi: "Nhờ kiểm tra và hỏi có thấy tổng không.",
+        pitfallVi: "見る thành 見て khi nhờ xem."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。三時には数が分かるように頼みます。例：三時までに箱の中の数を確かめてください。",
+        contrastJa: "三時までに箱の中の数を確かめてください。／三時まで箱を数えます。",
+        contrastVi: "Kiểm xong chậm nhất ba giờ và đếm đến ba giờ.",
+        pitfallVi: "までに nhấn mốc hoàn tất kiểm đếm."
       }
     },
     productionTasks: [
@@ -334,17 +335,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。ほかの色のセルはそのままにしてもらいます。例：赤いセルだけ直していただけますか？",
+        contrastJa: "赤いセルだけ直していただけますか？／赤いセルも直していただけますか？",
+        contrastVi: "Chỉ sửa ô đỏ và sửa cả ô đỏ.",
+        pitfallVi: "だけ khác も về phạm vi."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。会社を出る時を最後の期限にします。例：退社までに修正版をお送りください。",
+        contrastJa: "退社までに修正版をお送りください。／退社した後で修正版を送ります。",
+        contrastVi: "Gửi chậm nhất lúc tan làm và gửi sau khi về.",
+        pitfallVi: "退社 là mốc kết thúc công việc."
       }
     },
     productionTasks: [
@@ -457,17 +458,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。数を知っている相手に電話での回答を頼みます。例：在庫数を電話で教えていただけますか？",
+        contrastJa: "在庫数を電話で教えていただけますか？／在庫数を電話でお伝えします。",
+        contrastVi: "Nhờ báo tồn kho và mình báo cho đối phương.",
+        pitfallVi: "教えて là hành động của người nghe."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。車が来る時が返事の期限です。例：トラックが来るまでに返事が必要です。",
+        contrastJa: "トラックが来るまでに返事が必要です。／トラックが来るまで待てます。",
+        contrastVi: "Cần trả lời trước lúc xe tới và có thể đợi xe.",
+        pitfallVi: "来る dùng dạng từ điển trước までに."
       }
     },
     productionTasks: [
@@ -565,17 +566,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。読んでほしい場所を「最後の」で絞ります。例：最後のメモを読んでいただけますか？",
+        contrastJa: "最後のメモを読んでいただけますか？／最後のメモを読み上げましょうか？",
+        contrastVi: "Nhờ đọc ghi chú và đề nghị đọc to giúp.",
+        pitfallVi: "読む chuyển thành 読んで."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。会議が始まる時には調べ終わるという意味です。例：次の会議までに読み方を調べます。",
+        contrastJa: "次の会議までに読み方を調べます。／次の会議で読み方を聞きます。",
+        contrastVi: "Tra trước cuộc họp tới và hỏi trong cuộc họp.",
+        pitfallVi: "会議で nêu dịp hỏi."
       }
     },
     productionTasks: [
@@ -688,17 +689,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。今の形式では開けないので、形式を変えてほしいと頼みます。例：表を別の形式で送っていただけますか？",
+        contrastJa: "表を別の形式で送っていただけますか？／表を別の形式で送りました。",
+        contrastVi: "Nhờ gửi định dạng khác và báo đã gửi.",
+        pitfallVi: "送る đổi thành 送って."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。五時より早く確認が終わってもかまいません。例：今日の五時までに赤い欄を確認します。",
+        contrastJa: "今日の五時までに赤い欄を確認します。／今日の五時から赤い欄を確認します。",
+        contrastVi: "Kiểm tra xong chậm nhất năm giờ và bắt đầu lúc năm giờ.",
+        pitfallVi: "から đánh dấu lúc bắt đầu kiểm tra."
       }
     },
     productionTasks: [
@@ -816,17 +817,17 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ていただけますか": {
         structureJa:
-          "動詞て形＋いただけますか。相手に作業を頼む形です。「見る」は「見て」、「送る」は「送って」になります。",
-        contrastJa: "見ていただけますか。／見てもいいですか。",
-        contrastVi: "Nhờ người khác xem và xin phép tự xem.",
-        pitfallVi: "Người làm là đối phương, tránh nhầm với てもいいですか。"
+          "動詞て形＋いただけますか。どの店とどの店かを先に示して頼みます。例：二つの店の数字を比べていただけますか？",
+        contrastJa: "二つの店の数字を比べていただけますか？／二店の数字を比べています。",
+        contrastVi: "Nhờ so số liệu và đang so số liệu.",
+        pitfallVi: "比べる bỏ る rồi thêm て."
       },
       "～までに": {
         structureJa:
-          "期限を表す時刻や日付＋までに。その時刻を含みます。一回の提出や返信には「までに」、続く作業には「まで」を使います。",
-        contrastJa: "十時までに調べます。／十時まで調べます。",
-        contrastVi: "Kiểm xong chậm nhất lúc mười giờ và kiểm đến mười giờ.",
-        pitfallVi: "Đừng bỏ に khi hẹn hạn nộp."
+          "期限を表す時刻や日付＋までに。店が開く時には二店の数字がそろう予定です。例：明日の開店までに二店分の表を出します。",
+        contrastJa: "明日の開店までに二店分の表を出します。／明日の開店後に表を出します。",
+        contrastVi: "Nộp chậm nhất lúc mở cửa và nộp sau đó.",
+        pitfallVi: "二店分 là phạm vi bảng, không phải hạn."
       }
     },
     productionTasks: [

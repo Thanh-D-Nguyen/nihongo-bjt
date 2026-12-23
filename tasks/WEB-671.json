@@ -86,6 +86,10 @@
       {
         "id": "AC4",
         "text": "Every J1 lesson after the pilot has at most 22 percent Vietnamese in its pilot sections"
+      },
+      {
+        "id": "AC5",
+        "text": "Each J1 lesson in weeks 07–12 teaches both weekly patterns with its own dialogue-specific examples, explanations, contrasts and pitfalls. Preserve every dialogue and keep each expansion at or below 22% Vietnamese."
       }
     ],
     "expected_behavior": "",
@@ -106,6 +110,12 @@
       "runner": "vitest",
       "file": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
       "test": "J1 lessons > has all 84 lessons",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "test": "J1 lessons > repeats no line, example, prompt or model answer",
       "expect": "to deeply equal"
     }
   ],
@@ -158,6 +168,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T17:00:40.958Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T19:47:58.543Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T20:10:13.906Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
     }
   ],
   "evidence": [
@@ -294,6 +314,63 @@
         }
       ],
       "fingerprint": "7349af02aa674a06c7c2699684ea5591e1b77069359a0cc3f5163365f475c219"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T19:47:57.863Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 15,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j1-w01-l01' ] to deeply equal [ 'j1-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > repeats no line, example, prompt or model answer",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j1-w01-l01' ] to deeply equal [ 'j1-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > repeats no line, example, prompt or model answer": "to deeply equal"
+      },
+      "fingerprint": "7b066796eac53588637a9bc3ac6b5b03f8e8aa466c4087021b82641a19d321e1"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T20:10:13.204Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > repeats no line, example, prompt or model answer",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e2020e9d23043c1501aa87025083d9a959195257ff97b75ee33448e590b95782"
     }
   ],
   "closed": null,

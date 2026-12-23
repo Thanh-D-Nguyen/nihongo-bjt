@@ -41,11 +41,31 @@ describe("J1 lessons", () => {
   it("repeats no line, example, prompt or model answer", () => {
     const seen = new Map<string, string>();
     const repeated: string[] = [];
+    const withExamples: string[] = [];
     for (const [slug, lesson] of Object.entries(PILOT_LESSONS)) {
       if (!slug.startsWith("j1-")) continue;
+      const grammar = Object.values(lesson.grammar);
+      if (
+        grammar.length === 2 &&
+        grammar.every((note) => /例：[^。？！／]+[。？！]/.test(note.structureJa))
+      ) {
+        withExamples.push(slug);
+      }
+      // Split the examples from their explanations so a partial copy is caught too.
+      const examples = grammar
+        .flatMap(({ structureJa }) =>
+          structureJa
+            .split("例：")
+            .slice(1)
+            .flatMap((block) => block.split(/[。？！／]/))
+        )
+        .map((text) => text.trim())
+        .filter(Boolean);
       const texts = [
         ...lesson.dialogue.map((turn) => turn.japanese),
         ...Object.values(lesson.vocabulary).map((word) => word.exampleJa),
+        ...grammar.flatMap(({ structureJa, contrastJa }) => [structureJa, contrastJa]),
+        ...examples,
         ...lesson.productionTasks.flatMap((task) => [task.promptJa, task.modelJa])
       ];
       for (const text of texts) {
@@ -55,6 +75,7 @@ describe("J1 lessons", () => {
       }
     }
     expect(repeated).toEqual([]);
+    expect(withExamples.sort()).toEqual([...SLUGS].sort());
   });
 
   it("keeps the Vietnamese of every lesson after the pilot at 22% or less", () => {

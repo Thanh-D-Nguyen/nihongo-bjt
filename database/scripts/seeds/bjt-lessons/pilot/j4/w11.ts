@@ -107,17 +107,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。二重入力を防ぐための習慣を決めます。例：同じ数字は一度だけ入力するようにします。",
+        contrastJa: "同じ数字は一度だけ入力するようにします。／今日は一度だけ入力しました。",
+        contrastVi: "Sẽ tập nhập một lần và hôm nay đã nhập một lần.",
+        pitfallVi: "ようにします nêu cách làm lâu dài."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。毎日の作業を減らす案を出します。例：申請書の欄を一つ減らしたらどうですか？",
+        contrastJa: "申請書の欄を一つ減らしたらどうですか？／申請書の欄を減らしましたか？",
+        contrastVi: "Gợi ý bớt cột và hỏi đã bớt chưa.",
+        pitfallVi: "減らす thành 減らしたら."
       }
     },
     productionTasks: [
@@ -234,17 +234,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。手書きを避けることを目標にします。例：控えには手で書かないようにします。",
+        contrastJa: "控えには手で書かないようにします。／控えには手で書けません。",
+        contrastVi: "Chủ động tránh viết tay và không thể viết tay.",
+        pitfallVi: "書かない chỉ điều muốn tránh."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。二回書く代わりに自動で写す案です。例：名前を自動で写したらどうですか？",
+        contrastJa: "名前を自動で写したらどうですか？／名前を自動で写しますか？",
+        contrastVi: "Gợi ý sao tên tự động và hỏi có làm không.",
+        pitfallVi: "写したら đưa ra một phương án."
       }
     },
     productionTasks: [
@@ -356,17 +356,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。毎回同じ方法で部署を選びます。例：部署は一覧から選ぶようにします。",
+        contrastJa: "部署は一覧から選ぶようにします。／部署は一覧から選べます。",
+        contrastVi: "Đặt quy tắc chọn và nói có thể chọn.",
+        pitfallVi: "選ぶ khác 選べる về khả năng."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。似た名前を区別する工夫を勧めます。例：部署名に番号を付けたらどうですか？",
+        contrastJa: "部署名に番号を付けたらどうですか？／部署名に番号を付けてください。",
+        contrastVi: "Gợi ý thêm mã và yêu cầu thêm mã.",
+        pitfallVi: "付けたら nhẹ hơn mệnh lệnh."
       }
     },
     productionTasks: [
@@ -478,17 +478,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。試す期間に限って続ける習慣です。例：試す間は毎日メモを取るようにします。",
+        contrastJa: "試す間は毎日メモを取るようにします。／初日にメモを取りました。",
+        contrastVi: "Duy trì ghi hằng ngày và đã ghi hôm đầu.",
+        pitfallVi: "取る giữ dạng từ điển."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。広げる前に一つの部署で試す案です。例：営業部で一週間使ってみたらどうですか？",
+        contrastJa: "営業部で一週間使ってみたらどうですか？／営業部で一週間使いました。",
+        contrastVi: "Đề xuất thử một tuần và báo đã dùng.",
+        pitfallVi: "みたら thêm ý dùng thử."
       }
     },
     productionTasks: [
@@ -590,17 +590,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。速さを比べるために記録を続けます。例：毎回入力時間を計るようにします。",
+        contrastJa: "毎回入力時間を計るようにします。／入力時間を計ってみました。",
+        contrastVi: "Tập thói quen đo mỗi lần và đã thử đo.",
+        pitfallVi: "毎回 nhấn sự lặp lại."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。二つの方法を同じ条件で試すよう勧めます。例：紙とフォームで時間を比べたらどうですか？",
+        contrastJa: "紙とフォームで時間を比べたらどうですか？／紙とフォームで時間が違いますか？",
+        contrastVi: "Đề xuất so sánh và hỏi có chênh lệch không.",
+        pitfallVi: "比べる thành 比べたら."
       }
     },
     productionTasks: [
@@ -707,17 +707,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。写す作業そのものをなくしてミスを防ぎます。例：数字を別の紙に写さないようにします。",
+        contrastJa: "数字を別の紙に写さないようにします。／数字を別の紙に写しませんでした。",
+        contrastVi: "Sẽ tránh chép lại và đã không chép.",
+        pitfallVi: "写さない dùng cho biện pháp phòng lỗi."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。場所を記録すると同じミスを探しやすくなります。例：間違えた場所に印を付けたらどうですか？",
+        contrastJa: "間違えた場所に印を付けたらどうですか？／間違えた場所に印がありますか？",
+        contrastVi: "Gợi ý đánh dấu và hỏi đã có dấu chưa.",
+        pitfallVi: "間違えた bổ nghĩa cho 場所."
       }
     },
     productionTasks: [
@@ -834,17 +834,17 @@ export const J4_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ようにする": {
         structureJa:
-          "動詞辞書形・ない形＋ようにします。毎日の作業で続けたいことを伝えます。「忘れないようにします」は忘れないために努力するという意味です。",
-        contrastJa: "確認するようにします。／確認することにしました。",
-        contrastVi: "Tập thói quen kiểm và quyết định kiểm.",
-        pitfallVi: "Không dùng 確認しますようにします, cần thể từ điển."
+          "動詞辞書形・ない形＋ようにします。一度入れた数字を二人で使う方針です。例：入力したデータを二人で使うようにします。",
+        contrastJa: "入力したデータを二人で使うようにします。／二人でデータを使っています。",
+        contrastVi: "Chủ trương dùng chung và hiện đang dùng chung.",
+        pitfallVi: "使うようにする nói về cách làm."
       },
       "～たらどうですか": {
         structureJa:
-          "動詞た形＋らどうですか。相手の考えを聞きながら一つの方法を提案します。上司には「いかがでしょうか」も使えます。",
-        contrastJa: "試したらどうですか。／試したら楽でした。",
-        contrastVi: "Đề xuất thử và kể kết quả đã thử.",
-        pitfallVi: "Dù dùng た, câu đề nghị hướng tới việc chưa làm."
+          "動詞た形＋らどうですか。残す作業とやめる作業を分けて提案します。例：二回目の入力をやめたらどうですか？",
+        contrastJa: "二回目の入力をやめたらどうですか？／二回目の入力をやめますか？",
+        contrastVi: "Đề xuất bỏ lần hai và hỏi quyết định.",
+        pitfallVi: "やめたら chưa phải quyết định."
       }
     },
     productionTasks: [

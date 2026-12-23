@@ -87,17 +87,18 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。先に調べたのは送り先です。例：返信する前に宛先を調べました。",
+        contrastJa: "返信する前に宛先を調べました。／返信した後で宛先を調べました。",
+        contrastVi: "Tra địa chỉ trước và sau khi trả lời.",
+        pitfallVi: "Dù đã tra vẫn dùng 返信する."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。上司にも見せる必要があるか相談します。例：このメールは課長にも見せたほうがいいですか？",
+        contrastJa:
+          "このメールは課長にも見せたほうがいいですか？／このメールを課長に見せてもいいですか？",
+        contrastVi: "Xin lời khuyên và xin phép cho trưởng phòng xem.",
+        pitfallVi: "見せた chưa có nghĩa là đã cho xem."
       }
     },
     productionTasks: [
@@ -194,17 +195,17 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。両端を先に見ると、同じ名前に気づきやすくなります。例：表を直す前に両端の名前を比べます。",
+        contrastJa: "表を直す前に両端の名前を比べます。／表を直しながら名前を比べます。",
+        contrastVi: "So trước khi sửa và vừa sửa vừa so.",
+        pitfallVi: "両端 chỉ hai đầu bảng."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。二行のうち、どちらを残すか迷っています。例：最後の行を残したほうがいいですか？",
+        contrastJa: "最後の行を残したほうがいいですか？／最後の行を残せますか？",
+        contrastVi: "Nên giữ dòng cuối hay có thể giữ được không.",
+        pitfallVi: "残す đổi thành 残した."
       }
     },
     productionTasks: [
@@ -306,17 +307,18 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。コピーを取った後で記録を消しました。例：古い記録を消す前にコピーを取りました。",
+        contrastJa:
+          "古い記録を消す前にコピーを取りました。／古い記録を消してからコピーを探しました。",
+        contrastVi: "Sao lưu trước khi xóa và tìm bản sao sau khi xóa.",
+        pitfallVi: "消す đứng trước 前に kể cả khi đã xóa."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。削除は済み、報告が必要かを聞いています。例：削除した件も報告したほうがいいですか？",
+        contrastJa: "削除した件も報告したほうがいいですか？／削除した件は報告済みですか？",
+        contrastVi: "Hỏi nên báo và hỏi đã báo chưa.",
+        pitfallVi: "済み diễn tả việc hoàn tất."
       }
     },
     productionTasks: [
@@ -408,17 +410,17 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。番号が消えないように先に書いておきます。例：二件をまとめる前に電話番号を控えます。",
+        contrastJa: "二件をまとめる前に電話番号を控えます。／二件をまとめた後で番号を控えます。",
+        contrastVi: "Ghi số trước và sau khi gộp.",
+        pitfallVi: "まとめる ở dạng từ điển."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。電話番号のほかに何を残すか聞きます。例：メールのアドレスも残したほうがいいですか？",
+        contrastJa: "メールのアドレスも残したほうがいいですか？／アドレスも残しましょうか？",
+        contrastVi: "Xin ý kiến giữ địa chỉ và đề nghị giữ giúp.",
+        pitfallVi: "も thêm địa chỉ vào thông tin cần giữ."
       }
     },
     productionTasks: [
@@ -535,17 +537,18 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。判断する人と資料をそろえる人が違います。例：課長が判断する前に資料をそろえます。",
+        contrastJa:
+          "課長が判断する前に資料をそろえます。／課長の判断を待ってから資料をそろえます。",
+        contrastVi: "Chuẩn bị trước quyết định và đợi quyết định rồi làm.",
+        pitfallVi: "課長が là chủ thể của 判断する."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。いつまで保留するかも一緒に相談します。例：返事が来るまで保留にしたほうがいいですか？",
+        contrastJa: "返事が来るまで保留にしたほうがいいですか？／返事が来るまで保留にします。",
+        contrastVi: "Hỏi có nên tạm gác và thông báo sẽ tạm gác.",
+        pitfallVi: "保留にした đi với ほう."
       }
     },
     productionTasks: [
@@ -652,17 +655,17 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。名前だけで同じ人だと決めず、会社名を調べます。例：名前を消す前に会社名も見てください。",
+        contrastJa: "名前を消す前に会社名も見てください。／名前を消して会社名だけ残してください。",
+        contrastVi: "Xem cả tên công ty trước và chỉ giữ tên công ty.",
+        pitfallVi: "消して không diễn tả bước kiểm tra trước."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。名前が同じ二人をどう登録するかの相談です。例：同じ名前でも別々に登録したほうがいいですか？",
+        contrastJa: "同じ名前でも別々に登録したほうがいいですか？／同じ名前でも登録できますか？",
+        contrastVi: "Hỏi nên tách hai mục và hỏi hệ thống cho phép không.",
+        pitfallVi: "別々に nghĩa là riêng từng người."
       }
     },
     productionTasks: [
@@ -769,17 +772,17 @@ export const J4_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～前に": {
         structureJa:
-          "動詞辞書形＋前に。後の動作を先にします。過去の出来事でも「調べた前に」とは言いません。名詞なら「作業の前に」。",
-        contrastJa: "消す前に保存しました。／消してから保存しました。",
-        contrastVi: "Lưu trước và lưu sau khi xóa.",
-        pitfallVi: "Dù đã xóa vẫn dùng 消す trước 前に。"
+          "動詞辞書形＋前に。社内で分からないときに初めてお客様に聞きます。例：お客様に聞く前に社内の一覧を見ます。",
+        contrastJa: "お客様に聞く前に社内の一覧を見ます。／お客様に聞いてから一覧を見ます。",
+        contrastVi: "Tra nội bộ trước và sau khi hỏi khách.",
+        pitfallVi: "聞く前に đặt việc tra lên trước."
       },
       "～ほうがいいですか": {
         structureJa:
-          "動詞た形＋ほうがいいですか。二つの選択肢で迷っているとき、相手に助言を求めます。否定なら「消さないほうがいいですか」。",
-        contrastJa: "残したほうがいいですか。／残してもいいですか。",
-        contrastVi: "Hỏi nên giữ và xin phép giữ.",
-        pitfallVi: "Tránh dùng 残します ngay trước ほう。"
+          "動詞た形＋ほうがいいですか。ほかの作業より転送を先にするか尋ねます。例：先にこのメールを転送したほうがいいですか？",
+        contrastJa: "先にこのメールを転送したほうがいいですか？／このメールを転送してください。",
+        contrastVi: "Xin lời khuyên về chuyển tiếp và yêu cầu chuyển tiếp.",
+        pitfallVi: "転送した không phải lời báo đã gửi."
       }
     },
     productionTasks: [

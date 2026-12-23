@@ -49,6 +49,10 @@
       {
         "id": "AC2",
         "text": "Every J4 dialogue reading equals the kana of its script under the shared table that J1, J3 and J5 also use"
+      },
+      {
+        "id": "AC3",
+        "text": "All 83 J4 expansions teach both weekly patterns with distinct examples, explanations, contrasts and pitfalls based on their dialogues. Preserve dialogue and keep each lesson within 40–60% Vietnamese."
       }
     ],
     "expected_behavior": "59 of 59 stand verbatim and the validator reports 0 errors",
@@ -69,6 +73,12 @@
       "runner": "vitest",
       "file": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
       "test": "J4 lessons > says every target phrase as the curriculum writes it",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "test": "J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
       "expect": "to deeply equal"
     }
   ],
@@ -126,6 +136,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T17:00:52.273Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T19:48:08.745Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T20:10:16.383Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
     }
   ],
   "evidence": [
@@ -262,6 +282,63 @@
         }
       ],
       "fingerprint": "27ecb42fc4ce7e7d41e0e65203779dcf75f82abedc4493f5cebb4a9ac01b3faf"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T19:48:07.736Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 22,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j4-w01-l02: 接客をしたことがあります。', …(38) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "FAIL",
+          "excerpt": "expected [ …(840) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls": "to deeply equal"
+      },
+      "fingerprint": "091f80d5fcf67cbdc6d0779a3ba31f6ae0f11330f9c4b612fb3348ac7b35752d"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T20:10:15.363Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d8e4e2ecac64a9c27e5e521358a2a54c3c4cb315bed66826c65b4dd59be180c9"
     }
   ],
   "closed": null,

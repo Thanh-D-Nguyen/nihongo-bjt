@@ -97,17 +97,18 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。入口を選ぶのは自分の意見だと示します。例：店の入口がいいと思います。",
+        contrastJa: "店の入口がいいと思います。／店の入口に決まりました。",
+        contrastVi: "Ý kiến chọn cửa vào và quyết định đã chốt.",
+        pitfallVi: "いい đứng ngay trước と."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "な形容詞＋ですが。配りやすさを認めてから、届かない人の話をします。例：店頭なら簡単ですが、遠くの方には届きません。",
+        contrastJa:
+          "店頭なら簡単ですが、遠くの方には届きません。／店頭なら簡単なので、そこで配ります。",
+        contrastVi: "Nêu hạn chế và dùng ưu điểm làm lý do.",
+        pitfallVi: "簡単ですが bỏ な trước です."
       }
     },
     productionTasks: [
@@ -219,17 +220,17 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。遠い人にとっての便利さを自分の考えとして話します。例：遠くの方には郵送が便利だと思います。",
+        contrastJa: "遠くの方には郵送が便利だと思います。／遠くの方には郵送が便利です。",
+        contrastVi: "Nêu nhận xét cá nhân và khẳng định sự tiện lợi.",
+        pitfallVi: "便利 cần だ trước と."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。安さだけでは送る相手を増やせないと伝えます。例：メールは安いですが、宛先が足りません。",
+        contrastJa: "メールは安いですが、宛先が足りません。／メールは安くて速いです。",
+        contrastVi: "Chi phí thấp nhưng thiếu địa chỉ và vừa rẻ vừa nhanh.",
+        pitfallVi: "安い giữ い khi thêm ですが."
       }
     },
     productionTasks: [
@@ -336,17 +337,17 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。明日に間に合わせる方法を提案します。例：明日のセールには速達が必要だと思います。",
+        contrastJa: "明日のセールには速達が必要だと思います。／明日のセールには速達が必要ですか？",
+        contrastVi: "Cho rằng cần gửi nhanh và hỏi có cần không.",
+        pitfallVi: "必要だ mới nối được với と思います."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。早く届ける利点と追加の費用を並べます。例：速達は便利ですが、料金が高くなります。",
+        contrastJa: "速達は便利ですが、料金が高くなります。／速達は便利ですから、よく使います。",
+        contrastVi: "Nêu phí cao dù tiện và lý do hay dùng.",
+        pitfallVi: "が nối hai mặt của dịch vụ."
       }
     },
     productionTasks: [
@@ -463,17 +464,17 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。雨のときに安全な場所を選んでいます。例：雨なら駅の中が安全だと思います。",
+        contrastJa: "雨なら駅の中が安全だと思います。／駅の中なら雨にぬれません。",
+        contrastVi: "Đánh giá an toàn và nêu việc tránh mưa.",
+        pitfallVi: "安全 là tính từ đuôi な."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。人の多さと雨を避ける場所の有無を比べます。例：駅前は人が多いですが、屋根がありません。",
+        contrastJa: "駅前は人が多いですが、屋根がありません。／駅前は人が多いので、よく配れます。",
+        contrastVi: "Đông nhưng thiếu mái và nhờ đông mà phát được nhiều.",
+        pitfallVi: "多いですが không thêm だ."
       }
     },
     productionTasks: [
@@ -580,17 +581,18 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。二店で印刷することを条件に、間に合うと予想します。例：二店に分ければ今日中に間に合うと思います。",
+        contrastJa: "二店に分ければ今日中に間に合うと思います。／今日中には間に合いません。",
+        contrastVi: "Dự đoán kịp nếu chia và khẳng định không kịp.",
+        pitfallVi: "間に合う là động từ nên không thêm だ."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "い形容詞＋のですが。印刷が早くても受け取りに手間がかかると伝えます。例：分けると早いのですが、受け取りが二回になります。",
+        contrastJa:
+          "分けると早いのですが、受け取りが二回になります。／分けると受け取りも楽になります。",
+        contrastVi: "Nhanh nhưng phải nhận hai lần và nhận cũng dễ hơn.",
+        pitfallVi: "早い nói về thời gian hoàn thành."
       }
     },
     productionTasks: [
@@ -707,17 +709,17 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。送る人数から費用を予想しています。例：全員に送ると高くつくと思います。",
+        contrastJa: "全員に送ると高くつくと思います。／全員に送るといくらですか？",
+        contrastVi: "Dự đoán tốn kém và hỏi giá cụ thể.",
+        pitfallVi: "高くつく nghĩa là tốn tiền."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。相手の案を認めた後で、予算の話に移ります。例：いい案ですが、予算を確認しましょう。",
+        contrastJa: "いい案ですが、予算を確認しましょう。／いい案ですから、すぐ始めましょう。",
+        contrastVi: "Ý hay nhưng cần kiểm tra và vì hay nên làm ngay.",
+        pitfallVi: "案 là danh từ đi trực tiếp với ですが."
       }
     },
     productionTasks: [
@@ -829,17 +831,17 @@ export const J4_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～と思います": {
         structureJa:
-          "普通形＋と思います。名詞とな形容詞の現在肯定には「だ」が必要です。い形容詞には「だ」を付けません。",
-        contrastJa: "便利だと思います。／安いと思います。",
-        contrastVi: "便利 cần だ, 安い nối trực tiếp.",
-        pitfallVi: "Tránh 便利ですと思います khi nêu ý kiến."
+          "普通形＋と思います。会議で一つに絞らず、二つ残すよう提案します。例：配り方を二つ用意したほうがいいと思います。",
+        contrastJa: "配り方を二つ用意したほうがいいと思います。／配り方を二つ用意しました。",
+        contrastVi: "Khuyên chuẩn bị hai cách và báo đã chuẩn bị.",
+        pitfallVi: "たほうがいい diễn tả đề xuất."
       },
       "～ですが": {
         structureJa:
-          "名詞・な形容詞＋ですが、い形容詞＋です＋が。良い点と気になる点を一つずつ述べます。後ろに一番伝えたいことを置きます。",
-        contrastJa: "安いですが、遅いです。／遅いですが、安いです。",
-        contrastVi: "Nhấn vào chậm và nhấn vào rẻ.",
-        pitfallVi: "が nối hai vế, tránh thêm でも ngay sau が。"
+          "名詞・な形容詞＋ですが、い形容詞＋です＋が。お金がかからなくても人が必要な点に注意を向けます。例：店頭配布は無料ですが、人手が要ります。",
+        contrastJa: "店頭配布は無料ですが、人手が要ります。／店頭配布は無料で手軽です。",
+        contrastVi: "Miễn phí nhưng cần người và miễn phí lại đơn giản.",
+        pitfallVi: "無料ですが dẫn vào một hạn chế."
       }
     },
     productionTasks: [

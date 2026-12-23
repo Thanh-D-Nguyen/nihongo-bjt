@@ -87,17 +87,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "入力作業は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。昨日の速さを基準に、今日の変化を話します。例：名前の入力は昨日より速くなりました。",
+        contrastJa: "名前の入力は昨日より速くなりました。／昨日と同じ速さです。",
+        contrastVi: "Nhanh hơn và nhanh bằng hôm qua.",
+        pitfallVi: "昨日 là mốc so sánh."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。今の速さから、残りがいつ終わるかを考えます。例：残りの三割も昼までに入力できそうです。",
+        contrastJa: "残りの三割も昼までに入力できそうです。／三割の入力が終わりました。",
+        contrastVi: "Dự đoán kịp và báo đã xong ba phần mười.",
+        pitfallVi: "でき bỏ ます trước そう."
       }
     },
     productionTasks: [
@@ -189,17 +189,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "住所の確認は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。遅れの大きさを「少し」で表します。例：作業は予定より少し遅れています。",
+        contrastJa: "作業は予定より少し遅れています。／作業は予定どおりです。",
+        contrastVi: "Chậm một chút và đúng tiến độ.",
+        pitfallVi: "少し nêu mức chênh lệch."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。今の進み方を見て、印刷できる時刻を予想します。例：この調子なら四時には印刷できそうです。",
+        contrastJa: "この調子なら四時には印刷できそうです。／四時に印刷するそうです。",
+        contrastVi: "Có vẻ in kịp và nghe nói sẽ in.",
+        pitfallVi: "するそうです là lời nghe được."
       }
     },
     productionTasks: [
@@ -316,17 +316,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "伝票整理は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。読みにくいのは「のほうが」が付いた数字です。例：七より一のほうが読みにくいです。",
+        contrastJa: "七より一のほうが読みにくいです。／一も七も読みにくいです。",
+        contrastVi: "Số một khó đọc hơn và cả hai đều khó đọc.",
+        pitfallVi: "一のほうが chỉ số khó đọc hơn."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。電話で聞けば解決できると見ています。例：電話なら番地がすぐ分かりそうです。",
+        contrastJa: "電話なら番地がすぐ分かりそうです。／電話で番地が分かりました。",
+        contrastVi: "Có vẻ sẽ biết ngay và đã biết số nhà.",
+        pitfallVi: "分かりそう chưa xác nhận kết quả."
       }
     },
     productionTasks: [
@@ -423,17 +423,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "集計は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。前のページを基準に、残りの長さを伝えます。例：最後のページは前のページより短いです。",
+        contrastJa: "最後のページは前のページより短いです。／最後の二ページは同じ長さです。",
+        contrastVi: "Trang cuối ngắn hơn và hai trang dài bằng nhau.",
+        pitfallVi: "前のページ là trang liền trước."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。入力だけでなく、確認の時間も考えた予想です。例：確認まで入れると夕方になりそうです。",
+        contrastJa: "確認まで入れると夕方になりそうです。／夕方まで確認します。",
+        contrastVi: "Có lẽ đến chiều mới xong và kiểm tra đến chiều.",
+        pitfallVi: "なりそう dự đoán thời điểm."
       }
     },
     productionTasks: [
@@ -530,17 +530,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "名簿作成は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。ふだんの報告時刻と今日の時刻を比べます。例：今日はいつもより早く進捗を知らせます。",
+        contrastJa: "今日はいつもより早く進捗を知らせます。／今日もいつもの時間に知らせます。",
+        contrastVi: "Báo sớm hơn thường lệ và báo đúng giờ quen thuộc.",
+        pitfallVi: "いつもより dùng khi so với thường lệ."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。会議までの時間を見て、報告できるかを伝えます。例：会議の前に一度報告できそうです。",
+        contrastJa: "会議の前に一度報告できそうです。／会議の前に必ず報告します。",
+        contrastVi: "Có lẽ kịp báo và cam kết chắc chắn.",
+        pitfallVi: "必ず mạnh hơn dự đoán."
       }
     },
     productionTasks: [
@@ -652,17 +652,17 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "検品は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。十件は今日と昨日の差です。例：午前は昨日より十件多く入力しました。",
+        contrastJa: "午前は昨日より十件多く入力しました。／午前は全部で十件入力しました。",
+        contrastVi: "Nhiều hơn mười mục và tổng cộng mười mục.",
+        pitfallVi: "十件多く là phần tăng thêm."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。午後の作業で予定に追いつけると考えています。例：午後には遅れを取り戻せそうです。",
+        contrastJa: "午後には遅れを取り戻せそうです。／午後に遅れを取り戻したいです。",
+        contrastVi: "Có vẻ bù kịp và mong muốn bù kịp.",
+        pitfallVi: "取り戻せ là dạng khả năng bỏ ます."
       }
     },
     productionTasks: [
@@ -779,17 +779,18 @@ export const J4_W03: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～より": {
         structureJa:
-          "比較の基準となる名詞＋より。差を表す時間はその後に置きます。「予定より十分早い」なら予定が基準です。",
-        contrastJa: "データ移行は昨日より早く進みました。／昨日のほうが今日より早く進みました。",
-        contrastVi: "Đổi vị trí sẽ đổi mốc so sánh.",
-        pitfallVi: "Mốc đứng trước より, tránh dịch xuôi từ “hơn”."
+          "比較の基準となる名詞＋より。一時間は電話にかかった時間の合計ではありません。例：電話の確認に予想より一時間長くかかりました。",
+        contrastJa:
+          "電話の確認に予想より一時間長くかかりました。／電話の確認に一時間かかりました。",
+        contrastVi: "Lâu hơn dự kiến một giờ và mất đúng một giờ.",
+        pitfallVi: "予想より lấy dự kiến làm chuẩn."
       },
       "～そうです": {
         structureJa:
-          "動詞ます形からますを取って＋そうです。今見えている様子から、この後どうなるかを予想します。",
-        contrastJa: "終わりそうです。／終わるそうです。",
-        contrastVi: "Có vẻ sắp xong và nghe nói sẽ xong.",
-        pitfallVi: "Dự đoán dùng 終わりそう, tránh 終わるそう。"
+          "動詞ます形からますを取って＋そうです。待っている人に渡せる見込みを話します。例：田中さんに今日中に渡せそうです。",
+        contrastJa: "田中さんに今日中に渡せそうです。／田中さんに今日中に渡す予定です。",
+        contrastVi: "Có vẻ giao kịp và dự định giao trong ngày.",
+        pitfallVi: "渡せそう nói về khả năng giao."
       }
     },
     productionTasks: [
