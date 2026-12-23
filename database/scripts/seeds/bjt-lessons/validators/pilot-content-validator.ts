@@ -141,8 +141,8 @@ function spokenNumber(digits: string, counter: string): string {
   }
 }
 
-// Supplement the lesson vocabulary independently of turn.reading. Include
-// following kana where they distinguish readings of the same kanji.
+// Canonical pilot readings must stay independent of both vocabulary and dialogue.
+// Include following kana where they distinguish readings of the same kanji.
 const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   方: "かた",
   働: "はたら",
@@ -212,10 +212,16 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   会議: "かいぎ",
   資料: "しりょう",
   合計: "ごうけい",
+  新入社員: "しんにゅうしゃいん",
+  部署: "ぶしょ",
+  名前: "なまえ",
   田中: "たなか",
   一度: "いちど",
   営業部: "えいぎょうぶ",
   主任: "しゅにん",
+  配属: "はいぞく",
+  経験: "けいけん",
+  指導: "しどう",
   今日: "きょう",
   佐藤: "さとう",
   会社: "かいしゃ",
@@ -236,10 +242,14 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   本件: "ほんけん",
   担当: "たんとう",
   経理部: "けいりぶ",
+  異動: "いどう",
+  前任者: "ぜんにんしゃ",
   先週引: "せんしゅうひ",
   大阪支社: "おおさかししゃ",
   連絡: "れんらく",
   確認: "かくにん",
+  協力会社: "きょうりょくがいしゃ",
+  窓口: "まどぐち",
   仕様: "しよう",
   変更: "へんこう",
   相談: "そうだん",
@@ -250,16 +260,21 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   部長: "ぶちょう",
   本日: "ほんじつ",
   時間: "じかん",
+  推進体制: "すいしんたいせい",
   説明: "せつめい",
   今回: "こんかい",
+  部門横断: "ぶもんおうだん",
   案件: "あんけん",
   役割: "やくわり",
   全体: "ぜんたい",
+  調整役: "ちょうせいやく",
   各部門: "かくぶもん",
   進捗: "しんちょく",
   一元的: "いちげんてき",
   管理: "かんり",
   技術面: "ぎじゅつめん",
+  意思決定: "いしけってい",
+  権限: "けんげん",
   部門: "ぶもん",
   開発部: "かいはつぶ",
   安心: "あんしん",
@@ -270,6 +285,7 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   責任者: "せきにんしゃ",
   合意: "ごうい",
   想定: "そうてい",
+  責任範囲: "せきにんはんい",
   部分: "ぶぶん",
   文書: "ぶんしょ",
   明確: "めいかく",
@@ -284,10 +300,15 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   報告: "ほうこく",
   雰囲気: "ふんいき",
   職場: "しょくば",
+  萎縮: "いしゅく",
   問題: "もんだい",
+  心理的安全性: "しんりてきあんぜんせい",
   確保: "かくほ",
   現場: "げんば",
+  異論: "いろん",
   方針: "ほうしん",
+  建設的: "けんせつてき",
+  権限委譲: "けんげんいじょう",
   言葉: "ことば",
   日々: "ひび",
   業務: "ぎょうむ",
@@ -296,6 +317,7 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   決裁権限: "けっさいけんげん",
   委譲: "いじょう",
   結果: "けっか",
+  説明責任: "せつめいせきにん",
   部下: "ぶか",
   失敗: "しっぱい",
   場合: "ばあい",
@@ -310,20 +332,7 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
 const mixedForms = Object.keys(PILOT_COMPOUNDS).filter((word) => KANA.test(word));
 const PILOT_WORD = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
 
-function compoundReading(word: string, vocabulary: unknown): string {
-  const entry: unknown = Array.isArray(vocabulary)
-    ? vocabulary.find((row) => isRecord(row) && row.japanese === word)
-    : undefined;
-  if (
-    isRecord(entry) &&
-    typeof entry.reading === "string" &&
-    /^[ぁ-ゖァ-ヺー]+$/u.test(entry.reading)
-  )
-    return entry.reading;
-  return PILOT_COMPOUNDS[word] ?? word;
-}
-
-function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown): boolean {
+function hasWholeReading(source: unknown, reading: unknown): boolean {
   if (!isJapanese(source) || typeof reading !== "string") return false;
   const kana = reading.normalize().replace(SILENT_PUNCTUATION, "");
   if (!KANA.test(kana) || /[^ぁ-ゖァ-ヺー]/u.test(kana)) return false;
@@ -343,7 +352,7 @@ function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown)
   if (/\p{N}/u.test(expanded)) return false;
   // Keep every unresolved token so it cannot match a kana-only reading.
   const script = expanded
-    .replace(PILOT_WORD, (word) => compoundReading(word, vocabulary))
+    .replace(PILOT_WORD, (word) => PILOT_COMPOUNDS[word] ?? word)
     .replace(SILENT_PUNCTUATION, "");
   return kana === script;
 }
@@ -379,7 +388,11 @@ function checkRows(
   }
 }
 
-function checkDialogue(rows: unknown, vocabulary: unknown, error: ReportError) {
+function normalizeSpeakerLabel(value: unknown): string {
+  return typeof value === "string" ? value.normalize("NFKC").trim().replace(/\s+/gu, " ") : "";
+}
+
+function checkDialogue(rows: unknown, error: ReportError) {
   if (!Array.isArray(rows) || rows.length < 8 || rows.length > 12)
     error("PILOT_DIALOGUE_TURNS", "Pilot dialogue must contain 8–12 turns.");
   if (!Array.isArray(rows)) return;
@@ -392,8 +405,10 @@ function checkDialogue(rows: unknown, vocabulary: unknown, error: ReportError) {
       error("PILOT_DIALOGUE_TEXT", `${where} must be an object.`);
       continue;
     }
-    const { speakerJa, speakerVi, voice, japanese, vietnamese, reading } = turn;
-    if (!hasWholeReading(japanese, reading, vocabulary))
+    const { voice, japanese, vietnamese, reading } = turn;
+    const speakerJa = normalizeSpeakerLabel(turn.speakerJa);
+    const speakerVi = normalizeSpeakerLabel(turn.speakerVi);
+    if (!hasWholeReading(japanese, reading))
       error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
     if (
       !isJapanese(japanese) ||
@@ -452,7 +467,7 @@ export function validatePilotContent(units: ProductionLessonUnit[]): ValidationI
       !hasFields(grammar, GRAMMAR_FIELDS)
     )
       continue;
-    checkDialogue(dialogue, vocabulary, error);
+    checkDialogue(dialogue, error);
     checkRows(vocabulary, "vocabulary", 6, VOCABULARY_FIELDS, "PILOT_VOCABULARY_ENRICHMENT", error);
     checkRows(grammar, "grammar", 2, GRAMMAR_FIELDS, "PILOT_GRAMMAR_ENRICHMENT", error);
     checkRows(

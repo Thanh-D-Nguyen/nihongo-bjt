@@ -72,6 +72,30 @@ describe("pilot content validation", () => {
     ).toContain("PILOT_DIALOGUE_READING");
   });
 
+  it("rejects a truncated 新入社員 reading even when the vocabulary agrees", () => {
+    const vocabulary = lesson.vocabulary.map((word) =>
+      word.japanese === "新入社員" ? { ...word, reading: "しゃいん" } : word
+    );
+    expect(vocabulary).toContainEqual(
+      expect.objectContaining({ japanese: "新入社員", reading: "しゃいん" })
+    );
+    const reading = dialogue[1]!.reading.replace("しんにゅうしゃいん", "しゃいん");
+    expect(codes({ vocabulary, ...changeTurn({ reading }, 1) })).toContain(
+      "PILOT_DIALOGUE_READING"
+    );
+  });
+
+  it("rejects an unknown compound even when the vocabulary supplies its reading", () => {
+    const word = {
+      ...lesson.vocabulary[0],
+      japanese: "技術開発部長",
+      reading: "ぎじゅつかいはつぶちょう"
+    };
+    const vocabulary = [word, ...lesson.vocabulary.slice(1)];
+    const turn = { japanese: word.japanese + "です。", reading: word.reading + "です。" };
+    expect(codes({ vocabulary, ...changeTurn(turn) })).toContain("PILOT_DIALOGUE_READING");
+  });
+
   it.each([
     ["会議はZoomです。", "かいぎはです。"],
     ["会議はZoomです。", "かいぎはずーむです。"],
@@ -319,6 +343,36 @@ describe("pilot content validation", () => {
     expect(
       codes({ dialogue: dialogue.map((turn) => ({ ...turn, speakerVi: "Nhân viên" })) })
     ).toContain("PILOT_DIALOGUE_SPEAKERS");
+  });
+
+  it("rejects a second speaker distinguished only by trailing spaces in both labels", () => {
+    const female = dialogue.find((turn) => turn.voice === "female")!;
+    const turns = dialogue.map((turn) =>
+      turn.voice === "male"
+        ? { ...turn, speakerJa: female.speakerJa + " ", speakerVi: female.speakerVi + " " }
+        : turn
+    );
+    expect(codes({ dialogue: turns })).toContain("PILOT_DIALOGUE_SPEAKERS");
+  });
+
+  it("requires distinct Vietnamese labels after normalization", () => {
+    const turns = dialogue.map((turn) => ({
+      ...turn,
+      speakerVi: turn.voice === "male" ? "Ｎhân　　viên" : "Nhân viên"
+    }));
+    expect(codes({ dialogue: turns })).toContain("PILOT_DIALOGUE_SPEAKERS");
+  });
+
+  it("recognizes a returning speaker across width and whitespace variants", () => {
+    const turns = dialogue.map((turn, index) => {
+      if (turn.voice !== "female") return turn;
+      return index === 0
+        ? { ...turn, speakerJa: " スタッフ　 Ａ ", speakerVi: " Ｎhân\t  viên " }
+        : { ...turn, speakerJa: "スタッフ A", speakerVi: "Nhân viên" };
+    });
+    expect(
+      validatePilotContent([{ ...pilot, lessonContent: { ...lesson, dialogue: turns } }])
+    ).toEqual([]);
   });
 
   it("rejects a returning speaker changing voice", () => {
