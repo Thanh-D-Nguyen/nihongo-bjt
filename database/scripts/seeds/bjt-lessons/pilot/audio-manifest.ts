@@ -59,6 +59,7 @@ export function audioManifest(lessons: Readonly<Record<string, PilotLesson>>) {
       const duplicate = seen.has(clip);
       seen.add(clip);
       const level = slug.split("-")[0]!.toUpperCase();
+      // Count Unicode code points so a surrogate pair costs one character.
       return { slug, level, turnIndex, voice, japanese, chars: [...japanese].length, duplicate };
     })
   );
