@@ -5,16 +5,16 @@
   "start_head": "97f46d05cac27cf2913b6baec53f89f8715c3686",
   "preexisting_changes": {},
   "spec": {
-    "problem": "",
+    "problem": "Only the first J3 unit had a pilot dialogue and enrichment.",
     "acceptance": [
       {
         "id": "AC1",
         "text": "84 complete J3 lessons with accurate readings, unique dialogue and examples, new lessons aim for 25–32% Vietnamese"
       }
     ],
-    "expected_behavior": "",
-    "observed_behavior": "",
-    "rollback_plan": ""
+    "expected_behavior": "84 J3 lessons with ten alternating turns and complete enrichment. Coordinator specifies a 35% Vietnamese mean ceiling and 45% individual ceiling, with 32% as the editorial aim.",
+    "observed_behavior": "The baseline contained only j3-w01-l01.",
+    "rollback_plan": "Revert the WEB-673 weekly content and dictionary commits together in reverse order, retaining the original pilot. Validate all 504 units again. No migration or seed ran."
   },
   "classification": {
     "classes": [
@@ -36,7 +36,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "REVIEW_REQUIRED",
   "history": [
     {
       "state": "CREATED",
@@ -57,6 +57,11 @@
       "state": "VALID_RED",
       "at": "2026-12-23T15:12:38.426Z",
       "head": "97f46d05cac27cf2913b6baec53f89f8715c3686"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:07:01.622Z",
+      "head": "f96447d51fa960ae41c453ae9f62484f8e92b14a"
     }
   ],
   "evidence": [
@@ -85,6 +90,24 @@
         "vitest:database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts::J3 lessons > has all 84 lessons": "to deeply equal"
       },
       "fingerprint": "45c90edb11f8d26480f152338067881017942ea92c4b4f567c431dc3cc3680f9"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T16:07:00.992Z",
+      "head": "f96447d51fa960ae41c453ae9f62484f8e92b14a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts::J3 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d1fb4c6bfc803aeb308c805d9110c5a1603bf0fcced46ea237671a70f8b485cc"
     }
   ],
   "closed": null

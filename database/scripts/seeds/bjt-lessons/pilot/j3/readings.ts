@@ -45,5 +45,7 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   遠い: "とおい",
   多い: "おおい",
   忘れ: "わすれ",
-  使った: "つかった"
+  使った: "つかった",
+  伴い: "ともない",
+  使わ: "つかわ"
 };
