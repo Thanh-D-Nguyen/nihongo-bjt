@@ -1006,8 +1006,8 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "はい。今後の分についても、まず費用の資料をお願いします。",
-        reading: "はい。こんごのわについても、まずひようのしりょうをおねがいします。",
+        japanese: "はい。今後の注文についても、まず費用の資料をお願いします。",
+        reading: "はい。こんごのちゅうもんについても、まずひようのしりょうをおねがいします。",
         vietnamese: "Xin căn cứ đơn mới."
       },
       {

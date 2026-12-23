@@ -636,8 +636,8 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "部門長",
         speakerVi: "Trưởng bộ phận",
         voice: "female",
-        japanese: "工場の分を先にすると、ほかは間に合いますか。",
-        reading: "こうじょうのわをさきにすると、ほかはまにあいますか。",
+        japanese: "工場の案件を先にすると、ほかは間に合いますか。",
+        reading: "こうじょうのあんけんをさきにすると、ほかはまにあいますか。",
         vietnamese: "Ưu tiên xưởng có kịp hết?"
       },
       {
@@ -842,8 +842,8 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "部門長",
         speakerVi: "Trưởng bộ phận",
         voice: "female",
-        japanese: "それで金曜日の分も終わりますか。",
-        reading: "それできんようびのわもおわりますか。",
+        japanese: "それで金曜日の案件も終わりますか。",
+        reading: "それできんようびのあんけんもおわりますか。",
         vietnamese: "Thế kịp thứ sáu?"
       },
       {

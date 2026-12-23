@@ -666,8 +666,8 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "部門長",
         speakerVi: "Trưởng bộ phận",
         voice: "female",
-        japanese: "検査で見つかった分も入れますか。",
-        reading: "けんさでみつかったわもいれますか。",
+        japanese: "検査で見つかった製品も入れますか。",
+        reading: "けんさでみつかったせいひんもいれますか。",
         vietnamese: "Gồm lỗi phát hiện nội bộ?"
       },
       {

@@ -31,8 +31,8 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "納品が済んだ分だけを計上しました。",
-        reading: "のうひんがすんだわだけをけいじょうしました。",
+        japanese: "納品が済んだ注文だけを計上しました。",
+        reading: "のうひんがすんだちゅうもんだけをけいじょうしました。",
         vietnamese: "Chỉ hàng đã giao."
       },
       {
@@ -537,8 +537,8 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "部門長",
         speakerVi: "Trưởng bộ phận",
         voice: "female",
-        japanese: "その分も分けて見せてください。",
-        reading: "そのわもわけてみせてください。",
+        japanese: "その影響も分けて見せてください。",
+        reading: "そのえいきょうもわけてみせてください。",
         vietnamese: "Tách phần đó nhé."
       },
       {
@@ -685,8 +685,8 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "利用の記録を見て、必要な分だけご提案します。",
-        reading: "りようのきろくをみて、ひつようなわだけごていあんします。",
+        japanese: "利用の記録を見て、必要な内容だけご提案します。",
+        reading: "りようのきろくをみて、ひつようなないようだけごていあんします。",
         vietnamese: "Theo nhu cầu thực."
       },
       {

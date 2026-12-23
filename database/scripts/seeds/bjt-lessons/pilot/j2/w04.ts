@@ -195,8 +195,8 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "部門長",
         speakerVi: "Trưởng bộ phận",
         voice: "female",
-        japanese: "添付の分も消えますか。",
-        reading: "てんぷのわもきえますか。",
+        japanese: "添付のファイルも消えますか。",
+        reading: "てんぷのファイルもきえますか。",
         vietnamese: "Bản đính kèm thì sao?"
       },
       {
@@ -357,8 +357,8 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "保存した分も含めて削除をお願いしています。",
-        reading: "ほぞんしたわもふくめてさくじょをおねがいしています。",
+        japanese: "保存したファイルも含めて削除をお願いしています。",
+        reading: "ほぞんしたファイルもふくめてさくじょをおねがいしています。",
         vietnamese: "Đã nhờ xóa cả."
       },
       {

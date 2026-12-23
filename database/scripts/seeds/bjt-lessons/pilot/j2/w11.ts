@@ -820,8 +820,9 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "顧客の購買担当者",
         speakerVi: "Phụ trách mua hàng",
         voice: "female",
-        japanese: "開店に必要な分だけ先に届けば、残りは来月でも構いません。",
-        reading: "かいてんにひつようなわだけさきにとどけば、のこりはらいげつでもかまいません。",
+        japanese: "開店に必要な数量だけ先に届けば、残りは来月でも構いません。",
+        reading:
+          "かいてんにひつようなすうりょうだけさきにとどけば、のこりはらいげつでもかまいません。",
         vietnamese: "Cần một phần trước."
       },
       {

@@ -548,8 +548,8 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "本日の分から、資料に更新日も入れておきます。",
-        reading: "ほんじつのわから、しりょうにこうしんびもいれておきます。",
+        japanese: "本日から、資料に更新日も入れておきます。",
+        reading: "ほんじつから、しりょうにこうしんびもいれておきます。",
         vietnamese: "Thêm ngày cập nhật."
       }
     ],
