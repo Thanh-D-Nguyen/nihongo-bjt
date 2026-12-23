@@ -182,38 +182,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "名刺の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng danh thiếp."
+        exampleJa: "日付に誤りがあります。",
+        exampleVi: "Ngày bị sai."
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "名刺の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá danh thiếp trong bảng tháng này."
+        exampleJa: "単価が十円上がりました。",
+        exampleVi: "Đơn giá tăng mười yên."
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "名刺の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá danh thiếp."
+        exampleJa: "見積書の期限は今月末です。",
+        exampleVi: "Báo giá có hạn đến cuối tháng."
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "名刺の値上げで予算に影響が出ます。",
-        exampleVi: "Giá danh thiếp tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "利益に影響しますか。",
+        exampleVi: "Có ảnh hưởng lợi nhuận không?"
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "名刺の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về danh thiếp."
+        exampleJa: "名刺の画像を差し替える予定です。",
+        exampleVi: "Tôi định thay ảnh danh thiếp."
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "名刺の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền danh thiếp."
+        exampleJa: "先月の価格を再確認します。",
+        exampleVi: "Tôi kiểm lại giá tháng trước."
       }
     },
     grammar: {
@@ -299,38 +299,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "手帳の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng sổ tay."
+        exampleJa: "誤りを赤で示しました。",
+        exampleVi: "Tôi đánh dấu lỗi bằng màu đỏ."
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "手帳の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá sổ tay trong bảng tháng này."
+        exampleJa: "単価に送料は含まれますか。",
+        exampleVi: "Đơn giá gồm phí gửi chưa?"
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "手帳の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá sổ tay."
+        exampleJa: "見積書はまだ社内にあります。",
+        exampleVi: "Báo giá vẫn ở nội bộ."
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "手帳の値上げで予算に影響が出ます。",
-        exampleVi: "Giá sổ tay tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "影響は一部だけです。",
+        exampleVi: "Chỉ ảnh hưởng một phần."
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "手帳の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về sổ tay."
+        exampleJa: "表紙を差し替える時間があります。",
+        exampleVi: "Vẫn còn giờ thay bìa."
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "手帳の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền sổ tay."
+        exampleJa: "送信先の再確認を忘れました。",
+        exampleVi: "Tôi quên kiểm lại nơi nhận."
       }
     },
     grammar: {
@@ -421,38 +421,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "紙袋の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng túi giấy."
+        exampleJa: "誤りを直して保存します。",
+        exampleVi: "Tôi sửa lỗi rồi lưu."
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "紙袋の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá túi giấy trong bảng tháng này."
+        exampleJa: "袋の単価を教えてください。",
+        exampleVi: "Cho biết đơn giá túi."
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "紙袋の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá túi giấy."
+        exampleJa: "見積書を二部用意しました。",
+        exampleVi: "Tôi đã chuẩn bị hai bản báo giá."
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "紙袋の値上げで予算に影響が出ます。",
-        exampleVi: "Giá túi giấy tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "金額への影響はありません。",
+        exampleVi: "Không ảnh hưởng số tiền."
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "紙袋の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về túi giấy."
+        exampleJa: "どのページを差し替えるのですか。",
+        exampleVi: "Thay trang nào vậy?"
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "紙袋の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền túi giấy."
+        exampleJa: "修正後に再確認しましょう。",
+        exampleVi: "Sửa xong kiểm lại nhé."
       }
     },
     grammar: {
@@ -528,38 +528,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "鉛筆の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng bút chì."
+        exampleJa: "住所に誤りはありませんか。",
+        exampleVi: "Địa chỉ có sai không?"
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "鉛筆の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá bút chì trong bảng tháng này."
+        exampleJa: "単価と本数を掛けます。",
+        exampleVi: "Tôi nhân đơn giá với số cây."
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "鉛筆の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá bút chì."
+        exampleJa: "見積書の宛名を見てください。",
+        exampleVi: "Xin xem tên người nhận báo giá."
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "鉛筆の値上げで予算に影響が出ます。",
-        exampleVi: "Giá bút chì tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "締切に影響が出そうです。",
+        exampleVi: "Có vẻ sẽ ảnh hưởng hạn chót."
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "鉛筆の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về bút chì."
+        exampleJa: "数字を差し替える許可を得ました。",
+        exampleVi: "Tôi đã được phép thay số."
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "鉛筆の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền bút chì."
+        exampleJa: "再確認には五分かかります。",
+        exampleVi: "Kiểm lại mất năm phút."
       }
     },
     grammar: {
@@ -655,38 +655,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "用紙の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng giấy in."
+        exampleJa: "小さな誤りも報告します。",
+        exampleVi: "Tôi báo cả lỗi nhỏ."
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "用紙の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá giấy in trong bảng tháng này."
+        exampleJa: "用紙の単価は同じです。",
+        exampleVi: "Đơn giá giấy không đổi."
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "用紙の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá giấy in."
+        exampleJa: "見積書が届いたら電話します。",
+        exampleVi: "Nhận báo giá tôi sẽ gọi."
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "用紙の値上げで予算に影響が出ます。",
-        exampleVi: "Giá giấy in tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "影響の範囲を確認中です。",
+        exampleVi: "Đang kiểm phạm vi ảnh hưởng."
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "用紙の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về giấy in."
+        exampleJa: "添付を差し替える前に保存します。",
+        exampleVi: "Tôi lưu trước khi thay tệp kèm."
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "用紙の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền giấy in."
+        exampleJa: "数量を再確認できますか。",
+        exampleVi: "Kiểm lại số lượng được không?"
       }
     },
     grammar: {
@@ -782,38 +782,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       誤り: {
         collocationJa: "誤りに気づく",
         collocationVi: "phát hiện sai",
-        exampleJa: "切手の数量の誤りに気づきました。",
-        exampleVi: "Tôi phát hiện sai số lượng tem."
+        exampleJa: "誤りの原因を説明しました。",
+        exampleVi: "Tôi đã giải thích nguyên nhân sai."
       },
       単価: {
         collocationJa: "単価を調べる",
         collocationVi: "tra đơn giá",
-        exampleJa: "切手の単価を今月の表で調べます。",
-        exampleVi: "Tôi tra đơn giá tem trong bảng tháng này."
+        exampleJa: "単価を一桁間違えました。",
+        exampleVi: "Tôi nhập sai một chữ số trong đơn giá."
       },
       見積書: {
         collocationJa: "見積書を作り直す",
         collocationVi: "làm lại báo giá",
-        exampleJa: "切手の見積書を作り直してください。",
-        exampleVi: "Xin làm lại báo giá tem."
+        exampleJa: "見積書は誰が送りますか。",
+        exampleVi: "Ai gửi báo giá?"
       },
       影響: {
         collocationJa: "影響が出る",
         collocationVi: "bị ảnh hưởng",
-        exampleJa: "切手の値上げで予算に影響が出ます。",
-        exampleVi: "Giá tem tăng sẽ ảnh hưởng ngân sách."
+        exampleJa: "納品には影響しません。",
+        exampleVi: "Không ảnh hưởng giao hàng."
       },
       差し替える: {
         collocationJa: "資料を差し替える",
         collocationVi: "thay tài liệu",
-        exampleJa: "切手の資料を差し替える前に連絡します。",
-        exampleVi: "Tôi báo trước khi thay tài liệu về tem."
+        exampleJa: "写真を差し替えるだけで済みます。",
+        exampleVi: "Chỉ cần thay ảnh là xong."
       },
       再確認: {
         collocationJa: "合計を再確認する",
         collocationVi: "kiểm lại tổng",
-        exampleJa: "切手の代金を二人で再確認しました。",
-        exampleVi: "Hai người đã kiểm lại tiền tem."
+        exampleJa: "再確認が終わるまで待ちます。",
+        exampleVi: "Tôi đợi kiểm lại xong."
       }
     },
     grammar: {
