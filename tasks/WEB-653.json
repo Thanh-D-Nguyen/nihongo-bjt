@@ -191,6 +191,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T18:57:17.839Z",
       "head": "4409a52c194206f21d4119c13c6747d4cacaba4f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T21:19:35.676Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T21:21:13.391Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d"
     }
   ],
   "evidence": [
@@ -931,6 +941,66 @@
         }
       ],
       "fingerprint": "bd22c2a807dc313e10d94ef5d9cc68ff0dc6434a905058238f3288b500aa1278"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-23T21:19:34.143Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "51181cf483b138dc4ad719c5b3b746b81cfb9343bb93a899f7b6d7f26bf1b944"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-23T21:21:11.760Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "65fbed3870c5a949fc85c1761134e36b9be1576c5da38c40dc662e91b122924f"
     }
   ],
   "closed": null,

@@ -596,7 +596,7 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ので": {
         structureJa:
-          "名詞＋なので。午後に決まったことが連絡の理由です。例：午後に決まったので、受付にも知らせます。",
+          "動詞・い形容詞の普通形＋ので。午後に決まったことが連絡の理由です。例：午後に決まったので、受付にも知らせます。",
         contrastJa: "午後に決まったので、受付にも知らせます。／午後に決まったら受付に知らせます。",
         contrastVi: "Đã chốt nên báo và khi chốt sẽ báo.",
         pitfallVi: "決まったので xác nhận lịch đã chốt."

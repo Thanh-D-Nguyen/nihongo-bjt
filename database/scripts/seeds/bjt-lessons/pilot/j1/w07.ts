@@ -47,7 +47,7 @@ export const J1_W07: Readonly<Record<string, PilotLesson>> = {
         deputy,
         "はい。営業は四月に半分、現場は一年かけて半分と考えています。",
         "はい。えいぎょうはしがつにはんぶん、げんばはいちねんかけてはんぶんとかんがえています。",
-        "Tháng tư, hay rải cả năm."
+        "50% vào tháng 4 hay rải đều cả năm."
       ),
       turn(
         officer,
@@ -398,7 +398,7 @@ export const J1_W07: Readonly<Record<string, PilotLesson>> = {
         contrastJa:
           "相手の推論がどの段階で飛躍しているのかを見極めたい。文末の否定が及ぶのは常にそうなるという見方であって、前に挙げた事実まで取り消すものではない。例外が生じる条件を具体的に述べると、次に調べる点が絞れる。「見積もるつもりはありません」なら担当者の意思の話になる。ここで問題にしているのは資料の精度であり、見積もりの依頼を断っているわけではない。",
         contrastVi: "Chưa chắc ước đúng.",
-        pitfallVi: "れる chỉ khả năng."
+        pitfallVi: "見積もれる là thể khả năng."
       }
     },
     productionTasks: [

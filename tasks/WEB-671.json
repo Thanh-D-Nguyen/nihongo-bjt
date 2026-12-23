@@ -394,6 +394,29 @@
         }
       ],
       "fingerprint": "71385aa782dcea0bce7ec2ae94ac1f9b3493ba90ca67e7ce6987399208396bd2"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T21:19:38.079Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > repeats no line, example, prompt or model answer",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "04f112d4a4654341726bbd3d64b77ab8a49f6a973daf43d922202f1e29c72bff"
     }
   ],
   "closed": null,
