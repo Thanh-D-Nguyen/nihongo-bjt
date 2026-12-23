@@ -3,4 +3,14 @@
 // run of kanji (営業部: "えいぎょうぶ"), or kanji with kana where that decides the
 // reading (行く: "いく"). Take the reading from a dictionary, not from the dialogue:
 // the validator compares the two.
-export const J4_READINGS: Readonly<Record<string, string>> = {};
+export const J4_READINGS: Readonly<Record<string, string>> = {
+  伺: "うかが",
+  店: "みせ",
+  案内: "あんない",
+  席: "せき",
+  朝: "あさ",
+  見: "み",
+  読: "よ",
+  昼: "ひる",
+  練習: "れんしゅう"
+};
