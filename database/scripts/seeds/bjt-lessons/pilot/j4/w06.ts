@@ -41,8 +41,8 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       turn(partner, "あおいはこですね。", "あおいはこですね。", "Hộp xanh nhỉ."),
       turn(
         junior,
-        "そのはこのかずをおねがいします。",
-        "そのはこのかずをおねがいします。",
+        "そのはこをかぞえていただけますか。",
+        "そのはこをかぞえていただけますか。",
         "Nhờ chị đếm hộp đó."
       ),
       turn(
@@ -134,7 +134,7 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
         junior,
         "みぎのれつです。数字を確認していただけますか。",
         "みぎのれつです。すうじをかくにんしていただけますか。",
-        "Chị kiểm số bên phải giúp được không?"
+        "Cột bên phải. Chị kiểm số giúp được không?"
       ),
       turn(partner, "はこのかずですか。", "はこのかずですか。", "Số hộp à?"),
       turn(
@@ -179,38 +179,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "西倉庫に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ kho Tây kiểm số lượng."
+        exampleJa: "依頼のメールを読みました。",
+        exampleVi: "Tôi đã đọc thư yêu cầu."
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "西倉庫の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh kho Tây."
+        exampleJa: "添付ファイルが開きません。",
+        exampleVi: "Không mở được tệp kèm."
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "西倉庫の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở kho Tây?"
+        exampleJa: "在庫は残り二個です。",
+        exampleVi: "Chỉ còn hai cái trong kho."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "西倉庫から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ kho Tây."
+        exampleJa: "返信は不要です。",
+        exampleVi: "Không cần trả lời."
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "西倉庫の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của kho Tây."
+        exampleJa: "数量の修正をお願いします。",
+        exampleVi: "Nhờ sửa số lượng."
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに西倉庫へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho kho Tây chậm nhất sáng mai."
+        exampleJa: "明朝九時に伺います。",
+        exampleVi: "Sáng mai chín giờ tôi tới."
       }
     },
     grammar: {
@@ -302,38 +302,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "中央倉庫に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ kho trung tâm kiểm số lượng."
+        exampleJa: "先ほどの依頼を取り消します。",
+        exampleVi: "Tôi xin hủy yêu cầu vừa rồi."
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "中央倉庫の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh kho trung tâm."
+        exampleJa: "写真も添付できますか。",
+        exampleVi: "Đính kèm cả ảnh được không?"
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "中央倉庫の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở kho trung tâm?"
+        exampleJa: "在庫表に色を付けます。",
+        exampleVi: "Tôi tô màu bảng tồn."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "中央倉庫から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ kho trung tâm."
+        exampleJa: "全員に返信しました。",
+        exampleVi: "Tôi đã trả lời tất cả."
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "中央倉庫の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của kho trung tâm."
+        exampleJa: "修正箇所は赤いセルです。",
+        exampleVi: "Ô đỏ là chỗ cần sửa."
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに中央倉庫へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho kho trung tâm chậm nhất sáng mai."
+        exampleJa: "明朝の便で送ります。",
+        exampleVi: "Tôi gửi chuyến sáng mai."
       }
     },
     grammar: {
@@ -425,38 +425,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "東京支店に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ chi nhánh Tokyo kiểm số lượng."
+        exampleJa: "部長から依頼がありました。",
+        exampleVi: "Giám đốc vừa có yêu cầu."
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "東京支店の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh chi nhánh Tokyo."
+        exampleJa: "見積書の添付を確認しました。",
+        exampleVi: "Đã kiểm tra có kèm báo giá."
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "東京支店の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở chi nhánh Tokyo?"
+        exampleJa: "在庫が足りません。",
+        exampleVi: "Hàng tồn không đủ."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "東京支店から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ chi nhánh Tokyo."
+        exampleJa: "昼までに返信できますか。",
+        exampleVi: "Trả lời trước trưa được không?"
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "東京支店の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của chi nhánh Tokyo."
+        exampleJa: "修正後に保存します。",
+        exampleVi: "Tôi lưu sau khi sửa."
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに東京支店へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho chi nhánh Tokyo chậm nhất sáng mai."
+        exampleJa: "明朝は会議があります。",
+        exampleVi: "Sáng mai có họp."
       }
     },
     grammar: {
@@ -538,38 +538,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "大阪支店に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ chi nhánh Osaka kiểm số lượng."
+        exampleJa: "誰に依頼すればいいですか。",
+        exampleVi: "Nên nhờ ai ạ?"
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "大阪支店の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh chi nhánh Osaka."
+        exampleJa: "図を一枚添付します。",
+        exampleVi: "Tôi đính kèm một sơ đồ."
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "大阪支店の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở chi nhánh Osaka?"
+        exampleJa: "在庫の場所を教えてください。",
+        exampleVi: "Chỉ tôi nơi để hàng tồn."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "大阪支店から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ chi nhánh Osaka."
+        exampleJa: "返信をお待ちしています。",
+        exampleVi: "Tôi chờ hồi âm."
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "大阪支店の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của chi nhánh Osaka."
+        exampleJa: "住所の修正は済みましたか。",
+        exampleVi: "Sửa địa chỉ xong chưa?"
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに大阪支店へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho chi nhánh Osaka chậm nhất sáng mai."
+        exampleJa: "明朝まで待ちましょう。",
+        exampleVi: "Đợi đến sáng mai nhé."
       }
     },
     grammar: {
@@ -661,38 +661,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "北工場に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ xưởng Bắc kiểm số lượng."
+        exampleJa: "依頼内容をメモします。",
+        exampleVi: "Tôi ghi nội dung yêu cầu."
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "北工場の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh xưởng Bắc."
+        exampleJa: "添付の地図をご覧ください。",
+        exampleVi: "Xin xem bản đồ đính kèm."
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "北工場の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở xưởng Bắc?"
+        exampleJa: "月末に在庫を調べます。",
+        exampleVi: "Cuối tháng tôi kiểm kho."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "北工場から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ xưởng Bắc."
+        exampleJa: "返信先が違います。",
+        exampleVi: "Sai địa chỉ hồi âm."
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "北工場の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của xưởng Bắc."
+        exampleJa: "二行だけ修正しました。",
+        exampleVi: "Tôi chỉ sửa hai dòng."
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに北工場へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho xưởng Bắc chậm nhất sáng mai."
+        exampleJa: "明朝、工場を見学します。",
+        exampleVi: "Sáng mai tôi tham quan xưởng."
       }
     },
     grammar: {
@@ -789,38 +789,38 @@ export const J4_W06: Readonly<Record<string, PilotLesson>> = {
       依頼: {
         collocationJa: "確認を依頼する",
         collocationVi: "nhờ kiểm tra",
-        exampleJa: "南工場に数量の確認を依頼します。",
-        exampleVi: "Tôi nhờ xưởng Nam kiểm số lượng."
+        exampleJa: "急な依頼で申し訳ありません。",
+        exampleVi: "Xin lỗi vì nhờ gấp."
       },
       添付: {
         collocationJa: "添付を忘れる",
         collocationVi: "quên đính kèm",
-        exampleJa: "南工場の写真の添付を忘れました。",
-        exampleVi: "Tôi quên đính kèm ảnh xưởng Nam."
+        exampleJa: "添付した表は昨日の分です。",
+        exampleVi: "Bảng kèm là của hôm qua."
       },
       在庫: {
         collocationJa: "在庫を数える",
         collocationVi: "đếm hàng tồn",
-        exampleJa: "南工場の在庫は誰が数えますか。",
-        exampleVi: "Ai đếm hàng tồn ở xưởng Nam?"
+        exampleJa: "二つの倉庫に在庫があります。",
+        exampleVi: "Cả hai kho đều còn hàng."
       },
       返信: {
         collocationJa: "返信が届く",
         collocationVi: "nhận hồi âm",
-        exampleJa: "南工場から返信が届きました。",
-        exampleVi: "Đã có hồi âm từ xưởng Nam."
+        exampleJa: "返信が遅れました。",
+        exampleVi: "Tôi đã trả lời chậm."
       },
       修正: {
         collocationJa: "修正を加える",
         collocationVi: "chỉnh sửa",
-        exampleJa: "南工場の表に修正を加えます。",
-        exampleVi: "Tôi chỉnh bảng của xưởng Nam."
+        exampleJa: "この数字は修正できません。",
+        exampleVi: "Không thể sửa số này."
       },
       明朝: {
         collocationJa: "明朝までに",
         collocationVi: "trước hạn sáng mai",
-        exampleJa: "明朝までに南工場へ結果を知らせます。",
-        exampleVi: "Tôi báo kết quả cho xưởng Nam chậm nhất sáng mai."
+        exampleJa: "集計は明朝にします。",
+        exampleVi: "Tôi để sáng mai tổng hợp."
       }
     },
     grammar: {
