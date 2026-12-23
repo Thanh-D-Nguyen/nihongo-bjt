@@ -599,7 +599,7 @@ export const J1_W12: Readonly<Record<string, PilotLesson>> = {
         deputy,
         "いいえ。引き継ぎを確認してくださったお客様の割合を見ます。案内を送っても、使い始めていなければ意味がありません。",
         "いいえ。ひきつぎをかくにんしてくださったおきゃくさまのわりあいをみます。あんないをおくっても、つかいはじめていなければいみがありません。",
-        "Không, xem tỷ lệ khách đã xác nhận bàn giao."
+        "Không, xem tỷ lệ khách đã xác nhận bàn giao. Gửi hướng dẫn cũng vô ích nếu khách chưa bắt đầu dùng."
       ),
       turn(
         officer,
@@ -611,7 +611,7 @@ export const J1_W12: Readonly<Record<string, PilotLesson>> = {
         deputy,
         "半分です。一社でも足りなければ、その理由と対策を出します。",
         "はんぶんです。いっしゃでもたりなければ、そのりゆうとたいさくをだします。",
-        "Một nửa, thiếu thì nêu lý do."
+        "Một nửa. Thiếu dù chỉ một công ty, chúng tôi sẽ nêu lý do và biện pháp."
       ),
       turn(
         officer,
