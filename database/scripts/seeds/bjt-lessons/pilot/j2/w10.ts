@@ -91,37 +91,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "率直な謝罪が関係回復の第一歩になった。",
         exampleVi: "xin lỗi"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "二度の遅れで取引継続が危うくなった。",
         exampleVi: "chậm hai lần"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "損失の補償には承認が必要だ。",
         exampleVi: "cần duyệt"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "倉庫で代替品を探した。",
         exampleVi: "tìm ở kho"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "同じ遅延の再発で信用を失った。",
         exampleVi: "mất uy tín"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "先方が責任者説明の機会を求めた。",
         exampleVi: "khách yêu cầu"
       }
@@ -182,7 +182,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "まず代替品を本日中に手配いたします。",
-        reading: "まずだいたいひんをほんじつじゅうにてはいいたします。",
+        reading: "まずだいたいひんをほんじつちゅうにてはいいたします。",
         vietnamese: "Hôm nay tôi lo hàng thay trước."
       },
       {
@@ -214,7 +214,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "本日中に発送し、明日の朝にお届けする予定です。",
-        reading: "ほんじつじゅうにはっそうし、あしたのあさにおとどけするよていです。",
+        reading: "ほんじつちゅうにはっそうし、あしたのあさにおとどけするよていです。",
         vietnamese: "Hôm nay gửi, dự kiến sáng mai tới."
       },
       {
@@ -253,37 +253,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "早期の手配だけでは関係回復は難しい。",
         exampleVi: "chưa đủ"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "代わりの品の手配が取引継続の条件となった。",
         exampleVi: "cần hàng thay"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "追加の運賃を補償の対象に含めるか検討した。",
         exampleVi: "xét phí giao"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "代替品の寸法を図面と照合した。",
         exampleVi: "so kích thước"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "欠品の再発に備え予備を置いた。",
         exampleVi: "dự trữ"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "責任者説明の前に配送状況を調べた。",
         exampleVi: "rà giao hàng"
       }
@@ -414,37 +414,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "損失の確認から関係回復に取り組んだ。",
         exampleVi: "rà thiệt hại"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "補償と取引継続を別々に協議した。",
         exampleVi: "tách bồi thường"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "補償の案を経理に回した。",
         exampleVi: "trình kế toán"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "代替品を使った時間も記録した。",
         exampleVi: "ghi giờ dùng"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "再発による追加費用を集計した。",
         exampleVi: "tổng phí"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "責任者説明に必要な費用明細を集めた。",
         exampleVi: "gom chứng từ"
       }
@@ -576,37 +576,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "責任者の訪問が関係回復につながった。",
         exampleVi: "lãnh đạo gặp"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "部長が取引継続の条件を聞き取った。",
         exampleVi: "hỏi điều kiện"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "補償の説明は部長が引き受けた。",
         exampleVi: "trưởng phòng lo"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "責任者が代替品を持参した。",
         exampleVi: "mang tới"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "再発を防ぐ仕組みを部長が説明した。",
         exampleVi: "giải thích"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "責任者説明の日程を先方と決めた。",
         exampleVi: "hẹn lịch"
       }
@@ -614,7 +614,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "「受け入れる」は要求や条件を認めることで、「受け止める」とは意味が違う。「ご要望を重く受け止めております」は、大切に考えているという意味で、要望どおりにするとは言っていない。相手が返事を求めているときは、この言葉で終わらせず、いつ、だれが、何を答えるのかまで伝える。例：前回の対策が効かなかったというご指摘を、重く受け止めております。",
+          "「受け入れる」は要求や条件を認めることで、「受け止める」とは意味が違う。「ご要望を重く受け止めております」は、大切に考えているという意味で、要望どおりにするとは言っていない。相手が返事を求めているときは、この言葉で終わらせず、いつ、だれが、何を答えるのかまで伝える。例：前回の対策が効かなかったというご指摘を、重く受け止めております。／二度も同じ説明を繰り返したことを重く受け止めており、今回は部長が直接お答えします。",
         contrastJa:
           "ご要望を重く受け止めております。（真剣に考える）／ご要望を受け入れます。（そのとおりにする）",
         contrastVi: "xem trọng / chấp nhận",
@@ -622,7 +622,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
       },
       "～させていただきたい": {
         structureJa:
-          "「行く」の謙譲語「伺う」と組み合わせると「伺わせていただきたい」となる。丁寧さを重ねすぎだと感じる人もいるので、「お伺いしてもよろしいでしょうか」と質問にする方法も知っておくとよい。訪問では、日時、人数、話す内容を先に伝え、相手が準備できるようにする。例：部長と二人で、明日の三時に伺わせていただきたいと存じます。",
+          "「行く」の謙譲語「伺う」と組み合わせると「伺わせていただきたい」となる。丁寧さを重ねすぎだと感じる人もいるので、「お伺いしてもよろしいでしょうか」と質問にする方法も知っておくとよい。訪問では、日時、人数、話す内容を先に伝え、相手が準備できるようにする。例：部長と二人で、明日の三時に伺わせていただきたいと存じます。／お時間をいただけましたら、前回と今回の記録を比べた資料を使って説明させていただきたいです。",
         contrastJa:
           "明日、伺わせていただきたいと存じます。（希望を述べる）／明日、お伺いしてもよろしいでしょうか。（都合を尋ねる）",
         contrastVi: "ý muốn / hỏi lịch",
@@ -738,37 +738,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "定期報告を通じて関係回復を図った。",
         exampleVi: "báo đều"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "一か月後に取引継続を判断する。",
         exampleVi: "xét sau tháng"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "補償の進捗も報告した。",
         exampleVi: "báo tiến độ"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "代替品の利用状況を毎週調べた。",
         exampleVi: "rà mỗi tuần"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "再発の有無を毎週確認した。",
         exampleVi: "theo tuần"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "責任者説明の後も報告を続けた。",
         exampleVi: "tiếp tục báo"
       }
@@ -844,7 +844,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "本日中に代替品を発送し、到着の予定をお知らせします。",
-        reading: "ほんじつじゅうにだいたいひんをはっそうし、とうちゃくのよていをおしらせします。",
+        reading: "ほんじつちゅうにだいたいひんをはっそうし、とうちゃくのよていをおしらせします。",
         vietnamese: "Hôm nay gửi hàng thay và báo giờ tới."
       },
       {
@@ -899,37 +899,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "具体的な納期の提示が関係回復を支えた。",
         exampleVi: "hẹn rõ"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "納期の確認までは取引継続の判断を保留した。",
         exampleVi: "chờ hạn"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "補償の範囲はまだ確定していない。",
         exampleVi: "chưa chốt"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "代替品が届くまで作業を止めた。",
         exampleVi: "chờ hàng"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "再発の兆しを早く知らせるよう頼んだ。",
         exampleVi: "báo sớm"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "緊急の責任者説明を手配した。",
         exampleVi: "sắp họp gấp"
       }
@@ -937,7 +937,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "文を名詞にするときは「こと」を使い、「二度もご負担をおかけしたことを」とする。名詞だけの「ご負担を」よりも、だれが何をしたのかがはっきりし、責任を認める力が強い。「ご負担が生じたことを」と自然に起きたように書くと、他人事のように読まれるので、自分たちの行為として書く。例：前回のお約束を守れなかったことを、重く受け止めております。",
+          "文を名詞にするときは「こと」を使い、「二度もご負担をおかけしたことを」とする。名詞だけの「ご負担を」よりも、だれが何をしたのかがはっきりし、責任を認める力が強い。「ご負担が生じたことを」と自然に起きたように書くと、他人事のように読まれるので、自分たちの行為として書く。例：前回のお約束を守れなかったことを、重く受け止めております。／お客様の明日の作業にまで影響を与えてしまったことを、重く受け止めております。",
         contrastJa:
           "ご負担をおかけしたことを重く受け止めております。（自分の行為）／ご負担が生じたことは残念です。（他人事に聞こえる）",
         contrastVi: "nhận lỗi / như người ngoài",
@@ -945,7 +945,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
       },
       "～させていただきたい": {
         structureJa:
-          "相手に選んでもらいたいときは「担当させていただけますか」と質問の形にする。「させていただきたい」は希望を述べ、「させていただけますか」は返事を求める。相手がまだ怒っているときに希望ばかり並べると、自分の都合を優先していると思われるので、質問にして相手に決めてもらう。例：今後の窓口は、私に担当させていただきたいと存じます。",
+          "相手に選んでもらいたいときは「担当させていただけますか」と質問の形にする。「させていただきたい」は希望を述べ、「させていただけますか」は返事を求める。相手がまだ怒っているときに希望ばかり並べると、自分の都合を優先していると思われるので、質問にして相手に決めてもらう。例：今後の窓口は、私に担当させていただきたいと存じます。／補償の案は、明細を確認したうえで説明させていただきたいと存じます。",
         contrastJa:
           "私が担当させていただきたいです。（希望を述べる）／私が担当させていただけますか。（返事を求める）",
         contrastVi: "ý muốn / xin trả lời",
@@ -1064,37 +1064,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       関係回復: {
         collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
-        collocationVi: "hàn gắn",
+        collocationVi: "tính / gắng / dò lối hàn gắn",
         exampleJa: "関係回復には約束を守り続ける必要がある。",
         exampleVi: "giữ lời"
       },
       取引継続: {
         collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
-        collocationVi: "xét giao dịch",
+        collocationVi: "xét lại / muốn / quyết có giao dịch tiếp",
         exampleJa: "先方から取引継続の意向が示された。",
         exampleVi: "muốn tiếp tục"
       },
       補償: {
         collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
-        collocationVi: "bàn bồi thường",
+        collocationVi: "bàn / bù tổn thất / được đền bù",
         exampleJa: "合意した補償の内容を書面に残した。",
         exampleVi: "ghi thỏa thuận"
       },
       代替品: {
         collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
-        collocationVi: "lo hàng thay",
+        collocationVi: "lo / cấp / xử lý bằng hàng thay",
         exampleJa: "代替品を返却する日を決めた。",
         exampleVi: "hẹn trả"
       },
       再発: {
         collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
-        collocationVi: "ngừa lặp",
+        collocationVi: "ngừa / gây lặp / lỗi cũ lặp lại",
         exampleJa: "再発がないことを記録で示した。",
         exampleVi: "đưa bằng chứng"
       },
       責任者説明: {
         collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
-        collocationVi: "buổi giải trình",
+        collocationVi: "buổi / đòi / mở dịp giải trình",
         exampleJa: "責任者説明の要点を議事録に残した。",
         exampleVi: "ghi ý chính"
       }
@@ -1110,7 +1110,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
       },
       "～させていただきたい": {
         structureJa:
-          "「読む」は「読ませて」、「送る」は「送らせて」となる。「送らさせて」のように「さ」を余分に入れる間違いが多いので注意する。また、一つの返事の中で何度も使うと、へりくだりすぎて内容が頭に入らない。結びの一文だけに使い、残りは「いたします」で簡潔に述べると、誠意と実行力の両方が伝わる。例：一か月後に、改めてお話を伺わせていただきたいと存じます。",
+          "「読む」は「読ませて」、「送る」は「送らせて」となる。「送らさせて」のように「さ」を余分に入れる間違いが多いので注意する。また、一つの返事の中で何度も使うと、へりくだりすぎて内容が頭に入らない。結びの一文だけに使い、残りは「いたします」で簡潔に述べると、誠意と実行力の両方が伝わる。例：一か月後に、改めてお話を伺わせていただきたいと存じます。／毎週月曜日に、出荷の実績を私から送らせていただきたいと存じます。",
         contrastJa:
           "毎週の実績を送らせていただきたいです。（正しい形）／毎週の実績をお送りいたします。（簡潔に言い切る）",
         contrastVi: "xin phép / nói gọn",

@@ -87,37 +87,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "設定のずれが生じた根本原因を探った。",
         exampleVi: "tìm lệch chuẩn"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "発生原因と流出原因を別々に調べた。",
         exampleVi: "tách hai nguyên nhân"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "不良品が検査工程を通過した。",
         exampleVi: "lọt hàng lỗi"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "実際の操作と標準手順を比較した。",
         exampleVi: "so thao tác"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "設定の誤りについて是正を求めた。",
         exampleVi: "sửa cài đặt"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "検査方法の有効性に疑問が残った。",
         exampleVi: "nghi hiệu quả"
       }
@@ -244,37 +244,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "記載の抜けが根本原因とは限らない。",
         exampleVi: "chưa chắc"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "基準の曖昧さが流出原因の一つだ。",
         exampleVi: "chuẩn mơ hồ"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "検査工程の手順を図で示した。",
         exampleVi: "vẽ quy trình"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "標準手順に上限値を追記した。",
         exampleVi: "thêm trần"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "表現の是正で迷いが減った。",
         exampleVi: "bớt phân vân"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "新しい基準の有効性を試した。",
         exampleVi: "thử tiêu chí"
       }
@@ -400,37 +400,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "警告だけでは根本原因を除けない。",
         exampleVi: "chưa trị gốc"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "警告の見落としを流出原因と特定した。",
         exampleVi: "sót cảnh báo"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "検査工程に自動判定を加えた。",
         exampleVi: "thêm tự động"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "警告後の対応を標準手順に組み込んだ。",
         exampleVi: "thêm xử lý"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "是正の前後で検知率を比べた。",
         exampleVi: "so phát hiện"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "過去の異常値で警告の有効性を確かめた。",
         exampleVi: "dùng số cũ"
       }
@@ -438,7 +438,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～だけでなく": {
         structureJa:
-          "助詞が必要な名詞では、「画面にだけでなく、印刷した記録にも残す」のように、「に」「で」「から」などを残して並べる。前と後ろで助詞がそろっていれば、文が長くても迷わない。新しい仕組みを説明するときは、できることを二つ並べ、最も伝えたいほうを後ろに置くと印象に残る。例：この仕組みは警告を出すだけでなく、出荷の処理も自動で止めます。",
+          "助詞が必要な名詞では、「画面にだけでなく、印刷した記録にも残す」のように、「に」「で」「から」などを残して並べる。前と後ろで助詞がそろっていれば、文が長くても迷わない。新しい仕組みを説明するときは、できることを二つ並べ、最も伝えたいほうを後ろに置くと印象に残る。例：この仕組みは警告を出すだけでなく、出荷の処理も自動で止めます。／異常な値だけでなく、正常な値でも試して、誤って止まらないかを確かめます。",
         contrastJa:
           "警告を出すだけでなく、処理も止めます。（二つの働き）／警告を出すだけで、処理は止めません。（一つの働き）",
         contrastVi: "hai chức năng / một",
@@ -446,7 +446,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
       },
       "～ないように": {
         structureJa:
-          "可能を表す動詞のナイ形に付けると、「できない状態にする」という仕組みの説明になる。「確認なしでは再開できないように設定する」と言えば、人の注意に頼らず、機械の側で防ぐことが伝わる。「再開しないようにする」だと、人が気をつけるという意味にとどまるので、対策の強さが違って聞こえる。例：責任者の確認がなければ先に進めないように、画面を作り直します。",
+          "可能を表す動詞のナイ形に付けると、「できない状態にする」という仕組みの説明になる。「確認なしでは再開できないように設定する」と言えば、人の注意に頼らず、機械の側で防ぐことが伝わる。「再開しないようにする」だと、人が気をつけるという意味にとどまるので、対策の強さが違って聞こえる。例：責任者の確認がなければ先に進めないように、画面を作り直します。／担当者が一人では警告を消せないように、責任者の確認を加えます。",
         contrastJa:
           "再開できないように設定します。（仕組みで防ぐ）／再開しないように気をつけます。（人が注意する）",
         contrastVi: "hệ thống chặn / tự nhắc",
@@ -556,37 +556,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "研修不足が根本原因かを検証した。",
         exampleVi: "xét đào tạo"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "流出原因を教材に取り入れた。",
         exampleVi: "đưa vào bài"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "全員が検査工程を体験した。",
         exampleVi: "thực hành"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "新版の標準手順を使って実習した。",
         exampleVi: "tập bản mới"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "研修で見つけた誤りの是正を急いだ。",
         exampleVi: "sửa lỗi sớm"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "実技試験で研修の有効性を測った。",
         exampleVi: "thi thực hành"
       }
@@ -714,37 +714,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "根本原因を除いた後も記録を続けた。",
         exampleVi: "tiếp tục ghi"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "流出原因ごとに件数を集計した。",
         exampleVi: "đếm theo lý do"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "検査工程で発見した数も追跡した。",
         exampleVi: "đếm lỗi nội bộ"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "標準手順の定着を面談で調べた。",
         exampleVi: "hỏi cách dùng"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "是正の効果を月別に示した。",
         exampleVi: "theo tháng"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "出荷後の記録も有効性の評価に使った。",
         exampleVi: "xét sau giao"
       }
@@ -871,37 +871,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "設備を分解して根本原因を突き止めた。",
         exampleVi: "tháo máy"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "抜き取りの偏りも流出原因になり得る。",
         exampleVi: "lệch mẫu"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "検査工程を製造から独立させた。",
         exampleVi: "tách sản xuất"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "臨時の確認を標準手順に変えた。",
         exampleVi: "chuẩn hóa"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "設備の是正に二日を要した。",
         exampleVi: "mất hai ngày"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "臨時措置の有効性を毎日調べた。",
         exampleVi: "kiểm mỗi ngày"
       }
@@ -909,7 +909,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～だけでなく": {
         structureJa:
-          "似ている「ではなく」は、前を否定して後ろに置き換える。一文字違うだけで「設定だけでなく検査も」は原因が二つ、「設定ではなく検査が」は原因が一つになる。原因を取り違えると対策も変わってしまうので、まとめの会議では、いくつの原因について話しているのかを初めに確認しておく。例：直したのは設定だけでなく、合格の基準も含まれます。",
+          "似ている「ではなく」は、前を否定して後ろに置き換える。一文字違うだけで「設定だけでなく検査も」は原因が二つ、「設定ではなく検査が」は原因が一つになる。原因を取り違えると対策も変わってしまうので、まとめの会議では、いくつの原因について話しているのかを初めに確認しておく。例：直したのは設定だけでなく、合格の基準も含まれます。／製品の再検査だけでなく、全員の実習が終わることも、出荷を再開する条件です。",
         contrastJa:
           "設定だけでなく、検査も見直します。（二つ直す）／設定ではなく、検査を見直します。（一つだけ直す）",
         contrastVi: "sửa cả hai / chỉ một",
@@ -917,7 +917,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
       },
       "～ないように": {
         structureJa:
-          "報告書では「再発しないよう、手順を改めた」と「に」を省くことが多い。意味は変わらず、文が引き締まる。口頭では「に」を残したほうが柔らかく聞こえる。いくつかの対策を並べるときは、「ないよう」を一度だけ使い、後ろに対策を番号で並べると、同じ形の繰り返しを避けられる。例：同じ不良が出荷されないよう、全員の実習が終わるまで出荷を止めています。",
+          "報告書では「再発しないよう、手順を改めた」と「に」を省くことが多い。意味は変わらず、文が引き締まる。口頭では「に」を残したほうが柔らかく聞こえる。いくつかの対策を並べるときは、「ないよう」を一度だけ使い、後ろに対策を番号で並べると、同じ形の繰り返しを避けられる。例：同じ不良が出荷されないよう、全員の実習が終わるまで出荷を止めています。／判定に迷わないよう、上限を超えた場合は不合格と手順書に明記した。",
         contrastJa:
           "再発しないよう、基準を改めた。（報告書）／再発しないように、基準を改めました。（口頭の説明）",
         contrastVi: "văn viết / lời nói",
@@ -1031,37 +1031,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       根本原因: {
         collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
-        collocationVi: "tìm gốc",
+        collocationVi: "tìm / loại / lần tới gốc",
         exampleJa: "会議で根本原因の裏付けを求めた。",
         exampleVi: "đòi chứng cứ"
       },
       流出原因: {
         collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
-        collocationVi: "tìm lý do lọt",
+        collocationVi: "tra / tìm ra / phân tích lý do lọt",
         exampleJa: "流出原因の説明に検査記録を添えた。",
         exampleVi: "kèm biên bản"
       },
       検査工程: {
         collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
-        collocationVi: "rà khâu kiểm",
+        collocationVi: "rà lại / thêm / qua khâu kiểm",
         exampleJa: "検査工程の停止条件を明記した。",
         exampleVi: "ghi điều kiện dừng"
       },
       標準手順: {
         collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
-        collocationVi: "theo chuẩn",
+        collocationVi: "theo / đặt / chệch chuẩn",
         exampleJa: "取引先にも標準手順を説明した。",
         exampleVi: "báo đối tác"
       },
       是正: {
         collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
-        collocationVi: "yêu cầu sửa",
+        collocationVi: "đòi sửa / sửa lỗi / đặt hạn sửa",
         exampleJa: "是正を終えた責任者が署名した。",
         exampleVi: "ký xác nhận"
       },
       有効性: {
         collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
-        collocationVi: "đo hiệu quả",
+        collocationVi: "kiểm / xét / chứng tỏ hiệu quả đối sách",
         exampleJa: "対策の有効性を顧客に報告した。",
         exampleVi: "báo khách"
       }
@@ -1069,7 +1069,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～だけでなく": {
         structureJa:
-          "「〜だけの問題ではありません」とすると、一つの原因に決めつけるのを止める言い方になる。お客様への説明で担当者の名前や人数を挙げる必要はない。「設定の誤りだけでなく、それを見つけられない検査だったことが原因です」と、会社の仕組みとして話せば、責任を逃れず、個人を責めることもない。例：設定の誤りだけでなく、検査の基準が不明確だったことも原因です。",
+          "「〜だけの問題ではありません」とすると、一つの原因に決めつけるのを止める言い方になる。お客様への説明で担当者の名前や人数を挙げる必要はない。「設定の誤りだけでなく、それを見つけられない検査だったことが原因です」と、会社の仕組みとして話せば、責任を逃れず、個人を責めることもない。例：設定の誤りだけでなく、検査の基準が不明確だったことも原因です。／出荷後に見つかった件数だけでなく、不良率の変化も、一か月後に合わせてご報告します。",
         contrastJa:
           "担当者だけの問題ではありません。（決めつけを止める）／担当者だけでなく、検査の仕組みにも原因があります。（原因を加える）",
         contrastVi: "chặn quy kết / thêm lý do",
@@ -1077,7 +1077,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
       },
       "～ないように": {
         structureJa:
-          "「ないように」の後ろに「お願いする」「伝える」が来ると、目的ではなく、伝える内容を表す。「出荷しないように伝えた」は「出荷するなと伝えた」ことである。お客様への報告では、対策の目的なのか、社内への指示なのかが混ざらないよう、「指示しました」「変更しました」のように動詞をはっきり選ぶ。例：異常を見逃さないように、警告が出たら出荷が自動で止まる形にしました。",
+          "「ないように」の後ろに「お願いする」「伝える」が来ると、目的ではなく、伝える内容を表す。「出荷しないように伝えた」は「出荷するなと伝えた」ことである。お客様への報告では、対策の目的なのか、社内への指示なのかが混ざらないよう、「指示しました」「変更しました」のように動詞をはっきり選ぶ。例：異常を見逃さないように、警告が出たら出荷が自動で止まる形にしました。／同じ誤りを繰り返さないように、夜の勤務の担当者を含む全員が、新しい手順で実習を終えました。",
         contrastJa:
           "見逃さないように、手順を変えました。（目的と対策）／見逃さないように、全員に伝えました。（伝えた内容）",
         contrastVi: "mục đích / lời dặn",

@@ -59,6 +59,23 @@ describe("J2 lessons", () => {
       }
   });
 
+  it("translates every phrase of a collocation", () => {
+    for (const [slug, { vocabulary }] of lessons)
+      for (const [word, { collocationJa, collocationVi }] of Object.entries(vocabulary))
+        expect(collocationVi.split(" / "), `${slug} ${word}`).toHaveLength(
+          collocationJa.split("／").length
+        );
+  });
+
+  it("reads 本日中 like 当日中 and 今月中 in every level", () => {
+    const turns = Object.values(PILOT_LESSONS)
+      .flatMap(({ dialogue }) => dialogue)
+      .filter(({ japanese }) => japanese.includes("本日中"));
+    expect(turns.length).toBeGreaterThan(0);
+    for (const { japanese, reading } of turns)
+      expect(reading, japanese).toContain("ほんじつちゅう");
+  });
+
   it("explains and contrasts each grammar point anew in every lesson", () => {
     const texts = lessons.flatMap(([, { grammar }]) =>
       Object.values(grammar).flatMap(({ structureJa, contrastJa }) => [structureJa, contrastJa])

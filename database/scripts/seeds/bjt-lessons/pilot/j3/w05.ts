@@ -246,7 +246,7 @@ export const J3_W05: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Người phụ trách",
         voice: "female",
         japanese: "本日中に確認するよう、山田に伝えます。",
-        reading: "ほんじつじゅうにかくにんするよう、やまだにつたえます。",
+        reading: "ほんじつちゅうにかくにんするよう、やまだにつたえます。",
         vietnamese: "Tôi nhắn anh ấy xem trong hôm nay."
       }
     ],

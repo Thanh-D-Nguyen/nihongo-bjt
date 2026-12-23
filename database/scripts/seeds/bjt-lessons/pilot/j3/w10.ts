@@ -665,7 +665,7 @@ export const J3_W10: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Người phụ trách",
         voice: "female",
         japanese: "本日中に確認結果をご連絡します。",
-        reading: "ほんじつじゅうにかくにんけっかをごれんらくします。",
+        reading: "ほんじつちゅうにかくにんけっかをごれんらくします。",
         vietnamese: "Hôm nay tôi sẽ báo kết quả kiểm tra."
       },
       {
@@ -1037,7 +1037,7 @@ export const J3_W10: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Người phụ trách",
         voice: "female",
         japanese: "いいえ。本日中に私から結果をご連絡いたします。",
-        reading: "いいえ。ほんじつじゅうにわたしからけっかをごれんらくいたします。",
+        reading: "いいえ。ほんじつちゅうにわたしからけっかをごれんらくいたします。",
         vietnamese: "Không ạ, hôm nay tôi chủ động báo kết quả."
       },
       {

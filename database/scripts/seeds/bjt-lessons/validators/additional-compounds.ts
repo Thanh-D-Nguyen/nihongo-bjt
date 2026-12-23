@@ -762,7 +762,7 @@ export const ADDITIONAL_COMPOUNDS: Readonly<Record<string, string>> = {
   本人: "ほんにん",
   本当: "ほんとう",
   本文: "ほんぶん",
-  本日中: "ほんじつじゅう",
+  本日中: "ほんじつちゅう",
   材料: "ざいりょう",
   条件: "じょうけん",
   来年: "らいねん",

@@ -87,38 +87,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "設計者の休暇を要員計画に反映した。",
         exampleVi: "tính ngày nghỉ"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "一人だけ稼働率が上限に達した。",
         exampleVi: "chạm trần"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "設計がクリティカルパスに含まれる。",
         exampleVi: "khâu thiết kế"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "設計者の取り合いで作業が競合した。",
         exampleVi: "tranh người"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "図面の承認がボトルネックになった。",
         exampleVi: "tắc duyệt"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "負担を調べてから再配分を提案した。",
         exampleVi: "đo tải trước"
       }
@@ -246,38 +246,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "三件の受注後に要員計画を組み直した。",
         exampleVi: "xếp lại"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "週の後半に稼働率が上がる。",
         exampleVi: "tăng cuối tuần"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "三件それぞれのクリティカルパスを図にした。",
         exampleVi: "vẽ sơ đồ"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "提出日の競合に早く気づいた。",
         exampleVi: "phát hiện sớm"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "期限が重なると検査がボトルネックになる。",
         exampleVi: "tắc kiểm tra"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "期限順の再配分では間に合わない。",
         exampleVi: "không kịp"
       }
@@ -285,7 +285,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "集まる先は人だけでなく、日や時間帯でもよい。「納期が金曜日に集中しています」「確認が水曜日の午後に集中しています」のように使う。どの日に重なるのかが分かれば、人を増やすのではなく日をずらすという解決も見えてくる。「競合する」は同じ人や設備を取り合うこと、「集中する」は一か所に集まることなので、原因を分けて説明できる。例：三件とも、設計の確認が水曜日に集中しています。",
+          "集まる先は人だけでなく、日や時間帯でもよい。「納期が金曜日に集中しています」「確認が水曜日の午後に集中しています」のように使う。どの日に重なるのかが分かれば、人を増やすのではなく日をずらすという解決も見えてくる。「競合する」は同じ人や設備を取り合うこと、「集中する」は一か所に集まることなので、原因を分けて説明できる。例：三件とも、設計の確認が水曜日に集中しています。／工場への問い合わせは、朝の一時間に集中しています。",
         contrastJa:
           "確認が水曜日に集中しています。（時間の偏り）／三件が同じ設備を取り合い、競合しています。（取り合い）",
         contrastVi: "dồn một ngày / tranh nhau",
@@ -397,45 +397,45 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "本日中に田中さんに確認を依頼します。",
-        reading: "ほんじつじゅうにたなかさんにかくにんをいらいします。",
+        reading: "ほんじつちゅうにたなかさんにかくにんをいらいします。",
         vietnamese: "Hôm nay tôi nhờ Tanaka duyệt."
       }
     ],
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "加工の開始日から逆算して要員計画を立てた。",
         exampleVi: "tính lùi"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "加工設備の稼働率も確認した。",
         exampleVi: "xem máy"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "加工の遅れでクリティカルパスが変わった。",
         exampleVi: "đổi đường găng"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "設備の利用時間が競合している。",
         exampleVi: "trùng giờ"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "加工前の準備がボトルネックだ。",
         exampleVi: "tắc chuẩn bị"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "加工に必要な人数を確保してから再配分を行った。",
         exampleVi: "giữ người gia công"
       }
@@ -562,38 +562,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "補助者を加えた要員計画を提出した。",
         exampleVi: "thêm trợ lý"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "転記を任せて主任の稼働率を下げた。",
         exampleVi: "giảm tải"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "クリティカルパス上の確認は主任に残した。",
         exampleVi: "giữ khâu chính"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "担当を分けて作業の競合を解消した。",
         exampleVi: "chia người"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "転記の自動化でボトルネックを解消した。",
         exampleVi: "tự động nhập"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "定型作業の再配分で時間が空いた。",
         exampleVi: "trống giờ"
       }
@@ -720,38 +720,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "延期の合意を受けて要員計画を更新した。",
         exampleVi: "cập nhật"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "延期後の稼働率を計算し直した。",
         exampleVi: "tính lại"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "範囲を絞った後にクリティカルパスを見直した。",
         exampleVi: "rà lại"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "日程の競合を避けて一件を翌週に移した。",
         exampleVi: "dời một việc"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "納期を変えてもボトルネックは残った。",
         exampleVi: "vẫn tắc"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "二件の間で予算の再配分を行った。",
         exampleVi: "chia lại vốn"
       }
@@ -880,38 +880,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "急な欠勤で要員計画に余裕がなくなった。",
         exampleVi: "vắng đột xuất"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "欠勤者を除いて稼働率を求めた。",
         exampleVi: "trừ người vắng"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "急な修正がクリティカルパスに加わった。",
         exampleVi: "thêm việc sửa"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "応援の依頼が別の部署と競合した。",
         exampleVi: "trùng yêu cầu"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "急ぎの追加注文で配送がボトルネックになった。",
         exampleVi: "tắc giao"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "再配分の後で担当者が欠勤した。",
         exampleVi: "vắng sau chia"
       }
@@ -1040,38 +1040,38 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       要員計画: {
         collocationJa: "要員計画を組み直す／要員計画を立てる／要員計画に余裕を持たせる",
-        collocationVi: "xếp lại người",
+        collocationVi: "xếp lại / lập / nới kế hoạch người",
         exampleJa: "来月の要員計画には予備の担当者を入れた。",
         exampleVi: "có dự phòng"
       },
       稼働率: {
         collocationJa: "稼働率を把握する／稼働率を上げる／設備の稼働率を算出する",
-        collocationVi: "đo tải",
+        collocationVi: "nắm / nâng / tính tỷ lệ chạy máy",
         exampleJa: "平均の稼働率だけでは偏りが見えない。",
         exampleVi: "ẩn chênh lệch"
       },
       クリティカルパス: {
         collocationJa:
           "クリティカルパスを特定する／クリティカルパスを短縮する／クリティカルパス上の工程",
-        collocationVi: "xác định đường găng",
+        collocationVi: "tìm / rút / việc trên đường găng",
         exampleJa: "クリティカルパスの短縮には承認の迅速化が必要だ。",
         exampleVi: "cần duyệt nhanh"
       },
       競合: {
         collocationJa: "納期の競合を避ける／納期が競合する／他の案件との競合を解消する",
-        collocationVi: "tránh trùng hạn",
+        collocationVi: "tránh / bị trùng hạn / gỡ trùng việc khác",
         exampleJa: "競合する予定を一覧にまとめた。",
         exampleVi: "liệt kê lịch"
       },
       ボトルネック: {
         collocationJa: "ボトルネックを解消する／ボトルネックを特定する／承認がボトルネックになる",
-        collocationVi: "gỡ nút thắt",
+        collocationVi: "gỡ / tìm nút thắt / nghẽn vì duyệt",
         exampleJa: "新しいボトルネックがないか毎朝調べる。",
         exampleVi: "rà hằng ngày"
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc",
+        collocationVi: "chia lại việc / người / xét ngân sách",
         exampleJa: "再配分の効果を残業時間で測った。",
         exampleVi: "đo tăng ca"
       }

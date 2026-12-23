@@ -88,37 +88,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "方式を決める前に専門家が参加できる推進体制を整えた。",
         exampleVi: "lập nhóm chuyên môn"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "方式を選ぶ権限と予算を増やす権限は別だ。",
         exampleVi: "tách hai quyền"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "検査方法の選定までが技術者の責任範囲に含まれる。",
         exampleVi: "kể cả chọn cách kiểm"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "新方式の費用を部門横断の会議で比較した。",
         exampleVi: "so chi phí"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "二つの方式の比較表が部長の意思決定を支えた。",
         exampleVi: "bảng so sánh"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "費用と性能の両方に詳しい社員を調整役に選んだ。",
         exampleVi: "chọn người am hiểu"
       }
@@ -126,7 +126,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "役割や責任を表す名詞に「を担う」を付け、組織に欠かせない役目を引き受けることを表す。主語には人だけでなく部署も立てられるので、「開発部が技術判断を担う」のように、どの部署が決めるのかをはっきり示せる。自分が任せる側なら「判断を開発部に委ねる」、受け持つ側から述べるなら「判断を担う」となる。例：今回の案件では、品質保証が検査条件の確認を担う。",
+          "役割や責任を表す名詞に「を担う」を付け、組織に欠かせない役目を引き受けることを表す。主語には人だけでなく部署も立てられるので、「開発部が技術判断を担う」のように、どの部署が決めるのかをはっきり示せる。自分が任せる側なら「判断を開発部に委ねる」、受け持つ側から述べるなら「判断を担う」となる。例：今回の案件では、品質保証が検査条件の確認を担う。／費用と納期の比較は、プロジェクトリーダーが担うことになりました。",
         contrastJa:
           "技術判断は開発部が担います。（受け持つ部署を主語にする）／技術判断は開発部に委ねます。（任せる側から述べる）",
         contrastVi: "bên nhận / bên giao",
@@ -243,37 +243,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "新画面の導入に向けて利用者の声を反映できる推進体制を組んだ。",
         exampleVi: "lắng nghe người dùng"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "利用者の一覧を閲覧する権限は営業の担当者に限られる。",
         exampleVi: "chỉ kinh doanh xem"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "説明会の後の問い合わせも窓口の責任範囲だ。",
         exampleVi: "kể cả sau tập huấn"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "操作性の改善には部門横断で利用記録を分析する必要がある。",
         exampleVi: "phân tích nhật ký"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "利用者の意見を設計段階の意思決定に生かした。",
         exampleVi: "dùng phản hồi"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "説明会では営業が利用者と開発者の調整役を務めた。",
         exampleVi: "kết nối hai bên"
       }
@@ -281,7 +281,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "前に来る名詞には「窓口」「橋渡し」「中核」など、全体の中での働きを示す語が多い。「電話」や「入力」のような一回の動作は来ない。今もその役目に就いていると言うときは「担っています」を使う。「営業はお客様との窓口を担っています」と言えば、責任が続いていることまで伝わる。例：営業と開発の橋渡しを担う人が、一人は必要だ。",
+          "前に来る名詞には「窓口」「橋渡し」「中核」など、全体の中での働きを示す語が多い。「電話」や「入力」のような一回の動作は来ない。今もその役目に就いていると言うときは「担っています」を使う。「営業はお客様との窓口を担っています」と言えば、責任が続いていることまで伝わる。例：営業と開発の橋渡しを担う人が、一人は必要だ。／営業は、お客様の声を設計会議に届ける役目も担っている。",
         contrastJa:
           "営業がお客様との窓口を担っています。（続いている役目）／営業がお客様に電話をかけています。（今している動作）",
         contrastVi: "vai trò / động tác",
@@ -289,7 +289,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
       },
       "～において": {
         structureJa:
-          "会議や式典を表す名詞に付けて、正式な場で何かが行われることを示す。後ろには報告する、決める、発表するといった動作が続く。物がある場所を言う「会議室に資料がある」の「に」とは入れ替えられない。机や自分の席のような身近な場所にも合わず、普通の「で」を使う。例：利用者向けの説明会において、入力の新しい手順を紹介した。",
+          "会議や式典を表す名詞に付けて、正式な場で何かが行われることを示す。後ろには報告する、決める、発表するといった動作が続く。物がある場所を言う「会議室に資料がある」の「に」とは入れ替えられない。机や自分の席のような身近な場所にも合わず、普通の「で」を使う。例：利用者向けの説明会において、入力の新しい手順を紹介した。／利用の多いお客様を集めた個別の説明会においても、同じ質問が多く出ました。",
         contrastJa:
           "次の設計会議において調査の結果を報告します。（行われる場）／調査の結果は会議室にあります。（置いてある場所）",
         contrastVi: "nơi diễn ra / nơi để",
@@ -401,37 +401,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "二回に分けて納品するため、工場を含めた推進体制に切り替えた。",
         exampleVi: "thêm nhà máy"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "納品日を変更する権限がないため、上司の判断を仰いだ。",
         exampleVi: "xin cấp trên"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "初回の納品後に保守担当の責任範囲を広げた。",
         exampleVi: "mở rộng bảo trì"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "納期の短縮を目指し、部門横断で検査の順序を見直した。",
         exampleVi: "đổi thứ tự"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "納品を分けるという意思決定に至った経緯を記録した。",
         exampleVi: "ghi lý do"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "工場との調整役を引き受けた課長が納品の順序を提案した。",
         exampleVi: "đề xuất thứ tự"
       }
@@ -556,37 +556,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "議事録の配信先から新しい推進体制に加わった部署が漏れていた。",
         exampleVi: "sót phòng mới"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "議事録を編集する権限は記録係だけに与えた。",
         exampleVi: "chỉ thư ký sửa"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "欠席者への連絡までを進行役の責任範囲とした。",
         exampleVi: "báo người vắng"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "部門横断の会議では略語を避けて記録を残す。",
         exampleVi: "tránh viết tắt"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "議事録には意思決定の根拠も簡潔に記す。",
         exampleVi: "ghi căn cứ"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "各部署の調整役に会議の要点を先に伝えた。",
         exampleVi: "báo đầu mối"
       }
@@ -713,37 +713,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "仕様を再検討する間も従来の推進体制を維持した。",
         exampleVi: "giữ cơ cấu cũ"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "図面を承認する権限を持つ部長に原案を届けた。",
         exampleVi: "trình bản gốc"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "再試験の費用を巡り両社の責任範囲を契約書で確かめた。",
         exampleVi: "rà hợp đồng"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "部門横断の検討会に図面の作成者を招いた。",
         exampleVi: "mời người vẽ"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "再試験の期間が仕様変更の意思決定を左右した。",
         exampleVi: "thời gian chi phối"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "設計と検査の間に立つ調整役には双方の資料を渡した。",
         exampleVi: "gửi cả hai bản"
       }
@@ -874,37 +874,37 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       推進体制: {
         collocationJa: "推進体制を整える／推進体制を構築する／推進体制の強化",
-        collocationVi: "lập cơ cấu",
+        collocationVi: "lập / xây / củng cố cơ cấu",
         exampleJa: "出荷再開に向けた推進体制には倉庫の責任者も参加する。",
         exampleVi: "thêm trưởng kho"
       },
       権限: {
         collocationJa: "権限を委ねる／権限を行使する／権限の範囲を超える",
-        collocationVi: "ủy quyền",
+        collocationVi: "giao / dùng / vượt quyền",
         exampleJa: "安全に疑問があれば現場にも出荷を止める権限がある。",
         exampleVi: "xưởng được dừng giao"
       },
       責任範囲: {
         collocationJa: "責任範囲を明示する／責任範囲を定める／双方の責任範囲",
-        collocationVi: "nêu trách nhiệm",
+        collocationVi: "nêu / định / phạm vi hai bên",
         exampleJa: "保管中の破損に関する責任範囲は倉庫との契約で定めた。",
         exampleVi: "quy định hư hại"
       },
       部門横断: {
         collocationJa: "部門横断で取り組む／部門横断のチーム／部門横断で連携する",
-        collocationVi: "liên phòng",
+        collocationVi: "làm / đội / phối hợp liên phòng",
         exampleJa: "不具合の原因を探るため部門横断の調査班を設けた。",
         exampleVi: "lập tổ điều tra"
       },
       意思決定: {
         collocationJa: "意思決定を支える／意思決定を下す／意思決定の過程を記録する",
-        collocationVi: "hỗ trợ quyết định",
+        collocationVi: "giúp / ra quyết định / ghi quá trình",
         exampleJa: "緊急時の意思決定が遅れないように代理の責任者を置いた。",
         exampleVi: "cử người thay"
       },
       調整役: {
         collocationJa: "調整役を務める／調整役を買って出る／双方の調整役を担う",
-        collocationVi: "điều phối",
+        collocationVi: "làm / tự nhận / điều phối đôi bên",
         exampleJa: "出荷停止の連絡が重複しないよう調整役を一人に絞った。",
         exampleVi: "một đầu mối"
       }
@@ -920,7 +920,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
       },
       "～において": {
         structureJa:
-          "「出荷前の段階において」のように、流れの中の一点を取り上げる使い方がある。不具合の報告でどこで見つかったのかを示すと、お客様に届いたかどうかがすぐに分かる。一方、「電話で知らせる」のように手段を表す「で」は、「において」に置き換えられない。例：製造の過程において電源の部品が傷ついた可能性がある。",
+          "「出荷前の段階において」のように、流れの中の一点を取り上げる使い方がある。不具合の報告でどこで見つかったのかを示すと、お客様に届いたかどうかがすぐに分かる。一方、「電話で知らせる」のように手段を表す「で」は、「において」に置き換えられない。例：製造の過程において電源の部品が傷ついた可能性がある。／検査の段階においては問題がなく、倉庫で保管している間に見つかりました。",
         contrastJa:
           "出荷前の段階において不良が見つかりました。（見つかった段階）／不良が見つかったことを電話で知らせました。（知らせた手段）",
         contrastVi: "giai đoạn / phương tiện",

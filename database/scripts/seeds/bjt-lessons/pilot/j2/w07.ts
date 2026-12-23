@@ -91,37 +91,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "月末の導入に反対意見が相次いだ。",
         exampleVi: "nhiều người phản đối"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "注文が重なる時期に混乱する懸念がある。",
         exampleVi: "lo quá tải"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "繁忙期には応援を頼んでも人が足りない。",
         exampleVi: "vẫn thiếu người"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "日程の衝突を避けるため段階導入を選んだ。",
         exampleVi: "tránh trùng"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "月末は移行負荷が大きくなる。",
         exampleVi: "tăng cuối tháng"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "延期は開発側の大きな譲歩だった。",
         exampleVi: "chấp nhận hoãn"
       }
@@ -253,37 +253,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "反対意見の背景には研修への不安があった。",
         exampleVi: "lo đào tạo"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "練習の機会を増やして懸念を解消した。",
         exampleVi: "thêm buổi tập"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "研修を繁忙期の前に済ませた。",
         exampleVi: "học trước"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "研修の人数に合わせて段階導入を計画した。",
         exampleVi: "theo sĩ số"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "事前の練習で移行負荷を抑えた。",
         exampleVi: "tập trước"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "研修の時期について双方が譲歩した。",
         exampleVi: "hai bên nhượng"
       }
@@ -413,37 +413,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "一斉移行への反対意見を受けて案を修正した。",
         exampleVi: "sửa kế hoạch"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "二重入力への懸念が残った。",
         exampleVi: "lo nhập đôi"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "繁忙期に旧画面を残す案が出た。",
         exampleVi: "giữ màn cũ"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "段階導入でも共通の台帳を使う。",
         exampleVi: "dùng sổ chung"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "データの変換が移行負荷の大半を占める。",
         exampleVi: "chủ yếu chuyển dữ liệu"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "機能を絞るという譲歩を求めた。",
         exampleVi: "xin bớt mục"
       }
@@ -451,7 +451,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "「という点は理解できますが」は、認めているようでも、すぐに「が」で反論が続くため、相手は身構える。「という点はもっともです」で一度文を切り、間を置いてから次の提案に移ると、同意の部分が相手の耳に残る。部分的に認めるだけでも、相手が次の話を聞く余裕は大きく変わる。例：全部を同じ日に変えるのは危険だという点はもっともです。では、先に変えられる部分を探しましょう。",
+          "「という点は理解できますが」は、認めているようでも、すぐに「が」で反論が続くため、相手は身構える。「という点はもっともです」で一度文を切り、間を置いてから次の提案に移ると、同意の部分が相手の耳に残る。部分的に認めるだけでも、相手が次の話を聞く余裕は大きく変わる。例：全部を同じ日に変えるのは危険だという点はもっともです。では、先に変えられる部分を探しましょう。／一度に全部を変えると混乱するという点はもっともです。まずは在庫の検索だけを試しましょう。",
         contrastJa:
           "危険だという点はもっともです。一部から始めましょう。（文を切って提案へ）／危険だという点は分かりますが、予定は変えられません。（すぐに反論する）",
         contrastVi: "nhận rồi đề xuất / phản bác",
@@ -459,7 +459,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～という選択肢もあります": {
         structureJa:
-          "「しない」ことも立派な選択肢になる。ナイ形に続けて「今回は全部を変えないという選択肢もあります」と言えば、進めるか中止かの二者択一から抜け出せる。何をしないのかを示したら、その間はどうするのかも必ず添える。そうしないと、問題を先送りにしているだけだと思われてしまう。例：注文の入力は当面変えないという選択肢もあります。",
+          "「しない」ことも立派な選択肢になる。ナイ形に続けて「今回は全部を変えないという選択肢もあります」と言えば、進めるか中止かの二者択一から抜け出せる。何をしないのかを示したら、その間はどうするのかも必ず添える。そうしないと、問題を先送りにしているだけだと思われてしまう。例：注文の入力は当面変えないという選択肢もあります。／当面は新しい画面を使わないという選択肢もあります。",
         contrastJa:
           "注文の画面は変えないという選択肢もあります。（一部を残す案）／注文の画面は変えないでください。（相手への依頼）",
         contrastVi: "phương án / yêu cầu",
@@ -574,37 +574,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "試験店の選び方にも反対意見が出た。",
         exampleVi: "lo chọn điểm"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "小規模な店で試すことに懸念を示した。",
         exampleVi: "lo quy mô nhỏ"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "繁忙期が異なる支店を二つ選んだ。",
         exampleVi: "chọn hai nơi"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "段階導入の最初の拠点は駅前店だ。",
         exampleVi: "thử gần ga"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "拠点ごとに移行負荷を見積もった。",
         exampleVi: "tính từng nơi"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "人員の派遣を条件に譲歩を得た。",
         exampleVi: "cử người"
       }
@@ -612,7 +612,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "具体的な事実で反対されたときは、その事実をまず受け止める。「あの店は朝から忙しい」と言われたら、「朝の負担が大きいという点はもっともです」と、相手が言った内容を少し整理して返すとよい。言い換えることで、対象が朝に限られることがはっきりし、「では午後なら」という案が自然に出てくる。例：店の人手に余裕がないという点はもっともですので、初日は私が伺います。",
+          "具体的な事実で反対されたときは、その事実をまず受け止める。「あの店は朝から忙しい」と言われたら、「朝の負担が大きいという点はもっともです」と、相手が言った内容を少し整理して返すとよい。言い換えることで、対象が朝に限られることがはっきりし、「では午後なら」という案が自然に出てくる。例：店の人手に余裕がないという点はもっともですので、初日は私が伺います。／午後も配達の準備があるという点はもっともですので、試す時間を二時間に限ります。",
         contrastJa:
           "朝は忙しいという点はもっともです。（事実を受け止める）／朝は確かに忙しいですね。（軽く相づちを打つ）",
         contrastVi: "tiếp nhận / hùa theo",
@@ -620,7 +620,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
       },
       "～という選択肢もあります": {
         structureJa:
-          "二つ以上の候補を並べるときは、「午後だけ試す、または週末だけ試すという選択肢があります」と「も」を取って一度に示す。一つずつ「もあります」で足していくと、どれが中心の案か分からなくなる。先に自分の勧める案を言い、相手が難色を示したら「という選択肢もあります」で次を出すと、流れが整う。例：午後の注文に限って試すという選択肢もあります。",
+          "二つ以上の候補を並べるときは、「午後だけ試す、または週末だけ試すという選択肢があります」と「も」を取って一度に示す。一つずつ「もあります」で足していくと、どれが中心の案か分からなくなる。先に自分の勧める案を言い、相手が難色を示したら「という選択肢もあります」で次を出すと、流れが整う。例：午後の注文に限って試すという選択肢もあります。／店長のご都合に合わせて、来週から始めるという選択肢もあります。",
         contrastJa:
           "駅前の店で試す案はいかがでしょうか。（勧める案を出す）／別の店で試すという選択肢もあります。（二番目の案を足す）",
         contrastVi: "đề xuất chính / phương án phụ",
@@ -735,37 +735,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "評価の方法に関する反対意見を記録した。",
         exampleVi: "ghi ý kiến"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "時間の測り方に懸念を抱いた。",
         exampleVi: "lo cách đo"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "繁忙期の処理時間を基準にした。",
         exampleVi: "đo lúc đông"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "段階導入の効果を処理件数で測った。",
         exampleVi: "đo số đơn"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "残業時間から移行負荷を推定した。",
         exampleVi: "tính từ tăng ca"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "判定基準に関する譲歩は避けた。",
         exampleVi: "giữ tiêu chí"
       }
@@ -895,37 +895,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "夜間の切り替えに対する反対意見を聞いた。",
         exampleVi: "hỏi ca đêm"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "交代時の引き継ぎに懸念がある。",
         exampleVi: "lo bàn giao"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "夜間も繁忙期には注文が入る。",
         exampleVi: "đêm vẫn có đơn"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "勤務時間ごとの段階導入は難しい。",
         exampleVi: "khó chia ca"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "夜勤の移行負荷を日勤と比較した。",
         exampleVi: "so hai ca"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "夜勤の開始時刻で譲歩した。",
         exampleVi: "đổi giờ"
       }
@@ -933,7 +933,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "「もっとも」には、道理があるという意味のほかに、「最も」と同じ音の「いちばん」、そして「ただし」に近い接続の使い方がある。「もっとも、夜は別ですが」と文の初めに来たら、前の内容に条件を加えている。会議で聞き取るときは、「〜はもっともです」と文の終わりにあるのか、文の初めにあるのかで見分ける。例：夜は聞ける人がいないという点はもっともです。",
+          "「もっとも」には、道理があるという意味のほかに、「最も」と同じ音の「いちばん」、そして「ただし」に近い接続の使い方がある。「もっとも、夜は別ですが」と文の初めに来たら、前の内容に条件を加えている。会議で聞き取るときは、「〜はもっともです」と文の終わりにあるのか、文の初めにあるのかで見分ける。例：夜は聞ける人がいないという点はもっともです。／交代のときに途中の注文が消えると困るという点はもっともです。",
         contrastJa:
           "不安だという点はもっともです。（道理がある）／手順は決まりました。もっとも、夜の分はこれからです。（ただし）",
         contrastVi: "hợp lý / tuy nhiên",
@@ -1057,37 +1057,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       反対意見: {
         collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
-        collocationVi: "nghe phản đối",
+        collocationVi: "nghe / nêu / sửa theo phản đối",
         exampleJa: "反対意見を議事録から省かなかった。",
         exampleVi: "ghi đầy đủ"
       },
       懸念: {
         collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
-        collocationVi: "giải tỏa",
+        collocationVi: "gỡ / nêu / chưa hết lo ngại",
         exampleJa: "支援の延長で現場の懸念が薄れた。",
         exampleVi: "thêm hỗ trợ"
       },
       繁忙期: {
         collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
-        collocationVi: "tránh cao điểm",
+        collocationVi: "tránh / vào / thiếu người cao điểm",
         exampleJa: "繁忙期の終了を待って再開した。",
         exampleVi: "đợi qua đợt"
       },
       段階導入: {
         collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
-        collocationVi: "chia đợt",
+        collocationVi: "chuyển / đề xuất / nêu lợi chia đợt",
         exampleJa: "段階導入の最終日を改めて決めた。",
         exampleVi: "ấn định lại"
       },
       移行負荷: {
         collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
-        collocationVi: "giảm tải",
+        collocationVi: "kìm / giảm / ước tải chuyển đổi",
         exampleJa: "支援の終了後に移行負荷が増した。",
         exampleVi: "hết hỗ trợ"
       },
       譲歩: {
         collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
-        collocationVi: "xin nhượng bộ",
+        collocationVi: "xin được / có phần / cùng nhượng bộ",
         exampleJa: "最後の譲歩で合意に至った。",
         exampleVi: "đạt thỏa thuận"
       }

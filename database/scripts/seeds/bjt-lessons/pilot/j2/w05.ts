@@ -91,37 +91,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "原料の値上がりを理由に単価改定を申し入れた。",
         exampleVi: "do giá tăng"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰で仕入れの負担が増した。",
         exampleVi: "tăng gánh nặng"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "値上げの理由と適用時期を別々に尋ねた。",
         exampleVi: "hỏi thời điểm"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "事情を聞いた後で根拠資料を求めた。",
         exampleVi: "hỏi sau"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "値上げには買い手の社内承認が要る。",
         exampleVi: "bên mua duyệt"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "事情に理解を示しつつ即答を避けた。",
         exampleVi: "thấu hiểu"
       }
@@ -250,37 +250,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "電話では単価改定に同意しなかった。",
         exampleVi: "chưa đồng ý"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰でも契約の手続きは変わらない。",
         exampleVi: "giữ thủ tục"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "適用時期の約束は保留した。",
         exampleVi: "chưa hẹn"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "根拠資料がないため判断を控えた。",
         exampleVi: "thiếu căn cứ"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "社内承認を待たずに契約はできない。",
         exampleVi: "chờ duyệt"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "先方は電話での即答を求めた。",
         exampleVi: "đòi trả lời ngay"
       }
@@ -409,37 +409,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "品番ごとに単価改定の幅が違う。",
         exampleVi: "khác từng mã"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰による増加分だけを計算した。",
         exampleVi: "tính phần tăng"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "出荷日を基に適用時期を決めた。",
         exampleVi: "theo ngày giao"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "改定幅と根拠資料の数字を比べた。",
         exampleVi: "so số liệu"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "金額に応じて社内承認の手順が変わる。",
         exampleVi: "tùy số tiền"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "対象が不明なままでは即答は難しい。",
         exampleVi: "chưa rõ phạm vi"
       }
@@ -552,7 +552,7 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Đại diện nhà cung cấp",
         voice: "female",
         japanese: "それなら本日中に用意できます。",
-        reading: "それならほんじつじゅうによういできます。",
+        reading: "それならほんじつちゅうによういできます。",
         vietnamese: "Vậy trong hôm nay có thể xong."
       },
       {
@@ -567,37 +567,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "単価改定の根拠を表にまとめた。",
         exampleVi: "lập bảng"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰を示す請求書を受け取った。",
         exampleVi: "nhận hóa đơn"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "見積書に適用時期の記載がなかった。",
         exampleVi: "thiếu ngày"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "根拠資料から取引先の名前を除いた。",
         exampleVi: "xóa tên"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "社内承認に必要な資料を一覧にした。",
         exampleVi: "liệt kê"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "資料を読んでから判断するため即答を控えた。",
         exampleVi: "chờ đọc"
       }
@@ -725,37 +725,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "単価改定への回答を翌日に約束した。",
         exampleVi: "hẹn ngày mai"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰への対応を会議で決める。",
         exampleVi: "họp xét"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "回答期限と適用時期を別々に記録した。",
         exampleVi: "tách hai mốc"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "午前中に根拠資料がそろった。",
         exampleVi: "đủ buổi sáng"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "午後の会議で社内承認を得た。",
         exampleVi: "duyệt buổi chiều"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "即答の代わりに回答期限を示した。",
         exampleVi: "hẹn trả lời"
       }
@@ -885,37 +885,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "既存の注文は単価改定の対象外だ。",
         exampleVi: "trừ đơn cũ"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰以前の在庫が残っている。",
         exampleVi: "còn hàng cũ"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "受注済みの分だけ適用時期を遅らせた。",
         exampleVi: "dời đơn cũ"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "旧価格の根拠資料も取り寄せた。",
         exampleVi: "xin giá cũ"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "追加分だけ社内承認を取り直した。",
         exampleVi: "duyệt phần thêm"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "以前の注文への適用には即答を避けた。",
         exampleVi: "chưa hứa đơn cũ"
       }
@@ -1046,37 +1046,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     vocabulary: {
       単価改定: {
         collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
-        collocationVi: "xin đổi giá",
+        collocationVi: "đề nghị / nhận / nêu mức đổi giá",
         exampleJa: "単価改定の通知日を記録した。",
         exampleVi: "ghi ngày báo"
       },
       原材料高騰: {
         collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
-        collocationVi: "giá đầu vào tăng",
+        collocationVi: "ảnh hưởng / do vật tư đắt / tăng giá",
         exampleJa: "原材料高騰が続く場合の費用も試算した。",
         exampleVi: "tính dài hạn"
       },
       適用時期: {
         collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
-        collocationVi: "dời thời điểm",
+        collocationVi: "dời / ghi rõ / lúc áp giá mới",
         exampleJa: "通知から一か月後を適用時期とした。",
         exampleVi: "sau một tháng"
       },
       根拠資料: {
         collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
-        collocationVi: "xin căn cứ",
+        collocationVi: "xin / nộp / căn cứ báo giá",
         exampleJa: "不足していた根拠資料を追加で受け取った。",
         exampleVi: "nhận bổ sung"
       },
       社内承認: {
         collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
-        collocationVi: "xin duyệt",
+        collocationVi: "được / xin / duyệt rồi đáp",
         exampleJa: "社内承認が済むまで発注を控えた。",
         exampleVi: "tạm dừng đặt"
       },
       即答: {
         collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
-        collocationVi: "tránh hứa ngay",
+        collocationVi: "tránh / bị giục / khoan đáp ngay",
         exampleJa: "契約を確認せずに即答した点を反省した。",
         exampleVi: "rút kinh nghiệm"
       }
@@ -1084,7 +1084,7 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～かねます": {
         structureJa:
-          "強い要求を受けたときほど、断る対象を狭くする。「値上げには応じかねます」と全体を断ると、話し合いが終わってしまう。「本日からの適用には応じかねます」と時期だけを断れば、来月以降の相談は続けられる。何を断り、何を残すのかを、電話を切る前にもう一度言葉にして確かめる。例：通知の期間がございますので、本日からの変更には応じかねます。",
+          "強い要求を受けたときほど、断る対象を狭くする。「値上げには応じかねます」と全体を断ると、話し合いが終わってしまう。「本日からの適用には応じかねます」と時期だけを断れば、来月以降の相談は続けられる。何を断り、何を残すのかを、電話を切る前にもう一度言葉にして確かめる。例：通知の期間がございますので、本日からの変更には応じかねます。／今の注文に新しい単価を当てはめることにも、契約の期間中は応じかねます。",
         contrastJa:
           "本日からの適用には応じかねます。（時期だけを断る）／値上げそのものに応じかねます。（全体を断る）",
         contrastVi: "thời điểm / toàn bộ",
@@ -1092,7 +1092,7 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
       },
       "～を踏まえて回答します": {
         structureJa:
-          "名詞の前では「資料を踏まえた回答」のように「踏まえた」となる。「明日お送りするのは、資料を踏まえた正式な回答です」と言えば、電話でのやり取りはまだ正式ではないと分かる。口頭の話と会社としての回答を区別しておくと、後で「電話で認めた」と言われる心配が減る。例：費用の資料を踏まえて部長と検討し、明日の夕方までに回答します。",
+          "名詞の前では「資料を踏まえた回答」のように「踏まえた」となる。「明日お送りするのは、資料を踏まえた正式な回答です」と言えば、電話でのやり取りはまだ正式ではないと分かる。口頭の話と会社としての回答を区別しておくと、後で「電話で認めた」と言われる心配が減る。例：費用の資料を踏まえて部長と検討し、明日の夕方までに回答します。／契約で決めた通知の期間も踏まえて回答しますので、少しお時間をください。",
         contrastJa:
           "資料を踏まえた正式な回答は明日になります。（会社の判断）／これは今の時点での私の理解です。（個人の確認）",
         contrastVi: "chính thức / ý riêng",
