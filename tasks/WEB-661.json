@@ -1,0 +1,248 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-661",
+  "title": "Level readings hold only new words, and a turn has one consistent segmentation",
+  "start_head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "894b394718aa7db5b6fa82655e73bc599442d018",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "a1b82ea39ad37f35f78ff9f186bcbc419b109cb7",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "51c6a73c106476d579095faa1132f402d7996f59"
+  },
+  "spec": {
+    "problem": "Review A3 found level keys that cut a shared word and a shared kanji that is read twice.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A level key that contains, is contained in, or overlaps by a kanji any shared word is PILOT_LEVEL_READING whatever its reading, and is not used"
+      },
+      {
+        "id": "AC2",
+        "text": "Overlapping shared words are read as one compound with one kana for each common kanji, with or without a level key: 開発部長 is かいはつぶちょう only"
+      },
+      {
+        "id": "AC3",
+        "text": "A deterministic fuzz test covers the three kinds of crossing and right, repeated and added kana of overlapping words"
+      },
+      {
+        "id": "AC4",
+        "text": "The five pilot lessons and all 504 lessons validate with 0 errors"
+      }
+    ],
+    "expected_behavior": "Level tables hold only new words and every turn has one segmentation that uses each character once.",
+    "observed_behavior": "の新 or この新 makes しんしい pass and あたらしい fail for 新しい, and 開発部長 accepts かいはつぶぶちょう through a level key.",
+    "rollback_plan": "Revert the WEB-661 commits. Only the validator and its tests change: documents, contentHash and seeded rows are identical."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reports a level key that shares a kanji with a shared word, whatever its reading",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > does not let a level key cut the start of a shared word with kana",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reads overlapping shared words as one compound that uses each kanji once",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > accepts a level key that shares at most kana with a shared word",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:56:03.960Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:56:04.370Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:56:04.703Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:56:32.308Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T13:01:23.739Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:34:13.387Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T13:34:15.201Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:56:32.117Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level key that shares a kanji with a shared word, whatever its reading",
+          "outcome": "FAIL",
+          "excerpt": "新入社員の: expected [] to deeply equal [ [ 'PILOT_LEVEL_READING', '新入社員の' ] ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key cut the start of a shared word with kana",
+          "outcome": "FAIL",
+          "excerpt": "の新: expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal [ [ 'PILOT_LEVEL_READING', 'の新' ] ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads overlapping shared words as one compound that uses each kanji once",
+          "outcome": "FAIL",
+          "excerpt": "開発部長: expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > accepts a level key that shares at most kana with a shared word",
+          "outcome": "FAIL",
+          "excerpt": "expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level key that shares a kanji with a shared word, whatever its reading": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key cut the start of a shared word with kana": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads overlapping shared words as one compound that uses each kanji once": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > accepts a level key that shares at most kana with a shared word": "to deeply equal"
+      },
+      "fingerprint": "8d990abcf85c79cc2af8e7a0b10b369d1db5f9c5fe40ea2b84cdb70cd124b549"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T13:01:23.467Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level key that shares a kanji with a shared word, whatever its reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key cut the start of a shared word with kana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads overlapping shared words as one compound that uses each kanji once",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > accepts a level key that shares at most kana with a shared word",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "68f299b8efa89fb8ed9f43974a99ce8b4b29200fd43ca1a4a880d4e40dce0e58"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T13:34:40.497Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level key that shares a kanji with a shared word, whatever its reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key cut the start of a shared word with kana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads overlapping shared words as one compound that uses each kanji once",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > accepts a level key that shares at most kana with a shared word",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "68f299b8efa89fb8ed9f43974a99ce8b4b29200fd43ca1a4a880d4e40dce0e58"
+    }
+  ],
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "WEB-662 owns the lesson HTML changes following the WEB-661 readings commits.",
+      "at": "2026-12-23T13:34:12.361Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "WEB-662 owns the lesson HTML changes following the WEB-661 readings commits.",
+      "at": "2026-12-23T13:34:13.854Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "WEB-662 owns the lesson HTML changes following the WEB-661 readings commits.",
+      "at": "2026-12-23T13:34:14.782Z"
+    }
+  ]
+}

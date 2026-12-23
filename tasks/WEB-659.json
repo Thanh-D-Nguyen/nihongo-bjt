@@ -7,7 +7,9 @@
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "18b8b9b54c98e3ffb2a2a104aa9c5c7344595ab6",
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "7fbee0700bb77cf28c7a7dd082ed508e94d9dc82",
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "7117ea63a025cb21a32d8fc2b02b63dd9935eb90",
-    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "a8bd5a078709a60dc9dffde7ae4897d24b63ec1b"
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "a8bd5a078709a60dc9dffde7ae4897d24b63ec1b",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "a1b82ea39ad37f35f78ff9f186bcbc419b109cb7"
   },
   "spec": {
     "problem": "Review A2 found long level keys that still make a wrong reading pass.",
@@ -91,6 +93,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T12:32:19.778Z",
       "head": "07ef8324b21c545f0968476579a934af2d58deb4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:34:08.051Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T13:34:58.366Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
     }
   ],
   "evidence": [
@@ -173,6 +185,29 @@
         }
       ],
       "fingerprint": "4279aed321ade719c4511ec747b24dc74c8e3b8f20e030584abdf53b3389ed79"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T13:34:58.057Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that adds, drops, swaps or voices a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a level key split a run of kanji",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "17e4f1a43c257cf5e7954e0f8438e7c48bdb1ca36bf70ff6700b928b2515184c"
     }
   ],
   "closed": null,
@@ -197,6 +232,16 @@
       "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
       "reason": "changed only by WEB-660 after WEB-659 began",
       "at": "2026-12-23T12:32:08.105Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
+      "reason": "New fixed-seed readings tests belong to WEB-661 only.",
+      "at": "2026-12-23T13:34:07.758Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "Only WEB-662 changed the lesson text unit test after WEB-659 began.",
+      "at": "2026-12-23T13:34:09.070Z"
     }
   ]
 }

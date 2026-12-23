@@ -12,7 +12,8 @@
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "f05ddae5e190b2700becbb04076cd5e851a904e4",
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
     "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "84a530c6a4bc1c01a82e31b355519f101f2bad94",
-    "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b"
+    "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8"
   },
   "spec": {
     "problem": "",
@@ -136,6 +137,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T12:10:54.437Z",
       "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:34:04.678Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T13:34:50.994Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
     }
   ],
   "evidence": [
@@ -371,6 +382,42 @@
         }
       ],
       "fingerprint": "cf4bdb167274372cad4b0fdd01f81063f057a4fc7383be8585c81ee25c0280e8"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T13:34:48.624Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4bbe289d68591d0e5643c6c9cc0151797b2ab5b64ce02e9c42db13f066fbd74e"
     }
   ],
   "closed": null,
@@ -420,6 +467,11 @@
       "path": "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts",
       "reason": "changed only by WEB-656, WEB-655 after WEB-653 began",
       "at": "2026-12-23T12:10:14.071Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
+      "reason": "New fixed-seed readings tests belong to WEB-661 only.",
+      "at": "2026-12-23T13:34:02.883Z"
     }
   ]
 }

@@ -8,7 +8,8 @@
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "2a949bb12fb14c8c07d328f6da4cb66a09aad52f",
-    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e"
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8"
   },
   "spec": {
     "problem": "Review A of the 420-lesson lane found a validator that accepts wrong readings and clip text, and five test gaps.",
@@ -122,6 +123,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T12:10:42.318Z",
       "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:34:06.921Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T13:34:55.068Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
     }
   ],
   "evidence": [
@@ -372,6 +383,44 @@
         }
       ],
       "fingerprint": "5bb13d419202a4dbff9b49a2baac5ea2d6ac429ca7b420dda318cc1f24d7f78d"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T13:34:54.419Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "fe45b7761411c3f6df5526829aa24b5dd8e18af5374a419d7be063b3d580d4f4"
     }
   ],
   "closed": null,
@@ -401,6 +450,11 @@
       "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
       "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-657 began",
       "at": "2026-12-23T12:10:41.835Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
+      "reason": "New fixed-seed readings tests belong to WEB-661 only.",
+      "at": "2026-12-23T13:34:06.404Z"
     }
   ]
 }

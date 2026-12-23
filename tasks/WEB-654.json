@@ -16,7 +16,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "79387c73a08d6bf08235e9995bf986b22d1cf9e3",
     "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b",
     "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "e9aa730ec3808488382a61b6541579409675e3f3",
-    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417"
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8"
   },
   "spec": {
     "problem": "",
@@ -104,6 +105,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T12:10:50.306Z",
       "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:34:05.126Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T13:35:43.713Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
     }
   ],
   "evidence": [
@@ -232,6 +243,29 @@
         }
       ],
       "fingerprint": "e2504c69d01c5d9ffc5d0584254c7cc9425b70f870419dfde79a9c6570be45b8"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T13:35:43.386Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7e98bdb8f0b8373b49fe478879c5700cf2ec1b4e1617f4ef3332233963947d59"
     }
   ],
   "closed": null,
@@ -301,6 +335,11 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
       "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
       "at": "2026-12-23T12:10:25.016Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
+      "reason": "New fixed-seed readings tests belong to WEB-661 only.",
+      "at": "2026-12-23T13:34:04.884Z"
     }
   ]
 }
