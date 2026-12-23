@@ -504,7 +504,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "一括払いであれば八パーセントまで検討可能です。",
+        japanese: "一括払いであれば八％まで検討可能です。",
         reading: "いっかつばらいであればはちパーセントまでけんとうかのうです。",
         vietnamese: "Trả gộp xét đến 8%."
       },
@@ -512,7 +512,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "顧客の購買担当者",
         speakerVi: "Phụ trách mua hàng",
         voice: "female",
-        japanese: "八パーセントで決まりですね。",
+        japanese: "八％で決まりですね。",
         reading: "はちパーセントできまりですね。",
         vietnamese: "Chốt 8% nhé?"
       },

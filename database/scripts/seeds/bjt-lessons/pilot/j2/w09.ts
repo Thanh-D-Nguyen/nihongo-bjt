@@ -477,7 +477,7 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "手順書を配るだけで十分でしょうか。",
-        reading: "てじゅんしょをくばるだけでじゅっぷんでしょうか。",
+        reading: "てじゅんしょをくばるだけでじゅうぶんでしょうか。",
         vietnamese: "Phát tài liệu là đủ?"
       },
       {

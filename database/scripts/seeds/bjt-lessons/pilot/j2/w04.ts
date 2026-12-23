@@ -164,7 +164,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "相手はもうファイルを開いたのですか。",
-        reading: "あいてはもうファイルをあいたのですか。",
+        reading: "あいてはもうファイルをひらいたのですか。",
         vietnamese: "Họ mở chưa?"
       },
       {
@@ -798,7 +798,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "返事が来るまで待ちますか。",
-        reading: "へんじがきるまでまちますか。",
+        reading: "へんじがくるまでまちますか。",
         vietnamese: "Chờ trả lời?"
       },
       {

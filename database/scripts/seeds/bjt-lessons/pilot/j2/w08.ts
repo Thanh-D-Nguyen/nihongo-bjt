@@ -40,7 +40,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "ほかの人が入れない理由は何ですか。",
-        reading: "ほかのひとがいれないりゆうはなんですか。",
+        reading: "ほかのひとがはいれないりゆうはなんですか。",
         vietnamese: "Sao không chia?"
       },
       {
@@ -705,7 +705,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "返事が来るまでは予定を変えないでください。",
-        reading: "へんじがきるまではよていをかえないでください。",
+        reading: "へんじがくるまではよていをかえないでください。",
         vietnamese: "Chờ trả lời rồi đổi."
       },
       {
@@ -713,7 +713,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "合意を得た分から計画を更新いたします。",
-        reading: "ごういをえたわからけいかくをこうしんいたします。",
+        reading: "ごういをえたぶんからけいかくをこうしんいたします。",
         vietnamese: "Chốt đâu cập nhật đó."
       }
     ],

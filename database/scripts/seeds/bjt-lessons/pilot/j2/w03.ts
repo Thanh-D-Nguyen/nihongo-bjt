@@ -15,7 +15,7 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "現時点の達成率は八十二パーセントです。",
+        japanese: "現時点の達成率は八十二％です。",
         reading: "げんじてんのたっせいりつははちじゅうにパーセントです。",
         vietnamese: "Hiện đạt 82%."
       },
@@ -170,7 +170,7 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "着地は九十二パーセントにとどまる見込みです。",
+        japanese: "着地は九十二％にとどまる見込みです。",
         reading: "ちゃくちはきゅうじゅうにパーセントにとどまるみこみです。",
         vietnamese: "Dự chỉ đạt 92%."
       },
@@ -481,7 +481,7 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "プロジェクトリーダー",
         speakerVi: "Trưởng dự án",
         voice: "male",
-        japanese: "季節要因を加味すると下振れ幅は三パーセントです。",
+        japanese: "季節要因を加味すると下振れ幅は三％です。",
         reading: "きせつよういんをかみするとしたぶれはばはさんパーセントです。",
         vietnamese: "Tính mùa, hụt 3%."
       },

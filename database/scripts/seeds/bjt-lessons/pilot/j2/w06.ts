@@ -12,7 +12,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Đại diện khách hàng",
         voice: "female",
         japanese: "今朝の一覧表に商品番号が見当たりません。",
-        reading: "けさのいちらんひょうにしょうひんばんごうがけんとうたりません。",
+        reading: "けさのいちらんひょうにしょうひんばんごうがみあたりません。",
         vietnamese: "Thiếu mã hàng."
       },
       {
@@ -44,7 +44,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Đại diện khách hàng",
         voice: "female",
         japanese: "どの行が対象でしょうか。",
-        reading: "どのおこながたいしょうでしょうか。",
+        reading: "どのぎょうがたいしょうでしょうか。",
         vietnamese: "Dòng nào?"
       },
       {
@@ -206,7 +206,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Đại diện khách hàng",
         voice: "female",
         japanese: "行の順番は変わりませんね。",
-        reading: "おこなのじゅんばんはかわりませんね。",
+        reading: "ぎょうのじゅんばんはかわりませんね。",
         vietnamese: "Thứ tự giữ nguyên?"
       },
       {

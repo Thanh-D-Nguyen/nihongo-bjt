@@ -485,7 +485,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "申し訳ありません。今後、決定事項は当日中に共有します。",
-        reading: "もうしわけありません。こんご、けっていじこうはとうじつじゅうにきょうゆうします。",
+        reading: "もうしわけありません。こんご、けっていじこうはとうじつちゅうにきょうゆうします。",
         vietnamese: "Từ nay báo trong ngày."
       },
       {
@@ -867,7 +867,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、保管の指示をすぐに出し、最終判断は会議の当日中に全員に伝えます。",
         reading:
-          "では、ほかんのしじをすぐにだし、さいしゅうはんだんはかいぎのとうじつじゅうにぜんいんにつたえます。",
+          "では、ほかんのしじをすぐにだし、さいしゅうはんだんはかいぎのとうじつちゅうにぜんいんにつたえます。",
         vietnamese: "Giữ hàng, báo ngày họp."
       }
     ],

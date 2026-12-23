@@ -35,8 +35,8 @@ describe("J2 lessons", () => {
       if (!match) continue;
       const week = J2_BLUEPRINT.weeks[Number(match[1]) - 1]!;
       const phrase = week.focuses[Number(match[2]) - 1]!.phraseJa;
-      // Clips spell out percentages so the spoken number has an unambiguous reading.
-      const spoken = phrase.replace("一五％", "十五％").replaceAll("％", "パーセント");
+      // The phrase as written. Only 一五％ is spelt out: a voice could read it いちご.
+      const spoken = phrase.replace("一五％", "十五パーセント");
       expect(
         dialogue.some(({ japanese }) => japanese.includes(spoken)),
         slug
