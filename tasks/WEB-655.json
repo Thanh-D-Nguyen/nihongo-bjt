@@ -1,0 +1,233 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-655",
+  "title": "Weekly focus and full tab title for review and checkpoint lessons",
+  "start_head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The knowledge points of every review and checkpoint name all five expressions of the week, in lesson order, and no longer present the fifth lesson's line as the focus"
+      },
+      {
+        "id": "AC2",
+        "text": "Every l01-l05 lesson keeps its contentHash; a review or checkpoint document changes in its first knowledge point only"
+      },
+      {
+        "id": "AC3",
+        "text": "The Japanese tab title of a review or checkpoint with a dialogue keeps its unit label, and a regular lesson with a dialogue still leaves out the target sentence"
+      }
+    ],
+    "expected_behavior": "The first knowledge point of a review or checkpoint lists the meanings of the week's five expressions. Its Japanese tab title is kept in full. Regular lessons keep their document, contentHash and shortened tab title.",
+    "observed_behavior": "Every review and checkpoint (144) had the fifth lesson's line as its first knowledge point (\"Trọng tâm: お先に失礼します。 …\"), because focusIndex is capped at the last focus of the week. The Japanese tab title of a review or checkpoint with a dialogue lost 週間復習 or 実務チェック, because the part after the colon was cut for every unit type.",
+    "rollback_plan": "Revert the commits. No schema or migration is involved. If the seed has already been run with this content, run it again after the revert: the 144 review and checkpoint rows are rewritten by contentHash; learner progress is not touched."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+      "expect": "to not include"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "test": "a review with a dialogue keeps its full Japanese title",
+      "expect": "週間復習"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "test": "a checkpoint with a dialogue keeps its full Japanese title",
+      "expect": "実務チェック"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:36:06.194Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:36:15.772Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:36:16.023Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:37:11.402Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:38:03.026Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:37:02.404Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(5) ] to not include 'Trọng tâm: お先に失礼します。 (tôi xin phép về…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"not to include\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 6: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 7: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson": "not to include",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title": "週間復習",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
+      },
+      "fingerprint": "4ae7943438ed76030f860c8d3113d62f052c39009e850ac1f3d5be193a1f36ec"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:37:11.139Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(5) ] to not include 'Trọng tâm: お先に失礼します。 (tôi xin phép về…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 6: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 7: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson": "to not include",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title": "週間復習",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
+      },
+      "fingerprint": "4ae7943438ed76030f860c8d3113d62f052c39009e850ac1f3d5be193a1f36ec"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T11:38:02.678Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "965f5a15eecabd5966a647d4a1db42fc85d85aab3c3aad966039254b45cff7e1"
+    }
+  ],
+  "closed": null
+}
