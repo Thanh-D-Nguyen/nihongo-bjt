@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Listen, local } from "../../../../../_components/study-media";
+import { useKept } from "./lesson-memory";
 
 export type Word = {
   japanese: string;
@@ -31,28 +32,52 @@ function normalize(text: string) {
 export function Recall({
   words,
   locale,
-  layout = (cards) => cards
+  layout = (cards) => cards,
+  pilot = false
 }: {
   words: Word[];
   locale: string;
+  /** Pilot lessons: a tighter card with the score beside the heading. */
+  pilot?: boolean;
   /** Arranges the word cards, e.g. one at a time. */
   layout?: (cards: ReactNode[]) => ReactNode;
 }) {
-  const [results, setResults] = useState<Record<number, boolean>>({});
+  const [results, setResults] = useKept<Record<number, boolean>>("recall", {});
   if (!words.length) return null;
+  const title = (
+    <h2 className="font-bold">
+      {local(locale, "Nhớ lại từ vựng", "Recall the words", "単語を思い出す")}
+    </h2>
+  );
+  const score = (
+    <p aria-live="polite" className="text-sm font-medium text-accent">
+      {Object.values(results).filter(Boolean).length}/{words.length}{" "}
+      {local(locale, "tự nhớ", "recalled", "正解")}
+    </p>
+  );
   return (
-    <section className="space-y-3 rounded-2xl border border-border bg-surface p-5 text-ink">
-      <h2 className="font-bold">
-        {local(locale, "Nhớ lại từ vựng", "Recall the words", "単語を思い出す")}
-      </h2>
-      <p aria-live="polite" className="text-sm font-medium text-accent">
-        {Object.values(results).filter(Boolean).length}/{words.length}{" "}
-        {local(locale, "tự nhớ", "recalled", "正解")}
-      </p>
+    <section
+      className={
+        "rounded-2xl border border-border bg-surface text-ink " +
+        (pilot ? "space-y-2 p-3" : "space-y-3 p-5")
+      }
+    >
+      {pilot ? (
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2">
+          {title}
+          {score}
+        </div>
+      ) : (
+        <>
+          {title}
+          {score}
+        </>
+      )}
       {layout(
         words.map((word, index) => (
           <RecallWord
             key={index}
+            index={index}
             word={word}
             locale={locale}
             result={results[index]}
@@ -67,17 +92,19 @@ export function Recall({
 }
 
 function RecallWord({
+  index,
   word,
   locale,
   result,
   onAnswer
 }: {
+  index: number;
   word: Word;
   locale: string;
   result?: boolean;
   onAnswer: (correct: boolean) => void;
 }) {
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useKept(`recall:${index}`, "");
   const value = normalize(answer);
   return (
     <form
@@ -233,32 +260,46 @@ export function Shadowing({
 export function Production({
   pattern,
   examples,
-  locale
+  locale,
+  pilot = false
 }: {
   pattern: string;
   examples: Example[];
   locale: string;
+  /** Pilot lessons: checks in one row, and the examples button keeps one name. */
+  pilot?: boolean;
 }) {
   const [show, setShow] = useState(false);
+  const [draft, setDraft] = useKept(`write:${pattern}`, "");
   const criteria = [
     local(locale, "Đúng mẫu", "Correct pattern", "文型が正しい"),
     local(locale, "Đúng thông tin", "Accurate information", "内容が正しい"),
     local(locale, "Lịch sự", "Polite", "丁寧な表現")
   ];
   return (
-    <div className="mt-3 text-sm text-ink">
+    <div className={"text-sm text-ink " + (pilot ? "" : "mt-3")}>
       <label className="block font-medium">
-        {local(locale, "Tự đặt câu với", "Write a sentence using", "例文を作る")} {pattern}
-        <textarea className={entry + " mt-1 font-normal"} lang="ja" rows={2} />
+        {local(locale, "Tự đặt câu với", "Write a sentence using", "例文を作る")}{" "}
+        {pilot ? <span lang="ja">{pattern}</span> : pattern}
+        <textarea
+          className={entry + " mt-1 font-normal"}
+          lang="ja"
+          rows={2}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
       </label>
       {examples.length > 0 && (
         <button
-          className={control}
+          className={
+            control +
+            (pilot ? " after:ml-1 after:content-['▾'] aria-expanded:after:content-['▴']" : "")
+          }
           type="button"
           aria-expanded={show}
           onClick={() => setShow(!show)}
         >
-          {show
+          {show && !pilot
             ? local(locale, "Ẩn ví dụ", "Hide examples", "例文を隠す")
             : local(locale, "Xem ví dụ của bài", "See lesson examples", "例文を見る")}
         </button>
@@ -269,17 +310,49 @@ export function Production({
             <span lang="ja">{example.japanese}</span> · {example.vietnamese}
           </p>
         ))}
-      <fieldset className="mt-2">
-        <legend className="font-semibold">
-          {local(locale, "Tự đánh giá", "Self-check", "自己評価")}
-        </legend>
-        {criteria.map((label) => (
-          <label className="flex min-h-11 items-center gap-2" key={label}>
-            <input className="size-5 accent-accent" type="checkbox" />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      <SelfCheck
+        className={pilot ? "flex flex-wrap gap-x-4" : "mt-2"}
+        criteria={criteria}
+        name={`write:${pattern}`}
+        title={local(locale, "Tự đánh giá", "Self-check", "自己評価")}
+      />
     </div>
+  );
+}
+
+/** Boxes the learner ticks about an own answer; nothing is scored. */
+export function SelfCheck({
+  name,
+  title,
+  criteria,
+  className
+}: {
+  name: string;
+  title: string;
+  criteria: string[];
+  className: string;
+}) {
+  const [ticked, setTicked] = useKept<string[]>(`${name}:ticks`, []);
+  return (
+    <fieldset className={className}>
+      <legend className="font-semibold">{title}</legend>
+      {criteria.map((label) => (
+        <label className="flex min-h-11 items-center gap-2" key={label}>
+          <input
+            className="size-5 accent-accent"
+            type="checkbox"
+            checked={ticked.includes(label)}
+            onChange={(event) =>
+              setTicked(
+                event.target.checked
+                  ? [...ticked, label]
+                  : ticked.filter((other) => other !== label)
+              )
+            }
+          />
+          {label}
+        </label>
+      ))}
+    </fieldset>
   );
 }

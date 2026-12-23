@@ -1,7 +1,9 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { collapsesVietnamese } from "./lesson-dialogue-player";
+import { useKept } from "./lesson-memory";
+import { SelfCheck } from "./lesson-practice";
 import { TextSwitch } from "./lesson-text-switch";
 
 // WEB-648 pilot lesson sections. Every field is optional: regular lessons
@@ -81,13 +83,13 @@ export function GrammarEnrichment({
   labels: PilotLabels;
 }) {
   const collapsed = collapsesVietnamese(levelCode);
-  const [showVi, setShowVi] = useState(!collapsed);
+  const [showVi, setShowVi] = useKept(`grammar:${item.pattern}:vi`, !collapsed);
   if (!item.structureJa && !item.contrastJa && !item.pitfallVi) return null;
   const hasVietnamese = Boolean(item.contrastVi || item.pitfallVi);
   return (
-    <div className="mt-2 space-y-2 text-sm">
+    <div className="mt-1 space-y-1 text-sm">
       {item.structureJa && (
-        <p className="rounded-lg bg-surface px-3 py-2 text-ink" lang="ja">
+        <p className="rounded-lg bg-paper px-2 py-1 text-ink" lang="ja">
           {item.structureJa}
         </p>
       )}
@@ -129,7 +131,7 @@ export function ProductionTasks({
   if (!tasks.length) return null;
   return (
     <section
-      className="space-y-3 rounded-2xl border border-border bg-surface p-5 text-ink"
+      className="space-y-2 rounded-2xl border border-border bg-surface p-3 text-ink"
       data-testid="lesson-production-tasks"
     >
       <h2 className="font-bold">{labels.productionSection}</h2>
@@ -160,18 +162,25 @@ function ProductionTaskCard({
   labels: PilotLabels;
 }) {
   const collapsed = collapsesVietnamese(levelCode);
-  const [showModel, setShowModel] = useState(false);
-  const [showModelVi, setShowModelVi] = useState(!collapsed);
+  const [draft, setDraft] = useKept(`task:${index}`, "");
+  const [showModel, setShowModel] = useKept(`task:${index}:model`, false);
+  const [showModelVi, setShowModelVi] = useKept(`task:${index}:vi`, !collapsed);
   const criteria = [labels.fitsSituation, labels.usesPattern, labels.rightPoliteness];
   return (
-    <article className="space-y-2 rounded-xl bg-paper p-4 text-sm">
+    <article className="space-y-1 text-sm">
       <p className="text-base font-semibold leading-7" lang="ja">
         {index + 1}. {task.promptJa}
       </p>
       <p className="text-muted">{task.promptVi}</p>
       <label className="block font-medium">
         {labels.yourAnswer}
-        <textarea className={entry + " mt-1 font-normal"} lang="ja" rows={2} />
+        <textarea
+          className={entry + " mt-1 font-normal"}
+          lang="ja"
+          rows={2}
+          value={draft}
+          onChange={(event) => setDraft(event.target.value)}
+        />
       </label>
       <button
         type="button"
@@ -182,7 +191,7 @@ function ProductionTaskCard({
         {labels.model}
       </button>
       {showModel && (
-        <div className="space-y-1 rounded-lg bg-surface px-3 py-2">
+        <div className="space-y-1 rounded-lg bg-paper px-3 py-2">
           <p className="text-base leading-7" lang="ja">
             {task.modelJa}
           </p>
@@ -192,15 +201,12 @@ function ProductionTaskCard({
           {showModelVi && <p className="text-muted">{task.modelVi}</p>}
         </div>
       )}
-      <fieldset className="flex flex-wrap gap-x-4">
-        <legend className="font-semibold">{labels.selfCheck}</legend>
-        {criteria.map((label) => (
-          <label className="flex min-h-11 items-center gap-2" key={label}>
-            <input className="size-5 accent-accent" type="checkbox" />
-            {label}
-          </label>
-        ))}
-      </fieldset>
+      <SelfCheck
+        className="flex flex-wrap gap-x-4"
+        criteria={criteria}
+        name={`task:${index}`}
+        title={labels.selfCheck}
+      />
     </article>
   );
 }

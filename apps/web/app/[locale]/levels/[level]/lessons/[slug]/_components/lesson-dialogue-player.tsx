@@ -407,20 +407,34 @@ export function LessonDialoguePlayer({
               key={speaker}
               type="button"
               className={control}
+              aria-label={
+                blind ? fill(labels.playRole, "speaker", withVietnamese(speaker)) : undefined
+              }
               aria-pressed={role === speaker}
               onClick={() => chooseRole(speaker)}
             >
-              {fill(labels.playRole, "speaker", withVietnamese(speaker))}
+              {blind ? (
+                // The hint already says what choosing does; the full name is the aria-label.
+                <>
+                  <span className="text-lg" lang="ja">
+                    {speaker}
+                  </span>
+                  {withVietnamese(speaker).slice(speaker.length)}
+                </>
+              ) : (
+                fill(labels.playRole, "speaker", withVietnamese(speaker))
+              )}
             </button>
           ))}
         </div>
       )}
-      {!showScript && (
+      {/* The Speak stage of a pilot lesson comes after listening: no "listen first" there. */}
+      {!showScript && !(blind && practice) && (
         <p className="rounded-lg border border-dashed border-border px-3 py-2 text-center text-sm text-muted">
           {blind ? labels.listenFirst : labels.listenRepeat}
         </p>
       )}
-      <ol className={blind ? "space-y-1" : "space-y-2"}>
+      <ol className={blind ? undefined : "space-y-2"}>
         {lines.map((line, index) => {
           const yourTurn = gap === "turn" && active === index;
           const scriptVisible = showScript || yourTurn;
@@ -442,7 +456,7 @@ export function LessonDialoguePlayer({
                   data-speaker
                   className={
                     blind
-                      ? "text-sm text-muted"
+                      ? "text-lg leading-6 text-muted"
                       : "rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-accent ring-1 ring-border"
                   }
                   lang={line.labelled ? "ja" : undefined}
@@ -470,7 +484,10 @@ export function LessonDialoguePlayer({
                   type="button"
                   aria-label={fill(labels.repeatLine, "line", index + 1)}
                   onClick={() => play([index], { rolePlay: false })}
-                  className="ml-auto inline-grid size-11 place-items-center rounded-full text-accent hover:bg-accent/10"
+                  className={
+                    "ml-auto inline-grid size-11 place-items-center rounded-full text-accent hover:bg-accent/10" +
+                    (blind ? " shrink-0" : "")
+                  }
                 >
                   <span aria-hidden>↻</span>
                 </button>
@@ -484,7 +501,7 @@ export function LessonDialoguePlayer({
                 </p>
               )}
               {scriptVisible && showReading && line.reading && (
-                <p className="text-sm leading-6 text-muted" lang="ja" data-reading>
+                <p className="text-lg leading-7 text-muted" lang="ja" data-reading>
                   {line.reading}
                 </p>
               )}
