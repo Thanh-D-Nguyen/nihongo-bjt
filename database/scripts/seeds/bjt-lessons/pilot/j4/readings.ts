@@ -56,5 +56,7 @@ export const J4_READINGS: Readonly<Record<string, string>> = {
   試: "ため",
   比: "くら",
   転記: "てんき",
-  申請書: "しんせいしょ"
+  申請書: "しんせいしょ",
+  二: "ふた",
+  経緯: "けいい"
 };
