@@ -20,7 +20,6 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   印刷: "いんさつ",
   教え: "おしえ",
   使え: "つかえ",
-  遅れ: "おくれ",
   使い: "つかい",
   空いて: "あいて",
   古い: "ふるい",
@@ -29,7 +28,6 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   近く: "ちかく",
   助かり: "たすかり",
   戻ったら: "もどったら",
-  遅く: "おそく",
   箱: "はこ",
   色: "いろ",
   似た: "にた",
@@ -43,5 +41,9 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   登録: "とうろく",
   経緯: "けいい",
   高い: "たかい",
-  希望: "きぼう"
+  希望: "きぼう",
+  遠い: "とおい",
+  多い: "おおい",
+  忘れ: "わすれ",
+  使った: "つかった"
 };

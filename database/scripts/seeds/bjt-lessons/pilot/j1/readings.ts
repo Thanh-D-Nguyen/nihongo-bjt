@@ -40,7 +40,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   読: "よ",
   諮: "はか",
   買: "か",
-  遅: "おく",
   達: "たっ",
   閉: "と",
   閉める: "しめる",
