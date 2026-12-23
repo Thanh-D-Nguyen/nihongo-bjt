@@ -122,7 +122,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -178,6 +178,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T20:10:13.906Z",
       "head": "c5ac639811c5311125492dba9993a9f9951c999f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T21:33:31.705Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T21:33:32.653Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
     }
   ],
   "evidence": [
@@ -417,9 +427,54 @@
         }
       ],
       "fingerprint": "04f112d4a4654341726bbd3d64b77ab8a49f6a973daf43d922202f1e29c72bff"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-23T21:33:31.074Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Claude Opus personal fresh session",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "6558bf01f196e5ad5320d2366bd1ae0ca66e67da2ce1c0d6f4dfebf12313a4ab",
+      "attested": true,
+      "fingerprint": "04f112d4a4654341726bbd3d64b77ab8a49f6a973daf43d922202f1e29c72bff"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T21:33:32.639Z",
+    "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+    "fingerprint": "04f112d4a4654341726bbd3d64b77ab8a49f6a973daf43d922202f1e29c72bff",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "c26e18e613fa551ae83681dfbfddb46a4f17b6e4",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts": "bbd72c045198c95969b82aa35c7ecfc7d41b4d57",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts": "86169e84ef0f729c562bf432e08968f7f5b32ac7",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "51ba2e1364d617c78597e8bdfdfc84c43ac7a1e4",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts": "85f12cda76e0cba4f14e6535a74376543231d8a8",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts": "03c5b07ff9b9fe89426440f5b23d6c610cea2465",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts": "2af4ebfd2534099d6125ae108c80677367d84020",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "55d10b97de5784b213f93090362152c31b66180f",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "3378cc52f2668565e33b0efe64df68fa0c87ca64",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "0dbe7241bc6795111ef528671a9c362377b9b6a9",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "0be87bd561d5a6572f14e6a3251ef11a11923338",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "2ae5fc27d608cc88b6fa6a2601b91124529ec003",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "aa7884417c1c3eede41b6a1d3e548a69fe32dffe",
+      "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "803a85ed0abcd4488a363cebdde96f6b8ca56210",
+      "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "023d6c5b065de32c18f8a33d53fac97fa85d09fa",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "08aff76867fb545187ff210e65f28231840d8df8"
+    }
+  },
   "claimed": [
     "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts"
   ],
