@@ -16,7 +16,12 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
         "えいぎょうぶのホアンです。",
         "Hoàng phòng kinh doanh xin nghe."
       ),
-      turn(partner, "やまとのさとうです。", "やまとのさとうです。", "Tôi là Sato bên Yamato."),
+      turn(
+        partner,
+        "やまとのさとうともうします。",
+        "やまとのさとうともうします。",
+        "Tôi là Sato bên Yamato ạ."
+      ),
       turn(
         junior,
         "さとうさま、いつもおせわになっております。",
@@ -145,7 +150,7 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
         "たなかはただいまかいぎちゅうです。ごようけんをうかがいます。",
         "Anh ấy đang họp. Xin chị cho biết nội dung."
       ),
-      turn(partner, "かみののうきの件です。", "かみののうきのけんです。", "Về hạn giao giấy."),
+      turn(partner, "ようしののうきの件です。", "ようしののうきのけんです。", "Về hạn giao giấy."),
       turn(junior, "しろいかみでしょうか。", "しろいかみでしょうか。", "Giấy trắng phải không ạ?"),
       turn(
         partner,
@@ -183,38 +188,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "用紙の担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo giấy in."
+        exampleJa: "誰に取り次ぐか確認します。",
+        exampleVi: "Tôi kiểm tra nên chuyển cho ai."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "用紙の仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp giấy in về màu."
+        exampleJa: "仕入先の番号を教えてください。",
+        exampleVi: "Cho tôi số nhà cung cấp."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "用紙の納期を早められますか。",
-        exampleVi: "Có thể giao giấy in sớm hơn không?"
+        exampleJa: "納期は来週の月曜です。",
+        exampleVi: "Hạn giao là thứ hai tuần sau."
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "用紙の担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo giấy in đang họp nên tôi để lời nhắn."
+        exampleJa: "部長も会議中ですか。",
+        exampleVi: "Giám đốc cũng đang họp à?"
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "用紙の件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về giấy in."
+        exampleJa: "昼に折り返す予定です。",
+        exampleVi: "Tôi định gọi lại lúc trưa."
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "用紙の用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về giấy in."
+        exampleJa: "ご用件は紙の追加ですね。",
+        exampleVi: "Chị cần đặt thêm giấy nhỉ."
       }
     },
     grammar: {
@@ -301,38 +306,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "名札の担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo thẻ tên."
+        exampleJa: "内線に取り次ぐ方法を習います。",
+        exampleVi: "Tôi học cách chuyển máy nội bộ."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "名札の仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp thẻ tên về màu."
+        exampleJa: "名札の仕入先が変わりました。",
+        exampleVi: "Đã đổi nhà cung cấp thẻ tên."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "名札の納期を早められますか。",
-        exampleVi: "Có thể giao thẻ tên sớm hơn không?"
+        exampleJa: "納期を一日延ばせますか。",
+        exampleVi: "Lùi hạn giao một ngày được không?"
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "名札の担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo thẻ tên đang họp nên tôi để lời nhắn."
+        exampleJa: "会議中はメモで知らせます。",
+        exampleVi: "Trong lúc họp tôi báo bằng giấy nhắn."
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "名札の件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về thẻ tên."
+        exampleJa: "折り返す時間を決めましょう。",
+        exampleVi: "Cùng chốt giờ gọi lại nhé."
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "名札の用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về thẻ tên."
+        exampleJa: "用件を短くまとめます。",
+        exampleVi: "Tôi tóm tắt nội dung cần nhắn."
       }
     },
     grammar: {
@@ -424,38 +429,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "印鑑の担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo con dấu."
+        exampleJa: "私が取り次ぐので少々お待ちください。",
+        exampleVi: "Xin đợi chút để tôi chuyển máy."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "印鑑の仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp con dấu về màu."
+        exampleJa: "仕入先から返事が来ました。",
+        exampleVi: "Nhà cung cấp đã trả lời."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "印鑑の納期を早められますか。",
-        exampleVi: "Có thể giao con dấu sớm hơn không?"
+        exampleJa: "納期に間に合いそうです。",
+        exampleVi: "Có vẻ kịp hạn giao."
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "印鑑の担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo con dấu đang họp nên tôi để lời nhắn."
+        exampleJa: "会議中に電話が三件ありました。",
+        exampleVi: "Có ba cuộc gọi lúc họp."
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "印鑑の件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về con dấu."
+        exampleJa: "戻ってから折り返すそうです。",
+        exampleVi: "Anh ấy bảo về sẽ gọi lại."
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "印鑑の用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về con dấu."
+        exampleJa: "急ぎの用件でしょうか。",
+        exampleVi: "Có việc gấp phải không ạ?"
       }
     },
     grammar: {
@@ -542,38 +547,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "箱の担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo hộp."
+        exampleJa: "電話を取り次ぐ人がいません。",
+        exampleVi: "Không có ai chuyển máy."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "箱の仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp hộp về màu."
+        exampleJa: "仕入先に箱を返します。",
+        exampleVi: "Tôi trả hộp cho nhà cung cấp."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "箱の納期を早められますか。",
-        exampleVi: "Có thể giao hộp sớm hơn không?"
+        exampleJa: "納期の変更をお願いしました。",
+        exampleVi: "Tôi đã xin đổi hạn giao."
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "箱の担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo hộp đang họp nên tôi để lời nhắn."
+        exampleJa: "担当は何時まで会議中ですか。",
+        exampleVi: "Người phụ trách họp đến mấy giờ?"
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "箱の件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về hộp."
+        exampleJa: "この番号に折り返すのですね。",
+        exampleVi: "Gọi lại số này nhỉ."
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "箱の用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về hộp."
+        exampleJa: "用件と番号を復唱します。",
+        exampleVi: "Tôi nhắc lại nội dung và số điện thoại."
       }
     },
     grammar: {
@@ -670,38 +675,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "伝票の担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo phiếu."
+        exampleJa: "午前は私が取り次ぐ当番です。",
+        exampleVi: "Sáng đến lượt tôi chuyển máy."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "伝票の仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp phiếu về màu."
+        exampleJa: "仕入先一覧を開きます。",
+        exampleVi: "Tôi mở danh sách nhà cung cấp."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "伝票の納期を早められますか。",
-        exampleVi: "Có thể giao phiếu sớm hơn không?"
+        exampleJa: "納期がまだ決まりません。",
+        exampleVi: "Vẫn chưa chốt hạn giao."
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "伝票の担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo phiếu đang họp nên tôi để lời nhắn."
+        exampleJa: "会議中なので後で伺います。",
+        exampleVi: "Đang họp nên lát tôi hỏi."
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "伝票の件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về phiếu."
+        exampleJa: "こちらから折り返す必要がありますか。",
+        exampleVi: "Bên tôi cần gọi lại không?"
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "伝票の用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về phiếu."
+        exampleJa: "用件は二つあります。",
+        exampleVi: "Tôi có hai việc cần trao đổi."
       }
     },
     grammar: {
@@ -798,38 +803,38 @@ export const J4_W05: Readonly<Record<string, PilotLesson>> = {
       取り次ぐ: {
         collocationJa: "電話を取り次ぐ",
         collocationVi: "chuyển máy",
-        exampleJa: "ラベルの担当に電話を取り次ぐ前に名前を聞きます。",
-        exampleVi: "Tôi hỏi tên trước khi chuyển máy cho người lo nhãn."
+        exampleJa: "取り次ぐ相手の名前を聞きました。",
+        exampleVi: "Tôi đã hỏi tên người cần gặp."
       },
       仕入先: {
         collocationJa: "仕入先に聞く",
         collocationVi: "hỏi nhà cung cấp",
-        exampleJa: "ラベルの仕入先に色を聞きます。",
-        exampleVi: "Tôi hỏi nhà cung cấp nhãn về màu."
+        exampleJa: "新しい仕入先を探しています。",
+        exampleVi: "Tôi đang tìm nhà cung cấp mới."
       },
       納期: {
         collocationJa: "納期を早める",
         collocationVi: "giao sớm hơn",
-        exampleJa: "ラベルの納期を早められますか。",
-        exampleVi: "Có thể giao nhãn sớm hơn không?"
+        exampleJa: "納期の確認は済みましたか。",
+        exampleVi: "Đã kiểm hạn giao chưa?"
       },
       会議中: {
         collocationJa: "会議中の担当者",
         collocationVi: "người đang họp",
-        exampleJa: "ラベルの担当は会議中なのでメモを残します。",
-        exampleVi: "Người lo nhãn đang họp nên tôi để lời nhắn."
+        exampleJa: "会議中でも伝言は受け取れます。",
+        exampleVi: "Đang họp vẫn nhận lời nhắn được."
       },
       折り返す: {
         collocationJa: "すぐ折り返す",
         collocationVi: "gọi lại ngay",
-        exampleJa: "ラベルの件ですぐ折り返すと伝えました。",
-        exampleVi: "Tôi đã hẹn gọi lại ngay về nhãn."
+        exampleJa: "店に折り返す約束をしました。",
+        exampleVi: "Tôi đã hứa gọi lại cửa hàng."
       },
       用件: {
         collocationJa: "用件を伝える",
         collocationVi: "nhắn nội dung",
-        exampleJa: "ラベルの用件を田中さんに伝えてください。",
-        exampleVi: "Hãy nhắn anh Tanaka việc về nhãn."
+        exampleJa: "用件を忘れないように書きます。",
+        exampleVi: "Tôi ghi nội dung để khỏi quên."
       }
     },
     grammar: {
