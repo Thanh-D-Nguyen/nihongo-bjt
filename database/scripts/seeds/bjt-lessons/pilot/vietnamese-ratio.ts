@@ -14,6 +14,9 @@ import { PILOT_LESSONS } from "./index.js";
 // Machine fields (ids, enums, audio provenance, analytics) are skipped: their
 // ASCII would otherwise count as Vietnamese.
 //
+// Prints one line per lesson, then one per level (lessons with enrichment, mean
+// pilot-sections ratio, dialogue characters).
+//
 // Run: pnpm exec tsx database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts
 
 const MACHINE_KEYS = new Set([
@@ -98,6 +101,7 @@ export function pilotSectionValues(
 
 export interface PilotRatio {
   slug: string;
+  level: string;
   /** The whole lessonContent, kana readings included (as served). */
   payload: number;
   /** The whole lessonContent without the kana reading fields. */
@@ -129,6 +133,7 @@ export function pilotRatios(): PilotRatio[] {
     };
     return {
       slug,
+      level: unit.levelCode,
       payload: ratio(countCharacters(content)),
       payloadWithoutReadings: ratio(countCharacters(content, READINGS)),
       pilotSections: ratio(countCharacters(pilotSectionValues(content))),
@@ -141,13 +146,36 @@ export function pilotRatios(): PilotRatio[] {
   });
 }
 
+export interface LevelSummary {
+  level: string;
+  lessons: number;
+  /** Mean of the lessons' pilotSections, each lesson counting the same. */
+  pilotSections: number;
+  dialogueJapaneseCharacters: number;
+}
+
+export function levelSummaries(rows: PilotRatio[]): LevelSummary[] {
+  return [...new Set(rows.map((row) => row.level))].map((level) => {
+    const own = rows.filter((row) => row.level === level);
+    const sum = (field: "pilotSections" | "dialogueJapaneseCharacters") =>
+      own.reduce((total, row) => total + row[field], 0);
+    return {
+      level,
+      lessons: own.length,
+      pilotSections: sum("pilotSections") / own.length,
+      dialogueJapaneseCharacters: sum("dialogueJapaneseCharacters")
+    };
+  });
+}
+
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`;
   console.log(
     "slug           base   payload  payload-no-reading  pilot-sections  dialogue-ja-chars"
   );
+  const rows = pilotRatios();
   let characters = 0;
-  for (const row of pilotRatios()) {
+  for (const row of rows) {
     characters += row.dialogueJapaneseCharacters;
     console.log(
       [
@@ -161,4 +189,14 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     );
   }
   console.log(`total dialogue japanese characters: ${characters}`);
+  console.log("\nlevel  lessons  pilot-sections  dialogue-ja-chars");
+  for (const row of levelSummaries(rows))
+    console.log(
+      [
+        row.level.padEnd(5),
+        String(row.lessons).padStart(8),
+        percent(row.pilotSections).padStart(15),
+        String(row.dialogueJapaneseCharacters).padStart(18)
+      ].join(" ")
+    );
 }
