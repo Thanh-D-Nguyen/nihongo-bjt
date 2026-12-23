@@ -1,0 +1,140 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-654",
+  "title": "Show no key sentence in review and checkpoint lessons",
+  "start_head": "ba7e01211402574098e9aa92ebe6c96f3268f47a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A review or checkpoint lesson with a dialogue shows no key sentence, and no listen button for one, in Understand and Wrap-up; its unit label (週間復習, 実務チェック) is never presented as a sentence"
+      },
+      {
+        "id": "AC2",
+        "text": "Regular lessons keep their target sentence: hidden while listening, shown in Understand and Wrap-up, and filtered from quotes"
+      },
+      {
+        "id": "AC3",
+        "text": "Every stage of a review or checkpoint still renders without a target, its examples and wrap-up topic included"
+      }
+    ],
+    "expected_behavior": "A review or checkpoint with a dialogue has no single target sentence, so Understand and Wrap-up show no key sentence and no button to hear one; regular lessons are unchanged.",
+    "observed_behavior": "The part of the title after the colon was taken as the target for every unit type, so Understand and Wrap-up showed 週間復習 or 実務チェック as the key sentence, with a listen button in Understand.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+      "expect": "not to contain '週間復習'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+      "expect": "not to contain '実務チェック'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:31:33.171Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:31:33.424Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:31:33.662Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:31:55.204Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:32:04.202Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:31:55.032Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+          "outcome": "FAIL",
+          "excerpt": "understand: expected '<div class=\"mx-auto max-w-5xl pb-[cal…' not to contain '週間復習'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+          "outcome": "FAIL",
+          "excerpt": "understand: expected '<div class=\"mx-auto max-w-5xl pb-[cal…' not to contain '実務チェック'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage": "not to contain '週間復習'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage": "not to contain '実務チェック'"
+      },
+      "fingerprint": "924cfa2e1fac9c63b9f88ba505f65419896a085ee73c73022f4cc6edc32152c3"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:32:03.985Z",
+      "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8f9b7895891519e8d5c6e014116479f7ff361015ae61d1a780398e90f9d8295e"
+    }
+  ],
+  "closed": null
+}
