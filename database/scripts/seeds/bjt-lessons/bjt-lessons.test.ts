@@ -118,6 +118,10 @@ describe("production BJT lesson curriculum", () => {
       expect(focusOf(unit), unit.slug).toBe(
         `Ôn tập tuần ${unit.weekNumber}: ${meanings.map((meaning) => `“${meaning}”`).join(", ")}.`
       );
+      // Also in words, should the expected line above ever be rewritten.
+      expect(focusOf(unit), unit.slug).not.toContain("Trọng tâm");
+      for (const { titleJa } of lessonsOfWeek(unit))
+        expect(focusOf(unit), unit.slug).not.toContain(titleJa.slice(titleJa.indexOf("：") + 1));
     }
   });
 
