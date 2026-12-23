@@ -21,7 +21,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   希望: "きぼう",
   帰: "かえ",
   忘: "わす",
-  忙: "いそが",
   惜: "お",
   戻: "もど",
   故障: "こしょう",
