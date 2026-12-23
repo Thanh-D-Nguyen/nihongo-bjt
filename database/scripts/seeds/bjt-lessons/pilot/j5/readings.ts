@@ -28,7 +28,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   封筒: "ふうとう",
   戻: "もど",
   音: "おと",
-  機: "き",
   古: "ふる",
   渡: "わた",
   // Week 3
@@ -39,7 +38,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   // Week 4
   遅: "おそ",
   雨: "あめ",
-  車: "くるま",
   倉庫: "そうこ",
   八つ: "やっつ",
   写真: "しゃしん",
@@ -57,7 +55,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   茶: "ちゃ",
   詳: "くわ",
   多: "おお",
-  掃除: "そうじ",
   // Week 8
   空: "あ",
   // Week 9
@@ -73,7 +70,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   忙: "いそが",
   袋: "ふくろ",
   買: "か",
-  電車: "でんしゃ",
   遅れ: "おくれ",
   // Week 11
   並べ: "ならべ",

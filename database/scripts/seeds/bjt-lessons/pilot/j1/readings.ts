@@ -4,6 +4,7 @@
 // reading (行く: "いく"). Take the reading from a dictionary, not from the dialogue:
 // the validator compares the two.
 export const J1_READINGS: Readonly<Record<string, string>> = {
+  不可抗力: "ふかこうりょく",
   不足: "ふそく",
   並: "なら",
   主張: "しゅちょう",
@@ -28,8 +29,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   故障頻度: "こしょうひんど",
   教: "おし",
   東: "ひがし",
-  機械: "きかい",
-  機種: "きしゅ",
   渡: "わた",
   短: "みじか",
   終: "お",
@@ -44,7 +43,7 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   達: "たっ",
   閉: "と",
   閉める: "しめる",
-  除: "のぞ",
+  難: "むずか",
   音: "おと",
   頻度: "ひんど",
   顔色: "かおいろ",
