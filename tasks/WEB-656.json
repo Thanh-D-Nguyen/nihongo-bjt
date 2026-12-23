@@ -1,0 +1,202 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-656",
+  "title": "Whole-week goals and notes in review and checkpoint lessons",
+  "start_head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Review and checkpoint documents present the fifth lesson's sentence as the goal and focus of a unit that covers five sentences.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "In every review and checkpoint the second objective, the scenario goal, the scenario focus and the first summary line describe the week, and none quotes the sentence of one lesson"
+      },
+      {
+        "id": "AC2",
+        "text": "No review or checkpoint shows a lesson's usage note without its sentence; the note stays with the example"
+      },
+      {
+        "id": "AC3",
+        "text": "Every l01-l05 lesson keeps its contentHash; a review or checkpoint document changes in those five texts only"
+      }
+    ],
+    "expected_behavior": "Those texts speak about the whole week, using the week's objective, theme, number and count of sentences. The usage note stays beside its sentence in the examples only. Regular lessons keep their document and contentHash.",
+    "observed_behavior": "In all 144 review and checkpoint documents learningObjectives[1], workplaceScenario.goalVi, workplaceScenario.contextVi and summaryVi[0] name the fifth lesson's sentence, meaning or purpose as the unit's own, and nuanceNotesVi[0] is that sentence's usage note without the sentence.",
+    "rollback_plan": "Revert the commit. No schema or migration is involved. If the seed has already been run with this content, run it again after the revert: the 144 review and checkpoint rows are rewritten by contentHash; learner progress is not touched."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+      "expect": "to not include"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:41:29.281Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:42:05.560Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:42:05.813Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:42:50.676Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T11:44:42.101Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:42:09.970Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week\" in database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson\" in database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence\" in database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+          "valid": false,
+          "reason": "test not found/collected"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson": "not to contain",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence": "to not include"
+      },
+      "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:42:50.459Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected 'Chào, tự giới thiệu và kết thúc trao …' not to contain 'お先に失礼します。'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to not include 'Nói với người còn ở lại, không dùng n…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson": "not to contain",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence": "to not include"
+      },
+      "fingerprint": "fab3fdaecec4524c436f182db7aa233bc68786e727d371912775dedc7f5f2198"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T11:44:41.837Z",
+      "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ed06af0a8b8a95576fc725b068eb1a97f0acf4f3286674ff22e9e2f8bd85413c"
+    }
+  ],
+  "closed": null
+}
