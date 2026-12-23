@@ -1,0 +1,292 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-651",
+  "title": "Layout C hybrid: five-stage pilot lesson",
+  "start_head": "b56fb523e27fc2cebe1298f62257e9141e44b493",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: a lesson with dialogue renders five stages (listen, understand, speak, check, wrap) with one progress bar, one dialogue player and one bottom bar; regular lessons keep the old layout"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: the target sentence is absent from the initial Listen stage DOM; Next lesson appears only in the wrap-up stage"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: text switches use noun labels with role=switch and aria-checked"
+      },
+      {
+        "id": "AC4",
+        "text": "AC4: stage resumes from localStorage by slug, ?stage= wins, a completed lesson reopens in review mode"
+      },
+      {
+        "id": "AC5",
+        "text": "AC5: the app tab bar is hidden while a pilot lesson is open"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+      "expect": "elements lesson-stage-progress: expected +0 to be 1"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+      "expect": "stage 1: expected"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "test": "the Japanese title of a pilot lesson leaves out the target sentence",
+      "expect": "職場の挨拶 — Kiokoto"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx",
+      "test": "hides the app header, footer and tab bar padding in a pilot lesson only",
+      "expect": "to be null"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T06:04:33.235Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T06:04:33.470Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T06:04:33.707Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T06:06:56.603Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T06:16:42.433Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T06:42:51.694Z",
+      "head": "96e26cff69501fc1e306a61f8a035ee318b031f6"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T06:43:11.936Z",
+      "head": "96e26cff69501fc1e306a61f8a035ee318b031f6"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T06:06:56.375Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "FAIL",
+          "excerpt": "elements lesson-stage-progress: expected +0 to be 1 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "FAIL",
+          "excerpt": "stage 1: expected [ <a …(2)>…(2)</a>, <a …(2)>…(1)</a> ] to have a length of +0 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player": "elements lesson-stage-progress: expected +0 to be 1",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage": "stage 1: expected"
+      },
+      "fingerprint": "ad29a274573a5fe2c28918bd96c32e1beb54db24e140dc617b8d8b327f127afd"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T06:16:41.510Z",
+      "head": "b56fb523e27fc2cebe1298f62257e9141e44b493",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d83b45ece50b4360bb1896582ff8e172247a4f74ff1375073130506acbec06c0"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T06:42:50.684Z",
+      "head": "96e26cff69501fc1e306a61f8a035ee318b031f6",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 15,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "FAIL",
+          "excerpt": "elements lesson-stage-progress: expected +0 to be 1 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "FAIL",
+          "excerpt": "stage 1: expected [ <a …(2)>…(2)</a>, <a …(2)>…(1)</a> ] to have a length of +0 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::the Japanese title of a pilot lesson leaves out the target sentence",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 1: 職場の挨拶：おはようございます。 — Kiokoto' to be 'J5 レッスン 1: 職場の挨拶 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx::hides the app header, footer and tab bar padding in a pilot lesson only",
+          "outcome": "FAIL",
+          "excerpt": "expected <form …(2)>…(2)</form> to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player": "elements lesson-stage-progress: expected +0 to be 1",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage": "stage 1: expected",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::the Japanese title of a pilot lesson leaves out the target sentence": "職場の挨拶 — Kiokoto",
+        "vitest:apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx::hides the app header, footer and tab bar padding in a pilot lesson only": "to be null"
+      },
+      "fingerprint": "3064e040d0950c32918e3e6a376fedc8718644fd2fe0c9c587b0727cda107a32"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T06:43:09.972Z",
+      "head": "96e26cff69501fc1e306a61f8a035ee318b031f6",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::the Japanese title of a pilot lesson leaves out the target sentence",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx::hides the app header, footer and tab bar padding in a pilot lesson only",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3064e040d0950c32918e3e6a376fedc8718644fd2fe0c9c587b0727cda107a32"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T09:15:46.501Z",
+      "head": "d58fd8b001e0fd9bcbf2f5239d44bc111c4cf99f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > opens at Listen with one progress bar, one bottom bar and one player",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson stages > shows Next lesson only in the wrap-up stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::the Japanese title of a pilot lesson leaves out the target sentence",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/learner-app-frame.lesson-focus.test.tsx::hides the app header, footer and tab bar padding in a pilot lesson only",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "455c10277c7dcdae44b0e9853b4a14617d17a204e37978f40318cccfd364feea"
+    }
+  ],
+  "closed": null
+}
