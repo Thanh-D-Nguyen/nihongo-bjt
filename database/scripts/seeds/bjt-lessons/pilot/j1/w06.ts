@@ -17,7 +17,7 @@ export const J1_W06: Readonly<Record<string, PilotLesson>> = {
       turn(
         officer,
         "メモは読んだが、結局、私に何をしてほしいのかが分からない。背景が長すぎる。",
-        "メモはよんだが、けっきょく、わたしになんをしてほしいのかがわからない。はいけいがながすぎる。",
+        "メモはよんだが、けっきょく、わたしになにをしてほしいのかがわからない。はいけいがながすぎる。",
         "Chị muốn tôi làm gì?"
       ),
       turn(
@@ -478,7 +478,7 @@ export const J1_W06: Readonly<Record<string, PilotLesson>> = {
       turn(
         officer,
         "では、延期を選ぶなら、何を準備すべきだ。",
-        "では、えんきをえらぶなら、なんをじゅんびすべきだ。",
+        "では、えんきをえらぶなら、なにをじゅんびすべきだ。",
         "Nếu vẫn hoãn thì cần gì?"
       ),
       turn(

@@ -158,11 +158,11 @@ describe("pilot content validation", () => {
 
   it("reads a compound from the readings of the lesson's own level only", () => {
     const turn = {
-      japanese: "食堂で短編集を読んだそうです。",
-      reading: "しょくどうでたんぺんしゅうをよんだそうです。"
+      japanese: "庭園で枝垂桜を眺めたそうです。",
+      reading: "ていえんでしだれざくらをながめたそうです。"
     };
     const lessons = expansion(turn);
-    const readings = { 食堂: "しょくどう", 短編集: "たんぺんしゅう", 読んだ: "よんだ" };
+    const readings = { 庭園: "ていえん", 枝垂桜: "しだれざくら", 眺めた: "ながめた" };
     expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
     expect(validatePilotContent(lessons, { J4: readings }).map(({ code }) => code)).toEqual([
       "PILOT_DIALOGUE_READING"
@@ -170,8 +170,8 @@ describe("pilot content validation", () => {
   });
 
   it("prefers the longer of two level keys", () => {
-    const turn = { japanese: "食べ物を食べます。", reading: "たべものをたべます。" };
-    const readings = { 食べ: "たべ", 食べ物: "たべもの" };
+    const turn = { japanese: "焼き芋を焼きます。", reading: "やきいもをやきます。" };
+    const readings = { 焼き: "やき", 焼き芋: "やきいも" };
     expect(readingIssues(expansion(turn), readings)).toEqual([]);
   });
 
@@ -356,10 +356,10 @@ describe("pilot content validation", () => {
       ["PILOT_DIALOGUE_READING", "dialogue[0]"]
     ]);
     // Between new words the table cannot tell, so the sentence does.
-    const lunch = (reading: string) => expansion({ japanese: "昼の食堂です。", reading });
-    const readings = { 昼: "ひる", の食: "のあ", 食堂: "しょくどう", 堂: "どう" };
-    expect(readingIssues(lunch("ひるのしょくどうです。"), readings)).toEqual([]);
-    expect(readingIssues(lunch("ひるのあどうです。"), readings)).toEqual([
+    const canteen = (reading: string) => expansion({ japanese: "島の食堂です。", reading });
+    const readings = { 島: "しま", の食: "のあ", 食堂: "しょくどう", 堂: "どう" };
+    expect(readingIssues(canteen("しまのしょくどうです。"), readings)).toEqual([]);
+    expect(readingIssues(canteen("しまのあどうです。"), readings)).toEqual([
       ["PILOT_DIALOGUE_READING", "dialogue[0]"]
     ]);
   });

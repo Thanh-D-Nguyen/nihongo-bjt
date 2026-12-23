@@ -49,7 +49,7 @@ export const J1_W05: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         reporter,
-        "そこまでしますか。携帯にかけてもらえれば十分ですよ。",
+        "そこまでしますか。携帯にかけてもらえれば充分ですよ。",
         "そこまでしますか。けいたいにかけてもらえればじゅうぶんですよ。",
         "Gọi di động là được mà."
       ),
@@ -466,7 +466,7 @@ export const J1_W05: Readonly<Record<string, PilotLesson>> = {
       turn(
         reporter,
         "何を書けば、早く答えてもらえますか。",
-        "なんをかけば、はやくこたえてもらえますか。",
+        "なにをかけば、はやくこたえてもらえますか。",
         "Ghi gì để được đáp nhanh?"
       ),
       turn(
@@ -859,7 +859,7 @@ export const J1_W05: Readonly<Record<string, PilotLesson>> = {
       turn(
         deputy,
         "森様、ありがとうございます。どなたが何を申し上げたかも含め、その件についてはお答えいたしかねます。",
-        "もりさま、ありがとうございます。どなたがなんをもうしあげたかもふくめ、そのけんについてはおこたえいたしかねます。",
+        "もりさま、ありがとうございます。どなたがなにをもうしあげたかもふくめ、そのけんについてはおこたえいたしかねます。",
         "Việc đó tôi xin miễn."
       ),
       turn(
