@@ -1,0 +1,103 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-671",
+  "title": "J1 lessons: dialogue and enrichment for the 83 lessons after the pilot",
+  "start_head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 84 J1 lessons have a ten-turn dialogue between one female and one male speaker, six enriched words, two enriched grammar points and two production tasks"
+      },
+      {
+        "id": "AC2",
+        "text": "Every J1 dialogue reading equals the kana of its script under the shared and J1 readings"
+      },
+      {
+        "id": "AC3",
+        "text": "No J1 dialogue line, example or model answer is used twice"
+      },
+      {
+        "id": "AC4",
+        "text": "Every J1 lesson after the pilot has at most 22 percent Vietnamese in its pilot sections"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "test": "J1 lessons > has all 84 lessons",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VALID_RED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:45:21.716Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:45:22.079Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:45:22.402Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:45:34.736Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:45:34.509Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j1-w01-l01' ] to deeply equal [ 'j1-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts::J1 lessons > has all 84 lessons": "to deeply equal"
+      },
+      "fingerprint": "cc32ede79ca231780fc9e9bc0a39b4f03fe56e1a8a5855776dbc588647f0a779"
+    }
+  ],
+  "closed": null
+}
