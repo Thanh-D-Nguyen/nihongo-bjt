@@ -36,12 +36,14 @@ export function validateContentQuality(units: ProductionLessonUnit[]): Validatio
           ...context
         });
     });
+    // Malformed seed JSON can omit fields or use other types: report, never throw.
     const scenario = unit.lessonContent.workplaceScenario;
+    const length = (value: unknown) => (typeof value === "string" ? value.length : 0);
     if (
-      scenario.contextJa.length < 30 ||
-      scenario.contextVi.length < 40 ||
-      scenario.problemVi.length < 20 ||
-      scenario.desiredOutcomeVi.length < 20
+      length(scenario.contextJa) < 30 ||
+      length(scenario.contextVi) < 40 ||
+      length(scenario.problemVi) < 20 ||
+      length(scenario.desiredOutcomeVi) < 20
     )
       issues.push({
         severity: "error",

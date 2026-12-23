@@ -1,19 +1,48 @@
 import { ACTIVITY_TYPES, ANSWER_KEYS, BJT_LEVELS, STIMULUS_TYPES, UNIT_TYPES } from "../types.js";
 import type { LessonActivity, ProductionLessonUnit, ValidationIssue } from "../types.js";
 
-// Only guard fields dereferenced by the curriculum checks. Report semantic
-// issues (answer, option count, audio provenance, etc.) in their own validators.
+// Check JSON primitives before interpolation, indexing or string methods.
+// Enum membership, answer consistency and option counts remain semantic checks.
+const requiredStrings = [
+  "id",
+  "questionType",
+  "stimulusType",
+  "scenarioJa",
+  "scenarioVi",
+  "stimulusText",
+  "audioAssetStatus",
+  "prompt",
+  "promptVi",
+  "answer",
+  "explanationJa",
+  "explanationVi",
+  "skillTag",
+  "difficulty",
+  "businessTopic",
+  "relationship"
+] as const;
+const nullableStrings = [
+  "audioScript",
+  "audioUrl",
+  "audioProvider",
+  "audioVoice",
+  "audioVersion"
+] as const;
+
 export function canTraverseActivity(row: LessonActivity): boolean {
   return (
     row !== null &&
     typeof row === "object" &&
     !Array.isArray(row) &&
-    typeof row.explanationJa === "string" &&
-    typeof row.explanationVi === "string" &&
-    (row.audioUrl == null || typeof row.audioUrl === "string") &&
+    requiredStrings.every((key) => typeof row[key] === "string") &&
+    nullableStrings.every((key) => row[key] === null || typeof row[key] === "string") &&
     Array.isArray(row.options) &&
     row.options.every(
-      (option) => typeof option?.text === "string" && typeof option.rationaleVi === "string"
+      (option) =>
+        typeof option?.key === "string" &&
+        typeof option.text === "string" &&
+        typeof option.isCorrect === "boolean" &&
+        typeof option.rationaleVi === "string"
     )
   );
 }

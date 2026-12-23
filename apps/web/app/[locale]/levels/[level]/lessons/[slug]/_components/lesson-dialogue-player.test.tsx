@@ -566,6 +566,39 @@ describe("Lesson dialogue player", () => {
     expect(played).toEqual(["/line1.mp3", "/line2.mp3"]);
   });
 
+  it("an AbortError during Play all stops playback and allows a retry", async () => {
+    await render();
+    vi.mocked(HTMLMediaElement.prototype.play).mockRejectedValueOnce(
+      new DOMException("interrupted", "AbortError")
+    );
+    await click("Phát cả hội thoại");
+    expect(current()).toEqual([]);
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain(
+      "Không phát được âm thanh hội thoại"
+    );
+    await click("Phát cả hội thoại");
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    await fire("/line1.mp3", "ended");
+    expect(current()).toEqual([1]);
+  });
+
+  it("a late AbortError after Stop leaves the restarted session playing", async () => {
+    await render();
+    let interrupt!: () => void;
+    const pending = new Promise<void>((_, reject) => {
+      interrupt = () => reject(new DOMException("interrupted", "AbortError"));
+    });
+    vi.mocked(HTMLMediaElement.prototype.play).mockReturnValueOnce(pending);
+    await click("Phát cả hội thoại");
+    await click("Dừng phát");
+    await click("Phát cả hội thoại");
+    await act(async () => interrupt());
+    expect(host.querySelector('[role="alert"]')).toBeNull();
+    expect(current()).toEqual([0]);
+    await fire("/line1.mp3", "ended");
+    expect(current()).toEqual([1]);
+  });
+
   it("a rejected play() shows the error and stops the chain", async () => {
     await render();
     vi.mocked(HTMLMediaElement.prototype.play).mockImplementationOnce(function (

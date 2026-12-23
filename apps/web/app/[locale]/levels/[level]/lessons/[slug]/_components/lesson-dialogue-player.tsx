@@ -272,11 +272,8 @@ export function LessonDialoguePlayer({
           audio.playbackRate = rateRef.current;
           audio.onended = done;
           audio.onerror = fail;
-          void audio.play().catch((error: unknown) => {
-            // AbortError: pause() interrupted play() on purpose.
-            if (error instanceof DOMException && error.name === "AbortError") return;
-            fail();
-          });
+          // settle ignores rejections from stopped or completed attempts.
+          void audio.play().catch(fail);
         } else {
           speaking.current = true;
           speakJapanese(line.script, { rate: rateRef.current, onEnd: done, onError: fail });

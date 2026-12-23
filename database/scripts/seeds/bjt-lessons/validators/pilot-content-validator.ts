@@ -72,32 +72,61 @@ function cardinal(n: number): string {
 
 // Expand the number and its counter together before matching literal kana.
 // Longer numbers and identifiers with leading zeros are read digit by digit.
-function spokenNumber(_: string, digits: string, counter: string): string {
+const DAYS = [
+  "",
+  "ついたち",
+  "ふつか",
+  "みっか",
+  "よっか",
+  "いつか",
+  "むいか",
+  "なのか",
+  "ようか",
+  "ここのか",
+  "とおか"
+];
+
+function spokenNumber(digits: string, counter: string): string {
+  if (digits.length > 8 && counter) return digits;
   if (digits.length > 8 || (!counter && /^0./.test(digits)))
     return Array.from(digits, (d) => DIGITS[Number(d)]).join("") + counter;
   const n = Number(digits);
   const base = cardinal(n);
   switch (counter) {
+    case "年":
+      return base.replace(/よん$/, "よ") + "ねん";
+    case "月":
+      if (n < 1 || n > 12) return digits;
+      return (n === 4 ? "し" : n === 7 ? "しち" : n === 9 ? "く" : base) + "がつ";
+    case "日":
+      if (n < 1 || n > 31) return digits;
+      if (n === 20) return "はつか";
+      if (n === 14 || n === 24) return cardinal(n - 4) + "よっか";
+      return DAYS[n] || base.replace(/なな$/, "しち").replace(/きゅう$/, "く") + "にち";
+    case "本":
+    case "分": {
+      const stem = base.replace(
+        /(?:いち|ろく|はち|じゅう|[ひびぴ]ゃく)$/,
+        (ending) => ending.slice(0, -1) + "っ"
+      );
+      // A stem ending in ん voices 本 (さんぼん, さんぜんぼん, いちまんぼん); よんほん does not.
+      if (counter === "本")
+        return stem + (stem.endsWith("っ") ? "ぽん" : /(?<!よ)ん$/.test(stem) ? "ぼん" : "ほん");
+      return stem + (/[っん]$/.test(stem) ? "ぷん" : "ふん");
+    }
     case "つ":
       return OBJECTS[n] || base + "つ";
     case "人":
       return n === 1 ? "ひとり" : n === 2 ? "ふたり" : base.replace(/よん$/, "よ") + "にん";
     case "時":
+      // Hour zero is 零時 (れいじ), the standard reading; one canonical form is checked.
+      if (n === 0) return "れいじ";
       return (
         base
           .replace(/よん$/, "よ")
           .replace(/なな$/, "しち")
           .replace(/きゅう$/, "く") + "じ"
       );
-    case "分": {
-      const stem = base
-        .replace(/いち$/, "いっ")
-        .replace(/ろく$/, "ろっ")
-        .replace(/はち$/, "はっ")
-        .replace(/じゅう$/, "じゅっ")
-        .replace(/く$/, "っ");
-      return stem + (/[っん]$/.test(stem) ? "ぷん" : "ふん");
-    }
     case "枚":
       return base + "まい";
     case "円":
@@ -114,10 +143,21 @@ function hasWholeReading(source: unknown, reading: unknown): boolean {
   const normalized = reading.normalize();
   if (!KANA.test(normalized) || /[^ぁ-ゖァ-ヺー\p{P}\s]/u.test(normalized)) return false;
   const kana = normalized.replace(/[\p{P}\s]/gu, "");
-  const script = source
+  // Only consume supported expressions. Leftover digits flag unknown counters,
+  // invalid ranges or notation that punctuation stripping would otherwise hide.
+  const expanded = source
     .normalize("NFKC")
-    .replace(/(\d+)([つ人時分枚円]?)/gu, spokenNumber)
-    .replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
+    .replace(
+      /(?<![\d:])([01]?\d|2[0-3]):([0-5]\d)(?![\d:])/gu,
+      (_, hour: string, minute: string) =>
+        minute === "00" ? hour + "時" : hour + "時" + minute + "分"
+    )
+    .replace(
+      /(?<![^\sぁ-ゖァ-ヺー\p{Script=Han}「『(、。])(\d+)([つ人時分枚円本年月日]|(?=$|[\sぁ-ゖァ-ヺー」』)、。!?]))/gu,
+      (_, digits: string, counter: string) => spokenNumber(digits, counter)
+    );
+  if (/\p{N}/u.test(expanded)) return false;
+  const script = expanded.replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
   const parts = script.split(/[\p{Script=Han}々]+/u);
   const prefix = parts[0]!;
   if (parts.length === 1) return kana === prefix;

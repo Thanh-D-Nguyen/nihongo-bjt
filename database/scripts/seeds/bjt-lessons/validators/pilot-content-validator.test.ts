@@ -45,6 +45,19 @@ describe("pilot content validation", () => {
     expect(validateBjtLessons([broken]).errors.map(({ code }) => code)).toContain("PILOT_CONTENT");
   });
 
+  it.each([
+    {},
+    { ...lesson.workplaceScenario, contextJa: 42 },
+    { ...lesson.workplaceScenario, desiredOutcomeVi: null }
+  ])("reports an incomplete workplace scenario without throwing (case %#)", (workplaceScenario) => {
+    const broken = {
+      ...pilot,
+      lessonContent: { ...lesson, workplaceScenario }
+    } as unknown as ProductionLessonUnit;
+    expect(() => validateBjtLessons([broken])).not.toThrow();
+    expect(codes({ workplaceScenario })).toContain("THIN_SCENARIO");
+  });
+
   it("rejects a token reading for a long kanji phrase", () => {
     expect(codes(changeTurn({ japanese: "技術開発部長", reading: "あ" }))).toContain(
       "PILOT_DIALOGUE_READING"
@@ -52,6 +65,25 @@ describe("pilot content validation", () => {
   });
 
   it.each([
+    ["1本です。", "いっぽんです。", "いちほんです。"],
+    ["3本です。", "さんぼんです。", "さんほんです。"],
+    ["6本です。", "ろっぽんです。", "ろくほんです。"],
+    ["300本です。", "さんびゃっぽんです。", "さんびゃくほんです。"],
+    ["600本です。", "ろっぴゃっぽんです。", "ろっぴゃくほんです。"],
+    ["800本です。", "はっぴゃっぽんです。", "はっぴゃくほんです。"],
+    ["300分です。", "さんびゃっぷんです。", "さんびゃくふんです。"],
+    ["600分です。", "ろっぴゃっぷんです。", "ろっぴゃくふんです。"],
+    ["800分です。", "はっぴゃっぷんです。", "はっぴゃくふんです。"],
+    ["4月です。", "しがつです。", "よんがつです。"],
+    ["9月20日です。", "くがつはつかです。", "きゅうがつにじゅうにちです。"],
+    [
+      "2024年7月1日です。",
+      "にせんにじゅうよねんしちがつついたちです。",
+      "にせんにじゅうよんねんなながついちにちです。"
+    ],
+    ["会議は10:30です。", "かいぎはじゅうじさんじゅっぷんです。", "かいぎはじゅうさんじゅうです。"],
+    ["10:00です。", "じゅうじです。", "じゅうぜろです。"],
+    ["０９：０５です。", "くじごふんです。", "くごです。"],
     ["3です。", "さんです。", "です。"],
     ["3つあります。", "みっつあります。", "つあります。"],
     ["２人です。", "ふたりです。", "にんです。"],
@@ -60,7 +92,21 @@ describe("pilot content validation", () => {
     ["会議は15時です。", "かいぎはじゅうごじです。", "かいぎはごじです。"],
     ["09時05分です。", "くじごふんです。", "くじふんです。"],
     ["4時30分です。", "よじさんじゅっぷんです。", "よじぷんです。"],
-    ["合計は800円です。", "ごうけいははっぴゃくえんです。", "ごうけいはえんです。"]
+    ["合計は800円です。", "ごうけいははっぴゃくえんです。", "ごうけいはえんです。"],
+    // Thousands and ten-thousands: a stem ending in ん voices 本 (but よん does not).
+    ["3000本です。", "さんぜんぼんです。", "さんぜんほんです。"],
+    ["1000本です。", "せんぼんです。", "せんほんです。"],
+    ["6000本です。", "ろくせんぼんです。", "ろくせんほんです。"],
+    ["8000本です。", "はっせんぼんです。", "はっせんほんです。"],
+    ["10000本です。", "いちまんぼんです。", "いちまんほんです。"],
+    ["4本です。", "よんほんです。", "よんぼんです。"],
+    ["3000分です。", "さんぜんぷんです。", "さんぜんふんです。"],
+    ["8000分です。", "はっせんぷんです。", "はっせんふんです。"],
+    // Hour zero is read れいじ (canonical form; ぜろじ is not accepted).
+    ["会議は00:05です。", "かいぎはれいじごふんです。", "かいぎはぜろじごふんです。"],
+    ["00:00です。", "れいじです。", "ぜろじです。"],
+    ["00:30です。", "れいじさんじゅっぷんです。", "さんじゅっぷんです。"],
+    ["0時です。", "れいじです。", "ぜろじです。"]
   ])("requires the complete numeric reading of %s (case %#)", (japanese, complete, partial) => {
     expect(codes(changeTurn({ japanese, reading: complete }))).not.toContain(
       "PILOT_DIALOGUE_READING"
@@ -68,24 +114,55 @@ describe("pilot content validation", () => {
     expect(codes(changeTurn({ japanese, reading: partial }))).toContain("PILOT_DIALOGUE_READING");
   });
 
-  it.each([null, false, 42, "invalid", [], {}, { options: [null] }])(
-    "reports a malformed activity without losing valid rows (case %#)",
-    (value) => {
-      const activities = lesson.activities.map((row, i) => (i === 1 ? value : row));
-      const broken = { ...pilot, lessonContent: { ...lesson, activities } } as ProductionLessonUnit;
-      const validate = () => validateBjtLessons([broken]);
-      expect(validate).not.toThrow();
-      const report = validate();
-      expect(report.errors).toContainEqual({
-        severity: "error",
-        code: "INVALID_ACTIVITY",
-        message: expect.stringContaining("activities[1]"),
-        level: pilot.levelCode,
-        seedKey: pilot.seedKey
-      });
-      expect(report.levels[pilot.levelCode]?.exerciseCount).toBe(activities.length - 1);
-    }
-  );
+  it.each([
+    ["1.5です。", "いちごです。"],
+    ["1/2です。", "いちにです。"],
+    ["10:60です。", "じゅうろくじゅうです。"],
+    ["1〜2です。", "いちにです。"],
+    ["1×2です。", "いちにです。"],
+    ["1%です。", "いちです。"],
+    ["1冊です。", "いちさつです。"]
+  ])("rejects unsupported numeric notation %s", (japanese, reading) => {
+    expect(codes(changeTurn({ japanese, reading }))).toContain("PILOT_DIALOGUE_READING");
+  });
+
+  const row = lesson.activities[1]!;
+  it.each([
+    null,
+    false,
+    42,
+    "invalid",
+    [],
+    {},
+    { ...row, options: [null] },
+    ...[
+      "prompt",
+      "scenarioJa",
+      "stimulusText",
+      "id",
+      "answer",
+      "questionType",
+      "difficulty"
+    ].flatMap((key) =>
+      [null, undefined, 1, { toString: false }].map((value) => ({ ...row, [key]: value }))
+    ),
+    { ...row, options: [{ ...row.options[0], isCorrect: "yes" }] },
+    { ...row, options: [{ ...row.options[0], key: {} }] }
+  ])("reports a malformed activity without losing valid rows (case %#)", (value) => {
+    const activities = lesson.activities.map((row, i) => (i === 1 ? value : row));
+    const broken = { ...pilot, lessonContent: { ...lesson, activities } } as ProductionLessonUnit;
+    const validate = () => validateBjtLessons([broken]);
+    expect(validate).not.toThrow();
+    const report = validate();
+    expect(report.errors).toContainEqual({
+      severity: "error",
+      code: "INVALID_ACTIVITY",
+      message: expect.stringContaining("activities[1]"),
+      level: pilot.levelCode,
+      seedKey: pilot.seedKey
+    });
+    expect(report.levels[pilot.levelCode]?.exerciseCount).toBe(activities.length - 1);
+  });
 
   it("still checks partial enrichment on a regular lesson", () => {
     const plain = unit("j5-w01-l02");
