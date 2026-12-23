@@ -98,6 +98,14 @@ describe("pilot lesson text filters", () => {
     expect(hide("Chỉ nói 「はい」.")).toBe("Chỉ nói 「はい」.");
     expect(hide("～ます là thể lịch sự.")).toBe("～ます là thể lịch sự.");
     expect(hideSentences("Giữ nguyên.", ["", "。"])).toBe("Giữ nguyên.");
+    // Unseen characters and separate voicing marks do not show the sentence.
+    expect(hide("Nói 確\uFE00認し\u034Fます\uFE0F。 sau đó.")).toBe("Nói … sau đó.");
+    expect(hide("Nói おはようこ\u3099ざいます。今日もよろしく。 nhé.")).toBe("Nói … nhé.");
+    expect(hide("Nói 確認します ! a < b, 確認します > c.")).toBe("Nói … a < b, … > c.");
+    // The text around a sentence keeps its own characters.
+    expect(hide("Chào".normalize("NFD") + " か\u3099 確認します")).toBe(
+      "Chào".normalize("NFD") + " か\u3099 …"
+    );
     // In HTML the tags stay, so the rest keeps its markup.
     expect(hide("<p>Nói “<b>おはよう</b>&nbsp;ございます。”</p>")).toBe("<p>Nói “<b>…</b>”</p>");
   });
