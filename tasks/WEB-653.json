@@ -727,6 +727,42 @@
         }
       ],
       "fingerprint": "aa7bdcc36472c69810a14e5d731ddf31be48f785860cd60adbdfb8f459b97067"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-23T17:50:21.663Z",
+      "head": "7b219ba8483fb5f56ca0e67f2ef713927f3f083b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "969cf20ac8d454939fd09baafa0703c568140b5dbc28befee3fdffbc3893184c"
     }
   ],
   "closed": null,

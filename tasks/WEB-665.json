@@ -232,6 +232,24 @@
         }
       ],
       "fingerprint": "97a9a3a4cc28f08efc536de649864f80f455cc4c317ecdf1c324c04b5833e12d"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T17:49:11.022Z",
+      "head": "7b219ba8483fb5f56ca0e67f2ef713927f3f083b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > every lesson of the written J5 weeks is enriched with a ten-turn dialogue",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f5db2b7f7880e0e8a25395ce7dda06f0b6b8f51acf8d6885dd03d5ebf876b366"
     }
   ],
   "closed": null,

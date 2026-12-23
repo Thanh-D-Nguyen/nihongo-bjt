@@ -225,6 +225,24 @@
         }
       ],
       "fingerprint": "bafe2940a83379ea331bc20503f65cf2fb2d13825f8ea37fbadba74e0707c7f2"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T17:50:24.256Z",
+      "head": "7b219ba8483fb5f56ca0e67f2ef713927f3f083b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0f3fee841f4d54e057c34045d241c4aa786818d035cbfe5731983d14785801b8"
     }
   ],
   "closed": null,
