@@ -535,8 +535,8 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
         speakerJa: "仕入先の担当者",
         speakerVi: "Đại diện nhà cung cấp",
         voice: "female",
-        japanese: "表にしてお送りしましょうか。",
-        reading: "おもてにしておおくりしましょうか。",
+        japanese: "一覧表にしてお送りしましょうか。",
+        reading: "いちらんひょうにしておおくりしましょうか。",
         vietnamese: "Gửi bảng nhé?"
       },
       {
