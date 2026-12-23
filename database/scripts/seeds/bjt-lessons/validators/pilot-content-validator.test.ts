@@ -36,6 +36,37 @@ const readingIssues = (units: ProductionLessonUnit[], J5: Record<string, string>
   ]);
 
 describe("pilot content validation", () => {
+  it("rejects decoded shared ruby 0", () => {
+    const explanationVi = '<ruby lang="ja">先｡次。<rt>さき</rt></ruby>';
+    expect(codes({ details: [{ explanationVi }] })).toContain("PILOT_SHARED_RUBY");
+  });
+
+  it.each([
+    "<ruby>先<rt>さき</rt><rt>さき｡次。</rt></ruby>",
+    '<ruby lang="ja">初めまして、グエンです｡次の会議です。<rt>はじめまして、グエンです｡つぎのかいぎです。</rt></ruby>',
+    ...["．", ".", "‼", "&#x3002", "&#12290", "&period;"].flatMap((mark) => [
+      `<ruby lang="ja">先${mark}次。<rt>さき</rt></ruby>`,
+      `<ruby>先<rt>さき</rt><rt>さき${mark}次。</rt></ruby>`
+    ]),
+    '<ruby lang="ja"><span title="</ruby>">先。</span>次。<rt>さき</rt></ruby>',
+    "<ruby>先<ruby>。<rt>まる</rt></ruby>次<rt>さき</rt></ruby>",
+    "<ruby>先<ruby>次<rt>つぎ</rt></ruby><rt>さき。つぎ</rt></ruby>",
+    "<ruby>先<ruby>次<rt>つぎ｡あと</rt></ruby></ruby>"
+  ])("rejects shared ruby variant %#", (explanationVi) => {
+    expect(codes({ details: [{ explanationVi }] })).toContain("PILOT_SHARED_RUBY");
+  });
+
+  it.each([
+    "<ruby>先。&rdquo;</ruby>",
+    "<ruby>先。&ensp;</ruby>",
+    "<ruby>先<rt>さき。&raquo;&emsp;</rt></ruby>",
+    "<ruby>約1.5倍。<rt>やく１．５ばい。</rt></ruby>",
+    "<ruby>先<ruby>次<rt>つぎ。</rt></ruby><rt>さき</rt></ruby>",
+    "&lt;ruby&gt;先。次。&lt;/ruby&gt;"
+  ])("allows decoded single sentence %#", (explanationVi) => {
+    expect(codes({ details: [{ explanationVi }] })).not.toContain("PILOT_SHARED_RUBY");
+  });
+
   it("rejects shared ruby in either sentence order in nested lesson text", () => {
     for (const explanationVi of [
       "<ruby>初めまして、グエンです。次の会議です。<rt>はじめまして、グエンです。つぎのかいぎです。</rt></ruby>",

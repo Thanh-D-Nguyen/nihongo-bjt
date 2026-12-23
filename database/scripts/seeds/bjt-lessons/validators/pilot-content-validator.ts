@@ -1,3 +1,5 @@
+import { createRequire } from "node:module";
+
 import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
 import type { BjtLevel, ProductionLessonUnit, ValidationIssue } from "../types.js";
 import { ADDITIONAL_COMPOUNDS } from "./additional-compounds.js";
@@ -18,31 +20,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-// Seed HTML uses explicit closing tags and non-nested ruby. Decode numeric references
-// and the named punctuation/spacing below, without treating escaped tags as markup.
-function spansSentences(html: string): boolean {
-  const text = html
-    .replace(/<[^>]*>/gu, "")
-    .replace(/&excl;/gu, "!")
-    .replace(/&quest;/gu, "?")
-    .replace(/&nbsp;/gu, " ")
-    .replace(/&#(x[\da-f]+|\d+);/giu, (entity, digits: string) => {
-      const code = Number(/^[xX]/u.test(digits) ? "0" + digits : digits);
-      return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
-    });
-  // Closing quotes and brackets can still belong to the first sentence.
-  return /[。！？!?]/u.test(text.replace(/[\s。！？!?\p{Pe}\p{Pf}"']+$/u, ""));
+// Match lesson-content.ts FINAL_MARK and compatibility forms such as ‼ → !!.
+function spansSentences(text: string): boolean {
+  const body = text.normalize("NFKC")
+    .replace(/(?<=\p{Nd})\.(?=\p{Nd})/gu, "")
+    .replace(/[\s。.!?\p{Pe}\p{Pf}"']+$/u, "");
+  return /[。.!?]/u.test(body);
 }
+
+// Load the HTML parser only for lesson strings containing ruby.
+const requireModule = createRequire(import.meta.url);
 
 function hasSharedRuby(value: unknown): boolean {
   if (Array.isArray(value)) return value.some(hasSharedRuby);
   if (isRecord(value)) return Object.values(value).some(hasSharedRuby);
   if (typeof value !== "string" || !/<ruby\b/iu.test(value)) return false;
-  for (const [, body] of value.matchAll(/<ruby\b[^>]*>(.*?)<\/ruby\s*>/gisu)) {
-    const base = body!.replace(/<(rt|rp)\b[^>]*>.*?<\/\1\s*>/gisu, "");
-    if (spansSentences(base)) return true;
-    for (const [, reading] of body!.matchAll(/<rt\b[^>]*>(.*?)<\/rt\s*>/gisu))
-      if (spansSentences(reading!)) return true;
+
+  const { JSDOM }: { JSDOM: { fragment(html: string): DocumentFragment } } = requireModule("jsdom");
+  const fragment = JSDOM.fragment(value);
+  // Visit descendants first. Keep inner bases in the parent text but remove
+  // each reading and fallback after checking it independently.
+  for (const node of [...fragment.querySelectorAll("ruby, ruby rt, ruby rp")].reverse()) {
+    if (node.localName !== "rp" && spansSentences(node.textContent)) return true;
+    if (node.localName !== "ruby") node.remove();
   }
   return false;
 }
