@@ -1,0 +1,91 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-673",
+  "title": "J3 dialogue and enrichment for 83 lessons",
+  "start_head": "97f46d05cac27cf2913b6baec53f89f8715c3686",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "84 complete J3 lessons with accurate readings, unique dialogue and examples, new lessons aim for 25–32% Vietnamese"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts",
+      "test": "J3 lessons > has all 84 lessons",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VALID_RED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T15:12:24.006Z",
+      "head": "97f46d05cac27cf2913b6baec53f89f8715c3686"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T15:12:30.616Z",
+      "head": "97f46d05cac27cf2913b6baec53f89f8715c3686"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T15:12:35.692Z",
+      "head": "97f46d05cac27cf2913b6baec53f89f8715c3686"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T15:12:38.426Z",
+      "head": "97f46d05cac27cf2913b6baec53f89f8715c3686"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T15:12:38.216Z",
+      "head": "97f46d05cac27cf2913b6baec53f89f8715c3686",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts::J3 lessons > has all 84 lessons",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j3-w01-l01' ] to deeply equal [ 'j3-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts::J3 lessons > has all 84 lessons": "to deeply equal"
+      },
+      "fingerprint": "45c90edb11f8d26480f152338067881017942ea92c4b4f567c431dc3cc3680f9"
+    }
+  ],
+  "closed": null
+}
