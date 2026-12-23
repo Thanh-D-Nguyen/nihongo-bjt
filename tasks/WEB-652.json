@@ -3,7 +3,87 @@
   "id": "WEB-652",
   "title": "Hide practised sentences quoted in word translations",
   "start_head": "0d9da039f8613003e9f60c415e7467e23ac5208b",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "29056bed6f6fe7512a271ccc8c0c38912acc62d5",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "2080f2bb721b301291539b1b650e4b307f5999ec",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "a3cec4a417803160e55fe950763697b449ef7524",
+    "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "16edf7cf8331ca09030edb909bf6fb1aee9a0f2c",
+    "database/scripts/seeds/bjt-lessons/pilot/index.ts": "498f80c42ef12d5056f20a37a1f499806288caa5",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/index.ts": "3c2caaa6c9fe43c13d26798135d09bbf9e4070c2",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "455ebf698d8ca73f320e29359de9a8174f0da73a",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts": "697fb1af42c7993e8437cab30cfa61f41a2accb2",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts": "76abea2a72744167aa1646bf90909b00a914b3ed",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "9d2b49129044912b9144433bdffffd33149604c8",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts": "179f6269838822fb462282d0c0ed163c887a1c77",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts": "a3ff3186a47905c6150a6fbe6c7de59c2edbe617",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts": "9e0494b8eb6151ec634ee95a03ef391720da821c",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "daff04ca9c8bf715385de2f3ee5ecfcaf28c76bf",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "9ef530c3597ac5674d856c7799f27878f4f1b5f8",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "0435ae9e36ccbf08f7e6a72ec2ae8c58ff3fb520",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "1e63ea46fc821483a4ab36df98445673b9bdb061",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "d72e0cf25654c8bc86d72594fda44f850965b30f",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "2d523dd6fa69f23e02a1e98c1df67bd7d3b60b4f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/index.ts": "257a961a704f7e4de9e139842e104ada280c6941",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "17c240a778aee4466a16c6820cf6fb06412a57a8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "f2d53b2d0a1cd2bfdeb87e71b8c33970355bac93",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "2bfe54d13c798e078998e95347e17cfb06a9b1fe",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "1542082b560da4d3529a04d405328f08093eb958",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "5aeb470ac36b3a69393715b60198b2c00b1bdd14",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "6b28cfb43635eaa3e1d955a05ca8f2ebd3ddd76c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "1ae104e42d5ecaab369f890679692da244a831a5",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "15cd1d46c3aa514634f085ebf9f9c7da3b9fe4ec",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "22f2d85cd5c550a8526a5e1dec62355a503da0af",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "7e15519938c26fe1313fa3ef56288e0a64d73dd4",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "60d6871e963caf83bd6251fb9680fd5a56d62e80",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "78b8e9fca252df20e5642793da4a244ffa903c75",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "1ff52fcf6cafb7d89285eefb37a5afeb915369ac",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/index.ts": "da32f8adbadcdc86da0b33699caa54bcacfa7927",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "5fca30ccbbe44da019757cd84fefaa3eaffe3ca5",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts": "31f73958fd4a72942941318dece430d27ee9b105",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts": "1f281680786219dd8356feba2accd92e6666ade4",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts": "6e7ac50bfab94b08cc99e48bc5fa6d62f3109dcf",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts": "2b257bae715efd7677ba1be949d98280610a7cc4",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "0e1bdd075be0c911263fb2ba2574379319de2134",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts": "42b501ca535ea4522e7ebd918e3f3da05fbdf61f",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts": "fbbd542e80bab8f624f616000e8b08399b1603f9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts": "0db598cc466685a57868a126968dbf9c567584b3",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts": "d88bbe816218d2b0c262fb4a8f8a2049259a2e0f",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "1c9956ff4e76b3fc59c6c5d1ec17037faaed0151",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts": "dee52d48ed9a45da5fb433c986d3c06d55cb8607",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts": "46d9df6c33c9550aba2a560020bd7a4b4c506e84",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/index.ts": "ffa3d8dbdf06b8b2964985fe3c3c51911f3038aa",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "6f83bee90e7893dcccf89218968eef11049a2a6d",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "96a7f7f208ff50900e2e8177d7ee8e48527abf63",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "c139825a1e9244f044ce8bbc7070139385b237da",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "69acff7da647395aa3b0638be4db5624bce097cc",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "f605d7d068644a37d302ae568296986442377835",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "44782dd25e95878b4ce2d14376969ccf005951ab",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "c0eb2350ecdc7cde5c365c4038800bdd628c5a9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "a7f5359572ecb8e75310cf7ac64d5533b06e8d86",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "7af8a884a8d6143e7da7ac0a6dc0854bb3ee9b8e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "3e6cbf9abca3b3d9df80594c7158a317cc49cc0c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "6f4f00ce4151fcc7056382609604c9d2d9865ba4",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "82a659e367ad9b6568edd46f39034e535945c06b",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "43537888b3bfb0583dd1ebfb8a4ee93dc655818f",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/index.ts": "0ab8604b893080bc30bc67d3633a422a020ffda7",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "0c99bf922f907b7dc06af0697f6182ff3e0f0d4d",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts": "8649c642f3a10ee53e050deaa4d9a848cc90a7cd",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts": "6296aafdec8faedfef165207eb95c7a9abfa8299",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts": "7e3239bf0d3a7e8b528a39d87a3769f4926aa290",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts": "56737bedac6882adaeb7fa0e4dedeecf4c0e5da7",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts": "eda83a48c32c7e3fae65c2d2a70d2bc88b6fb990",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts": "d67c1e50bc2825c649e2e84d3c721a05440e42aa",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts": "66672d8f6a3d05fb99ca3a6d01d96c2ce488cc75",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts": "b75ad5dc5f4ee3a57d26ccdd1238f873f067847f",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts": "bc3a9b4f9a8b67ab16824c3647d7674df3366f10",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts": "5cf89fb3395a26062ad787e0615c09170cfcc11f",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts": "ac82438dd49d5544351bf54841ed4a7f73541664",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts": "9cdfb83b1d143138e54eeb5130aea06feaf32346",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "40b0f2cccde385fd2ddbf8dcd42bafcee9688ee4",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts": "cf8f56cd39a76d00132ef7d73936c09a3af67c33",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "10e0a6bb40b1f33d1283e41d51f2d4e5112a76fc",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "8d91c9519f8cf9dd504dfc95e6ee93e3baae7a9a"
+  },
   "spec": {
     "problem": "",
     "acceptance": [
@@ -65,6 +145,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T11:21:17.264Z",
       "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T11:27:11.238Z",
+      "head": "fcccf39eba077afec6fc771a403afc24b2d08c2c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:28:25.584Z",
+      "head": "fcccf39eba077afec6fc771a403afc24b2d08c2c"
     }
   ],
   "evidence": [
@@ -113,5 +203,403 @@
       "fingerprint": "618ef2b9ddcc309b5cb394c0352161d37c080f62669f675af45d36e42e4d2808"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:09.924Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:11.396Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:12.836Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:14.433Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:16.002Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:17.572Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:19.115Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:20.626Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:22.122Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:23.591Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:25.051Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:26.487Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:27.831Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:29.110Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:30.343Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:31.558Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:32.755Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:33.937Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:35.140Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:36.388Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:37.564Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:38.722Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:39.861Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:40.993Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:42.108Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:43.215Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:44.285Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:45.359Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:46.470Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:47.512Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:48.531Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:49.554Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:50.567Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:51.552Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:52.529Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:53.491Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:54.436Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:55.375Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:56.356Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:57.287Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:58.185Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:59.073Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:27:59.942Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:00.830Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:01.681Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:02.525Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:03.350Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:04.174Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:04.974Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:05.754Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:06.598Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:07.367Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:08.114Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:08.856Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:09.597Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:10.355Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:11.978Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:12.751Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:13.520Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:14.262Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:14.990Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/index.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:15.707Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:16.427Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:17.118Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:17.777Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:18.433Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:19.072Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:19.692Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:20.316Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:20.925Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:21.502Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:22.067Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:22.617Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:23.149Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:23.669Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:24.179Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:24.635Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:25.051Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
+      "at": "2026-12-23T11:28:25.402Z"
+    }
+  ]
 }
