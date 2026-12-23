@@ -3,7 +3,25 @@
   "id": "WEB-662",
   "title": "Hide practised sentences whatever unseen characters they are written with",
   "start_head": "2add04275742b3785a9c2cf0c123df989fa06334",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "7b32ab83d018e68171c4f4d6cd2d851eec98a4a6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts": "b9043391d2e799ea01711b4c3814248535416096",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts": "f2a5ff4204150aa0249719189bc89c86489430ac",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts": "6c11db73c8dbe267ba0a63e1a8e368c4b209fc3c",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts": "cbba37ec71041f26b32d339866e68b5a0dec4341",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts": "cb1228698335cb24d018aa206cb8e3850b2b4cb6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts": "1d947ddeb4c2a2b8fa4925c132627023e4f0435e",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts": "86cc67bcb9c78c09f833c79f84fe5cc90eb226c2",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts": "39c1987cb83fba55578ed7b0b235575195801796",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts": "0d9a63b0dddb740822a5f44a0fd79f894d9711e3",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts": "23b88e5fb3c52921667ffd4eb35ab8b5684e73d6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts": "0fe8e5d3a471e0a889c6621e6f2977d377bea23d",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts": "b57d41b5a03e6b2180d1e6230b12a0bb3e3dbe8d",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "4cf08500030c042a3319ac7005d0ff7b3c5ea578",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+  },
   "spec": {
     "problem": "Review A3 found practised sentences that stay readable with the Japanese text off.",
     "acceptance": [
@@ -97,6 +115,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T13:35:05.773Z",
       "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T14:33:41.287Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T14:33:52.617Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
     }
   ],
   "evidence": [
@@ -248,7 +276,134 @@
         }
       ],
       "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T14:34:07.525Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:40.460Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:41.473Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:42.426Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:43.398Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:44.300Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:45.147Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:45.966Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:46.755Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:47.484Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:48.205Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:48.902Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:49.550Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:50.177Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:50.790Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:51.329Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "Integrated from WEB-680/681 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:51.887Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "Integrated from WEB-680/681 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:52.355Z"
+    }
+  ]
 }

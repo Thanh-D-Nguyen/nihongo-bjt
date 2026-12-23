@@ -1,5 +1,8 @@
+import { createRequire } from "node:module";
+
 import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
 import type { BjtLevel, ProductionLessonUnit, ValidationIssue } from "../types.js";
+import { ADDITIONAL_COMPOUNDS } from "./additional-compounds.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
 const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"];
@@ -15,6 +18,33 @@ type ReportError = (code: string, message: string) => void;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Match lesson-content.ts FINAL_MARK and compatibility forms such as ‼ → !!.
+function spansSentences(text: string): boolean {
+  const body = text.normalize("NFKC")
+    .replace(/(?<=\p{Nd})\.(?=\p{Nd})/gu, "")
+    .replace(/[\s。.!?\p{Pe}\p{Pf}"']+$/u, "");
+  return /[。.!?]/u.test(body);
+}
+
+// Load the HTML parser only for lesson strings containing ruby.
+const requireModule = createRequire(import.meta.url);
+
+function hasSharedRuby(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasSharedRuby);
+  if (isRecord(value)) return Object.values(value).some(hasSharedRuby);
+  if (typeof value !== "string" || !/<ruby\b/iu.test(value)) return false;
+
+  const { JSDOM }: { JSDOM: { fragment(html: string): DocumentFragment } } = requireModule("jsdom");
+  const fragment = JSDOM.fragment(value);
+  // Visit descendants first. Keep inner bases in the parent text but remove
+  // each reading and fallback after checking it independently.
+  for (const node of [...fragment.querySelectorAll("ruby, ruby rt, ruby rp")].reverse()) {
+    if (node.localName !== "rp" && spansSentences(node.textContent)) return true;
+    if (node.localName !== "ruby") node.remove();
+  }
+  return false;
 }
 
 // Other curriculum checks traverse these containers unconditionally.
@@ -147,6 +177,7 @@ function spokenNumber(digits: string, counter: string): string {
 // Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts,
 // which holds only words that share no kanji with a word here (crosses).
 export const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+  ...ADDITIONAL_COMPOUNDS,
   方: "かた",
   働: "はたら",
   初: "はじ",
@@ -627,6 +658,8 @@ export function validatePilotContent(
         seedKey: unit.seedKey
       });
     const content = unit.lessonContent;
+    if (hasSharedRuby(content))
+      error("PILOT_SHARED_RUBY", "Keep each ruby base and reading within one sentence.");
     if (!hasLessonDocument(unit)) {
       error("PILOT_CONTENT", "Expected a lesson document.");
       continue;

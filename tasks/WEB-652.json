@@ -90,7 +90,8 @@
     "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
     "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "84a530c6a4bc1c01a82e31b355519f101f2bad94",
     "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b",
-    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8"
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b"
   },
   "spec": {
     "problem": "",
@@ -293,6 +294,24 @@
       "seq": 6,
       "at": "2026-12-23T13:35:24.374Z",
       "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7e98bdb8f0b8373b49fe478879c5700cf2ec1b4e1617f4ef3332233963947d59"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T14:32:35.826Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
       "kind": "green",
       "outcome": "GREEN",
       "commands": [
@@ -745,6 +764,11 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
       "reason": "New fixed-seed readings tests belong to WEB-661 only.",
       "at": "2026-12-23T13:34:02.395Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:20.905Z"
     }
   ]
 }
