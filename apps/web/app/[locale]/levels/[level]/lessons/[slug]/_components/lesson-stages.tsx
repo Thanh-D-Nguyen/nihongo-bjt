@@ -19,6 +19,7 @@ import {
   releasePlayback
 } from "../../../../../_components/study-media";
 import {
+  hideSentences,
   lessonTarget,
   localizeLessonTextVi,
   mentions,
@@ -709,7 +710,11 @@ function Understand({
   const notes = content.nuanceNotesVi.filter(
     (note) => !content.examples.some((example) => example.noteVi === note)
   );
-  const situation = scenarioJa(content.workplaceScenario.contextJa);
+  // Hidden sentences are hidden wherever the stage quotes them, not only in their own line.
+  const scripts = [target, ...content.examples.map((e) => splitSpeaker(e.japanese).script)];
+  const quiet = (text: string) => (showText ? text : hideSentences(text, scripts));
+  const quietly = (text?: string) => text && quiet(text);
+  const situation = quiet(scenarioJa(content.workplaceScenario.contextJa));
   const keyName = local(locale, "câu trọng tâm", "key sentence", "キーセンテンス");
   return (
     <>
@@ -740,18 +745,18 @@ function Understand({
         {showVi && key && (
           <>
             <p className="text-sm text-ink">
-              <VietnameseText text={key.vietnamese.replace(/^[^:：]{1,40}[:：]\s*/u, "")} />
+              <VietnameseText text={quiet(key.vietnamese.replace(/^[^:：]{1,40}[:：]\s*/u, ""))} />
             </p>
             {key.noteVi && (
               <p className="mt-1 text-sm text-muted">
-                <VietnameseText text={key.noteVi} />
+                <VietnameseText text={quiet(key.noteVi)} />
               </p>
             )}
           </>
         )}
         {points.map((point) => (
           <p className="mt-2 text-sm leading-6 text-ink" key={point}>
-            <VietnameseText text={localizeLessonTextVi(point)} />
+            <VietnameseText text={quiet(localizeLessonTextVi(point))} />
           </p>
         ))}
         {situation && (
@@ -795,7 +800,15 @@ function Understand({
                     url={word.audioUrl}
                   />
                 </dd>
-                {showUsage && <WordEnrichment word={word} />}
+                {showUsage && (
+                  <WordEnrichment
+                    word={{
+                      ...word,
+                      collocationJa: quietly(word.collocationJa),
+                      exampleJa: quietly(word.exampleJa)
+                    }}
+                  />
+                )}
               </div>
             ))}
           </dl>
@@ -812,9 +825,19 @@ function Understand({
                   {item.pattern}
                 </p>
                 <p className="text-sm leading-6 text-muted">
-                  <VietnameseText text={item.explanationVi} />
+                  <VietnameseText text={quiet(item.explanationVi)} />
                 </p>
-                <GrammarEnrichment item={item} labels={labels.pilot} levelCode={levelCode} />
+                <GrammarEnrichment
+                  item={{
+                    ...item,
+                    structureJa: quietly(item.structureJa),
+                    contrastJa: quietly(item.contrastJa),
+                    contrastVi: quietly(item.contrastVi),
+                    pitfallVi: quietly(item.pitfallVi)
+                  }}
+                  labels={labels.pilot}
+                  levelCode={levelCode}
+                />
               </div>
             ))}
           </div>
@@ -830,15 +853,16 @@ function Understand({
           locale={locale}
           onRate={setRate}
           onShowText={setShowText}
+          quiet={quiet}
           rate={rate}
           showText={showText}
           showVi={showVi}
         />
       )}
 
-      <Notes items={notes} open={review} title={labels.nuanceSection} />
+      <Notes items={notes.map(quiet)} open={review} title={labels.nuanceSection} />
       <Notes
-        items={content.vietnameseLearnerPitfalls}
+        items={content.vietnameseLearnerPitfalls.map(quiet)}
         open={review}
         title={labels.commonMistakesSection}
       />
@@ -864,6 +888,7 @@ function Examples({
   showVi,
   showText,
   onShowText,
+  quiet,
   rate,
   onRate,
   labels,
@@ -873,6 +898,8 @@ function Examples({
   showVi: boolean;
   showText: boolean;
   onShowText: (shown: boolean) => void;
+  /** Takes the hidden sentences out of a note. */
+  quiet: (text: string) => string;
   rate: number;
   onRate: (rate: number) => void;
   labels: Labels;
@@ -929,11 +956,11 @@ function Examples({
                 {showVi && (
                   <>
                     <p className="text-sm text-ink">
-                      <VietnameseText text={example.vietnamese} />
+                      <VietnameseText text={quiet(example.vietnamese)} />
                     </p>
                     {example.noteVi && (
                       <p className="text-sm text-muted">
-                        <VietnameseText text={example.noteVi} />
+                        <VietnameseText text={quiet(example.noteVi)} />
                       </p>
                     )}
                   </>

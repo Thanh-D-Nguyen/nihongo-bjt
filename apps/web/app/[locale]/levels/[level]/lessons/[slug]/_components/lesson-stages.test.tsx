@@ -892,6 +892,68 @@ describe("Pilot lesson example practice", () => {
     expect(stage("understand")!.textContent).toContain(TARGET);
   });
 
+  // The live J5 texts that quote a practised sentence.
+  const quoting = {
+    ...withClips,
+    knowledgePoints: ["Người mới nên nói “初めまして、グエンです。” sau lời chào."],
+    vocabulary: [
+      {
+        ...content.vocabulary[0]!,
+        collocationJa: "初めまして、グエンです",
+        collocationVi: "rất hân hạnh, tôi là Nguyễn"
+      }
+    ],
+    examples: withClips.examples.map((example, index) => ({
+      ...example,
+      noteVi: [
+        `Nói “${TARGET}。” rõ và vừa đủ trang trọng.`,
+        `Câu đáp tự nhiên khi nghe “${TARGET}。”.`,
+        `So sánh: câu này dùng để tự giới thiệu, còn “${TARGET}。” dùng để chào.`
+      ][index]
+    })),
+    nuanceNotesVi: ["“今日もよろしく。” thân mật hơn."],
+    vietnameseLearnerPitfalls: [
+      "Chỉ nói 「はい」 nhưng không xác nhận.",
+      `Dùng “${TARGET}。” ở sai quan hệ quyền lực.`
+    ]
+  };
+
+  it("hidden text also hides the practised sentences quoted in notes", async () => {
+    await open({ lessonContent: quoting });
+    await next();
+    const understand = stage("understand")!;
+    const section = one("lesson-examples");
+    await click(vietnamese.lessonDetail.stages.usage, understand);
+    const sentences = [TARGET, "初めまして、グエンです", "今日もよろしく"];
+    for (const sentence of sentences) expect(understand.textContent).toContain(sentence);
+    await click("Luyện nghe ví dụ", section);
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    // The markup covers the visible text, closed details, aria-label and title.
+    for (const sentence of sentences) expect(understand.innerHTML).not.toContain(sentence);
+    // The translation, the rest of each note and the buttons stay.
+    for (const text of [
+      "Tiền bối: Chào buổi sáng.",
+      "Nói “…” rõ và vừa đủ trang trọng.",
+      "Câu đáp tự nhiên khi nghe “…”.",
+      "còn “…” dùng để chào.",
+      "Người mới nên nói “…” sau lời chào.",
+      "rất hân hạnh, tôi là Nguyễn",
+      "“…” thân mật hơn.",
+      "Chỉ nói 「はい」 nhưng không xác nhận.",
+      "Dùng “…” ở sai quan hệ quyền lực."
+    ])
+      expect(understand.textContent).toContain(text);
+    expect(button("Nghe câu 1", section)).toBeTruthy();
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    expect(section.textContent).toContain(`Câu đáp tự nhiên khi nghe “${TARGET}。”.`);
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    await advance(3);
+    await click("Đánh dấu hoàn thành");
+    await click("Ôn lại toàn bài", bar());
+    for (const sentence of sentences) expect(stage("understand")!.textContent).toContain(sentence);
+    expect(stage("understand")!.textContent).not.toContain("“…”");
+  });
+
   it("shows the lesson examples while writing a sentence", async () => {
     await open();
     await advance(2);
@@ -957,6 +1019,57 @@ describe("Pilot lesson saves", () => {
     expect(sent()).toEqual([{ completed: false }, { completed: true }]);
     await reply(true);
     await next();
+    expect(finish().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  // The server stores the undo every time; only its answer differs.
+  const undoThenFinishQuiz = async (answerUndo: () => Response) => {
+    let stored = true;
+    let release = () => {};
+    window.history.replaceState(null, "", "?stage=wrap");
+    await openAs("user-a", { isCompleted: true });
+    apiFetch.mockImplementation(async (_url: string, init: RequestInit) => {
+      stored = (JSON.parse(init.body as string) as { completed: boolean }).completed;
+      if (stored) return new Response(JSON.stringify({ isCompleted: true }));
+      await new Promise<void>((resolve) => (release = resolve));
+      return answerUndo();
+    });
+    await act(async () => finish().click());
+    await click("Quay lại", bar());
+    await answerAll();
+    expect(stored).toBe(false);
+    await act(async () => release());
+    await next();
+    expect(sent()).toEqual([{ completed: false }, { completed: true }]);
+    expect(stored).toBe(true);
+    expect(finish().getAttribute("aria-pressed")).toBe("true");
+    expect(stage("wrap")!.querySelector('[role="alert"]')).toBeNull();
+  };
+
+  it("the quiz is saved after an undo that was answered", async () => {
+    await undoThenFinishQuiz(() => new Response(JSON.stringify({ isCompleted: false })));
+  });
+
+  it("the quiz is saved after an undo whose answer was lost", async () => {
+    await undoThenFinishQuiz(() => {
+      throw new TypeError("Failed to fetch");
+    });
+  });
+
+  it("the quiz is saved after an undo whose answer was cut off", async () => {
+    await undoThenFinishQuiz(() => new Response('{"isCompl'));
+  });
+
+  it("an answer without the saved state confirms nothing", async () => {
+    await openAs("user-a");
+    await advance(4);
+    apiFetch.mockImplementation(async () => new Response("{}"));
+    await act(async () => finish().click());
+    expect(finish().getAttribute("aria-pressed")).toBe("false");
+    expect(stage("wrap")!.querySelector('[role="alert"]')).not.toBeNull();
+    answerPut(true);
+    await act(async () => finish().click());
+    expect(sent()).toEqual([{ completed: true }, { completed: true }]);
     expect(finish().getAttribute("aria-pressed")).toBe("true");
   });
 

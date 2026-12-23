@@ -34,6 +34,29 @@ export function mentions(text: string, target: string): boolean {
   return core !== "" && compact(text).includes(core);
 }
 
+const FINAL_MARKS = "[。．.!！?？]*";
+
+/**
+ * The text with "…" for every quote of a practised script, or of one of its
+ * sentences. Words under five letters ("はい") are no giveaway and stay.
+ */
+export function hideSentences(text: string, scripts: string[]): string {
+  const cores = scripts
+    .flatMap((script) => [
+      script,
+      ...script.split(/[。！？!?]/u).filter((s) => s.trim().length > 4)
+    ])
+    .map((script) => script.normalize("NFC").replace(/\s+|[。．.!！?？]+\s*$/gu, ""))
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length);
+  if (!cores.length) return text;
+  const letter = (char: string) => char.replace(/[\\^$.*+?()[\]{}|]/u, "\\$&");
+  const quotes = cores.map((core) => [...core].map(letter).join("\\s*"));
+  return text
+    .normalize("NFC")
+    .replace(new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu"), "…");
+}
+
 /** The furigana of the target part of the title, or undefined when unknown. */
 export function targetSegments(segments?: FuriganaSegment[] | null): FuriganaSegment[] | undefined {
   const at = segments?.findIndex((segment) => TITLE_COLON.test(segment.text)) ?? -1;

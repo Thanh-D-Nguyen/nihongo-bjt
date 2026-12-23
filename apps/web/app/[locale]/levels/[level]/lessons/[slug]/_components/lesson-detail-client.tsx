@@ -282,7 +282,8 @@ export function LessonDetailClient({
   // Every save, by button or by quiz, waits for the one before it. So the server
   // gets them in the learner's order and an old answer cannot undo a newer choice.
   const lastSave = useRef<Promise<boolean | null>>(Promise.resolve(null));
-  const savedCompleted = useRef(false);
+  /** What the server holds; null when a failed save may or may not have reached it. */
+  const savedCompleted = useRef<boolean | null>(false);
   /** Resolves to the saved state, or null when saving failed. */
   const saveCompleted = useCallback(
     (completed: boolean): Promise<boolean | null> => {
@@ -296,11 +297,15 @@ export function LessonDetailClient({
             body: JSON.stringify({ completed })
           });
           if (!res.ok) throw new Error("lesson progress update failed");
-          const data: { isCompleted: boolean } = await res.json();
+          const data: { isCompleted?: unknown } = await res.json();
+          if (typeof data.isCompleted !== "boolean") throw new Error("lesson progress unknown");
           savedCompleted.current = data.isCompleted;
           setIsCompleted(data.isCompleted);
           return data.isCompleted;
         } catch {
+          // The server may have stored it before the answer was lost, so the next
+          // save is always sent, whatever it asks for.
+          savedCompleted.current = null;
           setProgressError(true);
           return null;
         } finally {

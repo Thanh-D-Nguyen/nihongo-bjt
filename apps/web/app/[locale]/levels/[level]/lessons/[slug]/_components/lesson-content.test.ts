@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  hideSentences,
   lessonTarget,
   mentions,
   scenarioJa,
@@ -80,5 +81,22 @@ describe("pilot lesson text filters", () => {
     expect(mentions("「おはよう ございます！」と言う", TARGET)).toBe(true);
     expect(mentions("こんにちは。", TARGET)).toBe(false);
     expect(mentions("こんにちは。", "")).toBe(false);
+  });
+
+  it("hides practised sentences in a note, whole or one of several", () => {
+    const practised = [
+      "おはようございます。今日もよろしく。",
+      "はい。確認します。",
+      "10時です（仮）。"
+    ];
+    const hide = (text: string) => hideSentences(text, practised);
+    expect(hide("Đáp “おはようございます。今日もよろしく。”.")).toBe("Đáp “…”.");
+    expect(hide("Đáp 「おはよう ございます！」 nhé.")).toBe("Đáp 「…」 nhé.");
+    expect(hide("Nói 確認します sau đó.")).toBe("Nói … sau đó.");
+    expect(hide("Hẹn 「10時です（仮）」.")).toBe("Hẹn 「…」.");
+    // A short word of an example is no giveaway and may be part of another word.
+    expect(hide("Chỉ nói 「はい」.")).toBe("Chỉ nói 「はい」.");
+    expect(hide("～ます là thể lịch sự.")).toBe("～ます là thể lịch sự.");
+    expect(hideSentences("Giữ nguyên.", ["", "。"])).toBe("Giữ nguyên.");
   });
 });
