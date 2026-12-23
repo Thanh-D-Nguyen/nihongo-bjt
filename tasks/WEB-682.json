@@ -1,0 +1,114 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-682",
+  "title": "J2 dialogue and enrichment for 83 lessons",
+  "start_head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Only the first J2 lesson had complete pilot enrichment.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "84 J2 lessons, ten alternating turns, complete enrichment, Vietnamese mean near 25%, validator clean"
+      }
+    ],
+    "expected_behavior": "84 ten-turn lessons with complete enrichment. Target 25% Vietnamese on average with the existing per-lesson tolerance.",
+    "observed_behavior": "83 missing J2 lessons at a31bcce5.",
+    "rollback_plan": "Revert the WEB-682 content, reading and test changes together in reverse commit order. Verify all levels with validate-bjt-lessons.ts --no-report. No database or media changes."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "test": "J2 lessons > has all 84 lessons",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T16:09:13.477Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T16:09:20.330Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T16:09:25.369Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:09:52.521Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:53:23.764Z",
+      "head": "1a4ba474fcd3ea23915f6b53f897d0428b91065e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T16:09:52.339Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j2-w01-l01' ] to deeply equal [ 'j2-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons": "to deeply equal"
+      },
+      "fingerprint": "17761460889c3279911667c47552107d116d0505d8aac0fc5862f967290f5c2a"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T16:53:23.125Z",
+      "head": "1a4ba474fcd3ea23915f6b53f897d0428b91065e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "871d630390ffae0ad4b889636c165bb6b6ccacc6dbbf0d36f5e71ac56253c49c"
+    }
+  ],
+  "closed": null
+}
