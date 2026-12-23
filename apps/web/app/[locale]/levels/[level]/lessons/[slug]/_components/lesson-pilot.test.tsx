@@ -19,6 +19,9 @@ const { apiFetch, speech } = vi.hoisted(() => ({
   speech: { speak: vi.fn((_text: string, _options: Speech) => null), cancel: vi.fn() }
 }));
 vi.mock("../../../../../../../lib/learner-api", () => ({ learnerApiFetchOptional: apiFetch }));
+vi.mock("../../../../../../../lib/go-auth-provider", () => ({
+  useGoAuth: () => ({ userId: null, isLoading: false })
+}));
 vi.mock("../../../../../../../lib/japanese-speech", () => ({
   speakJapanese: speech.speak,
   cancelJapaneseSpeech: speech.cancel

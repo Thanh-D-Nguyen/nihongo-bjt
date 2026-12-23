@@ -2,52 +2,68 @@ import type { FuriganaSegment } from "../../../../../../../components/furigana-t
 
 // WEB-651: pure helpers that sort generated lesson text into the stages of a
 // pilot lesson. The generator writes the same template sentences into every
-// lesson (database/scripts/seeds/bjt-lessons), so they are matched here; the
-// content itself is never rewritten.
+// lesson (database/scripts/seeds/bjt-lessons), so they are matched here, with
+// room for other spacing, colons and endings; the content itself is never rewritten.
+
+/** The colon between topic and target; the one of "10:30" is not. */
+const TITLE_COLON = /(?<!\d)[：:]|[：:](?!\d)/u;
 
 /** Splits "職場の挨拶：おはようございます。" into the topic and the target sentence. */
 export function splitTitle(titleJa: string): { topic: string; target: string } {
-  const at = titleJa.indexOf("：");
+  const at = titleJa.search(TITLE_COLON);
   return at < 0
     ? { topic: titleJa, target: "" }
-    : { topic: titleJa.slice(0, at), target: titleJa.slice(at + 1).trim() };
+    : { topic: titleJa.slice(0, at).trim(), target: titleJa.slice(at + 1).trim() };
 }
 
-/** Whether the text quotes the target sentence (its final 。 is often dropped). */
+/** "この課では「<target>」を練習します。", the template sentence of the scenario. */
+const PRACTICE_JA = /この\s*(?:課|レッスン)\s*では\s*[「『]([^」』]*)[」』]\s*を[^。]*。?/u;
+
+/** The target sentence: from the title, else the one the scenario says is practised. */
+export function lessonTarget(titleJa: string, contextJa: string): string {
+  return splitTitle(titleJa).target || (PRACTICE_JA.exec(contextJa)?.[1] ?? "").trim();
+}
+
+/** Text in one form for matching only: full-width colons, NBSP and decomposed accents. */
+const plain = (text: string) => text.normalize("NFKC").replace(/\s+/gu, " ").trim();
+
+/** Whether the text quotes the target sentence (its final mark is often dropped). */
 export function mentions(text: string, target: string): boolean {
-  const core = target.replace(/。$/u, "");
-  return core !== "" && text.includes(core);
+  const compact = (value: string) => plain(value).replaceAll(" ", "");
+  const core = compact(target).replace(/[。.!?]+$/u, "");
+  return core !== "" && compact(text).includes(core);
 }
 
 /** The furigana of the target part of the title, or undefined when unknown. */
 export function targetSegments(segments?: FuriganaSegment[] | null): FuriganaSegment[] | undefined {
-  const at = segments?.findIndex((segment) => segment.text.includes("：")) ?? -1;
+  const at = segments?.findIndex((segment) => TITLE_COLON.test(segment.text)) ?? -1;
   if (!segments || at < 0) return undefined;
   const first = segments[at]!.text;
-  return [{ text: first.slice(first.indexOf("：") + 1) }, ...segments.slice(at + 1)].filter(
-    (segment) => segment.text
-  );
+  return [
+    { text: first.slice(first.search(TITLE_COLON) + 1).trimStart() },
+    ...segments.slice(at + 1)
+  ].filter((segment) => segment.text);
 }
 
-/** "Kênh giao tiếp: …" and "Văn phong mục tiêu …" describe the lesson, not the language. */
-const ABOUT_LESSON = /^(Kênh giao tiếp|Văn phong mục tiêu|Register mục tiêu)/u;
+/** "Kênh giao tiếp: …" and "Văn phong mục tiêu …" are notes of the lesson author. */
+const ABOUT_LESSON = /^[-–•*\s]*(?:Kênh giao tiếp|Văn phong mục tiêu|Register mục tiêu)/iu;
 
-export function splitKnowledge(points: string[], target: string) {
-  return {
-    about: points.filter((point) => ABOUT_LESSON.test(point)),
-    // "Trọng tâm: <target> (<meaning>)" is shown as the key sentence instead.
-    study: points.filter((point) => !ABOUT_LESSON.test(point) && !mentions(point, target))
-  };
+/** The knowledge points worth studying: no author notes, no copy of the key sentence. */
+export function studyPoints(points: string[], target: string): string[] {
+  return points.filter((point) => !ABOUT_LESSON.test(plain(point)) && !mentions(point, target));
 }
 
 /** The scenario without its "この課では「…」を練習します。" template sentence. */
 export function scenarioJa(contextJa: string): string {
-  return contextJa.replace(/この課では「[^」]*」を練習します。?/u, "").trim();
+  return contextJa.replace(PRACTICE_JA, "").trim();
 }
 
 /** The scenario without its "Trọng tâm của bài: …" template sentence. */
 export function scenarioVi(contextVi: string): string {
-  return contextVi.replace(/\s*Trọng tâm của bài:.*$/u, "").trim();
+  return contextVi
+    .normalize("NFC")
+    .replace(/\s*Trọng tâm\s+của\s+bài(?:\s+học)?\s*[：:].*$/isu, "")
+    .trim();
 }
 
 export function localizeLessonTextVi(text: string): string {

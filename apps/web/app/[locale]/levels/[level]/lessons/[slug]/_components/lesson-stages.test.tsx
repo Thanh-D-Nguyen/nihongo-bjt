@@ -13,7 +13,11 @@ import japanese from "../../../../../../../messages/ja.json";
 // WEB-651 layout C: a lesson with a dialogue is studied in five stages.
 // The fixture is a shortened copy of the live j5-w01-l01 payload.
 
-const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }));
+const { apiFetch, auth } = vi.hoisted(() => ({
+  apiFetch: vi.fn(),
+  auth: { userId: null as string | null, isLoading: false }
+}));
+vi.mock("../../../../../../../lib/go-auth-provider", () => ({ useGoAuth: () => auth }));
 vi.mock("../../../../../../../lib/learner-api", () => ({ learnerApiFetchOptional: apiFetch }));
 vi.mock("../../../../../../../lib/japanese-speech", () => ({
   speakJapanese: vi.fn(),
@@ -34,7 +38,8 @@ vi.mock("next/link", () => ({
 
 const TARGET = "おはようございます";
 const SLUG = "j5-w01-l01";
-const KEY = `kiokoto:lesson-stage:v1:${SLUG}`;
+const storageKey = (learner: string) => `kiokoto:lesson-stage:v1:${learner}:${SLUG}`;
+const KEY = storageKey("guest");
 
 const activity = (id: string) => ({
   id,
@@ -181,6 +186,7 @@ beforeEach(() => {
   vi.stubGlobal("scrollTo", vi.fn());
   Element.prototype.scrollIntoView = vi.fn();
   window.localStorage.clear();
+  Object.assign(auth, { userId: null, isLoading: false });
   window.history.replaceState(null, "", `/vi/levels/J5/lessons/${SLUG}`);
   played = [];
   paused = [];
@@ -207,7 +213,7 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 
-/** Opens the lesson page like a fresh visit (a new key remounts it). */
+/** Opens the lesson page like a fresh visit (a new key remounts it); the URL is kept. */
 async function open(overrides: Record<string, unknown> = {}, levelCode = "J5") {
   apiFetch
     .mockReset()
@@ -255,6 +261,38 @@ function button(name: string, scope: ParentNode = host): HTMLButtonElement {
 const click = (name: string, scope?: ParentNode) => act(async () => button(name, scope).click());
 const bar = () => one("lesson-stage-bar");
 const next = () => click("Tiếp tục", bar());
+const advance = async (steps: number) => {
+  for (let i = 0; i < steps; i += 1) await next();
+};
+const plainUrl = () => window.history.replaceState(null, "", `/vi/levels/J5/lessons/${SLUG}`);
+/** Opens as a signed-in learner; `userId` null is a guest. */
+async function openAs(userId: string | null, overrides: Record<string, unknown> = {}) {
+  auth.userId = userId;
+  await open({ canSaveProgress: userId !== null, ...overrides });
+}
+const answer = async (id: string) => {
+  await click(`A.甲 ${id}`);
+  await click("Kiểm tra đáp án");
+};
+/** Types like a learner: React listens to the native value setter. */
+async function type(field: HTMLInputElement | HTMLTextAreaElement, value: string) {
+  const setter = Object.getOwnPropertyDescriptor(Object.getPrototypeOf(field), "value")!.set!;
+  await act(async () => {
+    setter.call(field, value);
+    field.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+const saved = (learner = "guest") =>
+  JSON.parse(window.localStorage.getItem(storageKey(learner)) ?? "null");
+/** Names of the stages the contents mark as done, or as only opened. */
+const marked = (state: "done" | "seen") =>
+  [...host.querySelectorAll<HTMLElement>(`aside [data-${state}="true"]`)].map(
+    (element) => element.querySelector("[data-stage-name]")?.textContent
+  );
+const puts = () =>
+  apiFetch.mock.calls.filter(([, init]) => (init as RequestInit | undefined)?.method === "PUT");
+const answerPut = (isCompleted: boolean) =>
+  apiFetch.mockResolvedValueOnce(new Response(JSON.stringify({ isCompleted })));
 const nextLessonLinks = () =>
   [...host.querySelectorAll('a[href="/vi/levels/J5/lessons/j5-w01-l02"]')].filter(visible);
 function textSwitch(name: string): HTMLButtonElement {
@@ -477,8 +515,9 @@ describe("Pilot lesson resume and review", () => {
 
   it("the server status wins over a local finish for a signed-in learner", async () => {
     window.localStorage.setItem(KEY, JSON.stringify({ stage: "wrap", done: [], completed: true }));
-    await open({ isCompleted: false, canSaveProgress: true });
-    expect(visibleStages()).toEqual(["wrap"]);
+    await openAs("user-a", { isCompleted: false });
+    // The guest record on this device is not the account's.
+    expect(visibleStages()).toEqual(["listen"]);
   });
 
   it("the wrap-up saves completion through the progress API and opens the review", async () => {
@@ -492,6 +531,343 @@ describe("Pilot lesson resume and review", () => {
     );
     await click("Ôn lại toàn bài");
     expect(visibleStages()).toEqual(everyStage);
+  });
+});
+
+// Review round 1 of 96e26cff.
+describe("Listen keeps the target sentence out of the DOM", () => {
+  const page = () => document.documentElement.innerHTML;
+
+  it("going back to Listen after Understand and Speak leaves no target text", async () => {
+    await open();
+    await next();
+    expect(page()).toContain(TARGET);
+    await click("Quay lại", bar());
+    expect(page()).not.toContain(TARGET);
+    await advance(2);
+    await click("Quay lại", bar());
+    await click("Quay lại", bar());
+    expect(visibleStages()).toEqual(["listen"]);
+    expect(page()).not.toContain(TARGET);
+  });
+
+  it("jumping back to Listen from the contents leaves no target text", async () => {
+    await open();
+    await advance(4);
+    await click("Mục lục", bar());
+    await act(async () =>
+      host.querySelector<HTMLButtonElement>('[role="dialog"] ol button')!.click()
+    );
+    expect(visibleStages()).toEqual(["listen"]);
+    expect(page()).not.toContain(TARGET);
+  });
+
+  it("names the replay buttons by line number while the text is hidden", async () => {
+    await open();
+    const names = [...one("lesson-pilot-dialogue").querySelectorAll("li button")].map((b) =>
+      b.getAttribute("aria-label")
+    );
+    expect(names).toEqual(["Nghe lại dòng 1", "Nghe lại dòng 2"]);
+  });
+
+  it("keeps drafts, self-checks and the open card of a stage that was left", async () => {
+    await open();
+    await advance(2);
+    const field = () => stage("speak")!.querySelector<HTMLInputElement>("form input")!;
+    const task = () => one("lesson-production-tasks");
+    const draft = () => task().querySelector<HTMLTextAreaElement>("textarea")!;
+    const tick = () => task().querySelector<HTMLInputElement>('[type="checkbox"]')!;
+    await type(field(), "しん");
+    await type(draft(), "初めまして");
+    await act(async () => tick().click());
+    await click("Mục sau");
+    await next();
+    await click("Quay lại", bar());
+    expect(field().value).toBe("しん");
+    expect(draft().value).toBe("初めまして");
+    expect(tick().checked).toBe(true);
+    expect(stage("speak")!.textContent).toContain("2/2");
+  });
+});
+
+describe("Pilot lesson completion and score", () => {
+  it("a failed save records no finish for the account or for a guest", async () => {
+    window.history.replaceState(null, "", "?stage=wrap");
+    await openAs("user-a");
+    apiFetch.mockResolvedValueOnce(new Response("{}", { status: 500 }));
+    await click("Đánh dấu hoàn thành");
+    expect(host.querySelector('[role="alert"]')?.textContent).toContain("Không thể lưu tiến độ");
+    expect(button("Đánh dấu hoàn thành").getAttribute("aria-pressed")).toBe("false");
+    expect(marked("done")).toEqual([]);
+    expect(saved()).toBeNull();
+    expect(saved("user-a")).toMatchObject({ completed: false, done: [] });
+    plainUrl();
+    await openAs(null);
+    expect(visibleStages()).toEqual(["listen"]);
+  });
+
+  it("a saved finish stays with the account and is not copied to the guest", async () => {
+    window.history.replaceState(null, "", "?stage=wrap");
+    await openAs("user-a");
+    answerPut(true);
+    await click("Đánh dấu hoàn thành");
+    expect(button("Đã hoàn thành").getAttribute("aria-pressed")).toBe("true");
+    plainUrl();
+    await openAs(null);
+    expect(visibleStages()).toEqual(["listen"]);
+  });
+
+  it("taking the finish back in the review returns to the wrap-up", async () => {
+    await openAs("user-a", { isCompleted: true });
+    expect(visibleStages()).toHaveLength(5);
+    answerPut(false);
+    await click("Đã hoàn thành");
+    expect(visibleStages()).toEqual(["wrap"]);
+    expect(button("Đánh dấu hoàn thành")).toBeTruthy();
+  });
+
+  it("studying again does not add the old answers to the new score", async () => {
+    await openAs("user-a");
+    await advance(3);
+    await answer("q1");
+    await next();
+    expect(stage("wrap")!.textContent).toContain("Đúng 1/2 câu");
+    answerPut(true);
+    await click("Đánh dấu hoàn thành");
+    await click("Ôn lại toàn bài", bar());
+    await click("Học lại theo chặng");
+    // Undo the finish, so an automatic save of the new attempt would be sent.
+    await advance(4);
+    answerPut(false);
+    await click("Đã hoàn thành");
+    const before = puts().length;
+    await click("Quay lại", bar());
+    expect(stage("check")!.textContent).not.toContain("Chính xác");
+    await click("Mục sau");
+    await answer("q2");
+    await next();
+    expect(stage("wrap")!.textContent).toContain("Đúng 1/2 câu");
+    expect(puts()).toHaveLength(before);
+    expect(marked("done")).not.toContain("Kiểm tra");
+  });
+
+  it("studying again straight to the wrap-up shows no old score or draft", async () => {
+    const draft = () =>
+      one("lesson-production-tasks").querySelector<HTMLTextAreaElement>("textarea")!;
+    await open();
+    await advance(2);
+    await type(draft(), "下書き");
+    await next();
+    await answer("q1");
+    await next();
+    await click("Đánh dấu hoàn thành");
+    await click("Ôn lại toàn bài", bar());
+    await click("Học lại theo chặng");
+    await advance(2);
+    expect(draft().value).toBe("");
+    await advance(2);
+    expect(stage("wrap")!.textContent).not.toMatch(/Đúng \d/u);
+  });
+
+  it("trying a question again takes its result out of the score", async () => {
+    await open();
+    await advance(3);
+    await answer("q1");
+    await click(vietnamese.lessonDetail.retryAnswer);
+    await next();
+    expect(stage("wrap")!.textContent).not.toMatch(/Đúng \d/u);
+  });
+
+  it("a reopened finished lesson shows no made-up score", async () => {
+    await openAs("user-a", { isCompleted: true });
+    expect(stage("wrap")!.textContent).toContain("Nắm được sắc thái");
+    expect(stage("wrap")!.textContent).not.toMatch(/Đúng \d/u);
+  });
+
+  it("the review opens only after the lesson is finished", async () => {
+    window.history.replaceState(null, "", "?stage=wrap");
+    await open();
+    expect(bar().textContent).not.toContain("Ôn lại toàn bài");
+    await click("Đánh dấu hoàn thành");
+    await click("Ôn lại toàn bài", bar());
+    expect(visibleStages()).toHaveLength(5);
+  });
+});
+
+describe("Pilot lesson links and stage marks", () => {
+  it("a stage opened from a link is the one resumed later", async () => {
+    window.localStorage.setItem(KEY, JSON.stringify({ stage: "speak", done: ["listen"] }));
+    window.history.replaceState(null, "", "?stage=check");
+    await open();
+    plainUrl();
+    await open();
+    expect(visibleStages()).toEqual(["check"]);
+    expect(saved().done).toEqual(["listen"]);
+  });
+
+  it("reloading after the quiz finished the lesson opens the review", async () => {
+    await openAs("user-a");
+    await advance(3);
+    await answer("q1");
+    await click("Mục sau");
+    answerPut(true);
+    await answer("q2");
+    expect(puts()).toHaveLength(1);
+    await next();
+    expect(visibleStages()).toEqual(["wrap"]);
+    await openAs("user-a", { isCompleted: true });
+    expect(visibleStages()).toHaveLength(5);
+  });
+
+  it("a deliberate link still opens its stage in a finished lesson", async () => {
+    window.history.replaceState(null, "", "?stage=speak");
+    await openAs("user-a", { isCompleted: true });
+    expect(visibleStages()).toEqual(["speak"]);
+  });
+
+  it("two accounts on one device keep separate stages and restarts", async () => {
+    await openAs("user-a", { isCompleted: true });
+    await click("Học lại theo chặng");
+    await next();
+    plainUrl();
+    await openAs("user-b", { isCompleted: true });
+    expect(visibleStages()).toHaveLength(5);
+    plainUrl();
+    await openAs("user-a", { isCompleted: true });
+    expect(visibleStages()).toEqual(["understand"]);
+    expect(marked("done")).toEqual(["Nghe"]);
+  });
+
+  it("waits for the account before reading its saved stage", async () => {
+    window.localStorage.setItem(storageKey("user-a"), JSON.stringify({ stage: "speak" }));
+    auth.isLoading = true;
+    await openAs(null, { canSaveProgress: true });
+    expect(visibleStages()).toEqual([]);
+    auth.isLoading = false;
+    await openAs("user-a");
+    expect(visibleStages()).toEqual(["speak"]);
+  });
+
+  it("marks the quiz done only when every question was checked", async () => {
+    await open();
+    await advance(4);
+    expect(marked("done")).toEqual(["Nghe", "Hiểu", "Nói/Luyện"]);
+    expect(marked("seen")).toContain("Kiểm tra");
+    await click("Quay lại", bar());
+    await answer("q1");
+    await click("Mục sau");
+    await answer("q2");
+    expect(marked("done")).toContain("Kiểm tra");
+  });
+
+  it("finishing from a wrap-up link does not mark the skipped stages", async () => {
+    window.history.replaceState(null, "", "?stage=wrap");
+    await open();
+    await click("Đánh dấu hoàn thành");
+    expect(marked("done")).toEqual(["Tổng kết"]);
+    expect(saved().done).toEqual(["wrap"]);
+  });
+});
+
+describe("Pilot lesson focus and announcements", () => {
+  const dialog = () => host.querySelector<HTMLElement>('[role="dialog"]');
+  const press = (key: string, shiftKey = false) =>
+    act(async () => {
+      document.activeElement!.dispatchEvent(
+        new KeyboardEvent("keydown", { key, shiftKey, bubbles: true, cancelable: true })
+      );
+    });
+
+  it("moving to Speak focuses a region that includes the player", async () => {
+    await open();
+    await advance(2);
+    expect(document.activeElement!.getAttribute("aria-label")).toBe(
+      vietnamese.lessonDetail.stages.speak
+    );
+    expect(document.activeElement!.contains(one("lesson-pilot-dialogue"))).toBe(true);
+  });
+
+  it("announces the stage name and number", async () => {
+    await open();
+    const live = one("lesson-stage-progress");
+    expect(live.getAttribute("aria-live")).toBe("polite");
+    await next();
+    expect(one("lesson-stage-progress")).toBe(live);
+    expect(live.textContent).toBe("Chặng 2/5 · Hiểu");
+  });
+
+  it("the contents sheet traps Tab and gives the focus back", async () => {
+    await open();
+    await click("Mục lục", bar());
+    const inside = [...dialog()!.querySelectorAll<HTMLElement>("button, summary")];
+    expect(document.activeElement).toBe(inside[0]);
+    await press("Tab", true);
+    expect(document.activeElement).toBe(inside.at(-1));
+    await press("Tab");
+    expect(document.activeElement).toBe(inside[0]);
+    await press("Escape");
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(button("Mục lục", bar()));
+    await click("Mục lục", bar());
+    await click(vietnamese.lessonDetail.close, dialog()!);
+    expect(document.activeElement).toBe(button("Mục lục", bar()));
+  });
+
+  it("choosing the current stage in the sheet does not lose the focus", async () => {
+    await open();
+    await click("Mục lục", bar());
+    await act(async () => dialog()!.querySelector<HTMLButtonElement>("ol button")!.click());
+    expect(document.activeElement!.getAttribute("aria-label")).toBe("Nghe");
+  });
+
+  it("jumping inside the review stops the audio and focuses the section", async () => {
+    await openAs("user-a", { isCompleted: true });
+    await click("Phát cả hội thoại");
+    await click("Mục lục", bar());
+    await act(async () => dialog()!.querySelectorAll<HTMLButtonElement>("ol button")[3]!.click());
+    expect(paused).toContain("/turn1.mp3");
+    expect(dialog()).toBeNull();
+    expect(document.activeElement).toBe(stage("check"));
+  });
+});
+
+describe("Pilot lesson example practice", () => {
+  it("offers speed and hidden text for the examples on request", async () => {
+    const examples = content.examples.map((example, index) => ({
+      ...example,
+      audioUrl: `/example${index}.mp3`
+    }));
+    await open({ lessonContent: { ...content, examples } });
+    await next();
+    const section = one("lesson-examples");
+    expect(section.textContent).toContain("初めまして、グエンです。");
+    expect(section.querySelector('[role="switch"]')).toBeNull();
+    await click("Luyện nghe ví dụ", section);
+    await click("0.75×", section);
+    await click("Nghe câu 2", section);
+    const clip = section.querySelector<HTMLAudioElement>('[src="/example2.mp3"]')!;
+    expect(played).toEqual(["/example2.mp3"]);
+    expect(clip.playbackRate).toBe(0.75);
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    expect(section.innerHTML).not.toContain("初めまして、グエンです。");
+    expect(all("lesson-pilot-dialogue")).toHaveLength(1);
+  });
+
+  it("shows the lesson examples while writing a sentence", async () => {
+    await open();
+    await advance(2);
+    expect(stage("speak")!.textContent).not.toContain("初めまして、グエンです。");
+    await click("Xem ví dụ của bài");
+    expect(stage("speak")!.textContent).toContain("初めまして、グエンです。");
+  });
+});
+
+describe("Pilot lesson authoring metadata", () => {
+  it("is nowhere in the page, the contents panel included", async () => {
+    await open();
+    await click("Mục lục", bar());
+    expect(host.textContent).toContain("Về bài này");
+    expect(host.textContent).not.toMatch(/Kênh giao tiếp|Văn phong mục tiêu/u);
   });
 });
 
@@ -513,5 +889,24 @@ describe("Regular lessons", () => {
       expect(Object.keys(group(catalog)).sort()).toEqual(keys);
       for (const value of Object.values(group(catalog))) expect(value.trim()).not.toBe("");
     }
+  });
+
+  it("vi, en and ja use the same keys and placeholders in every pilot label", () => {
+    type Groups = Record<"stages" | "pilot" | "dialoguePlayer", Record<string, string>>;
+    const slots = (text: string | undefined) => (text?.match(/\{\w+\}/gu) ?? []).sort();
+    const base = vietnamese.lessonDetail as unknown as Groups;
+    for (const catalog of [english, japanese]) {
+      const other = catalog.lessonDetail as unknown as Groups;
+      for (const name of ["stages", "pilot", "dialoguePlayer"] as const) {
+        expect(Object.keys(other[name]).sort()).toEqual(Object.keys(base[name]).sort());
+        for (const key of Object.keys(base[name]))
+          expect(slots(other[name][key]), `${name}.${key}`).toEqual(slots(base[name][key]));
+      }
+    }
+    expect([vietnamese, english, japanese].map((c) => c.lessonDetail.stages.speak)).toEqual([
+      "Nói/Luyện",
+      "Speak/Practise",
+      "話す・練習"
+    ]);
   });
 });

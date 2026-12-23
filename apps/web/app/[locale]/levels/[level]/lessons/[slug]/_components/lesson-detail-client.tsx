@@ -16,6 +16,7 @@ import {
   type DialogueTurn
 } from "./lesson-dialogue-player";
 import { localizeLessonTextVi } from "./lesson-content";
+import { useKept } from "./lesson-memory";
 import { useActivityResults } from "./lesson-stage-state";
 import { LessonStages, type StageLabels } from "./lesson-stages";
 import { TextSwitch } from "./lesson-text-switch";
@@ -272,7 +273,8 @@ export function LessonDetailClient({
     });
   }, []);
 
-  const handleToggleComplete = useCallback(async () => {
+  /** Resolves to the saved state, or null when saving failed. */
+  const handleToggleComplete = useCallback(async (): Promise<boolean | null> => {
     setSavingProgress(true);
     setProgressError(false);
     try {
@@ -284,8 +286,10 @@ export function LessonDetailClient({
       if (!res.ok) throw new Error("lesson progress update failed");
       const data: { isCompleted: boolean } = await res.json();
       setIsCompleted(data.isCompleted);
+      return data.isCompleted;
     } catch {
       setProgressError(true);
+      return null;
     } finally {
       setSavingProgress(false);
     }
@@ -337,6 +341,7 @@ export function LessonDetailClient({
     );
   }
 
+  const pilot = Boolean(lesson.lessonContent?.dialogue?.length);
   const vocabs = lesson.contents.filter((c) => c.contentType === "vocabulary");
   const kanjis = lesson.contents.filter((c) => c.contentType === "kanji");
   const grammars = lesson.contents.filter((c) => c.contentType === "grammar");
@@ -388,14 +393,17 @@ export function LessonDetailClient({
     });
 
   const contentGroups = sections.map((section) => (
-    <section className="mt-6" key={section.key}>
+    <section className={pilot ? undefined : "mt-6"} key={section.key}>
       <button
-        className="mb-3 flex w-full items-center gap-2 text-left text-sm font-semibold text-ink"
+        className={
+          "flex w-full items-center gap-2 text-left text-sm font-semibold text-ink " +
+          (pilot ? "min-h-11" : "mb-3")
+        }
         onClick={() => toggleSection(section.key)}
         type="button"
       >
         <span
-          className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} text-xs`}
+          className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} ${pilot ? "text-lg" : "text-xs"}`}
         >
           {section.icon}
         </span>
@@ -505,13 +513,14 @@ export function LessonDetailClient({
       labels={labels}
       locale={locale}
       onClose={() => setSelectedItem(null)}
+      pilot={pilot}
     />
   ) : null;
   // The lesson's own level decides how much Vietnamese is shown; the route
   // segment is only a fallback (a J1 lesson opened under /J5/).
   const lessonLevel = lesson.levelCode?.trim() || levelCode;
 
-  if (lesson.lessonContent?.dialogue?.length)
+  if (pilot)
     return (
       <>
         <LessonStages
@@ -999,22 +1008,29 @@ function ActivityCard({
   labels: Labels;
   levelCode: string;
   locale: string;
-  onChecked?: (id: string, correct: boolean) => void;
+  /** `correct` null: the question is being tried again (pilot lessons only). */
+  onChecked?: (id: string, correct: boolean | null) => void;
   /** Pilot lessons: noun-labelled switches and no audio provider details. */
   pilot?: boolean;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [selected, setSelected] = useKept<string | null>(`quiz:${activity.id}:selected`, null);
+  const [checked, setChecked] = useKept(`quiz:${activity.id}:checked`, false);
   // Display only: higher levels keep the Vietnamese one tap away.
   const vietnamese = activityVietnamese(levelCode);
-  const [showPromptVi, setShowPromptVi] = useState(vietnamese !== "hidden");
-  const [showExplanationVi, setShowExplanationVi] = useState(vietnamese === "full");
+  const [showPromptVi, setShowPromptVi] = useKept(
+    `quiz:${activity.id}:prompt`,
+    vietnamese !== "hidden"
+  );
+  const [showExplanationVi, setShowExplanationVi] = useKept(
+    `quiz:${activity.id}:explanation`,
+    vietnamese === "full"
+  );
   const isCorrect = checked && selected === activity.answer;
   const hidesPromptVi =
     vietnamese === "hidden" && Boolean(activity.scenarioVi || activity.promptVi);
   const hidesExplanationVi = vietnamese !== "full" && Boolean(activity.explanationVi);
   return (
-    <article className="rounded-2xl border border-border bg-surface p-5">
+    <article className={"rounded-2xl border border-border bg-surface " + (pilot ? "p-3" : "p-5")}>
       <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-wide text-muted">
         <span>#{index + 1}</span>
         <span>{labels.activityTypes?.[activity.questionType]}</span>
@@ -1108,6 +1124,8 @@ function ActivityCard({
           onClick={() => {
             setSelected(null);
             setChecked(false);
+            // Regular lessons keep their rule: every question checked once is enough.
+            if (pilot) onChecked?.(activity.id, null);
           }}
           type="button"
         >
@@ -1288,12 +1306,15 @@ function ContentModal({
   item,
   labels,
   locale,
-  onClose
+  onClose,
+  pilot
 }: {
   item: { type: string; content: VocabItem | KanjiItem | GrammarItem };
   labels: Labels;
   locale: string;
   onClose: () => void;
+  /** Pilot lessons: Japanese from 18 px and 44 px targets. */
+  pilot: boolean;
 }) {
   // Close on Escape
   useEffect(() => {
@@ -1314,9 +1335,19 @@ function ContentModal({
       <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:m-4 max-h-[85vh] overflow-y-auto">
+      <div
+        className={
+          "relative w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:m-4 max-h-[85vh] overflow-y-auto" +
+          (pilot
+            ? " [&_[lang=ja]:not(.font-bold)]:text-lg [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center"
+            : "")
+        }
+      >
         <button
-          className="absolute right-4 top-4 rounded-full p-1.5 text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+          className={
+            "absolute rounded-full text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827] " +
+            (pilot ? "right-2 top-2 inline-grid size-11 place-items-center" : "right-4 top-4 p-1.5")
+          }
           onClick={onClose}
           type="button"
           aria-label={labels.close}

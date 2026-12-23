@@ -1,41 +1,47 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// WEB-651: where the learner is in a pilot lesson. Kept per lesson on this
-// device; the server only knows whether the whole lesson is completed.
+// WEB-651: where the learner is in a pilot lesson. Kept per learner and lesson
+// on this device; the server only knows whether the whole lesson is completed.
 
 export const STAGES = ["listen", "understand", "speak", "check", "wrap"] as const;
 export type Stage = (typeof STAGES)[number];
 
 type Saved = {
   stage: Stage | null;
+  /** Stages that were opened. */
+  seen: Stage[];
+  /** Stages the learner worked through. */
   done: Stage[];
-  /** Finished on this device. Only used for guests; the server decides otherwise. */
+  /** A guest finished on this device. Never set for an account: the server decides. */
   completed: boolean;
   /** Studying a finished lesson again, so reopening must not jump to the review. */
   again: boolean;
 };
 
-const storageKey = (slug: string) => `kiokoto:lesson-stage:v1:${slug}`;
+const storageKey = (learner: string, slug: string) => `kiokoto:lesson-stage:v1:${learner}:${slug}`;
 const isStage = (value: unknown): value is Stage => STAGES.includes(value as Stage);
+const stageList = (value: unknown) => (Array.isArray(value) ? value.filter(isStage) : []);
+const add = (list: Stage[], stage: Stage) => (list.includes(stage) ? list : [...list, stage]);
 
-function read(slug: string): Saved {
+function read(key: string): Saved {
   let raw: Partial<Record<keyof Saved, unknown>> | null = null;
   try {
-    raw = JSON.parse(window.localStorage.getItem(storageKey(slug)) ?? "null");
+    raw = JSON.parse(window.localStorage.getItem(key) ?? "null");
   } catch {
     // Unreadable or blocked storage: start from the first stage.
   }
   return {
     stage: isStage(raw?.stage) ? raw.stage : null,
-    done: Array.isArray(raw?.done) ? raw.done.filter(isStage) : [],
+    seen: stageList(raw?.seen),
+    done: stageList(raw?.done),
     completed: raw?.completed === true,
     again: raw?.again === true
   };
 }
 
-function write(slug: string, saved: Saved) {
+function write(key: string, { stage, seen, done, completed, again }: Saved) {
   try {
-    window.localStorage.setItem(storageKey(slug), JSON.stringify(saved));
+    window.localStorage.setItem(key, JSON.stringify({ stage, seen, done, completed, again }));
   } catch {
     // Private browsing or a full quota must not break the lesson.
   }
@@ -50,56 +56,92 @@ function writeUrl(stage: Stage | null) {
 }
 
 /**
- * The current stage of a lesson. `serverCompleted` is null for a guest.
- * Opening order: ?stage= link, review of a finished lesson, saved stage, first.
+ * The current stage of a lesson. `learner` is an account id or "guest";
+ * `serverCompleted` is null for a guest. Opening order: ?stage= link, review
+ * of a finished lesson, saved stage, first stage.
  * Must first render in the browser (the lesson is loaded there).
  */
-export function useLessonStages(slug: string, stages: Stage[], serverCompleted: boolean | null) {
+export function useLessonStages(
+  learner: string,
+  slug: string,
+  stages: Stage[],
+  serverCompleted: boolean | null
+) {
+  const key = storageKey(learner, slug);
   const [state, setState] = useState(() => {
-    const saved = read(slug);
+    const saved = read(key);
     const linked = new URLSearchParams(window.location.search).get("stage");
     const deep = stages.find((stage) => stage === linked);
-    const completed = serverCompleted ?? saved.completed;
+    const stage = deep ?? stages.find((name) => name === saved.stage) ?? stages[0]!;
     return {
       ...saved,
-      stage: deep ?? stages.find((stage) => stage === saved.stage) ?? stages[0]!,
-      review: !deep && completed && !saved.again
+      stage,
+      seen: add(saved.seen, stage),
+      review: !deep && (serverCompleted ?? saved.completed) && !saved.again
     };
   });
+  const { stage, seen, done, again } = state;
+  const completed = serverCompleted ?? state.completed;
+  // Only a finished lesson has a review: it holds every answer.
+  const review = state.review && completed;
 
-  const update = (next: typeof state, url: Stage | null) => {
-    setState(next);
-    write(slug, {
-      stage: next.stage,
-      done: next.done,
-      completed: next.completed,
-      again: next.again
-    });
-    writeUrl(url);
-  };
+  // Also saves the stage a link opened, before the learner moves.
+  useEffect(() => write(key, state), [key, state]);
 
-  const { stage, done, review } = state;
+  // The address follows the learner's moves, not the opening, so a link stays as
+  // it was. A finished lesson has no ?stage=: reloading it opens the review.
+  const shown = review || (completed && !again) ? null : stage;
+  const address = useRef({ shown, stage });
+  useEffect(() => {
+    const last = address.current;
+    if (last.shown === shown && last.stage === stage) return;
+    address.current = { shown, stage };
+    writeUrl(shown);
+  }, [shown, stage]);
+
   return {
     stage,
+    seen,
     done,
     review,
-    completed: serverCompleted ?? state.completed,
-    /** Moves to a stage; `finish` marks the one being left as done. */
-    go: (to: Stage, finish = false) =>
-      update(
-        {
-          ...state,
-          stage: to,
-          done: finish && !done.includes(stage) ? [...done, stage] : done,
-          again: state.again && to !== "wrap"
-        },
-        to
-      ),
-    /** Records a finish on this device; reopening the lesson then shows the review. */
-    complete: () => update({ ...state, completed: true, again: false, done: stages }, null),
-    openReview: () => update({ ...state, review: true, again: false }, null),
+    completed,
+    go: (to: Stage) =>
+      setState((now) => ({
+        ...now,
+        stage: to,
+        seen: add(now.seen, to),
+        again: now.again && to !== "wrap"
+      })),
+    markDone: useCallback(
+      (name: Stage) => setState((now) => ({ ...now, done: add(now.done, name) })),
+      []
+    ),
+    /** The lesson was finished; for an account, only after the server saved it. */
+    complete: () =>
+      setState((now) => ({
+        ...now,
+        completed: serverCompleted === null,
+        again: false,
+        done: add(now.done, "wrap")
+      })),
+    /** An account took its finish back. */
+    reopen: () =>
+      setState((now) => ({
+        ...now,
+        review: false,
+        stage: "wrap",
+        done: now.done.filter((name) => name !== "wrap")
+      })),
+    openReview: () => setState((now) => ({ ...now, review: true, again: false })),
     restart: () =>
-      update({ ...state, review: false, again: true, done: [], stage: stages[0]! }, stages[0]!)
+      setState((now) => ({
+        ...now,
+        review: false,
+        again: true,
+        seen: [stages[0]!],
+        done: [],
+        stage: stages[0]!
+      }))
   };
 }
 
@@ -107,8 +149,16 @@ export function useLessonStages(slug: string, stages: Stage[], serverCompleted: 
 export function useActivityResults(activities: Array<{ id: string }>, onAllChecked?: () => void) {
   const [results, setResults] = useState<Record<string, boolean>>({});
   const reported = useRef(false);
-  const onChecked = useCallback((id: string, correct: boolean) => {
-    setResults((previous) => ({ ...previous, [id]: correct }));
+  /** `correct` null takes the result back: the question is being tried again. */
+  const onChecked = useCallback((id: string, correct: boolean | null) => {
+    setResults(({ [id]: _, ...others }) =>
+      correct === null ? others : { ...others, [id]: correct }
+    );
+  }, []);
+  /** Forgets every result, for a new attempt at the lesson. */
+  const reset = useCallback(() => {
+    reported.current = false;
+    setResults({});
   }, []);
   useEffect(() => {
     if (activities.length === 0 || reported.current) return;
@@ -117,5 +167,5 @@ export function useActivityResults(activities: Array<{ id: string }>, onAllCheck
       onAllChecked?.();
     }
   }, [activities, onAllChecked, results]);
-  return { results, onChecked };
+  return { results, onChecked, reset };
 }
