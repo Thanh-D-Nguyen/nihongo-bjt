@@ -70,6 +70,16 @@ describe("pilot Vietnamese ratio", () => {
     }
   });
 
+  it("every lesson of the written J5 weeks is enriched with a ten-turn dialogue", () => {
+    const J5_WEEKS_WRITTEN = 1;
+    const written = ALL_BJT_LESSON_UNITS.filter(
+      (unit) => unit.levelCode === "J5" && unit.weekNumber <= J5_WEEKS_WRITTEN
+    );
+    expect(written).toHaveLength(7 * J5_WEEKS_WRITTEN);
+    const incomplete = written.filter((unit) => unit.lessonContent.dialogue?.length !== 10);
+    expect(incomplete.map((unit) => unit.slug)).toEqual([]);
+  });
+
   it("accepts a lesson exactly 10 points away and rejects one more character", () => {
     for (const target of Object.values(TARGET)) {
       const high = 10 * (target + LIMIT);
