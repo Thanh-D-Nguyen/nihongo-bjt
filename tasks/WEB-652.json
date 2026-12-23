@@ -1,0 +1,117 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-652",
+  "title": "Hide practised sentences quoted in word translations",
+  "start_head": "0d9da039f8613003e9f60c415e7467e23ac5208b",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Text off: no practised sentence quoted in meaningVi, collocationVi or exampleVi is in the Understand DOM"
+      },
+      {
+        "id": "AC2",
+        "text": "Text on again: the three texts are shown in full"
+      }
+    ],
+    "expected_behavior": "Those three texts show … instead of the sentence, and the full text when Japanese is on again",
+    "observed_behavior": "With the Japanese text off, meaningVi, collocationVi and exampleVi of a lesson word still show a practised sentence they quote",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+      "expect": "not to contain 'おはようございます'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:20:49.966Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:20:50.221Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:20:50.478Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:21:07.210Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:21:17.264Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:21:07.025Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "FAIL",
+          "excerpt": "expected '<div class=\"flex flex-wrap items-cent…' not to contain 'おはようございます'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations": "not to contain 'おはようございます'"
+      },
+      "fingerprint": "6ac003c475c780c997a7b6e24a7a21a6d6e19d3c43f1441c8542ed1390f52b44"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:21:17.028Z",
+      "head": "0d9da039f8613003e9f60c415e7467e23ac5208b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "618ef2b9ddcc309b5cb394c0352161d37c080f62669f675af45d36e42e4d2808"
+    }
+  ],
+  "closed": null
+}
