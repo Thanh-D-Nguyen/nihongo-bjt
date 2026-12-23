@@ -78,7 +78,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
-    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40"
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "79df51d27655acf08799448f4bb2a1b7b1a1021d"
   },
   "spec": {
     "problem": "Review A3 found level keys that cut a shared word and a shared kanji that is read twice.",
@@ -771,6 +772,15 @@
       "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
       "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
       "at": "2026-12-23T17:34:54.211Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
+      "at": "2026-12-23T18:53:36.111Z"
     }
-  ]
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

@@ -79,7 +79,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
-    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4"
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "79df51d27655acf08799448f4bb2a1b7b1a1021d"
   },
   "spec": {
     "problem": "Review A of the 420-lesson lane found a validator that accepts wrong readings and clip text, and five test gaps.",
@@ -233,6 +234,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T17:00:59.054Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T18:53:34.788Z",
+      "head": "4409a52c194206f21d4119c13c6747d4cacaba4f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T18:56:13.901Z",
+      "head": "4409a52c194206f21d4119c13c6747d4cacaba4f"
     }
   ],
   "evidence": [
@@ -731,6 +742,44 @@
         }
       ],
       "fingerprint": "6926e72205a52b53097a2a677e769b4b06ffd139d18a711ef87a8e0f8c000a2b"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-23T18:56:13.393Z",
+      "head": "4409a52c194206f21d4119c13c6747d4cacaba4f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3558bdb1b6f99570b3bcb7c81081202e3a0d36e662e4b6df60b642cc81115e8e"
     }
   ],
   "closed": null,
@@ -1115,6 +1164,15 @@
       "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
       "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
       "at": "2026-12-23T16:59:43.083Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
+      "at": "2026-12-23T18:53:34.327Z"
     }
-  ]
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }
