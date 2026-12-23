@@ -13,26 +13,26 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "いつきてほしいそうですか。",
+        "いつ来てほしいそうですか。",
         "いつきてほしいそうですか。",
         "Họ muốn em tới khi nào?"
       ),
       turn(
         junior,
-        "あしたの朝です。よていが重なってしまいました。",
+        "明日の朝です。予定が重なってしまいました。",
         "あしたのあさです。よていがかさなってしまいました。",
         "Sáng mai. Em bị trùng lịch rồi."
       ),
-      turn(chief, "朝はなにがありましたか。", "あさはなにがありましたか。", "Sáng có gì nhỉ?"),
+      turn(chief, "朝は何がありましたか。", "あさはなにがありましたか。", "Sáng có gì nhỉ?"),
       turn(
         junior,
-        "店でせつめいかいがあります。",
+        "店で説明会があります。",
         "みせでせつめいかいがあります。",
         "Có buổi giới thiệu ở cửa hàng."
       ),
       turn(
         chief,
-        "かわりに私が店へいきましょうか。",
+        "代わりに私が店へ行きましょうか。",
         "かわりにわたしがみせへいきましょうか。",
         "Chị đi cửa hàng thay nhé?"
       ),
@@ -44,19 +44,19 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "では、きょうのうちに見せてください。",
+        "では、今日のうちに見せてください。",
         "では、きょうのうちにみせてください。",
         "Vậy hôm nay cho chị xem nhé."
       ),
       turn(
         junior,
-        "はい、すぐにもってきます。",
+        "はい、すぐに持ってきます。",
         "はい、すぐにもってきます。",
         "Dạ, em mang tới ngay."
       ),
       turn(
         chief,
-        "それなら朝のほうもんもできますね。",
+        "それなら朝の訪問もできますね。",
         "それならあさのほうもんもできますね。",
         "Thế sáng đi gặp khách được rồi."
       )
@@ -134,26 +134,26 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "山田商事にはにじにいきますよ。",
+        "山田商事には二時に行きますよ。",
         "やまだしょうじにはにじにいきますよ。",
         "Hai giờ mình tới Yamada nhé."
       ),
       turn(
         junior,
-        "そのまえに会議があります。時間をちょうせいできませんか。",
+        "その前に会議があります。時間を調整できませんか。",
         "そのまえにかいぎがあります。じかんをちょうせいできませんか。",
         "Trước đó có họp. Điều chỉnh giờ được không ạ?"
       ),
       turn(
         chief,
-        "なんじならつごうがいいですか。",
+        "何時なら都合がいいですか。",
         "なんじならつごうがいいですか。",
         "Mấy giờ em tiện?"
       ),
-      turn(junior, "さんじならまにあいます。", "さんじならまにあいます。", "Ba giờ thì kịp."),
+      turn(junior, "三時なら間に合います。", "さんじならまにあいます。", "Ba giờ thì kịp."),
       turn(
         chief,
-        "先方はさんじから会議です。",
+        "先方は三時から会議です。",
         "せんぽうはさんじからかいぎです。",
         "Đối tác họp từ ba giờ."
       ),
@@ -163,21 +163,16 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
         "では、こちらのかいぎをはやくしますか。",
         "Vậy họp bên mình sớm hơn nhé?"
       ),
-      turn(
-        chief,
-        "ひるまえならあいています。",
-        "ひるまえならあいています。",
-        "Trước trưa còn trống."
-      ),
+      turn(chief, "昼前なら空いています。", "ひるまえならあいています。", "Trước trưa còn trống."),
       turn(
         junior,
-        "じゅういちじにしてもいいですか。",
+        "十一時にしてもいいですか。",
         "じゅういちじにしてもいいですか。",
         "Chuyển sang mười một giờ được không?"
       ),
       turn(
         chief,
-        "はい、いちじかんで終わりましょう。",
+        "はい、一時間で終わりましょう。",
         "はい、いちじかんでおわりましょう。",
         "Được, họp trong một giờ nhé."
       ),
@@ -261,25 +256,25 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         junior,
-        "あさのうけつけですが、おねがいがあります。",
+        "朝の受付ですが、お願いがあります。",
         "あさのうけつけですが、おねがいがあります。",
         "Em muốn nhờ việc trực sáng."
       ),
       turn(
         chief,
-        "お客様のところへいくんですね。",
+        "お客様のところへ行くんですね。",
         "おきゃくさまのところへいくんですね。",
         "Em đi gặp khách nhỉ."
       ),
       turn(
         junior,
-        "はい。午後といれ替えてもらえませんか。",
+        "はい。午後と入れ替えてもらえませんか。",
         "はい。ごごといれかえてもらえませんか。",
         "Dạ. Đổi với ca chiều được không?"
       ),
       turn(
         chief,
-        "私の午後のうけつけとですか。",
+        "私の午後の受付とですか。",
         "わたしのごごのうけつけとですか。",
         "Với ca chiều của chị à?"
       ),
@@ -292,25 +287,25 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "うけつけのとなりでできますね。",
+        "受付の隣でできますね。",
         "うけつけのとなりでできますね。",
         "Có thể in cạnh quầy nhỉ."
       ),
       turn(
         chief,
-        "ええ、それならこうたいしましょう。",
+        "ええ、それなら交代しましょう。",
         "ええ、それならこうたいしましょう。",
         "Ừ, vậy đổi nhé."
       ),
       turn(
         junior,
-        "では、朝のメモをおわたしします。",
+        "では、朝のメモをお渡しします。",
         "では、あさのメモをおわたしします。",
         "Em gửi chị ghi chú ca sáng."
       ),
       turn(
         chief,
-        "午後のぶんは席におきますね。",
+        "午後の分は席に置きますね。",
         "ごごのぶんはせきにおきますね。",
         "Chị để phần chiều ở chỗ em nhé."
       )
@@ -388,13 +383,13 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "ほうもんが早くなりました。印刷はどうしますか。",
+        "訪問が早くなりました。印刷はどうしますか。",
         "ほうもんがはやくなりました。いんさつはどうしますか。",
         "Đi gặp khách sớm hơn rồi. In sao đây?"
       ),
       turn(
         junior,
-        "資料はさきに準備します。",
+        "資料は先に準備します。",
         "しりょうはさきにじゅんびします。",
         "Em sẽ chuẩn bị tài liệu trước."
       ),
@@ -412,7 +407,7 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "数字のページは私がつくりますね。",
+        "数字のページは私が作りますね。",
         "すうじのページはわたしがつくりますね。",
         "Trang số liệu chị làm nhé."
       ),
@@ -424,8 +419,8 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "あすの朝、メールでおくります。",
-        "あすのあさ、メールでおくります。",
+        "明日の朝、メールで送ります。",
+        "あしたのあさ、メールでおくります。",
         "Sáng mai chị gửi thư."
       ),
       turn(
@@ -434,8 +429,8 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
         "では、そこだけあさにいんさつします。",
         "Vậy sáng em chỉ in trang đó."
       ),
-      turn(chief, "はやめにこられますか。", "はやめにこられますか。", "Em đến sớm được chứ?"),
-      turn(junior, "はい、はちじにきます。", "はい、はちじにきます。", "Dạ, tám giờ em tới.")
+      turn(chief, "早めに来られますか。", "はやめにこられますか。", "Em đến sớm được chứ?"),
+      turn(junior, "はい、八時に来ます。", "はい、はちじにきます。", "Dạ, tám giờ em tới.")
     ],
     vocabulary: {
       重なる: {
@@ -510,51 +505,51 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         junior,
-        "主任、先方からおへんじがありました。",
+        "主任、先方からお返事がありました。",
         "しゅにん、せんぽうからおへんじがありました。",
         "Chị ơi, đối tác trả lời rồi."
       ),
       turn(
         chief,
-        "あしたの午後でいいそうですか。",
+        "明日の午後でいいそうですか。",
         "あしたのごごでいいそうですか。",
         "Họ đồng ý chiều mai chứ?"
       ),
       turn(
         junior,
-        "はい、さんじです。へんこうごのよていを共有します。",
+        "はい、三時です。変更後の予定を共有します。",
         "はい、さんじです。へんこうごのよていをきょうゆうします。",
         "Dạ, ba giờ. Em sẽ chia sẻ lịch mới."
       ),
-      turn(chief, "だれにしらせますか。", "だれにしらせますか。", "Em báo cho ai?"),
+      turn(chief, "誰に知らせますか。", "だれにしらせますか。", "Em báo cho ai?"),
       turn(
         junior,
-        "営業部とうけつけです。",
+        "営業部と受付です。",
         "えいぎょうぶとうけつけです。",
         "Phòng kinh doanh và lễ tân."
       ),
       turn(
         chief,
-        "くるまの担当にもおねがいします。",
+        "車の担当にもお願いします。",
         "くるまのたんとうにもおねがいします。",
         "Nhớ báo cả người lo xe."
       ),
       turn(
         junior,
-        "では、しゅっぱつの時間もかきます。",
+        "では、出発の時間も書きます。",
         "では、しゅっぱつのじかんもかきます。",
         "Em ghi cả giờ khởi hành."
       ),
-      turn(chief, "にじでよかったですね。", "にじでよかったですね。", "Hai giờ đúng không?"),
+      turn(chief, "二時でよかったですね。", "にじでよかったですね。", "Hai giờ đúng không?"),
       turn(
         junior,
-        "はい、にじに会社をでます。",
+        "はい、二時に会社を出ます。",
         "はい、にじにかいしゃをでます。",
         "Dạ, hai giờ rời công ty."
       ),
       turn(
         chief,
-        "では、私もその時間にいきます。",
+        "では、私もその時間に行きます。",
         "では、わたしもそのじかんにいきます。",
         "Vậy chị cũng tới lúc đó."
       )
@@ -632,7 +627,7 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "あしたのほうもん、ごぜんにできませんか。",
+        "明日の訪問、午前にできませんか。",
         "あしたのほうもん、ごぜんにできませんか。",
         "Mai đi gặp khách buổi sáng được không?"
       ),
@@ -650,20 +645,20 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "では、ほうもんと会議をいれ替えてもらえませんか。",
+        "では、訪問と会議を入れ替えてもらえませんか。",
         "では、ほうもんとかいぎをいれかえてもらえませんか。",
         "Vậy đổi giờ gặp khách với họp nhé?"
       ),
       turn(
         chief,
-        "はい、資料はだいじょうぶですか。",
+        "はい、資料は大丈夫ですか。",
         "はい、しりょうはだいじょうぶですか。",
         "Ừ, tài liệu ổn chứ?"
       ),
       turn(
         junior,
-        "きょう私がさきにつくります。",
-        "きょうわたしがさきにつくります。",
+        "今日、私が先に作ります。",
+        "きょう、わたしがさきにつくります。",
         "Hôm nay em làm trước."
       ),
       turn(
@@ -674,13 +669,13 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "それなら印刷をおねがいします。",
+        "それなら印刷をお願いします。",
         "それならいんさつをおねがいします。",
         "Vậy nhờ chị in ạ."
       ),
       turn(
         chief,
-        "では、よていの変更をしらせてください。",
+        "では、予定の変更を知らせてください。",
         "では、よていのへんこうをしらせてください。",
         "Vậy báo thay đổi lịch nhé."
       ),
@@ -764,7 +759,7 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         junior,
-        "主任、あしたのくるまが使えません。",
+        "主任、明日の車が使えません。",
         "しゅにん、あしたのくるまがつかえません。",
         "Chị ơi, mai không dùng xe được."
       ),
@@ -776,42 +771,42 @@ export const J4_W08: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "はい、朝だけです。午後にかえられませんか。",
+        "はい、朝だけです。午後に変えられませんか。",
         "はい、あさだけです。ごごにかえられませんか。",
         "Dạ, chỉ buổi sáng. Đổi sang chiều được không?"
       ),
       turn(
         chief,
-        "先方は朝しかあいていません。",
+        "先方は朝しか空いていません。",
         "せんぽうはあさしかあいていません。",
         "Khách chỉ rảnh buổi sáng."
       ),
-      turn(junior, "では、でんしゃでいきます。", "では、でんしゃでいきます。", "Vậy em đi tàu."),
+      turn(junior, "では、電車で行きます。", "では、でんしゃでいきます。", "Vậy em đi tàu."),
       turn(
         chief,
-        "それだと資料がおもいですよ。",
+        "それだと資料が重いですよ。",
         "それだとしりょうがおもいですよ。",
         "Thế thì tài liệu nặng đấy."
       ),
       turn(
         junior,
-        "さきにメールでおくってもいいですか。",
+        "先にメールで送ってもいいですか。",
         "さきにメールでおくってもいいですか。",
         "Em gửi thư trước được không?"
       ),
       turn(
         chief,
-        "はい、かみはひとつだけもっていきましょう。",
+        "はい、紙は一つだけ持っていきましょう。",
         "はい、かみはひとつだけもっていきましょう。",
         "Ừ, mang một bản giấy thôi."
       ),
       turn(
         junior,
-        "では、でんしゃの時間をしらべて共有します。",
+        "では、電車の時間を調べて共有します。",
         "では、でんしゃのじかんをしらべてきょうゆうします。",
         "Em tra giờ tàu rồi báo."
       ),
-      turn(chief, "はい、えきであいましょう。", "はい、えきであいましょう。", "Ừ, gặp ở ga nhé.")
+      turn(chief, "はい、駅で会いましょう。", "はい、えきであいましょう。", "Ừ, gặp ở ga nhé.")
     ],
     vocabulary: {
       重なる: {

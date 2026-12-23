@@ -14,27 +14,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       turn(chief, "どの数字ですか。", "どのすうじですか。", "Số nào thế?"),
       turn(
         junior,
-        "ここです。ゼロがひとつおおいです。",
+        "ここです。ゼロが一つ多いです。",
         "ここです。ゼロがひとつおおいです。",
         "Đây ạ. Thừa một số không."
       ),
-      turn(
-        chief,
-        "かずですか、たんかですか。",
-        "かずですか、たんかですか。",
-        "Số lượng hay đơn giá?"
-      ),
-      turn(
-        junior,
-        "たんかです。すみません。",
-        "たんかです。すみません。",
-        "Đơn giá ạ. Em xin lỗi."
-      ),
+      turn(chief, "数ですか、単価ですか。", "かずですか、たんかですか。", "Số lượng hay đơn giá?"),
+      turn(junior, "単価です。すみません。", "たんかです。すみません。", "Đơn giá ạ. Em xin lỗi."),
       turn(chief, "合計も違いますね。", "ごうけいもちがいますね。", "Tổng cũng sai nhỉ."),
       turn(
         junior,
-        "はい、すぐにりょうほうなおします。",
-        "はい、すぐにりょうほうなおします。",
+        "はい、すぐに両方、直します。",
+        "はい、すぐにりょうほう、なおします。",
         "Dạ, em sửa ngay cả hai."
       ),
       turn(
@@ -51,7 +41,7 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "では、なおしたら私に数字をよんでください。",
+        "では、直したら私に数字を読んでください。",
         "では、なおしたらわたしにすうじをよんでください。",
         "Vậy sửa xong đọc cho chị nhé."
       )
@@ -129,25 +119,25 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "このたんかはどこで見ましたか。",
+        "この単価はどこで見ましたか。",
         "このたんかはどこでみましたか。",
         "Em xem đơn giá này ở đâu?"
       ),
       turn(
         junior,
-        "せんげつのメールです。古い単価を使ってしまいました。",
+        "先月のメールです。古い単価を使ってしまいました。",
         "せんげつのメールです。ふるいたんかをつかってしまいました。",
         "Thư tháng trước. Em lỡ dùng đơn giá cũ."
       ),
       turn(
         chief,
-        "こんげつからかわりましたよ。",
+        "今月から変わりましたよ。",
         "こんげつからかわりましたよ。",
         "Tháng này đổi rồi đấy."
       ),
       turn(
         junior,
-        "すみません。メールのひづけを見ませんでした。",
+        "すみません。メールの日付を見ませんでした。",
         "すみません。メールのひづけをみませんでした。",
         "Xin lỗi chị. Em không xem ngày thư."
       ),
@@ -165,7 +155,7 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "では、こんげつのひょうをひらきましょう。",
+        "では、今月の表を開きましょう。",
         "では、こんげつのひょうをひらきましょう。",
         "Vậy mở bảng tháng này nhé."
       ),
@@ -173,7 +163,7 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       turn(chief, "はい、それが正しいです。", "はい、それがただしいです。", "Ừ, đúng số đó."),
       turn(
         junior,
-        "いま、こちらになおします。",
+        "今、こちらに直します。",
         "いま、こちらになおします。",
         "Em sửa theo số này ngay."
       )
@@ -251,46 +241,41 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "山田商事のメールをとめてください。",
+        "山田商事のメールを止めてください。",
         "やまだしょうじのメールをとめてください。",
         "Dừng thư gửi Yamada nhé."
       ),
-      turn(
-        junior,
-        "はい。まだそうしんまえです。",
-        "はい。まだそうしんまえです。",
-        "Dạ. Vẫn chưa gửi."
-      ),
+      turn(junior, "はい。まだ送信前です。", "はい。まだそうしんまえです。", "Dạ. Vẫn chưa gửi."),
       turn(
         chief,
-        "よかったです。数字がひとつかわりました。",
+        "よかったです。数字が一つ変わりました。",
         "よかったです。すうじがひとつかわりました。",
         "May quá. Có một số vừa đổi."
       ),
       turn(junior, "どこの数字でしょうか。", "どこのすうじでしょうか。", "Số ở đâu ạ?"),
       turn(
         chief,
-        "さいごのページのたんかです。",
+        "最後のページの単価です。",
         "さいごのページのたんかです。",
         "Đơn giá ở trang cuối."
       ),
       turn(
         junior,
-        "メールにも合計をかいています。",
+        "メールにも合計を書いています。",
         "メールにもごうけいをかいています。",
         "Trong thư em cũng ghi tổng."
       ),
-      turn(chief, "そちらもなおしてください。", "そちらもなおしてください。", "Sửa cả chỗ đó nhé."),
+      turn(chief, "そちらも直してください。", "そちらもなおしてください。", "Sửa cả chỗ đó nhé."),
       turn(
         junior,
-        "では、さきに添付をはずします。",
+        "では、先に添付を外します。",
         "では、さきにてんぷをはずします。",
         "Vậy em gỡ tệp đính kèm trước."
       ),
       turn(chief, "そのほうが安心ですね。", "そのほうがあんしんですね。", "Thế yên tâm hơn."),
       turn(
         junior,
-        "なおすまでメールは送りません。",
+        "直すまでメールは送りません。",
         "なおすまでメールはおくりません。",
         "Sửa xong em mới gửi."
       )
@@ -368,19 +353,19 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         junior,
-        "主任、見積書に古いひょうがついています。",
+        "主任、見積書に古い表がついています。",
         "しゅにん、みつもりしょにふるいひょうがついています。",
         "Chị ơi, báo giá kèm bảng cũ."
       ),
       turn(
         chief,
-        "ほんぶんの数字はどうですか。",
+        "本文の数字はどうですか。",
         "ほんぶんのすうじはどうですか。",
         "Số trong nội dung chính thì sao?"
       ),
       turn(
         junior,
-        "あっています。正しいひょうに差し替えます。",
+        "合っています。正しい表に差し替えます。",
         "あっています。ただしいひょうにさしかえます。",
         "Đúng ạ. Em sẽ thay bằng bảng đúng."
       ),
@@ -396,17 +381,17 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
         "おなじフォルダーにあります。",
         "Trong cùng thư mục ạ."
       ),
-      turn(chief, "またまちがえそうですね。", "またまちがえそうですね。", "Dễ nhầm lần nữa nhỉ."),
+      turn(chief, "また間違えそうですね。", "またまちがえそうですね。", "Dễ nhầm lần nữa nhỉ."),
       turn(
         junior,
-        "では、古いほうをべつのところにうつします。",
+        "では、古いほうを別のところに移します。",
         "では、ふるいほうをべつのところにうつします。",
         "Vậy em chuyển bản cũ ra chỗ khác."
       ),
-      turn(chief, "ひづけもつけてください。", "ひづけもつけてください。", "Thêm ngày nữa nhé."),
+      turn(chief, "日付もつけてください。", "ひづけもつけてください。", "Thêm ngày nữa nhé."),
       turn(
         junior,
-        "はい、ファイルの名前にいれます。",
+        "はい、ファイルの名前に入れます。",
         "はい、ファイルのなまえにいれます。",
         "Dạ, em thêm vào tên tệp."
       ),
@@ -490,19 +475,19 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         junior,
-        "たんかと合計をなおしました。",
+        "単価と合計を直しました。",
         "たんかとごうけいをなおしました。",
         "Em sửa đơn giá và tổng rồi."
       ),
-      turn(chief, "いそぎの見積書ですね。", "いそぎのみつもりしょですね。", "Báo giá gấp nhỉ."),
+      turn(chief, "急ぎの見積書ですね。", "いそぎのみつもりしょですね。", "Báo giá gấp nhỉ."),
       turn(
         junior,
-        "はい。送る前にさいかくにんをお願いします。",
+        "はい。送る前に再確認をお願いします。",
         "はい。おくるまえにさいかくにんをおねがいします。",
         "Dạ. Nhờ chị kiểm lại trước khi gửi."
       ),
       turn(chief, "あとどのくらいありますか。", "あとどのくらいありますか。", "Còn bao lâu?"),
-      turn(junior, "じゅっぷんです。", "じゅっぷんです。", "Mười phút ạ."),
+      turn(junior, "あと十分です。", "あとじゅっぷんです。", "Mười phút ạ."),
       turn(
         chief,
         "では、私が数字を読みます。",
@@ -511,18 +496,18 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "私がもとのひょうとくらべますね。",
+        "私が元の表と比べますね。",
         "わたしがもとのひょうとくらべますね。",
         "Em đối chiếu bảng gốc nhé."
       ),
-      turn(chief, "たんかはひゃくえんです。", "たんかはひゃくえんです。", "Đơn giá một trăm yên."),
+      turn(chief, "単価は百円です。", "たんかはひゃくえんです。", "Đơn giá một trăm yên."),
       turn(
         junior,
-        "はい、ひゃくえんであっています。",
+        "はい、百円で合っています。",
         "はい、ひゃくえんであっています。",
         "Dạ, đúng một trăm yên."
       ),
-      turn(chief, "つぎは合計を見ましょう。", "つぎはごうけいをみましょう。", "Tiếp xem tổng nhé.")
+      turn(chief, "次は合計を見ましょう。", "つぎはごうけいをみましょう。", "Tiếp xem tổng nhé.")
     ],
     vocabulary: {
       誤り: {
@@ -597,38 +582,38 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         chief,
-        "この見積書はずいぶんやすいですね。",
+        "この見積書はずいぶん安いですね。",
         "このみつもりしょはずいぶんやすいですね。",
         "Báo giá này rẻ quá nhỉ."
       ),
       turn(
         junior,
-        "すみません、古いたんかがはいっています。",
+        "すみません、古い単価が入っています。",
         "すみません、ふるいたんかがはいっています。",
         "Em xin lỗi, có đơn giá cũ."
       ),
       turn(
         chief,
-        "もう先方にとどきましたか。",
+        "もう先方に届きましたか。",
         "もうせんぽうにとどきましたか。",
         "Đến tay đối tác chưa?"
       ),
       turn(
         junior,
-        "いいえ、まだそうしんまえです。",
+        "いいえ、まだ送信前です。",
         "いいえ、まだそうしんまえです。",
         "Chưa ạ, vẫn chưa gửi."
       ),
-      turn(chief, "どのページをなおしますか。", "どのページをなおしますか。", "Em sửa trang nào?"),
+      turn(chief, "どのページを直しますか。", "どのページをなおしますか。", "Em sửa trang nào?"),
       turn(
         junior,
-        "にページめのひょうです。合計もかわります。",
+        "二ページ目の表です。合計も変わります。",
         "にページめのひょうです。ごうけいもかわります。",
         "Bảng trang hai. Tổng cũng đổi."
       ),
       turn(
         chief,
-        "では、差し替えたらおしえてください。",
+        "では、差し替えたら教えてください。",
         "では、さしかえたらおしえてください。",
         "Vậy thay xong báo chị."
       ),
@@ -640,14 +625,14 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "もちろんです。いっしょに確認しましょう。",
+        "もちろんです。一緒に確認しましょう。",
         "もちろんです。いっしょにかくにんしましょう。",
         "Được, cùng kiểm tra nhé."
       ),
       turn(
         junior,
-        "では、まずひょうをなおします。",
-        "では、まずひょうをなおします。",
+        "では、まず、古い表を直します。",
+        "では、まず、ふるいひょうをなおします。",
         "Vậy em sửa bảng trước."
       )
     ],
@@ -730,32 +715,32 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         chief,
-        "見積書になにかありましたか。",
+        "見積書に何かありましたか。",
         "みつもりしょになにかありましたか。",
         "Báo giá có gì à?"
       ),
       turn(
         junior,
-        "古いひょうから数字をうつしてしまいました。",
+        "古い表から数字を写してしまいました。",
         "ふるいひょうからすうじをうつしてしまいました。",
         "Em lỡ chép số từ bảng cũ."
       ),
       turn(
         chief,
-        "ぜんぶのたんかが違いますか。",
+        "全部の単価が違いますか。",
         "ぜんぶのたんかがちがいますか。",
         "Sai hết đơn giá à?"
       ),
-      turn(junior, "いいえ、ひとつだけです。", "いいえ、ひとつだけです。", "Không, chỉ một thôi."),
+      turn(junior, "いいえ、一つだけです。", "いいえ、ひとつだけです。", "Không, chỉ một thôi."),
       turn(
         chief,
-        "のこりの時間でなおせますか。",
+        "残りの時間で直せますか。",
         "のこりのじかんでなおせますか。",
         "Thời gian còn lại sửa kịp chứ?"
       ),
       turn(
         junior,
-        "はい、あとごふんで差し替えます。",
+        "はい、あと五分で差し替えます。",
         "はい、あとごふんでさしかえます。",
         "Dạ, năm phút nữa em thay xong."
       ),
@@ -767,7 +752,7 @@ export const J4_W09: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "では、合計もあわせておねがいします。",
+        "では、合計も合わせてお願いします。",
         "では、ごうけいもあわせておねがいします。",
         "Vậy nhờ chị kiểm cả tổng."
       ),
