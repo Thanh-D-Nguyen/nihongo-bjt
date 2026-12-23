@@ -34,86 +34,145 @@ export function mentions(text: string, target: string): boolean {
   return core !== "" && compact(text).includes(core);
 }
 
-const FINAL_MARKS = "[。．.!！?？]*";
-const TAG = "<[^>]*>";
-/** Between the letters of a quote: spaces, characters without a width, tags. */
-const GAP = `(?:[\\s\\p{Cf}]|&nbsp;|${TAG})*`;
+/** Nonspacing marks include both BMP and supplementary variation selectors. */
+const UNSEEN = /[\s\p{Mn}\p{Cc}\p{Cf}\p{Default_Ignorable_Code_Point}]/gu;
+const FINAL_MARK = /[。．｡.!！?？]/u;
+const TAGS = /<[^>]*>/gu;
 
 /**
- * Finds every quote of a practised script, or of one of its sentences. Words
+ * NFKD decomposes voiced kana as NFD does and also handles half-width kana.
+ * Only the comparison drops marks, so グ, ク + U+3099 and ｸﾞ match across tags.
+ */
+const lettersOf = (text: string) => text.normalize("NFKD").replace(UNSEEN, "");
+
+type Span = [start: number, end: number];
+/** Every quote in a text. Tags are part of the text unless they are to be skipped. */
+type FindQuotes = (text: string, skipTags?: boolean) => Span[];
+
+/**
+ * Finds the quotes of the practised scripts, and of their sentences. Sentences
  * under five letters ("はい") are no giveaway and stay.
  */
-function quotesOf(scripts: string[]): RegExp | undefined {
+function quotesOf(scripts: string[]): FindQuotes | undefined {
   const cores = scripts
-    .flatMap((script) => [
-      script,
-      ...script.split(/[。！？!?]/u).filter((s) => s.trim().length > 4)
-    ])
-    .map((script) => script.normalize("NFC").replace(/\s+|[。．.!！?？]+\s*$/gu, ""))
+    .map(lettersOf)
+    .flatMap((script) => [script, ...script.split(/[。!?]/u).filter((s) => s.length > 4)])
+    .map((script) => script.replace(/[。.!?]+$/u, ""))
     .filter(Boolean)
-    .sort((a, b) => b.length - a.length);
+    .sort((a, b) => b.length - a.length)
+    .map((core) => core.replace(/[\\^$.*+?()[\]{}|]/gu, "\\$&"));
   if (!cores.length) return undefined;
-  const letter = (char: string) => char.replace(/[\\^$.*+?()[\]{}|]/u, "\\$&");
-  const quotes = cores.map((core) => [...core].map(letter).join(GAP));
-  return new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu");
+  const quotes = new RegExp(cores.join("|"), "gu");
+  return (text, skipTags = false) => {
+    let letters = "";
+    // Where each letter comes from in the text.
+    const from: Span[] = [];
+    for (const { 0: part, index } of text.matchAll(
+      skipTags ? /&nbsp;|<[^>]*>|[^]/gu : /&nbsp;|[^]/gu
+    )) {
+      const found = part.length > 2 ? "" : lettersOf(part);
+      letters += found;
+      for (let i = 0; i < found.length; i++) from.push([index, index + part.length]);
+    }
+    return Array.from(letters.matchAll(quotes), ({ 0: quote, index }): Span => {
+      const end = from[index + quote.length - 1]![1];
+      return [from[index]![0], endOfQuote(text, end)];
+    });
+  };
+}
+
+/** The end with the final marks and the unseen characters that belong to the last letter. */
+function endOfQuote(text: string, end: number): number {
+  let at = end;
+  for (const char of text.slice(end)) {
+    at += char.length;
+    if (FINAL_MARK.test(char) || (!/\s/u.test(char) && lettersOf(char) === "")) end = at;
+    else if (!/\s/u.test(char)) break;
+  }
+  return end;
 }
 
 /** The text with "…" for every quote; tags inside a quote are kept. */
 export function hideSentences(text: string, scripts: string[]): string {
   const quotes = quotesOf(scripts);
   if (!quotes) return text;
-  return text
-    .normalize("NFC")
-    .replace(quotes, (quote) => "…" + (quote.match(new RegExp(TAG, "gu")) ?? []).join(""));
+  // First as it stands: in "a < b, … > c" the sentence is between no tag.
+  for (const skipTags of [false, true])
+    for (const [start, end] of quotes(text, skipTags).reverse())
+      text =
+        text.slice(0, start) +
+        "…" +
+        (text.slice(start, end).match(TAGS) ?? []).join("") +
+        text.slice(end);
+  return text;
+}
+
+/** Elements that sanitizeGrammarHtml removes with their text, so nobody reads it. */
+const REMOVED =
+  "audio, iframe, math, noembed, noframes, noscript, script, style, svg, template, title, video, xmp";
+const ANNOTATION = "rt, rp, rtc";
+
+function parseLessonHtml(html: string) {
+  const { body } = new DOMParser().parseFromString(html, "text/html");
+  const removed = body.querySelectorAll(REMOVED);
+  for (const element of removed) element.remove();
+  return { body, changed: removed.length > 0 };
+}
+
+function targetText(script: string): string {
+  if (!/[<&]/u.test(script)) return script;
+  return readText(parseLessonHtml(script).body, ANNOTATION).text;
 }
 
 /**
  * hideSentences for HTML that is rendered as such (in the browser only). Quotes are
- * found in the text a reader sees: character references decoded, ruby annotations
- * left out. The annotations of a hidden quote are removed with it.
+ * found in the text a reader sees: character references decoded, first without ruby
+ * annotations, then with them for a sentence that is written in the furigana. The
+ * annotations of a hidden quote are removed with it.
  */
 export function hideSentencesInHtml(html: string, scripts: string[]): string {
-  const pattern = quotesOf(scripts);
-  if (!pattern) return html;
-  const { body, text, parts } = readHtml(html);
-  const quotes = [...text.matchAll(pattern)].reverse();
-  if (!quotes.length) return html;
-  for (const { index: start, 0: quote } of quotes) {
-    const end = start + quote.length;
-    for (const { node, at, length, annotation } of parts) {
-      if (annotation) {
-        if (at > start && at <= end) node.data = "";
-      } else if (at < end && at + length > start)
-        node.data =
-          node.data.slice(0, Math.max(0, start - at)) +
-          (at <= start ? "…" : "") +
-          node.data.slice(end - at);
+  const quotes = quotesOf(scripts.map(targetText));
+  if (!quotes) return html;
+  const { body, changed } = parseLessonHtml(html);
+  let hidden = false;
+  for (const leftOut of [ANNOTATION, "rp"]) {
+    const { text, parts } = readText(body, leftOut);
+    for (const [start, end] of quotes(text).reverse()) {
+      hidden = true;
+      for (const { node, at, length } of parts) {
+        if (length === 0) {
+          if (at > start && at <= end) node.data = "";
+        } else if (at < end && at + length > start)
+          node.data =
+            node.data.slice(0, Math.max(0, start - at)) +
+            (at <= start ? "…" : "") +
+            node.data.slice(end - at);
+      }
     }
   }
-  return body.innerHTML;
+  return changed || hidden ? body.innerHTML : html;
 }
 
-/** The text of the HTML without ruby annotations, and where each text node stands in it. */
-function readHtml(html: string) {
-  const { body } = new DOMParser().parseFromString(html, "text/html");
+/** The text without the elements left out, and where each text node stands in it. */
+function readText(body: HTMLElement, leftOut: string) {
   const nodes = body.ownerDocument.createTreeWalker(body, NodeFilter.SHOW_TEXT);
-  const parts: Array<{ node: Text; at: number; length: number; annotation: boolean }> = [];
+  const parts: Array<{ node: Text; at: number; length: number }> = [];
   let text = "";
+  // The end of the last letter: a node left out belongs to it, not to a space in between.
+  let letterEnd = 0;
   while (nodes.nextNode()) {
     const node = nodes.currentNode as Text;
-    const annotation = node.parentElement!.closest("rt, rp, rtc") !== null;
-    if (annotation) {
-      // It belongs to the last letter before it, not to a space in between.
-      const at = text.replace(/[\s\p{Cf}]+$/u, "").length;
-      parts.push({ node, at, length: 0, annotation });
-    } else {
-      node.data = node.data.normalize("NFC");
-      parts.push({ node, at: text.length, length: node.data.length, annotation });
+    if (node.parentElement!.closest(leftOut)) parts.push({ node, at: letterEnd, length: 0 });
+    else {
+      parts.push({ node, at: text.length, length: node.data.length });
       text += node.data;
+      const base = node.data.replace(TRAILING_UNSEEN, "");
+      if (base) letterEnd = text.length - node.data.length + base.length;
     }
   }
-  return { body, text, parts };
+  return { text, parts };
 }
+const TRAILING_UNSEEN = new RegExp(`${UNSEEN.source}+$`, "u");
 
 /** The furigana of the target part of the title, or undefined when unknown. */
 export function targetSegments(segments?: FuriganaSegment[] | null): FuriganaSegment[] | undefined {

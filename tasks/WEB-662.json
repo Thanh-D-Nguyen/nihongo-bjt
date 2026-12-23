@@ -1,0 +1,254 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-662",
+  "title": "Hide practised sentences whatever unseen characters they are written with",
+  "start_head": "2add04275742b3785a9c2cf0c123df989fa06334",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Review A3 found practised sentences that stay readable with the Japanese text off.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Text off: a practised sentence is not readable in the grammar preview or dialog with any Mn, Cf, variation selector or ignorable character, separate voicing mark, reference, tag or ruby at any place in it"
+      },
+      {
+        "id": "AC2",
+        "text": "The text around the sentence, its furigana included, stays as it was"
+      },
+      {
+        "id": "AC3",
+        "text": "Text on again: the HTML of preview and dialog is exactly the same as before"
+      },
+      {
+        "id": "AC4",
+        "text": "Deterministic fuzz tests cover the filter and the rendered lesson"
+      }
+    ],
+    "expected_behavior": "Both sides are compared by their letters only: NFKD without marks, format, ignorable characters and spaces.",
+    "observed_behavior": "U+FE00, U+034F, U+E0100 in ruby or a voicing mark in the next tag keep the sentence readable in the preview and the dialog.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "test": "pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+      "expect": "sau đó"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+      "expect": "の会議です"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T13:02:23.288Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T13:02:23.848Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T13:02:24.187Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:04:55.532Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T13:35:05.773Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T13:04:55.253Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "FAIL",
+          "excerpt": "a variation selector (preview): expected '～型0tự giới thiệu前 まえ nói “初&#xFE00;めま…' not to contain '初'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "FAIL",
+          "excerpt": "expected '～型0tự giới thiệu前 まえ nói “ お早う御座います お…' not to contain 'ございます'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ { …(2) }, { …(2) }, …(1874) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Nói 確︀認し͏ます️。 sau đó.' to be 'Nói … sau đó.' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it": "to deeply equal",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several": "sau đó"
+      },
+      "fingerprint": "4e4916eb47ba6d53fd6be555062defa20085cba864c9812d61a82eb96fcb9486"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T13:33:48.413Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "FAIL",
+          "excerpt": "a variation selector (preview): expected '～型0tự giới thiệu前 まえ nói “初&#xFE00;めま…' not to contain '初'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "FAIL",
+          "excerpt": "expected '～型0tự giới thiệu前 まえ nói “ お早う御座います お…' not to contain 'ございます'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ { …(2) }, { …(2) }, …(1874) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Nói 確︀認し͏ます️。 sau đó.' to be 'Nói … sau đó.' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "FAIL",
+          "excerpt": "expected '<p>初めまして、グエンです。<ruby>次<rt>つぎ</rt></ru…' to be '<p>…<ruby>次<rt>つぎ</rt></ruby>の会議です。</…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it": "to deeply equal",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several": "sau đó",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby": "の会議です"
+      },
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T13:35:05.398Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    }
+  ],
+  "closed": null
+}

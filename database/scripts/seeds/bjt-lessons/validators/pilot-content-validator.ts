@@ -1,5 +1,6 @@
 import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
 import type { BjtLevel, ProductionLessonUnit, ValidationIssue } from "../types.js";
+import { ADDITIONAL_COMPOUNDS } from "./additional-compounds.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
 const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"];
@@ -15,6 +16,35 @@ type ReportError = (code: string, message: string) => void;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// Seed HTML uses explicit closing tags and non-nested ruby. Decode numeric references
+// and the named punctuation/spacing below, without treating escaped tags as markup.
+function spansSentences(html: string): boolean {
+  const text = html
+    .replace(/<[^>]*>/gu, "")
+    .replace(/&excl;/gu, "!")
+    .replace(/&quest;/gu, "?")
+    .replace(/&nbsp;/gu, " ")
+    .replace(/&#(x[\da-f]+|\d+);/giu, (entity, digits: string) => {
+      const code = Number(/^[xX]/u.test(digits) ? "0" + digits : digits);
+      return code <= 0x10ffff ? String.fromCodePoint(code) : entity;
+    });
+  // Closing quotes and brackets can still belong to the first sentence.
+  return /[。！？!?]/u.test(text.replace(/[\s。！？!?\p{Pe}\p{Pf}"']+$/u, ""));
+}
+
+function hasSharedRuby(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasSharedRuby);
+  if (isRecord(value)) return Object.values(value).some(hasSharedRuby);
+  if (typeof value !== "string" || !/<ruby\b/iu.test(value)) return false;
+  for (const [, body] of value.matchAll(/<ruby\b[^>]*>(.*?)<\/ruby\s*>/gisu)) {
+    const base = body!.replace(/<(rt|rp)\b[^>]*>.*?<\/\1\s*>/gisu, "");
+    if (spansSentences(base)) return true;
+    for (const [, reading] of body!.matchAll(/<rt\b[^>]*>(.*?)<\/rt\s*>/gisu))
+      if (spansSentences(reading!)) return true;
+  }
+  return false;
 }
 
 // Other curriculum checks traverse these containers unconditionally.
@@ -145,8 +175,9 @@ function spokenNumber(digits: string, counter: string): string {
 // Canonical pilot readings must stay independent of both vocabulary and dialogue.
 // Include following kana where they distinguish readings of the same kanji.
 // Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts,
-// which cannot change a reading given here (levelReadingProblem).
-const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+// which holds only words that share no kanji with a word here (crosses).
+export const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+  ...ADDITIONAL_COMPOUNDS,
   方: "かた",
   働: "はたら",
   初: "はじ",
@@ -330,87 +361,143 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   事態: "じたい",
   悪化: "あっか"
 };
-/** Shared words that may be voiced after another kanji (株式会社). Reviewed like the readings. */
-const VOICED_AFTER_KANJI: Readonly<Record<string, string>> = { 会社: "がいしゃ" };
-
 type ToKana = (script: string) => string;
 
 const KANA_WORD = /^[ぁ-ゖァ-ヺ][ぁ-ゖァ-ヺー]*$/u;
-/** Kanji, or kanji with kana. Nothing else, so a key is safe inside a RegExp. */
+/** Kanji, or kanji with kana. */
 const LEVEL_WORD = /^[ぁ-ゖァ-ヺー\p{Script=Han}]*\p{Script=Han}[ぁ-ゖァ-ヺー\p{Script=Han}]*$/u;
-const HAN_RUN = /\p{Script=Han}+/gu;
 const HAN = /\p{Script=Han}/u;
-const SOME_KANA = "[ぁ-ゖァ-ヺー]+";
+const HAN_ONLY = /^\p{Script=Han}+$/u;
+const HAN_RUN = /\p{Script=Han}+/gu;
 
-type SharedWord = { at: number; end: number; shared: string; kana: string };
-
-/**
- * Every place in the word where a shared word stands. One kanji alone has several
- * readings (行く, 行う), so there the longer key decides. With kana, a shared word
- * starts its kanji run: 上が is not part of 以上が.
- */
-function sharedWordsIn(chars: string[]): SharedWord[] {
-  return chars.flatMap((_, at) => {
-    const afterKanji = at > 0 && HAN.test(chars[at - 1]!);
-    const rest = chars.slice(at).join("");
-    return Object.entries(PILOT_COMPOUNDS)
-      .filter(
-        ([shared]) =>
-          shared.length > 1 && rest.startsWith(shared) && !(afterKanji && KANA.test(shared))
-      )
-      .map(([shared, reading]) => {
-        const voiced = afterKanji ? VOICED_AFTER_KANJI[shared] : undefined;
-        const kana = voiced ? `(?:${reading}|${voiced})` : reading;
-        return { at, end: at + shared.length, shared, kana };
-      });
-  });
+/** Whether the kana can be the reading: kana as written, at least one for each kanji. */
+function spells(script: string, kana: string): boolean {
+  const pattern = script.replace(HAN_RUN, (run) => `[ぁ-ゖァ-ヺー]{${[...run].length},}`);
+  return new RegExp(`^${pattern}$`, "u").test(kana);
 }
 
 /**
- * The whole reading of the word when `fixed` is read as shared: the longest shared
- * words around it as shared too, kana as written, and any kana for other kanji.
+ * Two words cross when they can use the same kanji of a sentence:
+ * - one contains the other (新入社員の and 新入社員, 窓 and 窓口, or the same word), or
+ * - the end of one is the start of the other, with a kanji in that common part
+ *   (この新 and 新しい, 料理 and 資料).
+ * Common kana alone is no crossing: it is read as written in both.
  */
-function alignedReading(chars: string[], words: SharedWord[], fixed: SharedWord): RegExp {
-  let pattern = "";
-  for (let at = 0; at < chars.length; ) {
-    const [word] = words
-      .filter((w) => w.at === at && (w === fixed || w.end <= fixed.at || w.at >= fixed.end))
-      .sort((a, b) => b.end - a.end);
-    if (word) pattern += word.kana;
-    else if (!HAN.test(chars[at]!)) pattern += chars[at];
-    else if (!pattern.endsWith(SOME_KANA)) pattern += SOME_KANA;
-    at = word ? word.end : at + 1;
-  }
-  return new RegExp(`^${pattern}$`, "u");
+function crosses(a: string, b: string): boolean {
+  const meets = (left: string, right: string) =>
+    Array.from({ length: right.length }, (_, i) => right.slice(0, i + 1)).some(
+      (common) => left.endsWith(common) && HAN.test(common)
+    );
+  return a.includes(b) || b.includes(a) || meets(a, b) || meets(b, a);
 }
 
 /** Why a level may not add this reading, or undefined. */
 function levelReadingProblem(word: string, reading: unknown): string | undefined {
   if (!LEVEL_WORD.test(word)) return "must be kanji, with kana where it decides the reading";
   if (typeof reading !== "string" || !KANA_WORD.test(reading)) return "must have a kana value";
-  const spelled = new RegExp(`^${word.replace(HAN_RUN, SOME_KANA)}$`, "u");
-  if (!spelled.test(reading)) return "must keep the kana of the key as written";
-  if (Object.hasOwn(PILOT_COMPOUNDS, word))
-    return PILOT_COMPOUNDS[word] === reading ? undefined : "contradicts the shared reading";
-  // A longer key is matched first and would hide the shared words inside it, so each
-  // of them must be read in its own place, with no kana added, missing or swapped.
-  // A true exception (大人数) belongs in the shared readings, where it is reviewed.
-  const chars = [...word];
-  const words = sharedWordsIn(chars);
-  const hidden = words.find((shared) => !alignedReading(chars, words, shared).test(reading));
-  return hidden && `contradicts the shared reading of ${hidden.shared} (${hidden.kana})`;
+  // Right or wrong, the reading of such a key would compete with a reviewed one. A
+  // compound that needs its own reading (株式会社) is added to the shared readings.
+  const shared = Object.keys(PILOT_COMPOUNDS).find((known) => crosses(word, known));
+  if (shared) return `crosses the shared word ${shared}; only new words belong to a level`;
+  return spells(word, reading) ? undefined : "must keep the kana of the key as written";
 }
 
-// Match mixed forms first (方がいい before 方が), then take each remaining kanji run as a whole.
-// A form that ends in kanji must end its run, or it would split 資料 after の資.
+type Word = { at: number; end: number; kana: string };
+
+/**
+ * The words that stand in the text, in order, without those inside a longer one
+ * (新 in 新しい). A word with kana takes whole runs of kanji: 上が is not in 以上が,
+ * nor の食 in の食堂.
+ */
+function wordsIn(chars: string[], readings: ReadonlyMap<string, string>, longest: number): Word[] {
+  const found: Word[] = [];
+  for (let at = 0, covered = 0; at < chars.length; at++)
+    for (let end = Math.min(chars.length, at + longest); end > Math.max(at, covered); end--) {
+      const word = chars.slice(at, end).join("");
+      const kana = readings.get(word);
+      if (kana === undefined || (!HAN_ONLY.test(word) && !takesWholeRuns(chars, at, end))) continue;
+      found.push({ at, end, kana });
+      covered = end;
+    }
+  return found;
+}
+
+/** Whether neither end of the part stands between two kanji. */
+function takesWholeRuns(chars: string[], at: number, end: number): boolean {
+  const cuts = (i: number) => HAN.test(chars[i - 1] ?? "") && HAN.test(chars[i] ?? "");
+  return !cuts(at) && !cuts(end);
+}
+
+/**
+ * The reading of words that overlap one after another, or undefined unless there is
+ * exactly one. Every character has one piece of kana, which all words over it use:
+ * 開発部 and 部長 have one ぶ in common, so 開発部長 is かいはつぶちょう.
+ */
+function joinedReading(chars: string[], words: Word[]): string | undefined {
+  // A cut says at which kana a character starts.
+  type Tiling = { kana: string; cuts: Array<[char: number, kana: number]> };
+  const consistent = ({ kana, cuts }: Tiling) =>
+    cuts.every(([char, from], i) => {
+      const [end, to] = cuts[i + 1] ?? [char, from];
+      return spells(chars.slice(char, end).join(""), kana.slice(from, to));
+    });
+  const [first, ...rest] = words as [Word, ...Word[]];
+  const start: Tiling = {
+    kana: first.kana,
+    cuts: [
+      [first.at, 0],
+      [first.end, first.kana.length]
+    ]
+  };
+  const tilings = rest.reduce(
+    (known, word) =>
+      known.flatMap(({ kana, cuts }) =>
+        Array.from(kana, (_, from): Tiling => {
+          const to = from + word.kana.length;
+          const added: Tiling["cuts"] = [
+            [word.at, from],
+            [word.end, to]
+          ];
+          return {
+            kana: kana.slice(0, from) + word.kana,
+            cuts: [...cuts, ...added].sort((a, b) => a[0] - b[0] || a[1] - b[1])
+          };
+        }).filter((tiling) => tiling.kana.startsWith(kana) && consistent(tiling))
+      ),
+    [start]
+  );
+  const joined = new Set(tilings.map(({ kana }) => kana));
+  return joined.size === 1 ? [...joined][0] : undefined;
+}
+
+/**
+ * Reads a sentence in one segmentation: every character is used once, by one word or
+ * by a chain of overlapping words. A run of kanji is read only as a whole; words that
+ * merely stand side by side in it (営業 + 会社) do not say how the compound is read.
+ * What cannot be read stays as it is, so it matches no kana.
+ */
 function kanaWith(levelReadings: ReadonlyArray<[string, string]>): ToKana {
   const readings = new Map([...Object.entries(PILOT_COMPOUNDS), ...levelReadings]);
-  const mixedForms = [...readings.keys()]
-    .filter((word) => KANA.test(word))
-    .sort((a, b) => b.length - a.length)
-    .map((word) => (/\p{Script=Han}$/u.test(word) ? `${word}(?!\\p{Script=Han})` : word));
-  const word = new RegExp([...mixedForms, "[\\p{Script=Han}々]+"].join("|"), "gu");
-  return (script) => script.replace(word, (match) => readings.get(match) ?? match);
+  const longest = Math.max(...Array.from(readings.keys(), (word) => [...word].length));
+  return (script) => {
+    const chars = [...script];
+    const chains: Word[][] = [];
+    for (const word of wordsIn(chars, readings, longest)) {
+      const chain = chains.at(-1);
+      if (chain && word.at < chain.at(-1)!.end) chain.push(word);
+      else chains.push([word]);
+    }
+    let kana = "";
+    let read = 0;
+    for (const chain of chains) {
+      const { at } = chain[0]!;
+      const { end } = chain.at(-1)!;
+      const joined = takesWholeRuns(chars, at, end) ? joinedReading(chars, chain) : undefined;
+      kana += chars.slice(read, at).join("") + (joined ?? chars.slice(at, end).join(""));
+      read = end;
+    }
+    return kana + chars.slice(read).join("");
+  };
 }
 
 function hasWholeReading(source: unknown, reading: unknown, toKana: ToKana): boolean {
@@ -571,6 +658,8 @@ export function validatePilotContent(
         seedKey: unit.seedKey
       });
     const content = unit.lessonContent;
+    if (hasSharedRuby(content))
+      error("PILOT_SHARED_RUBY", "Keep each ruby base and reading within one sentence.");
     if (!hasLessonDocument(unit)) {
       error("PILOT_CONTENT", "Expected a lesson document.");
       continue;

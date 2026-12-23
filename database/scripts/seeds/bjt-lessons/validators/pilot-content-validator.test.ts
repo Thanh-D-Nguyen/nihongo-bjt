@@ -36,6 +36,44 @@ const readingIssues = (units: ProductionLessonUnit[], J5: Record<string, string>
   ]);
 
 describe("pilot content validation", () => {
+  it("rejects shared ruby in either sentence order in nested lesson text", () => {
+    for (const explanationVi of [
+      "<ruby>初めまして、グエンです。次の会議です。<rt>はじめまして、グエンです。つぎのかいぎです。</rt></ruby>",
+      "<ruby>次の会議です。初めまして、グエンです。<rt>つぎのかいぎです。はじめまして、グエンです。</rt></ruby>"
+    ]) {
+      expect(codes({ details: [{ explanationVi }] })).toContain("PILOT_SHARED_RUBY");
+    }
+  });
+
+  it.each([
+    "<ruby><rb>初めまして。</rb><rb>次です。</rb><rt>はじめまして。</rt><rt>つぎです。</rt></ruby>",
+    "<ruby>先！<rt>さき</rt>次<rt>つぎ</rt></ruby>",
+    "<ruby>次<rt>つぎ</rt><rt>さき？<b>つぎ</b></rt></ruby>",
+    "<ruby>先! 次</ruby>",
+    "<ruby>「先。」「次。」</ruby>",
+    "<ruby>次<rt>さき? つぎ</rt></ruby>",
+    "<RUBY lang='ja'>先&#x3002;\n次</RUBY>",
+    "<ruby>次<rt>さき&#65311;つぎ</rt></ruby>",
+    "<ruby>先&excl;次</ruby>"
+  ])("rejects a spanning ruby base or individual reading outside the pilots (case %#)", (text) => {
+    const plain = unit("j1plus-w01-l02");
+    const lessonContent = { ...plain.lessonContent, learningObjectives: [text] };
+    expect(validatePilotContent([{ ...plain, lessonContent }])).toContainEqual(
+      expect.objectContaining({ code: "PILOT_SHARED_RUBY", seedKey: plain.seedKey })
+    );
+  });
+
+  it.each([
+    "初めまして。次の会議です。",
+    "<ruby>「次です。」<rt>「つぎです。」</rt></ruby>",
+    "<ruby>次です。 <rp>（</rp><rt>つぎです。 </rt><rp>）</rp></ruby>",
+    "<ruby>会<rt>かい</rt>議<rt>ぎ</rt></ruby>",
+    "<ruby>会議<rt>かい。 </rt><rt>ぎ</rt></ruby>",
+    "<ruby>先。<rt>さき。</rt></ruby><ruby>次。<rt>つぎ。</rt></ruby>"
+  ])("allows plain sentences and single-sentence ruby (case %#)", (text) => {
+    expect(codes({ details: [{ explanationVi: text }] })).not.toContain("PILOT_SHARED_RUBY");
+  });
+
   it.each(["j5", "j4", "j3", "j2", "j1"])(
     "requires enrichment on the designated %s slug",
     (level) => {
@@ -89,22 +127,21 @@ describe("pilot content validation", () => {
 
   it("reads a compound from the readings of the lesson's own level only", () => {
     const turn = {
-      japanese: "技術開発部長が来たそうです。",
-      reading: "ぎじゅつかいはつぶちょうがきたそうです。"
+      japanese: "食堂で短編集を読んだそうです。",
+      reading: "しょくどうでたんぺんしゅうをよんだそうです。"
     };
     const lessons = expansion(turn);
-    const readings = { 技術開発部長: "ぎじゅつかいはつぶちょう", 来た: "きた" };
+    const readings = { 食堂: "しょくどう", 短編集: "たんぺんしゅう", 読んだ: "よんだ" };
     expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
     expect(validatePilotContent(lessons, { J4: readings }).map(({ code }) => code)).toEqual([
       "PILOT_DIALOGUE_READING"
     ]);
   });
 
-  it("prefers the longer form when a level reading extends a shared one", () => {
-    // The shared readings have 大人 and 方; a level may add a form with kana.
-    const turn = { japanese: "行く方がいいです。", reading: "いくほうがいいです。" };
-    const readings = { 行く: "いく", 方が: "かたが", 方がいい: "ほうがいい" };
-    expect(validatePilotContent(expansion(turn), { J5: readings })).toEqual([]);
+  it("prefers the longer of two level keys", () => {
+    const turn = { japanese: "食べ物を食べます。", reading: "たべものをたべます。" };
+    const readings = { 食べ: "たべ", 食べ物: "たべもの" };
+    expect(readingIssues(expansion(turn), readings)).toEqual([]);
   });
 
   it("reports a level reading that replaces a shared one", () => {
@@ -113,10 +150,10 @@ describe("pilot content validation", () => {
       ["PILOT_LEVEL_READING", "悪化"],
       ["PILOT_DIALOGUE_READING", "dialogue[0]"]
     ]);
-    // The shared reading still decides, and repeating it is no conflict.
+    // The shared reading still decides. Repeating it is reported too: the word is not new.
     const right = expansion({ japanese: "悪化します。", reading: "あっかします。" });
     expect(readingIssues(right, { 悪化: "あか" })).toEqual([["PILOT_LEVEL_READING", "悪化"]]);
-    expect(readingIssues(right, { 悪化: "あっか" })).toEqual([]);
+    expect(readingIssues(right, { 悪化: "あっか" })).toEqual([["PILOT_LEVEL_READING", "悪化"]]);
   });
 
   it("reports a longer level key that hides a shared reading", () => {
@@ -137,16 +174,120 @@ describe("pilot content validation", () => {
       ]);
   });
 
-  it("accepts a longer level key that keeps or voices the shared reading", () => {
-    const readings = {
-      新入社員の: "しんにゅうしゃいんの",
-      営業部長: "えいぎょうぶちょう",
-      株式会社: "かぶしきがいしゃ",
-      // One kanji has several readings; the kana after it decides.
-      話す: "はなす",
-      行く: "いく"
-    };
+  it("reports a level key that shares a kanji with a shared word, whatever its reading", () => {
+    for (const [word, reading] of [
+      // A shared word is part of the key.
+      ["新入社員の", "しんにゅうしゃいんの"],
+      ["会議の資料", "かいぎのしりょう"],
+      ["営業部長", "えいぎょうぶちょう"],
+      ["株式会社", "かぶしきがいしゃ"],
+      ["技術開発部長", "ぎじゅつかいはつぶちょう"],
+      ["行く", "いく"],
+      ["契約書", "けいやくしょ"],
+      ["お金", "おかね"],
+      ["以上が", "いじょうが"],
+      // The key is part of a shared word.
+      ["資", "し"],
+      ["窓", "まど"],
+      ["技術", "ぎじゅつ"],
+      // The key ends in the first letters of a shared word.
+      ["予定", "よてい"],
+      ["この案", "このあん"],
+      // The key starts with the last letters of a shared word.
+      ["料理", "りょうり"],
+      ["部品の", "ぶひんの"]
+    ] as const)
+      expect(readingIssues([pilot], { [word]: reading }), word).toEqual([
+        ["PILOT_LEVEL_READING", word]
+      ]);
+  });
+
+  it("accepts a level key that shares at most kana with a shared word", () => {
+    const readings = { 食堂: "しょくどう", お茶: "おちゃ", さん付け: "さんづけ", 株式: "かぶしき" };
     expect(readingIssues([pilot], readings)).toEqual([]);
+    const turn = { japanese: "皆さん付けです。", reading: "みなさんづけです。" };
+    expect(readingIssues(expansion(turn), readings)).toEqual([]);
+  });
+
+  it("does not let a level key cut the start of a shared word with kana", () => {
+    for (const [word, reading, japanese, right, wrong] of [
+      ["の新", "のしん", "会議の新しい", "かいぎのあたらしい", "かいぎのしんしい"],
+      ["この新", "このしん", "この新しい", "このあたらしい", "このしんしい"],
+      ["この新し", "このしんし", "この新しい", "このあたらしい", "このしんしい"],
+      ["あと一", "あといち", "あと一つ", "あとひとつ", "あといちつ"]
+    ] as const) {
+      const turn = (kana: string) =>
+        expansion({ japanese: `${japanese}資料。`, reading: `${kana}しりょう。` });
+      const table = ["PILOT_LEVEL_READING", word];
+      const line = ["PILOT_DIALOGUE_READING", "dialogue[0]"];
+      expect(readingIssues(turn(right), {}), word).toEqual([]);
+      expect(readingIssues(turn(wrong), {}), word).toEqual([line]);
+      // The key is reported and changes neither result.
+      expect(readingIssues(turn(right), { [word]: reading }), word).toEqual([table]);
+      expect(readingIssues(turn(wrong), { [word]: reading }), word).toEqual([table, line]);
+    }
+  });
+
+  it("reads overlapping shared words as one compound that uses each kanji once", () => {
+    for (const [japanese, right, ...wrong] of [
+      [
+        "開発部長",
+        "かいはつぶちょう",
+        "かいはつぶぶちょう",
+        "かいはつぶあぶちょう",
+        "かいはつちょう"
+      ],
+      ["営業部長", "えいぎょうぶちょう", "えいぎょうぶぶちょう", "えいぎょうちょう"],
+      ["各部門横断", "かくぶもんおうだん", "かくぶもんぶもんおうだん", "かくおうだん"],
+      ["決裁権限委譲", "けっさいけんげんいじょう", "けっさいけんげんけんげんいじょう"]
+    ] as const) {
+      const issues = (kana: string, J5 = {}) =>
+        readingIssues(expansion({ japanese: `${japanese}です。`, reading: `${kana}です。` }), J5);
+      expect(issues(right), japanese).toEqual([]);
+      for (const kana of wrong) {
+        expect(issues(kana), kana).toEqual([["PILOT_DIALOGUE_READING", "dialogue[0]"]]);
+        expect(issues(kana, { [japanese]: kana }), kana).toEqual([
+          ["PILOT_LEVEL_READING", japanese],
+          ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+        ]);
+      }
+    }
+  });
+
+  it("joins overlapping words only when the common kanji have exactly one reading", () => {
+    // Made-up readings: only the table counts here.
+    const issues = (japanese: string, reading: string, J5: Record<string, string>) =>
+      readingIssues(expansion({ japanese: `${japanese}です。`, reading: `${reading}です。` }), J5);
+    const unread = [["PILOT_DIALOGUE_READING", "dialogue[0]"]];
+    expect(issues("昼食堂", "ひるしょくどう", { 昼食: "ひるしょく", 食堂: "しょくどう" })).toEqual(
+      []
+    );
+    // 食 can be る or るる.
+    const two = { 昼食: "ひるる", 食堂: "るるどう" };
+    expect(issues("昼食堂", "ひるるどう", two)).toEqual(unread);
+    expect(issues("昼食堂", "ひるるるどう", two)).toEqual(unread);
+    // One common kana is too little for two kanji.
+    const short = { 昼食堂: "ひるう", 食堂机: "うえお" };
+    expect(issues("昼食堂机", "ひるうえお", short)).toEqual(unread);
+  });
+
+  it("leaves a run of kanji unread when the shared words do not determine it", () => {
+    for (const [japanese, reading] of [
+      // Side by side: whether the second is voiced is not known (協力会社 is きょうりょくがいしゃ).
+      ["営業会社", "えいぎょうかいしゃ"],
+      ["営業会社", "えいぎょうがいしゃ"],
+      // The common kanji is read differently in 説明 and 明日.
+      ["説明日", "せつめいた"],
+      // 室 is in no word.
+      ["会議室", "かいぎしつ"]
+    ] as const)
+      expect(
+        readingIssues(
+          expansion({ japanese: `${japanese}です。`, reading: `${reading}です。` }),
+          {}
+        ),
+        japanese
+      ).toEqual([["PILOT_DIALOGUE_READING", "dialogue[0]"]]);
   });
 
   it("reports a longer level key that adds, drops, swaps or voices a shared reading", () => {
@@ -176,30 +317,18 @@ describe("pilot content validation", () => {
     }
   });
 
-  it("accepts a longer level key that reads every shared word in its place", () => {
-    const readings = {
-      悪化した: "あっかした",
-      悪化が悪化: "あっかがあっか",
-      会議の資料: "かいぎのしりょう",
-      // Shared words overlap: 営業, 営業部, 部長 and 部門.
-      営業部長の: "えいぎょうぶちょうの",
-      営業部門の: "えいぎょうぶもんの",
-      定例会議室: "ていれいかいぎしつ",
-      // 会社 is voiced after some kanji and not after others.
-      保険会社の: "ほけんがいしゃの",
-      協力会社側: "きょうりょくがいしゃがわ",
-      前会社: "ぜんかいしゃ",
-      // 上が is no shared word inside 以上.
-      以上が: "いじょうが"
-    };
-    expect(readingIssues([pilot], readings)).toEqual([]);
-    const turn = { japanese: "会議の資料です。", reading: "かいぎのしりょうです。" };
-    expect(readingIssues(expansion(turn), readings)).toEqual([]);
-  });
-
   it("does not let a level key split a run of kanji", () => {
     const turn = { japanese: "会議の資料です。", reading: "かいぎのありょうです。" };
     expect(readingIssues(expansion(turn), { の資: "のあ", 料: "りょう" })).toEqual([
+      ["PILOT_LEVEL_READING", "の資"],
+      ["PILOT_LEVEL_READING", "料"],
+      ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+    ]);
+    // Between new words the table cannot tell, so the sentence does.
+    const lunch = (reading: string) => expansion({ japanese: "昼の食堂です。", reading });
+    const readings = { 昼: "ひる", の食: "のあ", 食堂: "しょくどう", 堂: "どう" };
+    expect(readingIssues(lunch("ひるのしょくどうです。"), readings)).toEqual([]);
+    expect(readingIssues(lunch("ひるのあどうです。"), readings)).toEqual([
       ["PILOT_DIALOGUE_READING", "dialogue[0]"]
     ]);
   });
@@ -219,6 +348,7 @@ describe("pilot content validation", () => {
     ["新案", "ー"],
     // The kana of a key is read as written.
     ["行く", "いき"],
+    ["お茶", "ちゃ"],
     ["お金", "かね"]
   ])("reports the malformed level reading %j: %j without throwing", (word, reading) => {
     expect(readingIssues([pilot], { [word]: reading })).toEqual([["PILOT_LEVEL_READING", word]]);
@@ -233,11 +363,11 @@ describe("pilot content validation", () => {
   });
 
   it("checks the pilot lesson with the shared readings only", () => {
-    // Turn 1 is 新入社員の方ですか。, where 方 is かた.
-    const readings = { 方です: "ほうです" };
-    expect(readingIssues([pilot], readings)).toEqual([]);
-    expect(readingIssues(expansion({}), readings)).toEqual([
-      ["PILOT_DIALOGUE_READING", "dialogue[1]"]
+    const readings = { 食堂: "しょくどう" };
+    const lessons = expansion({ japanese: "食堂です。", reading: "しょくどうです。" });
+    expect(readingIssues(lessons, readings)).toEqual([]);
+    expect(readingIssues([{ ...lessons[0]!, slug: pilot.slug }], readings)).toEqual([
+      ["PILOT_DIALOGUE_READING", "dialogue[0]"]
     ]);
   });
 
@@ -355,7 +485,8 @@ describe("pilot content validation", () => {
   });
 
   it("rejects every single-kana deletion across all pilot turns", () => {
-    const accepted: string[] = [];
+    // Validate the reading tables once for the batch, keeping each deletion identifiable.
+    const mutations: ProductionLessonUnit[] = [];
     let turns = 0;
     // The five pilot lessons; the readings of every other lesson are compared the same way.
     for (const level of ["j5", "j4", "j3", "j2", "j1"]) {
@@ -367,15 +498,16 @@ describe("pilot content validation", () => {
         for (const { index: pos } of turn.reading.matchAll(/[ぁ-ゖァ-ヺー]/gu)) {
           const reading = turn.reading.slice(0, pos) + turn.reading.slice(pos + 1);
           const dialogue = lines.map((line, i) => (i === index ? { ...line, reading } : line));
-          const broken = { ...original, lessonContent: { ...content, dialogue } };
-          const issues = validatePilotContent([broken]);
-          if (!issues.some(({ code }) => code === "PILOT_DIALOGUE_READING"))
-            accepted.push(`${original.slug} dialogue[${index}] at ${pos}`);
+          const seedKey = `${original.slug} dialogue[${index}] at ${pos}`;
+          mutations.push({ ...original, seedKey, lessonContent: { ...content, dialogue } });
         }
       }
     }
     expect(turns).toBe(50);
-    expect(accepted).toEqual([]);
+    const rejected = validatePilotContent(mutations)
+      .filter(({ code }) => code === "PILOT_DIALOGUE_READING")
+      .map(({ seedKey }) => seedKey);
+    expect(rejected).toEqual(mutations.map(({ seedKey }) => seedKey));
   });
 
   it.each([
