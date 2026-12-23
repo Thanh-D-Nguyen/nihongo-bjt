@@ -37,6 +37,7 @@ import {
   splitSpeaker
 } from "./lesson-dialogue-player";
 import { useClaimLessonFocus } from "./lesson-focus";
+import { VietnameseText, japaneseSizes } from "./lesson-japanese";
 import { LessonMemoryProvider, useKept, type Memory } from "./lesson-memory";
 import { GrammarEnrichment, ProductionTasks, WordEnrichment } from "./lesson-pilot";
 import { Production, Recall, type Example } from "./lesson-practice";
@@ -79,9 +80,7 @@ const heading = "text-base font-bold text-ink";
 const secondary =
   "min-h-11 rounded-xl border border-border bg-surface px-4 text-sm font-semibold text-ink disabled:opacity-40";
 const primary = "min-h-11 rounded-xl bg-action px-5 text-sm font-bold text-white";
-// Japanese body text is at least 18 px in every stage panel.
-const panel =
-  "scroll-mt-4 space-y-2 outline-none [&_[lang=ja]]:text-lg [&_.text-3xl[lang=ja]]:text-3xl";
+const panel = "scroll-mt-4 space-y-2 outline-none";
 
 /** Ends whatever clip or speech is playing on the page. */
 function stopAudio() {
@@ -320,7 +319,7 @@ function StagesOf({
           {/* The player comes before the Speak panel, so a move focuses this region. */}
           <div
             aria-label={review ? t.reviewAll : t[stage]}
-            className="space-y-2 outline-none"
+            className={`space-y-2 outline-none ${japaneseSizes}`}
             ref={panels}
             role="region"
             tabIndex={-1}
@@ -353,18 +352,20 @@ function StagesOf({
             {hasStudy &&
               stagePanel(
                 "understand",
-                <Understand
-                  // Review starts with everything shown.
-                  key={review ? "review" : "stages"}
-                  contentGroups={contentGroups}
-                  labels={labels}
-                  lesson={lesson}
-                  levelCode={levelCode}
-                  locale={locale}
-                  points={studyPoints(content.knowledgePoints, target)}
-                  review={review}
-                  target={target}
-                />
+                // Without the memory the review starts open, whatever was hidden while studying.
+                <LessonMemoryProvider value={review ? null : memory}>
+                  <Understand
+                    key={review ? "review" : "stages"}
+                    contentGroups={contentGroups}
+                    labels={labels}
+                    lesson={lesson}
+                    levelCode={levelCode}
+                    locale={locale}
+                    points={studyPoints(content.knowledgePoints, target)}
+                    review={review}
+                    target={target}
+                  />
+                </LessonMemoryProvider>
               )}
 
             {stagePanel(
@@ -417,7 +418,7 @@ function StagesOf({
                 <section className="rounded-2xl border border-accent/30 bg-accent-soft p-4">
                   <h2 className="text-sm font-bold text-accent">{t.remember}</h2>
                   {target && (
-                    <p className="mt-1 !text-2xl font-bold leading-loose text-ink" lang="ja">
+                    <p className="mt-1 text-2xl font-bold leading-loose text-ink" lang="ja">
                       <FuriganaText
                         segments={targetSegments(lesson.titleJaFurigana)}
                         text={target}
@@ -432,7 +433,9 @@ function StagesOf({
                   <h2 className={heading}>{labels.summarySection}</h2>
                   <ul className="mt-2 list-disc space-y-1 pl-5 text-sm leading-6 text-ink">
                     {content.summaryVi.map((item) => (
-                      <li key={item}>{item}</li>
+                      <li key={item}>
+                        <VietnameseText text={item} />
+                      </li>
                     ))}
                   </ul>
                   {/* Only answers of this attempt count; without any there is no score to show. */}
@@ -654,11 +657,15 @@ function ListenIntro({
         <p className="mt-1 text-sm text-muted">{counts.join(" · ")}</p>
       </div>
       <div className="space-y-1 text-sm leading-6 text-ink">
-        {situation && !mentions(situation, target) && <p>{situation}</p>}
+        {situation && !mentions(situation, target) && (
+          <p>
+            <VietnameseText text={situation} />
+          </p>
+        )}
         {goal && (
           <p className="text-muted">
             <span className="font-semibold text-ink">{t.goal}: </span>
-            {localizeLessonTextVi(goal)}
+            <VietnameseText text={localizeLessonTextVi(goal)} />
           </p>
         )}
       </div>
@@ -689,8 +696,10 @@ function Understand({
   const t = labels.stages;
   const content = lesson.lessonContent;
   const [showVi, setShowVi] = useKept("understand:vi", showsVietnameseByDefault(levelCode));
-  // The review starts with everything shown, whatever was chosen while studying.
-  const [showUsage, setShowUsage] = useKept(review ? "review:usage" : "understand:usage", review);
+  const [showUsage, setShowUsage] = useKept("understand:usage", review);
+  // For practising the example sentences, the key sentence included.
+  const [showText, setShowText] = useKept("examples:text", true);
+  const [rate, setRate] = useKept("examples:rate", 1);
   // The first example that is exactly the target sentence becomes the key
   // sentence, so the stage shows it once, with its clip and note.
   const key = content.examples.find(
@@ -701,6 +710,7 @@ function Understand({
     (note) => !content.examples.some((example) => example.noteVi === note)
   );
   const situation = scenarioJa(content.workplaceScenario.contextJa);
+  const keyName = local(locale, "câu trọng tâm", "key sentence", "キーセンテンス");
   return (
     <>
       <section className={card}>
@@ -710,23 +720,38 @@ function Understand({
         </div>
         {target && (
           <div className="flex items-start gap-2">
-            <p className="flex-1 !text-xl font-bold leading-9 text-ink" lang="ja">
-              <FuriganaText segments={targetSegments(lesson.titleJaFurigana)} text={target} />
-            </p>
-            <Listen fallback locale={locale} text={target} url={key?.audioUrl} />
+            {showText ? (
+              <p className="flex-1 text-xl font-bold leading-9 text-ink" lang="ja">
+                <FuriganaText segments={targetSegments(lesson.titleJaFurigana)} text={target} />
+              </p>
+            ) : (
+              <HiddenSentence name={keyName} />
+            )}
+            <Listen
+              fallback
+              label={keyName}
+              locale={locale}
+              rate={rate}
+              text={target}
+              url={key?.audioUrl}
+            />
           </div>
         )}
         {showVi && key && (
           <>
             <p className="text-sm text-ink">
-              {key.vietnamese.replace(/^[^:：]{1,40}[:：]\s*/u, "")}
+              <VietnameseText text={key.vietnamese.replace(/^[^:：]{1,40}[:：]\s*/u, "")} />
             </p>
-            {key.noteVi && <p className="mt-1 text-sm text-muted">{key.noteVi}</p>}
+            {key.noteVi && (
+              <p className="mt-1 text-sm text-muted">
+                <VietnameseText text={key.noteVi} />
+              </p>
+            )}
           </>
         )}
         {points.map((point) => (
           <p className="mt-2 text-sm leading-6 text-ink" key={point}>
-            {localizeLessonTextVi(point)}
+            <VietnameseText text={localizeLessonTextVi(point)} />
           </p>
         ))}
         {situation && (
@@ -758,7 +783,9 @@ function Understand({
                     {word.japanese}
                     <span className="ml-2 font-normal text-muted">{word.reading}</span>
                   </dt>
-                  <dd className="text-sm text-muted">{word.meaningVi}</dd>
+                  <dd className="text-sm text-muted">
+                    <VietnameseText text={word.meaningVi} />
+                  </dd>
                 </div>
                 <dd>
                   <Listen
@@ -784,7 +811,9 @@ function Understand({
                 <p className="font-semibold text-ink" lang="ja">
                   {item.pattern}
                 </p>
-                <p className="text-sm leading-6 text-muted">{item.explanationVi}</p>
+                <p className="text-sm leading-6 text-muted">
+                  <VietnameseText text={item.explanationVi} />
+                </p>
                 <GrammarEnrichment item={item} labels={labels.pilot} levelCode={levelCode} />
               </div>
             ))}
@@ -795,7 +824,16 @@ function Understand({
       {contentGroups}
 
       {examples.length > 0 && (
-        <Examples examples={examples} labels={labels} locale={locale} showVi={showVi} />
+        <Examples
+          examples={examples}
+          labels={labels}
+          locale={locale}
+          onRate={setRate}
+          onShowText={setShowText}
+          rate={rate}
+          showText={showText}
+          showVi={showVi}
+        />
       )}
 
       <Notes items={notes} open={review} title={labels.nuanceSection} />
@@ -808,22 +846,40 @@ function Understand({
   );
 }
 
-/** Example and comparison sentences, with speed and hidden text for practising on request. */
+/** Stands for a sentence the learner hid to practise listening. */
+function HiddenSentence({ name }: { name: string }) {
+  return (
+    <p className="flex min-h-11 flex-1 items-center text-sm text-muted first-letter:uppercase">
+      {name}
+    </p>
+  );
+}
+
+/**
+ * Example and comparison sentences. On request, the speed and hidden text for
+ * practising, which also apply to the key sentence at the top of the stage.
+ */
 function Examples({
   examples,
   showVi,
+  showText,
+  onShowText,
+  rate,
+  onRate,
   labels,
   locale
 }: {
   examples: Example[];
   showVi: boolean;
+  showText: boolean;
+  onShowText: (shown: boolean) => void;
+  rate: number;
+  onRate: (rate: number) => void;
   labels: Labels;
   locale: string;
 }) {
   const t = labels.stages;
   const [practising, setPractising] = useKept("examples:practice", false);
-  const [showText, setShowText] = useKept("examples:text", true);
-  const [rate, setRate] = useKept("examples:rate", 1);
   return (
     <section className={card} data-testid="lesson-examples">
       <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -844,7 +900,7 @@ function Examples({
               aria-pressed={rate === speed}
               className="min-h-11 min-w-11 rounded-lg px-2 text-sm font-semibold tabular-nums text-muted aria-pressed:bg-accent/10 aria-pressed:text-accent"
               key={speed}
-              onClick={() => setRate(speed)}
+              onClick={() => onRate(speed)}
               type="button"
             >
               {speed}×
@@ -853,7 +909,7 @@ function Examples({
           <TextSwitch
             checked={showText}
             label={labels.dialoguePlayer.japaneseText}
-            onChange={setShowText}
+            onChange={onShowText}
           />
         </div>
       )}
@@ -868,14 +924,18 @@ function Examples({
                     {example.japanese}
                   </p>
                 ) : (
-                  <p className="flex min-h-11 items-center text-sm text-muted first-letter:uppercase">
-                    {name}
-                  </p>
+                  <HiddenSentence name={name} />
                 )}
                 {showVi && (
                   <>
-                    <p className="text-sm text-ink">{example.vietnamese}</p>
-                    {example.noteVi && <p className="text-sm text-muted">{example.noteVi}</p>}
+                    <p className="text-sm text-ink">
+                      <VietnameseText text={example.vietnamese} />
+                    </p>
+                    {example.noteVi && (
+                      <p className="text-sm text-muted">
+                        <VietnameseText text={example.noteVi} />
+                      </p>
+                    )}
                   </>
                 )}
               </div>
@@ -904,7 +964,9 @@ function Notes({ title, items, open }: { title: string; items: string[]; open: b
       </summary>
       <ul className="list-disc space-y-2 pb-4 pl-5 text-sm leading-6 text-muted">
         {items.map((item) => (
-          <li key={item}>{item}</li>
+          <li key={item}>
+            <VietnameseText text={item} />
+          </li>
         ))}
       </ul>
     </details>

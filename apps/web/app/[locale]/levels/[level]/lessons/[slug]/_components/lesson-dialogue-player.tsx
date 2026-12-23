@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { claimPlayback, releasePlayback } from "../../../../../_components/study-media";
 import { cancelJapaneseSpeech, speakJapanese } from "../../../../../../../lib/japanese-speech";
+import { VietnameseText } from "./lesson-japanese";
 import type { Example } from "./lesson-practice";
 import { TextSwitch } from "./lesson-text-switch";
 
@@ -507,7 +508,9 @@ export function LessonDialoguePlayer({
               )}
               {showVi && (
                 <>
-                  <p className="text-sm text-muted">{line.vietnamese}</p>
+                  <p className="text-sm text-muted">
+                    {blind ? <VietnameseText text={line.vietnamese} /> : line.vietnamese}
+                  </p>
                   {line.noteVi && <p className="text-sm text-muted">{line.noteVi}</p>}
                 </>
               )}

@@ -19,6 +19,7 @@ import { localizeLessonTextVi } from "./lesson-content";
 import { useKept } from "./lesson-memory";
 import { useActivityResults } from "./lesson-stage-state";
 import { LessonStages, type StageLabels } from "./lesson-stages";
+import { VietnameseText, japaneseSizes } from "./lesson-japanese";
 import { TextSwitch } from "./lesson-text-switch";
 import {
   GrammarEnrichment,
@@ -218,6 +219,10 @@ export interface Labels {
   /** Pilot lessons (WEB-651) only. */
   stages: StageLabels;
 }
+
+/** Vietnamese lesson text; pilot lessons mark the Japanese it quotes. */
+const inVietnamese = (pilot: boolean, text?: string | null) =>
+  pilot && text ? <VietnameseText text={text} /> : text;
 
 /* ── Main Component ────────────────────────── */
 
@@ -442,7 +447,9 @@ export function LessonDetailClient({
                   <span className="text-3xl font-bold text-ink" lang="ja">
                     {k.character}
                   </span>
-                  <span className="mt-1 text-xs text-muted">{k.meaningVi}</span>
+                  <span className="mt-1 text-xs text-muted">
+                    {inVietnamese(pilot, k.meaningVi)}
+                  </span>
                   {k.onyomi ? (
                     <span className="mt-0.5 text-[10px] text-muted" lang="ja">
                       {k.onyomi}
@@ -475,7 +482,7 @@ export function LessonDetailClient({
                         ) : null}
                       </div>
                       <p className="mt-1 text-sm text-muted">
-                        {v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? ""}
+                        {inVietnamese(pilot, v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? "")}
                       </p>
                       {v.senses?.[0]?.pos ? (
                         <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
@@ -497,10 +504,10 @@ export function LessonDetailClient({
                     <span className="text-base font-semibold text-ink" lang="ja">
                       {g.pattern}
                     </span>
-                    <p className="mt-1 text-sm text-muted">{g.meaningVi}</p>
+                    <p className="mt-1 text-sm text-muted">{inVietnamese(pilot, g.meaningVi)}</p>
                     {g.details?.[0]?.explanationVi ? (
                       <p className="mt-1 text-xs text-muted line-clamp-2">
-                        {grammarTextPreview(g.details[0].explanationVi)}
+                        {inVietnamese(pilot, grammarTextPreview(g.details[0].explanationVi))}
                       </p>
                     ) : null}
                   </button>
@@ -1015,7 +1022,7 @@ function ActivityCard({
   locale: string;
   /** `correct` null: the question is being tried again (pilot lessons only). */
   onChecked?: (id: string, correct: boolean | null) => void;
-  /** Pilot lessons: noun-labelled switches and no audio provider details. */
+  /** Pilot lessons: noun-labelled switches, 18 px quotes and no audio provider details. */
   pilot?: boolean;
 }) {
   const [selected, setSelected] = useKept<string | null>(`quiz:${activity.id}:selected`, null);
@@ -1062,7 +1069,11 @@ function ActivityCard({
             : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
         </button>
       )}
-      {showPromptVi && <p className="mt-3 text-sm leading-6 text-muted">{activity.scenarioVi}</p>}
+      {showPromptVi && (
+        <p className="mt-3 text-sm leading-6 text-muted">
+          {inVietnamese(pilot, activity.scenarioVi)}
+        </p>
+      )}
       <p
         className="mt-2 whitespace-pre-line rounded-xl bg-paper p-3 text-base leading-8 text-ink"
         lang="ja"
@@ -1079,7 +1090,7 @@ function ActivityCard({
       </p>
       {showPromptVi && (
         <p className="mt-1 text-sm leading-6 text-muted">
-          {localizeLessonTextVi(activity.promptVi)}
+          {inVietnamese(pilot, localizeLessonTextVi(activity.promptVi))}
         </p>
       )}
       <div className="mt-3 grid gap-2">
@@ -1105,7 +1116,7 @@ function ActivityCard({
               <span lang="ja">{option.text}</span>
               {checked && (selectedOption || option.isCorrect) ? (
                 <span className="mt-1 block text-xs text-muted">
-                  {localizeLessonTextVi(option.rationaleVi)}
+                  {inVietnamese(pilot, localizeLessonTextVi(option.rationaleVi))}
                 </span>
               ) : null}
             </button>
@@ -1176,7 +1187,7 @@ function ActivityCard({
           )}
           {showExplanationVi && (
             <p className="mt-1 text-sm leading-6">
-              {labels.explanationLabel}: {activity.explanationVi}
+              {labels.explanationLabel}: {inVietnamese(pilot, activity.explanationVi)}
             </p>
           )}
         </div>
@@ -1344,7 +1355,7 @@ function ContentModal({
         className={
           "relative w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:m-4 max-h-[85vh] overflow-y-auto" +
           (pilot
-            ? " [&_[lang=ja]:not(.font-bold)]:text-lg [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center"
+            ? ` ${japaneseSizes} [&_.grammar-rich-text]:text-lg [&_.grammar-rich-text_*]:text-lg [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center`
             : "")
         }
       >
@@ -1368,20 +1379,45 @@ function ContentModal({
         </button>
 
         {item.type === "vocabulary" ? (
-          <VocabDetail v={item.content as VocabItem} labels={labels} locale={locale} />
+          <VocabDetail
+            v={item.content as VocabItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+          />
         ) : null}
         {item.type === "kanji" ? (
-          <KanjiDetail k={item.content as KanjiItem} labels={labels} locale={locale} />
+          <KanjiDetail
+            k={item.content as KanjiItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+          />
         ) : null}
         {item.type === "grammar" ? (
-          <GrammarDetail g={item.content as GrammarItem} labels={labels} locale={locale} />
+          <GrammarDetail
+            g={item.content as GrammarItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+          />
         ) : null}
       </div>
     </div>
   );
 }
 
-function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; locale: string }) {
+function VocabDetail({
+  v,
+  labels,
+  locale,
+  pilot
+}: {
+  v: VocabItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+}) {
   return (
     <div>
       <div className="flex items-baseline gap-3">
@@ -1399,7 +1435,7 @@ function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; loca
           <div className="rounded-xl bg-[#F9FAFB] p-3" key={i}>
             <p className="text-sm font-medium text-[#111827]">
               {labels.meaningLabel}:{" "}
-              <span className="font-normal text-[#4B5563]">{s.meaningVi}</span>
+              <span className="font-normal text-[#4B5563]">{inVietnamese(pilot, s.meaningVi)}</span>
             </p>
             {s.pos ? (
               <p className="mt-1 text-xs text-[#9CA3AF]">
@@ -1421,7 +1457,17 @@ function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; loca
   );
 }
 
-function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; locale: string }) {
+function KanjiDetail({
+  k,
+  labels,
+  locale,
+  pilot
+}: {
+  k: KanjiItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+}) {
   return (
     <div>
       <div className="flex items-center gap-4">
@@ -1433,7 +1479,8 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
         </span>
         <div>
           <p className="text-sm font-medium text-[#111827]">
-            {labels.meaningLabel}: <span className="font-normal text-[#4B5563]">{k.meaningVi}</span>
+            {labels.meaningLabel}:{" "}
+            <span className="font-normal text-[#4B5563]">{inVietnamese(pilot, k.meaningVi)}</span>
           </p>
           {k.onyomi ? (
             <p className="mt-1 text-xs text-[#6B7280]">
@@ -1462,7 +1509,9 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
                   </span>
                 ) : null}
                 {ex.meaningVi ? (
-                  <span className="ml-2 text-xs text-[#4B5563]">— {ex.meaningVi}</span>
+                  <span className="ml-2 text-xs text-[#4B5563]">
+                    — {inVietnamese(pilot, ex.meaningVi)}
+                  </span>
                 ) : null}
               </li>
             ))}
@@ -1481,13 +1530,23 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
   );
 }
 
-function GrammarDetail({ g, labels, locale }: { g: GrammarItem; labels: Labels; locale: string }) {
+function GrammarDetail({
+  g,
+  labels,
+  locale,
+  pilot
+}: {
+  g: GrammarItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+}) {
   return (
     <div>
       <h2 className="text-xl font-bold text-[#111827]" lang="ja">
         {g.pattern}
       </h2>
-      <p className="mt-2 text-sm text-[#4B5563]">{g.meaningVi}</p>
+      <p className="mt-2 text-sm text-[#4B5563]">{inVietnamese(pilot, g.meaningVi)}</p>
       {g.details?.length > 0 ? (
         <div className="mt-4 space-y-2">
           {g.details.map((d, i) =>

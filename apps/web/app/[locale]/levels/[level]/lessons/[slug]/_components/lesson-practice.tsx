@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { Listen, local } from "../../../../../_components/study-media";
+import { VietnameseText } from "./lesson-japanese";
 import { useKept } from "./lesson-memory";
 
 export type Word = {
@@ -80,6 +81,7 @@ export function Recall({
             index={index}
             word={word}
             locale={locale}
+            pilot={pilot}
             result={results[index]}
             onAnswer={(correct) =>
               setResults((previous) => ({ ...previous, [index]: previous[index] ?? correct }))
@@ -95,12 +97,14 @@ function RecallWord({
   index,
   word,
   locale,
+  pilot,
   result,
   onAnswer
 }: {
   index: number;
   word: Word;
   locale: string;
+  pilot: boolean;
   result?: boolean;
   onAnswer: (correct: boolean) => void;
 }) {
@@ -123,7 +127,9 @@ function RecallWord({
       }}
     >
       <label className="block space-y-2">
-        <span className="font-semibold">{word.meaningVi}</span>
+        <span className="font-semibold">
+          {pilot ? <VietnameseText text={word.meaningVi} /> : word.meaningVi}
+        </span>
         <input
           className={entry + " disabled:text-muted"}
           lang="ja"
@@ -307,7 +313,8 @@ export function Production({
       {show &&
         examples.map((example, index) => (
           <p className="mb-2" key={index}>
-            <span lang="ja">{example.japanese}</span> · {example.vietnamese}
+            <span lang="ja">{example.japanese}</span> ·{" "}
+            {pilot ? <VietnameseText text={example.vietnamese} /> : example.vietnamese}
           </p>
         ))}
       <SelfCheck

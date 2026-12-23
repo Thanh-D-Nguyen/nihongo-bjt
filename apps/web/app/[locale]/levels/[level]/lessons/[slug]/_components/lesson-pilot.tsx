@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { collapsesVietnamese } from "./lesson-dialogue-player";
+import { VietnameseText } from "./lesson-japanese";
 import { useKept } from "./lesson-memory";
 import { SelfCheck } from "./lesson-practice";
 import { TextSwitch } from "./lesson-text-switch";
@@ -57,7 +58,12 @@ export function WordEnrichment({
           <span className="font-semibold text-ink" lang="ja">
             {word.collocationJa}
           </span>
-          {word.collocationVi && <span className="text-muted"> · {word.collocationVi}</span>}
+          {word.collocationVi && (
+            <span className="text-muted">
+              {" "}
+              · <VietnameseText text={word.collocationVi} />
+            </span>
+          )}
         </p>
       )}
       {word.exampleJa && (
@@ -65,7 +71,11 @@ export function WordEnrichment({
           <span className="text-ink" lang="ja">
             {word.exampleJa}
           </span>
-          {word.exampleVi && <span className="block text-muted">{word.exampleVi}</span>}
+          {word.exampleVi && (
+            <span className="block text-muted">
+              <VietnameseText text={word.exampleVi} />
+            </span>
+          )}
         </p>
       )}
     </dd>
@@ -104,11 +114,15 @@ export function GrammarEnrichment({
       {collapsed && hasVietnamese && (
         <TextSwitch label={labels.explanationVi} checked={showVi} onChange={setShowVi} />
       )}
-      {showVi && item.contrastVi && <p className="text-muted">{item.contrastVi}</p>}
+      {showVi && item.contrastVi && (
+        <p className="text-muted">
+          <VietnameseText text={item.contrastVi} />
+        </p>
+      )}
       {showVi && item.pitfallVi && (
         <p className="rounded-lg bg-warning-soft px-3 py-2 text-warning">
           <span className="font-semibold">{labels.commonMistake}: </span>
-          {item.pitfallVi}
+          <VietnameseText text={item.pitfallVi} />
         </p>
       )}
     </div>
@@ -171,7 +185,9 @@ function ProductionTaskCard({
       <p className="text-base font-semibold leading-7" lang="ja">
         {index + 1}. {task.promptJa}
       </p>
-      <p className="text-muted">{task.promptVi}</p>
+      <p className="text-muted">
+        <VietnameseText text={task.promptVi} />
+      </p>
       <label className="block font-medium">
         {labels.yourAnswer}
         <textarea
@@ -198,7 +214,11 @@ function ProductionTaskCard({
           {collapsed && (
             <TextSwitch label={labels.vietnamese} checked={showModelVi} onChange={setShowModelVi} />
           )}
-          {showModelVi && <p className="text-muted">{task.modelVi}</p>}
+          {showModelVi && (
+            <p className="text-muted">
+              <VietnameseText text={task.modelVi} />
+            </p>
+          )}
         </div>
       )}
       <SelfCheck

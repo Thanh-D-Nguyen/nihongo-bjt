@@ -853,6 +853,45 @@ describe("Pilot lesson example practice", () => {
     expect(all("lesson-pilot-dialogue")).toHaveLength(1);
   });
 
+  const withClips = {
+    ...content,
+    examples: content.examples.map((example, index) => ({
+      ...example,
+      audioUrl: `/example${index}.mp3`
+    }))
+  };
+
+  it("the speed and the text switch also apply to the key sentence", async () => {
+    await open({ lessonContent: withClips });
+    await next();
+    const section = one("lesson-examples");
+    await click("Luyện nghe ví dụ", section);
+    await click("0.75×", section);
+    const understand = stage("understand")!;
+    const clip = understand.querySelector<HTMLAudioElement>('[src="/example0.mp3"]')!;
+    await act(async () => clip.parentElement!.querySelector("button")!.click());
+    expect(played).toEqual(["/example0.mp3"]);
+    expect(clip.playbackRate).toBe(0.75);
+    expect(understand.innerHTML).toContain(TARGET);
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    // Neither as text nor as the name of its button.
+    expect(understand.innerHTML).not.toContain(TARGET);
+  });
+
+  it("the review shows the examples that were hidden while studying", async () => {
+    await open({ lessonContent: withClips });
+    await next();
+    const section = one("lesson-examples");
+    await click("Luyện nghe ví dụ", section);
+    await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click());
+    expect(stage("understand")!.textContent).not.toContain("初めまして、グエンです。");
+    await advance(3);
+    await click("Đánh dấu hoàn thành");
+    await click("Ôn lại toàn bài", bar());
+    expect(stage("understand")!.textContent).toContain("初めまして、グエンです。");
+    expect(stage("understand")!.textContent).toContain(TARGET);
+  });
+
   it("shows the lesson examples while writing a sentence", async () => {
     await open();
     await advance(2);
@@ -955,6 +994,78 @@ describe("Pilot lesson of an account whose id is unknown", () => {
     plainUrl();
     await openAs(null, account);
     expect(visibleStages()).toHaveLength(5);
+  });
+});
+
+describe("Japanese quoted in Vietnamese", () => {
+  const QUOTE = "「はい」";
+  /** Adds a Japanese quote to every Vietnamese text of the lesson. */
+  function quoting(value: unknown, key = ""): unknown {
+    if (Array.isArray(value)) return value.map((item) => quoting(item, key));
+    if (value && typeof value === "object")
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, quoting(v, k)]));
+    const vietnameseText =
+      /(?:Vi|vietnamese|Objectives|Points|Pitfalls)$/u.test(key) && key !== "speakerVi";
+    return vietnameseText && typeof value === "string" ? `${value} Xem ${QUOTE} nhé` : value;
+  }
+  const rich = quoting({
+    ...content,
+    vocabulary: content.vocabulary.map((word) => ({
+      ...word,
+      collocationJa: "部署の人",
+      collocationVi: "người của phòng",
+      exampleJa: "部署はどこですか。",
+      exampleVi: "Phòng ở đâu?"
+    })),
+    grammar: content.grammar.map((item) => ({
+      ...item,
+      structureJa: "場所＋から来ました",
+      contrastJa: "ベトナム人です",
+      contrastVi: "Nói quốc tịch.",
+      pitfallVi: "Hay nhầm trợ từ."
+    }))
+  });
+  /** Japanese text that the 18 px rule for lang="ja" does not reach. */
+  function unmarked() {
+    const found: string[] = [];
+    const walker = document.createTreeWalker(host, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const { parentElement, textContent } = walker.currentNode;
+      if (
+        /[\u3041-\u30fa\u4e00-\u9fff]/u.test(textContent!) &&
+        !parentElement!.closest("[lang=ja]")
+      )
+        found.push(textContent!);
+    }
+    return found;
+  }
+  const openAll = async () => {
+    for (const element of host.querySelectorAll<HTMLButtonElement>(
+      '[role="switch"][aria-checked="false"], [data-stage] button[aria-expanded="false"]'
+    ))
+      await act(async () => element.click());
+  };
+
+  it("is marked as Japanese in every stage, answers and notes included", async () => {
+    await open({ lessonContent: rich });
+    for (const name of ["listen", "understand", "speak", "check", "wrap"]) {
+      expect(visibleStages()).toEqual([name]);
+      if (name === "check") await answer("q1");
+      await openAll();
+      expect(host.textContent, name).toContain(QUOTE);
+      expect(unmarked(), name).toEqual([]);
+      if (name !== "wrap") await next();
+    }
+  });
+
+  it("stays plain text in regular lessons", async () => {
+    const { dialogue: _, productionTasks: __, ...regular } = rich as typeof content;
+    await open({
+      lessonContent: { ...regular, vocabulary: content.vocabulary, grammar: content.grammar }
+    });
+    await answer("q1");
+    expect(unmarked().length).toBeGreaterThan(5);
+    expect([...host.querySelectorAll("[lang=ja]")].map((e) => e.textContent)).not.toContain(QUOTE);
   });
 });
 
