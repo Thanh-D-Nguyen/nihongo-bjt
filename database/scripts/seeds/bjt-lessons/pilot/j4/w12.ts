@@ -187,38 +187,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "西倉庫の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở kho Tây từ sáng."
+        exampleJa: "在庫差異は二個です。",
+        exampleVi: "Tồn kho lệch hai món."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "西倉庫からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ kho Tây trả lời tới mấy giờ?"
+        exampleJa: "回答が遅れています。",
+        exampleVi: "Trả lời đang bị trễ."
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "西倉庫の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của kho Tây với phiếu."
+        exampleJa: "数字の照合は終わりましたか。",
+        exampleVi: "Đã đối chiếu số xong chưa?"
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "西倉庫への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới kho Tây."
+        exampleJa: "予約は保留中です。",
+        exampleVi: "Đặt chỗ đang tạm hoãn."
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "西倉庫の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của kho Tây rồi đặt hàng."
+        exampleJa: "確定した数を入力します。",
+        exampleVi: "Tôi nhập số đã chốt."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "西倉庫の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở kho Tây."
+        exampleJa: "次に引き継ぐのは誰ですか。",
+        exampleVi: "Tiếp theo ai nhận bàn giao?"
       }
     },
     grammar: {
@@ -319,38 +319,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "本店の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở cửa hàng chính từ sáng."
+        exampleJa: "在庫差異の原因が分かりました。",
+        exampleVi: "Đã rõ lý do lệch tồn."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "本店からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ cửa hàng chính trả lời tới mấy giờ?"
+        exampleJa: "回答は明日になります。",
+        exampleVi: "Ngày mai mới có trả lời."
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "本店の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của cửa hàng chính với phiếu."
+        exampleJa: "注文番号を照合してください。",
+        exampleVi: "Hãy đối chiếu mã đơn."
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "本店への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới cửa hàng chính."
+        exampleJa: "判断を保留しました。",
+        exampleVi: "Tôi tạm hoãn quyết định."
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "本店の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của cửa hàng chính rồi đặt hàng."
+        exampleJa: "まだ予定は確定していません。",
+        exampleVi: "Lịch vẫn chưa chốt."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "本店の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở cửa hàng chính."
+        exampleJa: "引き継ぐ前にメモを読みます。",
+        exampleVi: "Tôi đọc ghi chú trước khi tiếp quản."
       }
     },
     grammar: {
@@ -446,38 +446,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "駅前店の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở cửa hàng trước ga từ sáng."
+        exampleJa: "本店に在庫差異を報告します。",
+        exampleVi: "Tôi báo lệch tồn cho cửa hàng chính."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "駅前店からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ cửa hàng trước ga trả lời tới mấy giờ?"
+        exampleJa: "メールで回答できますか。",
+        exampleVi: "Trả lời qua thư được không?"
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "駅前店の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của cửa hàng trước ga với phiếu."
+        exampleJa: "二人で照合しました。",
+        exampleVi: "Hai người cùng đối chiếu."
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "駅前店への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới cửa hàng trước ga."
+        exampleJa: "保留の理由を教えてください。",
+        exampleVi: "Xin cho biết lý do tạm hoãn."
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "駅前店の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của cửa hàng trước ga rồi đặt hàng."
+        exampleJa: "納期の確定を待っています。",
+        exampleVi: "Tôi đang chờ chốt hạn giao."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "駅前店の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở cửa hàng trước ga."
+        exampleJa: "午後の班に引き継ぐ予定です。",
+        exampleVi: "Dự kiến bàn giao cho ca chiều."
       }
     },
     grammar: {
@@ -573,38 +573,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "北支店の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở chi nhánh Bắc từ sáng."
+        exampleJa: "在庫差異を表にまとめます。",
+        exampleVi: "Tôi tổng hợp chênh lệch tồn vào bảng."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "北支店からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ chi nhánh Bắc trả lời tới mấy giờ?"
+        exampleJa: "回答の内容を記録します。",
+        exampleVi: "Tôi ghi nội dung trả lời."
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "北支店の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của chi nhánh Bắc với phiếu."
+        exampleJa: "住所も照合しますか。",
+        exampleVi: "Đối chiếu cả địa chỉ à?"
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "北支店への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới chi nhánh Bắc."
+        exampleJa: "保留のまま交代しました。",
+        exampleVi: "Đã đổi ca khi việc vẫn đang chờ."
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "北支店の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của chi nhánh Bắc rồi đặt hàng."
+        exampleJa: "金額が確定しました。",
+        exampleVi: "Đã chốt số tiền."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "北支店の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở chi nhánh Bắc."
+        exampleJa: "先輩の担当を引き継ぐことになりました。",
+        exampleVi: "Tôi được giao tiếp quản phần việc của tiền bối."
       }
     },
     grammar: {
@@ -700,38 +700,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "南支店の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở chi nhánh Nam từ sáng."
+        exampleJa: "今月は在庫差異がありません。",
+        exampleVi: "Tháng này tồn kho không lệch."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "南支店からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ chi nhánh Nam trả lời tới mấy giờ?"
+        exampleJa: "回答期限はいつですか。",
+        exampleVi: "Hạn trả lời khi nào?"
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "南支店の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của chi nhánh Nam với phiếu."
+        exampleJa: "照合に十分かかります。",
+        exampleVi: "Đối chiếu mất mười phút."
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "南支店への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới chi nhánh Nam."
+        exampleJa: "注文を保留にできますか。",
+        exampleVi: "Có thể tạm giữ đơn không?"
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "南支店の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của chi nhánh Nam rồi đặt hàng."
+        exampleJa: "確定後に発送します。",
+        exampleVi: "Chốt xong tôi gửi hàng."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "南支店の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở chi nhánh Nam."
+        exampleJa: "どこまで引き継ぐか相談します。",
+        exampleVi: "Tôi trao đổi phạm vi bàn giao."
       }
     },
     grammar: {
@@ -827,38 +827,38 @@ export const J4_W12: Readonly<Record<string, PilotLesson>> = {
       在庫差異: {
         collocationJa: "在庫差異を調べる",
         collocationVi: "tìm chênh lệch tồn",
-        exampleJa: "大阪支店の在庫差異を朝から調べています。",
-        exampleVi: "Tôi tra chênh lệch tồn ở chi nhánh Osaka từ sáng."
+        exampleJa: "在庫差異が小さくなりました。",
+        exampleVi: "Chênh lệch tồn đã giảm."
       },
       回答: {
         collocationJa: "回答を待つ",
         collocationVi: "chờ trả lời",
-        exampleJa: "大阪支店からの回答を何時まで待ちますか。",
-        exampleVi: "Chờ chi nhánh Osaka trả lời tới mấy giờ?"
+        exampleJa: "先方から回答が来ました。",
+        exampleVi: "Đối tác đã trả lời."
       },
       照合: {
         collocationJa: "伝票と照合する",
         collocationVi: "đối chiếu phiếu",
-        exampleJa: "大阪支店の記録を伝票と照合します。",
-        exampleVi: "Tôi đối chiếu sổ của chi nhánh Osaka với phiếu."
+        exampleJa: "照合の結果は同じでした。",
+        exampleVi: "Kết quả đối chiếu trùng khớp."
       },
       保留: {
         collocationJa: "出荷を保留する",
         collocationVi: "tạm hoãn xuất",
-        exampleJa: "大阪支店への出荷を一時保留しました。",
-        exampleVi: "Tạm hoãn xuất hàng tới chi nhánh Osaka."
+        exampleJa: "保留した件を再確認します。",
+        exampleVi: "Tôi kiểm lại việc tạm hoãn."
       },
       確定: {
         collocationJa: "数量を確定する",
         collocationVi: "chốt số lượng",
-        exampleJa: "大阪支店の数量を確定してから発注します。",
-        exampleVi: "Tôi chốt số lượng của chi nhánh Osaka rồi đặt hàng."
+        exampleJa: "出荷日を今日中に確定します。",
+        exampleVi: "Tôi chốt ngày xuất trong hôm nay."
       },
       引き継ぐ: {
         collocationJa: "仕事を引き継ぐ",
         collocationVi: "tiếp quản việc",
-        exampleJa: "大阪支店の仕事を引き継ぐ人に資料を渡します。",
-        exampleVi: "Tôi giao tài liệu cho người tiếp quản việc ở chi nhánh Osaka."
+        exampleJa: "残りは私が引き継ぐので安心してください。",
+        exampleVi: "Tôi tiếp quản phần còn lại nên cứ yên tâm."
       }
     },
     grammar: {
