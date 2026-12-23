@@ -1,10 +1,11 @@
 import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
-import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
+import type { BjtLevel, ProductionLessonUnit, ValidationIssue } from "../types.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
 const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"];
 const GRAMMAR_FIELDS = ["structureJa", "contrastJa", "contrastVi", "pitfallVi"];
 const PRODUCTION_FIELDS = ["promptJa", "promptVi", "modelJa", "modelVi"];
+const PILOT_SLUG = /^j[1-5]-w01-l01$/u;
 const KANA = /[ぁ-ゖァ-ヺ]/u;
 const JAPANESE = /[ぁ-ゖァ-ヺ\p{Script=Han}]/u;
 // Unicode punctuation also includes spoken symbols such as % and &.
@@ -143,7 +144,8 @@ function spokenNumber(digits: string, counter: string): string {
 
 // Canonical pilot readings must stay independent of both vocabulary and dialogue.
 // Include following kana where they distinguish readings of the same kanji.
-// Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts.
+// Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts,
+// which cannot change a reading given here (levelReadingProblem).
 const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
   方: "かた",
   働: "はたら",
@@ -331,9 +333,42 @@ const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
 
 type ToKana = (script: string) => string;
 
+const KANA_WORD = /^[ぁ-ゖァ-ヺ][ぁ-ゖァ-ヺー]*$/u;
+/** Kanji, or kanji with kana. Nothing else, so a key is safe inside a RegExp. */
+const LEVEL_WORD = /^[ぁ-ゖァ-ヺー\p{Script=Han}]*\p{Script=Han}[ぁ-ゖァ-ヺー\p{Script=Han}]*$/u;
+const HAN_RUN = /\p{Script=Han}+/gu;
+const unvoiced = (kana: string) => kana.normalize("NFD").replace(/[\u3099\u309a]/gu, "");
+/** Whether the word is read inside the longer reading; its first kana may be voiced (株式会社). */
+const readsAs = (reading: string, kana: string) =>
+  [...reading].some(
+    (first, at) =>
+      unvoiced(first) === unvoiced(kana[0]!) && reading.startsWith(kana.slice(1), at + 1)
+  );
+
+/** Why a level may not add this reading, or undefined. */
+function levelReadingProblem(word: string, reading: unknown): string | undefined {
+  if (!LEVEL_WORD.test(word)) return "must be kanji, with kana where it decides the reading";
+  if (typeof reading !== "string" || !KANA_WORD.test(reading)) return "must have a kana value";
+  const spelled = new RegExp(`^${word.replace(HAN_RUN, "[ぁ-ゖァ-ヺー]+")}$`, "u");
+  if (!spelled.test(reading)) return "must keep the kana of the key as written";
+  if (Object.hasOwn(PILOT_COMPOUNDS, word))
+    return PILOT_COMPOUNDS[word] === reading ? undefined : "contradicts the shared reading";
+  // A longer key is matched first and would hide the shared words inside it. One
+  // kanji alone has several readings (行く, 行う), so there the longer key decides.
+  // A true exception (大人数) belongs in the shared readings, where it is reviewed.
+  const hidden = Object.entries(PILOT_COMPOUNDS).find(([shared, kana]) => {
+    const at = word.indexOf(shared);
+    if (shared.length === 1 || at < 0) return false;
+    // 上が is not part of 以上が: with kana, a shared word starts its kanji run.
+    if (KANA.test(shared) && /\p{Script=Han}$/u.test(word.slice(0, at))) return false;
+    return !readsAs(reading, kana);
+  });
+  return hidden && `contradicts the shared reading of ${hidden[0]} (${hidden[1]})`;
+}
+
 // Match mixed forms first (方がいい before 方が), then take each remaining kanji run as a whole.
-function kanaWith(levelReadings: Readonly<Record<string, string>> = {}): ToKana {
-  const readings = new Map(Object.entries({ ...PILOT_COMPOUNDS, ...levelReadings }));
+function kanaWith(levelReadings: ReadonlyArray<[string, string]>): ToKana {
+  const readings = new Map([...Object.entries(PILOT_COMPOUNDS), ...levelReadings]);
   const mixedForms = [...readings.keys()]
     .filter((word) => KANA.test(word))
     .sort((a, b) => b.length - a.length);
@@ -399,6 +434,20 @@ function normalizeSpeakerLabel(value: unknown): string {
   return typeof value === "string" ? value.normalize("NFKC").trim().replace(/\s+/gu, " ") : "";
 }
 
+/**
+ * Whether the hosted clip speaks the text as it stands: CleanLessonText in
+ * apps/api-go/internal/ttsaudio/lesson.go drops directions, a chat stamp and a
+ * leading "話者：" and joins lines, then names the clip after the rest. A turn has
+ * its speaker and reading in other fields, so its text needs none of that, and
+ * the audio manifest can count clips and characters from the text itself.
+ */
+function isClipText(text: unknown): boolean {
+  if (typeof text !== "string") return false;
+  if (text === "" || text !== text.trim() || /[（）【】\n]/u.test(text)) return false;
+  const speaker = /^(?:\d{1,2}:\d{2}[\t\n\f\r ]*)?([^\t\n\f\r ：:。、！？]{1,12})[：:]/u.exec(text);
+  return !speaker || speaker[1] === "件名" || /^\d+$/u.test(speaker[1]!);
+}
+
 function checkDialogue(rows: unknown, toKana: ToKana, error: ReportError) {
   if (!Array.isArray(rows) || rows.length < 8 || rows.length > 12)
     error("PILOT_DIALOGUE_TURNS", "Pilot dialogue must contain 8–12 turns.");
@@ -417,6 +466,11 @@ function checkDialogue(rows: unknown, toKana: ToKana, error: ReportError) {
     const speakerVi = normalizeSpeakerLabel(turn.speakerVi);
     if (!hasWholeReading(japanese, reading, toKana))
       error("PILOT_DIALOGUE_READING", `${where} reading must be the kana of the whole turn.`);
+    if (!isClipText(japanese))
+      error(
+        "PILOT_DIALOGUE_CLIP_TEXT",
+        `${where} must be only what is spoken: no outer spaces, line breaks, （…）, 【…】 or "label：" (write 10時30分, not 10:30, inside a sentence).`
+      );
     if (
       !isJapanese(japanese) ||
       !isVietnamese(vietnamese) ||
@@ -454,7 +508,22 @@ export function validatePilotContent(
   levelReadings = EXPANSION_READINGS
 ): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
+  const shared = kanaWith([]);
   const kana = new Map<string, ToKana>();
+  for (const [level, readings] of Object.entries(levelReadings)) {
+    const usable = Object.entries(readings).filter(([word, reading]) => {
+      const problem = levelReadingProblem(word, reading);
+      if (problem)
+        issues.push({
+          severity: "error",
+          code: "PILOT_LEVEL_READING",
+          message: `${level} reading "${word}" ${problem}.`,
+          level: level as BjtLevel
+        });
+      return !problem;
+    });
+    kana.set(level, kanaWith(usable));
+  }
   for (const unit of units) {
     const error: ReportError = (code, message) =>
       issues.push({
@@ -478,11 +547,8 @@ export function validatePilotContent(
       !hasFields(grammar, GRAMMAR_FIELDS)
     )
       continue;
-    let toKana = kana.get(unit.levelCode);
-    if (!toKana) {
-      toKana = kanaWith(levelReadings[unit.levelCode]);
-      kana.set(unit.levelCode, toKana);
-    }
+    // The pilot lessons are the standard: what a level adds later cannot change their check.
+    const toKana = PILOT_SLUG.test(unit.slug) ? shared : (kana.get(unit.levelCode) ?? shared);
     checkDialogue(dialogue, toKana, error);
     checkRows(vocabulary, "vocabulary", 6, VOCABULARY_FIELDS, "PILOT_VOCABULARY_ENRICHMENT", error);
     checkRows(grammar, "grammar", 2, GRAMMAR_FIELDS, "PILOT_GRAMMAR_ENRICHMENT", error);

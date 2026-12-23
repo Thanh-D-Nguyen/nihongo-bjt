@@ -21,6 +21,20 @@ function changeTurn(changes: Record<string, unknown>, index = 0) {
   return { dialogue: dialogue.map((turn, i) => (i === index ? { ...turn, ...changes } : turn)) };
 }
 
+/** The J5 pilot content as a later lesson of the level, with its first turn changed. */
+const expansion = (changes: Record<string, unknown>) => [
+  { ...pilot, slug: "j5-w01-l02", lessonContent: { ...lesson, ...changeTurn(changes) } }
+];
+
+/** Each issue as its code and what it names: the level key or the turn. */
+const readingIssues = (units: ProductionLessonUnit[], J5: Record<string, string>) =>
+  validatePilotContent(units, { J5 }).map(({ code, message }) => [
+    code,
+    code === "PILOT_LEVEL_READING"
+      ? /^J5 reading "(.*?)"/u.exec(message)?.[1]
+      : message.split(" ")[0]
+  ]);
+
 describe("pilot content validation", () => {
   it.each(["j5", "j4", "j3", "j2", "j1"])(
     "requires enrichment on the designated %s slug",
@@ -78,7 +92,7 @@ describe("pilot content validation", () => {
       japanese: "技術開発部長が来たそうです。",
       reading: "ぎじゅつかいはつぶちょうがきたそうです。"
     };
-    const lessons = [{ ...pilot, lessonContent: { ...lesson, ...changeTurn(turn) } }];
+    const lessons = expansion(turn);
     const readings = { 技術開発部長: "ぎじゅつかいはつぶちょう", 来た: "きた" };
     expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
     expect(validatePilotContent(lessons, { J4: readings }).map(({ code }) => code)).toEqual([
@@ -89,9 +103,118 @@ describe("pilot content validation", () => {
   it("prefers the longer form when a level reading extends a shared one", () => {
     // The shared readings have 大人 and 方; a level may add a form with kana.
     const turn = { japanese: "行く方がいいです。", reading: "いくほうがいいです。" };
-    const lessons = [{ ...pilot, lessonContent: { ...lesson, ...changeTurn(turn) } }];
     const readings = { 行く: "いく", 方が: "かたが", 方がいい: "ほうがいい" };
-    expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
+    expect(validatePilotContent(expansion(turn), { J5: readings })).toEqual([]);
+  });
+
+  it("reports a level reading that replaces a shared one", () => {
+    const wrong = expansion({ japanese: "悪化します。", reading: "あかします。" });
+    expect(readingIssues(wrong, { 悪化: "あか" })).toEqual([
+      ["PILOT_LEVEL_READING", "悪化"],
+      ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+    ]);
+    // The shared reading still decides, and repeating it is no conflict.
+    const right = expansion({ japanese: "悪化します。", reading: "あっかします。" });
+    expect(readingIssues(right, { 悪化: "あか" })).toEqual([["PILOT_LEVEL_READING", "悪化"]]);
+    expect(readingIssues(right, { 悪化: "あっか" })).toEqual([]);
+  });
+
+  it("reports a longer level key that hides a shared reading", () => {
+    const japanese = "新入社員の方ですか。";
+    const wrong = expansion({ japanese, reading: "しゃいんのかたですか。" });
+    expect(readingIssues(wrong, { 新入社員の: "しゃいんの" })).toEqual([
+      ["PILOT_LEVEL_READING", "新入社員の"],
+      ["PILOT_DIALOGUE_READING", "dialogue[0]"]
+    ]);
+    for (const [word, reading] of [
+      ["新入社員教育", "しゃいんきょういく"],
+      ["会議室", "かいきしつ"],
+      ["この大人", "このこども"],
+      ["新しい案", "しんしいあん"]
+    ] as const)
+      expect(readingIssues([pilot], { [word]: reading }), word).toEqual([
+        ["PILOT_LEVEL_READING", word]
+      ]);
+  });
+
+  it("accepts a longer level key that keeps or voices the shared reading", () => {
+    const readings = {
+      新入社員の: "しんにゅうしゃいんの",
+      営業部長: "えいぎょうぶちょう",
+      株式会社: "かぶしきがいしゃ",
+      // One kanji has several readings; the kana after it decides.
+      話す: "はなす",
+      行く: "いく"
+    };
+    expect(readingIssues([pilot], readings)).toEqual([]);
+  });
+
+  it.each([
+    ["ありがとう", "あ"],
+    ["かな(", "かな"],
+    ["新(", "しん"],
+    ["新.", "しん"],
+    ["A社", "えーしゃ"],
+    ["新 案", "しんあん"],
+    ["", "あ"],
+    ["新案", ""],
+    ["新案", "新案"],
+    ["新案", "shin'an"],
+    ["新案", "しん あん"],
+    ["新案", "ー"],
+    // The kana of a key is read as written.
+    ["行く", "いき"],
+    ["お金", "かね"]
+  ])("reports the malformed level reading %j: %j without throwing", (word, reading) => {
+    expect(readingIssues([pilot], { [word]: reading })).toEqual([["PILOT_LEVEL_READING", word]]);
+  });
+
+  it("does not let a kana key shorten a kana turn", () => {
+    const cut = expansion({ japanese: "ありがとうございます。", reading: "あございます。" });
+    expect(readingIssues(cut, { ありがとう: "あ" })).toContainEqual([
+      "PILOT_DIALOGUE_READING",
+      "dialogue[0]"
+    ]);
+  });
+
+  it("checks the pilot lesson with the shared readings only", () => {
+    // Turn 1 is 新入社員の方ですか。, where 方 is かた.
+    const readings = { 方です: "ほうです" };
+    expect(readingIssues([pilot], readings)).toEqual([]);
+    expect(readingIssues(expansion({}), readings)).toEqual([
+      ["PILOT_DIALOGUE_READING", "dialogue[1]"]
+    ]);
+  });
+
+  // `lesson-audio plan` names and prices a clip by CleanLessonText
+  // (apps/api-go/internal/ttsaudio/lesson.go); the manifest uses the text as it is.
+  it("reports a turn text that is not what the clip speaks", () => {
+    for (const japanese of [
+      " おはようございます。",
+      "おはようございます。　",
+      "（はい。）",
+      "はい（笑）。",
+      "【電話】はい。",
+      "はい。\nおはようございます。",
+      "社員：はい。",
+      "社員: はい。",
+      "営業　部：はい。",
+      "10:24 社員：はい。",
+      // Go takes "会議は10" for a speaker and speaks only "30です。".
+      "会議は10:30です。"
+    ])
+      expect(codes(changeTurn({ japanese })), japanese).toContain("PILOT_DIALOGUE_CLIP_TEXT");
+  });
+
+  it("accepts a turn text that the clip speaks unchanged", () => {
+    for (const japanese of [
+      "おはようございます。",
+      "件名：会議です。",
+      "10:30です。",
+      "「はい」、そうです。",
+      "はい。次の会議：明日です。"
+    ])
+      expect(codes(changeTurn({ japanese })), japanese).not.toContain("PILOT_DIALOGUE_CLIP_TEXT");
   });
 
   it("rejects a truncated 新入社員 reading even when the vocabulary agrees", () => {
