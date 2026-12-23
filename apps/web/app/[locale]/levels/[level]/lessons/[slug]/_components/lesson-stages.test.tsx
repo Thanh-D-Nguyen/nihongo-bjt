@@ -5,6 +5,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
+import {
+  grammarTextPreview,
+  sanitizeGrammarHtml
+} from "../../../../../grammar/_components/grammar-rich-text";
+import { hideSentencesInHtml } from "./lesson-content";
 import { LessonDetailClient } from "./lesson-detail-client";
 import vietnamese from "../../../../../../../messages/vi.json";
 import english from "../../../../../../../messages/en.json";
@@ -1185,6 +1190,192 @@ describe("Pilot lesson example practice", () => {
       expect(await read(), name).toEqual(before);
     }
   });
+
+  // Characters without a shape of their own, wherever they stand in the sentence.
+  const unseen = [
+    ["a variation selector", "初&#xFE00;めまして、グエンです。"],
+    ["a joiner", "初めま\u034Fして、グエンです。"],
+    ["a joiner reference", "初めま&#x034F;して、グエンです。"],
+    ["a variation selector in ruby", "<ruby>初&#xE0100;<rt>はじ</rt></ruby>めまして、グエンです。"],
+    ["a voicing mark in the next tag", "初めまして、ク<span>&#x3099;</span>エンです。"],
+    ["a spacing voicing mark", "初めまして、ク゛エンです。"],
+    ["half-width kana", "初めまして、ｸﾞｴﾝです。"],
+    ["a filler that is a letter", "初めまして、&#x3164;グエンです。"],
+    ["a control character", "初めまして、&#x7F;グエンです。"],
+    ["the end of the sentence", "初めまして、グエンです&#xFE00;。&#x034F;"],
+    ["a removed element", "初めまして、<style>i{}</style>グエンです。"],
+    ["words between angle brackets", "&lt; 初めまして、グエンです。 &gt;"]
+  ] as const;
+
+  /** One lesson with a grammar item for each text, their previews and dialogs. */
+  const grammarList = async (texts: readonly string[]) => {
+    await act(async () => root.render(null));
+    window.localStorage.clear();
+    plainUrl();
+    const contents = texts.map((html, i) => ({
+      ...grammarSaying(html)[0]!,
+      content: { ...grammarSaying(html)[0]!.content, id: `g${i}`, pattern: `～型${i}` }
+    }));
+    await open({ contents, lessonContent: withClips });
+    await next();
+    await click("Luyện nghe ví dụ", one("lesson-examples"));
+    return async () => {
+      const read = [];
+      for (const i of texts.keys()) {
+        const item = [...stage("understand")!.querySelectorAll("button")].find(
+          (b) => b.querySelector("span")?.textContent === `～型${i}`
+        )!;
+        await act(async () => item.click());
+        const dialog = detailDialog()!;
+        read.push({
+          preview: item.innerHTML,
+          previewText: item.textContent!,
+          dialog: dialog.innerHTML,
+          dialogText: dialog.textContent!
+        });
+        await click("Đóng", dialog);
+      }
+      return read;
+    };
+  };
+  const expectHidden = (text: string, name: string) => {
+    for (const part of ["初", "はじ", "めま", "して", "ク", "グ", "ｸ", "エン", "ｴﾝ", "です"])
+      expect(text, name).not.toContain(part);
+    for (const part of ["…", "前", "まえ", "後", "あと", "<b> trước."])
+      expect(text, name).toContain(part);
+  };
+
+  it("hidden text hides a sentence that has unseen characters in it", async () => {
+    const read = await grammarList(unseen.map(([, html]) => html));
+    const before = await read();
+    await act(async () => japaneseText().click());
+    for (const [i, { previewText, dialogText }] of (await read()).entries()) {
+      expectHidden(previewText, `${unseen[i]![0]} (preview)`);
+      expectHidden(dialogText, `${unseen[i]![0]} (dialog)`);
+    }
+    await act(async () => japaneseText().click());
+    expect(await read()).toEqual(before);
+  });
+
+  it("hidden text hides a sentence that is only in the furigana", async () => {
+    const read = await grammarList([
+      `<ruby>お早う御座います<rt>${TARGET}</rt></ruby>`,
+      "<ruby>早<rt>おは</rt></ruby>ようございます。"
+    ]);
+    const before = await read();
+    await act(async () => japaneseText().click());
+    const shown = await read();
+    for (const { previewText, dialogText } of shown)
+      for (const text of [previewText, dialogText]) {
+        expect(text).not.toContain("ございます");
+        expect(text).toContain("…");
+      }
+    await act(async () => japaneseText().click());
+    expect(await read()).toEqual(before);
+  });
+
+  // Random ways to write a sentence, with a fixed seed: every run has the same cases.
+  const UNSEEN_CHARACTER = /[\p{Mn}\p{Cf}\p{Variation_Selector}\p{Default_Ignorable_Code_Point}]/u;
+  const unseenCharacters: string[] = [];
+  for (let code = 0; code <= 0x10ffff; code++) {
+    const char = String.fromCodePoint(code);
+    if (UNSEEN_CHARACTER.test(char)) unseenCharacters.push(char);
+  }
+  const variants = (seed: number, count: number, sentences: string[]) => {
+    let state = seed;
+    // mulberry32
+    const below = (n: number) => {
+      state = (state + 0x6d2b79f5) | 0;
+      let t = Math.imul(state ^ (state >>> 15), 1 | state);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return Math.floor((((t ^ (t >>> 14)) >>> 0) / 4294967296) * n);
+    };
+    const pick = <T,>(items: readonly T[]): T => items[below(items.length)]!;
+    const written = (char: string) => {
+      const code = char.codePointAt(0)!;
+      return pick([char, char, `&#${code};`, `&#x${code.toString(16)};`]);
+    };
+    const gap = () =>
+      pick([
+        () => written(pick(unseenCharacters)),
+        () => written(pick(unseenCharacters)),
+        () => written(pick(["\uFE00", "\uFE0F", "\u{E0100}", "\u034F", "\u200B", "\u00AD"])),
+        () => pick([" ", "&nbsp;", "<br>", "<!-- ghi chú -->", "<span></span>"])
+      ])();
+    const letter = (char: string) => {
+      // The voicing mark on its own, in the same text or behind a tag.
+      const [plain, ...marks] = [...char.normalize("NFD")];
+      const text = below(3)
+        ? written(char)
+        : written(plain!) + marks.map((mark) => pick(["", "<i></i>"]) + written(mark)).join("");
+      return pick([
+        () => text,
+        () => text,
+        () => text,
+        () => `<b>${text}</b>`,
+        () => `<ruby>${text}<rt>${written("ふ")}</rt></ruby>`,
+        () => `<ruby>${text}${gap()}<rp>（</rp><rt>ふ${gap()}り</rt><rp>）</rp></ruby>`
+      ])();
+    };
+    return Array.from({ length: count }, () => {
+      const busy = 1 + below(4);
+      const maybeGap = () => (below(6) < busy ? gap() : "");
+      const sentence = pick(sentences);
+      const html = [...sentence].map(
+        (char) => (below(6) < busy ? letter(char) : char) + maybeGap()
+      );
+      return { sentence, html: maybeGap() + html.join("") };
+    });
+  };
+  const SENTENCES = [`${TARGET}。`, "初めまして、グエンです。"];
+  /** What is left for the eye: without spaces and unseen characters. */
+  const visible = (text: string) => text.replace(/[\s\p{Mn}\p{Cf}\p{DI}]/gu, "");
+
+  it("decodes the target too and preserves the other sentence and its ruby", () => {
+    const html = "<p>初めまして、グエンです。<ruby>次<rt>つぎ</rt></ruby>の会議です。</p>";
+    const target = "<ruby>初&#xFE00;<rt>はじ</rt></ruby>めま\u034Fして、ク<i>&#x3099;</i>エンです。";
+    expect(hideSentencesInHtml(html, [target])).toBe(
+      "<p>…<ruby>次<rt>つぎ</rt></ruby>の会議です。</p>"
+    );
+  });
+
+  it("fuzz: hides every way to write a sentence and nothing around it", () => {
+    const cases = variants(20261223, 1000, SENTENCES);
+    expect(new Set(cases.map(({ html }) => html)).size).toBeGreaterThan(980);
+    const failed = [];
+    for (const { sentence, html } of cases) {
+      const page = `<p><ruby>前<rt>まえ</rt></ruby> nói “${html}” <ruby>後<rt>あと</rt></ruby> 次の会議です。</p>`;
+      // The control: a browser shows the sentence, apart from its furigana.
+      const { body } = new DOMParser().parseFromString(page, "text/html");
+      for (const note of body.querySelectorAll("rt, rp")) note.remove();
+      const folded = (text: string) => visible(text.normalize("NFD"));
+      expect(folded(body.textContent!)).toContain(folded(sentence));
+
+      const hidden = hideSentencesInHtml(page, SENTENCES);
+      const dialog = document.createElement("div");
+      dialog.innerHTML = sanitizeGrammarHtml(hidden);
+      for (const text of [grammarTextPreview(hidden), dialog.textContent!])
+        if (visible(text) !== "前まえnói“…”後あと次の会議です。") failed.push({ html, text });
+    }
+    expect(failed).toEqual([]);
+    // Reverse the inputs to exercise the same variants on the target side.
+    for (const { sentence, html } of cases)
+      expect(hideSentencesInHtml(`<p>${sentence}</p>`, [html]), html).toBe("<p>…</p>");
+  }, 60_000);
+
+  it("fuzz: the preview and the dialog hide the sentence and give the same HTML back", async () => {
+    const cases = variants(660, 24, ["初めまして、グエンです。"]);
+    const read = await grammarList(cases.map(({ html }) => html));
+    const before = await read();
+    await act(async () => japaneseText().click());
+    for (const [i, { previewText, dialogText }] of (await read()).entries())
+      for (const text of [previewText, dialogText]) {
+        expect(visible(text), cases[i]!.html).toContain("前まえnói“…”後あと<b>trước.");
+        expectHidden(text, cases[i]!.html);
+      }
+    await act(async () => japaneseText().click());
+    expect(await read()).toEqual(before);
+  }, 60_000);
 
   it("switching the text closes a detail dialog that shows the old state", async () => {
     await openLinked();
