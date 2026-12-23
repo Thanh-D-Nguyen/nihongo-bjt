@@ -1,11 +1,718 @@
 import type { PilotLesson } from "../index.js";
-
-// J4 week 1, by slug. Replace each comment with its lesson. j4-w01-l01 is the pilot lesson, in ../j4.ts.
+import { turn, type PilotSpeaker } from "../turn.js";
+const junior: PilotSpeaker = { speakerJa: "若手社員", speakerVi: "Nhân viên trẻ", voice: "male" };
+const chief: PilotSpeaker = { speakerJa: "主任", speakerVi: "Trưởng nhóm", voice: "female" };
 export const J4_W01: Readonly<Record<string, PilotLesson>> = {
-  // j4-w01-l02
-  // j4-w01-l03
-  // j4-w01-l04
-  // j4-w01-l05
-  // j4-w01-review
-  // j4-w01-checkpoint
+  "j4-w01-l02": {
+    dialogue: [
+      turn(
+        chief,
+        "ホアンさん、受付をお願いできますか。",
+        "ホアンさん、うけつけをおねがいできますか。",
+        "Hoàng trực lễ tân được không?"
+      ),
+      turn(
+        junior,
+        "はい、店で接客をしたことがあります。",
+        "はい、みせでせっきゃくをしたことがあります。",
+        "Dạ, em từng tiếp khách ở cửa hàng."
+      ),
+      turn(chief, "どんな店ですか。", "どんなみせですか。", "Cửa hàng gì thế?"),
+      turn(junior, "靴の店です。", "くつのみせです。", "Cửa hàng giày ạ."),
+      turn(
+        chief,
+        "お客様の案内もしましたか。",
+        "おきゃくさまのあんないもしましたか。",
+        "Em có dẫn khách không?"
+      ),
+      turn(
+        junior,
+        "はい、席までご案内しました。",
+        "はい、せきまでごあんないしました。",
+        "Dạ, em dẫn khách đến ghế."
+      ),
+      turn(
+        chief,
+        "では、今日も席までお願いします。",
+        "では、きょうもせきまでおねがいします。",
+        "Vậy hôm nay cũng dẫn khách đến chỗ nhé."
+      ),
+      turn(junior, "この席でいいですか。", "このせきでいいですか。", "Ghế này được không chị?"),
+      turn(chief, "ええ、窓のそばです。", "ええ、まどのそばです。", "Ừ, bên cửa sổ."),
+      turn(
+        junior,
+        "では、ここでお待ちします。",
+        "では、ここでおまちします。",
+        "Vậy em đợi ở đây ạ."
+      )
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "配属先は受付です。",
+        exampleVi: "Nơi tôi về là quầy lễ tân."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "受付で接客の経験を生かします。",
+        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở quầy lễ tân."
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "受付の担当を二人決めます。",
+        exampleVi: "Chọn hai người phụ trách quầy lễ tân."
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "受付の業務を朝から学びます。",
+        exampleVi: "Tôi học việc ở quầy lễ tân từ sáng."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "受付では誰に指導をお願いできますか。",
+        exampleVi: "Ở quầy lễ tân tôi có thể nhờ ai hướng dẫn?"
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "受付の環境に慣れるまで先輩と組みます。",
+        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở quầy lễ tân."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "ホテルの面接で受付の経験を伝えてください。",
+        promptVi: "Phỏng vấn ở khách sạn, kể kinh nghiệm lễ tân.",
+        modelJa: "旅館で受付をしたことがあります。",
+        modelVi: "Tôi từng trực lễ tân ở nhà trọ Nhật."
+      },
+      {
+        promptJa: "展示会で外国のお客様を案内した経験を話してください。",
+        promptVi: "Kể lần dẫn khách nước ngoài ở triển lãm.",
+        modelJa: "展示会で外国のお客様をご案内したことがあります。",
+        modelVi: "Tôi từng dẫn khách nước ngoài ở triển lãm."
+      }
+    ]
+  },
+  "j4-w01-l03": {
+    dialogue: [
+      turn(
+        junior,
+        "主任、朝の当番は何をしますか。",
+        "しゅにん、あさのとうばんはなにをしますか。",
+        "Chị ơi, ca sáng làm gì ạ?"
+      ),
+      turn(
+        chief,
+        "まず、受付のメモを見ます。",
+        "まず、うけつけのメモをみます。",
+        "Trước hết xem ghi chú lễ tân."
+      ),
+      turn(junior, "それから電話をしますか。", "それからでんわをしますか。", "Rồi gọi điện ạ?"),
+      turn(
+        chief,
+        "いいえ、名前を一覧にします。",
+        "いいえ、なまえをいちらんにします。",
+        "Không, lập danh sách tên."
+      ),
+      turn(
+        junior,
+        "では、私がこの業務を担当します。",
+        "では、わたしがこのぎょうむをたんとうします。",
+        "Vậy em phụ trách việc này."
+      ),
+      turn(chief, "電話は私がしますね。", "でんわはわたしがしますね。", "Chị sẽ gọi điện nhé."),
+      turn(
+        junior,
+        "一覧はいつまでですか。",
+        "いちらんはいつまでですか。",
+        "Khi nào cần danh sách ạ?"
+      ),
+      turn(chief, "昼までにお願いします。", "ひるまでにおねがいします。", "Trước trưa nhé."),
+      turn(
+        junior,
+        "できたら主任に見せます。",
+        "できたらしゅにんにみせます。",
+        "Xong em đưa chị xem."
+      ),
+      turn(
+        chief,
+        "はい、一緒に確認しましょう。",
+        "はい、いっしょにかくにんしましょう。",
+        "Ừ, cùng kiểm tra nhé."
+      )
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "配属は来月です。",
+        exampleVi: "Tháng sau tôi nhận nhiệm sở."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "経験がなくても応募できます。",
+        exampleVi: "Chưa có kinh nghiệm vẫn ứng tuyển được."
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "レジの担当は誰ですか。",
+        exampleVi: "Ai phụ trách quầy tính tiền?"
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "開店前の業務を教えてください。",
+        exampleVi: "Hãy chỉ tôi việc trước giờ mở cửa."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "店長の指導で商品を並べました。",
+        exampleVi: "Tôi bày hàng theo hướng dẫn của quản lý."
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "レジに慣れるには練習が必要です。",
+        exampleVi: "Muốn quen máy tính tiền cần luyện tập."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "倉庫で検品を引き受けてください。",
+        promptVi: "Nhận kiểm hàng ở kho.",
+        modelJa: "私が検品を担当します。",
+        modelVi: "Tôi phụ trách kiểm hàng."
+      },
+      {
+        promptJa: "研修で出席を取る役を申し出てください。",
+        promptVi: "Nhận điểm danh ở buổi tập huấn.",
+        modelJa: "出席の確認は私が担当します。",
+        modelVi: "Tôi phụ trách điểm danh."
+      }
+    ]
+  },
+  "j4-w01-l04": {
+    dialogue: [
+      turn(
+        junior,
+        "この名前はどう読みますか。",
+        "このなまえはどうよみますか。",
+        "Tên này đọc sao ạ?"
+      ),
+      turn(
+        chief,
+        "さとうです。私と同じです。",
+        "さとうです。わたしとおなじです。",
+        "Sato, giống chị."
+      ),
+      turn(junior, "こちらもさとうですか。", "こちらもさとうですか。", "Bên này cũng là Sato ạ?"),
+      turn(chief, "こちらはさどうさんです。", "こちらはさどうさんです。", "Đây là anh Sado."),
+      turn(junior, "よく似ていますね。", "よくにていますね。", "Giống nhau quá nhỉ."),
+      turn(
+        chief,
+        "ええ、迷うときは聞いてください。",
+        "ええ、まようときはきいてください。",
+        "Ừ, phân vân thì cứ hỏi."
+      ),
+      turn(
+        junior,
+        "はい、わからないときは伺います。",
+        "はい、わからないときはうかがいます。",
+        "Dạ, chưa rõ em sẽ hỏi chị."
+      ),
+      turn(
+        chief,
+        "読み方も書きましょうか。",
+        "よみかたもかきましょうか。",
+        "Chị ghi cả cách đọc nhé?"
+      ),
+      turn(
+        junior,
+        "はい、名前の上にお願いします。",
+        "はい、なまえのうえにおねがいします。",
+        "Dạ, ngay trên tên giúp em."
+      ),
+      turn(chief, "では、ここに書きますね。", "では、ここにかきますね。", "Chị ghi vào đây nhé.")
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "配属の通知が届きました。",
+        exampleVi: "Tôi nhận được thông báo phân công."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "電話に出た経験はありますか。",
+        exampleVi: "Anh từng nghe điện thoại công việc chưa?"
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "郵便物は二人で担当します。",
+        exampleVi: "Hai người cùng phụ trách thư từ."
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "業務中は携帯を机に置きます。",
+        exampleVi: "Trong giờ làm tôi để điện thoại trên bàn."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "明日は新人の指導があります。",
+        exampleVi: "Mai có buổi hướng dẫn nhân viên mới."
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "電話に慣れるまでメモを見ます。",
+        exampleVi: "Tôi xem ghi chú đến khi quen nghe máy."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "機械の操作で迷ったらどうするか先輩に伝えてください。",
+        promptVi: "Nói với đàn anh khi lúng túng dùng máy bạn sẽ làm gì.",
+        modelJa: "操作がわからないときは先輩に伺います。",
+        modelVi: "Chưa rõ thao tác em sẽ hỏi anh."
+      },
+      {
+        promptJa: "値段が読めないときの対応を店長に伝えてください。",
+        promptVi: "Nói với quản lý cách xử lý khi không đọc được giá.",
+        modelJa: "値段が読めないときは店長に伺います。",
+        modelVi: "Không đọc được giá em sẽ hỏi quản lý."
+      }
+    ]
+  },
+  "j4-w01-l05": {
+    dialogue: [
+      turn(chief, "もう昼休みですよ。", "もうひるやすみですよ。", "Đến giờ nghỉ trưa rồi đấy."),
+      turn(
+        junior,
+        "あと少しだけ練習してもいいですか。",
+        "あとすこしだけれんしゅうしてもいいですか。",
+        "Cho em tập thêm chút nhé?"
+      ),
+      turn(chief, "電話の練習ですか。", "でんわのれんしゅうですか。", "Tập nghe điện thoại à?"),
+      turn(
+        junior,
+        "はい。早く仕事に慣れたいです。",
+        "はい。はやくしごとになれたいです。",
+        "Dạ. Em muốn sớm quen việc."
+      ),
+      turn(chief, "どこが難しいですか。", "どこがむずかしいですか。", "Chỗ nào khó em?"),
+      turn(
+        junior,
+        "会社の名前がよく聞こえません。",
+        "かいしゃのなまえがよくきこえません。",
+        "Em nghe không rõ tên công ty."
+      ),
+      turn(
+        chief,
+        "もう一度お願いします、と言ってみてください。",
+        "もういちどおねがいします、といってみてください。",
+        "Thử nói xin nhắc lại xem."
+      ),
+      turn(
+        junior,
+        "もう一度お願いします。",
+        "もういちどおねがいします。",
+        "Xin nhắc lại giúp tôi."
+      ),
+      turn(
+        chief,
+        "いいですね。続きは昼休みのあとにしましょう。",
+        "いいですね。つづきはひるやすみのあとにしましょう。",
+        "Tốt rồi. Nghỉ xong tập tiếp nhé."
+      ),
+      turn(
+        junior,
+        "はい、あとでまたお願いします。",
+        "はい、あとでまたおねがいします。",
+        "Dạ, lát nữa nhờ chị tiếp ạ."
+      )
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "妹も同じ支社に配属されました。",
+        exampleVi: "Em gái tôi cũng được phân về cùng chi nhánh."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "接客の経験が役に立ちました。",
+        exampleVi: "Kinh nghiệm tiếp khách đã giúp ích."
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "担当が変わったら教えてください。",
+        exampleVi: "Đổi người phụ trách thì báo tôi nhé."
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "午後の業務は三時に終わります。",
+        exampleVi: "Việc buổi chiều kết thúc lúc ba giờ."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "発音の指導を受けています。",
+        exampleVi: "Tôi đang được hướng dẫn phát âm."
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "敬語に慣れるのに時間がかかります。",
+        exampleVi: "Cần thời gian để quen kính ngữ."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "工場の初日に目標を伝えてください。",
+        promptVi: "Nêu mục tiêu ngày đầu ở xưởng.",
+        modelJa: "早く機械の操作に慣れたいです。",
+        modelVi: "Em muốn sớm quen vận hành máy."
+      },
+      {
+        promptJa: "夜勤を始めます。希望を話してください。",
+        promptVi: "Nói mong muốn khi bắt đầu ca đêm.",
+        modelJa: "早く夜の仕事に慣れたいです。",
+        modelVi: "Em muốn sớm quen việc ban đêm."
+      }
+    ]
+  },
+  "j4-w01-review": {
+    dialogue: [
+      turn(
+        junior,
+        "主任、あいさつの練習をお願いします。",
+        "しゅにん、あいさつのれんしゅうをおねがいします。",
+        "Chị tập chào hỏi với em nhé."
+      ),
+      turn(
+        chief,
+        "では、みんなの前だと思ってどうぞ。",
+        "では、みんなのまえだとおもってどうぞ。",
+        "Coi như đang trước cả nhóm nhé."
+      ),
+      turn(
+        junior,
+        "営業部に配属されたホアンです。",
+        "えいぎょうぶにはいぞくされたホアンです。",
+        "Tôi là Hoàng, mới về phòng kinh doanh."
+      ),
+      turn(
+        chief,
+        "経験も少し話してください。",
+        "けいけんもすこしはなしてください。",
+        "Kể thêm chút kinh nghiệm đi."
+      ),
+      turn(
+        junior,
+        "店でお客様を案内したことがあります。",
+        "みせでおきゃくさまをあんないしたことがあります。",
+        "Tôi từng dẫn khách ở cửa hàng."
+      ),
+      turn(
+        chief,
+        "ここでの役割はどうですか。",
+        "ここでのやくわりはどうですか。",
+        "Còn vai trò ở đây?"
+      ),
+      turn(
+        junior,
+        "朝の受付を担当します。",
+        "あさのうけつけをたんとうします。",
+        "Tôi phụ trách lễ tân buổi sáng."
+      ),
+      turn(chief, "最後に、一言どうぞ。", "さいごに、ひとことどうぞ。", "Nói một câu kết nhé."),
+      turn(
+        junior,
+        "早く慣れたいので、迷ったらすぐ伺います。",
+        "はやくなれたいので、まよったらすぐうかがいます。",
+        "Tôi muốn sớm quen nên sẽ hỏi ngay khi phân vân."
+      ),
+      turn(
+        chief,
+        "ええ、それなら安心です。",
+        "ええ、それならあんしんです。",
+        "Ừ, vậy thì yên tâm rồi."
+      )
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "配属初日に名刺をもらいました。",
+        exampleVi: "Ngày đầu nhận việc tôi được phát danh thiếp."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "海外での経験を話してください。",
+        exampleVi: "Hãy kể trải nghiệm ở nước ngoài."
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "輸出の担当者に聞きましょう。",
+        exampleVi: "Cùng hỏi người phụ trách xuất khẩu nhé."
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "出張中の業務を引き継ぎます。",
+        exampleVi: "Tôi nhận bàn giao việc trong thời gian anh đi công tác."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "説明の仕方をご指導ください。",
+        exampleVi: "Xin chỉ tôi cách giải thích."
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "新しい席に慣れると仕事が楽になります。",
+        exampleVi: "Quen chỗ ngồi mới thì làm việc dễ hơn."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "経理部で前職と新しい担当を紹介してください。",
+        promptVi: "Giới thiệu việc cũ và mới ở phòng kế toán.",
+        modelJa: "前は販売をしていました。今度は経費を担当します。",
+        modelVi: "Trước tôi bán hàng, nay phụ trách chi phí."
+      },
+      {
+        promptJa: "異動先で希望と質問の仕方を伝えてください。",
+        promptVi: "Nêu mong muốn và cách hỏi ở nơi mới.",
+        modelJa: "早く職場に慣れたいです。不明な点は先輩に伺います。",
+        modelVi: "Tôi muốn sớm quen nơi mới. Chưa rõ tôi sẽ hỏi tiền bối."
+      }
+    ]
+  },
+  "j4-w01-checkpoint": {
+    dialogue: [
+      turn(
+        chief,
+        "明日、山田商事の方が来ます。",
+        "あした、やまだしょうじのかたがきます。",
+        "Mai bên Yamada đến."
+      ),
+      turn(
+        junior,
+        "私もごあいさつしていいですか。",
+        "わたしもごあいさつしていいですか。",
+        "Em chào khách được không?"
+      ),
+      turn(
+        chief,
+        "はい、どう名乗りますか。",
+        "はい、どうなのりますか。",
+        "Được, em sẽ xưng tên thế nào?"
+      ),
+      turn(
+        junior,
+        "今月、営業部に配属されました。ホアンです。",
+        "こんげつ、えいぎょうぶにはいぞくされました。ホアンです。",
+        "Tôi là Hoàng, tháng này được phân về phòng kinh doanh."
+      ),
+      turn(
+        chief,
+        "いいですね。お茶を出したことはありますか。",
+        "いいですね。おちゃをだしたことはありますか。",
+        "Tốt. Em từng mời trà chưa?"
+      ),
+      turn(
+        junior,
+        "はい、前の会社でよく出しました。",
+        "はい、まえのかいしゃでよくだしました。",
+        "Dạ, ở công ty cũ em hay mời trà."
+      ),
+      turn(
+        chief,
+        "では、お茶もお願いします。",
+        "では、おちゃもおねがいします。",
+        "Vậy nhờ em cả trà nhé."
+      ),
+      turn(
+        junior,
+        "はい、私がお茶を担当します。カップはどれですか。",
+        "はい、わたしがおちゃをたんとうします。カップはどれですか。",
+        "Dạ, em lo trà. Dùng tách nào ạ?"
+      ),
+      turn(chief, "この白いカップです。", "このしろいカップです。", "Tách trắng này."),
+      turn(
+        junior,
+        "ありがとうございます。早くここのやり方に慣れたいです。",
+        "ありがとうございます。はやくここのやりかたになれたいです。",
+        "Cảm ơn chị. Em muốn sớm quen cách làm ở đây."
+      )
+    ],
+    vocabulary: {
+      配属: {
+        collocationJa: "配属先",
+        collocationVi: "nơi nhận việc",
+        exampleJa: "配属先に挨拶に行きます。",
+        exampleVi: "Tôi tới chào bộ phận mới."
+      },
+      経験: {
+        collocationJa: "経験を生かす",
+        collocationVi: "vận dụng kinh nghiệm",
+        exampleJa: "失敗も大切な経験です。",
+        exampleVi: "Thất bại cũng là kinh nghiệm quý."
+      },
+      担当: {
+        collocationJa: "担当を決める",
+        collocationVi: "phân công",
+        exampleJa: "今回の企画は私の担当です。",
+        exampleVi: "Lần này tôi phụ trách kế hoạch."
+      },
+      業務: {
+        collocationJa: "業務を学ぶ",
+        collocationVi: "học việc",
+        exampleJa: "案内も業務の一つです。",
+        exampleVi: "Hướng dẫn khách cũng là một nhiệm vụ."
+      },
+      指導: {
+        collocationJa: "指導をお願いする",
+        collocationVi: "nhờ hướng dẫn",
+        exampleJa: "指導の時間を決めませんか。",
+        exampleVi: "Chốt giờ hướng dẫn nhé?"
+      },
+      慣れる: {
+        collocationJa: "環境に慣れる",
+        collocationVi: "quen môi trường",
+        exampleJa: "朝の準備に慣れると十分でできます。",
+        exampleVi: "Quen rồi thì chuẩn bị buổi sáng chỉ mất mười phút."
+      }
+    },
+    grammar: {
+      "～たことがあります": {
+        structureJa:
+          "動詞た形＋ことがあります。過去の経験を一つ取り上げます。時を限定して報告するなら「昨日、受付に立ちました」。経験を聞くなら「受付に立ったことがありますか」。",
+        contrastJa: "案内したことがあります。／案内することがあります。",
+        contrastVi: "Đã từng dẫn khách và đôi khi dẫn khách.",
+        pitfallVi: "Kể kinh nghiệm dùng した, tránh する。"
+      },
+      "～ことになりました": {
+        structureJa:
+          "動詞辞書形＋ことになりました。決まった役割を伝えます。否定は「今月は受付に立たないことになりました」のように、動詞をない形にします。",
+        contrastJa: "受付に立つことになりました。／受付に立つことにしました。",
+        contrastVi: "Được phân công và tự quyết định.",
+        pitfallVi: "Tránh にしました khi cấp trên phân công."
+      }
+    },
+    productionTasks: [
+      {
+        promptJa: "支店に配属されました。経験を一つ添えて挨拶してください。",
+        promptVi: "Chào chi nhánh mới, nêu một kinh nghiệm.",
+        modelJa: "こちらに配属されたリンです。通訳をしたことがあります。",
+        modelVi: "Tôi là Linh mới về đây, từng làm phiên dịch."
+      },
+      {
+        promptJa: "初めての発送です。担当と相談相手を伝えてください。",
+        promptVi: "Lần đầu gửi hàng, nêu việc nhận và người sẽ hỏi.",
+        modelJa: "梱包を担当します。迷ったら主任に伺います。",
+        modelVi: "Em phụ trách đóng gói, phân vân sẽ hỏi trưởng nhóm."
+      }
+    ]
+  }
 };

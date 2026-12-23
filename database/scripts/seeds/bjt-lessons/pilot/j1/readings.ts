@@ -9,7 +9,6 @@ export const J1_READINGS: Readonly<Record<string, string>> = {
   伸: "の",
   使: "つか",
   助: "たす",
-  古: "ふる",
   右: "みぎ",
   困: "こま",
   困難: "こんなん",

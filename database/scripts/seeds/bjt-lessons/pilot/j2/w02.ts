@@ -952,7 +952,7 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng bộ phận",
         voice: "female",
         japanese: "ええ、金曜日しか来られないそうです。",
-        reading: "ええ、きんようびしかきられないそうです。",
+        reading: "ええ、きんようびしかこられないそうです。",
         vietnamese: "Chỉ đến thứ sáu."
       },
       {

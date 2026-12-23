@@ -1,0 +1,162 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-674",
+  "title": "J4 lessons: target phrases as written and readings reconciled with the shared table",
+  "start_head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "dc300422d9ccac1eae29fde42f2257c8e48df426",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "9e486856b635c28554f39e72fdc2422d19a83200",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "279e9460baef8e76d0cec5835423a5005a192a68",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "67f9b0133979b7e38c97eb18e87bd9659f13dca7",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "aa5c49734f0fb752122b10cf55c65fd632ae30d8"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 59 J4 target phrases after the pilot stand verbatim in a turn of their lesson"
+      },
+      {
+        "id": "AC2",
+        "text": "Every J4 dialogue reading equals the kana of its script under the shared table that J1, J3 and J5 also use"
+      }
+    ],
+    "expected_behavior": "59 of 59 stand verbatim and the validator reports 0 errors",
+    "observed_behavior": "39 of 59 target phrases stood partly in kana; with the J5/J1/J3 table 46 J4 keys and 32 turns failed the validator",
+    "rollback_plan": "Seed source only, nothing is seeded by this change: git revert the WEB-674 commit; lessons already in a database are restored by running the seed of the previous commit."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "test": "J4 lessons > says every target phrase as the curriculum writes it",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T16:37:48.308Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T16:37:48.558Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T16:37:48.805Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:38:08.807Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T16:38:26.049Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:38:41.229Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T16:38:08.116Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j4-w01-l02: 接客をしたことがあります。', …(38) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it": "to deeply equal"
+      },
+      "fingerprint": "5362f19b67b5a797795679f83f58e0d241a5e89dd7f47d71b5c19485dac2e2cc"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T16:38:25.416Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5362f19b67b5a797795679f83f58e0d241a5e89dd7f47d71b5c19485dac2e2cc"
+    }
+  ],
+  "closed": null,
+  "claimed": [
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts"
+  ]
+}

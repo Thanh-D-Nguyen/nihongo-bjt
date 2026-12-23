@@ -705,7 +705,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Đại diện khách hàng",
         voice: "female",
         japanese: "具体的に何と比べますか。",
-        reading: "ぐたいてきになんとくらべますか。",
+        reading: "ぐたいてきになにとくらべますか。",
         vietnamese: "So với gì?"
       },
       {

@@ -64,7 +64,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         speakerVi: "Trưởng dự án",
         voice: "male",
         japanese: "資料の整理から本人が行っています。",
-        reading: "しりょうのせいりからほんにんがいっています。",
+        reading: "しりょうのせいりからほんにんがおこなっています。",
         vietnamese: "Tự sắp tài liệu."
       },
       {
