@@ -71,7 +71,7 @@ describe("pilot Vietnamese ratio", () => {
   });
 
   it("every lesson of the written J5 weeks is enriched with a ten-turn dialogue", () => {
-    const J5_WEEKS_WRITTEN = 7;
+    const J5_WEEKS_WRITTEN = 8;
     const written = ALL_BJT_LESSON_UNITS.filter(
       (unit) => unit.levelCode === "J5" && unit.weekNumber <= J5_WEEKS_WRITTEN
     );
