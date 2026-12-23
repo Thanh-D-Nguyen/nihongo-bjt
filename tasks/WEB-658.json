@@ -125,7 +125,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -181,6 +181,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T14:33:25.034Z",
       "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:44.003Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:07.607Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
     },
     {
       "state": "CLASSIFIED",
@@ -389,9 +399,56 @@
         }
       ],
       "fingerprint": "8055d314df39fcc52173fc483e1b015c67428c3d73455f7387bbd0a3c87126ec"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T16:25:43.685Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 51379728188,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188",
+      "run_status": "in_progress",
+      "run_conclusion": null,
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 158746015307,
+      "job_head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-23T16:23:23Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188/job/158746015307",
+      "commit": "709811980929907091de7f98a5df9e8af04240d7",
+      "observation_sha256": "40ccfef92e5a7b92cbd9fcb97bce2ecb44fda11bcbbe049052264e6ecf8d9074",
+      "fingerprint": "8055d314df39fcc52173fc483e1b015c67428c3d73455f7387bbd0a3c87126ec"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T16:26:07.593Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "8055d314df39fcc52173fc483e1b015c67428c3d73455f7387bbd0a3c87126ec",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "a1b82ea39ad37f35f78ff9f186bcbc419b109cb7",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "894b394718aa7db5b6fa82655e73bc599442d018",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "7fbee0700bb77cf28c7a7dd082ed508e94d9dc82",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "51c6a73c106476d579095faa1132f402d7996f59",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "7117ea63a025cb21a32d8fc2b02b63dd9935eb90"
+    }
+  },
   "claimed": [],
   "disowned": [
     {

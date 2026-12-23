@@ -29,8 +29,10 @@ function printed(...args: string[]) {
     { encoding: "utf8", maxBuffer: 32 * 1024 * 1024 }
   );
   expect(error).toBeUndefined();
+  expect(stdout, "Expected manifest JSON with total.uniqueTurns").not.toBe("");
+  const json: unknown = JSON.parse(stdout);
   expect(status, stderr).toBe(0);
-  return { bytes: Buffer.byteLength(stdout), json: JSON.parse(stdout) as unknown };
+  return { bytes: Buffer.byteLength(stdout), json };
 }
 
 const script = new URL("./audio-manifest.ts", import.meta.url);

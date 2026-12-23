@@ -145,7 +145,7 @@
       "runner": "vitest",
       "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
       "test": "pilot content validation > checks the pilot lesson with the shared readings only",
-      "expect": "to deeply equal []"
+      "expect": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING'"
     },
     {
       "runner": "vitest",
@@ -157,7 +157,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -213,6 +213,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T14:33:12.771Z",
       "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:36.293Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:06.657Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
     },
     {
       "state": "VALID_RED",
@@ -552,6 +562,20 @@
     },
     {
       "seq": 9,
+      "at": "2026-12-23T16:25:35.930Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
+    },
+    {
+      "seq": 10,
       "at": "2026-12-23T17:00:58.474Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
       "kind": "green",
@@ -587,9 +611,126 @@
         }
       ],
       "fingerprint": "3558bdb1b6f99570b3bcb7c81081202e3a0d36e662e4b6df60b642cc81115e8e"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T17:09:34.543Z",
+      "head": "e8c10ad56d8ea6335e1176f485912c92fbb784cd",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "FAIL",
+          "excerpt": "expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deep equally contain [ 'PILOT_DIALOGUE_READING', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING', …(1) ] ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "FAIL",
+          "excerpt": "おはようございます。: expected [ Array(18) ] to include 'PILOT_DIALOGUE_CLIP_TEXT'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn": "to deep equally contain",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING'",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks": "PILOT_DIALOGUE_CLIP_TEXT"
+      },
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-23T17:24:09.540Z",
+      "head": "60203e988579cb7511bf176d87a3e5e22d1ee2cc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T16:26:06.643Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9",
+      "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "73b00c32672d4e901be10a8d35a9820e4b5ae2f8",
+      "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+      "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+      "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "4cf08500030c042a3319ac7005d0ff7b3c5ea578",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+    }
+  },
   "claimed": [],
   "disowned": [
     {

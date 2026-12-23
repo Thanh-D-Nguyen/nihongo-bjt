@@ -189,6 +189,16 @@
       "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
     },
     {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:37.380Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:09.415Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
       "state": "VALID_RED",
       "at": "2026-12-23T16:59:42.638Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
@@ -351,6 +361,20 @@
     },
     {
       "seq": 5,
+      "at": "2026-12-23T16:25:37.159Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "4114ef604b667093749b24ff23a0688a1adbfbccba00876205fbb3c905b1b2ee"
+    },
+    {
+      "seq": 6,
       "at": "2026-12-23T17:02:15.756Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
       "kind": "green",
