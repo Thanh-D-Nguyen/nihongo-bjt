@@ -253,6 +253,7 @@ export function LessonDetailClient({
           const data: LessonData & { isCompleted: boolean; canSaveProgress: boolean } =
             await res.json();
           setLesson(data);
+          savedCompleted.current = data.isCompleted;
           setIsCompleted(data.isCompleted);
           setCanSaveProgress(data.canSaveProgress);
         } else setError(true);
@@ -273,45 +274,49 @@ export function LessonDetailClient({
     });
   }, []);
 
+  // Every save, by button or by quiz, waits for the one before it. So the server
+  // gets them in the learner's order and an old answer cannot undo a newer choice.
+  const lastSave = useRef<Promise<boolean | null>>(Promise.resolve(null));
+  const savedCompleted = useRef(false);
   /** Resolves to the saved state, or null when saving failed. */
-  const handleToggleComplete = useCallback(async (): Promise<boolean | null> => {
-    setSavingProgress(true);
-    setProgressError(false);
-    try {
-      const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ completed: !isCompleted })
-      });
-      if (!res.ok) throw new Error("lesson progress update failed");
-      const data: { isCompleted: boolean } = await res.json();
-      setIsCompleted(data.isCompleted);
-      return data.isCompleted;
-    } catch {
-      setProgressError(true);
-      return null;
-    } finally {
-      setSavingProgress(false);
-    }
-  }, [isCompleted, slug]);
+  const saveCompleted = useCallback(
+    (completed: boolean): Promise<boolean | null> => {
+      const put = async () => {
+        setProgressError(false);
+        try {
+          if (savedCompleted.current === completed) return completed;
+          const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ completed })
+          });
+          if (!res.ok) throw new Error("lesson progress update failed");
+          const data: { isCompleted: boolean } = await res.json();
+          savedCompleted.current = data.isCompleted;
+          setIsCompleted(data.isCompleted);
+          return data.isCompleted;
+        } catch {
+          setProgressError(true);
+          return null;
+        } finally {
+          if (lastSave.current === save) setSavingProgress(false);
+        }
+      };
+      setSavingProgress(true);
+      const save = lastSave.current.then(put);
+      lastSave.current = save;
+      return save;
+    },
+    [slug]
+  );
+  const handleToggleComplete = () => saveCompleted(!isCompleted);
 
   // Finishing every practice question counts as finishing the lesson, so the
   // level page shows it as learned without a separate tap.
-  const handleAllActivitiesChecked = useCallback(async () => {
-    if (!canSaveProgress || isCompleted) return;
-    try {
-      const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ completed: true })
-      });
-      if (!res.ok) return;
-      const data: { isCompleted: boolean } = await res.json();
-      setIsCompleted(data.isCompleted);
-    } catch {
-      // The learner can still mark the lesson done with the button.
-    }
-  }, [canSaveProgress, isCompleted, slug]);
+  const handleAllActivitiesChecked = useCallback(
+    async () => canSaveProgress && saveCompleted(true),
+    [canSaveProgress, saveCompleted]
+  );
 
   if (loading) {
     return (
@@ -808,7 +813,7 @@ function RichLessonSections({
   levelCode: string;
   content: ProductionLessonContent;
   labels: Labels;
-  onAllActivitiesChecked?: () => void;
+  onAllActivitiesChecked?: () => Promise<boolean | null>;
 }) {
   const { onChecked: handleActivityChecked } = useActivityResults(
     content.activities,

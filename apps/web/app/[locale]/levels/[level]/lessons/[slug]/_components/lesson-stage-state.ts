@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-// WEB-651: where the learner is in a pilot lesson. Kept per learner and lesson
-// on this device; the server only knows whether the whole lesson is completed.
+// WEB-651: where the learner is in a pilot lesson. Kept per known learner and
+// lesson on this device; the server only knows whether the whole lesson is completed.
 
 export const STAGES = ["listen", "understand", "speak", "check", "wrap"] as const;
 export type Stage = (typeof STAGES)[number];
@@ -23,10 +23,10 @@ const isStage = (value: unknown): value is Stage => STAGES.includes(value as Sta
 const stageList = (value: unknown) => (Array.isArray(value) ? value.filter(isStage) : []);
 const add = (list: Stage[], stage: Stage) => (list.includes(stage) ? list : [...list, stage]);
 
-function read(key: string): Saved {
+function read(key: string | null): Saved {
   let raw: Partial<Record<keyof Saved, unknown>> | null = null;
   try {
-    raw = JSON.parse(window.localStorage.getItem(key) ?? "null");
+    raw = JSON.parse((key && window.localStorage.getItem(key)) || "null");
   } catch {
     // Unreadable or blocked storage: start from the first stage.
   }
@@ -39,7 +39,8 @@ function read(key: string): Saved {
   };
 }
 
-function write(key: string, { stage, seen, done, completed, again }: Saved) {
+function write(key: string | null, { stage, seen, done, completed, again }: Saved) {
+  if (!key) return;
   try {
     window.localStorage.setItem(key, JSON.stringify({ stage, seen, done, completed, again }));
   } catch {
@@ -56,18 +57,19 @@ function writeUrl(stage: Stage | null) {
 }
 
 /**
- * The current stage of a lesson. `learner` is an account id or "guest";
+ * The current stage of a lesson. `learner` is an account id, "guest", or null
+ * for an account whose id is unknown: its stage lasts for this visit only.
  * `serverCompleted` is null for a guest. Opening order: ?stage= link, review
  * of a finished lesson, saved stage, first stage.
  * Must first render in the browser (the lesson is loaded there).
  */
 export function useLessonStages(
-  learner: string,
+  learner: string | null,
   slug: string,
   stages: Stage[],
   serverCompleted: boolean | null
 ) {
-  const key = storageKey(learner, slug);
+  const key = learner && storageKey(learner, slug);
   const [state, setState] = useState(() => {
     const saved = read(key);
     const linked = new URLSearchParams(window.location.search).get("stage");
@@ -129,7 +131,8 @@ export function useLessonStages(
       setState((now) => ({
         ...now,
         review: false,
-        stage: "wrap",
+        // The save can answer after the learner moved on: only the review has to close.
+        stage: now.review ? "wrap" : now.stage,
         done: now.done.filter((name) => name !== "wrap")
       })),
     openReview: () => setState((now) => ({ ...now, review: true, again: false })),
@@ -145,8 +148,14 @@ export function useLessonStages(
   };
 }
 
-/** Results of the checked practice questions; reports once when all are checked. */
-export function useActivityResults(activities: Array<{ id: string }>, onAllChecked?: () => void) {
+/**
+ * Results of the checked practice questions; reports once when all are checked.
+ * When `onAllChecked` resolves to null (not saved), checking a question again reports again.
+ */
+export function useActivityResults(
+  activities: Array<{ id: string }>,
+  onAllChecked?: () => Promise<boolean | null>
+) {
   const [results, setResults] = useState<Record<string, boolean>>({});
   const reported = useRef(false);
   /** `correct` null takes the result back: the question is being tried again. */
@@ -164,7 +173,9 @@ export function useActivityResults(activities: Array<{ id: string }>, onAllCheck
     if (activities.length === 0 || reported.current) return;
     if (activities.every((activity) => activity.id in results)) {
       reported.current = true;
-      onAllChecked?.();
+      void onAllChecked?.().then((saved) => {
+        if (saved === null) reported.current = false;
+      });
     }
   }, [activities, onAllChecked, results]);
   return { results, onChecked, reset };

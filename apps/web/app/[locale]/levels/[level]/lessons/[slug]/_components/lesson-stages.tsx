@@ -106,7 +106,7 @@ type Props = {
     /** Resolves to the saved state, or null when saving failed. */
     toggle: () => Promise<boolean | null>;
   };
-  onAllActivitiesChecked: () => void;
+  onAllActivitiesChecked: () => Promise<boolean | null>;
   renderActivity: (
     activity: LessonActivity,
     index: number,
@@ -123,9 +123,11 @@ type Props = {
  */
 export function LessonStages(props: Props) {
   const { userId, isLoading } = useGoAuth();
-  // Each learner on a shared device has an own saved stage.
-  const learner = props.progress.canSave ? (userId ?? (isLoading ? null : "account")) : "guest";
-  return learner && <StagesOf key={learner} learner={learner} {...props} />;
+  // Each learner on a shared device has an own saved stage. An account whose id
+  // cannot be read (/api/auth/me failed) has none: another one could reopen it.
+  const learner = props.progress.canSave ? userId : "guest";
+  if (!learner && isLoading) return null;
+  return <StagesOf key={learner} learner={learner} {...props} />;
 }
 
 function StagesOf({
@@ -139,7 +141,7 @@ function StagesOf({
   progress,
   onAllActivitiesChecked,
   renderActivity
-}: Props & { learner: string }) {
+}: Props & { learner: string | null }) {
   const t = labels.stages;
   const content = lesson.lessonContent;
   const { topic } = splitTitle(lesson.titleJa);
@@ -171,7 +173,7 @@ function StagesOf({
     content.activities,
     useCallback(() => {
       markDone("check");
-      onAllActivitiesChecked();
+      return onAllActivitiesChecked();
     }, [markDone, onAllActivitiesChecked])
   );
   const checkedCount = Object.keys(results).length;

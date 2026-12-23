@@ -862,6 +862,102 @@ describe("Pilot lesson example practice", () => {
   });
 });
 
+// Review round 2 of a9a94edb.
+describe("Pilot lesson saves", () => {
+  /** A progress API that answers when the test says so. */
+  const pendingPuts = () => {
+    const waiting: Array<(response: Response) => void> = [];
+    apiFetch.mockImplementation(() => new Promise<Response>((resolve) => waiting.push(resolve)));
+    return (isCompleted: boolean | null) =>
+      act(async () =>
+        waiting.shift()!(
+          new Response(JSON.stringify({ isCompleted }), {
+            status: isCompleted === null ? 500 : 200
+          })
+        )
+      );
+  };
+  const sent = () => puts().map(([, init]) => JSON.parse((init as RequestInit).body as string));
+  const finish = () => stage("wrap")!.querySelector<HTMLButtonElement>("button[aria-pressed]")!;
+  const answerAll = async () => {
+    await answer("q1");
+    await click("Mục sau");
+    await answer("q2");
+  };
+
+  it("a slow automatic save cannot bring back a finish that was taken back", async () => {
+    await openAs("user-a");
+    await advance(3);
+    const reply = pendingPuts();
+    await answerAll();
+    await next();
+    // Nothing overlaps the automatic save, so no older answer can arrive later.
+    expect(finish().disabled).toBe(true);
+    await act(async () => finish().click());
+    expect(sent()).toEqual([{ completed: true }]);
+    await reply(true);
+    expect(finish().getAttribute("aria-pressed")).toBe("true");
+    await act(async () => finish().click());
+    await reply(false);
+    expect(sent()).toEqual([{ completed: true }, { completed: false }]);
+    expect(finish().getAttribute("aria-pressed")).toBe("false");
+    expect(bar().textContent).not.toContain("Ôn lại toàn bài");
+  });
+
+  it("finishing the quiz while the undo is being saved is sent after it and wins", async () => {
+    window.history.replaceState(null, "", "?stage=wrap");
+    await openAs("user-a", { isCompleted: true });
+    const reply = pendingPuts();
+    await act(async () => finish().click());
+    await click("Quay lại", bar());
+    await answerAll();
+    expect(sent()).toEqual([{ completed: false }]);
+    await reply(false);
+    // The late answer does not pull the learner out of the quiz either.
+    expect(visibleStages()).toEqual(["check"]);
+    expect(sent()).toEqual([{ completed: false }, { completed: true }]);
+    await reply(true);
+    await next();
+    expect(finish().getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it("a failed automatic save is reported and tried again with the last question", async () => {
+    await openAs("user-a");
+    await advance(3);
+    const reply = pendingPuts();
+    await answerAll();
+    await reply(null);
+    await next();
+    expect(stage("wrap")!.querySelector('[role="alert"]')?.textContent).toContain(
+      "Không thể lưu tiến độ"
+    );
+    await click("Quay lại", bar());
+    expect(sent()).toHaveLength(1);
+    await click(vietnamese.lessonDetail.retryAnswer);
+    await answer("q2");
+    expect(sent()).toHaveLength(2);
+    await reply(true);
+    await next();
+    expect(finish().getAttribute("aria-pressed")).toBe("true");
+    expect(stage("wrap")!.querySelector('[role="alert"]')).toBeNull();
+  });
+});
+
+describe("Pilot lesson of an account whose id is unknown", () => {
+  it("keeps the stage for the visit only, so accounts never share it", async () => {
+    // /api/auth/me failed, but the lesson API knows the session.
+    const account = { isCompleted: true, canSaveProgress: true };
+    await openAs(null, account);
+    await click("Học lại theo chặng");
+    await advance(3);
+    expect(visibleStages()).toEqual(["check"]);
+    expect(window.localStorage).toHaveLength(0);
+    plainUrl();
+    await openAs(null, account);
+    expect(visibleStages()).toHaveLength(5);
+  });
+});
+
 describe("Pilot lesson authoring metadata", () => {
   it("is nowhere in the page, the contents panel included", async () => {
     await open();
