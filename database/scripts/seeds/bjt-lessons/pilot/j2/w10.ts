@@ -90,37 +90,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "率直な謝罪が関係回復の第一歩になった。",
         exampleVi: "xin lỗi"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "二度の遅れで取引継続が危うくなった。",
         exampleVi: "chậm hai lần"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "損失の補償には承認が必要だ。",
         exampleVi: "cần duyệt"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "倉庫で代替品を探した。",
         exampleVi: "tìm ở kho"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "同じ遅延の再発で信用を失った。",
         exampleVi: "mất uy tín"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "先方が責任者説明の機会を求めた。",
         exampleVi: "khách yêu cầu"
@@ -252,37 +252,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "早期の手配だけでは関係回復は難しい。",
         exampleVi: "chưa đủ"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "代わりの品の手配が取引継続の条件となった。",
         exampleVi: "cần hàng thay"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "追加の運賃を補償の対象に含めるか検討した。",
         exampleVi: "xét phí giao"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "代替品の寸法を図面と照合した。",
         exampleVi: "so kích thước"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "欠品の再発に備え予備を置いた。",
         exampleVi: "dự trữ"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "責任者説明の前に配送状況を調べた。",
         exampleVi: "rà giao hàng"
@@ -413,37 +413,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "損失の確認から関係回復に取り組んだ。",
         exampleVi: "rà thiệt hại"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "補償と取引継続を別々に協議した。",
         exampleVi: "tách bồi thường"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "補償の案を経理に回した。",
         exampleVi: "trình kế toán"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "代替品を使った時間も記録した。",
         exampleVi: "ghi giờ dùng"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "再発による追加費用を集計した。",
         exampleVi: "tổng phí"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "責任者説明に必要な費用明細を集めた。",
         exampleVi: "gom chứng từ"
@@ -575,37 +575,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "責任者の訪問が関係回復につながった。",
         exampleVi: "lãnh đạo gặp"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "部長が取引継続の条件を聞き取った。",
         exampleVi: "hỏi điều kiện"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "補償の説明は部長が引き受けた。",
         exampleVi: "trưởng phòng lo"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "責任者が代替品を持参した。",
         exampleVi: "mang tới"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "再発を防ぐ仕組みを部長が説明した。",
         exampleVi: "giải thích"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "責任者説明の日程を先方と決めた。",
         exampleVi: "hẹn lịch"
@@ -737,37 +737,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "定期報告を通じて関係回復を図った。",
         exampleVi: "báo đều"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "一か月後に取引継続を判断する。",
         exampleVi: "xét sau tháng"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "補償の進捗も報告した。",
         exampleVi: "báo tiến độ"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "代替品の利用状況を毎週調べた。",
         exampleVi: "rà mỗi tuần"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "再発の有無を毎週確認した。",
         exampleVi: "theo tuần"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "責任者説明の後も報告を続けた。",
         exampleVi: "tiếp tục báo"
@@ -898,37 +898,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "具体的な納期の提示が関係回復を支えた。",
         exampleVi: "hẹn rõ"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "納期の確認までは取引継続の判断を保留した。",
         exampleVi: "chờ hạn"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "補償の範囲はまだ確定していない。",
         exampleVi: "chưa chốt"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "代替品が届くまで作業を止めた。",
         exampleVi: "chờ hàng"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "再発の兆しを早く知らせるよう頼んだ。",
         exampleVi: "báo sớm"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "緊急の責任者説明を手配した。",
         exampleVi: "sắp họp gấp"
@@ -1063,37 +1063,37 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       関係回復: {
-        collocationJa: "関係回復を図る",
+        collocationJa: "関係回復を図る／関係回復に努める／関係回復の糸口を探る",
         collocationVi: "hàn gắn",
         exampleJa: "関係回復には約束を守り続ける必要がある。",
         exampleVi: "giữ lời"
       },
       取引継続: {
-        collocationJa: "取引継続を再検討する",
+        collocationJa: "取引継続を再検討する／取引継続を希望する／取引継続の可否を判断する",
         collocationVi: "xét giao dịch",
         exampleJa: "先方から取引継続の意向が示された。",
         exampleVi: "muốn tiếp tục"
       },
       補償: {
-        collocationJa: "補償を協議する",
+        collocationJa: "補償を協議する／損失を補償する／補償の対象となる",
         collocationVi: "bàn bồi thường",
         exampleJa: "合意した補償の内容を書面に残した。",
         exampleVi: "ghi thỏa thuận"
       },
       代替品: {
-        collocationJa: "代替品を手配する",
+        collocationJa: "代替品を手配する／代替品を提供する／代替品で対応する",
         collocationVi: "lo hàng thay",
         exampleJa: "代替品を返却する日を決めた。",
         exampleVi: "hẹn trả"
       },
       再発: {
-        collocationJa: "再発を防ぐ",
+        collocationJa: "再発を防ぐ／再発を招く／同じ障害が再発する",
         collocationVi: "ngừa lặp",
         exampleJa: "再発がないことを記録で示した。",
         exampleVi: "đưa bằng chứng"
       },
       責任者説明: {
-        collocationJa: "責任者説明の場",
+        collocationJa: "責任者説明の場／責任者説明を求める／責任者説明の機会を設ける",
         collocationVi: "buổi giải trình",
         exampleJa: "責任者説明の要点を議事録に残した。",
         exampleVi: "ghi ý chính"

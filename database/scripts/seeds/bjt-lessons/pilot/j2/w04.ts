@@ -86,37 +86,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "宛先の違いから誤送信に気づいた。",
         exampleVi: "sai địa chỉ"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "名簿から不要な個人情報を除いた。",
         exampleVi: "bỏ dữ liệu thừa"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "誤りを発見した部署が被害の封じ込めに動いた。",
         exampleVi: "xử lý tại chỗ"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "疑いの段階でエスカレーションを行った。",
         exampleVi: "báo khi mới nghi"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "送信時の証跡を確認した。",
         exampleVi: "xem lúc gửi"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "発見から初動までに五分かかった。",
         exampleVi: "mất năm phút"
@@ -242,37 +242,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "開封前でも誤送信は報告する。",
         exampleVi: "báo ngay"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "個人情報を含む資料の共有を止めた。",
         exampleVi: "dừng chia sẻ"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "リンクを無効にして情報流出の封じ込めを図った。",
         exampleVi: "khóa liên kết"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "休日のエスカレーションが遅れてしまった。",
         exampleVi: "chậm ngày nghỉ"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "操作を中断して証跡を保全した。",
         exampleVi: "ngừng thao tác"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "夜間の初動を当番が担う。",
         exampleVi: "ca trực lo"
@@ -396,37 +396,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "誤送信のお詫びに削除のお願いを添えた。",
         exampleVi: "kèm yêu cầu xóa"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "返信には個人情報を書かないよう依頼した。",
         exampleVi: "không ghi lại"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "相手の協力が封じ込めの鍵となった。",
         exampleVi: "cần hợp tác"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "返信がない場合のエスカレーションの手順を調べた。",
         exampleVi: "tra quy trình"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "削除完了の返信を証跡として残した。",
         exampleVi: "lưu xác nhận"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "初動で送った依頼文を見直した。",
         exampleVi: "rà thư yêu cầu"
@@ -551,37 +551,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "履歴から誤送信の時刻を割り出した。",
         exampleVi: "xác định giờ"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "記録の中の個人情報を閲覧できる人を限った。",
         exampleVi: "hạn chế xem"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "封じ込めの経過を時刻順に記録した。",
         exampleVi: "ghi diễn biến"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "エスカレーションの時刻も記録に残した。",
         exampleVi: "ghi giờ báo"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "元の証跡には手を加えなかった。",
         exampleVi: "giữ nguyên"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "初動の記録と履歴を照合した。",
         exampleVi: "đối chiếu"
@@ -705,37 +705,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "誤送信の影響を顧客別に調べた。",
         exampleVi: "rà từng khách"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "流出した可能性のある個人情報の種類を報告した。",
         exampleVi: "báo loại dữ liệu"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "封じ込めの状況を法務に伝えた。",
         exampleVi: "báo pháp chế"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "エスカレーションの基準を法務と共有した。",
         exampleVi: "thống nhất tiêu chí"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "顧客への説明に必要な証跡を整理した。",
         exampleVi: "lọc chứng cứ"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "初動の段階から法務が参加した。",
         exampleVi: "pháp chế tham gia"
@@ -860,37 +860,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "転送設定が誤送信を招いた。",
         exampleVi: "do chuyển tiếp"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "複製された資料にも個人情報が残る。",
         exampleVi: "bản sao còn dữ liệu"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "転送先にも連絡して封じ込めを続けた。",
         exampleVi: "liên hệ nơi nhận tiếp"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "別の会社への転送が分かり、再度エスカレーションを行った。",
         exampleVi: "báo lần nữa"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "転送の証跡が新たに見つかった。",
         exampleVi: "thấy chuyển tiếp"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "初動の遅れで被害が広がった。",
         exampleVi: "chậm gây lan rộng"
@@ -1015,37 +1015,37 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       誤送信: {
-        collocationJa: "誤送信に気づく",
+        collocationJa: "誤送信に気づく／誤送信を防ぐ／誤送信の経緯を調べる",
         collocationVi: "phát hiện",
         exampleJa: "誤送信の訓練で連絡先の誤りを見つけた。",
         exampleVi: "diễn tập"
       },
       個人情報: {
-        collocationJa: "個人情報を含む",
+        collocationJa: "個人情報を含む／個人情報を保護する／個人情報の取り扱い",
         collocationVi: "chứa dữ liệu riêng",
         exampleJa: "訓練には実際の個人情報を使わない。",
         exampleVi: "dùng dữ liệu giả"
       },
       封じ込め: {
-        collocationJa: "封じ込めを図る",
+        collocationJa: "封じ込めを図る／被害の封じ込めに当たる／封じ込めを優先する",
         collocationVi: "khoanh vùng",
         exampleJa: "封じ込めの完了を誰が判断するか決めた。",
         exampleVi: "chỉ định người xét"
       },
       エスカレーション: {
-        collocationJa: "エスカレーションを行う",
+        collocationJa: "エスカレーションを行う／エスカレーションの基準／上司へのエスカレーション",
         collocationVi: "báo cấp trên",
         exampleJa: "訓練後にエスカレーションの順番を改めた。",
         exampleVi: "đổi thứ tự"
       },
       証跡: {
-        collocationJa: "証跡を保全する",
+        collocationJa: "証跡を保全する／証跡を残す／操作の証跡をたどる",
         collocationVi: "giữ dấu vết",
         exampleJa: "証跡の保管場所を訓練で確認した。",
         exampleVi: "xác minh nơi lưu"
       },
       初動: {
-        collocationJa: "初動を急ぐ",
+        collocationJa: "初動を急ぐ／初動が遅れる／初動の手順を確認する",
         collocationVi: "xử lý sớm",
         exampleJa: "訓練で初動の速さを測った。",
         exampleVi: "đo thời gian"

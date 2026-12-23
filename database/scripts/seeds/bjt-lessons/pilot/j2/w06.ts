@@ -90,37 +90,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "原本との照合で項目欠落が見つかった。",
         exampleVi: "so bản gốc"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "差し替え版に商品番号を追加した。",
         exampleVi: "thêm mã"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "欠けた列を戻す是正措置を講じた。",
         exampleVi: "khôi phục cột"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "再発防止のため項目の一覧を作った。",
         exampleVi: "lập danh mục"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "不足分の一覧をお送りしますので、ご査収ください。",
         exampleVi: "gửi danh sách"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "出力の記録から原因調査を始めた。",
         exampleVi: "rà nhật ký"
@@ -252,37 +252,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "項目欠落で先方の作業が止まった。",
         exampleVi: "ngưng kiểm"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "差し替え版の到着を電話で確かめた。",
         exampleVi: "gọi xác nhận"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "顧客の負担を減らす是正措置を急いだ。",
         exampleVi: "giảm gánh nặng"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "再発防止への取り組みを顧客に説明した。",
         exampleVi: "giải thích"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "お詫びの文書を同封いたしましたので、ご査収ください。",
         exampleVi: "kèm thư xin lỗi"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "原因調査の途中で一度経過を報告した。",
         exampleVi: "báo giữa kỳ"
@@ -412,37 +412,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "修正後に項目欠落の有無を調べた。",
         exampleVi: "kiểm lại"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "件名に差し替え版と記した。",
         exampleVi: "ghi tiêu đề"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "是正措置の結果を添付した。",
         exampleVi: "đính kết quả"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "送付前の確認が再発防止につながる。",
         exampleVi: "kiểm trước gửi"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "訂正後の表を添付しましたので、ご査収願います。",
         exampleVi: "gửi bảng sửa"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "修正と原因調査を別の班が担当した。",
         exampleVi: "tách nhóm"
@@ -573,37 +573,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "旧版には二か所の項目欠落がある。",
         exampleVi: "thiếu hai chỗ"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "差し替え版以外は開けない設定にした。",
         exampleVi: "khóa bản cũ"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "旧版を回収する是正措置が必要だ。",
         exampleVi: "thu bản cũ"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "再発防止には古い版の管理も欠かせない。",
         exampleVi: "quản lý bản cũ"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "最新版の手順書をお送りしますので、ご査収ください。",
         exampleVi: "gửi hướng dẫn"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "原因調査には旧版の控えを使った。",
         exampleVi: "dùng bản lưu"
@@ -736,37 +736,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "自動で項目欠落を検出できるようにした。",
         exampleVi: "tự phát hiện"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "差し替え版も二人で確認した。",
         exampleVi: "hai người rà"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "是正措置の効果を翌月に測定した。",
         exampleVi: "đo hiệu quả"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "照合の自動化で再発防止を図った。",
         exampleVi: "tự động hóa"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "確認表を添付いたしますので、ご査収ください。",
         exampleVi: "gửi phiếu kiểm"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "原因調査の結果を確認表に反映した。",
         exampleVi: "sửa phiếu"
@@ -898,37 +898,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "支店別に項目欠落の影響を調べた。",
         exampleVi: "rà chi nhánh"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "各支店に差し替え版を配布した。",
         exampleVi: "gửi chi nhánh"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "支店ごとに是正措置の進み具合を確認した。",
         exampleVi: "rà tiến độ"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "再発防止の手順を全支店に広めた。",
         exampleVi: "phổ biến"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "支店別の資料を同封しましたので、ご査収願います。",
         exampleVi: "gửi từng nơi"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "各支店からの連絡で原因調査が進んだ。",
         exampleVi: "thêm tin"
@@ -1062,37 +1062,37 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       項目欠落: {
-        collocationJa: "項目欠落を検出する",
+        collocationJa: "項目欠落を検出する／項目欠落が判明する／項目欠落の有無を調べる",
         collocationVi: "phát hiện thiếu",
         exampleJa: "項目欠落を見逃した理由を報告書にまとめた。",
         exampleVi: "báo lý do"
       },
       差し替え版: {
-        collocationJa: "差し替え版を送付する",
+        collocationJa: "差し替え版を送付する／差し替え版を添付する／差し替え版を受け取る",
         collocationVi: "gửi bản thay",
         exampleJa: "差し替え版の受領時刻を記録した。",
         exampleVi: "ghi giờ nhận"
       },
       是正措置: {
-        collocationJa: "是正措置を講じる",
+        collocationJa: "是正措置を講じる／是正措置を実施する／是正措置の効果を検証する",
         collocationVi: "khắc phục",
         exampleJa: "是正措置の責任者を会議で決めた。",
         exampleVi: "chỉ định"
       },
       再発防止: {
-        collocationJa: "再発防止に努める",
+        collocationJa: "再発防止に努める／再発防止を徹底する／再発防止に向けた取り組み",
         collocationVi: "ngừa tái diễn",
         exampleJa: "再発防止の効果を半年後に検証する。",
         exampleVi: "xét sau nửa năm"
       },
       ご査収: {
-        collocationJa: "ご査収ください",
+        collocationJa: "ご査収ください／ご査収のほどお願いいたします／ご査収願います",
         collocationVi: "xin kiểm nhận",
         exampleJa: "調査報告書をお送りいたしますので、ご査収ください。",
         exampleVi: "gửi báo cáo"
       },
       原因調査: {
-        collocationJa: "原因調査を進める",
+        collocationJa: "原因調査を進める／原因調査に着手する／原因調査の結果を報告する",
         collocationVi: "tìm nguyên nhân",
         exampleJa: "原因調査の期限を先方に伝えた。",
         exampleVi: "hẹn hạn"

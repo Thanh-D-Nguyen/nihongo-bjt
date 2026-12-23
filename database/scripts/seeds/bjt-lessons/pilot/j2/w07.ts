@@ -90,37 +90,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "月末の導入に反対意見が相次いだ。",
         exampleVi: "nhiều người phản đối"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "注文が重なる時期に混乱する懸念がある。",
         exampleVi: "lo quá tải"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "繁忙期には応援を頼んでも人が足りない。",
         exampleVi: "vẫn thiếu người"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "日程の衝突を避けるため段階導入を選んだ。",
         exampleVi: "tránh trùng"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "月末は移行負荷が大きくなる。",
         exampleVi: "tăng cuối tháng"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "延期は開発側の大きな譲歩だった。",
         exampleVi: "chấp nhận hoãn"
@@ -252,37 +252,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "反対意見の背景には研修への不安があった。",
         exampleVi: "lo đào tạo"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "練習の機会を増やして懸念を解消した。",
         exampleVi: "thêm buổi tập"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "研修を繁忙期の前に済ませた。",
         exampleVi: "học trước"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "研修の人数に合わせて段階導入を計画した。",
         exampleVi: "theo sĩ số"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "事前の練習で移行負荷を抑えた。",
         exampleVi: "tập trước"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "研修の時期について双方が譲歩した。",
         exampleVi: "hai bên nhượng"
@@ -412,37 +412,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "一斉移行への反対意見を受けて案を修正した。",
         exampleVi: "sửa kế hoạch"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "二重入力への懸念が残った。",
         exampleVi: "lo nhập đôi"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "繁忙期に旧画面を残す案が出た。",
         exampleVi: "giữ màn cũ"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "段階導入でも共通の台帳を使う。",
         exampleVi: "dùng sổ chung"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "データの変換が移行負荷の大半を占める。",
         exampleVi: "chủ yếu chuyển dữ liệu"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "機能を絞るという譲歩を求めた。",
         exampleVi: "xin bớt mục"
@@ -573,37 +573,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "試験店の選び方にも反対意見が出た。",
         exampleVi: "lo chọn điểm"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "小規模な店で試すことに懸念を示した。",
         exampleVi: "lo quy mô nhỏ"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "繁忙期が異なる支店を二つ選んだ。",
         exampleVi: "chọn hai nơi"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "段階導入の最初の拠点は駅前店だ。",
         exampleVi: "thử gần ga"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "拠点ごとに移行負荷を見積もった。",
         exampleVi: "tính từng nơi"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "人員の派遣を条件に譲歩を得た。",
         exampleVi: "cử người"
@@ -734,37 +734,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "評価の方法に関する反対意見を記録した。",
         exampleVi: "ghi ý kiến"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "時間の測り方に懸念を抱いた。",
         exampleVi: "lo cách đo"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "繁忙期の処理時間を基準にした。",
         exampleVi: "đo lúc đông"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "段階導入の効果を処理件数で測った。",
         exampleVi: "đo số đơn"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "残業時間から移行負荷を推定した。",
         exampleVi: "tính từ tăng ca"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "判定基準に関する譲歩は避けた。",
         exampleVi: "giữ tiêu chí"
@@ -894,37 +894,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "夜間の切り替えに対する反対意見を聞いた。",
         exampleVi: "hỏi ca đêm"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "交代時の引き継ぎに懸念がある。",
         exampleVi: "lo bàn giao"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "夜間も繁忙期には注文が入る。",
         exampleVi: "đêm vẫn có đơn"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "勤務時間ごとの段階導入は難しい。",
         exampleVi: "khó chia ca"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "夜勤の移行負荷を日勤と比較した。",
         exampleVi: "so hai ca"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "夜勤の開始時刻で譲歩した。",
         exampleVi: "đổi giờ"
@@ -1056,37 +1056,37 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       反対意見: {
-        collocationJa: "反対意見に耳を傾ける",
+        collocationJa: "反対意見に耳を傾ける／反対意見を述べる／反対意見を踏まえて見直す",
         collocationVi: "nghe phản đối",
         exampleJa: "反対意見を議事録から省かなかった。",
         exampleVi: "ghi đầy đủ"
       },
       懸念: {
-        collocationJa: "懸念を解消する",
+        collocationJa: "懸念を解消する／懸念を示す／懸念が払拭できない",
         collocationVi: "giải tỏa",
         exampleJa: "支援の延長で現場の懸念が薄れた。",
         exampleVi: "thêm hỗ trợ"
       },
       繁忙期: {
-        collocationJa: "繁忙期を避ける",
+        collocationJa: "繁忙期を避ける／繁忙期を迎える／繁忙期の人手不足",
         collocationVi: "tránh cao điểm",
         exampleJa: "繁忙期の終了を待って再開した。",
         exampleVi: "đợi qua đợt"
       },
       段階導入: {
-        collocationJa: "段階導入に切り替える",
+        collocationJa: "段階導入に切り替える／段階導入を提案する／段階導入の利点を説明する",
         collocationVi: "chia đợt",
         exampleJa: "段階導入の最終日を改めて決めた。",
         exampleVi: "ấn định lại"
       },
       移行負荷: {
-        collocationJa: "移行負荷を抑える",
+        collocationJa: "移行負荷を抑える／移行負荷を軽減する／移行負荷を見積もる",
         collocationVi: "giảm tải",
         exampleJa: "支援の終了後に移行負荷が増した。",
         exampleVi: "hết hỗ trợ"
       },
       譲歩: {
-        collocationJa: "譲歩を引き出す",
+        collocationJa: "譲歩を引き出す／一定の譲歩を示す／双方が譲歩する",
         collocationVi: "xin nhượng bộ",
         exampleJa: "最後の譲歩で合意に至った。",
         exampleVi: "đạt thỏa thuận"

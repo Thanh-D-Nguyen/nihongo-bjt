@@ -90,37 +90,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "希望の順位を見積条件に反映した。",
         exampleVi: "theo ưu tiên"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "値引きより早い納品を望む声が強い。",
         exampleVi: "cần giao sớm"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "顧客は保証範囲の拡大を希望した。",
         exampleVi: "muốn mở rộng"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "予算の都合で支払条件を先に聞いた。",
         exampleVi: "hỏi trước"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "何を守りたいか聞いてから譲歩を求めた。",
         exampleVi: "hỏi ưu tiên"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "優先順位に沿った代替案を作った。",
         exampleVi: "bám ưu tiên"
@@ -251,37 +251,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "当初の見積条件を変えずに再計算した。",
         exampleVi: "giữ điều kiện"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "一律の値引きでは利益が残らない。",
         exampleVi: "hết lãi"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "保証範囲を維持するため費用を見直した。",
         exampleVi: "rà phí"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "価格を保つ代わりに支払条件を緩めた。",
         exampleVi: "nới kỳ trả"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "金額だけの譲歩は避けた。",
         exampleVi: "không chỉ giảm"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "予算内に収まる代替案を探した。",
         exampleVi: "vừa ngân sách"
@@ -413,37 +413,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "保証の期間を見積条件に含めた。",
         exampleVi: "thêm thời hạn"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "追加保証と値引きの両立は難しい。",
         exampleVi: "khó giữ cả"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "消耗品を保証範囲から外した。",
         exampleVi: "trừ vật tư"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "支払条件と修理費の扱いを確認した。",
         exampleVi: "rà phí sửa"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "保証の期間について譲歩を引き出した。",
         exampleVi: "đổi thời hạn"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "修理に代わる代替案を提示した。",
         exampleVi: "thay sửa chữa"
@@ -575,37 +575,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "支払いの回数も見積条件の一つだ。",
         exampleVi: "số lần trả"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "一括払いを条件に値引きを検討した。",
         exampleVi: "trả một lần"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "一括払いでも保証範囲は同じだ。",
         exampleVi: "giữ nguyên"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "支払条件を分割から一括に改めた。",
         exampleVi: "trả gộp"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "支払いの時期に関する譲歩を得た。",
         exampleVi: "đổi ngày trả"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "一括払いが難しい場合の代替案もある。",
         exampleVi: "cách trả khác"
@@ -737,37 +737,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "三通りの見積条件を横に並べた。",
         exampleVi: "so ba cách"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "値引きの幅を案ごとに記した。",
         exampleVi: "ghi từng mức"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "保証範囲の違いを色で示した。",
         exampleVi: "tô màu"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "案ごとに支払条件を明示した。",
         exampleVi: "ghi từng cách"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "双方の譲歩を一覧にした。",
         exampleVi: "liệt kê"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "代替案を比較する資料を送った。",
         exampleVi: "gửi so sánh"
@@ -901,37 +901,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "短納期の場合だけ見積条件を変えた。",
         exampleVi: "đổi khi gấp"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "納期を延ばして値引きの余地を作った。",
         exampleVi: "dời hạn"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "早期に納める分は保証範囲を別に定めた。",
         exampleVi: "quy định riêng"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "納品の回数に合わせて支払条件を変えた。",
         exampleVi: "theo đợt giao"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "納期に関する譲歩は難しかった。",
         exampleVi: "khó dời hạn"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "一部だけ先に納める代替案が通った。",
         exampleVi: "giao trước một phần"
@@ -1065,37 +1065,37 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       見積条件: {
-        collocationJa: "見積条件を確認する",
+        collocationJa: "見積条件を確認する／見積条件を提示する／見積条件を満たす",
         collocationVi: "rà báo giá",
         exampleJa: "合意した見積条件を文書に残した。",
         exampleVi: "ghi điều kiện"
       },
       値引き: {
-        collocationJa: "値引きを求める",
+        collocationJa: "値引きを求める／値引きに応じる／値引きの上限を示す",
         collocationVi: "xin giảm",
         exampleJa: "値引きの承認は部長が行う。",
         exampleVi: "trưởng phòng duyệt"
       },
       保証範囲: {
-        collocationJa: "保証範囲を限定する",
+        collocationJa: "保証範囲を限定する／保証範囲を広げる／保証範囲から外す",
         collocationVi: "giới hạn bảo hành",
         exampleJa: "保証範囲の変更には書面が要る。",
         exampleVi: "cần văn bản"
       },
       支払条件: {
-        collocationJa: "支払条件を見直す",
+        collocationJa: "支払条件を見直す／支払条件を変更する／支払条件に合意する",
         collocationVi: "rà thanh toán",
         exampleJa: "経理が最終的な支払条件を確認した。",
         exampleVi: "kế toán rà"
       },
       譲歩: {
-        collocationJa: "譲歩を求める",
+        collocationJa: "譲歩を求める／譲歩の余地がある／これ以上の譲歩は難しい",
         collocationVi: "xin nhượng bộ",
         exampleJa: "最後の譲歩には上司の許可を得た。",
         exampleVi: "xin phép"
       },
       代替案: {
-        collocationJa: "代替案を示す",
+        collocationJa: "代替案を示す／代替案を検討する／代替案を受け入れる",
         collocationVi: "đề xuất khác",
         exampleJa: "代替案の中から一つを選んだ。",
         exampleVi: "chọn một"

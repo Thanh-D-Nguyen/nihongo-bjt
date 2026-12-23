@@ -90,37 +90,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "原料の値上がりを理由に単価改定を申し入れた。",
         exampleVi: "do giá tăng"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰で仕入れの負担が増した。",
         exampleVi: "tăng gánh nặng"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "値上げの理由と適用時期を別々に尋ねた。",
         exampleVi: "hỏi thời điểm"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "事情を聞いた後で根拠資料を求めた。",
         exampleVi: "hỏi sau"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "値上げには買い手の社内承認が要る。",
         exampleVi: "bên mua duyệt"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "事情に理解を示しつつ即答を避けた。",
         exampleVi: "thấu hiểu"
@@ -249,37 +249,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "電話では単価改定に同意しなかった。",
         exampleVi: "chưa đồng ý"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰でも契約の手続きは変わらない。",
         exampleVi: "giữ thủ tục"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "適用時期の約束は保留した。",
         exampleVi: "chưa hẹn"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "根拠資料がないため判断を控えた。",
         exampleVi: "thiếu căn cứ"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "社内承認を待たずに契約はできない。",
         exampleVi: "chờ duyệt"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "先方は電話での即答を求めた。",
         exampleVi: "đòi trả lời ngay"
@@ -408,37 +408,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "品番ごとに単価改定の幅が違う。",
         exampleVi: "khác từng mã"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰による増加分だけを計算した。",
         exampleVi: "tính phần tăng"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "出荷日を基に適用時期を決めた。",
         exampleVi: "theo ngày giao"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "改定幅と根拠資料の数字を比べた。",
         exampleVi: "so số liệu"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "金額に応じて社内承認の手順が変わる。",
         exampleVi: "tùy số tiền"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "対象が不明なままでは即答は難しい。",
         exampleVi: "chưa rõ phạm vi"
@@ -566,37 +566,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "単価改定の根拠を表にまとめた。",
         exampleVi: "lập bảng"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰を示す請求書を受け取った。",
         exampleVi: "nhận hóa đơn"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "見積書に適用時期の記載がなかった。",
         exampleVi: "thiếu ngày"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "根拠資料から取引先の名前を除いた。",
         exampleVi: "xóa tên"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "社内承認に必要な資料を一覧にした。",
         exampleVi: "liệt kê"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "資料を読んでから判断するため即答を控えた。",
         exampleVi: "chờ đọc"
@@ -724,37 +724,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "単価改定への回答を翌日に約束した。",
         exampleVi: "hẹn ngày mai"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰への対応を会議で決める。",
         exampleVi: "họp xét"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "回答期限と適用時期を別々に記録した。",
         exampleVi: "tách hai mốc"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "午前中に根拠資料がそろった。",
         exampleVi: "đủ buổi sáng"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "午後の会議で社内承認を得た。",
         exampleVi: "duyệt buổi chiều"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "即答の代わりに回答期限を示した。",
         exampleVi: "hẹn trả lời"
@@ -884,37 +884,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "既存の注文は単価改定の対象外だ。",
         exampleVi: "trừ đơn cũ"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰以前の在庫が残っている。",
         exampleVi: "còn hàng cũ"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "受注済みの分だけ適用時期を遅らせた。",
         exampleVi: "dời đơn cũ"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "旧価格の根拠資料も取り寄せた。",
         exampleVi: "xin giá cũ"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "追加分だけ社内承認を取り直した。",
         exampleVi: "duyệt phần thêm"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "以前の注文への適用には即答を避けた。",
         exampleVi: "chưa hứa đơn cũ"
@@ -1045,37 +1045,37 @@ export const J2_W05: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       単価改定: {
-        collocationJa: "単価改定を申し入れる",
+        collocationJa: "単価改定を申し入れる／単価改定に応じる／単価改定の幅を示す",
         collocationVi: "xin đổi giá",
         exampleJa: "単価改定の通知日を記録した。",
         exampleVi: "ghi ngày báo"
       },
       原材料高騰: {
-        collocationJa: "原材料高騰の影響",
+        collocationJa: "原材料高騰の影響／原材料高騰を受けて／原材料高騰に伴う値上げ",
         collocationVi: "giá đầu vào tăng",
         exampleJa: "原材料高騰が続く場合の費用も試算した。",
         exampleVi: "tính dài hạn"
       },
       適用時期: {
-        collocationJa: "適用時期をずらす",
+        collocationJa: "適用時期をずらす／適用時期を明記する／新料金の適用時期",
         collocationVi: "dời thời điểm",
         exampleJa: "通知から一か月後を適用時期とした。",
         exampleVi: "sau một tháng"
       },
       根拠資料: {
-        collocationJa: "根拠資料を求める",
+        collocationJa: "根拠資料を求める／根拠資料を提出する／見積もりの根拠資料",
         collocationVi: "xin căn cứ",
         exampleJa: "不足していた根拠資料を追加で受け取った。",
         exampleVi: "nhận bổ sung"
       },
       社内承認: {
-        collocationJa: "社内承認を得る",
+        collocationJa: "社内承認を得る／社内承認を取り付ける／社内承認を経て回答する",
         collocationVi: "xin duyệt",
         exampleJa: "社内承認が済むまで発注を控えた。",
         exampleVi: "tạm dừng đặt"
       },
       即答: {
-        collocationJa: "即答を避ける",
+        collocationJa: "即答を避ける／即答を求められる／その場での即答を控える",
         collocationVi: "tránh hứa ngay",
         exampleJa: "契約を確認せずに即答した点を反省した。",
         exampleVi: "rút kinh nghiệm"

@@ -86,37 +86,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "全項目の検査を見積もりの前提条件とした。",
         exampleVi: "kiểm đủ"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "検査室には利用時間の制約がある。",
         exampleVi: "giới hạn giờ"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "安全に関わる試験の優先度を上げた。",
         exampleVi: "kiểm an toàn"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "出荷前に全製品が品質基準を満たすかを調べた。",
         exampleVi: "kiểm trước giao"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "検査の経験がある追加要員を探している。",
         exampleVi: "cần kinh nghiệm"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "検査の対象範囲を図面に色で示した。",
         exampleVi: "tô màu"
@@ -241,37 +241,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "検索機能を残すことが合意の前提条件だった。",
         exampleVi: "giữ tìm kiếm"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "容量の制約から画像の保存を見送った。",
         exampleVi: "thiếu bộ nhớ"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "利用頻度を基に検索機能の優先度を決めた。",
         exampleVi: "xét tần suất"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "対象を減らしても品質基準は変えなかった。",
         exampleVi: "giữ chuẩn"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "追加要員がいなくても検索だけなら完成できる。",
         exampleVi: "đủ làm tìm kiếm"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "初回の対象範囲から履歴の表示を外した。",
         exampleVi: "bỏ lịch sử"
@@ -395,37 +395,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "応援を受けるための前提条件は手順書の完成だ。",
         exampleVi: "cần hướng dẫn"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "入館の制約で応援の社員が到着しても作業に入れない。",
         exampleVi: "hạn chế ra vào"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "応援の社員には優先度の高い作業から教えた。",
         exampleVi: "dạy việc gấp"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "応援の社員にも同じ品質基準で判定してもらった。",
         exampleVi: "cùng chuẩn"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "追加要員の到着までに端末を用意した。",
         exampleVi: "chuẩn bị máy"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "応援を頼む作業の対象範囲を明記した。",
         exampleVi: "ghi phần hỗ trợ"
@@ -549,37 +549,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "注文を確実に記録できることが公開の前提条件だ。",
         exampleVi: "ghi nhận đơn"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "端末の制約で決済画面を二つに分けた。",
         exampleVi: "tách màn hình"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "決済の不具合は表示のずれより優先度が高い。",
         exampleVi: "lỗi thanh toán"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "注文処理の速さを品質基準の一つに定めた。",
         exampleVi: "tốc độ xử lý"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "決済試験のため別の課に追加要員を要請した。",
         exampleVi: "xin người thử"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "取消処理まで試験の対象範囲を広げた。",
         exampleVi: "thêm hủy đơn"
@@ -703,37 +703,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "契約額を変えないという前提条件を書面に残した。",
         exampleVi: "giữ giá"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "契約上の制約で一部の変更には署名が要る。",
         exampleVi: "cần ký"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "変更の優先度と承認者を一覧にまとめた。",
         exampleVi: "lập bảng"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "現場だけでは品質基準の変更を決裁できない。",
         exampleVi: "cần cấp trên"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "追加要員の費用を誰が承認するか確認した。",
         exampleVi: "ai duyệt phí"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "現場が変更できる項目の対象範囲を定めた。",
         exampleVi: "quy định quyền"
@@ -857,37 +857,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "夜間の作業を認めない場合は試算の前提条件が変わる。",
         exampleVi: "đổi giả định"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "勤務時間の制約を守りながら工程を組み直した。",
         exampleVi: "giữ giờ làm"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "夜間にしかできない作業の優先度を見直した。",
         exampleVi: "rà việc đêm"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "交代時に品質基準の解釈の違いが判明した。",
         exampleVi: "hiểu khác nhau"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "夜勤の追加要員を確保できず昼間に作業を移した。",
         exampleVi: "đổi sang ngày"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "夜の点検は入口だけに対象範囲を絞った。",
         exampleVi: "chỉ lối vào"
@@ -1014,37 +1014,37 @@ export const J2_W02: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       前提条件: {
-        collocationJa: "前提条件を確認する",
+        collocationJa: "前提条件を確認する／前提条件を満たす／交渉の前提条件",
         collocationVi: "xác minh",
         exampleJa: "顧客の立ち会いが納品の前提条件に加わった。",
         exampleVi: "thêm khách dự"
       },
       制約: {
-        collocationJa: "制約を受ける",
+        collocationJa: "制約を受ける／時間の制約がある／制約を取り除く",
         collocationVi: "bị hạn chế",
         exampleJa: "立ち会える日が限られ、日程に制約が生じた。",
         exampleVi: "ít ngày trống"
       },
       優先度: {
-        collocationJa: "優先度を上げる",
+        collocationJa: "優先度を上げる／優先度を付ける／優先度の高い案件",
         collocationVi: "ưu tiên",
         exampleJa: "顧客の希望で実演の優先度が上がった。",
         exampleVi: "ưu tiên minh họa"
       },
       品質基準: {
-        collocationJa: "品質基準を満たす",
+        collocationJa: "品質基準を満たす／品質基準を維持する／品質基準に適合する",
         collocationVi: "đạt chuẩn",
         exampleJa: "顧客と合意した品質基準を試験票に記した。",
         exampleVi: "ghi phiếu thử"
       },
       追加要員: {
-        collocationJa: "追加要員を確保する",
+        collocationJa: "追加要員を確保する／追加要員を投入する／追加要員の派遣を求める",
         collocationVi: "bổ sung người",
         exampleJa: "実演の準備に追加要員を一人充てた。",
         exampleVi: "thêm một người"
       },
       対象範囲: {
-        collocationJa: "対象範囲を絞る",
+        collocationJa: "対象範囲を絞る／対象範囲を限定する／調査の対象範囲に含める",
         collocationVi: "thu hẹp",
         exampleJa: "実演の対象範囲を事前に顧客と調整した。",
         exampleVi: "bàn với khách"

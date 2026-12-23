@@ -86,37 +86,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "設定のずれが生じた根本原因を探った。",
         exampleVi: "tìm lệch chuẩn"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "発生原因と流出原因を別々に調べた。",
         exampleVi: "tách hai nguyên nhân"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "不良品が検査工程を通過した。",
         exampleVi: "lọt hàng lỗi"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "実際の操作と標準手順を比較した。",
         exampleVi: "so thao tác"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "設定の誤りについて是正を求めた。",
         exampleVi: "sửa cài đặt"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "検査方法の有効性に疑問が残った。",
         exampleVi: "nghi hiệu quả"
@@ -243,37 +243,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "記載の抜けが根本原因とは限らない。",
         exampleVi: "chưa chắc"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "基準の曖昧さが流出原因の一つだ。",
         exampleVi: "chuẩn mơ hồ"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "検査工程の手順を図で示した。",
         exampleVi: "vẽ quy trình"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "標準手順に上限値を追記した。",
         exampleVi: "thêm trần"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "表現の是正で迷いが減った。",
         exampleVi: "bớt phân vân"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "新しい基準の有効性を試した。",
         exampleVi: "thử tiêu chí"
@@ -399,37 +399,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "警告だけでは根本原因を除けない。",
         exampleVi: "chưa trị gốc"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "警告の見落としを流出原因と特定した。",
         exampleVi: "sót cảnh báo"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "検査工程に自動判定を加えた。",
         exampleVi: "thêm tự động"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "警告後の対応を標準手順に組み込んだ。",
         exampleVi: "thêm xử lý"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "是正の前後で検知率を比べた。",
         exampleVi: "so phát hiện"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "過去の異常値で警告の有効性を確かめた。",
         exampleVi: "dùng số cũ"
@@ -555,37 +555,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "研修不足が根本原因かを検証した。",
         exampleVi: "xét đào tạo"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "流出原因を教材に取り入れた。",
         exampleVi: "đưa vào bài"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "全員が検査工程を体験した。",
         exampleVi: "thực hành"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "新版の標準手順を使って実習した。",
         exampleVi: "tập bản mới"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "研修で見つけた誤りの是正を急いだ。",
         exampleVi: "sửa lỗi sớm"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "実技試験で研修の有効性を測った。",
         exampleVi: "thi thực hành"
@@ -713,37 +713,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "根本原因を除いた後も記録を続けた。",
         exampleVi: "tiếp tục ghi"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "流出原因ごとに件数を集計した。",
         exampleVi: "đếm theo lý do"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "検査工程で発見した数も追跡した。",
         exampleVi: "đếm lỗi nội bộ"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "標準手順の定着を面談で調べた。",
         exampleVi: "hỏi cách dùng"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "是正の効果を月別に示した。",
         exampleVi: "theo tháng"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "出荷後の記録も有効性の評価に使った。",
         exampleVi: "xét sau giao"
@@ -870,37 +870,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "設備を分解して根本原因を突き止めた。",
         exampleVi: "tháo máy"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "抜き取りの偏りも流出原因になり得る。",
         exampleVi: "lệch mẫu"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "検査工程を製造から独立させた。",
         exampleVi: "tách sản xuất"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "臨時の確認を標準手順に変えた。",
         exampleVi: "chuẩn hóa"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "設備の是正に二日を要した。",
         exampleVi: "mất hai ngày"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "臨時措置の有効性を毎日調べた。",
         exampleVi: "kiểm mỗi ngày"
@@ -1030,37 +1030,37 @@ export const J2_W09: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       根本原因: {
-        collocationJa: "根本原因を突き止める",
+        collocationJa: "根本原因を突き止める／根本原因を取り除く／根本原因にさかのぼる",
         collocationVi: "tìm gốc",
         exampleJa: "会議で根本原因の裏付けを求めた。",
         exampleVi: "đòi chứng cứ"
       },
       流出原因: {
-        collocationJa: "流出原因を調べる",
+        collocationJa: "流出原因を調べる／流出原因を特定する／流出原因の分析を進める",
         collocationVi: "tìm lý do lọt",
         exampleJa: "流出原因の説明に検査記録を添えた。",
         exampleVi: "kèm biên bản"
       },
       検査工程: {
-        collocationJa: "検査工程を見直す",
+        collocationJa: "検査工程を見直す／検査工程を追加する／検査工程を通過する",
         collocationVi: "rà khâu kiểm",
         exampleJa: "検査工程の停止条件を明記した。",
         exampleVi: "ghi điều kiện dừng"
       },
       標準手順: {
-        collocationJa: "標準手順に従う",
+        collocationJa: "標準手順に従う／標準手順を定める／標準手順から逸脱する",
         collocationVi: "theo chuẩn",
         exampleJa: "取引先にも標準手順を説明した。",
         exampleVi: "báo đối tác"
       },
       是正: {
-        collocationJa: "是正を求める",
+        collocationJa: "是正を求める／誤りを是正する／是正の期限を設ける",
         collocationVi: "yêu cầu sửa",
         exampleJa: "是正を終えた責任者が署名した。",
         exampleVi: "ký xác nhận"
       },
       有効性: {
-        collocationJa: "有効性を検証する",
+        collocationJa: "有効性を検証する／有効性を評価する／対策の有効性を裏付ける",
         collocationVi: "đo hiệu quả",
         exampleJa: "対策の有効性を顧客に報告した。",
         exampleVi: "báo khách"

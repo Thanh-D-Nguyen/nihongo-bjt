@@ -86,37 +86,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "返品を除いた実績を支店別に集計した。",
         exampleVi: "trừ trả hàng"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "年間の目標値を四半期に配分した。",
         exampleVi: "chia theo quý"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "週末の注文を含めて着地見込みを出した。",
         exampleVi: "tính cuối tuần"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "月の途中で達成率が八割を超えた。",
         exampleVi: "vượt tám phần"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "見積書の提出だけでは案件確度を上げない。",
         exampleVi: "chưa đủ căn cứ"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "返品による売上の下振れを月報に記した。",
         exampleVi: "hụt do trả hàng"
@@ -241,37 +241,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "月末の実績が予測に近づいた。",
         exampleVi: "sát dự báo"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "予測が下がっても目標値は据え置いた。",
         exampleVi: "giữ mục tiêu"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "前回の着地見込みを二ポイント下げた。",
         exampleVi: "giảm hai điểm"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "期末の達成率は九割台になりそうだ。",
         exampleVi: "dự trên chín phần"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "毎週の面談で案件確度を見直している。",
         exampleVi: "xét hằng tuần"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "下振れが続き、予測の方法を改めた。",
         exampleVi: "đổi cách tính"
@@ -397,37 +397,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "受注の延期は今期の実績に響いた。",
         exampleVi: "hoãn đơn"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "大型契約を見込んで目標値を高く設定した。",
         exampleVi: "kỳ vọng đơn lớn"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "契約日の変更で着地見込みを修正した。",
         exampleVi: "đổi ngày ký"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "一件の失注で達成率が大きく下がった。",
         exampleVi: "mất đơn lớn"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "先方の予算が凍結されて案件確度が下がった。",
         exampleVi: "đóng băng vốn"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "契約の持ち越しによる下振れが最も大きい。",
         exampleVi: "hụt do dời ký"
@@ -552,37 +552,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "前年の夏の実績を比較に使った。",
         exampleVi: "so hè trước"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "繁忙期だけ目標値を引き上げた。",
         exampleVi: "tăng mùa cao điểm"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "季節ごとの注文数から着地見込みを求めた。",
         exampleVi: "tính theo mùa"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "夏と冬では同じ売上でも達成率が異なる。",
         exampleVi: "khác theo mùa"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "季節の変動と案件確度の変化を分けて分析した。",
         exampleVi: "tách mùa vụ"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "雨の日が続く場合の下振れを試算した。",
         exampleVi: "tính khi mưa"
@@ -708,37 +708,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "訪問後の実績を顧客別に追った。",
         exampleVi: "theo từng khách"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "一社当たりの提案数に目標値を設けた。",
         exampleVi: "chỉ tiêu đề xuất"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "追加提案が通れば着地見込みは改善する。",
         exampleVi: "tăng nếu chốt"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "提案を増やしても達成率はすぐには上がらない。",
         exampleVi: "cần thời gian"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "担当者が更新の意向を示し、案件確度が上がった。",
         exampleVi: "muốn gia hạn"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "更新の提案を早めて下振れに備えた。",
         exampleVi: "đề xuất sớm"
@@ -865,37 +865,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "値引き後の金額で実績を計算した。",
         exampleVi: "sau giảm giá"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "利益率の目標値を下回る注文は受けられない。",
         exampleVi: "giữ biên lãi"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "値引きの影響を着地見込みに反映した。",
         exampleVi: "tính giảm giá"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "売上と利益の達成率を並べて示した。",
         exampleVi: "so doanh thu và lãi"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "価格に合意しても納期が未定なら案件確度は低い。",
         exampleVi: "chưa chốt hạn"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "値引きによる利益の下振れを抑えた。",
         exampleVi: "hạn chế hụt lãi"
@@ -1024,37 +1024,37 @@ export const J2_W03: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       実績: {
-        collocationJa: "実績を集計する",
+        collocationJa: "実績を集計する／実績を上げる／前年度の実績と比較する",
         collocationVi: "tổng hợp",
         exampleJa: "入金と売上の実績を分けて示した。",
         exampleVi: "tách thu tiền"
       },
       目標値: {
-        collocationJa: "目標値を設定する",
+        collocationJa: "目標値を設定する／目標値に達する／目標値を下回る",
         collocationVi: "đặt đích",
         exampleJa: "会議の冒頭で各支店の目標値を読み上げた。",
         exampleVi: "đọc chỉ tiêu"
       },
       着地見込み: {
-        collocationJa: "着地見込みを下げる",
+        collocationJa: "着地見込みを下げる／着地見込みを修正する／今期の着地見込み",
         collocationVi: "hạ dự báo",
         exampleJa: "経営会議の前日に着地見込みを更新した。",
         exampleVi: "cập nhật trước họp"
       },
       達成率: {
-        collocationJa: "達成率を算出する",
+        collocationJa: "達成率を算出する／達成率を高める／目標に対する達成率",
         collocationVi: "tính tỷ lệ",
         exampleJa: "支店別の達成率を地図に色で示した。",
         exampleVi: "tô bản đồ"
       },
       案件確度: {
-        collocationJa: "案件確度を見直す",
+        collocationJa: "案件確度を見直す／案件確度を引き上げる／案件確度の低下",
         collocationVi: "xét khả năng chốt",
         exampleJa: "契約直前の確認で案件確度を再評価した。",
         exampleVi: "xét trước ký"
       },
       下振れ: {
-        collocationJa: "下振れに備える",
+        collocationJa: "下振れに備える／業績の下振れを見込む／下振れの幅を抑える",
         collocationVi: "phòng hụt",
         exampleJa: "最悪の場合の下振れも役員に伝えた。",
         exampleVi: "báo mức xấu nhất"

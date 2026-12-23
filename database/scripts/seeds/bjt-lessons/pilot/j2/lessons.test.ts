@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { J2_BLUEPRINT } from "../../levels/j2/curriculum.js";
 import { PILOT_LESSONS } from "../index.js";
-
 import { J2_EXPANSION } from "./index.js";
 
 const WEEKS = Array.from({ length: 12 }, (_, index) => `w${String(index + 1).padStart(2, "0")}`);
@@ -18,10 +18,29 @@ describe("J2 lessons", () => {
   it("gives every dialogue ten turns, with the person in charge as the male voice", () => {
     for (const [slug, { dialogue }] of lessons) {
       expect(dialogue, slug).toHaveLength(10);
+      expect(
+        dialogue.map(({ voice }) => voice),
+        slug
+      ).toEqual(Array.from({ length: 10 }, (_, i) => (i % 2 === 0 ? "female" : "male")));
       const leaders = dialogue.filter((turn) => turn.voice === "male");
       expect(new Set(leaders.map((turn) => turn.speakerJa)), slug).toEqual(
         new Set(["プロジェクトリーダー"])
       );
+    }
+  });
+
+  it("uses the spoken focus of each new teaching unit", () => {
+    for (const [slug, { dialogue }] of lessons) {
+      const match = /^j2-w(\d+)-l(\d+)$/.exec(slug);
+      if (!match) continue;
+      const week = J2_BLUEPRINT.weeks[Number(match[1]) - 1]!;
+      const phrase = week.focuses[Number(match[2]) - 1]!.phraseJa;
+      // Clips spell out percentages so the spoken number has an unambiguous reading.
+      const spoken = phrase.replace("一五％", "十五％").replaceAll("％", "パーセント");
+      expect(
+        dialogue.some(({ japanese }) => japanese.includes(spoken)),
+        slug
+      ).toBe(true);
     }
   });
 

@@ -86,37 +86,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "現地の法規制に合わせて表示を変えた。",
         exampleVi: "đổi nhãn"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "表示の変更によるコスト超過を見積もった。",
         exampleVi: "tính phí nhãn"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "表示の確認が遅れると市場機会を逃しかねない。",
         exampleVi: "nguy cơ lỡ"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "表示の不備にも回収リスクがある。",
         exampleVi: "nhãn sai"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "販売を停止する判断基準を明示した。",
         exampleVi: "nêu lúc dừng"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認の対象は準備作業だけだ。",
         exampleVi: "chỉ chuẩn bị"
@@ -244,37 +244,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "追加試験の項目を法規制と照合した。",
         exampleVi: "rà mục thử"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "試験をまとめてコスト超過を抑えた。",
         exampleVi: "gộp thử"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "試験期間を短くして市場機会を確保した。",
         exampleVi: "rút thử nghiệm"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "追加試験で回収リスクを評価した。",
         exampleVi: "thử thêm"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "試験前に判断基準を固定した。",
         exampleVi: "chốt trước thử"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "試験を前提に条件付き承認を得た。",
         exampleVi: "cần kiểm thử"
@@ -402,37 +402,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "法規制への対応費を別に計上した。",
         exampleVi: "tách phí"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "コスト超過と販売機会の損失を分けて示した。",
         exampleVi: "tách khoản hụt"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "展示会が最大の市場機会となる。",
         exampleVi: "cơ hội triển lãm"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "回収リスクを金額に換算した。",
         exampleVi: "quy tiền"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "損失額だけを判断基準にしない。",
         exampleVi: "xét ngoài tiền"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認に伴う保管費を試算した。",
         exampleVi: "tính lưu kho"
@@ -561,37 +561,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "法規制への適合を法務が確認した。",
         exampleVi: "pháp chế xét"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "コスト超過の許容額を決めた。",
         exampleVi: "đặt trần"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "市場機会を理由に条件を緩めなかった。",
         exampleVi: "giữ điều kiện"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "判定に迷う場合も回収リスクを考慮する。",
         exampleVi: "cân nhắc"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "各部の判断基準を文書にまとめた。",
         exampleVi: "tổng hợp"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認の解除に必要な書類をそろえた。",
         exampleVi: "đủ hồ sơ"
@@ -720,37 +720,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "法規制の改正が延期の判断に響いた。",
         exampleVi: "thay quy định"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "倉庫の延長利用でコスト超過が生じた。",
         exampleVi: "thêm phí kho"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "別の市場機会を探して延期に備えた。",
         exampleVi: "tìm dịp khác"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "回収リスクが低くなるまで出荷を止めた。",
         exampleVi: "tạm giữ"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "延期日数の判断基準を役員に示した。",
         exampleVi: "trình số ngày"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認の期限を三日後とした。",
         exampleVi: "hạn ba ngày"
@@ -878,37 +878,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "販売店に法規制の変更点を説明した。",
         exampleVi: "báo đại lý"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "広告の延期でコスト超過を回避した。",
         exampleVi: "hoãn quảng cáo"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "販売店と新しい市場機会を探った。",
         exampleVi: "cùng đại lý"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "回収リスクについて広報と認識を合わせた。",
         exampleVi: "thống nhất"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "公表に踏み切る判断基準を決めた。",
         exampleVi: "lúc công bố"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認の段階では日付を公表しない。",
         exampleVi: "chưa công bố"
@@ -1040,37 +1040,37 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     ],
     vocabulary: {
       法規制: {
-        collocationJa: "法規制に適合する",
+        collocationJa: "法規制に適合する／法規制を順守する／法規制の対象となる",
         collocationVi: "đúng quy định",
         exampleJa: "国ごとに異なる法規制を一覧にした。",
         exampleVi: "liệt kê từng nước"
       },
       コスト超過: {
-        collocationJa: "コスト超過を抑える",
+        collocationJa: "コスト超過を抑える／コスト超過を招く／コスト超過の要因を分析する",
         collocationVi: "hạn chế vượt chi",
         exampleJa: "コスト超過の承認を経理に求めた。",
         exampleVi: "xin duyệt"
       },
       市場機会: {
-        collocationJa: "市場機会を逃す",
+        collocationJa: "市場機会を逃す／市場機会を捉える／新たな市場機会を探る",
         collocationVi: "lỡ cơ hội",
         exampleJa: "市場機会の大きさだけで結論を出さなかった。",
         exampleVi: "xét thêm rủi ro"
       },
       回収リスク: {
-        collocationJa: "回収リスクを評価する",
+        collocationJa: "回収リスクを評価する／回収リスクを低減する／回収リスクを伴う",
         collocationVi: "xét thu hồi",
         exampleJa: "回収リスクの再評価を品質保証部に依頼した。",
         exampleVi: "yêu cầu xét lại"
       },
       判断基準: {
-        collocationJa: "判断基準を設ける",
+        collocationJa: "判断基準を設ける／判断基準を満たす／判断基準に照らして検討する",
         collocationVi: "đặt tiêu chí",
         exampleJa: "会議の冒頭で判断基準を読み合わせた。",
         exampleVi: "rà trước họp"
       },
       条件付き承認: {
-        collocationJa: "条件付き承認を得る",
+        collocationJa: "条件付き承認を得る／条件付き承認を求める／条件付き承認の期限を定める",
         collocationVi: "duyệt có điều kiện",
         exampleJa: "条件付き承認から正式な承認に切り替えた。",
         exampleVi: "duyệt chính thức"
