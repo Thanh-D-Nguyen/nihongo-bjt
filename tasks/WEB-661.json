@@ -143,7 +143,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -209,6 +209,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T17:02:16.067Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T20:16:34.831Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T20:16:35.378Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14"
     }
   ],
   "evidence": [
@@ -393,9 +403,40 @@
         }
       ],
       "fingerprint": "6b0a932834968923e8c121bc41d0474d16e44163ee6678dad96e5ad371213e5b"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T20:16:34.596Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Sơn (Codex)",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Sơn review at f63801ec, expand420-SALVAGE-CLOSE-report.md",
+      "output_sha256": "e3243ac5f4dee255fbf145afe83db1e7115d5c2ad0870df931b47f2e524dd0f2",
+      "attested": true,
+      "fingerprint": "6b0a932834968923e8c121bc41d0474d16e44163ee6678dad96e5ad371213e5b"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T20:16:35.363Z",
+    "head": "f63801ecf8153dd331e4c4435b9aee8458904b14",
+    "fingerprint": "6b0a932834968923e8c121bc41d0474d16e44163ee6678dad96e5ad371213e5b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "08aff76867fb545187ff210e65f28231840d8df8",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8"
+    }
+  },
   "claimed": [],
   "disowned": [
     {

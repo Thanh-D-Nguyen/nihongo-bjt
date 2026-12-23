@@ -130,7 +130,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -206,6 +206,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T17:02:01.357Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T20:16:33.689Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T20:16:34.219Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14"
     }
   ],
   "evidence": [
@@ -357,9 +367,39 @@
         }
       ],
       "fingerprint": "11747d3cca3e0503adadde715d27d371eb85e580c4fe5a41c5ef02411cf24a4e"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T20:16:33.486Z",
+      "head": "f63801ecf8153dd331e4c4435b9aee8458904b14",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Sơn (Codex)",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Sơn review at f63801ec, expand420-SALVAGE-CLOSE-report.md",
+      "output_sha256": "e3243ac5f4dee255fbf145afe83db1e7115d5c2ad0870df931b47f2e524dd0f2",
+      "attested": true,
+      "fingerprint": "11747d3cca3e0503adadde715d27d371eb85e580c4fe5a41c5ef02411cf24a4e"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T20:16:34.204Z",
+    "head": "f63801ecf8153dd331e4c4435b9aee8458904b14",
+    "fingerprint": "11747d3cca3e0503adadde715d27d371eb85e580c4fe5a41c5ef02411cf24a4e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "08aff76867fb545187ff210e65f28231840d8df8",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+    }
+  },
   "claimed": [],
   "disowned": [
     {
