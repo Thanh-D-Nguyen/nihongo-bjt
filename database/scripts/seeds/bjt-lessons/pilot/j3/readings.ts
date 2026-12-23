@@ -24,5 +24,7 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   使え: "つかえ",
   足り: "たり",
   遅れ: "おくれ",
-  使い: "つかい"
+  使い: "つかい",
+  空いて: "あいて",
+  古い: "ふるい"
 };
