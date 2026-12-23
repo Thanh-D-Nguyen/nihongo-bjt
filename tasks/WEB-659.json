@@ -72,7 +72,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -128,6 +128,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T14:33:33.110Z",
       "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:36.794Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:08.098Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
     }
   ],
   "evidence": [
@@ -256,9 +266,39 @@
         }
       ],
       "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T16:25:36.609Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T16:26:08.085Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+    }
+  },
   "claimed": [],
   "disowned": [
     {

@@ -101,7 +101,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -157,6 +157,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T14:33:12.771Z",
       "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:36.293Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:06.657Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
     }
   ],
   "evidence": [
@@ -483,9 +493,44 @@
         }
       ],
       "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T16:25:35.930Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T16:26:06.643Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9",
+      "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "73b00c32672d4e901be10a8d35a9820e4b5ae2f8",
+      "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+      "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+      "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "4cf08500030c042a3319ac7005d0ff7b3c5ea578",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
+      "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+    }
+  },
   "claimed": [],
   "disowned": [
     {

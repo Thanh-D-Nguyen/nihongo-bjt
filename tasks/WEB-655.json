@@ -89,7 +89,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -135,6 +135,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T14:32:59.699Z",
       "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:42.897Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:05.457Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
     }
   ],
   "evidence": [
@@ -409,9 +419,72 @@
         }
       ],
       "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T16:25:34.575Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T16:25:42.602Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 51379728188,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188",
+      "run_status": "in_progress",
+      "run_conclusion": null,
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 158746015307,
+      "job_head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-23T16:23:23Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188/job/158746015307",
+      "commit": "709811980929907091de7f98a5df9e8af04240d7",
+      "observation_sha256": "40ccfef92e5a7b92cbd9fcb97bce2ecb44fda11bcbbe049052264e6ecf8d9074",
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T16:26:05.443Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "f05ddae5e190b2700becbb04076cd5e851a904e4",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
+      "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9",
+      "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "73b00c32672d4e901be10a8d35a9820e4b5ae2f8",
+      "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b"
+    }
+  },
   "claimed": [],
   "disowned": [
     {
