@@ -13,7 +13,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   寒: "さむ",
   暑: "あつ",
   冬: "ふゆ",
-  少し: "すこし",
   食べ: "たべ",
   声: "こえ",
   終: "お",
@@ -24,7 +23,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   国: "くに",
   // Week 2
   使: "つか",
-  置: "お",
   箱: "はこ",
   棚: "たな",
   封筒: "ふうとう",
@@ -35,8 +33,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   渡: "わた",
   // Week 3
   教: "おし",
-  待: "ま",
-  少: "すく",
   助: "たす",
   貼: "は",
   難: "むずか",
@@ -54,7 +50,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   故障: "こしょう",
   色: "いろ",
   // Week 5
-  少々: "しょうしょう",
   遠い: "とおい",
   // Week 6
   短: "みじか",
