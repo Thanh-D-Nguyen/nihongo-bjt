@@ -48,13 +48,13 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         customer,
-        "ありがとうございます。新しい受付ですね。",
+        "ありがとうございます。新しいうけつけですね。",
         "ありがとうございます。あたらしいうけつけですね。",
         "Cảm ơn bạn. Quầy lễ tân mới nhỉ."
       ),
       turn(
         newHire,
-        "はい、先月から新しくなりました。お茶はいかがですか。",
+        "はい、先月からあたらしくなりました。お茶はいかがですか。",
         "はい、せんげつからあたらしくなりました。おちゃはいかがですか。",
         "Vâng, quầy mới từ tháng trước ạ. Anh dùng trà không ạ?"
       ),
@@ -156,7 +156,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         newHire,
-        "いらっしゃいませ。はい、営業部の受付でございます。",
+        "いらっしゃいませ。はい、営業部のうけつけでございます。",
         "いらっしゃいませ。はい、えいぎょうぶのうけつけでございます。",
         "Xin chào quý khách. Vâng, đây là quầy lễ tân của phòng kinh doanh ạ."
       ),
@@ -413,7 +413,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       }
     ]
   },
-  // A question Lan cannot answer. 担当の者 stands in the dialogue for 担当者, which
+  // A question Lan cannot answer. The dialogue spells 担当者 in kana because it
   // has no shared reading yet; the target sentence is in a model answer.
   "j5-w10-l04": {
     dialogue: [
@@ -431,14 +431,14 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         customer,
-        "はい。二十買いたいです。安くなりますか。",
-        "はい。にじゅうかいたいです。やすくなりますか。",
+        "はい。二十台、買いたいです。やすくなりますか。",
+        "はい。にじゅうだい、かいたいです。やすくなりますか。",
         "Vâng. Tôi muốn mua 20 cái. Có giảm giá không?"
       ),
       turn(
         newHire,
-        "二十ですね。ありがとうございます。担当の者を呼びます。",
-        "にじゅうですね。ありがとうございます。たんとうのものをよびます。",
+        "二十台ですね。ありがとうございます。たんとうしゃを呼びます。",
+        "にじゅうだいですね。ありがとうございます。たんとうしゃをよびます。",
         "20 cái ạ. Xin cảm ơn quý khách. Tôi sẽ gọi người phụ trách."
       ),
       turn(
@@ -449,13 +449,13 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         newHire,
-        "いいえ、五分で来ます。お名前をお願いします。",
+        "いいえ、5分で来ます。お名前をお願いします。",
         "いいえ、ごふんできます。おなまえをおねがいします。",
         "Không ạ, 5 phút nữa sẽ đến. Xin quý khách cho biết tên ạ."
       ),
       turn(
         customer,
-        "小川です。昨日メールも送りました。",
+        "小川です。昨日、メールも送りました。",
         "おがわです。きのう、メールもおくりました。",
         "Tôi là Ogawa. Hôm qua tôi cũng đã gửi email."
       ),
@@ -522,7 +522,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
         contrastJa: "高橋でございます。／高橋様でございます。",
         contrastVi: "Nói về người công ty mình không thêm 様. 様 chỉ dành cho khách.",
         pitfallVi:
-          "でございます là lời hạ mình, không dùng khi nói về việc của khách. 「お客様は二十でございますね」 nghe gượng."
+          "でございます đã là dạng trang trọng của です. Đừng ghép cả hai thành 「高橋ですでございます」."
       },
       "～を呼びます": {
         structureJa: "担当者を呼びます。　［役割］＋を呼びます。　例：係の者を呼びます。",
@@ -543,7 +543,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       {
         promptJa: "担当の佐藤さんに電話してください。お客様は小川様、質問は値段です。",
         promptVi: "Hãy gọi cho anh Sato phụ trách: khách là anh Ogawa, câu hỏi về giá.",
-        modelJa: "佐藤さん、受付です。小川様が値段について質問があります。来てもらえますか。",
+        modelJa: "佐藤さん、受付です。小川様から値段について質問があります。来てもらえますか。",
         modelVi:
           "Anh Sato ơi, quầy lễ tân đây ạ. Anh Ogawa có câu hỏi về giá. Anh ra giúp em được không ạ?"
       }
@@ -566,19 +566,19 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         customer,
-        "約束は二時です。もう二時十分ですね。",
+        "約束は二時です。もう2時10分ですね。",
         "やくそくはにじです。もうにじじゅっぷんですね。",
         "Tôi hẹn lúc 2 giờ. Giờ đã 2 giờ 10 rồi."
       ),
       turn(
         newHire,
-        "はい。田中は前の会議が遅くなりました。あと五分で来ます。",
-        "はい。たなかはまえのかいぎがおそくなりました。あとごふんできます。",
-        "Vâng. Tanaka bị trễ do cuộc họp trước. 5 phút nữa sẽ đến ạ."
+        "はい。田中の前の会議がまだ終わりません。あと5分で来ます。",
+        "はい。たなかのまえのかいぎがまだおわりません。あとごふんできます。",
+        "Vâng. Cuộc họp trước của Tanaka vẫn chưa kết thúc. 5 phút nữa sẽ đến ạ."
       ),
       turn(
         customer,
-        "そうですか。五分なら大丈夫です。",
+        "そうですか。5分なら大丈夫です。",
         "そうですか。ごふんならだいじょうぶです。",
         "Vậy à. 5 phút thì không sao."
       ),
@@ -590,7 +590,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         customer,
-        "ありがとうございます。次の約束は三時ですから、心配しました。",
+        "ありがとうございます。次の約束は三時ですから、しんぱいしました。",
         "ありがとうございます。つぎのやくそくはさんじですから、しんぱいしました。",
         "Cảm ơn bạn. Tôi có hẹn tiếp theo lúc 3 giờ nên hơi lo."
       ),
@@ -690,7 +690,7 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
     dialogue: [
       turn(
         newHire,
-        "いらっしゃいませ。受付でございます。",
+        "いらっしゃいませ。うけつけでございます。",
         "いらっしゃいませ。うけつけでございます。",
         "Xin chào quý khách. Đây là quầy lễ tân ạ."
       ),
@@ -849,15 +849,15 @@ export const J5_W10: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         newHire,
-        "はい、今日は二人いらっしゃいます。確認しますから、少々お待ちください。",
+        "はい、今日は2人いらっしゃいます。確認しますから、少々お待ちください。",
         "はい、きょうはふたりいらっしゃいます。かくにんしますから、しょうしょうおまちください。",
         "Vâng, hôm nay có hai vị ạ. Tôi kiểm tra ngay, xin anh chờ một chút."
       ),
       turn(customer, "わかりました。", "わかりました。", "Vâng, được."),
       turn(
         newHire,
-        "お待たせして、申し訳ありません。田中は雨で電車が遅れています。",
-        "おまたせして、もうしわけありません。たなかはあめででんしゃがおくれています。",
+        "お待たせして、申し訳ありません。雨で田中の電車が遅れています。",
+        "おまたせして、もうしわけありません。あめでたなかのでんしゃがおくれています。",
         "Xin lỗi vì đã để anh chờ. Tanaka bị trễ vì tàu chậm do mưa ạ."
       ),
       turn(
