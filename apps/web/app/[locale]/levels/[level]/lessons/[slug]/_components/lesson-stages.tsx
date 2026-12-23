@@ -789,7 +789,7 @@ function Understand({
                     <span className="ml-2 font-normal text-muted">{word.reading}</span>
                   </dt>
                   <dd className="text-sm text-muted">
-                    <VietnameseText text={word.meaningVi} />
+                    <VietnameseText text={quiet(word.meaningVi)} />
                   </dd>
                 </div>
                 <dd>
@@ -805,7 +805,9 @@ function Understand({
                     word={{
                       ...word,
                       collocationJa: quietly(word.collocationJa),
-                      exampleJa: quietly(word.exampleJa)
+                      collocationVi: quietly(word.collocationVi),
+                      exampleJa: quietly(word.exampleJa),
+                      exampleVi: quietly(word.exampleVi)
                     }}
                   />
                 )}

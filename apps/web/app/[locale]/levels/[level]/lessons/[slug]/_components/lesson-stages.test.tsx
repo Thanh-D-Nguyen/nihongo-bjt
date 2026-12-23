@@ -954,6 +954,43 @@ describe("Pilot lesson example practice", () => {
     expect(stage("understand")!.textContent).not.toContain("“…”");
   });
 
+  it("hidden text also hides the practised sentences quoted in word translations", async () => {
+    const meaningVi = `nhân viên mới, người nói “${TARGET}。” trước`;
+    const collocationVi = "lời giới thiệu “初めまして、グエンです。” của nhân viên mới";
+    const exampleVi = "Nhân viên mới nghe “今日もよろしく。” mỗi sáng.";
+    const word = {
+      ...content.vocabulary[0]!,
+      meaningVi,
+      collocationJa: "新入社員の挨拶",
+      collocationVi,
+      exampleJa: "新入社員が挨拶します。",
+      exampleVi
+    };
+    await open({ lessonContent: { ...withClips, vocabulary: [word] } });
+    await next();
+    const words = one("lesson-vocabulary");
+    const section = one("lesson-examples");
+    const japaneseText = () => section.querySelector<HTMLButtonElement>('[role="switch"]')!;
+    await click(vietnamese.lessonDetail.stages.usage, words);
+    await click("Luyện nghe ví dụ", section);
+    for (const text of [meaningVi, collocationVi, exampleVi])
+      expect(words.textContent).toContain(text);
+    await act(async () => japaneseText().click());
+    for (const sentence of [TARGET, "初めまして、グエンです", "今日もよろしく"])
+      expect(words.innerHTML).not.toContain(sentence);
+    for (const text of [
+      "nhân viên mới, người nói “…” trước",
+      "lời giới thiệu “…” của nhân viên mới",
+      "Nhân viên mới nghe “…” mỗi sáng.",
+      word.collocationJa,
+      word.exampleJa
+    ])
+      expect(words.textContent).toContain(text);
+    await act(async () => japaneseText().click());
+    for (const text of [meaningVi, collocationVi, exampleVi])
+      expect(words.textContent).toContain(text);
+  });
+
   it("shows the lesson examples while writing a sentence", async () => {
     await open();
     await advance(2);
