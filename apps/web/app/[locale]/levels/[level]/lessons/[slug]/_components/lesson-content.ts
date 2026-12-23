@@ -35,10 +35,12 @@ export function mentions(text: string, target: string): boolean {
 }
 
 const FINAL_MARKS = "[。．.!！?？]*";
+const TAG = "<[^>]*>";
 
 /**
  * The text with "…" for every quote of a practised script, or of one of its
- * sentences. Words under five letters ("はい") are no giveaway and stay.
+ * sentences. Words under five letters ("はい") are no giveaway and stay. The text
+ * may be HTML: tags inside a quote do not break it up, and they are kept.
  */
 export function hideSentences(text: string, scripts: string[]): string {
   const cores = scripts
@@ -51,10 +53,13 @@ export function hideSentences(text: string, scripts: string[]): string {
     .sort((a, b) => b.length - a.length);
   if (!cores.length) return text;
   const letter = (char: string) => char.replace(/[\\^$.*+?()[\]{}|]/u, "\\$&");
-  const quotes = cores.map((core) => [...core].map(letter).join("\\s*"));
+  const quotes = cores.map((core) => [...core].map(letter).join(`(?:\\s|&nbsp;|${TAG})*`));
   return text
     .normalize("NFC")
-    .replace(new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu"), "…");
+    .replace(
+      new RegExp(`(?:${quotes.join("|")})${FINAL_MARKS}`, "gu"),
+      (quote) => "…" + (quote.match(new RegExp(TAG, "gu")) ?? []).join("")
+    );
 }
 
 /** The furigana of the target part of the title, or undefined when unknown. */

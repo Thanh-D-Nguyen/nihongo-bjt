@@ -27,10 +27,6 @@ vi.mock("@/app/[locale]/quiz/_components/bjt-audio-player", () => ({
   cancelJapaneseSpeechSynthesis: vi.fn(),
   speakJapaneseWithBrowserTts: vi.fn()
 }));
-vi.mock("../../../../../grammar/_components/grammar-rich-text", () => ({
-  GrammarRichText: ({ text }: { text: string }) => text,
-  grammarTextPreview: (text: string) => text
-}));
 vi.mock("next/link", () => ({
   default: ({ children, href, ...props }: { children: ReactNode; href: string }) =>
     createElement("a", { href, ...props }, children)
@@ -989,6 +985,132 @@ describe("Pilot lesson example practice", () => {
     await act(async () => japaneseText().click());
     for (const text of [meaningVi, collocationVi, exampleVi])
       expect(words.textContent).toContain(text);
+  });
+
+  // Words, kanji and grammar linked to the lesson in the database quote sentences too.
+  const linked = [
+    {
+      contentType: "vocabulary",
+      content: {
+        id: "v1",
+        headword: "挨拶語",
+        reading: "あいさつご",
+        shortMeaningVi: null,
+        senses: [{ meaningVi: `lời chào, như “${TARGET}。” buổi sáng`, pos: null }]
+      }
+    },
+    {
+      contentType: "kanji",
+      content: {
+        id: "k1",
+        character: "早",
+        meaningVi: `sớm, gốc của “${TARGET}。”`,
+        onyomi: "ソウ",
+        kunyomi: "はや",
+        components: [],
+        examples: [{ word: "早朝", reading: "そうちょう", meaningVi: `lúc nói “${TARGET}。”` }]
+      }
+    },
+    {
+      contentType: "grammar",
+      content: {
+        id: "g1",
+        pattern: "～と申します",
+        meaningVi: "tự giới thiệu: “初めまして、グエンです。”",
+        // The tags split the sentence.
+        details: [
+          { explanationVi: "<p>Khi gặp lần đầu nói “<b>初めまして</b>、グエンです。” trước.</p>" }
+        ]
+      }
+    },
+    {
+      contentType: "grammar",
+      content: {
+        id: "g2",
+        pattern: "～ございます",
+        meaningVi: "thể lịch sự",
+        // The preview ends inside the sentence.
+        details: [{ explanationVi: `${"Giải thích. ".repeat(14)}Ví dụ: ${TARGET}。` }]
+      }
+    }
+  ].map((item, index) => ({ ...item, sortOrder: index + 1 }));
+  const quoted = ["おはよう", "初めまして", "グエンです"];
+  const japaneseText = () =>
+    one("lesson-examples").querySelector<HTMLButtonElement>('[role="switch"]')!;
+  const openLinked = async () => {
+    await open({ contents: linked, lessonContent: withClips });
+    await next();
+    await click("Luyện nghe ví dụ", one("lesson-examples"));
+    return stage("understand")!;
+  };
+
+  it("hidden text also hides the practised sentences quoted in the linked contents", async () => {
+    const understand = await openLinked();
+    const shown = understand.textContent!;
+    for (const text of [
+      `lời chào, như “${TARGET}。” buổi sáng`,
+      `sớm, gốc của “${TARGET}。”`,
+      "tự giới thiệu: “初めまして、グエンです。”"
+    ])
+      expect(shown).toContain(text);
+    await act(async () => japaneseText().click());
+    for (const sentence of quoted) expect(understand.innerHTML).not.toContain(sentence);
+    for (const text of [
+      "lời chào, như “…” buổi sáng",
+      "sớm, gốc của “…”",
+      "tự giới thiệu: “…”",
+      // The preview puts a space where a tag was.
+      "nói “ … ” trước.",
+      "挨拶語",
+      "あいさつご",
+      "早",
+      "ソウ",
+      "～と申します",
+      "～ございます"
+    ])
+      expect(understand.textContent).toContain(text);
+    await act(async () => japaneseText().click());
+    expect(understand.textContent).toBe(shown);
+  });
+
+  it("hidden text also hides them in the detail dialog of a linked item", async () => {
+    const understand = await openLinked();
+    const details = async (name: string) => {
+      const item = [...understand.querySelectorAll("button")].find((b) =>
+        b.textContent?.startsWith(name)
+      )!;
+      await act(async () => item.click());
+      const dialog = [...host.querySelectorAll('[role="dialog"]')].find((d) =>
+        d.querySelector('a[href^="/vi/"]')
+      )!;
+      const { innerHTML, textContent } = dialog;
+      await click("Đóng", dialog);
+      return { innerHTML, textContent };
+    };
+    const names = ["挨拶語", "早", "～と申します", "～ございます"];
+    const before = [];
+    for (const name of names) before.push((await details(name)).textContent);
+    expect(before[0]).toContain(`lời chào, như “${TARGET}。” buổi sáng`);
+    expect(before[1]).toContain(`lúc nói “${TARGET}。”`);
+    expect(before[2]).toContain("nói “初めまして、グエンです。” trước.");
+    expect(before[3]).toContain(`Ví dụ: ${TARGET}。`);
+
+    await act(async () => japaneseText().click());
+    const hidden = [];
+    for (const name of names) {
+      const dialog = await details(name);
+      for (const sentence of quoted) expect(dialog.innerHTML, name).not.toContain(sentence);
+      expect(dialog.textContent, name).toContain(name);
+      hidden.push(dialog.textContent);
+    }
+    expect(hidden[1]).toContain("早朝");
+    expect(hidden[1]).toContain("lúc nói “…”");
+    expect(hidden[2]).toContain("nói “…” trước.");
+
+    await act(async () => japaneseText().click());
+    const after = [];
+    for (const name of names) after.push((await details(name)).textContent);
+    expect(after).toEqual(before);
   });
 
   it("shows the lesson examples while writing a sentence", async () => {

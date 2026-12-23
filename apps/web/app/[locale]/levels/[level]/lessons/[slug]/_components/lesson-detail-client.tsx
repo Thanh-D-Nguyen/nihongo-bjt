@@ -18,7 +18,7 @@ import {
 import { localizeLessonTextVi } from "./lesson-content";
 import { useKept } from "./lesson-memory";
 import { useActivityResults } from "./lesson-stage-state";
-import { LessonStages, type StageLabels } from "./lesson-stages";
+import { LessonStages, type Quiet, type StageLabels } from "./lesson-stages";
 import { VietnameseText, japaneseSizes } from "./lesson-japanese";
 import { TextSwitch } from "./lesson-text-switch";
 import {
@@ -220,9 +220,11 @@ export interface Labels {
   stages: StageLabels;
 }
 
-/** Vietnamese lesson text; pilot lessons mark the Japanese it quotes. */
-const inVietnamese = (pilot: boolean, text?: string | null) =>
-  pilot && text ? <VietnameseText text={text} /> : text;
+/** Vietnamese lesson text; pilot lessons mark the Japanese it quotes, or hide it (`quiet`). */
+const inVietnamese = (pilot: boolean, text?: string | null, quiet = everything) =>
+  pilot && text ? <VietnameseText text={quiet(text)} /> : text;
+/** The filter of a page without hidden sentences. */
+const everything: Quiet = (text) => text;
 
 /* ── Main Component ────────────────────────── */
 
@@ -244,6 +246,8 @@ export function LessonDetailClient({
   const [selectedItem, setSelectedItem] = useState<{
     type: string;
     content: VocabItem | KanjiItem | GrammarItem;
+    /** What was hidden where the item was opened is hidden in its details. */
+    quiet: Quiet;
   } | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [canSaveProgress, setCanSaveProgress] = useState(false);
@@ -407,123 +411,133 @@ export function LessonDetailClient({
       items: grammars
     });
 
-  const contentGroups = sections.map((section) => (
-    <section className={pilot ? undefined : "mt-6"} key={section.key}>
-      <button
-        className={
-          "flex w-full items-center gap-2 text-left text-sm font-semibold text-ink " +
-          (pilot ? "min-h-11" : "mb-3")
-        }
-        onClick={() => toggleSection(section.key)}
-        type="button"
-      >
-        <span
-          className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} ${pilot ? "text-lg" : "text-xs"}`}
+  const contentGroups = (quiet: Quiet) =>
+    sections.map((section) => (
+      <section className={pilot ? undefined : "mt-6"} key={section.key}>
+        <button
+          className={
+            "flex w-full items-center gap-2 text-left text-sm font-semibold text-ink " +
+            (pilot ? "min-h-11" : "mb-3")
+          }
+          onClick={() => toggleSection(section.key)}
+          type="button"
         >
-          {section.icon}
-        </span>
-        {section.label}
-        <span className="text-xs font-normal text-muted">{section.count}</span>
-        <span className="ml-auto text-[10px] font-normal text-muted">
-          {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
-        </span>
-        <svg
-          className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
-        </svg>
-      </button>
+          <span
+            className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} ${pilot ? "text-lg" : "text-xs"}`}
+          >
+            {section.icon}
+          </span>
+          {section.label}
+          <span className="text-xs font-normal text-muted">{section.count}</span>
+          <span className="ml-auto text-[10px] font-normal text-muted">
+            {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
+          </span>
+          <svg
+            className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+          </svg>
+        </button>
 
-      {!collapsedSections.has(section.key) ? (
-        section.key === "kanji" ? (
-          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-            {section.items.map((item) => {
-              const k = item.content as KanjiItem;
-              return (
-                <button
-                  className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
-                  key={k.id}
-                  onClick={() => setSelectedItem({ type: "kanji", content: k })}
-                  type="button"
-                >
-                  <span className="text-3xl font-bold text-ink" lang="ja">
-                    {k.character}
-                  </span>
-                  <span className="mt-1 text-xs text-muted">
-                    {inVietnamese(pilot, k.meaningVi)}
-                  </span>
-                  {k.onyomi ? (
-                    <span className="mt-0.5 text-[10px] text-muted" lang="ja">
-                      {k.onyomi}
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <ul className="space-y-2">
-            {section.items.map((item) => {
-              if (section.key === "vocabulary") {
-                const v = item.content as VocabItem;
+        {!collapsedSections.has(section.key) ? (
+          section.key === "kanji" ? (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {section.items.map((item) => {
+                const k = item.content as KanjiItem;
                 return (
-                  <li key={v.id}>
-                    <button
-                      className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
-                      onClick={() => setSelectedItem({ type: "vocabulary", content: v })}
-                      type="button"
-                    >
-                      <div className="flex items-baseline gap-2">
-                        <span className="text-lg font-bold text-ink" lang="ja">
-                          {v.headword}
-                        </span>
-                        {v.reading ? (
-                          <span className="text-sm text-muted" lang="ja">
-                            {v.reading}
+                  <button
+                    className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
+                    key={k.id}
+                    onClick={() => setSelectedItem({ type: "kanji", content: k, quiet })}
+                    type="button"
+                  >
+                    <span className="text-3xl font-bold text-ink" lang="ja">
+                      {k.character}
+                    </span>
+                    <span className="mt-1 text-xs text-muted">
+                      {inVietnamese(pilot, k.meaningVi, quiet)}
+                    </span>
+                    {k.onyomi ? (
+                      <span className="mt-0.5 text-[10px] text-muted" lang="ja">
+                        {k.onyomi}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {section.items.map((item) => {
+                if (section.key === "vocabulary") {
+                  const v = item.content as VocabItem;
+                  return (
+                    <li key={v.id}>
+                      <button
+                        className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
+                        onClick={() => setSelectedItem({ type: "vocabulary", content: v, quiet })}
+                        type="button"
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-lg font-bold text-ink" lang="ja">
+                            {v.headword}
+                          </span>
+                          {v.reading ? (
+                            <span className="text-sm text-muted" lang="ja">
+                              {v.reading}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-sm text-muted">
+                          {inVietnamese(
+                            pilot,
+                            v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? "",
+                            quiet
+                          )}
+                        </p>
+                        {v.senses?.[0]?.pos ? (
+                          <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
+                            {v.senses[0].pos}
                           </span>
                         ) : null}
-                      </div>
+                      </button>
+                    </li>
+                  );
+                }
+                const g = item.content as GrammarItem;
+                return (
+                  <li key={g.id}>
+                    <button
+                      className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
+                      onClick={() => setSelectedItem({ type: "grammar", content: g, quiet })}
+                      type="button"
+                    >
+                      <span className="text-base font-semibold text-ink" lang="ja">
+                        {g.pattern}
+                      </span>
                       <p className="mt-1 text-sm text-muted">
-                        {inVietnamese(pilot, v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? "")}
+                        {inVietnamese(pilot, g.meaningVi, quiet)}
                       </p>
-                      {v.senses?.[0]?.pos ? (
-                        <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
-                          {v.senses[0].pos}
-                        </span>
+                      {g.details?.[0]?.explanationVi ? (
+                        <p className="mt-1 text-xs text-muted line-clamp-2">
+                          {inVietnamese(
+                            pilot,
+                            grammarTextPreview(quiet(g.details[0].explanationVi))
+                          )}
+                        </p>
                       ) : null}
                     </button>
                   </li>
                 );
-              }
-              const g = item.content as GrammarItem;
-              return (
-                <li key={g.id}>
-                  <button
-                    className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
-                    onClick={() => setSelectedItem({ type: "grammar", content: g })}
-                    type="button"
-                  >
-                    <span className="text-base font-semibold text-ink" lang="ja">
-                      {g.pattern}
-                    </span>
-                    <p className="mt-1 text-sm text-muted">{inVietnamese(pilot, g.meaningVi)}</p>
-                    {g.details?.[0]?.explanationVi ? (
-                      <p className="mt-1 text-xs text-muted line-clamp-2">
-                        {inVietnamese(pilot, grammarTextPreview(g.details[0].explanationVi))}
-                      </p>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )
-      ) : null}
-    </section>
-  ));
+              })}
+            </ul>
+          )
+        ) : null}
+      </section>
+    ));
   const modal = selectedItem ? (
     <ContentModal
       item={selectedItem}
@@ -696,7 +710,7 @@ export function LessonDetailClient({
           />
         ) : null}
 
-        {contentGroups}
+        {contentGroups(everything)}
 
         {/* ── Prev / Next lesson nav ── */}
         <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border pt-6">
@@ -1330,7 +1344,7 @@ function ContentModal({
   onClose,
   pilot
 }: {
-  item: { type: string; content: VocabItem | KanjiItem | GrammarItem };
+  item: { type: string; content: VocabItem | KanjiItem | GrammarItem; quiet: Quiet };
   labels: Labels;
   locale: string;
   onClose: () => void;
@@ -1389,6 +1403,7 @@ function ContentModal({
             labels={labels}
             locale={locale}
             pilot={pilot}
+            quiet={item.quiet}
           />
         ) : null}
         {item.type === "kanji" ? (
@@ -1397,6 +1412,7 @@ function ContentModal({
             labels={labels}
             locale={locale}
             pilot={pilot}
+            quiet={item.quiet}
           />
         ) : null}
         {item.type === "grammar" ? (
@@ -1405,6 +1421,7 @@ function ContentModal({
             labels={labels}
             locale={locale}
             pilot={pilot}
+            quiet={item.quiet}
           />
         ) : null}
       </div>
@@ -1416,12 +1433,14 @@ function VocabDetail({
   v,
   labels,
   locale,
-  pilot
+  pilot,
+  quiet
 }: {
   v: VocabItem;
   labels: Labels;
   locale: string;
   pilot: boolean;
+  quiet: Quiet;
 }) {
   return (
     <div>
@@ -1440,7 +1459,9 @@ function VocabDetail({
           <div className="rounded-xl bg-[#F9FAFB] p-3" key={i}>
             <p className="text-sm font-medium text-[#111827]">
               {labels.meaningLabel}:{" "}
-              <span className="font-normal text-[#4B5563]">{inVietnamese(pilot, s.meaningVi)}</span>
+              <span className="font-normal text-[#4B5563]">
+                {inVietnamese(pilot, s.meaningVi, quiet)}
+              </span>
             </p>
             {s.pos ? (
               <p className="mt-1 text-xs text-[#9CA3AF]">
@@ -1466,12 +1487,14 @@ function KanjiDetail({
   k,
   labels,
   locale,
-  pilot
+  pilot,
+  quiet
 }: {
   k: KanjiItem;
   labels: Labels;
   locale: string;
   pilot: boolean;
+  quiet: Quiet;
 }) {
   return (
     <div>
@@ -1485,7 +1508,9 @@ function KanjiDetail({
         <div>
           <p className="text-sm font-medium text-[#111827]">
             {labels.meaningLabel}:{" "}
-            <span className="font-normal text-[#4B5563]">{inVietnamese(pilot, k.meaningVi)}</span>
+            <span className="font-normal text-[#4B5563]">
+              {inVietnamese(pilot, k.meaningVi, quiet)}
+            </span>
           </p>
           {k.onyomi ? (
             <p className="mt-1 text-xs text-[#6B7280]">
@@ -1515,7 +1540,7 @@ function KanjiDetail({
                 ) : null}
                 {ex.meaningVi ? (
                   <span className="ml-2 text-xs text-[#4B5563]">
-                    — {inVietnamese(pilot, ex.meaningVi)}
+                    — {inVietnamese(pilot, ex.meaningVi, quiet)}
                   </span>
                 ) : null}
               </li>
@@ -1539,19 +1564,21 @@ function GrammarDetail({
   g,
   labels,
   locale,
-  pilot
+  pilot,
+  quiet
 }: {
   g: GrammarItem;
   labels: Labels;
   locale: string;
   pilot: boolean;
+  quiet: Quiet;
 }) {
   return (
     <div>
       <h2 className="text-xl font-bold text-[#111827]" lang="ja">
         {g.pattern}
       </h2>
-      <p className="mt-2 text-sm text-[#4B5563]">{inVietnamese(pilot, g.meaningVi)}</p>
+      <p className="mt-2 text-sm text-[#4B5563]">{inVietnamese(pilot, g.meaningVi, quiet)}</p>
       {g.details?.length > 0 ? (
         <div className="mt-4 space-y-2">
           {g.details.map((d, i) =>
@@ -1560,7 +1587,7 @@ function GrammarDetail({
                 className="rounded-xl bg-[#F9FAFB] p-3 text-sm leading-relaxed text-[#4B5563]"
                 key={i}
               >
-                <GrammarRichText className="text-[#4B5563]" html={d.explanationVi} />
+                <GrammarRichText className="text-[#4B5563]" html={quiet(d.explanationVi)} />
               </div>
             ) : null
           )}

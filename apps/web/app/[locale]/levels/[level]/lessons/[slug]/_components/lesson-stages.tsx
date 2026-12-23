@@ -76,6 +76,9 @@ export type StageLabels = Record<Stage, string> & {
   restart: string;
 };
 
+/** Takes the sentences the learner hid out of a text; the same text when none is hidden. */
+export type Quiet = (text: string) => string;
+
 const card = "rounded-2xl border border-border bg-surface p-3";
 const heading = "text-base font-bold text-ink";
 const secondary =
@@ -96,8 +99,8 @@ type Props = {
   levelHref: string;
   labels: Labels;
   locale: string;
-  /** Extra words, kanji and grammar linked to the lesson. */
-  contentGroups: ReactNode[];
+  /** Extra words, kanji and grammar linked to the lesson, their texts passed through `quiet`. */
+  contentGroups: (quiet: Quiet) => ReactNode[];
   progress: {
     canSave: boolean;
     completed: boolean;
@@ -693,7 +696,7 @@ function Understand({
   target: string;
   /** Knowledge points that are neither metadata nor the target sentence. */
   points: string[];
-  contentGroups: ReactNode[];
+  contentGroups: (quiet: Quiet) => ReactNode[];
   levelCode: string;
   review: boolean;
   labels: Labels;
@@ -717,7 +720,7 @@ function Understand({
   );
   // Hidden sentences are hidden wherever the stage quotes them, not only in their own line.
   const scripts = [target, ...content.examples.map((e) => splitSpeaker(e.japanese).script)];
-  const quiet = (text: string) => (showText ? text : hideSentences(text, scripts));
+  const quiet: Quiet = (text) => (showText ? text : hideSentences(text, scripts));
   const quietly = (text?: string) => text && quiet(text);
   const situation = quiet(scenarioJa(content.workplaceScenario.contextJa));
   const keyName = local(locale, "câu trọng tâm", "key sentence", "キーセンテンス");
@@ -851,7 +854,7 @@ function Understand({
         </section>
       )}
 
-      {contentGroups}
+      {contentGroups(quiet)}
 
       {examples.length > 0 && (
         <Examples
@@ -905,8 +908,7 @@ function Examples({
   showVi: boolean;
   showText: boolean;
   onShowText: (shown: boolean) => void;
-  /** Takes the hidden sentences out of a note. */
-  quiet: (text: string) => string;
+  quiet: Quiet;
   rate: number;
   onRate: (rate: number) => void;
   labels: Labels;

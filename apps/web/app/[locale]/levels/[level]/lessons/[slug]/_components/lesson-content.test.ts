@@ -98,5 +98,7 @@ describe("pilot lesson text filters", () => {
     expect(hide("Chỉ nói 「はい」.")).toBe("Chỉ nói 「はい」.");
     expect(hide("～ます là thể lịch sự.")).toBe("～ます là thể lịch sự.");
     expect(hideSentences("Giữ nguyên.", ["", "。"])).toBe("Giữ nguyên.");
+    // In HTML the tags stay, so the rest keeps its markup.
+    expect(hide("<p>Nói “<b>おはよう</b>&nbsp;ございます。”</p>")).toBe("<p>Nói “<b>…</b>”</p>");
   });
 });
