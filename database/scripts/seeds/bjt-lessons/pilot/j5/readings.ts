@@ -70,7 +70,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   空: "あ",
   // Week 9
   赤: "あか",
-  小さい: "ちいさい",
   印刷: "いんさつ",
   困: "こま",
   青: "あお",
@@ -91,7 +90,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   左: "ひだり",
   右: "みぎ",
   太: "ふと",
-  簡単: "かんたん",
   丸: "まる",
   線: "せん",
   駅: "えき",
