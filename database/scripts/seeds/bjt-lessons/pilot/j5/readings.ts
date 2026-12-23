@@ -24,7 +24,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   使: "つか",
   箱: "はこ",
   棚: "たな",
-  封筒: "ふうとう",
   戻: "もど",
   音: "おと",
   古: "ふる",
