@@ -86,7 +86,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "WAITING_FOR_DECISION",
+  "state": "REVIEW_REQUIRED",
   "history": [
     {
       "state": "CREATED",
@@ -691,6 +691,42 @@
         }
       ],
       "fingerprint": "fdd0c6c13dda9a0d806b39c2cea7086d1c9f932b7f9d24f176f8b76851d978c0"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-23T17:36:15.519Z",
+      "head": "58c9448761e49d1b7571a30cc34fb3c4c199939f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "aa7bdcc36472c69810a14e5d731ddf31be48f785860cd60adbdfb8f459b97067"
     }
   ],
   "closed": null,
@@ -771,86 +807,5 @@
       "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
       "at": "2026-12-23T16:58:07.070Z"
     }
-  ],
-  "execution": {
-    "status": "WAITING_FOR_DECISION",
-    "decisions": [
-      {
-        "id": "057bf269-ff36-4b15-84ae-251a662ad296",
-        "task": "WEB-653",
-        "action": {
-          "kind": "attest_review",
-          "impact": "Run fresh read-only Codex review of WEB-653 via QUALITY_REVIEW_CMD",
-          "target": {
-            "type": "path",
-            "path": "tasks/.review/WEB-653.md",
-            "id": "WEB-653-review",
-            "environment": "local",
-            "identity": {
-              "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/expand-merge/tasks/.review/WEB-653.md",
-              "device": 16777231,
-              "inode": 497468970,
-              "content": "996ac0c92db08dfdfe36c258f138c17b8663107b0e39645fbd755a11339cf44e"
-            },
-            "fingerprint": "16c7f309590f449d799023a2b6dbf756bf6004287cfb20a4f1f4540e863de2ba"
-          }
-        },
-        "impact": "Run fresh read-only Codex review of WEB-653 via QUALITY_REVIEW_CMD",
-        "target": {
-          "type": "path",
-          "path": "tasks/.review/WEB-653.md",
-          "id": "WEB-653-review",
-          "environment": "local",
-          "identity": {
-            "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/expand-merge/tasks/.review/WEB-653.md",
-            "device": 16777231,
-            "inode": 497468970,
-            "content": "996ac0c92db08dfdfe36c258f138c17b8663107b0e39645fbd755a11339cf44e"
-          },
-          "fingerprint": "16c7f309590f449d799023a2b6dbf756bf6004287cfb20a4f1f4540e863de2ba"
-        },
-        "digest": "c4f41865ce885bec4ca709cfeb5b71edc8e8075a9f245b7cd86f123ac410dd51",
-        "continuation": {
-          "step": "review-WEB-653",
-          "argv": [
-            "env",
-            "QUALITY_REVIEW_CMD=codex exec --ephemeral --sandbox read-only -",
-            "pnpm",
-            "quality",
-            "review",
-            "run",
-            "--task",
-            "WEB-653"
-          ]
-        },
-        "recommended": "alternative",
-        "choices": [
-          {
-            "id": "alternative",
-            "label": "Use the safer alternative (Recommended)",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_once",
-            "label": "Approve once",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_task",
-            "label": "Approve this exact action for this task",
-            "scope": "TASK"
-          },
-          {
-            "id": "cancel",
-            "label": "Cancel this operation; continue other work",
-            "scope": "ONCE"
-          }
-        ],
-        "selected": null,
-        "scope": null,
-        "status": "WAITING_FOR_DECISION",
-        "at": "2026-12-23T17:23:35.317Z"
-      }
-    ]
-  }
+  ]
 }

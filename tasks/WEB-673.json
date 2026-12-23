@@ -38,7 +38,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
     "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
-    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c"
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40"
   },
   "spec": {
     "problem": "Only the first J3 unit had a pilot dialogue and enrichment.",
@@ -397,6 +398,11 @@
       "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
       "reason": "J4 reading changes belong to the other merged expansion lane as confirmed by its Git diff.",
       "at": "2026-12-23T17:00:43.108Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:56.314Z"
     }
   ]
 }

@@ -35,7 +35,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
     "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
     "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
-    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0"
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40"
   },
   "spec": {
     "problem": "",
@@ -317,6 +318,11 @@
       "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
       "reason": "J2 reading changes belong to the other merged expansion lane as confirmed by its Git diff.",
       "at": "2026-12-23T17:00:49.046Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:57.028Z"
     }
   ]
 }

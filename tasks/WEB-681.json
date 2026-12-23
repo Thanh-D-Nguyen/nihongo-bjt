@@ -61,7 +61,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
     "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "803a85ed0abcd4488a363cebdde96f6b8ca56210",
-    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "9b625c6b42d05127556259a15da78daaa7151a79"
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "9b625c6b42d05127556259a15da78daaa7151a79",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40"
   },
   "spec": {
     "problem": "",
@@ -208,20 +209,6 @@
           "valid": true
         }
       ],
-      "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
-    },
-    {
-      "seq": 4,
-      "at": "2026-12-23T16:25:27.354Z",
-      "head": "709811980929907091de7f98a5df9e8af04240d7",
-      "kind": "review",
-      "mode": "fresh_session",
-      "reviewer": "claude-personal-opus",
-      "verdict": "APPROVE",
-      "open_findings": 0,
-      "notes": "",
-      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
-      "attested": true,
       "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
     },
     {
@@ -535,6 +522,11 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
       "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
       "at": "2026-12-23T17:03:17.800Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:58.034Z"
     }
   ]
 }

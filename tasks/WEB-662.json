@@ -76,7 +76,8 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
-    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4"
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40"
   },
   "spec": {
     "problem": "Review A3 found practised sentences that stay readable with the Japanese text off.",
@@ -145,7 +146,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "CLOSED",
+  "state": "READY_TO_CLOSE",
   "history": [
     {
       "state": "CREATED",
@@ -201,6 +202,11 @@
       "state": "VERIFYING",
       "at": "2026-12-23T17:02:19.892Z",
       "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T17:34:54.797Z",
+      "head": "58c9448761e49d1b7571a30cc34fb3c4c199939f"
     }
   ],
   "evidence": [
@@ -422,23 +428,7 @@
       "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
     }
   ],
-  "closed": {
-    "at": "2026-12-23T16:26:10.155Z",
-    "head": "709811980929907091de7f98a5df9e8af04240d7",
-    "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753",
-    "status": "VERIFIED",
-    "gates": {
-      "acceptance": "PASS",
-      "red": "PASS",
-      "green": "PASS",
-      "suite_frontend": "PASS"
-    },
-    "files": {
-      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "a1b82ea39ad37f35f78ff9f186bcbc419b109cb7",
-      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "894b394718aa7db5b6fa82655e73bc599442d018",
-      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "51c6a73c106476d579095faa1132f402d7996f59"
-    }
-  },
+  "closed": null,
   "claimed": [],
   "disowned": [
     {
@@ -805,6 +795,11 @@
       "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
       "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
       "at": "2026-12-23T17:02:19.543Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:54.520Z"
     }
   ]
 }
