@@ -89,7 +89,7 @@
       "runner": "vitest",
       "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
       "test": "pilot content validation > checks the pilot lesson with the shared readings only",
-      "expect": "to deeply equal []"
+      "expect": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING'"
     },
     {
       "runner": "vitest",
@@ -506,6 +506,64 @@
       "notes": "",
       "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
       "attested": true,
+      "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-23T17:09:34.543Z",
+      "head": "e8c10ad56d8ea6335e1176f485912c92fbb784cd",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "FAIL",
+          "excerpt": "expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deep equally contain [ 'PILOT_DIALOGUE_READING', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING', …(1) ] ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "FAIL",
+          "excerpt": "おはようございます。: expected [ Array(18) ] to include 'PILOT_DIALOGUE_CLIP_TEXT'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn": "to deep equally contain",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only": "expected [] to deeply equal [ [ 'PILOT_DIALOGUE_READING'",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks": "PILOT_DIALOGUE_CLIP_TEXT"
+      },
       "fingerprint": "4fddc8f77e08018aa61e4fc546a5b3f9d5dd7602f84c8884b86bf61f695a74a9"
     }
   ],
