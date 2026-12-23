@@ -538,7 +538,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "納品した月の末までにお願いできますか。",
         reading: "のうひんしたつきのすえまでにおねがいできますか。",
-        vietnamese: "Trả trước cuối tháng giao hàng được không ạ?"
+        vietnamese: "Chậm nhất cuối tháng giao hàng, bên anh thanh toán được không ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",

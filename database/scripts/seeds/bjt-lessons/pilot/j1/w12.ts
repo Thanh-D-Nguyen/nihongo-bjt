@@ -549,13 +549,13 @@ export const J1_W12: Readonly<Record<string, PilotLesson>> = {
         deputy,
         "いいえ。引き継ぎを確認してくださったお客様の割合を見ます。案内を送っても、使い始めていなければ意味がありません。",
         "いいえ。ひきつぎをかくにんしてくださったおきゃくさまのわりあいをみます。あんないをおくっても、つかいはじめていなければいみがありません。",
-        "Không, đếm khách đã xác nhận."
+        "Không, xem tỷ lệ khách đã xác nhận bàn giao."
       ),
       turn(
         officer,
         "三か月目の目標はどこに置く。",
         "さんかげつめのもくひょうはどこにおく。",
-        "Mục tiêu tháng ba?"
+        "Mục tiêu tháng thứ ba là bao nhiêu?"
       ),
       turn(
         deputy,
@@ -614,7 +614,15 @@ export const J1_W12: Readonly<Record<string, PilotLesson>> = {
         exampleVi: "duyệt hai bước"
       }
     },
-    grammar,
+    grammar: {
+      ...grammar,
+      "～を勘案したうえで": {
+        ...grammar["～を勘案したうえで"],
+        structureJa:
+          grammar["～を勘案したうえで"].structureJa +
+          "例：引き継ぎを確認したお客様の割合と残りの期間を勘案したうえで、三か月目に計画を見直すかどうかを決めます。"
+      }
+    },
     productionTasks: [
       {
         promptJa:

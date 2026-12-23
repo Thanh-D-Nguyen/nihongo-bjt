@@ -118,7 +118,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "負担を調べてから再配分を提案した。",
         exampleVi: "đo tải trước"
       }
@@ -277,7 +277,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "期限順の再配分では間に合わない。",
         exampleVi: "không kịp"
       }
@@ -285,7 +285,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "集まる先は人だけでなく、日や時間帯でもよい。「納期が金曜日に集中しています」「確認が水曜日の午後に集中しています」のように使う。どの日に重なるのかが分かれば、人を増やすのではなく日をずらすという解決も見えてくる。「競合する」は同じ人や設備を取り合うこと、「集中する」は一か所に集まることなので、原因を分けて説明できる。例：三件とも、設計の確認が水曜日に集中しています。／工場への問い合わせは、朝の一時間に集中しています。",
+          "集まる先は人だけでなく、日や時間帯でもよい。「納期が金曜日に集中しています」「確認が水曜日の午後に集中しています」のように使う。どの日に重なるのかが分かれば、人を増やすのではなく日をずらすという解決も見えてくる。「競合する」は同じ人や設備を取り合うこと、「集中する」は一か所に集まることなので、原因を分けて説明できる。「水曜日に確認が集中しているため、人員の再配分を検討します」なら、「ため」が現状と対策を結び付ける。例：三件とも、設計の確認が水曜日に集中しています。／工場への問い合わせは、朝の一時間に集中しています。",
         contrastJa:
           "確認が水曜日に集中しています。（時間の偏り）／三件が同じ設備を取り合い、競合しています。（取り合い）",
         contrastVi: "dồn một ngày / tranh nhau",
@@ -435,7 +435,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "加工に必要な人数を確保してから再配分を行った。",
         exampleVi: "giữ người gia công"
       }
@@ -593,7 +593,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "定型作業の再配分で時間が空いた。",
         exampleVi: "trống giờ"
       }
@@ -601,7 +601,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "偏りを直す話では、反対の「分散する」と組にして使う。「集中しています」で現状を、「分散させます」で対策を述べると、前後の変化が一目で分かる。ただ人数で割ればよいわけではないので、「判断は残し、定型の作業を分散させる」のように、何を動かすのかを名詞で限る。例：品番の入力まで設計の担当に集中しています。",
+          "偏りを直す話では、反対の「分散する」と組にして使う。「集中しています」で現状を、「分散させます」で対策を述べると、前後の変化が一目で分かる。ただ人数で割ればよいわけではないので、「判断は残し、定型の作業を分散させる」のように、何を動かすのかを名詞で限る。「入力を佐藤さんに再配分する」の「を」は移す作業、「に」は新たに引き受ける人を示す。例：品番の入力まで設計の担当に集中しています。",
         contrastJa:
           "入力まで一人に集中しています。（今の状態）／入力を二人に分散させます。（これからの対策）",
         contrastVi: "hiện trạng / biện pháp",
@@ -751,7 +751,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "二件の間で予算の再配分を行った。",
         exampleVi: "chia lại vốn"
       }
@@ -767,7 +767,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "「範囲より納期を優先せざるを得ません」のように「より」を使うと、何と比べて選んだのかが明確になる。範囲か納期かという選択では、比べる相手を言わないと、どちらを譲るのかが伝わらない。お客様に示すときは「優先せざるを得ない」と結論を押し付けず、「図面だけ先にお納めする形ではいかがでしょうか」と案に変えて伝える。例：一件は、説明書より図面を優先せざるを得ません。",
+          "「範囲より納期を優先せざるを得ません」のように「より」を使うと、何と比べて選んだのかが明確になる。範囲か納期かという選択では、比べる相手を言わないと、どちらを譲るのかが伝わらない。「人員の再配分より納期の調整を優先する」なら、優先するのは「より」の前の人員の再配分ではなく、「を」の前の納期の調整である。お客様に示すときは「優先せざるを得ない」と結論を押し付けず、「図面だけ先にお納めする形ではいかがでしょうか」と案に変えて伝える。例：一件は、説明書より図面を優先せざるを得ません。",
         contrastJa:
           "説明書より図面を優先せざるを得ません。（社内の判断）／図面を先にお納めしてもよろしいですか。（お客様への相談）",
         contrastVi: "nội bộ / hỏi khách",
@@ -911,7 +911,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "再配分の後で担当者が欠勤した。",
         exampleVi: "vắng sau chia"
       }
@@ -919,7 +919,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "「てしまう」を付けた「集中してしまいます」は、望まない結果になりそうだという心配を表す。「このままでは」と一緒に使うと、今なら防げるという呼びかけになり、助けを申し出てもらいやすい。すでに起きた事実を冷静に報告するときは「集中しています」のままにして、感情を加えない。例：佐藤さんが休むと、入力も確認も田中さんに集中してしまいます。",
+          "「てしまう」を付けた「集中してしまいます」は、望まない結果になりそうだという心配を表す。「このままでは」と一緒に使うと、今なら防げるという呼びかけになり、助けを申し出てもらいやすい。「作業を再配分しないと、一人に集中してしまいます」と言えば、避けるための手段も示せる。すでに起きた事実を冷静に報告するときは「集中しています」のままにして、感情を加えない。例：佐藤さんが休むと、入力も確認も田中さんに集中してしまいます。",
         contrastJa:
           "このままでは一人に集中してしまいます。（まだ防げる心配）／今、一人に集中しています。（起きている事実）",
         contrastVi: "lo ngại / sự thật",
@@ -1071,7 +1071,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
       },
       再配分: {
         collocationJa: "作業の再配分を行う／人員を再配分する／予算の再配分を検討する",
-        collocationVi: "chia lại việc / người / xét ngân sách",
+        collocationVi: "chia lại việc / điều phối lại nhân sự / cân nhắc phân bổ lại ngân sách",
         exampleJa: "再配分の効果を残業時間で測った。",
         exampleVi: "đo tăng ca"
       }
@@ -1079,7 +1079,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "変化の途中を言うときは「集中しつつあります」を使う。まだ問題になっていない段階で気づいたことを示せるので、予防の相談に向く。「集中しています」と言う時点では、すでに誰かが困っている。来月の予定表を見て「第二週に集中しつつあります」と早めに報告できれば、納期を動かさずに済むことも多い。例：来月も、設計の確認が第二週に集中しています。早めに分担を相談させてください。",
+          "変化の途中を言うときは「集中しつつあります」を使う。まだ問題になっていない段階で気づいたことを示せるので、予防の相談に向く。「集中しつつあるので、作業の再配分を提案します」のように、兆しを提案の根拠にできる。「集中しています」と言う時点では、すでに誰かが困っている。来月の予定表を見て「第二週に集中しつつあります」と早めに報告できれば、納期を動かさずに済むことも多い。例：来月も、設計の確認が第二週に集中しています。早めに分担を相談させてください。",
         contrastJa:
           "作業が一人に集中しつつあります。（今なら防げる）／作業が一人に集中しています。（すでに起きている）",
         contrastVi: "đang dần / đã xảy ra",

@@ -34,9 +34,13 @@
       {
         "id": "AC1",
         "text": "84 J2 lessons, ten alternating turns, complete enrichment, Vietnamese mean near 25%, validator clean"
+      },
+      {
+        "id": "AC2",
+        "text": "Coordinator decision P2-J2-3 supersedes only the near-25% mean in AC1. Accept the measured 34.35% Vietnamese mean and meaning-preserving corrections within the 35% per-lesson cap. Cutting translations to hit 25% would lose essential distinctions such as reallocation of staff and budget."
       }
     ],
-    "expected_behavior": "84 ten-turn lessons with complete enrichment. Target 25% Vietnamese on average with the existing per-lesson tolerance.",
+    "expected_behavior": "84 J2 lessons with ten alternating turns, complete enrichment and a clean validator. Preserve Vietnamese meaning within 35% of pilot sections per lesson. The coordinator accepted the 34.35% baseline mean in place of the 25% target.",
     "observed_behavior": "83 missing J2 lessons at a31bcce5.",
     "rollback_plan": "Revert the WEB-682 content, reading and test changes together in reverse commit order. Verify all levels with validate-bjt-lessons.ts --no-report. No database or media changes."
   },
@@ -224,6 +228,24 @@
         }
       ],
       "fingerprint": "a68b939e4f3e7aff32e8529711717c3ac4837b4e33260efebcaa70d68790da13"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T19:07:20.547Z",
+      "head": "6e707afd221a70c8e47c447fdbbc39414f2ae3e3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7533f1e01524b0cd8c8c5b70c75fb8a8c27e00ff8a408a5cd7457886800fff4d"
     }
   ],
   "closed": null,
@@ -344,5 +366,64 @@
       "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
       "at": "2026-12-23T18:53:41.154Z"
     }
-  ]
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "68b863fa-54a2-49c1-b5be-926570167004",
+        "task": "WEB-682",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "500260cc1bb90a5340cd681b3d87a87707405ae645e2959a3a431dd1fd657c5e",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "rm -rf /Users/thanhnguyen/orca/workspaces/nihongo-bjt/expand-merge/.replay3.fPrUMp"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "500260cc1bb90a5340cd681b3d87a87707405ae645e2959a3a431dd1fd657c5e",
+          "environment": "local"
+        },
+        "digest": "30ee533f3e5fb9fcbb5d9deeb0fc809d772851f9f84ea61ef0e51a9d76ee4440",
+        "continuation": {
+          "step": "native:toolu_01Fn8Gr3gQYDVG79KX5nsYtc",
+          "native_tool_use_id": "toolu_01Fn8Gr3gQYDVG79KX5nsYtc"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-23T17:53:08.370Z",
+        "answered_at": "2026-12-23T17:53:22.286Z",
+        "execution": "alternative"
+      }
+    ]
+  }
 }

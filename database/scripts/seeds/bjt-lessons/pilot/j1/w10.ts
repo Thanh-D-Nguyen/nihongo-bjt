@@ -438,7 +438,7 @@ export const J1_W10: Readonly<Record<string, PilotLesson>> = {
         client,
         "人件費の資料はもう送りましたよ。",
         "じんけんひのしりょうはもうおくりましたよ。",
-        "Đã gửi tiền công."
+        "Tôi gửi bảng chi phí nhân công rồi."
       ),
       turn(
         deputy,

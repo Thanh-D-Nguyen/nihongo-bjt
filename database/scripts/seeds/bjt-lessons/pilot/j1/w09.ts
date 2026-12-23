@@ -733,7 +733,8 @@ export const J1_W09: Readonly<Record<string, PilotLesson>> = {
         promptVi: "Giao ca bão",
         modelJa:
           "通勤中の事故を防ぐため、今夜の夜勤は中止します。安全が最優先ですので、すでに会社にいる方は無理に帰らず、三階で待機してください。朝の担当は、六時に出勤できるかどうかを本部に報告してください。電車の状況は、二時間ごとに更新します。",
-        modelVi: "Hủy ca đêm."
+        modelVi:
+          "Hủy ca đêm để tránh tai nạn. Ca sáng báo về trụ sở xem có thể đi làm lúc 6 giờ không."
       },
       {
         promptJa:
