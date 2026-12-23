@@ -13,7 +13,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今朝の一覧表に商品番号が見当たりません。",
         reading: "けさのいちらんひょうにしょうひんばんごうがみあたりません。",
-        vietnamese: "Thiếu mã hàng."
+        vietnamese: "Bảng sáng nay không có mã hàng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -21,7 +21,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "納品データに項目欠落があることが判明しました。",
         reading: "のうひんデータにこうもくけつらくがあることがはんめいしました。",
-        vietnamese: "Đã xác nhận thiếu mục."
+        vietnamese: "Đã xác định dữ liệu giao thiếu mục."
       },
       {
         speakerJa: "顧客の担当者",
@@ -29,7 +29,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "金額にも問題がありますか。",
         reading: "きんがくにももんだいがありますか。",
-        vietnamese: "Số tiền thì sao?"
+        vietnamese: "Số tiền có sao không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -37,7 +37,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "金額は原本と一致しております。申し訳ございません。",
         reading: "きんがくはげんぽんといっちしております。もうしわけございません。",
-        vietnamese: "Tiền khớp. Xin lỗi."
+        vietnamese: "Số tiền khớp bản gốc. Xin lỗi quý khách."
       },
       {
         speakerJa: "顧客の担当者",
@@ -45,7 +45,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どの行が対象でしょうか。",
         reading: "どのぎょうがたいしょうでしょうか。",
-        vietnamese: "Dòng nào?"
+        vietnamese: "Dòng nào bị ảnh hưởng?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -53,7 +53,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "商品番号の列がすべて抜けております。",
         reading: "しょうひんばんごうのれつがすべてぬけております。",
-        vietnamese: "Thiếu cả cột mã."
+        vietnamese: "Cả cột mã hàng bị thiếu ạ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -61,7 +61,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それでは照合ができません。",
         reading: "それではしょうごうができません。",
-        vietnamese: "Không đối chiếu được."
+        vietnamese: "Vậy không đối chiếu được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -69,7 +69,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いったん作業を止めていただけますか。",
         reading: "いったんさぎょうをとめていただけますか。",
-        vietnamese: "Xin tạm dừng."
+        vietnamese: "Xin tạm dừng công việc được không ạ?"
       },
       {
         speakerJa: "顧客の担当者",
@@ -77,7 +77,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "修正に時間がかかりますか。",
         reading: "しゅうせいにじかんがかかりますか。",
-        vietnamese: "Sửa lâu không?"
+        vietnamese: "Sửa có lâu không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -85,7 +85,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "正午までに番号を入れた一覧表をお送りします。",
         reading: "しょうごまでにばんごうをいれたいちらんひょうをおおくりします。",
-        vietnamese: "Gửi trước trưa."
+        vietnamese: "Trước trưa tôi gửi bảng có mã."
       }
     ],
     vocabulary: {
@@ -129,19 +129,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "普通形に「ことが判明しました」を付け、調べた結果、それまで知らなかった事実がはっきりしたと伝える。名詞とナ形容詞には「である」を入れ、「原因が設定の誤りであることが判明しました」とする。調べていない段階では使えない。何を照合して分かったのかを前に置くと、報告の信頼度が上がる。例：原本と照合した結果、番号の列が抜けていることが判明しました。",
         contrastJa:
-          "一覧の出力の際に一行抜けていたことが判明しました。（照合済み）／一覧の出力の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "項目が欠けていることが判明しました。（調べて確かめた）／項目が欠けているようです。（見た印象にとどまる）",
+        contrastVi: "kiểm chứng / ấn tượng",
+        pitfallVi: "Danh từ thêm である"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "動詞の辞書形に付け、これから行うことへの決意を改まって述べる。主に書き言葉で、報告書やお詫びの文の終わりに置く。電話の途中で「一覧表をお送りする所存です」と言うと、実行するのかどうかがかえって分かりにくい。急ぎの場面では「正午までにお送りします」と期限を言い切る。例：正確なデータをお届けできるよう、確認に努める所存です。",
         contrastJa:
-          "一覧の出力では確認を徹底する所存です。（自社の決意）／一覧の出力ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "今後は確認を徹底する所存です。（文書で決意を述べる）／正午までにお送りします。（すぐに行う約束）",
+        contrastVi: "quyết tâm / lời hẹn",
+        pitfallVi: "Việc gấp dùng ます"
       }
     },
     productionTasks: [
@@ -175,7 +175,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "こちらでは半分まで確認を終えていたのですが。",
         reading: "こちらでははんぶんまでかくにんをおえていたのですが。",
-        vietnamese: "Đã rà một nửa."
+        vietnamese: "Bên tôi đã rà xong một nửa rồi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -183,7 +183,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "ご確認作業に影響を及ぼし、深くお詫び申し上げます。",
         reading: "ごかくにんさぎょうにえいきょうをおよぼし、ふかくおわびもうしあげます。",
-        vietnamese: "Thành thật xin lỗi."
+        vietnamese: "Xin lỗi sâu sắc vì ảnh hưởng việc rà soát."
       },
       {
         speakerJa: "顧客の担当者",
@@ -191,7 +191,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "最初からやり直す必要がありますか。",
         reading: "さいしょからやりなおすひつようがありますか。",
-        vietnamese: "Làm lại từ đầu?"
+        vietnamese: "Phải làm lại từ đầu à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -199,7 +199,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いいえ、確認済みの金額はそのままお使いいただけます。",
         reading: "いいえ、かくにんずみのきんがくはそのままおつかいいただけます。",
-        vietnamese: "Giữ số đã kiểm."
+        vietnamese: "Không, số tiền đã rà vẫn dùng được."
       },
       {
         speakerJa: "顧客の担当者",
@@ -207,7 +207,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "行の順番は変わりませんね。",
         reading: "ぎょうのじゅんばんはかわりませんね。",
-        vietnamese: "Thứ tự giữ nguyên?"
+        vietnamese: "Thứ tự dòng không đổi chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -215,7 +215,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、番号の列だけを追加します。",
         reading: "はい、ばんごうのれつだけをついかします。",
-        vietnamese: "Chỉ thêm cột mã."
+        vietnamese: "Vâng, chỉ thêm cột mã."
       },
       {
         speakerJa: "顧客の担当者",
@@ -223,7 +223,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "作業の記録も残したいのです。",
         reading: "さぎょうのきろくものこしたいのです。",
-        vietnamese: "Muốn giữ ghi chú."
+        vietnamese: "Tôi muốn giữ cả ghi chú."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -231,7 +231,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "記録を移す手順も一緒にお送りします。",
         reading: "きろくをうつすてじゅんもいっしょにおおくりします。",
-        vietnamese: "Kèm cách chuyển."
+        vietnamese: "Tôi gửi kèm cách chuyển ghi chú."
       },
       {
         speakerJa: "顧客の担当者",
@@ -239,7 +239,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それなら午後には再開できます。",
         reading: "それならごごにはさいかいできます。",
-        vietnamese: "Chiều làm tiếp được."
+        vietnamese: "Vậy chiều làm tiếp được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -247,7 +247,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "お手数をおかけし、重ねてお詫び申し上げます。",
         reading: "おてすうをおかけし、かさねておわびもうしあげます。",
-        vietnamese: "Rất tiếc đã làm phiền."
+        vietnamese: "Một lần nữa xin lỗi đã làm phiền."
       }
     ],
     vocabulary: {
@@ -291,19 +291,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "会話や社内の連絡なら「分かりました」で十分である。「判明しました」は硬く、調査という手続きを経た印象を与えるので、お客様への正式な連絡に向く。ただし「お客様がご立腹であることが判明しました」のように、相手の気持ちには使わない。人の気持ちは調べて明らかにするものではないからである。例：確認済みの金額には影響がないことが判明しました。",
         contrastJa:
-          "データの確認の際に一行抜けていたことが判明しました。（照合済み）／データの確認の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "金額に誤りがないことが判明しました。（お客様への連絡）／金額は合っていると分かりました。（社内の会話）",
+        contrastVi: "gửi khách / nội bộ",
+        pitfallVi: "Không dùng cho cảm xúc"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "「つもりです」は個人の予定や気持ちを気軽に言う形で、お詫びの場では軽く響く。「所存です」は同じ意図を、責任のある立場から述べる。とはいえ、決意だけでは相手の手間は減らない。作業のやり直しがどこまで必要かを先に答え、その後で一度だけ使うと言葉が生きる。例：ご負担を最小限に抑えるよう、手順のご案内に努める所存です。",
         contrastJa:
-          "データの確認では確認を徹底する所存です。（自社の決意）／データの確認ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "ご負担を減らせるよう努める所存です。（改まった決意）／午後に電話するつもりです。（気軽な予定）",
+        contrastVi: "trang trọng / thân mật",
+        pitfallVi: "Xin lỗi tránh つもり"
       }
     },
     productionTasks: [
@@ -335,7 +335,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "新しい一覧表はもう届いていますか。",
         reading: "あたらしいいちらんひょうはもうとどいていますか。",
-        vietnamese: "Bảng mới gửi chưa?"
+        vietnamese: "Bảng mới gửi tới chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -343,7 +343,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "修正版を添付いたしましたので、ご査収ください。",
         reading: "しゅうせいばんをてんぷいたしましたので、ごさしゅうください。",
-        vietnamese: "Xin kiểm bản sửa."
+        vietnamese: "Tôi đính kèm bản sửa, mong kiểm nhận."
       },
       {
         speakerJa: "顧客の担当者",
@@ -351,7 +351,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "件名は何でしょうか。",
         reading: "けんめいはなんでしょうか。",
-        vietnamese: "Tiêu đề gì?"
+        vietnamese: "Tiêu đề thư là gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -359,7 +359,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "商品一覧の差し替えと記載しました。",
         reading: "しょうひんいちらんのさしかえときさいしました。",
-        vietnamese: "Thay danh sách hàng."
+        vietnamese: "Thay thế danh sách hàng ạ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -367,7 +367,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ファイルが二つありますね。",
         reading: "ファイルがふたつありますね。",
-        vietnamese: "Có hai tệp."
+        vietnamese: "Có hai tệp nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -375,7 +375,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一つは一覧表で、もう一つは変更点の一覧です。",
         reading: "ひとつはいちらんひょうで、もうひとつはへんこうてんのいちらんです。",
-        vietnamese: "Bảng và mục sửa."
+        vietnamese: "Một là bảng, một là danh sách thay đổi."
       },
       {
         speakerJa: "顧客の担当者",
@@ -383,7 +383,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "先に見るのはどちらですか。",
         reading: "さきにみるのはどちらですか。",
-        vietnamese: "Xem gì trước?"
+        vietnamese: "Xem cái nào trước?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -391,7 +391,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "変更点をご覧いただくと、追加した列がわかります。",
         reading: "へんこうてんをごらんいただくと、ついかしたれつがわかります。",
-        vietnamese: "Xem mục sửa trước."
+        vietnamese: "Xem chỗ thay đổi sẽ biết cột mới thêm."
       },
       {
         speakerJa: "顧客の担当者",
@@ -399,7 +399,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "番号が入っているのを確認しました。",
         reading: "ばんごうがはいっているのをかくにんしました。",
-        vietnamese: "Đã thấy mã."
+        vietnamese: "Tôi đã thấy có mã rồi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -407,7 +407,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "早速ご確認いただき、ありがとうございます。",
         reading: "さっそくごかくにんいただき、ありがとうございます。",
-        vietnamese: "Cảm ơn đã kiểm."
+        vietnamese: "Cảm ơn đã kiểm tra ngay ạ."
       }
     ],
     vocabulary: {
@@ -451,19 +451,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "「明らかになりました」もほぼ同じ意味だが、多くの人に関わる大きな事実が世の中に知られるときによく使う。「判明しました」は、番号や原因のように答えが一つに決まるものに合う。修正版を送るメールでは、抜けていた列や件数を具体的に書き、「判明しました」で締めると要点がはっきりする。例：抜けていたのは商品番号の一列だけであることが判明しました。",
         contrastJa:
-          "修正版の送付の際に一行抜けていたことが判明しました。（照合済み）／修正版の送付の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "抜けていた列は一つであることが判明しました。（答えが定まる）／業界全体の課題が明らかになりました。（広く知られる）",
+        contrastVi: "đáp án / vấn đề lớn",
+        pitfallVi: "Nêu số cụ thể trước"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "毎日の連絡では「いたします」で足りる。「修正版を添付する所存です」はおかしい。添付は決意ではなく、もう済んだか、すぐ終わる作業だからである。時間をかけて続ける努力や、改善への姿勢に対してだけ使うと覚えておく。ファイルを送るメールなら、結びに一度あれば十分である。例：今後は変更点の一覧を必ず添え、分かりやすいご案内を心がける所存です。",
         contrastJa:
-          "修正版の送付では確認を徹底する所存です。（自社の決意）／修正版の送付ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "修正版を添付いたします。（すぐ終わる作業）／品質の向上に取り組む所存です。（続けていく努力）",
+        contrastVi: "thao tác / nỗ lực dài",
+        pitfallVi: "Không nói 添付する所存"
       }
     },
     productionTasks: [
@@ -496,7 +496,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "午前中に保存した一覧表は残しておきますか。",
         reading: "ごぜんちゅうにほぞんしたいちらんひょうはのこしておきますか。",
-        vietnamese: "Giữ bảng sáng nay?"
+        vietnamese: "Có giữ bảng lưu sáng nay không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -504,7 +504,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "旧版は破棄していただけますようお願いいたします。",
         reading: "きゅうはんははきしていただけますようおねがいいたします。",
-        vietnamese: "Xin hủy bản cũ."
+        vietnamese: "Xin hủy giúp bản cũ ạ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -512,7 +512,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "確認の記録を移してからでもいいですか。",
         reading: "かくにんのきろくをうつしてからでもいいですか。",
-        vietnamese: "Chuyển ghi chú trước nhé?"
+        vietnamese: "Chuyển ghi chú xong rồi hủy nhé?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -520,7 +520,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "もちろんです。移した後で古い一覧表を削除してください。",
         reading: "もちろんです。うつしたあとでふるいいちらんひょうをさくじょしてください。",
-        vietnamese: "Vâng, sau đó xóa."
+        vietnamese: "Tất nhiên. Chuyển xong hãy xóa bảng cũ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -528,7 +528,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "紙に出したものもあります。",
         reading: "かみにだしたものもあります。",
-        vietnamese: "Có cả bản in."
+        vietnamese: "Có cả bản in giấy."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -536,7 +536,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "そちらも社内の手順に従って破棄をお願いします。",
         reading: "そちらもしゃないのてじゅんにしたがってはきをおねがいします。",
-        vietnamese: "Xin hủy theo quy định."
+        vietnamese: "Bản đó cũng xin hủy theo quy định công ty."
       },
       {
         speakerJa: "顧客の担当者",
@@ -544,7 +544,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "新しい一覧表を見分ける方法はありますか。",
         reading: "あたらしいいちらんひょうをみわけるほうほうはありますか。",
-        vietnamese: "Phân biệt thế nào?"
+        vietnamese: "Làm sao nhận ra bảng mới?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -552,7 +552,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "ファイルの名前の最後に修正版と入っています。",
         reading: "ファイルのなまえのさいごにしゅうせいばんとはいっています。",
-        vietnamese: "Cuối tên có chữ sửa."
+        vietnamese: "Cuối tên tệp có ghi bản sửa."
       },
       {
         speakerJa: "顧客の担当者",
@@ -560,7 +560,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それを確認してから入れ替えます。",
         reading: "それをかくにんしてからいれかえます。",
-        vietnamese: "Sẽ xem rồi thay."
+        vietnamese: "Tôi xem chỗ đó rồi mới thay."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -568,7 +568,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "お手数ですが、どうぞよろしくお願いいたします。",
         reading: "おてすうですが、どうぞよろしくおねがいいたします。",
-        vietnamese: "Xin cảm ơn."
+        vietnamese: "Phiền quý khách, xin cảm ơn ạ."
       }
     ],
     vocabulary: {
@@ -612,19 +612,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "自分で正しいことを確かめたときは「確認しました」を使う。「判明しました」は、予想していなかった事実が出てきたときの言葉である。「旧版が残っていないことを確認しました」は点検の報告、「旧版が残っていることが判明しました」は問題の報告になる。どちらを選ぶかで、相手の受け止め方が変わる。例：一部の支店に旧版が残っていることが判明しました。",
         contrastJa:
-          "資料の交換の際に一行抜けていたことが判明しました。（照合済み）／資料の交換の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "旧版が残っていることが判明しました。（予想外の問題）／旧版を削除したことを確認しました。（予定どおりの点検）",
+        contrastVi: "phát hiện lỗi / đã kiểm",
+        pitfallVi: "Kiểm đúng: 確認しました"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "主語は自分や自分の会社に限る。お客様に旧版の破棄をお願いする場面で「破棄していただく所存です」と言うと、相手の行動を勝手に決めたことになり、失礼である。相手への依頼は「お願いいたします」、自分たちの決意は「所存です」と、文を二つに分けて書く。例：古い一覧表が混ざることのないよう、ファイル名の付け方を統一する所存です。",
         contrastJa:
-          "資料の交換では確認を徹底する所存です。（自社の決意）／資料の交換ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "旧版の破棄をお願いいたします。（相手への依頼）／混同を防ぐ工夫を続ける所存です。（自社の決意）",
+        contrastVi: "nhờ khách / mình quyết",
+        pitfallVi: "Chủ ngữ là phía mình"
       }
     },
     productionTasks: [
@@ -658,7 +658,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今回の原因はわかりましたか。",
         reading: "こんかいのげんいんはわかりましたか。",
-        vietnamese: "Đã rõ nguyên nhân?"
+        vietnamese: "Đã rõ nguyên nhân chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -666,7 +666,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "出力の設定を変えた際に、番号の項目が外れていました。",
         reading: "しゅつりょくのせっていをかえたさいに、ばんごうのこうもくがはずれていました。",
-        vietnamese: "Cài đặt bỏ sót mã."
+        vietnamese: "Khi đổi cài đặt xuất, mục mã bị bỏ ra."
       },
       {
         speakerJa: "顧客の担当者",
@@ -674,7 +674,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "出力の後で確認しなかったのですか。",
         reading: "しゅつりょくのあとでかくにんしなかったのですか。",
-        vietnamese: "Không kiểm sau xuất?"
+        vietnamese: "Xuất xong không kiểm à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -682,7 +682,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "件数だけを確認し、列の数を見ておりませんでした。",
         reading: "けんすうだけをかくにんし、れつのかずをみておりませんでした。",
-        vietnamese: "Chỉ đếm dòng."
+        vietnamese: "Chỉ đếm số bản ghi, không xem số cột."
       },
       {
         speakerJa: "顧客の担当者",
@@ -690,7 +690,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今後はどう防ぐのですか。",
         reading: "こんごはどうふせぐのですか。",
-        vietnamese: "Phòng thế nào?"
+        vietnamese: "Từ nay phòng thế nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -698,7 +698,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "確認工程を追加し、再発防止に努めます。",
         reading: "かくにんこうていをついかし、さいはつぼうしにつとめます。",
-        vietnamese: "Thêm bước kiểm."
+        vietnamese: "Thêm bước kiểm để tránh tái diễn."
       },
       {
         speakerJa: "顧客の担当者",
@@ -706,7 +706,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "具体的に何と比べますか。",
         reading: "ぐたいてきになにとくらべますか。",
-        vietnamese: "So với gì?"
+        vietnamese: "Cụ thể so với gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -715,7 +715,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         japanese: "原本と出力後の一覧表で、項目の名前と数を照合します。",
         reading:
           "げんぽんとしゅつりょくごのいちらんひょうで、こうもくのなまえとかずをしょうごうします。",
-        vietnamese: "So tên và số mục."
+        vietnamese: "So tên và số mục giữa bản gốc và bản xuất."
       },
       {
         speakerJa: "顧客の担当者",
@@ -723,7 +723,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "いつから実施しますか。",
         reading: "いつからじっししますか。",
-        vietnamese: "Từ bao giờ?"
+        vietnamese: "Làm từ khi nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -731,7 +731,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "次の納品から別の担当者が確認する予定です。",
         reading: "つぎののうひんからべつのたんとうしゃがかくにんするよていです。",
-        vietnamese: "Đợt tới kiểm chéo."
+        vietnamese: "Từ đợt giao tới, do người khác kiểm."
       }
     ],
     vocabulary: {
@@ -775,19 +775,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "原因を示すときは「原因は〜であることが判明しました」とする。現象と原因を一つの文に詰め込むと、どこまで確かめたのかがぼやける。まず「列が抜けていました」と現象を述べ、次の文で原因を「判明しました」と言えば、二段階で納得してもらえる。推測の段階では「と考えられます」に変える。例：原因は、出力の設定を変えたときの確認不足であることが判明しました。",
         contrastJa:
-          "確認一覧表の導入の際に一行抜けていたことが判明しました。（照合済み）／確認一覧表の導入の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "原因は設定の変更であることが判明しました。（確かめた）／原因は設定の変更と考えられます。（まだ推測である）",
+        contrastVi: "đã rõ / suy đoán",
+        pitfallVi: "Còn đoán: と考えられます"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "「努める所存です」「徹底する所存です」「取り組む所存です」のように、努力を表す動詞とよく組み合わせる。「確認する所存です」だけでは弱いので、何をいつから行うかを先に書く。再発防止の文では、対策は「追加します」と言い切り、その後の姿勢を「所存です」で述べると説得力が出る。例：次回の納品から項目の照合を行い、再発防止に努める所存です。",
         contrastJa:
-          "確認一覧表の導入では確認を徹底する所存です。（自社の決意）／確認一覧表の導入ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "確認の工程を追加します。（具体的な対策）／再発防止に努める所存です。（対策を支える姿勢）",
+        contrastVi: "biện pháp / thái độ",
+        pitfallVi: "Nêu biện pháp trước"
       }
     },
     productionTasks: [
@@ -819,7 +819,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ほかの支店にも同じ一覧表が届いています。",
         reading: "ほかのしてんにもおなじいちらんひょうがとどいています。",
-        vietnamese: "Chi nhánh cũng nhận."
+        vietnamese: "Chi nhánh khác cũng nhận bảng y vậy."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -829,7 +829,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
           "全支店の一覧表で番号の列が抜けていることが判明しました。本当に申し訳ございません。",
         reading:
           "ぜんしてんのいちらんひょうでばんごうのれつがぬけていることがはんめいしました。ほんとうにもうしわけございません。",
-        vietnamese: "Mọi nơi đều thiếu. Xin lỗi."
+        vietnamese: "Đã rõ bảng mọi chi nhánh đều thiếu cột mã. Rất xin lỗi ạ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -837,7 +837,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "差し替えは本社でまとめますか。",
         reading: "さしかえはほんしゃでまとめますか。",
-        vietnamese: "Trụ sở thay hết?"
+        vietnamese: "Trụ sở gom lại để thay à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -845,7 +845,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "弊社から各支店に直接、修正版を送ります。",
         reading: "へいしゃからかくしてんにちょくせつ、しゅうせいばんをおくります。",
-        vietnamese: "Chúng tôi gửi từng nơi."
+        vietnamese: "Chúng tôi gửi thẳng bản sửa tới từng nơi."
       },
       {
         speakerJa: "顧客の担当者",
@@ -853,7 +853,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "確認中の支店には何と伝えますか。",
         reading: "かくにんちゅうのしてんにはなんとつたえますか。",
-        vietnamese: "Nơi đang rà thì sao?"
+        vietnamese: "Nơi đang rà dở thì nhắn sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -861,7 +861,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "記録を移した後で旧版を破棄するようお願いします。",
         reading: "きろくをうつしたあとできゅうはんをはきするようおねがいします。",
-        vietnamese: "Chuyển ghi chú rồi hủy."
+        vietnamese: "Nhờ chuyển ghi chú xong thì hủy bản cũ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -869,7 +869,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "受け取ったかどうかも確認してください。",
         reading: "うけとったかどうかもかくにんしてください。",
-        vietnamese: "Nhớ xác nhận nhận tệp."
+        vietnamese: "Xác nhận cả việc đã nhận nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -877,7 +877,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "各支店の回答を一覧にしてお届けします。",
         reading: "かくしてんのかいとうをいちらんにしておとどけします。",
-        vietnamese: "Sẽ tổng hợp."
+        vietnamese: "Tôi lập bảng trả lời của từng nơi."
       },
       {
         speakerJa: "顧客の担当者",
@@ -885,7 +885,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "次は同じことがないようにお願いします。",
         reading: "つぎはおなじことがないようにおねがいします。",
-        vietnamese: "Đừng để lặp lại."
+        vietnamese: "Lần sau đừng để vậy nữa."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -893,7 +893,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "今後は支店ごとに項目を照合してから送付いたします。",
         reading: "こんごはしてんごとにこうもくをしょうごうしてからそうふいたします。",
-        vietnamese: "Sẽ rà từng nơi."
+        vietnamese: "Từ nay đối chiếu mục cho từng nơi rồi mới gửi."
       }
     ],
     vocabulary: {
@@ -937,19 +937,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "調べる範囲が広がって新しい事実が出たときは、「さらに」「新たに」を添えて前の報告とつなぐ。「新たに、全支店で同じ欠落があることが判明しました」と言えば、前回の報告が間違いだったのではなく、続きだと分かる。小出しに報告すると不信感を招くため、調べた範囲も一緒に示す。例：全支店を調べた結果、同じ欠落が六か所にあることが判明しました。",
         contrastJa:
-          "支店への配布の際に一行抜けていたことが判明しました。（照合済み）／支店への配布の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "新たに、ほかの支店の欠落も判明しました。（調査が広がった）／前回の報告に誤りがありました。（報告を訂正する）",
+        contrastVi: "tìm thêm / đính chính",
+        pitfallVi: "Nêu cả phạm vi đã tra"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "会社全体の決意は「弊社一同、〜所存です」と主語を広げる。担当者一人の反省ではなく、組織として取り組むことを示せる。ただし、支店ごとの問い合わせに答える人が決まっていなければ、言葉だけになってしまう。「窓口は私が務めます」のように、責任者を一文加えておく。例：弊社一同、支店ごとの確認を徹底する所存です。",
         contrastJa:
-          "支店への配布では確認を徹底する所存です。（自社の決意）／支店への配布ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "弊社一同、改善に取り組む所存です。（会社としての決意）／支店への連絡は私が担当いたします。（担当者を示す）",
+        contrastVi: "cả công ty / một người",
+        pitfallVi: "一同 là toàn thể"
       }
     },
     productionTasks: [
@@ -983,7 +983,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "報告書には作業の遅れも含まれていますか。",
         reading: "ほうこくしょにはさぎょうのおくれもふくまれていますか。",
-        vietnamese: "Có ghi chậm trễ?"
+        vietnamese: "Báo cáo có nêu việc bị chậm chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -992,7 +992,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         japanese: "はい、項目の欠落でご確認が遅れた点も記載しました。改めてお詫び申し上げます。",
         reading:
           "はい、こうもくのけつらくでごかくにんがおくれたてんもきさいしました。あらためておわびもうしあげます。",
-        vietnamese: "Có. Xin lỗi lần nữa."
+        vietnamese: "Có, đã ghi việc thiếu mục làm quý khách rà chậm. Xin lỗi lần nữa ạ."
       },
       {
         speakerJa: "顧客の担当者",
@@ -1000,7 +1000,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "正しい一覧表をもう一度、送ってください。",
         reading: "ただしいいちらんひょうをもういちど、おくってください。",
-        vietnamese: "Gửi lại bảng đúng."
+        vietnamese: "Gửi lại bảng đúng cho tôi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1008,7 +1008,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "報告書に最新版を添えましたので、ご査収をお願いいたします。",
         reading: "ほうこくしょにさいしんばんをそえましたので、ごさしゅうをおねがいいたします。",
-        vietnamese: "Xin xem bản kèm."
+        vietnamese: "Bản mới nhất kèm trong báo cáo, mong kiểm nhận."
       },
       {
         speakerJa: "顧客の担当者",
@@ -1016,7 +1016,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "古い一覧表はすべて削除してあります。",
         reading: "ふるいいちらんひょうはすべてさくじょしてあります。",
-        vietnamese: "Đã xóa hết bản cũ."
+        vietnamese: "Bảng cũ đã xóa hết rồi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1025,7 +1025,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         japanese: "ご対応ありがとうございます。新しい一覧表で照合はできましたか。",
         reading:
           "ごたいおうありがとうございます。あたらしいいちらんひょうでしょうごうはできましたか。",
-        vietnamese: "Bảng mới khớp chứ?"
+        vietnamese: "Cảm ơn ạ. Bảng mới đối chiếu được chưa?"
       },
       {
         speakerJa: "顧客の担当者",
@@ -1033,7 +1033,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "はい。今後の確認は誰が担当しますか。",
         reading: "はい。こんごのかくにんはだれがたんとうしますか。",
-        vietnamese: "Vâng. Sau ai rà?"
+        vietnamese: "Được. Từ nay ai kiểm tra?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1041,7 +1041,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "作成者とは別の社員が項目の数と内容を確認します。",
         reading: "さくせいしゃとはべつのしゃいんがこうもくのかずとないようをかくにんします。",
-        vietnamese: "Người khác rà mục."
+        vietnamese: "Người khác người lập sẽ kiểm số mục và nội dung."
       },
       {
         speakerJa: "顧客の担当者",
@@ -1049,7 +1049,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その記録も次回はいただけますか。",
         reading: "そのきろくもじかいはいただけますか。",
-        vietnamese: "Xin cả biên bản."
+        vietnamese: "Lần sau cho tôi cả biên bản nhé?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1057,7 +1057,7 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "次回から確認の記録を添えて納品する所存です。",
         reading: "じかいからかくにんのきろくをそえてのうひんするしょぞんです。",
-        vietnamese: "Sẽ kèm biên bản."
+        vietnamese: "Từ lần tới xin giao kèm biên bản kiểm tra."
       }
     ],
     vocabulary: {
@@ -1101,19 +1101,19 @@ export const J2_W06: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～ことが判明しました": {
         structureJa:
-          "普通形＋ことが判明しました。名詞やナ形容詞の現在の肯定形には「である」を用いる。調査や照合を経て、それまで分からなかった事実が明らかになったことを改まって伝える。何を調べて分かったのかを先に述べると根拠が伝わる。欠落が確認できてもその原因まで確定したとは限らないため、原因が調査中なら別の文に分ける。顧客にはどの作業に影響するのか、続けて何をお願いしたいのかも明示する。",
+          "まだ分からないことは「判明しておりません」、分かったらすぐ動くことは「判明し次第」と言う。報告書では、判明したことと判明していないことを並べて書くと、隠している印象を与えない。「判明し次第」の後ろには「ご連絡いたします」のような自分の行動だけを置き、相手への依頼は続けない。例：ご確認の遅れは、項目の欠落が原因であることが判明しました。",
         contrastJa:
-          "報告書の提出の際に一行抜けていたことが判明しました。（照合済み）／報告書の提出の際に一行抜けた可能性があります。（確認中）",
-        contrastVi: "đã rõ hay có thể",
-        pitfallVi: "Chưa rõ dùng 可能性"
+          "影響した範囲が判明しました。（報告できる）／影響した範囲は、判明し次第ご連絡します。（これから知らせる）",
+        contrastVi: "đã rõ / rõ sẽ báo",
+        pitfallVi: "Sau 次第 là việc của mình"
       },
       "～所存です": {
         structureJa:
-          "話し手自身や自分の組織が行う動作の辞書形＋所存です。今後の対応について改まった決意を述べるときに使う。顧客に提出する報告書や正式なお詫びの結びに適している。相手が行う作業やすでに終わった措置には使わない。具体的な担当者、実施時期、確認方法を先に示したうえで決意を述べると、単なる意気込みで終わらない。日常的な連絡には「いたします」で十分な場合が多い。",
+          "さらに丁寧にしたいときは「所存でございます」とする。報告書の最後の一文に置くと、全体を引き締められる。何度も繰り返すと形だけの言葉に見えるので、一つの文書で一回が目安になる。具体的な約束を先に書き、「所存です」はその約束を守るという意思表示に使う。例：毎回の確認記録を保管し、いつでもお見せできるようにする所存でございます。",
         contrastJa:
-          "報告書の提出では確認を徹底する所存です。（自社の決意）／報告書の提出ではご確認をお願いいたします。（相手への依頼）",
-        contrastVi: "quyết tâm hay nhờ",
-        pitfallVi: "Không dùng cho việc của khách"
+          "記録を添えて納品する所存です。（標準の丁寧さ）／記録を添えて納品する所存でございます。（報告書の結び）",
+        contrastVi: "lịch sự / rất trang trọng",
+        pitfallVi: "Mỗi văn bản một lần"
       }
     },
     productionTasks: [

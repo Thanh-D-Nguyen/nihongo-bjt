@@ -9,7 +9,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "急ぎの報告とは何ですか。",
         reading: "いそぎのほうこくとはなんですか。",
-        vietnamese: "Có gì khẩn?"
+        vietnamese: "Báo gấp chuyện gì vậy?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -17,7 +17,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "個人情報を誤送信した疑いがあります。",
         reading: "こじんじょうほうをごそうしんしたうたがいがあります。",
-        vietnamese: "Nghi gửi nhầm dữ liệu cá nhân."
+        vietnamese: "Nghi đã gửi nhầm dữ liệu cá nhân."
       },
       {
         speakerJa: "部門長",
@@ -25,7 +25,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どの資料を送ったのですか。",
         reading: "どのしりょうをおくったのですか。",
-        vietnamese: "Tài liệu nào?"
+        vietnamese: "Đã gửi tài liệu nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -33,7 +33,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "氏名と電話番号の入った名簿です。",
         reading: "しめいとでんわばんごうのはいっためいぼです。",
-        vietnamese: "Danh sách tên và số."
+        vietnamese: "Danh sách có tên và số điện thoại."
       },
       {
         speakerJa: "部門長",
@@ -41,7 +41,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "何を見て気づきましたか。",
         reading: "なにをみてきづきましたか。",
-        vietnamese: "Sao phát hiện?"
+        vietnamese: "Nhờ đâu mà nhận ra?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -49,7 +49,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "送信の履歴に別の会社の名前がありました。",
         reading: "そうしんのりれきにべつのかいしゃのなまえがありました。",
-        vietnamese: "Thấy tên công ty khác."
+        vietnamese: "Lịch sử gửi có tên công ty khác."
       },
       {
         speakerJa: "部門長",
@@ -57,7 +57,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "添付したのは確かですか。",
         reading: "てんぷしたのはたしかですか。",
-        vietnamese: "Chắc đã đính kèm?"
+        vietnamese: "Chắc là đã đính kèm chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -65,7 +65,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "そこはまだ確認中です。",
         reading: "そこはまだかくにんちゅうです。",
-        vietnamese: "Đang kiểm tra."
+        vietnamese: "Điểm đó còn đang kiểm tra."
       },
       {
         speakerJa: "部門長",
@@ -73,7 +73,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "確認を待たずに担当部門に知らせてください。",
         reading: "かくにんをまたずにたんとうぶもんにしらせてください。",
-        vietnamese: "Báo ngay bộ phận phụ trách."
+        vietnamese: "Đừng chờ, báo ngay nơi phụ trách."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -81,7 +81,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、事実と未確認の点を分けて報告します。",
         reading: "はい、じじつとみかくにんのてんをわけてほうこくします。",
-        vietnamese: "Tách phần chưa rõ."
+        vietnamese: "Vâng, tôi tách sự thật và điểm chưa rõ."
       }
     ],
     vocabulary: {
@@ -125,19 +125,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "動詞の普通形に付け、よくないことが起きたと考えられる手掛かりがあるが、まだ断定できない段階で使う。すでに起きたかもしれないことなら「送った疑いがあります」とタ形になる。何を見てそう考えたのかを次の文で示すと、聞き手は確かさの程度を判断できる。うれしい出来事には使わない。例：履歴に別の会社の名前があり、宛先を間違えた疑いがあります。",
         contrastJa:
-          "名簿の送付の際に宛先を誤った疑いがあります。（調査中）／名簿の送付の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "名簿を誤って送った疑いがあります。（手掛かりはあるが調査中）／名簿を誤って送りました。（事実として確認済み）",
+        contrastVi: "còn nghi / đã rõ",
+        pitfallVi: "Chỉ dùng cho việc xấu"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "名詞に付けて、その条件がどうであっても結果は同じだと述べる。「有無」「大小」「時間」のように幅のある名詞と相性がよい。急ぎの報告では、待つ必要がないことを短く伝えられる。何を確認しなくても動くのかをはっきりさせるため、後ろには必ず具体的な行動を置く。例：添付の有無にかかわらず、担当部門にすぐ知らせます。",
         contrastJa:
-          "名簿の送付の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／名簿の送付の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "確認の結果にかかわらず、今すぐ報告します。（待たずに動く）／確認の結果によって、報告の内容を決めます。（結果を待つ）",
+        contrastVi: "làm ngay / chờ",
+        pitfallVi: "Nêu tiếp việc sẽ làm"
       }
     },
     productionTasks: [
@@ -165,7 +165,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "相手はもうファイルを開いたのですか。",
         reading: "あいてはもうファイルをひらいたのですか。",
-        vietnamese: "Họ mở chưa?"
+        vietnamese: "Bên kia đã mở tệp chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -173,7 +173,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "開封の有無にかかわらず初動を開始します。",
         reading: "かいふうのうむにかかわらずしょどうをかいしします。",
-        vietnamese: "Dù mở chưa vẫn xử lý."
+        vietnamese: "Mở hay chưa vẫn xử lý bước đầu."
       },
       {
         speakerJa: "部門長",
@@ -181,7 +181,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "最初に何を止めますか。",
         reading: "さいしょになにをとめますか。",
-        vietnamese: "Dừng gì trước?"
+        vietnamese: "Trước tiên dừng cái gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -189,7 +189,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "名簿の共有を止め、リンクを無効にします。",
         reading: "めいぼのきょうゆうをとめ、リンクをむこうにします。",
-        vietnamese: "Khóa liên kết."
+        vietnamese: "Ngừng chia sẻ, vô hiệu liên kết."
       },
       {
         speakerJa: "部門長",
@@ -197,7 +197,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "添付のファイルも消えますか。",
         reading: "てんぷのファイルもきえますか。",
-        vietnamese: "Bản đính kèm thì sao?"
+        vietnamese: "Tệp đính kèm cũng mất chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -205,7 +205,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "添付した分はこちらでは消せません。",
         reading: "てんぷしたぶんはこちらではけせません。",
-        vietnamese: "Ta không xóa được."
+        vietnamese: "Phần đó bên ta không xóa được."
       },
       {
         speakerJa: "部門長",
@@ -213,7 +213,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、先方に直接お願いしましょう。",
         reading: "では、せんぽうにちょくせつおねがいしましょう。",
-        vietnamese: "Nhờ bên nhận nhé."
+        vietnamese: "Vậy nhờ thẳng bên nhận."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -221,7 +221,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "電話で削除を依頼し、結果を記録します。",
         reading: "でんわでさくじょをいらいし、けっかをきろくします。",
-        vietnamese: "Gọi nhờ xóa, ghi lại."
+        vietnamese: "Tôi gọi nhờ xóa rồi ghi kết quả."
       },
       {
         speakerJa: "部門長",
@@ -229,7 +229,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "担当者が不在でも報告をお願いします。",
         reading: "たんとうしゃがふざいでもほうこくをおねがいします。",
-        vietnamese: "Vắng cũng báo nhé."
+        vietnamese: "Người phụ trách vắng cũng báo nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -237,7 +237,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "連絡が取れない場合もすぐにお知らせします。",
         reading: "れんらくがとれないばあいもすぐにおしらせします。",
-        vietnamese: "Sẽ báo ngay."
+        vietnamese: "Không liên lạc được tôi cũng báo ngay."
       }
     ],
     vocabulary: {
@@ -281,19 +281,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "「可能性があります」は、よいことにも悪いことにも使える中立の言い方で、根拠が弱くてもよい。「疑いがあります」は、不正や事故のような問題について、調べる必要があるという警告を含む。相手がファイルを開いたかどうかは責める話ではないため、「開いた可能性があります」のほうが合う。例：共有のリンクが外部に広まった疑いがあります。",
         contrastJa:
-          "共有の停止の際に宛先を誤った疑いがあります。（調査中）／共有の停止の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "相手がすでに開いた可能性があります。（中立の推測）／名簿が外部に渡った疑いがあります。（調査が必要な問題）",
+        contrastVi: "khả năng / nghi vấn",
+        pitfallVi: "Đoán thường: 可能性"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "形がよく似た「にもかかわらず」は「〜なのに」という意味で、予想と違う結果への驚きや不満を表す。「にかかわらず」は「〜に関係なく」である。「開封したにもかかわらず」なら、開いたことは事実になってしまう。一文字の「も」で事実の内容が変わるので、報告書では必ず読み返して確かめる。例：開封の有無にかかわらず、先方に削除をお願いします。",
         contrastJa:
-          "共有の停止の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／共有の停止の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "開封の有無にかかわらず、連絡します。（どちらでも行う）／連絡したにもかかわらず、返事がありません。（予想に反する）",
+        contrastVi: "bất kể / mặc dù",
+        pitfallVi: "Thêm も là đổi nghĩa"
       }
     },
     productionTasks: [
@@ -319,7 +319,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "先方への連絡は済みましたか。",
         reading: "せんぽうへのれんらくはすみましたか。",
-        vietnamese: "Đã liên hệ chưa?"
+        vietnamese: "Liên hệ bên kia xong chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -327,7 +327,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "送信先へ削除依頼を行いました。",
         reading: "そうしんさきへさくじょいらいをおこないました。",
-        vietnamese: "Đã yêu cầu xóa."
+        vietnamese: "Đã yêu cầu nơi nhận xóa."
       },
       {
         speakerJa: "部門長",
@@ -335,7 +335,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "メールだけですか。",
         reading: "メールだけですか。",
-        vietnamese: "Chỉ qua thư?"
+        vietnamese: "Chỉ qua thư thôi à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -343,7 +343,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "電話でも担当の方にお伝えしました。",
         reading: "でんわでもたんとうのかたにおつたえしました。",
-        vietnamese: "Đã gọi nữa."
+        vietnamese: "Đã gọi cả người phụ trách."
       },
       {
         speakerJa: "部門長",
@@ -351,7 +351,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "すでに保存した分はどうなりますか。",
         reading: "すでにほぞんしたぶんはどうなりますか。",
-        vietnamese: "Còn bản đã lưu?"
+        vietnamese: "Bản họ đã lưu thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -359,7 +359,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "保存したファイルも含めて削除をお願いしています。",
         reading: "ほぞんしたファイルもふくめてさくじょをおねがいしています。",
-        vietnamese: "Đã nhờ xóa cả."
+        vietnamese: "Đã nhờ xóa cả tệp đã lưu."
       },
       {
         speakerJa: "部門長",
@@ -367,7 +367,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "削除が済んだという回答はありますか。",
         reading: "さくじょがすんだというかいとうはありますか。",
-        vietnamese: "Có xác nhận chưa?"
+        vietnamese: "Họ báo xóa xong chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -375,7 +375,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いいえ、依頼を受けたという返事だけです。",
         reading: "いいえ、いらいをうけたというへんじだけです。",
-        vietnamese: "Mới nhận yêu cầu."
+        vietnamese: "Chưa, mới báo đã nhận yêu cầu."
       },
       {
         speakerJa: "部門長",
@@ -383,7 +383,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "完了とは書けませんね。",
         reading: "かんりょうとはかけませんね。",
-        vietnamese: "Chưa thể ghi xong."
+        vietnamese: "Vậy chưa thể ghi là xong."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -391,7 +391,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "記録には回答待ちと明記いたします。",
         reading: "きろくにはかいとうまちとめいきいたします。",
-        vietnamese: "Ghi chờ phản hồi."
+        vietnamese: "Tôi ghi rõ đang chờ trả lời."
       }
     ],
     vocabulary: {
@@ -435,19 +435,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "調べた結果、問題がなかったときは「疑いはありません」よりも「事実は確認されませんでした」と書くのが普通である。疑いが消えたことを言うなら「疑いが晴れた」を使う。先方から削除の回答が来ていない段階で、疑いがなくなったように書くと、対応を途中で止めてしまうおそれがある。例：先方の端末に名簿が残っている疑いがあります。",
         contrastJa:
-          "削除の依頼の際に宛先を誤った疑いがあります。（調査中）／削除の依頼の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "データが残っている疑いがあります。（まだ調べる）／データが残っている事実は確認されませんでした。（調べ終わった）",
+        contrastVi: "còn tra / tra xong",
+        pitfallVi: "Chưa trả lời, chưa kết luận"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "「を問わず」も同じ意味だが、「昼夜を問わず」「経験を問わず」のように決まった組み合わせが多く、募集や案内でよく見る。「にかかわらず」は「回答の時期にかかわらず」のように、その場の条件を自由に入れられる。社内の対応を説明するときは後者のほうが使いやすい。例：相手の返事の内容にかかわらず、依頼した時刻を残します。",
         contrastJa:
-          "削除の依頼の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／削除の依頼の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "返事の有無にかかわらず、明日もう一度連絡します。（その場の条件）／受付は昼夜を問わず行っています。（決まった言い方）",
+        contrastVi: "tùy cảnh / cụm cố định",
+        pitfallVi: "昼夜 đi với を問わず"
       }
     },
     productionTasks: [
@@ -474,7 +474,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "こちらの送信記録も消すのですか。",
         reading: "こちらのそうしんきろくもけすのですか。",
-        vietnamese: "Xóa cả lịch sử gửi?"
+        vietnamese: "Xóa cả lịch sử gửi bên ta à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -482,7 +482,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いいえ。証跡を保全し、情報管理部へ報告します。",
         reading: "いいえ。しょうせきをほぜんし、じょうほうかんりぶへほうこくします。",
-        vietnamese: "Giữ chứng cứ và báo."
+        vietnamese: "Không. Giữ chứng cứ, báo phòng quản lý thông tin."
       },
       {
         speakerJa: "部門長",
@@ -490,7 +490,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "何を残す必要がありますか。",
         reading: "なにをのこすひつようがありますか。",
-        vietnamese: "Cần giữ gì?"
+        vietnamese: "Cần giữ lại gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -498,7 +498,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "送信の時刻と宛先、添付の記録です。",
         reading: "そうしんのじこくとあてさき、てんぷのきろくです。",
-        vietnamese: "Giờ, nơi nhận, tệp."
+        vietnamese: "Giờ gửi, nơi nhận, bản đính kèm."
       },
       {
         speakerJa: "部門長",
@@ -506,7 +506,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "元の記録は変更しないでくださいね。",
         reading: "もとのきろくはへんこうしないでくださいね。",
-        vietnamese: "Giữ nguyên bản gốc."
+        vietnamese: "Đừng sửa bản gốc nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -514,7 +514,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、調査にはコピーを使います。",
         reading: "はい、ちょうさにはコピーをつかいます。",
-        vietnamese: "Dùng bản sao."
+        vietnamese: "Vâng, điều tra dùng bản sao."
       },
       {
         speakerJa: "部門長",
@@ -522,7 +522,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "保管する場所は決まっていますか。",
         reading: "ほかんするばしょはきまっていますか。",
-        vietnamese: "Lưu ở đâu?"
+        vietnamese: "Đã định nơi lưu chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -530,7 +530,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "担当者だけが利用できる場所に保管します。",
         reading: "たんとうしゃだけがりようできるばしょにほかんします。",
-        vietnamese: "Nơi hạn chế truy cập."
+        vietnamese: "Nơi chỉ người phụ trách dùng được."
       },
       {
         speakerJa: "部門長",
@@ -538,7 +538,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "操作した人の名前も必要ですよ。",
         reading: "そうさしたひとのなまえもひつようですよ。",
-        vietnamese: "Ghi người thao tác."
+        vietnamese: "Cần cả tên người thao tác."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -546,7 +546,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "作業の時刻と担当者を合わせて記録いたします。",
         reading: "さぎょうのじこくとたんとうしゃをあわせてきろくいたします。",
-        vietnamese: "Ghi cả giờ."
+        vietnamese: "Tôi ghi cả giờ làm và người phụ trách."
       }
     ],
     vocabulary: {
@@ -590,19 +590,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "名詞には「の」を入れて「誤送信の疑い」のように続ける。「疑いで」とすると「情報漏えいの疑いで調べる」のように理由を表し、報道で聞くような重い響きになる。社内の人について話すときは、人を主語にせず、「記録に変更の疑いがある」と物や出来事を主語にすると、決めつけを避けられる。例：送信の記録に、時刻を書き換えた疑いがあります。",
         contrastJa:
-          "記録の保存の際に宛先を誤った疑いがあります。（調査中）／記録の保存の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "記録が変更された疑いがあります。（出来事を主語にする）／担当者が記録を変更した疑いがあります。（人に疑いを向ける）",
+        contrastVi: "nói việc / chỉ người",
+        pitfallVi: "Tránh lấy người làm chủ ngữ"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "「どうか」を使えば、文の形のまま条件にできる。「調査に使うかどうかにかかわらず、元の記録は残す」のように、名詞が見つからないときに便利である。二つの場合をどちらも含むと示せるので、「使わないなら消してもよい」という勝手な判断を防げる。例：問題が見つかるかどうかにかかわらず、証跡は一年間保管します。",
         contrastJa:
-          "記録の保存の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／記録の保存の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "必要かどうかにかかわらず、記録は残します。（どちらでも残す）／必要かどうかを確認してから、記録を残します。（選んで残す）",
+        contrastVi: "giữ hết / chọn rồi giữ",
+        pitfallVi: "かどうか đứng trước に"
       }
     },
     productionTasks: [
@@ -628,7 +628,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "名簿にある全員に今すぐ連絡しますか。",
         reading: "めいぼにあるぜんいんにいますぐれんらくしますか。",
-        vietnamese: "Báo hết ngay?"
+        vietnamese: "Báo ngay mọi người có tên à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -636,7 +636,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "顧客連絡の要否は法務と判断します。",
         reading: "こきゃくれんらくのようひはほうむとはんだんします。",
-        vietnamese: "Cùng pháp chế xét."
+        vietnamese: "Có báo hay không, tôi xét cùng pháp chế."
       },
       {
         speakerJa: "部門長",
@@ -644,7 +644,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "判断には何が必要ですか。",
         reading: "はんだんにはなにがひつようですか。",
-        vietnamese: "Cần gì?"
+        vietnamese: "Cần gì để xét?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -652,7 +652,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "情報の種類と対象の人数を整理しています。",
         reading: "じょうほうのしゅるいとたいしょうのにんずうをせいりしています。",
-        vietnamese: "Loại dữ liệu và số người."
+        vietnamese: "Đang gom loại dữ liệu và số người."
       },
       {
         speakerJa: "部門長",
@@ -660,7 +660,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "先方の回答も伝えましょう。",
         reading: "せんぽうのかいとうもつたえましょう。",
-        vietnamese: "Báo cả phản hồi."
+        vietnamese: "Báo cả trả lời của bên nhận."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -668,7 +668,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "削除を依頼した時刻も添えます。",
         reading: "さくじょをいらいしたじこくもそえます。",
-        vietnamese: "Kèm giờ yêu cầu."
+        vietnamese: "Tôi ghi kèm giờ yêu cầu xóa."
       },
       {
         speakerJa: "部門長",
@@ -676,7 +676,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "文面は誰が準備しますか。",
         reading: "ぶんめんはだれがじゅんびしますか。",
-        vietnamese: "Ai soạn thư?"
+        vietnamese: "Ai soạn nội dung thư?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -684,7 +684,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "私が事実だけをまとめて案を作ります。",
         reading: "わたしがじじつだけをまとめてあんをつくります。",
-        vietnamese: "Tôi soạn theo sự việc."
+        vietnamese: "Tôi soạn bản nháp, chỉ nêu sự thật."
       },
       {
         speakerJa: "部門長",
@@ -692,7 +692,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "判断が出るまで送信は控えてください。",
         reading: "はんだんがでるまでそうしんはひかえてください。",
-        vietnamese: "Chờ quyết định."
+        vietnamese: "Chưa quyết thì khoan gửi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -700,7 +700,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "承認を受けてから送るようにいたします。",
         reading: "しょうにんをうけてからおくるようにいたします。",
-        vietnamese: "Duyệt rồi gửi."
+        vietnamese: "Vâng, duyệt xong mới gửi."
       }
     ],
     vocabulary: {
@@ -744,19 +744,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "これから起きるかもしれない悪いことには「おそれがあります」を使う。「疑いがあります」は、すでに起きたこと、または今起きていることについて言う。お客様への連絡を考えるときは、起きたことの疑いと、これからの影響のおそれを分けて書くと、法務も判断しやすい。例：対象の名簿に、住所が含まれていた疑いがあります。",
         contrastJa:
-          "顧客への通知の際に宛先を誤った疑いがあります。（調査中）／顧客への通知の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "電話番号が知られた疑いがあります。（すでに起きたこと）／不審な電話がかかってくるおそれがあります。（これから起きること）",
+        contrastVi: "đã xảy ra / sắp xảy ra",
+        pitfallVi: "Tương lai dùng おそれ"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "反対の意味を表すのは「によって」や「に応じて」である。「人数によって連絡の方法を変える」と「人数にかかわらず全員に連絡する」では、方針がまったく違う。まだ法務が判断していないことを「にかかわらず」で言い切ると、決定したように聞こえるので、決まるまでは使わない。例：人数の多少にかかわらず、連絡の要否は法務に相談します。",
         contrastJa:
-          "顧客への通知の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／顧客への通知の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "人数にかかわらず、全員に連絡します。（一律に行う）／情報の種類に応じて、連絡の要否を決めます。（場合で変える）",
+        contrastVi: "như nhau / tùy loại",
+        pitfallVi: "Chưa quyết, đừng khẳng định"
       }
     },
     productionTasks: [
@@ -783,7 +783,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "名簿がほかの会社にも渡ったのですか。",
         reading: "めいぼがほかのかいしゃにもわたったのですか。",
-        vietnamese: "Lan sang nơi khác?"
+        vietnamese: "Danh sách lan sang công ty khác à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -791,7 +791,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "転送された疑いがあります。先方に確認を求めました。",
         reading: "てんそうされたうたがいがあります。せんぽうにかくにんをもとめました。",
-        vietnamese: "Nghi chuyển tiếp."
+        vietnamese: "Nghi đã bị chuyển tiếp. Tôi đang nhờ họ xác nhận."
       },
       {
         speakerJa: "部門長",
@@ -799,7 +799,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "返事が来るまで待ちますか。",
         reading: "へんじがくるまでまちますか。",
-        vietnamese: "Chờ trả lời?"
+        vietnamese: "Chờ họ trả lời à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -807,7 +807,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いえ、回答の有無にかかわらず封じ込めを進めます。",
         reading: "いえ、かいとうのうむにかかわらずふうじこめをすすめます。",
-        vietnamese: "Khoanh vùng ngay."
+        vietnamese: "Không, trả lời hay chưa vẫn khoanh vùng."
       },
       {
         speakerJa: "部門長",
@@ -815,7 +815,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "最初の送信先には何を頼みましたか。",
         reading: "さいしょのそうしんさきにはなにをたのみましたか。",
-        vietnamese: "Đã nhờ gì?"
+        vietnamese: "Đã nhờ nơi nhận đầu điều gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -823,7 +823,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "削除と転送先の確認を依頼しました。",
         reading: "さくじょとてんそうさきのかくにんをいらいしました。",
-        vietnamese: "Xóa và rà nơi nhận."
+        vietnamese: "Xóa và rà nơi đã chuyển tiếp."
       },
       {
         speakerJa: "部門長",
@@ -831,7 +831,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "新しい記録は残しましたか。",
         reading: "あたらしいきろくはのこしましたか。",
-        vietnamese: "Lưu dấu vết chưa?"
+        vietnamese: "Đã lưu bản ghi mới chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -839,7 +839,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、証跡を残して情報管理部に追加の報告をしました。",
         reading: "はい、しょうせきをのこしてじょうほうかんりぶについかのほうこくをしました。",
-        vietnamese: "Đã lưu và báo thêm."
+        vietnamese: "Rồi, giữ dấu vết và báo thêm phòng quản lý."
       },
       {
         speakerJa: "部門長",
@@ -847,7 +847,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "お客様への影響も変わりますね。",
         reading: "おきゃくさまへのえいきょうもかわりますね。",
-        vietnamese: "Ảnh hưởng cũng đổi."
+        vietnamese: "Ảnh hưởng tới khách cũng đổi nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -855,7 +855,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "連絡の範囲は法務と改めて検討します。",
         reading: "れんらくのはんいはほうむとあらためてけんとうします。",
-        vietnamese: "Xét lại phạm vi."
+        vietnamese: "Phạm vi báo khách tôi bàn lại với pháp chế."
       }
     ],
     vocabulary: {
@@ -899,19 +899,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "受け身の「転送された疑いがあります」は、誰がしたのか分からないとき、または相手を名指ししたくないときに役立つ。「先方が転送した疑いがあります」と言うと、協力をお願いしている相手を責めることになる。先方の行動を確かめたいなら、疑いを口にせず「転送の有無を教えてください」と尋ねる。例：名簿がさらに別の会社へ転送された疑いがあります。",
         contrastJa:
-          "転送の確認の際に宛先を誤った疑いがあります。（調査中）／転送の確認の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "名簿が転送された疑いがあります。（社内への報告）／名簿を転送されたかどうか、教えていただけますか。（先方への質問）",
+        contrastVi: "báo nội bộ / hỏi đối tác",
+        pitfallVi: "Đừng nói 疑い với đối tác"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "二つの対応が同時に進むときに、互いを待たないことを示せる。「回答の有無にかかわらず封じ込めを進める」なら、返事を待つ人と作業をする人に分かれて動ける。ただし、完了の判断まで待たずにするという意味ではない。どの作業が対象なのかを名詞で限っておく。例：転送先の数にかかわらず、一社ずつ電話で確認します。",
         contrastJa:
-          "転送の確認の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／転送の確認の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "回答の有無にかかわらず、共有は止めます。（待たない作業）／回答を受けてから、完了と記録します。（待つ作業）",
+        contrastVi: "không chờ / phải chờ",
+        pitfallVi: "Nói rõ việc nào không chờ"
       }
     },
     productionTasks: [
@@ -938,7 +938,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今回の訓練では何を想定しますか。",
         reading: "こんかいのくんれんではなにをそうていしますか。",
-        vietnamese: "Diễn tập gì?"
+        vietnamese: "Lần này diễn tập cảnh gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -946,7 +946,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "名簿を別の会社に送った疑いがある場面です。",
         reading: "めいぼをべつのかいしゃにおくったうたがいがあるばめんです。",
-        vietnamese: "Nghi gửi nhầm danh sách."
+        vietnamese: "Nghi đã gửi danh sách sang công ty khác."
       },
       {
         speakerJa: "部門長",
@@ -954,7 +954,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "開封の確認が取れなければどうしますか。",
         reading: "かいふうのかくにんがとれなければどうしますか。",
-        vietnamese: "Chưa rõ đã mở?"
+        vietnamese: "Không rõ họ đã mở thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -962,7 +962,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "それでも初動を開始し、すぐに削除をお願いします。",
         reading: "それでもしょどうをかいしし、すぐにさくじょをおねがいします。",
-        vietnamese: "Vẫn yêu cầu xóa."
+        vietnamese: "Vẫn xử lý bước đầu, nhờ xóa ngay."
       },
       {
         speakerJa: "部門長",
@@ -970,7 +970,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "削除の依頼だけで終わりですか。",
         reading: "さくじょのいらいだけでおわりですか。",
-        vietnamese: "Chỉ yêu cầu thôi?"
+        vietnamese: "Nhờ xóa là xong à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -978,7 +978,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "完了の確認まで行い、記録を保全します。",
         reading: "かんりょうのかくにんまでおこない、きろくをほぜんします。",
-        vietnamese: "Xác minh và lưu."
+        vietnamese: "Phải xác nhận xóa xong và giữ bản ghi."
       },
       {
         speakerJa: "部門長",
@@ -986,7 +986,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どこに報告するかも確認しましょう。",
         reading: "どこにほうこくするかもかくにんしましょう。",
-        vietnamese: "Báo nơi nào?"
+        vietnamese: "Rà cả nơi cần báo nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -994,7 +994,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "まず情報管理部です。顧客への連絡は法務と協議します。",
         reading: "まずじょうほうかんりぶです。こきゃくへのれんらくはほうむときょうぎします。",
-        vietnamese: "Báo quản lý, bàn pháp chế."
+        vietnamese: "Trước là phòng quản lý thông tin; báo khách thì bàn pháp chế."
       },
       {
         speakerJa: "部門長",
@@ -1002,7 +1002,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "訓練の後で何を見直しますか。",
         reading: "くんれんのあとでなにをみなおしますか。",
-        vietnamese: "Sau đó rà gì?"
+        vietnamese: "Diễn tập xong xem lại gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1010,7 +1010,7 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "発見から報告までの時間と連絡の順序を見直します。",
         reading: "はっけんからほうこくまでのじかんとれんらくのじゅんじょをみなおします。",
-        vietnamese: "Thời gian và trình tự."
+        vietnamese: "Thời gian từ phát hiện tới báo cáo, thứ tự liên lạc."
       }
     ],
     vocabulary: {
@@ -1054,19 +1054,19 @@ export const J2_W04: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～疑いがあります": {
         structureJa:
-          "動詞の普通形＋疑いがあります。過去の行為について報告する場合は「送った疑いがあります」のようにタ形を使う。好ましくない事態を示す具体的な手掛かりがあるものの、まだ断定できない段階で用いる。記録から確認できた事実とこれから調べる点を別の文にすると、聞き手は何を根拠にどこまで判断してよいかが分かる。人物の責任を決めつける言い方は避ける。",
+          "書き言葉では「送信ミスが疑われます」という形もよく使う。「私は〜を疑っています」と言うと、話し手個人の不信感になり、相手との関係を悪くする。訓練で報告の文を練習するときは、個人の感情が入らない「疑いがあります」か「疑われます」を選ぶとよい。例：訓練では、名簿を別の会社に送った疑いがある場面から始めます。",
         contrastJa:
-          "訓練の実施の際に宛先を誤った疑いがあります。（調査中）／訓練の実施の際に宛先を誤ったことが判明しました。（記録で確認済み）",
-        contrastVi: "nghi hay đã rõ",
-        pitfallVi: "Không kết tội khi chưa rõ"
+          "送信先を誤った疑いがあります。（客観的な報告）／担当者の説明を疑っています。（個人の不信感）",
+        contrastVi: "khách quan / nghi riêng",
+        pitfallVi: "Báo cáo tránh 疑っています"
       },
       "～にかかわらず": {
         structureJa:
-          "名詞、または対立する二つの表現＋にかかわらず。「開封の有無にかかわらず」と「開封したかどうかにかかわらず」は同じ条件を表す。結果がどちらであっても同じ措置を取ることを明言する。何を待たずにどこまで対応するかを具体的に述べる。結果次第で判断が変わる措置は別の文で示し、すべてを無条件に進めるような誤解を避ける。",
+          "「のいかんにかかわらず」は「どのようであっても」という、さらに硬い形で、規程や契約書に出てくる。口頭の訓練で使うと堅苦しいので、「結果にかかわらず」で十分である。手順書を読む側と、現場で声に出す側とで、同じ内容を違う硬さで言えるようにしておくと実際の場面で迷わない。例：発見した時刻にかかわらず、十分以内に最初の報告をします。",
         contrastJa:
-          "訓練の実施の後は返信の有無にかかわらず記録を残します。（どちらでも実施）／訓練の実施の後は返信の内容に応じて対応を変えます。（条件で変化）",
-        contrastVi: "bất kể hay tùy",
-        pitfallVi: "にかかわらず khác にもかかわらず"
+          "理由のいかんにかかわらず、直ちに報告すること。（規程の文）／理由が分からなくても、すぐに報告してください。（現場の声かけ）",
+        contrastVi: "quy định / lời nói",
+        pitfallVi: "いかん chỉ dùng khi viết"
       }
     },
     productionTasks: [

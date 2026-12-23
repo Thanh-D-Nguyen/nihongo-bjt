@@ -13,7 +13,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "月末の切り替えには賛成できません。",
         reading: "げつまつのきりかえにはさんせいできません。",
-        vietnamese: "Phản đối cuối tháng."
+        vietnamese: "Tôi phản đối chuyển vào cuối tháng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -21,7 +21,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "繁忙期を避けたいという点はもっともです。",
         reading: "はんぼうきをさけたいというてんはもっともです。",
-        vietnamese: "Tránh cao điểm là hợp lý."
+        vietnamese: "Muốn tránh cao điểm là có lý."
       },
       {
         speakerJa: "現場責任者",
@@ -29,7 +29,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "注文が集中する上に、棚卸しもあります。",
         reading: "ちゅうもんがしゅうちゅうするうえに、たなおろしもあります。",
-        vietnamese: "Nhiều đơn, còn kiểm kê."
+        vietnamese: "Đơn dồn lại, còn kiểm kê nữa."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -37,7 +37,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "特に人手が必要なのはいつですか。",
         reading: "とくにひとでがひつようなのはいつですか。",
-        vietnamese: "Khi nào cần người nhất?"
+        vietnamese: "Cần người nhất là khi nào?"
       },
       {
         speakerJa: "現場責任者",
@@ -53,7 +53,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "翌月の最初の週はいかがでしょう。",
         reading: "よくげつのさいしょのしゅうはいかがでしょう。",
-        vietnamese: "Tuần đầu tháng sau?"
+        vietnamese: "Tuần đầu tháng sau thì sao ạ?"
       },
       {
         speakerJa: "現場責任者",
@@ -61,7 +61,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その週なら少し余裕があります。",
         reading: "そのしゅうならすこしよゆうがあります。",
-        vietnamese: "Có dư chút."
+        vietnamese: "Tuần đó dư sức một chút."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -69,7 +69,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "準備だけ今月中に進めてもよろしいですか。",
         reading: "じゅんびだけこんげつちゅうにすすめてもよろしいですか。",
-        vietnamese: "Tháng này chuẩn bị nhé?"
+        vietnamese: "Tháng này chuẩn bị trước được không?"
       },
       {
         speakerJa: "現場責任者",
@@ -77,7 +77,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "通常の作業が止まらなければ結構です。",
         reading: "つうじょうのさぎょうがとまらなければけっこうです。",
-        vietnamese: "Miễn không gián đoạn."
+        vietnamese: "Không đình trệ việc thường là được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -85,7 +85,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、作業に影響しない準備を先に進めます。",
         reading: "では、さぎょうにえいきょうしないじゅんびをさきにすすめます。",
-        vietnamese: "Sẽ chuẩn bị riêng."
+        vietnamese: "Vậy tôi làm trước phần không ảnh hưởng."
       }
     ],
     vocabulary: {
@@ -129,19 +129,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "相手の言い分の中から一つを取り上げ、そこには道理があると認める。「繁忙期を避けたい」のように、相手の言葉をできるだけそのまま「という点は」の前に入れると、きちんと聞いていたことが伝わる。「は」には「ほかの点は別として」という含みがあり、提案全体を取り下げたことにはならない。認めた後は、反論を急がず、どうすれば解決するかを質問でつなぐとよい。例：棚卸しと重なるのは困るという点はもっともです。",
         contrastJa:
-          "月末の移行では人手が足りないという点はもっともです。（理由を認める）／月末の移行を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "繁忙期を避けたいという点はもっともです。（一つの理由を認める）／切り替えの中止に賛成します。（結論まで受け入れる）",
+        contrastVi: "nhận lý do / đồng ý hết",
+        pitfallVi: "は chỉ giới hạn ở điểm đó"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "今ある案を消さずに、もう一つの道を並べる言い方である。動詞の普通形に「という」を付けて「選択肢」を説明する。「も」があるので、相手の案も残っていることが伝わり、押し付けにならない。候補を出した後は「いかがでしょうか」と相手に返し、選ぶ権利が相手にあることを示す。時期をめぐる対立では、日付を一つ示すだけで話が具体的になる。例：翌月の最初の週に切り替えるという選択肢もあります。",
         contrastJa:
-          "月末の移行では対象を一部に限るという選択肢もあります。（検討の余地を残す）／月末の移行では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "来月に延ばすという選択肢もあります。（候補を足す）／来月に延ばすことになりました。（決定を知らせる）",
+        contrastVi: "gợi ý / đã quyết",
+        pitfallVi: "Bỏ も thì mất ý “thêm”"
       }
     },
     productionTasks: [
@@ -175,7 +175,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "時期をずらすだけでは解決しませんよ。",
         reading: "じきをずらすだけではかいけつしませんよ。",
-        vietnamese: "Dời lịch chưa đủ."
+        vietnamese: "Chỉ dời ngày thì chưa giải quyết được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -183,7 +183,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "最も懸念されているのは移行負荷でしょうか。",
         reading: "もっともけねんされているのはいこうふかでしょうか。",
-        vietnamese: "Lo nhất tải chuyển đổi?"
+        vietnamese: "Lo nhất là gánh nặng chuyển đổi ạ?"
       },
       {
         speakerJa: "現場責任者",
@@ -191,7 +191,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ええ、特に新人が操作を覚える時間です。",
         reading: "ええ、とくにしんじんがそうさをおぼえるじかんです。",
-        vietnamese: "Người mới cần tập."
+        vietnamese: "Vâng, nhất là lúc người mới học thao tác."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -199,7 +199,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一人で注文を受けるまでにどれくらい必要ですか。",
         reading: "ひとりでちゅうもんをうけるまでにどれくらいひつようですか。",
-        vietnamese: "Bao lâu tự nhận đơn?"
+        vietnamese: "Bao lâu thì họ tự nhận đơn được?"
       },
       {
         speakerJa: "現場責任者",
@@ -207,7 +207,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "少なくとも二日は練習したいですね。",
         reading: "すくなくともふつかはれんしゅうしたいですね。",
-        vietnamese: "Ít nhất hai ngày."
+        vietnamese: "Ít nhất cần tập hai ngày."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -215,7 +215,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "研修用の画面を先に用意することはできます。",
         reading: "けんしゅうようのがめんをさきによういすることはできます。",
-        vietnamese: "Có thể chuẩn bị bản tập."
+        vietnamese: "Tôi chuẩn bị trước được màn hình tập."
       },
       {
         speakerJa: "現場責任者",
@@ -223,7 +223,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "実際の商品で試せますか。",
         reading: "じっさいのしょうひんでためせますか。",
-        vietnamese: "Dùng hàng thật chứ?"
+        vietnamese: "Thử với hàng thật được chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -231,7 +231,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "商品は同じですが、注文の記録は別にします。",
         reading: "しょうひんはおなじですが、ちゅうもんのきろくはべつにします。",
-        vietnamese: "Cùng hàng, tách đơn."
+        vietnamese: "Hàng như thật, dữ liệu đơn để riêng."
       },
       {
         speakerJa: "現場責任者",
@@ -239,7 +239,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それなら安心して練習できますね。",
         reading: "それならあんしんしてれんしゅうできますね。",
-        vietnamese: "Vậy yên tâm."
+        vietnamese: "Vậy yên tâm mà tập."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -247,7 +247,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "新人の方から順に試していただきましょう。",
         reading: "しんじんのかたからじゅんにためしていただきましょう。",
-        vietnamese: "Mời người mới trước."
+        vietnamese: "Ta cho người mới thử trước nhé."
       }
     ],
     vocabulary: {
@@ -291,19 +291,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "目上の人や社外の人には、「ご懸念はごもっともです」「おっしゃることはごもっともです」と、敬語の「ご」を付けた形が合う。「もっともです」だけだと、相手の意見に点数を付けているように響くことがある。相手の本当の心配がどこにあるのかがまだ分からないうちは、もっともだと言わずに「最も心配されているのは何でしょうか」と先に尋ねる。例：新人が操作を覚える時間が必要だという点はもっともです。",
         contrastJa:
-          "新人の研修では人手が足りないという点はもっともです。（理由を認める）／新人の研修を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "ご懸念はごもっともです。（目上の人に丁寧に）／その心配はもっともだね。（同僚や部下に）",
+        contrastVi: "với cấp trên / đồng nghiệp",
+        pitfallVi: "Với khách dùng ごもっとも"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "「練習してみたらどうですか」は親しい相手への助言で、相手に行動を求める。「練習の期間を設けるという選択肢もあります」は、方法を机の上に置くだけなので、反対している相手も受け取りやすい。会議のように立場の違う人が集まる場では、助言よりも選択肢として示すほうが、面目を傷つけずに済む。例：研修用の画面で先に練習するという選択肢もあります。",
         contrastJa:
-          "新人の研修では対象を一部に限るという選択肢もあります。（検討の余地を残す）／新人の研修では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "新人から順に試すという選択肢もあります。（会議で示す）／新人から順に試したらどうですか。（親しい人への助言）",
+        contrastVi: "nêu phương án / khuyên",
+        pitfallVi: "Họp thì tránh たらどう"
       }
     },
     productionTasks: [
@@ -335,7 +335,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "全部の機能を同じ日に変えるのは危険です。",
         reading: "ぜんぶのきのうをおなじひにかえるのはきけんです。",
-        vietnamese: "Đổi hết rất rủi ro."
+        vietnamese: "Đổi hết chức năng cùng ngày thì nguy hiểm."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -343,7 +343,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "全面導入以外の選択肢も検討しましょう。",
         reading: "ぜんめんどうにゅういがいのせんたくしもけんとうしましょう。",
-        vietnamese: "Xét cách khác nhé."
+        vietnamese: "Xét cách khác ngoài làm toàn bộ nhé."
       },
       {
         speakerJa: "現場責任者",
@@ -351,7 +351,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "先に変えられる部分はありますか。",
         reading: "さきにかえられるぶぶんはありますか。",
-        vietnamese: "Đổi gì trước?"
+        vietnamese: "Có phần nào đổi trước được?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -359,7 +359,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "在庫の検索だけを先に使う方法があります。",
         reading: "ざいこのけんさくだけをさきにつかうほうほうがあります。",
-        vietnamese: "Thử tìm tồn kho."
+        vietnamese: "Có cách dùng trước phần tra tồn kho."
       },
       {
         speakerJa: "現場責任者",
@@ -367,7 +367,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "注文の入力は今までどおりですか。",
         reading: "ちゅうもんのにゅうりょくはいままでどおりですか。",
-        vietnamese: "Nhập đơn như cũ?"
+        vietnamese: "Nhập đơn vẫn như cũ chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -375,7 +375,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、当面は旧画面に限ります。",
         reading: "はい、とうめんはきゅうがめんにかぎります。",
-        vietnamese: "Tạm chỉ màn cũ."
+        vietnamese: "Vâng, tạm chỉ dùng màn cũ."
       },
       {
         speakerJa: "現場責任者",
@@ -383,7 +383,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "両方に入力する必要はありませんね。",
         reading: "りょうほうににゅうりょくするひつようはありませんね。",
-        vietnamese: "Không nhập đôi chứ?"
+        vietnamese: "Không phải nhập hai nơi nhỉ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -391,7 +391,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一度の入力で在庫に反映されます。",
         reading: "いちどのにゅうりょくでざいこにはんえいされます。",
-        vietnamese: "Nhập một lần."
+        vietnamese: "Nhập một lần là tồn kho cập nhật."
       },
       {
         speakerJa: "現場責任者",
@@ -399,7 +399,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "そこを実際に見せてください。",
         reading: "そこをじっさいにみせてください。",
-        vietnamese: "Cho xem thử."
+        vietnamese: "Cho tôi xem tận mắt."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -407,7 +407,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "次の会議で注文から検索まで実演します。",
         reading: "つぎのかいぎでちゅうもんからけんさくまでじつえんします。",
-        vietnamese: "Họp tới diễn thử."
+        vietnamese: "Họp tới tôi diễn thử từ đặt đến tra."
       }
     ],
     vocabulary: {
@@ -451,19 +451,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "「という点は理解できますが」は、認めているようでも、すぐに「が」で反論が続くため、相手は身構える。「という点はもっともです」で一度文を切り、間を置いてから次の提案に移ると、同意の部分が相手の耳に残る。部分的に認めるだけでも、相手が次の話を聞く余裕は大きく変わる。例：全部を同じ日に変えるのは危険だという点はもっともです。では、先に変えられる部分を探しましょう。",
         contrastJa:
-          "在庫管理の変更では人手が足りないという点はもっともです。（理由を認める）／在庫管理の変更を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "危険だという点はもっともです。一部から始めましょう。（文を切って提案へ）／危険だという点は分かりますが、予定は変えられません。（すぐに反論する）",
+        contrastVi: "nhận rồi đề xuất / phản bác",
+        pitfallVi: "Ngắt câu, đừng nối ngay が"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "「しない」ことも立派な選択肢になる。ナイ形に続けて「今回は全部を変えないという選択肢もあります」と言えば、進めるか中止かの二者択一から抜け出せる。何をしないのかを示したら、その間はどうするのかも必ず添える。そうしないと、問題を先送りにしているだけだと思われてしまう。例：注文の入力は当面変えないという選択肢もあります。",
         contrastJa:
-          "在庫管理の変更では対象を一部に限るという選択肢もあります。（検討の余地を残す）／在庫管理の変更では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "注文の画面は変えないという選択肢もあります。（一部を残す案）／注文の画面は変えないでください。（相手への依頼）",
+        contrastVi: "phương án / yêu cầu",
+        pitfallVi: "Nêu luôn cách làm tạm thời"
       }
     },
     productionTasks: [
@@ -496,7 +496,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "小さな店なら協力できるかもしれません。",
         reading: "ちいさなみせならきょうりょくできるかもしれません。",
-        vietnamese: "Cửa hàng nhỏ thì được."
+        vietnamese: "Cửa hàng nhỏ thì có thể hợp tác."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -504,7 +504,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一拠点で先行運用する案はいかがでしょうか。",
         reading: "いちきょてんでせんこううんようするあんはいかがでしょうか。",
-        vietnamese: "Thử một điểm nhé?"
+        vietnamese: "Chạy thử trước một cơ sở nhé?"
       },
       {
         speakerJa: "現場責任者",
@@ -512,7 +512,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どこを考えていますか。",
         reading: "どこをかんがえていますか。",
-        vietnamese: "Ở đâu?"
+        vietnamese: "Anh định chỗ nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -520,7 +520,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "駅前の店です。本社から応援に行けます。",
         reading: "えきまえのみせです。ほんしゃからおうえんにいけます。",
-        vietnamese: "Gần ga, dễ hỗ trợ."
+        vietnamese: "Cửa hàng trước ga. Trụ sở tới hỗ trợ được."
       },
       {
         speakerJa: "現場責任者",
@@ -528,7 +528,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "あの店は朝から忙しいですよ。",
         reading: "あのみせはあさからいそがしいですよ。",
-        vietnamese: "Sáng rất đông."
+        vietnamese: "Chỗ đó bận từ sáng đấy."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -536,7 +536,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "午後の注文に限って試すことも可能です。",
         reading: "ごごのちゅうもんにかぎってためすこともかのうです。",
-        vietnamese: "Chỉ thử chiều được."
+        vietnamese: "Có thể chỉ thử đơn buổi chiều."
       },
       {
         speakerJa: "現場責任者",
@@ -544,7 +544,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "初日は誰か来てくれますか。",
         reading: "しょにちはだれかきてくれますか。",
-        vietnamese: "Ngày đầu có ai tới?"
+        vietnamese: "Ngày đầu có ai tới không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -552,7 +552,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "私が現場で操作をお手伝いします。",
         reading: "わたしがげんばでそうさをおてつだいします。",
-        vietnamese: "Tôi hỗ trợ tại chỗ."
+        vietnamese: "Tôi tới tận nơi hỗ trợ thao tác."
       },
       {
         speakerJa: "現場責任者",
@@ -560,7 +560,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、店長に話してみます。",
         reading: "では、てんちょうにはなしてみます。",
-        vietnamese: "Để hỏi quản lý."
+        vietnamese: "Vậy để tôi nói với cửa hàng trưởng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -568,7 +568,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "ご了解いただければ、日程を調整いたします。",
         reading: "ごりょうかいいただければ、にっていをちょうせいいたします。",
-        vietnamese: "Đồng ý thì xếp lịch."
+        vietnamese: "Được đồng ý thì tôi xếp lịch."
       }
     ],
     vocabulary: {
@@ -612,19 +612,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "具体的な事実で反対されたときは、その事実をまず受け止める。「あの店は朝から忙しい」と言われたら、「朝の負担が大きいという点はもっともです」と、相手が言った内容を少し整理して返すとよい。言い換えることで、対象が朝に限られることがはっきりし、「では午後なら」という案が自然に出てくる。例：店の人手に余裕がないという点はもっともですので、初日は私が伺います。",
         contrastJa:
-          "駅前店の試行では人手が足りないという点はもっともです。（理由を認める）／駅前店の試行を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "朝は忙しいという点はもっともです。（事実を受け止める）／朝は確かに忙しいですね。（軽く相づちを打つ）",
+        contrastVi: "tiếp nhận / hùa theo",
+        pitfallVi: "Nhắc lại đúng nội dung họ nói"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "二つ以上の候補を並べるときは、「午後だけ試す、または週末だけ試すという選択肢があります」と「も」を取って一度に示す。一つずつ「もあります」で足していくと、どれが中心の案か分からなくなる。先に自分の勧める案を言い、相手が難色を示したら「という選択肢もあります」で次を出すと、流れが整う。例：午後の注文に限って試すという選択肢もあります。",
         contrastJa:
-          "駅前店の試行では対象を一部に限るという選択肢もあります。（検討の余地を残す）／駅前店の試行では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "駅前の店で試す案はいかがでしょうか。（勧める案を出す）／別の店で試すという選択肢もあります。（二番目の案を足す）",
+        contrastVi: "đề xuất chính / phương án phụ",
+        pitfallVi: "Nêu phương án chính trước"
       }
     },
     productionTasks: [
@@ -657,7 +657,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "次の店も来週から始めるのですか。",
         reading: "つぎのみせもらいしゅうからはじめるのですか。",
-        vietnamese: "Tuần tới mở tiếp?"
+        vietnamese: "Tuần tới cửa hàng kế cũng bắt đầu à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -665,7 +665,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "結果を見て次の展開時期を判断します。",
         reading: "けっかをみてつぎのてんかいじきをはんだんします。",
-        vietnamese: "Xem kết quả rồi quyết."
+        vietnamese: "Xem kết quả rồi quyết lúc mở rộng."
       },
       {
         speakerJa: "現場責任者",
@@ -673,7 +673,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "何を基準にしますか。",
         reading: "なにをきじゅんにしますか。",
-        vietnamese: "Căn cứ gì?"
+        vietnamese: "Lấy gì làm chuẩn?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -681,7 +681,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "注文にかかる時間と入力の誤りを比べます。",
         reading: "ちゅうもんにかかるじかんとにゅうりょくのあやまりをくらべます。",
-        vietnamese: "So thời gian và lỗi."
+        vietnamese: "So thời gian nhận đơn và lỗi nhập."
       },
       {
         speakerJa: "現場責任者",
@@ -689,7 +689,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "慣れる前の数字だけでは困ります。",
         reading: "なれるまえのすうじだけではこまります。",
-        vietnamese: "Đừng chỉ đo lúc đầu."
+        vietnamese: "Chỉ số liệu lúc chưa quen thì không ổn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -697,7 +697,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "最初の二日は練習の期間として分けましょう。",
         reading: "さいしょのふつかはれんしゅうのきかんとしてわけましょう。",
-        vietnamese: "Tách hai ngày đầu."
+        vietnamese: "Tách hai ngày đầu làm ngày tập."
       },
       {
         speakerJa: "現場責任者",
@@ -705,7 +705,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その後の一週間なら比較できますね。",
         reading: "そのあとのいっしゅうかんならひかくできますね。",
-        vietnamese: "So tuần sau đó."
+        vietnamese: "Một tuần sau đó thì so được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -713,7 +713,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "同じ曜日の記録を使います。",
         reading: "おなじようびのきろくをつかいます。",
-        vietnamese: "So cùng thứ."
+        vietnamese: "Tôi dùng số cùng thứ trong tuần."
       },
       {
         speakerJa: "現場責任者",
@@ -721,7 +721,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "現場の意見も聞いてください。",
         reading: "げんばのいけんもきいてください。",
-        vietnamese: "Hỏi nhân viên nữa."
+        vietnamese: "Nghe cả hiện trường nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -729,7 +729,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、担当者の声も判断の材料にします。",
         reading: "はい、たんとうしゃのこえもはんだんのざいりょうにします。",
-        vietnamese: "Sẽ tính ý kiến."
+        vietnamese: "Vâng, ý kiến họ cũng là căn cứ."
       }
     ],
     vocabulary: {
@@ -773,19 +773,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "「という点」は、全体の中の一部分を切り取る言葉である。指摘の中から一つを取り上げるときは、「ということ」よりも「という点」が合う。「点」を使うことで、評価の対象を「慣れる前の数字だけでは判断できない」という一か所に絞れる。いくつも認めるときは「一点目は」「二点目は」と数えると、どの指摘に答えたのかが記録にも残る。例：慣れる前の数字だけでは困るという点はもっともです。最初の二日は分けて集計します。",
         contrastJa:
-          "試行の評価では人手が足りないという点はもっともです。（理由を認める）／試行の評価を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "練習の期間を分けるべきだという点はもっともです。（一か所を認める）／ご指摘ありがとうございます。（全体への礼）",
+        contrastVi: "nhận một điểm / cảm ơn chung",
+        pitfallVi: "Chọn một ý: という点"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "「しかありません」は残りの道が一つしかないと言い切るので、相手の考える余地がなくなる。「という選択肢もあります」は、複数の道があることを前提にする。次の店の時期を決める場では、早く始める案と結果を待つ案の両方を並べ、それぞれの利点と負担を示してから選んでもらうのが公平である。例：一週間分の記録を見てから次の店に進むという選択肢もあります。",
         contrastJa:
-          "試行の評価では対象を一部に限るという選択肢もあります。（検討の余地を残す）／試行の評価では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "結果を待つという選択肢もあります。（複数の道がある）／結果を待つしかありません。（道は一つしかない）",
+        contrastVi: "nhiều đường / chỉ một đường",
+        pitfallVi: "しかない dồn ép người nghe"
       }
     },
     productionTasks: [
@@ -817,7 +817,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "夜の担当者からも反対意見が出ています。",
         reading: "よるのたんとうしゃからもはんたいいけんがでています。",
-        vietnamese: "Ca đêm cũng phản đối."
+        vietnamese: "Ca đêm cũng có ý phản đối."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -825,7 +825,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "夜間は支援が少ないという点はもっともです。",
         reading: "やかんはしえんがすくないというてんはもっともです。",
-        vietnamese: "Đêm ít hỗ trợ thật."
+        vietnamese: "Đêm ít hỗ trợ, lo vậy là có lý."
       },
       {
         speakerJa: "現場責任者",
@@ -833,7 +833,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "交代のときに記録が消えないか心配です。",
         reading: "こうたいのときにきろくがきえないかしんぱいです。",
-        vietnamese: "Lo mất dữ liệu giao ca."
+        vietnamese: "Tôi lo đổi ca mất dữ liệu."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -841,7 +841,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "操作より引き継ぎがご心配なのですね。",
         reading: "そうさよりひきつぎがごしんぱいなのですね。",
-        vietnamese: "Lo giao ca hơn nhỉ?"
+        vietnamese: "Vậy là lo bàn giao hơn thao tác."
       },
       {
         speakerJa: "現場責任者",
@@ -849,7 +849,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "はい、途中の注文が残りますから。",
         reading: "はい、とちゅうのちゅうもんがのこりますから。",
-        vietnamese: "Còn đơn dở."
+        vietnamese: "Vâng, vì còn đơn dở dang."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -857,7 +857,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "駅前の店だけで交代の手順を試してはいかがですか。",
         reading: "えきまえのみせだけでこうたいのてじゅんをためしてはいかがですか。",
-        vietnamese: "Thử ở điểm gần ga?"
+        vietnamese: "Thử cách đổi ca riêng ở cửa hàng trước ga nhé?"
       },
       {
         speakerJa: "現場責任者",
@@ -865,7 +865,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "夜にも応援を出せますか。",
         reading: "よるにもおうえんをだせますか。",
-        vietnamese: "Có hỗ trợ đêm?"
+        vietnamese: "Đêm cũng có người hỗ trợ chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -873,7 +873,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "初回は開発の担当者にも残ってもらいます。",
         reading: "しょかいはかいはつのたんとうしゃにものこってもらいます。",
-        vietnamese: "Lần đầu có kỹ thuật."
+        vietnamese: "Lần đầu tôi nhờ cả bên phát triển ở lại."
       },
       {
         speakerJa: "現場責任者",
@@ -881,7 +881,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "記録が残ることを確かめてから広げてください。",
         reading: "きろくがのこることをたしかめてからひろげてください。",
-        vietnamese: "Lưu được mới mở rộng."
+        vietnamese: "Chắc dữ liệu còn rồi hãy mở rộng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -889,7 +889,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、試した結果を確認するまで次の店への導入は保留します。",
         reading: "では、ためしたけっかをかくにんするまでつぎのみせへのどうにゅうはほりゅうします。",
-        vietnamese: "Chờ kết quả."
+        vietnamese: "Vậy tạm hoãn đưa sang nơi khác tới khi rõ kết quả thử."
       }
     ],
     vocabulary: {
@@ -933,19 +933,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "「もっとも」には、道理があるという意味のほかに、「最も」と同じ音の「いちばん」、そして「ただし」に近い接続の使い方がある。「もっとも、夜は別ですが」と文の初めに来たら、前の内容に条件を加えている。会議で聞き取るときは、「〜はもっともです」と文の終わりにあるのか、文の初めにあるのかで見分ける。例：夜は聞ける人がいないという点はもっともです。",
         contrastJa:
-          "夜間の交代では人手が足りないという点はもっともです。（理由を認める）／夜間の交代を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "不安だという点はもっともです。（道理がある）／手順は決まりました。もっとも、夜の分はこれからです。（ただし）",
+        contrastVi: "hợp lý / tuy nhiên",
+        pitfallVi: "Phân biệt với 最も (nhất)"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "今すぐ選ばなくてもよいと伝えたいときは「という選択肢も残しておきます」とする。可能性を閉じないので、不安の強い相手も安心して次の話に進める。ただし、残した案をいつ決めるのかを言わないと、約束があいまいになる。確認する日か条件を一緒に示しておく。例：夜は当面、今の手順を続けるという選択肢も残しておきます。",
         contrastJa:
-          "夜間の交代では対象を一部に限るという選択肢もあります。（検討の余地を残す）／夜間の交代では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "導入を延ばすという選択肢も残しておきます。（まだ決めない）／導入を保留します。（今の決定）",
+        contrastVi: "để ngỏ / đã quyết hoãn",
+        pitfallVi: "Kèm ngày hoặc điều kiện chốt"
       }
     },
     productionTasks: [
@@ -979,7 +979,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "本社の応援が終わると、また忙しくなります。",
         reading: "ほんしゃのおうえんがおわると、またいそがしくなります。",
-        vietnamese: "Hết hỗ trợ lại bận."
+        vietnamese: "Hết hỗ trợ từ trụ sở lại bận thôi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -987,7 +987,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一番の懸念は応援がなくなった後の負担でしょうか。",
         reading: "いちばんのけねんはおうえんがなくなったあとのふたんでしょうか。",
-        vietnamese: "Lo nhất sau hỗ trợ?"
+        vietnamese: "Lo nhất là gánh nặng sau khi hết hỗ trợ ạ?"
       },
       {
         speakerJa: "現場責任者",
@@ -995,7 +995,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ええ、来月は注文が増えます。",
         reading: "ええ、らいげつはちゅうもんがふえます。",
-        vietnamese: "Tháng tới tăng đơn."
+        vietnamese: "Vâng, tháng tới đơn tăng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1003,7 +1003,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "その時期を避けたいというご意見はよくわかります。",
         reading: "そのじきをさけたいというごいけんはよくわかります。",
-        vietnamese: "Tôi hiểu."
+        vietnamese: "Tôi rất hiểu ý muốn tránh lúc đó."
       },
       {
         speakerJa: "現場責任者",
@@ -1011,7 +1011,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ほかの店は待てないそうですよ。",
         reading: "ほかのみせはまてないそうですよ。",
-        vietnamese: "Nơi khác không đợi được."
+        vietnamese: "Nhưng nơi khác không chờ được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1019,7 +1019,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一斉に始めず、駅前の店だけ期間を延ばすという選択肢もあります。",
         reading: "いっせいにはじめず、えきまえのみせだけきかんをのばすというせんたくしもあります。",
-        vietnamese: "Kéo dài thử gần ga."
+        vietnamese: "Không làm đồng loạt, cũng có cách kéo dài riêng ở cửa hàng trước ga."
       },
       {
         speakerJa: "現場責任者",
@@ -1027,7 +1027,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その間に何を調べますか。",
         reading: "そのあいだになにをしらべますか。",
-        vietnamese: "Đo gì?"
+        vietnamese: "Lúc đó xem xét gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1035,7 +1035,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "応援なしで処理できる件数を確認します。",
         reading: "おうえんなしでしょりできるけんすうをかくにんします。",
-        vietnamese: "Đơn tự xử lý."
+        vietnamese: "Xem tự xử lý được mấy đơn."
       },
       {
         speakerJa: "現場責任者",
@@ -1043,7 +1043,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "無理があれば、予定を変えてください。",
         reading: "むりがあれば、よていをかえてください。",
-        vietnamese: "Quá tải thì đổi."
+        vietnamese: "Quá sức thì đổi kế hoạch nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1051,7 +1051,7 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "結果を踏まえて、次の店の開始日を改めてご相談します。",
         reading: "けっかをふまえて、つぎのみせのかいしびをあらためてごそうだんします。",
-        vietnamese: "Sẽ bàn ngày mở tiếp."
+        vietnamese: "Có kết quả, tôi bàn lại ngày bắt đầu ở cửa hàng tiếp."
       }
     ],
     vocabulary: {
@@ -1095,19 +1095,19 @@ export const J2_W07: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～という点はもっともです": {
         structureJa:
-          "普通形＋という点はもっともです。相手が反対している理由を自分の言葉で具体的に取り上げ、その部分には道理があると認める表現。「は」で認める範囲を示すため、提案全体を取り下げずに話を続けられる。目上の人に対して相手の意見を採点するように響きそうなときは「ご懸念はごもっともです」と言い換える。すぐに反論する前に、何が解決すれば進められるのかを一緒に確認する。",
+          "名詞の前では「もっともな」となり、「もっともなご意見です」「もっともな理由がある」のように使う。議事録で「反対意見にはもっともな点がある」と書けば、発言した人の名前を出さなくても、検討する価値があることを示せる。口頭で一人の意見を認めるときは文の終わりに置く形、書いてまとめるときは名詞の前に置く形と使い分ける。例：応援が終わった後が不安だという点はもっともです。",
         contrastJa:
-          "支援の終了では人手が足りないという点はもっともです。（理由を認める）／支援の終了を見送る案に賛成です。（結論まで支持する）",
-        contrastVi: "hiểu lý do hay tán thành",
-        pitfallVi: "もっとも ở đây không phải 最も"
+          "負担が増えるという点はもっともです。（相手に直接言う）／反対には、もっともな理由があります。（第三者に説明する）",
+        contrastVi: "nói trực tiếp / thuật lại",
+        pitfallVi: "Trước danh từ: もっともな"
       },
       "～という選択肢もあります": {
         structureJa:
-          "動詞の辞書形やナイ形＋という選択肢もあります。すでに出ている案のほかにも実行できる方法があることを示す。「も」を使うことで、相手が挙げた方法を残したまま比較を促せる。候補を示した後に、実行に必要な人数や見直しの時期を述べ、相手が受け入れられるかを尋ねる。決定したことを通知する場面では「ことになりました」と区別する。",
+          "名詞を使って短く「試行期間の延長という選択肢もあります」とも言える。「という」が名詞と名詞をつなぎ、案の名前を付ける働きをする。名前が付くと、その後の話し合いで「延長案」と呼べるので便利である。長い説明を先にするより、案の名前、内容、確かめたいことの順に話すと、忙しい相手にも伝わりやすい。例：駅前の店だけ期間を延ばすという選択肢もあります。",
         contrastJa:
-          "支援の終了では対象を一部に限るという選択肢もあります。（検討の余地を残す）／支援の終了では対象を一部に限ることになりました。（決定を伝える）",
-        contrastVi: "gợi ý hay đã chốt",
-        pitfallVi: "Bỏ も dễ mất ý thêm phương án"
+          "期間の延長という選択肢もあります。（案に名前を付ける）／期間を延長するという選択肢もあります。（動作で説明する）",
+        contrastVi: "gọi tên / tả hành động",
+        pitfallVi: "Danh từ + という cũng được"
       }
     },
     productionTasks: [

@@ -9,7 +9,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "方式の変更は営業が決めるのですか。",
         reading: "ほうしきのへんこうはえいぎょうがきめるのですか。",
-        vietnamese: "Kinh doanh đổi cách làm?"
+        vietnamese: "Kinh doanh quyết đổi phương thức à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -18,7 +18,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "技術判断は開発部に委ねます。営業にはお客様のご希望を確認してもらいます。",
         reading:
           "ぎじゅつはんだんはかいはつぶにゆだねます。えいぎょうにはおきゃくさまのごきぼうをかくにんしてもらいます。",
-        vietnamese: "Kỹ thuật giao phát triển."
+        vietnamese: "Kỹ thuật giao phát triển, kinh doanh hỏi ý khách."
       },
       {
         speakerJa: "部門長",
@@ -26,7 +26,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、費用が増える場合も開発だけで決めますか。",
         reading: "では、ひようがふえるばあいもかいはつだけできめますか。",
-        vietnamese: "Kể cả tăng phí?"
+        vietnamese: "Tăng phí cũng để phát triển tự quyết?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -34,7 +34,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いえ、予算を超える場合は、私から部長にご相談します。",
         reading: "いえ、よさんをこえるばあいは、わたしからぶちょうにごそうだんします。",
-        vietnamese: "Vượt dự toán sẽ xin ý kiến."
+        vietnamese: "Không, vượt ngân sách tôi hỏi trưởng phòng."
       },
       {
         speakerJa: "部門長",
@@ -42,7 +42,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "判断の材料として、今の方式との比較が必要ですね。",
         reading: "はんだんのざいりょうとして、いまのほうしきとのひかくがひつようですね。",
-        vietnamese: "Cần so với cách cũ."
+        vietnamese: "Cần so với cách hiện tại."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -50,7 +50,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、費用と納期への影響を一覧にしてお持ちします。",
         reading: "はい、ひようとのうきへのえいきょうをいちらんにしておもちします。",
-        vietnamese: "Tôi sẽ lập bảng."
+        vietnamese: "Tôi sẽ lập bảng ảnh hưởng phí và hạn."
       },
       {
         speakerJa: "部門長",
@@ -66,7 +66,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "方式を選ぶ前に、検査の条件を出してもらいます。",
         reading: "ほうしきをえらぶまえに、けんさのじょうけんをだしてもらいます。",
-        vietnamese: "Xin tiêu chí trước."
+        vietnamese: "Trước khi chọn, xin họ điều kiện kiểm."
       },
       {
         speakerJa: "部門長",
@@ -74,7 +74,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それなら、後から検査をやり直さずに済みそうです。",
         reading: "それなら、あとからけんさをやりなおさずにすみそうです。",
-        vietnamese: "Đỡ kiểm lại."
+        vietnamese: "Vậy khỏi kiểm lại về sau."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -82,7 +82,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "まずは本日の会議で、各部門の役割を確認いたします。",
         reading: "まずはほんじつのかいぎで、かくぶもんのやくわりをかくにんいたします。",
-        vietnamese: "Hôm nay chốt vai trò."
+        vietnamese: "Họp hôm nay sẽ rà vai trò từng bên."
       }
     ],
     vocabulary: {
@@ -126,19 +126,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "役割や責任を表す名詞に「を担う」を付け、組織に欠かせない役目を引き受けることを表す。主語には人だけでなく部署も立てられるので、「開発部が技術判断を担う」のように、どの部署が決めるのかをはっきり示せる。自分が任せる側なら「判断を開発部に委ねる」、受け持つ側から述べるなら「判断を担う」となる。例：今回の案件では、品質保証が検査条件の確認を担う。",
         contrastJa:
-          "方式の選定では私が調整役を担います。（責任を持って進める）／方式の選定では私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "技術判断は開発部が担います。（受け持つ部署を主語にする）／技術判断は開発部に委ねます。（任せる側から述べる）",
+        contrastVi: "bên nhận / bên giao",
+        pitfallVi: "委ねる dùng に"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "「技術面において」のように、判断が及ぶ分野を示すことができる。この場合は場所の意味ではなく、「技術に関してはここまで」という線引きになる。会話なら「技術面では」で足りるが、役割を決める文書や会議のまとめでは「において」を使うと改まった調子になる。例：費用面においては、部長の判断を仰ぐ必要がある。",
         contrastJa:
-          "方式の選定において注意すべき点を確認します。（動詞を修飾）／方式の選定における注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "技術面において開発部の判断を優先します。（会議のまとめに書く）／技術のことは開発部に聞いてください。（席で気軽に伝える）",
+        contrastVi: "trang trọng / đời thường",
+        pitfallVi: "Khi nói dùng では"
       }
     },
     productionTasks: [
@@ -164,7 +164,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "新しい画面に変わると、今の利用者は困りませんか。",
         reading: "あたらしいがめんにかわると、いまのりようしゃはこまりませんか。",
-        vietnamese: "Người dùng có khó không?"
+        vietnamese: "Màn hình mới có gây khó cho người dùng?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -173,7 +173,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "顧客影響については営業と協議します。特に入力の手順が変わる点が心配です。",
         reading:
           "こきゃくえいきょうについてはえいぎょうときょうぎします。とくににゅうりょくのてじゅんがかわるてんがしんぱいです。",
-        vietnamese: "Sẽ bàn với kinh doanh."
+        vietnamese: "Tôi bàn với kinh doanh. Lo nhất là đổi thao tác nhập."
       },
       {
         speakerJa: "部門長",
@@ -181,7 +181,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "営業からは、どんな情報が必要ですか。",
         reading: "えいぎょうからは、どんなじょうほうがひつようですか。",
-        vietnamese: "Cần tin gì?"
+        vietnamese: "Cần kinh doanh cho tin gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -197,7 +197,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一覧だけで使い方までわかるでしょうか。",
         reading: "いちらんだけでつかいかたまでわかるでしょうか。",
-        vietnamese: "Biết cách dùng sao?"
+        vietnamese: "Có đủ để biết cách họ dùng không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -205,7 +205,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "利用の多いお客様には、営業を通じてお話を伺います。",
         reading: "りようのおおいおきゃくさまには、えいぎょうをつうじておはなしをうかがいます。",
-        vietnamese: "Sẽ hỏi khách dùng nhiều."
+        vietnamese: "Khách dùng nhiều thì hỏi qua kinh doanh."
       },
       {
         speakerJa: "部門長",
@@ -213,7 +213,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その際、説明会の希望も聞いてください。",
         reading: "そのさい、せつめいかいのきぼうもきいてください。",
-        vietnamese: "Hỏi cả nhu cầu tập huấn."
+        vietnamese: "Hỏi cả nhu cầu dự buổi hướng dẫn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -221,7 +221,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、個別の説明が必要かどうかも確認します。",
         reading: "はい、こべつのせつめいがひつようかどうかもかくにんします。",
-        vietnamese: "Vâng, cả hướng dẫn riêng."
+        vietnamese: "Vâng, cả việc cần hướng dẫn riêng."
       },
       {
         speakerJa: "部門長",
@@ -229,7 +229,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "結果は開発にも伝えてもらえますか。",
         reading: "けっかはかいはつにもつたえてもらえますか。",
-        vietnamese: "Báo cả phát triển nhé."
+        vietnamese: "Báo kết quả cho phát triển nhé?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -237,7 +237,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "次の設計会議において、私からご報告いたします。",
         reading: "つぎのせっけいかいぎにおいて、わたしからごほうこくいたします。",
-        vietnamese: "Tôi báo ở cuộc họp tới."
+        vietnamese: "Tôi sẽ báo tại họp thiết kế tới."
       }
     ],
     vocabulary: {
@@ -281,19 +281,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "前に来る名詞には「窓口」「橋渡し」「中核」など、全体の中での働きを示す語が多い。「電話」や「入力」のような一回の動作は来ない。今もその役目に就いていると言うときは「担っています」を使う。「営業はお客様との窓口を担っています」と言えば、責任が続いていることまで伝わる。例：営業と開発の橋渡しを担う人が、一人は必要だ。",
         contrastJa:
-          "画面の切り替えでは私が調整役を担います。（責任を持って進める）／画面の切り替えでは私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "営業がお客様との窓口を担っています。（続いている役目）／営業がお客様に電話をかけています。（今している動作）",
+        contrastVi: "vai trò / động tác",
+        pitfallVi: "Không nói 電話を担う"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "会議や式典を表す名詞に付けて、正式な場で何かが行われることを示す。後ろには報告する、決める、発表するといった動作が続く。物がある場所を言う「会議室に資料がある」の「に」とは入れ替えられない。机や自分の席のような身近な場所にも合わず、普通の「で」を使う。例：利用者向けの説明会において、入力の新しい手順を紹介した。",
         contrastJa:
-          "画面の切り替えにおいて注意すべき点を確認します。（動詞を修飾）／画面の切り替えにおける注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "次の設計会議において調査の結果を報告します。（行われる場）／調査の結果は会議室にあります。（置いてある場所）",
+        contrastVi: "nơi diễn ra / nơi để",
+        pitfallVi: "Đồ ở đâu dùng に"
       }
     },
     productionTasks: [
@@ -321,7 +321,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "営業は納期を守りたいそうですが、品質保証は延期を求めています。",
         reading:
           "えいぎょうはのうきをまもりたいそうですが、ひんしつほしょうはえんきをもとめています。",
-        vietnamese: "QA muốn hoãn."
+        vietnamese: "Kinh doanh giữ hạn, còn QA đòi hoãn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -330,7 +330,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "意見が分かれた場合は私が論点を整理します。今回は検査の期間が問題ですね。",
         reading:
           "いけんがわかれたばあいはわたしがろんてんをせいりします。こんかいはけんさのきかんがもんだいですね。",
-        vietnamese: "Tôi sẽ tách các vấn đề."
+        vietnamese: "Bất đồng thì tôi xếp luận điểm. Lần này vướng thời gian kiểm."
       },
       {
         speakerJa: "部門長",
@@ -338,7 +338,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "検査そのものを短くするのは難しいですよ。",
         reading: "けんさそのものをみじかくするのはむずかしいですよ。",
-        vietnamese: "Khó rút ngắn kiểm tra."
+        vietnamese: "Khó rút ngắn khâu kiểm lắm."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -346,7 +346,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "検査はそのままで、納品を二回に分けてはいかがでしょうか。",
         reading: "けんさはそのままで、のうひんをにかいにわけてはいかがでしょうか。",
-        vietnamese: "Chia hai đợt giao nhé?"
+        vietnamese: "Giữ khâu kiểm, giao hai đợt nhé?"
       },
       {
         speakerJa: "部門長",
@@ -354,7 +354,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "先に何を納めるかで、また意見が分かれそうです。",
         reading: "さきになにをおさめるかで、またいけんがわかれそうです。",
-        vietnamese: "Giao gì trước đây?"
+        vietnamese: "Giao gì trước lại dễ bất đồng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -363,7 +363,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "営業には、お客様がすぐに必要とされる機能を確認してもらいます。",
         reading:
           "えいぎょうには、おきゃくさまがすぐにひつようとされるきのうをかくにんしてもらいます。",
-        vietnamese: "Hỏi khách cần gì gấp."
+        vietnamese: "Nhờ kinh doanh hỏi khách cần gấp gì."
       },
       {
         speakerJa: "部門長",
@@ -371,7 +371,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "品質保証の立場からは、機能ごとに検査できるかが気になります。",
         reading: "ひんしつほしょうのたちばからは、きのうごとにけんさできるかがきになります。",
-        vietnamese: "Kiểm riêng được chứ?"
+        vietnamese: "QA lo có kiểm riêng từng chức năng được không."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -379,7 +379,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "そこは開発部に確認し、可能な組み合わせをお示しします。",
         reading: "そこはかいはつぶにかくにんし、かのうなくみあわせをおしめしします。",
-        vietnamese: "Tôi sẽ hỏi phát triển."
+        vietnamese: "Tôi hỏi phát triển rồi nêu cách ghép."
       },
       {
         speakerJa: "部門長",
@@ -387,7 +387,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "両方の条件がそろってから判断しましょう。",
         reading: "りょうほうのじょうけんがそろってからはんだんしましょう。",
-        vietnamese: "Đủ hai điều kiện hãy quyết."
+        vietnamese: "Đủ điều kiện hai bên hãy quyết."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -395,7 +395,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、明日の会議までに二つの条件をまとめます。",
         reading: "では、あしたのかいぎまでにふたつのじょうけんをまとめます。",
-        vietnamese: "Mai tôi tổng hợp."
+        vietnamese: "Trước họp mai tôi gom cả hai."
       }
     ],
     vocabulary: {
@@ -439,19 +439,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "会議で自分から役目を引き受けるときは「私が論点の整理を担います」と「が」を使う。ほかの人ではなく私が、という意味が加わり、誰に任せるかを決める場面に合う。整理する、調整するといった動作は「論点の整理」のように名詞にし、「の」でつないでから「を担う」を続ける。例：品質保証は、出荷してよいかどうかを見極める役目を担っている。",
         contrastJa:
-          "分割納品では私が調整役を担います。（責任を持って進める）／分割納品では私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "論点の整理は私が担います。（役目を買って出る）／私は論点の整理を担っています。（自分の担当を紹介する）",
+        contrastVi: "xung phong / giới thiệu",
+        pitfallVi: "Đúng là 論点の整理を"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "後ろの名詞を説明するときは「における」に形を変え、「検査における問題点」「両部門における優先順位」のようにつなぐ。動詞にかかるときは「検査において問題が見つかった」となる。意見が分かれた会議では、どこまでの話かを「における」で絞っておくと、論点がずれにくい。例：分割納品における最大の課題は、機能の組み合わせだ。",
         contrastJa:
-          "分割納品において注意すべき点を確認します。（動詞を修飾）／分割納品における注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "検査における問題点を整理しました。（名詞を説明する）／検査において問題が見つかりました。（動詞にかかる）",
+        contrastVi: "kèm danh từ / động từ",
+        pitfallVi: "Trước danh từ: における"
       }
     },
     productionTasks: [
@@ -478,7 +478,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "昨日の会議の結果がまだ現場に届いていません。",
         reading: "きのうのかいぎのけっかがまだげんばにとどいていません。",
-        vietnamese: "Chưa nhận kết quả họp."
+        vietnamese: "Hiện trường chưa nhận kết quả họp."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -486,7 +486,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "申し訳ありません。今後、決定事項は当日中に共有します。",
         reading: "もうしわけありません。こんご、けっていじこうはとうじつちゅうにきょうゆうします。",
-        vietnamese: "Từ nay báo trong ngày."
+        vietnamese: "Xin lỗi. Từ nay quyết định báo trong ngày."
       },
       {
         speakerJa: "部門長",
@@ -494,7 +494,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "議事録の確認に時間がかかるのではありませんか。",
         reading: "ぎじろくのかくにんにじかんがかかるのではありませんか。",
-        vietnamese: "Biên bản mất thời gian mà?"
+        vietnamese: "Duyệt biên bản mất thời gian mà?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -502,7 +502,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "正式な議事録を待たずに、まず決まった点だけをお知らせします。",
         reading: "せいしきなぎじろくをまたずに、まずきまったてんだけをおしらせします。",
-        vietnamese: "Báo trước phần đã chốt."
+        vietnamese: "Không chờ biên bản, báo trước điểm đã chốt."
       },
       {
         speakerJa: "部門長",
@@ -510,7 +510,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "検討中の案と混ざらないようにしてください。",
         reading: "けんとうちゅうのあんとまざらないようにしてください。",
-        vietnamese: "Đừng lẫn với dự thảo."
+        vietnamese: "Đừng lẫn với phương án đang xét."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -518,7 +518,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、決定事項と保留事項は欄を分けて記載します。",
         reading: "はい、けっていじこうとほりゅうじこうはらんをわけてきさいします。",
-        vietnamese: "Sẽ tách hai mục."
+        vietnamese: "Vâng, mục chốt và bảo lưu tách cột."
       },
       {
         speakerJa: "部門長",
@@ -526,7 +526,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "会議を欠席した人にも連絡が必要ですね。",
         reading: "かいぎをけっせきしたひとにもれんらくがひつようですね。",
-        vietnamese: "Báo cả người vắng."
+        vietnamese: "Cần báo cả người vắng họp."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -534,7 +534,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "各部門の窓口に送り、受け取りの確認をお願いします。",
         reading: "かくぶもんのまどぐちにおくり、うけとりのかくにんをおねがいします。",
-        vietnamese: "Nhờ đầu mối xác nhận."
+        vietnamese: "Tôi gửi đầu mối từng phòng, nhờ xác nhận."
       },
       {
         speakerJa: "部門長",
@@ -542,7 +542,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それなら、古い資料で作業を進める心配も減りますね。",
         reading: "それなら、ふるいしりょうでさぎょうをすすめるしんぱいもへりますね。",
-        vietnamese: "Đỡ dùng nhầm bản cũ."
+        vietnamese: "Vậy bớt lo dùng bản cũ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -550,7 +550,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "本日から、資料に更新日も入れておきます。",
         reading: "ほんじつから、しりょうにこうしんびもいれておきます。",
-        vietnamese: "Thêm ngày cập nhật."
+        vietnamese: "Từ nay ghi cả ngày cập nhật."
       }
     ],
     vocabulary: {
@@ -594,19 +594,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "「担う」は責任の重い役目に使う硬い言葉である。「全社への情報共有を担う」は自然だが、「議事録のコピーを担う」と言うと大げさに聞こえる。日々の実務を受け持つだけなら「担当する」、手を貸す程度なら「手伝う」で足りる。仕事の重さに合った動詞を選びたい。例：各部門の窓口が、決定事項を現場に届ける役割を担う。",
         contrastJa:
-          "議事録の配信では私が調整役を担います。（責任を持って進める）／議事録の配信では私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "事務局が全社への情報共有を担っています。（組織を支える役目）／今日の議事録は私が担当します。（その日の実務）",
+        contrastVi: "trọng trách / việc ngày",
+        pitfallVi: "Việc nhỏ: 担当する"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "場所や会議だけでなく、「現時点において」「今期において」のように時期も表せる。決まったことを知らせる文書で、いつの時点の内容かを先に断っておけば、後から変わる可能性があることも伝わる。ただし「三時において」とは言えない。時刻や日付には「に」を使う。例：今期においては、議事録を待たずに要点を先に知らせる方針だ。",
         contrastJa:
-          "議事録の配信において注意すべき点を確認します。（動詞を修飾）／議事録の配信における注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "現時点において決まっているのは次の三点です。（時期を区切る）／三時に決定事項をお知らせします。（時刻を示す）",
+        contrastVi: "giai đoạn / giờ",
+        pitfallVi: "Giờ, ngày dùng に"
       }
     },
     productionTasks: [
@@ -633,7 +633,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "試験の結果を受けて、営業が仕様の変更を提案しています。",
         reading: "しけんのけっかをうけて、えいぎょうがしようのへんこうをていあんしています。",
-        vietnamese: "Kinh doanh đề xuất sửa."
+        vietnamese: "Có kết quả thử, kinh doanh đề xuất đổi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -642,7 +642,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "全体の調整は私が担います。変更が可能かどうかは開発部に判断をお願いします。",
         reading:
           "ぜんたいのちょうせいはわたしがにないます。へんこうがかのうかどうかはかいはつぶにはんだんをおねがいします。",
-        vietnamese: "Tôi điều phối, phát triển xét."
+        vietnamese: "Tôi điều phối. Đổi được không thì nhờ phát triển xét."
       },
       {
         speakerJa: "部門長",
@@ -659,7 +659,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "影響の範囲を営業と協議したうえで、営業からご説明します。",
         reading:
           "えいきょうのはんいをえいぎょうときょうぎしたうえで、えいぎょうからごせつめいします。",
-        vietnamese: "Bàn xong, kinh doanh báo."
+        vietnamese: "Bàn xong ảnh hưởng, kinh doanh giải thích."
       },
       {
         speakerJa: "部門長",
@@ -667,7 +667,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "品質保証が今の仕様を残したいと言ったらどうしますか。",
         reading: "ひんしつほしょうがいまのしようをのこしたいといったらどうしますか。",
-        vietnamese: "QA muốn giữ thì sao?"
+        vietnamese: "QA muốn giữ bản cũ thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -675,7 +675,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "私が双方の理由を整理し、会議で比較できるようにします。",
         reading: "わたしがそうほうのりゆうをせいりし、かいぎでひかくできるようにします。",
-        vietnamese: "Tôi tổng hợp lý do."
+        vietnamese: "Tôi xếp lý do hai bên để họp so sánh."
       },
       {
         speakerJa: "部門長",
@@ -683,7 +683,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "比較には、改めて試験をする時間も含めてください。",
         reading: "ひかくには、あらためてしけんをするじかんもふくめてください。",
-        vietnamese: "Tính cả thời gian thử lại."
+        vietnamese: "Tính cả thời gian thử lại nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -691,7 +691,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "承知しました。再試験の日程は品質保証に確認します。",
         reading: "しょうちしました。さいしけんのにっていはひんしつほしょうにかくにんします。",
-        vietnamese: "Tôi sẽ hỏi QA."
+        vietnamese: "Vâng, lịch thử lại tôi hỏi QA."
       },
       {
         speakerJa: "部門長",
@@ -699,7 +699,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "結論が出たら、その日のうちに工場にも知らせてください。",
         reading: "けつろんがでたら、そのひのうちにこうじょうにもしらせてください。",
-        vietnamese: "Báo xưởng ngay trong ngày."
+        vietnamese: "Có kết luận thì báo xưởng trong ngày."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -707,7 +707,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、決まった内容と変更後の図面を一緒に送ります。",
         reading: "はい、きまったないようとへんこうごのずめんをいっしょにおくります。",
-        vietnamese: "Gửi kèm bản vẽ mới."
+        vietnamese: "Vâng, gửi nội dung chốt kèm bản vẽ mới."
       }
     ],
     vocabulary: {
@@ -751,19 +751,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "役目が移ったことを説明するときは、「これまで営業が担ってきた」「今後は開発部が担う」と時間を示す。「担ってきた」には、長く支えてくれた相手への敬意もこもる。途中で担当が替わる案件でも、前の担当を下げずに引き継ぎを伝えられる。新しく決まった役目には「担うことになりました」を使う。例：長年この製品の試験を担ってきた技術者に、意見を聞いた。",
         contrastJa:
-          "仕様の再検討では私が調整役を担います。（責任を持って進める）／仕様の再検討では私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "お客様への説明は営業が担ってきました。（続けてきた役目）／今回から品質保証も説明を担うことになりました。（新しく決まった役目）",
+        contrastVi: "làm lâu nay / mới nhận",
+        pitfallVi: "Việc mới: không 担ってきた"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "「も」を付けた「においても」は、ほかの場面と同じことが当てはまるという意味になる。「再試験においても同じ基準を適用する」なら、最初の試験と条件は変わらない。反対に「においては」は、ほかと区別してその場面だけを取り上げる。一文字で適用の範囲が変わるため、議事録では特に注意する。例：工場への連絡においても、変更後の図面を必ず添える。",
         contrastJa:
-          "仕様の再検討において注意すべき点を確認します。（動詞を修飾）／仕様の再検討における注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "再試験においても同じ基準を使います。（前回と変わらない）／再試験においては別の基準を使います。（今回だけ変える）",
+        contrastVi: "cũng vậy / riêng lần này",
+        pitfallVi: "も gộp thêm, は tách ra"
       }
     },
     productionTasks: [
@@ -790,7 +790,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "来週の出荷を止めるかどうか、誰に相談すればいいですか。",
         reading: "らいしゅうのしゅっかをとめるかどうか、だれにそうだんすればいいですか。",
-        vietnamese: "Hỏi ai việc dừng giao?"
+        vietnamese: "Có dừng xuất hàng tuần tới không, hỏi ai?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -799,7 +799,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "私が調整の窓口を務めます。まず、不具合の内容をお聞かせください。",
         reading:
           "わたしがちょうせいのまどぐちをつとめます。まず、ふぐあいのないようをおきかせください。",
-        vietnamese: "Tôi tiếp nhận. Lỗi gì ạ?"
+        vietnamese: "Tôi là đầu mối. Xin cho biết lỗi gì."
       },
       {
         speakerJa: "部門長",
@@ -807,7 +807,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一部の製品で、電源が入らないことがあります。",
         reading: "いちぶのせいひんで、でんげんがはいらないことがあります。",
-        vietnamese: "Có máy không lên nguồn."
+        vietnamese: "Một số máy có lúc không lên nguồn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -816,7 +816,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "原因の特定は開発部に任せ、品質保証には出荷の可否を確認します。",
         reading:
           "げんいんのとくていはかいはつぶにまかせ、ひんしつほしょうにはしゅっかのかひをかくにんします。",
-        vietnamese: "Phát triển tìm lỗi, QA xét giao."
+        vietnamese: "Phát triển tìm nguyên nhân, QA xét việc xuất."
       },
       {
         speakerJa: "部門長",
@@ -824,7 +824,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "すでに注文を受けた分はどうしますか。",
         reading: "すでにちゅうもんをうけたぶんはどうしますか。",
-        vietnamese: "Đơn đã nhận thì sao?"
+        vietnamese: "Đơn đã nhận thì tính sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -833,7 +833,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "営業と相談し、お客様ごとに納期への影響を確認いたします。",
         reading:
           "えいぎょうとそうだんし、おきゃくさまごとにのうきへのえいきょうをかくにんいたします。",
-        vietnamese: "Cùng kinh doanh rà từng đơn."
+        vietnamese: "Tôi cùng kinh doanh rà hạn từng khách."
       },
       {
         speakerJa: "部門長",
@@ -841,7 +841,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "営業が出荷を急いでも、安全を優先してください。",
         reading: "えいぎょうがしゅっかをいそいでも、あんぜんをゆうせんしてください。",
-        vietnamese: "Ưu tiên an toàn."
+        vietnamese: "Kinh doanh giục vẫn ưu tiên an toàn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -851,7 +851,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
           "もちろんです。意見が分かれたら、私が安全上の問題と納期の問題を分けて整理します。",
         reading:
           "もちろんです。いけんがわかれたら、わたしがあんぜんじょうのもんだいとのうきのもんだいをわけてせいりします。",
-        vietnamese: "Sẽ tách an toàn và hạn giao."
+        vietnamese: "Vâng. Bất đồng thì tôi tách an toàn và hạn giao."
       },
       {
         speakerJa: "部門長",
@@ -859,7 +859,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "判断が出るまでは、倉庫で保管しておきましょう。",
         reading: "はんだんがでるまでは、そうこでほかんしておきましょう。",
-        vietnamese: "Chờ quyết định tại kho."
+        vietnamese: "Chưa quyết thì cứ giữ ở kho."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -868,7 +868,7 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
         japanese: "では、保管の指示をすぐに出し、最終判断は会議の当日中に全員に伝えます。",
         reading:
           "では、ほかんのしじをすぐにだし、さいしゅうはんだんはかいぎのとうじつちゅうにぜんいんにつたえます。",
-        vietnamese: "Giữ hàng, báo ngày họp."
+        vietnamese: "Tôi lệnh giữ ngay; quyết định cuối báo mọi người trong ngày họp."
       }
     ],
     vocabulary: {
@@ -912,19 +912,19 @@ export const J2_W01: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を担う": {
         structureJa:
-          "重要な役割や責任を表す名詞＋を担う。組織の中で誰が中心となってその仕事を引き受けるのかを明示する。会議で自分の役割を申し出るときには「私が」と主語を示すと分担が伝わりやすい。「誰が何を担うか」の順で述べた後、判断を他部署に委ねる部分を補うと、調整する立場と最終的に決定する立場との違いも明確になる。細かい作業を一つ頼まれただけなら「担当します」のほうが自然。",
+          "急ぎの場面では、分担を一文で示せると早い。「原因の特定は開発部が、出荷の判断は品質保証が担います」のように、役目を「は」で並べ、受け持つ側を「が」で示せば、同じ動詞は最後に一度だけ言えばよい。誰の役目かが抜けると、二つの部署が互いに相手の仕事だと思い込むおそれがある。例：お客様への連絡は営業が、保管の指示は私が担います。",
         contrastJa:
-          "出荷の一時停止では私が調整役を担います。（責任を持って進める）／出荷の一時停止では私も調整を手伝います。（ほかの担当者を支える）",
-        contrastVi: "chính hay phụ",
-        pitfallVi: "Việc vặt dùng 手伝う"
+          "原因の特定は開発部が、出荷の判断は品質保証が担います。（二つに分ける）／原因の特定も出荷の判断も品質保証が担います。（一か所にまとめる）",
+        contrastVi: "chia hai nơi / gộp một",
+        pitfallVi: "Nêu rõ ai bằng が"
       },
       "～において": {
         structureJa:
-          "場面や活動の範囲を示す名詞＋において。改まった説明で判断や行動が行われる場を指定する。後ろに名詞を続けてその範囲を限定する場合は「における」に変える。例えば「会議において決める」は決める場を示し、「会議における決定」はどの決定を指すかを示す。相手に届ける先を言う場合は「営業部に連絡する」のように助詞の「に」を使う。",
+          "「出荷前の段階において」のように、流れの中の一点を取り上げる使い方がある。不具合の報告でどこで見つかったのかを示すと、お客様に届いたかどうかがすぐに分かる。一方、「電話で知らせる」のように手段を表す「で」は、「において」に置き換えられない。例：製造の過程において電源の部品が傷ついた可能性がある。",
         contrastJa:
-          "出荷の一時停止において注意すべき点を確認します。（動詞を修飾）／出荷の一時停止における注意点を確認します。（名詞を修飾）",
-        contrastVi: "bổ nghĩa khác nhau",
-        pitfallVi: "Trước danh từ dùng における"
+          "出荷前の段階において不良が見つかりました。（見つかった段階）／不良が見つかったことを電話で知らせました。（知らせた手段）",
+        contrastVi: "giai đoạn / phương tiện",
+        pitfallVi: "Phương tiện dùng で"
       }
     },
     productionTasks: [

@@ -59,6 +59,18 @@ describe("J2 lessons", () => {
       }
   });
 
+  it("explains and contrasts each grammar point anew in every lesson", () => {
+    const texts = lessons.flatMap(([, { grammar }]) =>
+      Object.values(grammar).flatMap(({ structureJa, contrastJa }) => [structureJa, contrastJa])
+    );
+    expect(new Set(texts).size).toBe(texts.length);
+    // A frame with one swapped noun phrase is no new contrast either.
+    const frames = lessons.flatMap(([, { grammar }]) =>
+      Object.values(grammar).map(({ contrastJa }) => contrastJa.match(/（[^）]*）/gu)!.join(""))
+    );
+    expect(new Set(frames).size).toBe(frames.length);
+  });
+
   it("repeats no line, example, prompt or model answer", () => {
     const seen = new Map<string, string>();
     const repeated: string[] = [];

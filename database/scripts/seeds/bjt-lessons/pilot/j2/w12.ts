@@ -9,7 +9,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "現地の販売店は予定どおりの発売を求めています。",
         reading: "げんちのはんばいてんはよていどおりのはつばいをもとめています。",
-        vietnamese: "Đại lý muốn đúng lịch."
+        vietnamese: "Đại lý sở tại đòi bán đúng kế hoạch."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -17,7 +17,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "法規確認が完了しない限り、発売すべきではありません。",
         reading: "ほうきかくにんがかんりょうしないかぎり、はつばいすべきではありません。",
-        vietnamese: "Chưa rõ quy định, chưa bán."
+        vietnamese: "Chưa xong kiểm tra pháp quy thì không nên bán."
       },
       {
         speakerJa: "部門長",
@@ -33,7 +33,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "製品の表示が現地の基準に合うか、法務が確認中です。",
         reading: "せいひんのひょうじがげんちのきじゅんにあうか、ほうむがかくにんちゅうです。",
-        vietnamese: "Pháp chế rà nhãn."
+        vietnamese: "Pháp chế đang xét nhãn có hợp chuẩn sở tại."
       },
       {
         speakerJa: "部門長",
@@ -41,7 +41,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "表示だけなら後から直せませんか。",
         reading: "ひょうじだけならあとからなおせませんか。",
-        vietnamese: "Sửa nhãn sau được chứ?"
+        vietnamese: "Nhãn thì sửa sau được mà?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -49,7 +49,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "販売後の変更には回収のリスクが伴います。",
         reading: "はんばいごのへんこうにはかいしゅうのリスクがともないます。",
-        vietnamese: "Có thể phải thu hồi."
+        vietnamese: "Đổi sau khi bán có rủi ro thu hồi."
       },
       {
         speakerJa: "部門長",
@@ -57,7 +57,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、準備も止めますか。",
         reading: "では、じゅんびもとめますか。",
-        vietnamese: "Dừng cả chuẩn bị?"
+        vietnamese: "Vậy dừng cả chuẩn bị?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -65,7 +65,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "出荷は保留し、倉庫での確認だけ進めたいと考えています。",
         reading: "しゅっかはほりゅうし、そうこでのかくにんだけすすめたいとかんがえています。",
-        vietnamese: "Giữ hàng, kiểm tại kho."
+        vietnamese: "Tôi muốn giữ hàng, chỉ tiếp tục kiểm ở kho."
       },
       {
         speakerJa: "部門長",
@@ -73,7 +73,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "販売店には何と伝えますか。",
         reading: "はんばいてんにはなんとつたえますか。",
-        vietnamese: "Báo đại lý sao?"
+        vietnamese: "Nói gì với đại lý?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -81,7 +81,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "確認が済むまで発売日は未定とお伝えします。",
         reading: "かくにんがすむまではつばいびはみていとおつたえします。",
-        vietnamese: "Chưa chốt ngày bán."
+        vietnamese: "Tôi báo là chưa định ngày bán tới khi xác nhận xong."
       }
     ],
     vocabulary: {
@@ -125,19 +125,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "性質の違う材料をいくつか挙げ、全体を見て出した結論を述べる改まった表現である。「費用と品質、発売の時期を」のように、考えに入れたものを具体的に並べてから使う。材料を言わずに「総合的に勘案すると」だけで結論を出すと、理由を隠しているように受け取られる。ただし、法律の基準のように必ず守るものは比べる材料ではなく、その前の条件として扱う。例：回収の費用と販売店への影響を総合的に勘案すると、発売日はまだ決められません。",
         contrastJa:
-          "表示の確認の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／表示の確認の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "費用と時期を総合的に勘案すると、延期が妥当です。（いくつかを合わせて見る）／費用だけを見ると、発売が有利です。（一つだけを見る）",
+        contrastVi: "tổng thể / một mặt",
+        pitfallVi: "Nêu yếu tố trước を"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "前半に欠かせない条件をナイ形で置き、後半で、その条件がないまま進めることに反対する。「べきではありません」は話し手の強い判断を示すので、役員の前では根拠と一緒に述べる必要がある。「する」は「すべき」と「するべき」の両方が使えるが、書き言葉では「すべき」が多い。ここで言っているのは「今は進めるな」であり、「条件がそろえば必ず進める」とまでは言っていない。例：表示の確認が済まない限り、出荷すべきではありません。",
         contrastJa:
-          "表示の確認が終わらない限り、次に進むべきではありません。（必要な条件を示す）／表示の確認が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "確認が終わらない限り、発売すべきではありません。（条件を示して反対する）／確認が終わったら、発売します。（予定を述べる）",
+        contrastVi: "phản đối / dự định",
+        pitfallVi: "Đủ điều kiện chưa chắc làm"
       }
     },
     productionTasks: [
@@ -167,7 +167,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "品質の問題でどれほど時間が必要ですか。",
         reading: "ひんしつのもんだいでどれほどじかんがひつようですか。",
-        vietnamese: "Cần bao lâu xét chất lượng?"
+        vietnamese: "Xét chất lượng cần bao lâu?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -175,7 +175,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "品質懸念は追加試験で三日以内に判定できます。",
         reading: "ひんしつけねんはついかしけんでみっかいないにはんていできます。",
-        vietnamese: "Thử trong ba ngày."
+        vietnamese: "Thử bổ sung, ba ngày là đánh giá được."
       },
       {
         speakerJa: "部門長",
@@ -183,7 +183,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "何を試すのですか。",
         reading: "なにをためすのですか。",
-        vietnamese: "Thử gì?"
+        vietnamese: "Thử cái gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -191,7 +191,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "高い温度で機械が止まらないか確認します。",
         reading: "たかいおんどできかいがとまらないかかくにんします。",
-        vietnamese: "Xem máy có dừng khi nóng."
+        vietnamese: "Xem máy có dừng khi nóng không."
       },
       {
         speakerJa: "部門長",
@@ -199,7 +199,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三日で改善までできますか。",
         reading: "みっかでかいぜんまでできますか。",
-        vietnamese: "Ba ngày sửa xong?"
+        vietnamese: "Ba ngày cải tiến xong chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -207,7 +207,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三日でわかるのは合格かどうかです。",
         reading: "みっかでわかるのはごうかくかどうかです。",
-        vietnamese: "Chỉ biết đạt hay không."
+        vietnamese: "Ba ngày chỉ biết đạt hay không."
       },
       {
         speakerJa: "部門長",
@@ -223,7 +223,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "発売を見送り、原因の調査に入ります。",
         reading: "はつばいをみおくり、げんいんのちょうさにはいります。",
-        vietnamese: "Hoãn để điều tra."
+        vietnamese: "Hoãn bán và tra nguyên nhân."
       },
       {
         speakerJa: "部門長",
@@ -231,7 +231,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "結果は誰が認めるのですか。",
         reading: "けっかはだれがみとめるのですか。",
-        vietnamese: "Ai xác nhận?"
+        vietnamese: "Ai công nhận kết quả?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -239,7 +239,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "品質保証の責任者が試験の記録を確認して署名します。",
         reading: "ひんしつほしょうのせきにんしゃがしけんのきろくをかくにんしてしょめいします。",
-        vietnamese: "QA ký biên bản."
+        vietnamese: "Phụ trách QA xem bản ghi rồi ký."
       }
     ],
     vocabulary: {
@@ -283,19 +283,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "「だけで判断すると」と比べると、この表現の役割がよく分かる。試験の結果は大事だが、それだけで発売を決めるわけではない。合格した場合でも、費用や現地の準備を合わせて考えて、初めて結論が出る。会議では、まず一つ一つの材料の結果を報告し、最後の一文で「総合的に勘案すると」とまとめると、聞き手は順を追って理解できる。例：試験の日数と現地の準備を総合的に勘案すると、三日待つ価値があります。",
         contrastJa:
-          "追加試験の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／追加試験の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "試験と日程を総合的に勘案すると、三日待つべきです。（全体の結論）／試験の結果だけで判断すると、発売できます。（一部の結論）",
+        contrastVi: "kết luận chung / một phần",
+        pitfallVi: "Báo từng yếu tố trước"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "ナイ形を使わない「限り」は「〜の間はずっと」という意味になる。「試験が続いている限り、発売はできない」なら続いている間のこと、「試験に合格しない限り、発売すべきではない」なら満たすべき条件のことである。どちらも似た結論になるが、条件をはっきり示したいときは「ない限り」を使う。例：責任者が記録に署名しない限り、合格と発表すべきではありません。",
         contrastJa:
-          "追加試験が終わらない限り、次に進むべきではありません。（必要な条件を示す）／追加試験が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "合格しない限り、発売すべきではありません。（満たすべき条件）／試験が続いている限り、発売は待ちます。（続く期間）",
+        contrastVi: "điều kiện / thời gian",
+        pitfallVi: "Bỏ ない thành “chừng nào”"
       }
     },
     productionTasks: [
@@ -325,7 +325,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "発売を一週間ほど遅らせた場合、何を失いますか。",
         reading: "はつばいをいっしゅうかんほどおくらせたばあい、なにをうしないますか。",
-        vietnamese: "Hoãn tuần mất gì?"
+        vietnamese: "Hoãn bán một tuần thì mất gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -333,7 +333,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一週間延期した場合の機会損失を試算しました。",
         reading: "いっしゅうかんえんきしたばあいのきかいそんしつをしさんしました。",
-        vietnamese: "Đã tính cơ hội mất."
+        vietnamese: "Tôi đã tính cơ hội mất khi hoãn một tuần."
       },
       {
         speakerJa: "部門長",
@@ -341,7 +341,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "予約の注文もすべて失う計算ですか。",
         reading: "よやくのちゅうもんもすべてうしなうけいさんですか。",
-        vietnamese: "Tính mất hết đặt trước?"
+        vietnamese: "Tính mất hết đơn đặt trước à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -349,7 +349,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いえ、待っていただける注文は除いています。",
         reading: "いえ、まっていただけるちゅうもんはのぞいています。",
-        vietnamese: "Trừ khách chờ được."
+        vietnamese: "Không, đã trừ đơn chịu chờ."
       },
       {
         speakerJa: "部門長",
@@ -357,7 +357,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、大きいのはどの部分ですか。",
         reading: "では、おおきいのはどのぶぶんですか。",
-        vietnamese: "Chủ yếu khoản nào?"
+        vietnamese: "Vậy phần lớn là gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -365,7 +365,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "展示会で受ける予定だった新しい注文です。",
         reading: "てんじかいでうけるよていだったあたらしいちゅうもんです。",
-        vietnamese: "Đơn mới ở triển lãm."
+        vietnamese: "Đơn mới định nhận ở triển lãm."
       },
       {
         speakerJa: "部門長",
@@ -373,7 +373,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "保管の費用も含めましたか。",
         reading: "ほかんのひようもふくめましたか。",
-        vietnamese: "Gồm phí lưu kho?"
+        vietnamese: "Gồm phí lưu kho chưa?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -381,7 +381,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "それは追加の費用として別に計上しました。",
         reading: "それはついかのひようとしてべつにけいじょうしました。",
-        vietnamese: "Hạch toán riêng."
+        vietnamese: "Phần đó ghi riêng là phí phát sinh."
       },
       {
         speakerJa: "部門長",
@@ -389,7 +389,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三日の延期と比べられますか。",
         reading: "みっかのえんきとくらべられますか。",
-        vietnamese: "So với ba ngày nhé?"
+        vietnamese: "So với hoãn ba ngày được không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -397,7 +397,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、三日なら展示会に間に合うため、損失は小さくなります。",
         reading: "はい、みっかならてんじかいにまにあうため、そんしつはちいさくなります。",
-        vietnamese: "Ba ngày vẫn kịp."
+        vietnamese: "Vâng, ba ngày thì kịp triển lãm nên ít thiệt hơn."
       }
     ],
     vocabulary: {
@@ -441,19 +441,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "「考慮すると」は一つの材料だけでも使える広い言葉で、会話でもよく聞く。「勘案する」は、いくつかの材料を比べ合わせる硬い言葉で、報告書や役員会に向く。「総合的に」が付くと、数字にできる損失と、信用のように数字にしにくい損失の両方を見たという意味になる。機会損失の額を示すときは、何を含めて計算したのかも添える。例：予約の注文と保管の費用を総合的に勘案すると、三日の延期が最も負担の少ない案です。",
         contrastJa:
-          "展示会への出展の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／展示会への出展の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "損失と信用を総合的に勘案すると、三日が妥当です。（複数を比べる）／展示会の日程を考慮すると、三日が限度です。（一つを考えに入れる）",
+        contrastVi: "nhiều yếu tố / một",
+        pitfallVi: "Một yếu tố: 考慮する"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "「までは」は時間の区切りを示し、「ない限り」は条件を示す。「結果が出るまでは発売すべきではない」は、結果が出れば話が進むと感じさせる。「合格しない限り」なら、時間が過ぎただけでは進めない。日数の話をしているときに二つを混ぜると、三日たてば自動的に発売されると誤解される。例：損失の計算が確認されない限り、延期の長さを決めるべきではありません。",
         contrastJa:
-          "展示会への出展が終わらない限り、次に進むべきではありません。（必要な条件を示す）／展示会への出展が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "合格しない限り、発売すべきではありません。（条件を重く見る）／三日後までは、発売すべきではありません。（時間を区切る）",
+        contrastVi: "điều kiện / mốc thời gian",
+        pitfallVi: "Hết ba ngày chưa chắc bán"
       }
     },
     productionTasks: [
@@ -483,7 +483,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "準備だけでも今日の会議で認めたいのですが。",
         reading: "じゅんびだけでもきょうのかいぎでみとめたいのですが。",
-        vietnamese: "Muốn duyệt chuẩn bị."
+        vietnamese: "Hôm nay tôi muốn duyệt ít nhất phần chuẩn bị."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -491,7 +491,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "条件付き承認とし、二つの解除条件を設けます。",
         reading: "じょうけんつきしょうにんとし、ふたつのかいじょじょうけんをもうけます。",
-        vietnamese: "Đặt hai điều kiện."
+        vietnamese: "Duyệt có điều kiện, đặt hai điều kiện gỡ."
       },
       {
         speakerJa: "部門長",
@@ -499,7 +499,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一つ目は法務の確認ですね。",
         reading: "ひとつめはほうむのかくにんですね。",
-        vietnamese: "Một là pháp chế?"
+        vietnamese: "Một là pháp chế xác nhận nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -507,7 +507,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、表示が基準を満たすという文書が必要です。",
         reading: "はい、ひょうじがきじゅんをみたすというぶんしょがひつようです。",
-        vietnamese: "Cần văn bản đạt chuẩn."
+        vietnamese: "Vâng, cần văn bản ghi nhãn đạt chuẩn."
       },
       {
         speakerJa: "部門長",
@@ -515,7 +515,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "もう一つは試験の終了ですか。",
         reading: "もうひとつはしけんのしゅうりょうですか。",
-        vietnamese: "Hai là thử xong?"
+        vietnamese: "Hai là thử xong à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -524,7 +524,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         japanese: "終了だけでは足りません。品質保証の責任者が合格を認めることです。",
         reading:
           "しゅうりょうだけではたりません。ひんしつほしょうのせきにんしゃがごうかくをみとめることです。",
-        vietnamese: "QA phải xác nhận đạt."
+        vietnamese: "Xong chưa đủ, phụ trách QA phải công nhận đạt."
       },
       {
         speakerJa: "部門長",
@@ -540,7 +540,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "発売の保留は続けます。",
         reading: "はつばいのほりゅうはつづけます。",
-        vietnamese: "Tiếp tục hoãn bán."
+        vietnamese: "Vẫn tiếp tục hoãn bán."
       },
       {
         speakerJa: "部門長",
@@ -548,7 +548,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "両方がそろったら私に知らせてください。",
         reading: "りょうほうがそろったらわたしにしらせてください。",
-        vietnamese: "Đủ cả hai báo tôi."
+        vietnamese: "Đủ cả hai thì báo tôi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -556,7 +556,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "二つの記録を添えて、最終判断をお願いいたします。",
         reading: "ふたつのきろくをそえて、さいしゅうはんだんをおねがいいたします。",
-        vietnamese: "Trình hai hồ sơ."
+        vietnamese: "Tôi kèm hai bản ghi, xin quyết định cuối."
       }
     ],
     vocabulary: {
@@ -600,19 +600,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "文を途中で止めずに続けるときは「総合的に勘案し、条件付き承認とします」のように「勘案し」とする。「勘案すると」は話し手の見方を導き、「勘案し」は決めた理由と決定を一続きに述べる。議事録や通知には後者が多い。だれが決めたのかが分かるように、文の主語になる会議や役職の名前も書いておく。例：準備の遅れと安全の両方を総合的に勘案すると、条件付きの承認が望ましいです。",
         contrastJa:
-          "出荷の準備の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／出荷の準備の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "二つの条件を総合的に勘案すると、今日は決められません。（意見を導く）／二つの条件を総合的に勘案し、承認を保留する。（決定を記録する）",
+        contrastVi: "ý kiến / ghi quyết định",
+        pitfallVi: "Biên bản dùng 勘案し"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "条件が二つあるときは、「両方が満たされない限り」と言えば一つでは足りないこと、「少なくとも一つが満たされない限り」と言えば一つで足りることになる。似ているが、許可の範囲は大きく違う。解除の条件を決める会議では、「両方」という言葉を省かず、片方だけがそろった場合にどうするのかも書き残しておく。例：二つの記録がそろわない限り、保留を解除すべきではありません。",
         contrastJa:
-          "出荷の準備が終わらない限り、次に進むべきではありません。（必要な条件を示す）／出荷の準備が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "両方が満たされない限り、進めるべきではありません。（二つとも必要）／少なくとも一つが満たされない限り、進めるべきではありません。（一つで足りる）",
+        contrastVi: "cần cả hai / một",
+        pitfallVi: "Đừng bỏ chữ 両方"
       }
     },
     productionTasks: [
@@ -642,7 +642,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "予定どおり、一週間後、三日後のどれを選びますか。",
         reading: "よていどおり、いっしゅうかんご、みっかごのどれをえらびますか。",
-        vietnamese: "Chọn ngày nào?"
+        vietnamese: "Chọn đúng hẹn, một tuần hay ba ngày sau?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -650,7 +650,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "各リスクを総合的に勘案し、三日延期を推奨します。",
         reading: "かくリスクをそうごうてきにかんあんし、みっかえんきをすいしょうします。",
-        vietnamese: "Kiến nghị hoãn ba ngày."
+        vietnamese: "Xét tổng thể rủi ro, tôi đề xuất hoãn ba ngày."
       },
       {
         speakerJa: "部門長",
@@ -658,7 +658,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "費用はすでに予算を超えていますよ。",
         reading: "ひようはすでによさんをこえていますよ。",
-        vietnamese: "Đã vượt chi rồi."
+        vietnamese: "Chi phí đã vượt ngân sách rồi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -667,7 +667,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         japanese: "はい、ただ、確認せずに発売すると回収の負担がさらに大きくなります。",
         reading:
           "はい、ただ、かくにんせずにはつばいするとかいしゅうのふたんがさらにおおきくなります。",
-        vietnamese: "Thu hồi còn tốn hơn."
+        vietnamese: "Vâng, nhưng bán khi chưa kiểm thì thu hồi còn nặng hơn."
       },
       {
         speakerJa: "部門長",
@@ -675,7 +675,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一週間あれば安心ではありませんか。",
         reading: "いっしゅうかんあればあんしんではありませんか。",
-        vietnamese: "Một tuần chắc hơn?"
+        vietnamese: "Một tuần thì yên tâm hơn chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -683,7 +683,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "展示会に間に合わず、新しい注文を失うおそれがあります。",
         reading: "てんじかいにまにあわず、あたらしいちゅうもんをうしなうおそれがあります。",
-        vietnamese: "Lỡ triển lãm."
+        vietnamese: "Lỡ triển lãm, có thể mất đơn mới."
       },
       {
         speakerJa: "部門長",
@@ -691,7 +691,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "法務の回答が三日で届く保証はありますか。",
         reading: "ほうむのかいとうがみっかでとどくほしょうはありますか。",
-        vietnamese: "Chắc có trả lời chứ?"
+        vietnamese: "Chắc ba ngày pháp chế trả lời chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -699,7 +699,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "ありません。三日後は最終判断の日とお考えください。",
         reading: "ありません。みっかごはさいしゅうはんだんのひとおかんがえください。",
-        vietnamese: "Ba ngày để xét lại."
+        vietnamese: "Không ạ. Ba ngày sau là ngày quyết định cuối."
       },
       {
         speakerJa: "部門長",
@@ -707,7 +707,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "発売を約束する日ではないのですね。",
         reading: "はつばいをやくそくするひではないのですね。",
-        vietnamese: "Chưa hẹn bán nhỉ?"
+        vietnamese: "Không phải ngày hứa bán nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -715,7 +715,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、条件がそろわなければ延期を続けます。",
         reading: "はい、じょうけんがそろわなければえんきをつづけます。",
-        vietnamese: "Thiếu thì hoãn tiếp."
+        vietnamese: "Vâng, chưa đủ điều kiện thì hoãn tiếp."
       }
     ],
     vocabulary: {
@@ -759,19 +759,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "「総合的に勘案した結果」とすると、検討がもう終わり、結論が出たことを示す。正式な推奨や通知の冒頭に置きやすい。「勘案すると」は、今ここで一緒に考えている感じを残すので、質問を受けながら説明する場面に合う。三つの日程のように案が分かれるときは、選ばなかった案の弱点も一言ずつ述べると、比べた結果だと伝わる。例：回収、費用、展示会への影響を総合的に勘案すると、三日の延期が最もよい案です。",
         contrastJa:
-          "日程の再検討の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／日程の再検討の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "リスクを総合的に勘案すると、三日の延期がよさそうです。（考えながら説明する）／リスクを総合的に勘案した結果、三日の延期を推奨します。（正式な結論）",
+        contrastVi: "đang xét / đã kết luận",
+        pitfallVi: "Nêu cả điểm yếu bản bị loại"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "「たとえ〜ても」を加えると、強い誘惑や反論があっても判断が変わらないことを示せる。「たとえ費用が増えても、条件がそろわない限り発売すべきではない」のように、相手が気にしている点を先に受け止める。ただし、強い言い方が続くと頑固に聞こえるので、いつもう一度判断するのかを必ず言う。例：法務の回答が届かない限り、三日後でも発売を決めるべきではありません。",
         contrastJa:
-          "日程の再検討が終わらない限り、次に進むべきではありません。（必要な条件を示す）／日程の再検討が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "条件がそろわない限り、発売すべきではありません。（基本の主張）／たとえ費用が増えても、今は発売すべきではありません。（反論を受け止める）",
+        contrastVi: "lập trường / đón phản biện",
+        pitfallVi: "Nêu luôn ngày xét lại"
       }
     },
     productionTasks: [
@@ -801,7 +801,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "販売店が明日の広告に発売日を入れたいそうです。",
         reading: "はんばいてんがあしたのこうこくにはつばいびをいれたいそうです。",
-        vietnamese: "Đại lý muốn đăng ngày bán."
+        vietnamese: "Đại lý muốn ghi ngày bán vào quảng cáo ngày mai."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -809,7 +809,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "法規の確認と追加試験が終わるまでは、日付を出すべきではありません。",
         reading: "ほうきのかくにんとついかしけんがおわるまでは、ひづけをだすべきではありません。",
-        vietnamese: "Chờ kiểm tra và thử."
+        vietnamese: "Chưa xong pháp quy và thử bổ sung thì không nên nêu ngày."
       },
       {
         speakerJa: "部門長",
@@ -817,7 +817,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "広告を止めると費用が増えます。",
         reading: "こうこくをとめるとひようがふえます。",
-        vietnamese: "Dừng quảng cáo tốn phí."
+        vietnamese: "Dừng quảng cáo thì tốn thêm."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -825,7 +825,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "日付だけを外して、製品の紹介を先にする案はいかがでしょうか。",
         reading: "ひづけだけをはずして、せいひんのしょうかいをさきにするあんはいかがでしょうか。",
-        vietnamese: "Giới thiệu không ghi ngày?"
+        vietnamese: "Bỏ riêng ngày, giới thiệu sản phẩm trước nhé?"
       },
       {
         speakerJa: "部門長",
@@ -833,7 +833,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "紹介の内容も確認が必要ですね。",
         reading: "しょうかいのないようもかくにんがひつようですね。",
-        vietnamese: "Cần duyệt nội dung."
+        vietnamese: "Nội dung đó cũng cần duyệt nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -841,7 +841,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、法務の確認を受けた部分に限ります。",
         reading: "はい、ほうむのかくにんをうけたぶぶんにかぎります。",
-        vietnamese: "Chỉ phần đã duyệt."
+        vietnamese: "Vâng, chỉ phần pháp chế đã duyệt."
       },
       {
         speakerJa: "部門長",
@@ -857,7 +857,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三日以内に試験の結果が出ますので、その時点でご連絡します。",
         reading: "みっかいないにしけんのけっかがでますので、そのじてんでごれんらくします。",
-        vietnamese: "Khi có kết quả."
+        vietnamese: "Trong ba ngày có kết quả thử, tôi sẽ báo."
       },
       {
         speakerJa: "部門長",
@@ -865,7 +865,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一週間ほど待つ場合の影響も伝えてください。",
         reading: "いっしゅうかんほどまつばあいのえいきょうもつたえてください。",
-        vietnamese: "Báo cả nếu hoãn tuần."
+        vietnamese: "Nêu cả ảnh hưởng nếu chờ một tuần."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -873,7 +873,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "展示会での機会損失と保管の費用を分けてお示しします。",
         reading: "てんじかいでのきかいそんしつとほかんのひようをわけておしめしします。",
-        vietnamese: "Tách cơ hội và phí kho."
+        vietnamese: "Tôi tách cơ hội mất ở triển lãm và phí kho."
       }
     ],
     vocabulary: {
@@ -917,19 +917,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "反対に、事情を見ずに同じ扱いをすることは「一律に」と言う。「広告を一律に止める」のではなく「内容と時期を総合的に勘案し、日付だけを外す」とすれば、細かく考えた案だと伝わる。相手が一つの理由にこだわっているときは、ほかにどんな材料があるのかを示してからこの表現に移ると、反発されにくい。例：広告の費用と確認の状況を総合的に勘案すると、日付だけを外す案が現実的です。",
         contrastJa:
-          "広告の掲載の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／広告の掲載の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "状況を総合的に勘案すると、日付だけを外すのが適切です。（事情に合わせる）／広告は一律に中止します。（事情を区別しない）",
+        contrastVi: "tùy tình hình / đồng loạt",
+        pitfallVi: "Nêu yếu tố khác trước"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "「ほうがいい」は助言、「べきではありません」は原則に基づく強い判断である。販売店のような社外の相手に「日付を出すべきではありません」と言うと、しかられたように聞こえる。社内ではこの形で方針を固め、社外には「確認が済むまで、日付の掲載をお待ちいただけますか」とお願いの形に変えて伝える。例：法務の確認を受けない限り、紹介の文章を公開すべきではありません。",
         contrastJa:
-          "広告の掲載が終わらない限り、次に進むべきではありません。（必要な条件を示す）／広告の掲載が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "確認が済まない限り、日付を出すべきではありません。（社内の方針）／日付は後で出したほうがいいと思います。（軽い助言）",
+        contrastVi: "nguyên tắc / lời khuyên",
+        pitfallVi: "Với đại lý nên nói nhờ"
       }
     },
     productionTasks: [
@@ -959,7 +959,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "役員会に出す結論を簡潔にお願いします。",
         reading: "やくいんかいにだすけつろんをかんけつにおねがいします。",
-        vietnamese: "Xin kết luận ngắn."
+        vietnamese: "Xin kết luận ngắn gọn cho ban lãnh đạo."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -969,7 +969,8 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
           "品質と費用、市場の状況を総合的に勘案し、三日後に発売の可否を判断する案を推奨します。",
         reading:
           "ひんしつとひよう、しじょうのじょうきょうをそうごうてきにかんあんし、みっかごにはつばいのかひをはんだんするあんをすいしょうします。",
-        vietnamese: "Đề xuất xét sau ba ngày."
+        vietnamese:
+          "Xét chất lượng, chi phí, thị trường, tôi đề xuất ba ngày sau quyết có bán không."
       },
       {
         speakerJa: "部門長",
@@ -977,7 +978,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その間に何を進めますか。",
         reading: "そのあいだになにをすすめますか。",
-        vietnamese: "Trong lúc đó?"
+        vietnamese: "Trong lúc đó làm gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -986,7 +987,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         japanese: "準備だけを条件付きで進め、法務の文書と追加試験の合格を待ちます。",
         reading:
           "じゅんびだけをじょうけんつきですすめ、ほうむのぶんしょとついかしけんのごうかくをまちます。",
-        vietnamese: "Chuẩn bị, chờ hai xác nhận."
+        vietnamese: "Chỉ chuẩn bị có điều kiện, chờ văn bản pháp chế và kết quả thử đạt."
       },
       {
         speakerJa: "部門長",
@@ -994,7 +995,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一週間の延期を選ばない理由は何ですか。",
         reading: "いっしゅうかんのえんきをえらばないりゆうはなんですか。",
-        vietnamese: "Sao không hoãn tuần?"
+        vietnamese: "Sao không hoãn một tuần?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1002,7 +1003,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "展示会での機会損失が大きくなるためです。",
         reading: "てんじかいでのきかいそんしつがおおきくなるためです。",
-        vietnamese: "Lỡ cơ hội triển lãm."
+        vietnamese: "Vì mất nhiều cơ hội ở triển lãm."
       },
       {
         speakerJa: "部門長",
@@ -1010,7 +1011,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三日後に試験だけ合格したらどうしますか。",
         reading: "みっかごにしけんだけごうかくしたらどうしますか。",
-        vietnamese: "Nếu chỉ đạt thử nghiệm?"
+        vietnamese: "Ba ngày sau chỉ thử đạt thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1018,7 +1019,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "法務の確認が済まない限り、出荷も発売も見送ります。",
         reading: "ほうむのかくにんがすまないかぎり、しゅっかもはつばいもみおくります。",
-        vietnamese: "Chờ pháp chế."
+        vietnamese: "Pháp chế chưa xong thì hoãn cả xuất lẫn bán."
       },
       {
         speakerJa: "部門長",
@@ -1026,7 +1027,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "現地への説明は誰が担当しますか。",
         reading: "げんちへのせつめいはだれがたんとうしますか。",
-        vietnamese: "Ai báo địa phương?"
+        vietnamese: "Ai giải thích với bên sở tại?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1035,7 +1036,7 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
         japanese: "私から本日中に方針をお伝えし、三日後に判断の結果を報告します。",
         reading:
           "わたしからほんじつじゅうにほうしんをおつたえし、みっかごにはんだんのけっかをほうこくします。",
-        vietnamese: "Nay báo hướng, sau báo kết quả."
+        vietnamese: "Hôm nay tôi báo hướng xử lý, ba ngày sau báo quyết định."
       }
     ],
     vocabulary: {
@@ -1079,19 +1080,19 @@ export const J2_W12: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を総合的に勘案すると": {
         structureJa:
-          "性質の違う複数の判断材料を並べた名詞句＋を総合的に勘案すると、推奨する結論。費用、時間、品質のように単純には足し合わせられない要素を比較し、全体としてどう判断するかを述べる改まった表現。会議では判断材料を具体的に列挙し、結論の後に決め手になった点を補う。どれほど利益が大きくても満たすべき条件がある場合、その条件を選択肢の比較に入る前に明示しておく。文を途中で切って「勘案し、延期を推奨します」と述べる形もある。",
+          "材料を並べるときは、「品質と費用、市場の状況」のように、三つ前後にしぼると聞き取りやすい。「など」を付けて多く見せるより、結論を左右したものだけを挙げる。役員会では、結論、材料、決め手の順に述べ、質問されたら計算の内訳を示す。長い説明の後に結論を言うと、時間切れになるおそれがある。例：品質、費用、市場の状況を総合的に勘案すると、三日後の判断が最も安全です。",
         contrastJa:
-          "役員会への報告の費用と効果を総合的に勘案すると、実施が妥当です。（複数の観点から評価）／役員会への報告の費用だけを見ると、見送りが妥当です。（一つの観点に限定）",
-        contrastVi: "tổng hợp hay riêng lẻ",
-        pitfallVi: "Nêu rõ yếu tố trước を"
+          "三つの点を総合的に勘案すると、三日後の判断が妥当です。（根拠をまとめる）／三日後に判断します。理由は後で説明します。（根拠を示さない）",
+        contrastVi: "có / thiếu căn cứ",
+        pitfallVi: "Chỉ nêu yếu tố quyết định"
       },
       "～ない限り、～すべきではありません": {
         structureJa:
-          "動詞のナイ形＋限り、動詞の辞書形＋べきではありません。「する」には「するべきではありません」と「すべきではありません」の二つの形がある。前半で満たす必要がある条件を示し、その条件が欠けた状態で進めることに強く反対する。条件を満たした後に必ず実行するという意味までは含まない。相手の提案を退ける際は、誰がいつ何を確認すれば再検討できるかを添えて、次の判断につなげる。",
+          "「わけにはいきません」は、立場や責任を考えて自分たちがしないと決めている言い方、「べきではありません」は、正しいかどうかの判断を述べる言い方である。最終の提案では、まず「べきではありません」で原則を示し、次に「そのため、出荷も見送ります」と行動を続けると、判断と実行の両方がそろう。例：法務の文書が届かない限り、試験に合格しても発売すべきではありません。",
         contrastJa:
-          "役員会への報告が終わらない限り、次に進むべきではありません。（必要な条件を示す）／役員会への報告が終わり次第、次に進みます。（終了後の行動を約束する）",
-        contrastVi: "điều kiện hay lịch",
-        pitfallVi: "Đủ điều kiện chưa chắc thực hiện"
+          "確認が済まない限り、出荷すべきではありません。（正しさの判断）／お客様を危険にさらすわけにはいきません。（立場上できない）",
+        contrastVi: "phán đoán / trách nhiệm",
+        pitfallVi: "Nguyên tắc rồi tới hành động"
       }
     },
     productionTasks: [

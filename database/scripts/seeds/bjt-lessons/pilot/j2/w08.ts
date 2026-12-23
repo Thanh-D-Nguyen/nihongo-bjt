@@ -9,7 +9,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "図面の確認が止まっているそうですね。",
         reading: "ずめんのかくにんがとまっているそうですね。",
-        vietnamese: "Đang tắc duyệt bản vẽ?"
+        vietnamese: "Nghe nói khâu duyệt bản vẽ đang tắc."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -17,7 +17,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "設計作業が一名に集中しています。",
         reading: "せっけいさぎょうがいちめいにしゅうちゅうしています。",
-        vietnamese: "Dồn vào một người."
+        vietnamese: "Việc thiết kế dồn vào một người."
       },
       {
         speakerJa: "部門長",
@@ -25,7 +25,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三件とも同じ人なのですか。",
         reading: "さんけんともおなじひとなのですか。",
-        vietnamese: "Cả ba việc?"
+        vietnamese: "Cả ba vụ cùng một người?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -33,7 +33,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、田中さんがすべて担当しています。",
         reading: "はい、たなかさんがすべてたんとうしています。",
-        vietnamese: "Đều do Tanaka."
+        vietnamese: "Vâng, Tanaka phụ trách hết."
       },
       {
         speakerJa: "部門長",
@@ -41,7 +41,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ほかの人が入れない理由は何ですか。",
         reading: "ほかのひとがはいれないりゆうはなんですか。",
-        vietnamese: "Sao không chia?"
+        vietnamese: "Sao người khác không vào được?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -49,7 +49,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "最後の判断には資格が必要です。",
         reading: "さいごのはんだんにはしかくがひつようです。",
-        vietnamese: "Duyệt cần chứng chỉ."
+        vietnamese: "Quyết định cuối cần chứng chỉ."
       },
       {
         speakerJa: "部門長",
@@ -57,7 +57,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "準備まで一人でしていますか。",
         reading: "じゅんびまでひとりでしていますか。",
-        vietnamese: "Chuẩn bị cũng vậy?"
+        vietnamese: "Chuẩn bị cũng một mình à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -65,7 +65,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "資料の整理から本人が行っています。",
         reading: "しりょうのせいりからほんにんがおこなっています。",
-        vietnamese: "Tự sắp tài liệu."
+        vietnamese: "Tự làm từ khâu xếp tài liệu ạ."
       },
       {
         speakerJa: "部門長",
@@ -73,7 +73,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "そこは分けられそうですね。",
         reading: "そこはわけられそうですね。",
-        vietnamese: "Phần đó chia được."
+        vietnamese: "Chỗ đó chia được nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -81,7 +81,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "まず作業ごとの時間を調べてご報告します。",
         reading: "まずさぎょうごとのじかんをしらべてごほうこくします。",
-        vietnamese: "Sẽ đo từng việc."
+        vietnamese: "Tôi đo thời gian từng việc rồi báo."
       }
     ],
     vocabulary: {
@@ -126,19 +126,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "「仕事が人に集中しています」と、仕事を主語にして、集まる先を「に」で示す。担当者を主語にして「田中さんが仕事を抱えています」と言うと、本人のやり方に問題があるように聞こえかねない。仕事の側から述べれば、配分の話として落ち着いて議論できる。「ています」は、その状態が今も続いていることを表す。数や割合を添えると、偏りの程度まで伝わる。例：三件の図面の確認が、田中さん一人に集中しています。",
         contrastJa:
-          "図面の作成では確認作業が主任に集中しています。（配分の偏り）／図面の作成では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "確認作業が一人に集中しています。（配分の問題として）／担当者が確認作業に集中しています。（熱心に取り組んでいる）",
+        contrastVi: "việc dồn / chú tâm",
+        pitfallVi: "Đảo が và に là đổi nghĩa"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "先にするものを「を」で示し、「優先する」を「優先せざるを得ません」に変える。どれも大切だが、条件のために順番を付けるしかないという判断を伝える。好みで選んだのではないと分かってもらうには、制約を先に言うことが欠かせない。資格を持つ人が一人しかいない場合、その人にしかできない作業がまず優先の対象になる。例：資格が必要なので、田中さんには最後の判断を優先してもらわざるを得ません。",
         contrastJa:
-          "図面の作成では検査を優先せざるを得ません。（別の順序では間に合わない）／図面の作成では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "最後の判断を優先せざるを得ません。（条件からの結論）／最後の判断を優先してください。（相手への指示）",
+        contrastVi: "kết luận / chỉ thị",
+        pitfallVi: "Nêu ràng buộc trước"
       }
     },
     productionTasks: [
@@ -168,7 +168,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今週の予定を重ねて見ると何がわかりますか。",
         reading: "こんしゅうのよていをかさねてみるとなにがわかりますか。",
-        vietnamese: "Lịch tuần này thế nào?"
+        vietnamese: "Xếp chồng lịch tuần này thì thấy gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -176,7 +176,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三案件の納期が競合しています。",
         reading: "さんあんけんののうきがきょうごうしています。",
-        vietnamese: "Ba hạn trùng nhau."
+        vietnamese: "Hạn ba vụ trùng nhau."
       },
       {
         speakerJa: "部門長",
@@ -184,7 +184,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "全部が金曜日ですか。",
         reading: "ぜんぶがきんようびですか。",
-        vietnamese: "Đều thứ sáu?"
+        vietnamese: "Đều thứ sáu à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -192,7 +192,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一件は木曜日ですが、残りの二件は金曜日です。",
         reading: "いっけんはもくようびですが、のこりのにけんはきんようびです。",
-        vietnamese: "Một thứ năm, hai thứ sáu."
+        vietnamese: "Một vụ thứ năm, hai vụ kia thứ sáu."
       },
       {
         speakerJa: "部門長",
@@ -200,7 +200,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一日ずれるなら間に合いませんか。",
         reading: "いちにちずれるならまにあいませんか。",
-        vietnamese: "Cách một ngày vẫn kịp chứ?"
+        vietnamese: "Lệch một ngày không kịp sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -208,7 +208,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "どの案件も水曜日に設計の確認が必要です。",
         reading: "どのあんけんもすいようびにせっけいのかくにんがひつようです。",
-        vietnamese: "Đều cần duyệt thứ tư."
+        vietnamese: "Vụ nào cũng cần duyệt thứ tư."
       },
       {
         speakerJa: "部門長",
@@ -216,7 +216,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "確認の時間は動かせますか。",
         reading: "かくにんのじかんはうごかせますか。",
-        vietnamese: "Dời giờ duyệt được chứ?"
+        vietnamese: "Dời giờ duyệt được không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -224,7 +224,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "工場が待っていますので、一件は動かせません。",
         reading: "こうじょうがまっていますので、いっけんはうごかせません。",
-        vietnamese: "Một việc xưởng đang chờ."
+        vietnamese: "Xưởng đang chờ, một vụ không dời được."
       },
       {
         speakerJa: "部門長",
@@ -232,7 +232,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、残りの予定を見直してください。",
         reading: "では、のこりのよていをみなおしてください。",
-        vietnamese: "Rà hai việc còn lại."
+        vietnamese: "Vậy xem lại lịch vụ còn lại."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -240,7 +240,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、工場の開始時刻も合わせて確認します。",
         reading: "はい、こうじょうのかいしじこくもあわせてかくにんします。",
-        vietnamese: "Xem cả giờ xưởng."
+        vietnamese: "Vâng, tôi rà cả giờ xưởng bắt đầu."
       }
     ],
     vocabulary: {
@@ -285,19 +285,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "集まる先は人だけでなく、日や時間帯でもよい。「納期が金曜日に集中しています」「確認が水曜日の午後に集中しています」のように使う。どの日に重なるのかが分かれば、人を増やすのではなく日をずらすという解決も見えてくる。「競合する」は同じ人や設備を取り合うこと、「集中する」は一か所に集まることなので、原因を分けて説明できる。例：三件とも、設計の確認が水曜日に集中しています。",
         contrastJa:
-          "提出日の調整では確認作業が主任に集中しています。（配分の偏り）／提出日の調整では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "確認が水曜日に集中しています。（時間の偏り）／三件が同じ設備を取り合い、競合しています。（取り合い）",
+        contrastVi: "dồn một ngày / tranh nhau",
+        pitfallVi: "Trước に có thể là thời điểm"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "「優先します」と言い切れば、話し手が自分の権限で決めたことになる。「優先せざるを得ません」なら、事情を知れば誰でも同じ結論になるはずだという響きがある。自分に決める権限がないときや、後回しになる案件の担当者が同席しているときは、後者のほうが角が立たない。例：工場が待っているので、木曜日の案件を優先せざるを得ません。",
         contrastJa:
-          "提出日の調整では検査を優先せざるを得ません。（別の順序では間に合わない）／提出日の調整では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "木曜日の案件を優先せざるを得ません。（事情を理解してもらう）／木曜日の案件を優先します。（決定を伝える）",
+        contrastVi: "giải thích / quyết định",
+        pitfallVi: "Đủ quyền quyết thì dùng 優先します"
       }
     },
     productionTasks: [
@@ -326,7 +326,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "金額が大きい案件から進めますか。",
         reading: "きんがくがおおきいあんけんからすすめますか。",
-        vietnamese: "Ưu tiên đơn lớn?"
+        vietnamese: "Làm từ vụ giá trị lớn à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -334,7 +334,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "後工程への影響が大きい案件を優先します。",
         reading: "あとこうていへのえいきょうがおおきいあんけんをゆうせんします。",
-        vietnamese: "Ưu tiên khâu sau."
+        vietnamese: "Ưu tiên vụ ảnh hưởng lớn tới khâu sau."
       },
       {
         speakerJa: "部門長",
@@ -342,7 +342,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今回はどの案件ですか。",
         reading: "こんかいはどのあんけんですか。",
-        vietnamese: "Việc nào?"
+        vietnamese: "Lần này là vụ nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -350,7 +350,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "木曜日に納める工場向けの案件です。",
         reading: "もくようびにおさめるこうじょうむけのあんけんです。",
-        vietnamese: "Đơn xưởng thứ năm."
+        vietnamese: "Vụ cho xưởng, giao thứ năm."
       },
       {
         speakerJa: "部門長",
@@ -358,7 +358,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その理由を聞かせてください。",
         reading: "そのりゆうをきかせてください。",
-        vietnamese: "Vì sao?"
+        vietnamese: "Cho tôi biết lý do."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -366,7 +366,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "図面が遅れると加工の予定が一週間ほど延びます。",
         reading: "ずめんがおくれるとかこうのよていがいっしゅうかんほどのびます。",
-        vietnamese: "Gia công lùi một tuần."
+        vietnamese: "Bản vẽ trễ thì gia công lùi cả tuần."
       },
       {
         speakerJa: "部門長",
@@ -374,7 +374,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "設備の予約が取れないのですね。",
         reading: "せつびのよやくがとれないのですね。",
-        vietnamese: "Không đặt được máy?"
+        vietnamese: "Vì không đặt được máy nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -382,7 +382,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、次に使えるのは来週です。",
         reading: "はい、つぎにつかえるのはらいしゅうです。",
-        vietnamese: "Tuần sau mới có."
+        vietnamese: "Vâng, tuần sau mới có lượt."
       },
       {
         speakerJa: "部門長",
@@ -390,7 +390,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それなら先に図面を確定しましょう。",
         reading: "それならさきにずめんをかくていしましょう。",
-        vietnamese: "Chốt bản vẽ trước."
+        vietnamese: "Vậy chốt bản vẽ trước."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -398,7 +398,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "本日中に田中さんに確認を依頼します。",
         reading: "ほんじつじゅうにたなかさんにかくにんをいらいします。",
-        vietnamese: "Hôm nay nhờ Tanaka."
+        vietnamese: "Hôm nay tôi nhờ Tanaka duyệt."
       }
     ],
     vocabulary: {
@@ -443,19 +443,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "自然に集まった状態は「集中しています」、わざと集めるときは「集中させます」と言う。「今日は田中さんの時間をこの図面に集中させます」なら、計画して力を集めるよい意味になる。問題の報告と対策の提案とで、同じ言葉の自動詞と他動詞を使い分けるとよい。例：加工の予約が来週に集中していて、今週を逃すと一週間待つことになります。",
         contrastJa:
-          "工場への納品では確認作業が主任に集中しています。（配分の偏り）／工場への納品では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "作業が一日に集中しています。（困った状態）／今日は人手を図面に集中させます。（意図した対策）",
+        contrastVi: "bị dồn / chủ động dồn",
+        pitfallVi: "させる là cố ý tập trung"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "理由を述べるときは「金額が小さくても、後の工程が止まるため」のように、相手が予想している基準を先に打ち消すと納得されやすい。「ため」と一緒に使えば、客観的な説明になる。「から」でもよいが、少し個人的な主張に聞こえる。金額、影響、期限のうち、どの基準で選んだのかを一言で示す。例：設備の予約が動かせないため、工場向けの案件を優先せざるを得ません。",
         contrastJa:
-          "工場への納品では検査を優先せざるを得ません。（別の順序では間に合わない）／工場への納品では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "後の工程が止まるため、この案件を優先せざるを得ません。（影響で選ぶ）／金額が大きいので、この案件を優先したいです。（希望で選ぶ）",
+        contrastVi: "theo ảnh hưởng / theo ý muốn",
+        pitfallVi: "ため khách quan hơn から"
       }
     },
     productionTasks: [
@@ -484,7 +484,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "田中さんの時間をどう確保しますか。",
         reading: "たなかさんのじかんをどうかくほしますか。",
-        vietnamese: "Làm sao giải phóng giờ?"
+        vietnamese: "Làm sao để Tanaka có thời gian?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -492,7 +492,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "定型部分は別の担当へ再配分します。",
         reading: "ていけいぶぶんはべつのたんとうへさいはいぶんします。",
-        vietnamese: "Chia lại phần lặp."
+        vietnamese: "Phần lặp lại chia cho người khác."
       },
       {
         speakerJa: "部門長",
@@ -500,7 +500,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "例えばどの作業ですか。",
         reading: "たとえばどのさぎょうですか。",
-        vietnamese: "Ví dụ?"
+        vietnamese: "Ví dụ việc nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -508,7 +508,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "品番の入力と図面の整理です。",
         reading: "ひんばんのにゅうりょくとずめんのせいりです。",
-        vietnamese: "Nhập mã, xếp bản vẽ."
+        vietnamese: "Nhập mã hàng và xếp bản vẽ."
       },
       {
         speakerJa: "部門長",
@@ -516,7 +516,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "設計の経験がなくてもできますか。",
         reading: "せっけいのけいけんがなくてもできますか。",
-        vietnamese: "Không có kinh nghiệm được?"
+        vietnamese: "Chưa biết thiết kế làm được chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -524,7 +524,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "見本に沿って入力できる部分に限ります。",
         reading: "みほんにそってにゅうりょくできるぶぶんにかぎります。",
-        vietnamese: "Chỉ nhập theo mẫu."
+        vietnamese: "Chỉ giao phần nhập theo mẫu."
       },
       {
         speakerJa: "部門長",
@@ -532,7 +532,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "誰に頼む予定ですか。",
         reading: "だれにたのむよていですか。",
-        vietnamese: "Nhờ ai?"
+        vietnamese: "Định nhờ ai?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -540,7 +540,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "入力の経験がある佐藤さんにお願いしました。",
         reading: "にゅうりょくのけいけんがあるさとうさんにおねがいしました。",
-        vietnamese: "Đã nhờ Sato."
+        vietnamese: "Đã nhờ Sato, người quen nhập liệu."
       },
       {
         speakerJa: "部門長",
@@ -548,7 +548,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "最後の確認は田中さんですね。",
         reading: "さいごのかくにんはたなかさんですね。",
-        vietnamese: "Tanaka duyệt cuối nhỉ?"
+        vietnamese: "Duyệt cuối vẫn là Tanaka nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -556,7 +556,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、判断が必要な部分は田中さんに残します。",
         reading: "はい、はんだんがひつようなぶぶんはたなかさんにのこします。",
-        vietnamese: "Vâng, giữ phần xét."
+        vietnamese: "Vâng, phần cần phán đoán để Tanaka."
       }
     ],
     vocabulary: {
@@ -601,19 +601,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "偏りを直す話では、反対の「分散する」と組にして使う。「集中しています」で現状を、「分散させます」で対策を述べると、前後の変化が一目で分かる。ただ人数で割ればよいわけではないので、「判断は残し、定型の作業を分散させる」のように、何を動かすのかを名詞で限る。例：品番の入力まで設計の担当に集中しています。",
         contrastJa:
-          "入力作業の分担では確認作業が主任に集中しています。（配分の偏り）／入力作業の分担では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "入力まで一人に集中しています。（今の状態）／入力を二人に分散させます。（これからの対策）",
+        contrastVi: "hiện trạng / biện pháp",
+        pitfallVi: "Trái nghĩa là 分散"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "後に回すものがあることを隠さず言うには、「そのため〜は後になります」と続ける。「設計の確認を優先せざるを得ません。図面の整理は佐藤さんが引き受けます」とすれば、後回しではなく、別の人が進めると分かる。優先という言葉を聞いた人は、自分の仕事がどうなるのかを一番気にしている。例：確認の時間を確保するため、田中さんには判断が必要な仕事を優先してもらわざるを得ません。",
         contrastJa:
-          "入力作業の分担では検査を優先せざるを得ません。（別の順序では間に合わない）／入力作業の分担では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "確認を優先せざるを得ません。入力は佐藤さんが進めます。（ほかの仕事も動く）／確認を優先し、入力は中止します。（ほかの仕事は止まる）",
+        contrastVi: "vẫn chạy / dừng hẳn",
+        pitfallVi: "Nói rõ phần còn lại ai làm"
       }
     },
     productionTasks: [
@@ -642,7 +642,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "工場の案件を先にすると、ほかは間に合いますか。",
         reading: "こうじょうのあんけんをさきにすると、ほかはまにあいますか。",
-        vietnamese: "Ưu tiên xưởng có kịp hết?"
+        vietnamese: "Làm vụ của xưởng trước, vụ kia kịp chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -650,7 +650,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "残る二案件は範囲か納期の調整が必要です。",
         reading: "のこるにあんけんははんいかのうきのちょうせいがひつようです。",
-        vietnamese: "Hai việc cần chỉnh."
+        vietnamese: "Hai vụ kia phải chỉnh phạm vi hoặc hạn."
       },
       {
         speakerJa: "部門長",
@@ -658,7 +658,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どちらも延期するのですか。",
         reading: "どちらもえんきするのですか。",
-        vietnamese: "Hoãn cả hai?"
+        vietnamese: "Hoãn cả hai à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -666,7 +666,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一件は図面だけを先に納めれば間に合います。",
         reading: "いっけんはずめんだけをさきにおさめればまにあいます。",
-        vietnamese: "Một việc giao bản vẽ trước."
+        vietnamese: "Một vụ giao trước bản vẽ là kịp."
       },
       {
         speakerJa: "部門長",
@@ -674,7 +674,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "説明書は後でいいのですね。",
         reading: "せつめいしょはあとでいいのですね。",
-        vietnamese: "Hướng dẫn để sau?"
+        vietnamese: "Hướng dẫn để sau được nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -682,7 +682,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "お客様の同意が条件です。",
         reading: "おきゃくさまのどういがじょうけんです。",
-        vietnamese: "Cần khách đồng ý."
+        vietnamese: "Với điều kiện khách đồng ý."
       },
       {
         speakerJa: "部門長",
@@ -690,7 +690,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "もう一件のほうはどうですか。",
         reading: "もういっけんのほうはどうですか。",
-        vietnamese: "Việc còn lại?"
+        vietnamese: "Còn vụ kia?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -698,7 +698,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "月曜日まで待っていただけるか相談します。",
         reading: "げつようびまでまっていただけるかそうだんします。",
-        vietnamese: "Xin đến thứ hai."
+        vietnamese: "Tôi hỏi khách chờ tới thứ hai được không."
       },
       {
         speakerJa: "部門長",
@@ -706,7 +706,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "返事が来るまでは予定を変えないでください。",
         reading: "へんじがくるまではよていをかえないでください。",
-        vietnamese: "Chờ trả lời rồi đổi."
+        vietnamese: "Chưa có trả lời thì đừng đổi lịch."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -714,7 +714,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "合意を得た分から計画を更新いたします。",
         reading: "ごういをえたぶんからけいかくをこうしんいたします。",
-        vietnamese: "Chốt đâu cập nhật đó."
+        vietnamese: "Vụ nào thống nhất thì cập nhật vụ đó."
       }
     ],
     vocabulary: {
@@ -759,19 +759,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "「偏っています」もよく似ているが、バランスが悪いという評価がはっきり入る。「集中しています」は集まっている事実を述べるだけなので、よい悪いは文脈で決まる。お客様に納期の相談をするときは、社内の偏りを細かく話す必要はない。「作業が重なっております」くらいにとどめ、いつなら納められるかを伝える。例：金曜日に二件の納品が集中しています。",
         contrastJa:
-          "納品範囲の変更では確認作業が主任に集中しています。（配分の偏り）／納品範囲の変更では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "納品が金曜日に集中しています。（事実を述べる）／仕事の配分が偏っています。（よくないと評価する）",
+        contrastVi: "nêu sự thật / đánh giá xấu",
+        pitfallVi: "Với khách đừng kể việc nội bộ"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "「範囲より納期を優先せざるを得ません」のように「より」を使うと、何と比べて選んだのかが明確になる。範囲か納期かという選択では、比べる相手を言わないと、どちらを譲るのかが伝わらない。お客様に示すときは「優先せざるを得ない」と結論を押し付けず、「図面だけ先にお納めする形ではいかがでしょうか」と案に変えて伝える。例：一件は、説明書より図面を優先せざるを得ません。",
         contrastJa:
-          "納品範囲の変更では検査を優先せざるを得ません。（別の順序では間に合わない）／納品範囲の変更では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "説明書より図面を優先せざるを得ません。（社内の判断）／図面を先にお納めしてもよろしいですか。（お客様への相談）",
+        contrastVi: "nội bộ / hỏi khách",
+        pitfallVi: "より nêu thứ bị nhường"
       }
     },
     productionTasks: [
@@ -801,7 +801,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "佐藤さんが今日は休みだそうです。",
         reading: "さとうさんがきょうはやすみだそうです。",
-        vietnamese: "Sato nghỉ hôm nay."
+        vietnamese: "Nghe nói Sato hôm nay nghỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -809,7 +809,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "このままでは入力まで田中さんに集中してしまいます。",
         reading: "このままではにゅうりょくまでたなかさんにしゅうちゅうしてしまいます。",
-        vietnamese: "Tanaka lại phải nhập."
+        vietnamese: "Thế này thì nhập liệu cũng dồn cho Tanaka."
       },
       {
         speakerJa: "部門長",
@@ -817,7 +817,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三件の納期は変わっていませんね。",
         reading: "さんけんののうきはかわっていませんね。",
-        vietnamese: "Ba hạn vẫn thế?"
+        vietnamese: "Hạn ba vụ không đổi chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -825,7 +825,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、工場の加工を止めないことが最優先です。",
         reading: "はい、こうじょうのかこうをとめないことがさいゆうせんです。",
-        vietnamese: "Ưu tiên giữ gia công."
+        vietnamese: "Vâng, trước hết không để xưởng ngừng gia công."
       },
       {
         speakerJa: "部門長",
@@ -833,7 +833,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "入力は私の部門で引き受けましょうか。",
         reading: "にゅうりょくはわたしのぶもんでひきうけましょうか。",
-        vietnamese: "Bên tôi nhập nhé?"
+        vietnamese: "Phần nhập để bên tôi nhận nhé?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -841,7 +841,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "助かります。見本をすぐにお届けします。",
         reading: "たすかります。みほんをすぐにおとどけします。",
-        vietnamese: "Cảm ơn, tôi gửi mẫu."
+        vietnamese: "Tốt quá. Tôi gửi mẫu ngay."
       },
       {
         speakerJa: "部門長",
@@ -849,7 +849,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それで金曜日の案件も終わりますか。",
         reading: "それできんようびのあんけんもおわりますか。",
-        vietnamese: "Thế kịp thứ sáu?"
+        vietnamese: "Vậy vụ thứ sáu cũng xong chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -858,7 +858,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         japanese: "一件は説明書を後に回せますが、もう一件は延期の交渉が必要です。",
         reading:
           "いっけんはせつめいしょをあとにまわせますが、もういっけんはえんきのこうしょうがひつようです。",
-        vietnamese: "Một tách, một xin hoãn."
+        vietnamese: "Một vụ dời được phần hướng dẫn, vụ kia phải xin hoãn."
       },
       {
         speakerJa: "部門長",
@@ -866,7 +866,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "交渉の結果はいつわかりますか。",
         reading: "こうしょうのけっかはいつわかりますか。",
-        vietnamese: "Khi nào rõ?"
+        vietnamese: "Khi nào biết kết quả?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -874,7 +874,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "午後の電話の後で状況をお伝えします。",
         reading: "ごごのでんわのあとでじょうきょうをおつたえします。",
-        vietnamese: "Sau cuộc gọi chiều."
+        vietnamese: "Sau cuộc gọi chiều tôi báo."
       }
     ],
     vocabulary: {
@@ -919,19 +919,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "「てしまう」を付けた「集中してしまいます」は、望まない結果になりそうだという心配を表す。「このままでは」と一緒に使うと、今なら防げるという呼びかけになり、助けを申し出てもらいやすい。すでに起きた事実を冷静に報告するときは「集中しています」のままにして、感情を加えない。例：佐藤さんが休むと、入力も確認も田中さんに集中してしまいます。",
         contrastJa:
-          "欠勤時の対応では確認作業が主任に集中しています。（配分の偏り）／欠勤時の対応では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "このままでは一人に集中してしまいます。（まだ防げる心配）／今、一人に集中しています。（起きている事実）",
+        contrastVi: "lo ngại / sự thật",
+        pitfallVi: "てしまう thêm ý tiếc, lo"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "事情が変わって新しくそうなったときは「優先せざるを得なくなりました」と言う。朝の計画と違う順番になった理由を説明するのに役立つ。「なりました」があることで、最初の計画が間違っていたのではなく、状況が動いたのだと伝わる。変わった事情、変わった順番、影響を受ける人の順に話す。例：佐藤さんの欠席で、工場の案件を優先せざるを得なくなりました。",
         contrastJa:
-          "欠勤時の対応では検査を優先せざるを得ません。（別の順序では間に合わない）／欠勤時の対応では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "工場の案件を優先せざるを得なくなりました。（事情が変わった）／工場の案件を優先せざるを得ません。（初めからの条件）",
+        contrastVi: "mới phát sinh / vốn vậy",
+        pitfallVi: "なくなりました là thay đổi"
       }
     },
     productionTasks: [
@@ -961,7 +961,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "来月も同じ問題が起きませんか。",
         reading: "らいげつもおなじもんだいがおきませんか。",
-        vietnamese: "Tháng sau có lặp lại?"
+        vietnamese: "Tháng tới có lặp lại không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -969,7 +969,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三案件の予定を一つにまとめ、重なる作業を先に確認します。",
         reading: "さんあんけんのよていをひとつにまとめ、かさなるさぎょうをさきにかくにんします。",
-        vietnamese: "Gộp lịch tìm chỗ trùng."
+        vietnamese: "Gộp lịch ba vụ, rà trước việc trùng."
       },
       {
         speakerJa: "部門長",
@@ -977,7 +977,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "田中さんの負担はどう減らしますか。",
         reading: "たなかさんのふたんはどうへらしますか。",
-        vietnamese: "Giảm tải Tanaka thế nào?"
+        vietnamese: "Giảm tải cho Tanaka thế nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -986,7 +986,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         japanese: "定型の入力は佐藤さんに任せ、設計の確認に時間を確保します。",
         reading:
           "ていけいのにゅうりょくはさとうさんにまかせ、せっけいのかくにんにじかんをかくほします。",
-        vietnamese: "Sato nhập, Tanaka duyệt."
+        vietnamese: "Nhập liệu giao Sato, giữ giờ cho Tanaka duyệt thiết kế."
       },
       {
         speakerJa: "部門長",
@@ -994,7 +994,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それでも納期が重なったらどうしますか。",
         reading: "それでものうきがかさなったらどうしますか。",
-        vietnamese: "Vẫn trùng thì sao?"
+        vietnamese: "Hạn vẫn trùng thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1002,7 +1002,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "次の工程が止まる案件を先に進めます。",
         reading: "つぎのこうていがとまるあんけんをさきにすすめます。",
-        vietnamese: "Ưu tiên việc gây tắc."
+        vietnamese: "Làm trước vụ khiến khâu sau dừng."
       },
       {
         speakerJa: "部門長",
@@ -1010,7 +1010,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "残りを後に回すだけですか。",
         reading: "のこりをあとにまわすだけですか。",
-        vietnamese: "Còn lại cứ dời?"
+        vietnamese: "Phần còn lại chỉ dời thôi à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1018,7 +1018,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "いいえ、納品する範囲を分ける案もお客様にお示しします。",
         reading: "いいえ、のうひんするはんいをわけるあんもおきゃくさまにおしめしします。",
-        vietnamese: "Đề xuất tách giao."
+        vietnamese: "Không, cũng đề xuất khách chia phạm vi giao."
       },
       {
         speakerJa: "部門長",
@@ -1026,7 +1026,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "いつの段階で私に報告しますか。",
         reading: "いつのだんかいでわたしにほうこくしますか。",
-        vietnamese: "Khi nào báo tôi?"
+        vietnamese: "Khi nào thì báo tôi?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1034,7 +1034,7 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一人に作業が集中するとわかった時点でご相談いたします。",
         reading: "ひとりにさぎょうがしゅうちゅうするとわかったじてんでごそうだんいたします。",
-        vietnamese: "Ngay khi thấy dồn việc."
+        vietnamese: "Ngay khi biết việc dồn vào một người."
       }
     ],
     vocabulary: {
@@ -1079,19 +1079,19 @@ export const J2_W08: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～に集中しています": {
         structureJa:
-          "負担や仕事を表す名詞＋が＋人、部署、時期を表す名詞＋に集中しています。複数の仕事が一か所に集まった結果、現在もその状態が続いていることを述べる。主語を仕事にすると、担当者の能力を責めずに配分の問題を取り上げられる。「設計者が作業に集中しています」では人が主語になり、注意を向けているという別の意味になる。会議では集中の程度や、そこが遅れると何が止まるかを具体的に補う。",
+          "変化の途中を言うときは「集中しつつあります」を使う。まだ問題になっていない段階で気づいたことを示せるので、予防の相談に向く。「集中しています」と言う時点では、すでに誰かが困っている。来月の予定表を見て「第二週に集中しつつあります」と早めに報告できれば、納期を動かさずに済むことも多い。例：来月も、設計の確認が第二週に集中しています。早めに分担を相談させてください。",
         contrastJa:
-          "翌月の計画では確認作業が主任に集中しています。（配分の偏り）／翌月の計画では主任が確認作業に集中しています。（注意を向けている）",
-        contrastVi: "dồn việc hay tập trung",
-        pitfallVi: "Đảo が và に sẽ đổi nghĩa"
+          "作業が一人に集中しつつあります。（今なら防げる）／作業が一人に集中しています。（すでに起きている）",
+        contrastVi: "đang dần / đã xảy ra",
+        pitfallVi: "つつある là đang tiến tới"
       },
       "～を優先せざるを得ません": {
         structureJa:
-          "優先する対象＋を優先せざるを得ません。「優先する」の「する」を「せざるを得ない」に変えて丁寧に述べる。すべてを同時に進めたいが、限られた人数や動かせない日程のために一つを先にする必要があることを示す。どの制約が判断を左右したかを先に説明し、後回しになる仕事への対応を続けると、単に自分の好みで順番を決めたという印象を避けられる。",
+          "同じ問題を繰り返さないためには、その場の判断を基準に変えておく。「せざるを得ません」は一回ごとの事情を述べる言葉なので、決まりを作るときは「優先することとします」と書く。毎月のように「せざるを得ない」と報告しているなら、計画そのものに無理があるという合図である。例：予定が重なった場合は、次の工程が止まる案件を優先せざるを得ません。",
         contrastJa:
-          "翌月の計画では検査を優先せざるを得ません。（別の順序では間に合わない）／翌月の計画では検査を優先したいです。（話し手の希望）",
-        contrastVi: "bắt buộc hay mong muốn",
-        pitfallVi: "する đổi thành せざる"
+          "今回は工場の案件を優先せざるを得ません。（一回の事情）／今後は、工程が止まる案件を優先することとします。（決まりにする）",
+        contrastVi: "lần này / quy tắc",
+        pitfallVi: "Đặt quy tắc: こととします"
       }
     },
     productionTasks: [

@@ -13,7 +13,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "納品の遅れはこれで二度目ですよ。",
         reading: "のうひんのおくれはこれでにどめですよ。",
-        vietnamese: "Chậm lần hai rồi."
+        vietnamese: "Đây là lần trễ thứ hai rồi đấy."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -21,7 +21,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "度重なる遅延を重く受け止めております。誠に申し訳ございません。",
         reading: "たびかさなるちえんをおもくうけとめております。まことにもうしわけございません。",
-        vietnamese: "Chúng tôi rất tiếc."
+        vietnamese: "Chúng tôi thấy rõ việc trễ nhiều lần là nghiêm trọng. Xin lỗi."
       },
       {
         speakerJa: "取引先の責任者",
@@ -29,7 +29,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "前回も同じ説明を聞きました。",
         reading: "ぜんかいもおなじせつめいをききました。",
-        vietnamese: "Lần trước cũng vậy."
+        vietnamese: "Lần trước cũng nghe vậy."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -37,7 +37,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "お約束を守れず、御社の作業を再び止めてしまいました。",
         reading: "おやくそくをまもれず、おんしゃのさぎょうをふたたびとめてしまいました。",
-        vietnamese: "Lại làm gián đoạn."
+        vietnamese: "Thất hứa, lại làm quý công ty dừng việc."
       },
       {
         speakerJa: "取引先の責任者",
@@ -45,7 +45,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "取引を続けるか考え直しています。",
         reading: "とりひきをつづけるかかんがえなおしています。",
-        vietnamese: "Đang xét ngừng mua."
+        vietnamese: "Tôi đang xét lại việc mua tiếp."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -53,7 +53,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "ご判断の前に、まず本日の対応をご説明してもよろしいでしょうか。",
         reading: "ごはんだんのまえに、まずほんじつのたいおうをごせつめいしてもよろしいでしょうか。",
-        vietnamese: "Xin trình bày xử lý."
+        vietnamese: "Trước đó, cho tôi trình bày cách xử lý hôm nay nhé?"
       },
       {
         speakerJa: "取引先の責任者",
@@ -61,7 +61,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今日の作業に間に合うのですか。",
         reading: "きょうのさぎょうにまにあうのですか。",
-        vietnamese: "Kịp hôm nay chứ?"
+        vietnamese: "Kịp việc hôm nay không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -69,7 +69,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "倉庫にある代わりの部品を確認しております。",
         reading: "そうこにあるかわりのぶひんをかくにんしております。",
-        vietnamese: "Đang rà kho."
+        vietnamese: "Đang kiểm linh kiện thay ở kho."
       },
       {
         speakerJa: "取引先の責任者",
@@ -77,7 +77,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "確認だけでは予定が立ちません。",
         reading: "かくにんだけではよていがたちません。",
-        vietnamese: "Cần thời gian cụ thể."
+        vietnamese: "Chỉ kiểm thì không xếp lịch được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -85,7 +85,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一時間以内に、数量と到着の見込みをお伝えします。",
         reading: "いちじかんいないに、すうりょうととうちゃくのみこみをおつたえします。",
-        vietnamese: "Báo trong một giờ."
+        vietnamese: "Trong một giờ sẽ báo số lượng, giờ tới."
       }
     ],
     vocabulary: {
@@ -129,19 +129,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "出来事や指摘を表す名詞に付け、事の重大さを自分たちが分かっていることを改まって述べる。「度重なる遅延を」のように、何についてなのかを具体的な名詞で示すことが大切で、「今回の件を」だけでは、相手は本当に分かっているのかと疑ってしまう。言葉だけで終わると形式的に響くため、すぐ後に今日できる対応を続ける。例：二度も作業を止めてしまったことの重大さを、重く受け止めております。",
         contrastJa:
-          "納品の遅れの際のご指摘を重く受け止めております。（重大性を認識）／納品の遅れの際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "度重なる遅延を重く受け止めております。（重大さを認める）／遅延の件、承知しました。（聞いたことを伝えるだけ）",
+        contrastVi: "nhận lỗi nặng / biết tin",
+        pitfallVi: "Nêu rõ việc gì trước を"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "動詞の使役形のテ形に「いただきたい」を付け、相手の許しを得て自分がすることを控えめに申し出る。「説明する」なら「説明させていただきたい」となる。お詫びの場では、相手がまだ話を聞く気になっていないことがあるので、「ご説明させていただきたいのですが、よろしいでしょうか」と許可を求める形にして、一度待つ。例：ご判断の前に、本日の対応をご説明させていただきたいと存じます。",
         contrastJa:
-          "納品の遅れについて直接ご説明させていただきたいと存じます。（機会をお願いする）／納品の遅れについて本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "対応をご説明させていただきたいです。（許しを求める）／対応をご説明ください。（相手に求める）",
+        contrastVi: "xin phép làm / nhờ họ",
+        pitfallVi: "Người làm là mình"
       }
     },
     productionTasks: [
@@ -175,7 +175,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "部品がないと明日の朝も作業が止まります。",
         reading: "ぶひんがないとあしたのあさもさぎょうがとまります。",
-        vietnamese: "Mai vẫn phải dừng."
+        vietnamese: "Thiếu linh kiện, sáng mai cũng dừng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -183,7 +183,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "まず代替品を本日中に手配いたします。",
         reading: "まずだいたいひんをほんじつじゅうにてはいいたします。",
-        vietnamese: "Hôm nay lo hàng thay."
+        vietnamese: "Hôm nay tôi lo hàng thay trước."
       },
       {
         speakerJa: "取引先の責任者",
@@ -191,7 +191,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "同じ機械で使えるものですか。",
         reading: "おなじきかいでつかえるものですか。",
-        vietnamese: "Dùng cùng máy được?"
+        vietnamese: "Dùng được cho máy đó chứ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -199,7 +199,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、寸法と性能が同じであることを確認しました。",
         reading: "はい、すんぽうとせいのうがおなじであることをかくにんしました。",
-        vietnamese: "Cùng cỡ và tính năng."
+        vietnamese: "Vâng, đã xác nhận cùng cỡ, cùng tính năng."
       },
       {
         speakerJa: "取引先の責任者",
@@ -207,7 +207,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今日のうちに届くという意味ですか。",
         reading: "きょうのうちにとどくといういみですか。",
-        vietnamese: "Hôm nay nhận?"
+        vietnamese: "Hôm nay tới luôn à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -215,7 +215,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "本日中に発送し、明日の朝にお届けする予定です。",
         reading: "ほんじつじゅうにはっそうし、あしたのあさにおとどけするよていです。",
-        vietnamese: "Nay gửi, mai tới."
+        vietnamese: "Hôm nay gửi, dự kiến sáng mai tới."
       },
       {
         speakerJa: "取引先の責任者",
@@ -223,7 +223,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "朝の何時になるかが大切です。",
         reading: "あさのなんじになるかがたいせつです。",
-        vietnamese: "Mấy giờ mới quan trọng."
+        vietnamese: "Quan trọng là mấy giờ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -231,7 +231,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "運送会社に到着の時刻を確認して折り返します。",
         reading: "うんそうがいしゃにとうちゃくのじこくをかくにんしておりかえします。",
-        vietnamese: "Hỏi hãng rồi gọi lại."
+        vietnamese: "Tôi hỏi hãng vận chuyển giờ tới rồi gọi lại."
       },
       {
         speakerJa: "取引先の責任者",
@@ -239,7 +239,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "受け取りは工場の入口でお願いします。",
         reading: "うけとりはこうじょうのいりぐちでおねがいします。",
-        vietnamese: "Nhận ở cổng xưởng."
+        vietnamese: "Nhận ở cổng nhà máy nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -247,7 +247,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "工場の入口ですね。担当の方のお名前も伺えますか。",
         reading: "こうじょうのいりぐちですね。たんとうのかたのおなまえもうかがえますか。",
-        vietnamese: "Xin tên người nhận."
+        vietnamese: "Cổng nhà máy ạ. Xin cả tên người nhận nhé?"
       }
     ],
     vocabulary: {
@@ -291,19 +291,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "「深刻に受け止める」は、問題そのものの危険の大きさに目を向けた言い方で、社内の会議でもよく使う。「重く受け止める」は、責任を負う立場の人が、相手に対して述べることが多い。お客様の作業が止まっているときは、この言葉を長く続けるより、代わりの部品の話に早く移るほうが、受け止めた証拠になる。例：明日の作業にも影響が及ぶことを、重く受け止めております。",
         contrastJa:
-          "代替品の発送の際のご指摘を重く受け止めております。（重大性を認識）／代替品の発送の際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "ご迷惑をおかけしたことを重く受け止めております。（お客様に述べる）／在庫の不足を深刻に受け止めています。（社内で問題を見る）",
+        contrastVi: "với khách / nội bộ",
+        pitfallVi: "Nói xong nêu cách xử lý"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "自社の責任で当然行うことは「手配いたします」と言い切る。「代替品を手配させていただきたい」と言うと、許可がなければ動かないように聞こえ、急いでいる相手をいらだたせる。許可が必要なのは、相手の場所に入る、相手の時間を使うといった場合である。受け取りの場所を相談するときには、この形が自然に使える。例：明日の朝、工場の入口まで届けさせていただきたいのですが、ご都合はいかがですか。",
         contrastJa:
-          "代替品の発送について直接ご説明させていただきたいと存じます。（機会をお願いする）／代替品の発送について本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "代替品を本日中に手配いたします。（自社の責任）／工場の中まで運ばせていただきたいです。（相手の許可が必要）",
+        contrastVi: "việc mình / xin phép",
+        pitfallVi: "Việc phải làm: いたします"
       }
     },
     productionTasks: [
@@ -336,7 +336,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "作業を止めた分の費用はどうなりますか。",
         reading: "さぎょうをとめたぶんのひようはどうなりますか。",
-        vietnamese: "Chi phí ngừng việc?"
+        vietnamese: "Chi phí ngừng việc tính sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -344,7 +344,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "損失内容を確認のうえ、補償案をご提示します。",
         reading: "そんしつないようをかくにんのうえ、ほしょうあんをごていじします。",
-        vietnamese: "Rà rồi đề xuất."
+        vietnamese: "Rà thiệt hại xong, tôi đưa phương án bồi thường."
       },
       {
         speakerJa: "取引先の責任者",
@@ -352,7 +352,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "全額を負担していただけるのですね。",
         reading: "ぜんがくをふたんしていただけるのですね。",
-        vietnamese: "Trả hết đúng không?"
+        vietnamese: "Anh chịu toàn bộ nhỉ?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -360,7 +360,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "金額については社内の承認が必要です。",
         reading: "きんがくについてはしゃないのしょうにんがひつようです。",
-        vietnamese: "Số tiền cần duyệt."
+        vietnamese: "Số tiền cần nội bộ duyệt ạ."
       },
       {
         speakerJa: "取引先の責任者",
@@ -368,7 +368,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どんな資料を用意すればいいですか。",
         reading: "どんなしりょうをよういすればいいですか。",
-        vietnamese: "Cần giấy tờ gì?"
+        vietnamese: "Cần tài liệu gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -376,7 +376,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "停止した時間と追加の費用がわかる記録をお願いできますか。",
         reading: "ていししたじかんとついかのひようがわかるきろくをおねがいできますか。",
-        vietnamese: "Xin giờ dừng và phí."
+        vietnamese: "Xin bản ghi giờ dừng và phí phát sinh."
       },
       {
         speakerJa: "取引先の責任者",
@@ -384,7 +384,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "追加の運賃も出ています。",
         reading: "ついかのうんちんもでています。",
-        vietnamese: "Còn phí vận chuyển."
+        vietnamese: "Có cả cước vận chuyển thêm."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -392,7 +392,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "そちらも内訳に含めていただけますと幸いです。",
         reading: "そちらもうちわけにふくめていただけますとさいわいです。",
-        vietnamese: "Xin liệt kê cả."
+        vietnamese: "Xin ghi cả vào bảng kê ạ."
       },
       {
         speakerJa: "取引先の責任者",
@@ -400,7 +400,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "今日の夕方にまとめて送ります。",
         reading: "きょうのゆうがたにまとめておくります。",
-        vietnamese: "Chiều gửi."
+        vietnamese: "Chiều tối nay tôi gom gửi."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -408,7 +408,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "受け取りましたら、案をご提示できる日をお知らせします。",
         reading: "うけとりましたら、あんをごていじできるひをおしらせします。",
-        vietnamese: "Nhận rồi hẹn ngày."
+        vietnamese: "Nhận được, tôi báo ngày đưa phương án."
       }
     ],
     vocabulary: {
@@ -452,19 +452,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "「真摯に受け止める」は、批判や意見を素直に聞く姿勢を表し、「ご意見」「ご指摘」と一緒に使う。「重く受け止める」は、起きたことの重大さに重点がある。損失の話では、「重く受け止めております」と言っても、全額を負担すると約束したことにはならない。お詫びと補償の約束を分けて話せる言葉でもある。例：作業の停止で損失が出たことを、重く受け止めております。",
         contrastJa:
-          "費用の確認の際のご指摘を重く受け止めております。（重大性を認識）／費用の確認の際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "損失が出たことを重く受け止めております。（出来事の重大さ）／ご指摘を真摯に受け止めます。（意見を聞く姿勢）",
+        contrastVi: "mức nặng / lắng nghe",
+        pitfallVi: "Chưa phải hứa bồi thường"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "相手に何かをしてもらうときは「させて」を取って「していただきたい」とする。「記録を送らせていただきたい」では、送るのは自分になってしまう。損失の資料をお願いする場面は、相手がすることなので「お送りいただけますか」が正しい。だれが動くのかを、動詞の形で確かめる習慣を付けたい。例：明細を拝見したうえで、補償の案を提示させていただきたいと存じます。",
         contrastJa:
-          "費用の確認について直接ご説明させていただきたいと存じます。（機会をお願いする）／費用の確認について本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "補償の案を提示させていただきたいです。（自分が提示する）／明細を送っていただきたいです。（相手が送る）",
+        contrastVi: "mình làm / khách làm",
+        pitfallVi: "させて: mình làm"
       }
     },
     productionTasks: [
@@ -498,7 +498,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "担当者だけの説明では納得できません。",
         reading: "たんとうしゃだけのせつめいではなっとくできません。",
-        vietnamese: "Cần cấp trên giải thích."
+        vietnamese: "Chỉ người phụ trách nói thì không thuyết phục."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -506,7 +506,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "原因と再発防止策は責任者から説明いたします。",
         reading: "げんいんとさいはつぼうしさくはせきにんしゃからせつめいいたします。",
-        vietnamese: "Phụ trách sẽ giải trình."
+        vietnamese: "Quản lý sẽ trình bày nguyên nhân và cách phòng."
       },
       {
         speakerJa: "取引先の責任者",
@@ -514,7 +514,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "責任者とはどなたですか。",
         reading: "せきにんしゃとはどなたですか。",
-        vietnamese: "Ai vậy?"
+        vietnamese: "Quản lý là ai?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -522,7 +522,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "出荷を管理する部長が直接、伺います。",
         reading: "しゅっかをかんりするぶちょうがちょくせつ、うかがいます。",
-        vietnamese: "Trưởng bộ phận xuất hàng."
+        vietnamese: "Trưởng bộ phận xuất hàng tới trực tiếp."
       },
       {
         speakerJa: "取引先の責任者",
@@ -530,7 +530,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "前回の対策がなぜ効かなかったのかも聞きたいです。",
         reading: "ぜんかいのたいさくがなぜきかなかったのかもききたいです。",
-        vietnamese: "Sao cách cũ thất bại?"
+        vietnamese: "Tôi muốn biết sao cách trước vô hiệu."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -538,7 +538,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "前回と今回の記録を比較してお持ちします。",
         reading: "ぜんかいとこんかいのきろくをひかくしておもちします。",
-        vietnamese: "Sẽ mang bản so sánh."
+        vietnamese: "Tôi mang bản so sánh hai lần."
       },
       {
         speakerJa: "取引先の責任者",
@@ -546,7 +546,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "日程はいつになりますか。",
         reading: "にっていはいつになりますか。",
-        vietnamese: "Khi nào?"
+        vietnamese: "Khi nào tới?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -554,7 +554,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "明日の午後にお時間をいただけないでしょうか。",
         reading: "あしたのごごにおじかんをいただけないでしょうか。",
-        vietnamese: "Chiều mai được chứ?"
+        vietnamese: "Chiều mai xin chút thời gian được không ạ?"
       },
       {
         speakerJa: "取引先の責任者",
@@ -562,7 +562,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "三時なら工場長も出られます。",
         reading: "さんじならこうじょうちょうもでられます。",
-        vietnamese: "Ba giờ có giám đốc."
+        vietnamese: "Ba giờ thì giám đốc xưởng cũng dự được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -570,7 +570,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、明日の三時に部長と二人でお伺いします。",
         reading: "では、あしたのさんじにぶちょうとふたりでおうかがいします。",
-        vietnamese: "Ba giờ hai người tới."
+        vietnamese: "Vậy ba giờ mai tôi tới cùng trưởng bộ phận."
       }
     ],
     vocabulary: {
@@ -614,19 +614,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "「受け入れる」は要求や条件を認めることで、「受け止める」とは意味が違う。「ご要望を重く受け止めております」は、大切に考えているという意味で、要望どおりにするとは言っていない。相手が返事を求めているときは、この言葉で終わらせず、いつ、だれが、何を答えるのかまで伝える。例：前回の対策が効かなかったというご指摘を、重く受け止めております。",
         contrastJa:
-          "訪問の調整の際のご指摘を重く受け止めております。（重大性を認識）／訪問の調整の際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "ご要望を重く受け止めております。（真剣に考える）／ご要望を受け入れます。（そのとおりにする）",
+        contrastVi: "xem trọng / chấp nhận",
+        pitfallVi: "Khác với 受け入れる"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "「行く」の謙譲語「伺う」と組み合わせると「伺わせていただきたい」となる。丁寧さを重ねすぎだと感じる人もいるので、「お伺いしてもよろしいでしょうか」と質問にする方法も知っておくとよい。訪問では、日時、人数、話す内容を先に伝え、相手が準備できるようにする。例：部長と二人で、明日の三時に伺わせていただきたいと存じます。",
         contrastJa:
-          "訪問の調整について直接ご説明させていただきたいと存じます。（機会をお願いする）／訪問の調整について本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "明日、伺わせていただきたいと存じます。（希望を述べる）／明日、お伺いしてもよろしいでしょうか。（都合を尋ねる）",
+        contrastVi: "ý muốn / hỏi lịch",
+        pitfallVi: "Nói rõ giờ, số người"
       }
     },
     productionTasks: [
@@ -660,7 +660,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "対策を続けているか、こちらではわかりません。",
         reading: "たいさくをつづけているか、こちらではわかりません。",
-        vietnamese: "Sao biết còn thực hiện?"
+        vietnamese: "Bên tôi không biết biện pháp còn duy trì không."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -668,7 +668,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "改善状況を週次でご報告させていただきたいと存じます。",
         reading: "かいぜんじょうきょうをしゅうじでごほうこくさせていただきたいとぞんじます。",
-        vietnamese: "Xin báo hằng tuần."
+        vietnamese: "Tôi xin báo cáo tiến triển hằng tuần."
       },
       {
         speakerJa: "取引先の責任者",
@@ -676,7 +676,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "毎回、何を知らせてくれますか。",
         reading: "まいかい、なにをしらせてくれますか。",
-        vietnamese: "Báo gì?"
+        vietnamese: "Mỗi lần báo gì?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -684,7 +684,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "出荷の予定と実績、遅れの有無を一覧にします。",
         reading: "しゅっかのよていとじっせき、おくれのうむをいちらんにします。",
-        vietnamese: "Lịch và thực tế."
+        vietnamese: "Kế hoạch, thực tế xuất hàng, có trễ không."
       },
       {
         speakerJa: "取引先の責任者",
@@ -692,7 +692,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "遅れが出ても一週間も待つのですか。",
         reading: "おくれがでてもいっしゅうかんもまつのですか。",
-        vietnamese: "Chậm cũng chờ tuần?"
+        vietnamese: "Trễ cũng phải chờ cả tuần à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -700,7 +700,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "遅れる可能性が出た時点で別にお電話します。",
         reading: "おくれるかのうせいがでたじてんでべつにおでんわします。",
-        vietnamese: "Có nguy cơ gọi ngay."
+        vietnamese: "Có nguy cơ trễ là tôi gọi riêng."
       },
       {
         speakerJa: "取引先の責任者",
@@ -708,7 +708,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "定期の報告は金曜日がいいですね。",
         reading: "ていきのほうこくはきんようびがいいですね。",
-        vietnamese: "Định kỳ thứ sáu."
+        vietnamese: "Báo định kỳ thứ sáu nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -716,7 +716,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、毎週、金曜日の午前中にメールでお送りします。",
         reading: "では、まいしゅう、きんようびのごぜんちゅうにメールでおおくりします。",
-        vietnamese: "Gửi sáng thứ sáu."
+        vietnamese: "Vậy sáng thứ sáu hằng tuần tôi gửi thư."
       },
       {
         speakerJa: "取引先の責任者",
@@ -724,7 +724,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "まず一か月間は続けてください。",
         reading: "まずいっかげつかんはつづけてください。",
-        vietnamese: "Trước mắt một tháng."
+        vietnamese: "Trước mắt làm một tháng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -732,7 +732,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一か月後に報告の内容もご相談させてください。",
         reading: "いっかげつごにほうこくのないようもごそうだんさせてください。",
-        vietnamese: "Sau tháng bàn lại."
+        vietnamese: "Tháng sau xin bàn lại cả nội dung báo."
       }
     ],
     vocabulary: {
@@ -776,19 +776,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "「おります」は続いている状態を表すので、「あれからずっと忘れていない」という意味が出る。時間がたってからの報告でもう一度使うと、最初のお詫びがその場限りではなかったと伝わる。ただし、毎週の報告で毎回繰り返すと重みがなくなる。始めと区切りのときだけにし、普段は出荷の数字で示すのがよい。例：対策が見えないというご不安を、重く受け止めております。",
         contrastJa:
-          "定期報告の開始の際のご指摘を重く受け止めております。（重大性を認識）／定期報告の開始の際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "ご不安を重く受け止めております。（続いている姿勢）／ご不安を重く受け止め、毎週ご報告します。（行動につなげる）",
+        contrastVi: "thái độ / hành động",
+        pitfallVi: "Đừng lặp lại mỗi tuần"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "「たい」の後ろに「と存じます」を付けると、希望を直接ぶつけずに述べられ、最も改まった形になる。「たいです」は話し言葉として通じるが、正式な提案では幼く聞こえることがある。書面なら「ご報告させていただきたく存じます」と縮める形もある。長い敬語が続くときは、一つの文に一度だけ使う。例：一か月後に、報告の頻度をご相談させていただきたいと存じます。",
         contrastJa:
-          "定期報告の開始について直接ご説明させていただきたいと存じます。（機会をお願いする）／定期報告の開始について本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "週に一度、ご報告させていただきたいと存じます。（正式な提案）／週に一度、報告したいんですが。（親しい相手に）",
+        contrastVi: "trang trọng / thân mật",
+        pitfallVi: "Mỗi câu dùng một lần"
       }
     },
     productionTasks: [
@@ -821,7 +821,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "代わりの部品が届いても、損失は残ります。",
         reading: "かわりのぶひんがとどいても、そんしつはのこります。",
-        vietnamese: "Có hàng vẫn thiệt hại."
+        vietnamese: "Có linh kiện thay thì vẫn thiệt hại."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -829,7 +829,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "二度の遅れでご負担をおかけしたことを重く受け止めております。",
         reading: "にどのおくれでごふたんをおかけしたことをおもくうけとめております。",
-        vietnamese: "Rất tiếc đã gây tổn thất."
+        vietnamese: "Chúng tôi thấy rõ hai lần trễ đã gây gánh nặng."
       },
       {
         speakerJa: "取引先の責任者",
@@ -837,7 +837,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "まず明日の作業を確保してください。",
         reading: "まずあしたのさぎょうをかくほしてください。",
-        vietnamese: "Lo việc ngày mai trước."
+        vietnamese: "Lo việc ngày mai trước đã."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -845,7 +845,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "本日中に代替品を発送し、到着の予定をお知らせします。",
         reading: "ほんじつじゅうにだいたいひんをはっそうし、とうちゃくのよていをおしらせします。",
-        vietnamese: "Nay gửi và báo giờ."
+        vietnamese: "Hôm nay gửi hàng thay và báo giờ tới."
       },
       {
         speakerJa: "取引先の責任者",
@@ -853,7 +853,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "補償も今日のうちに決められませんか。",
         reading: "ほしょうもきょうのうちにきめられませんか。",
-        vietnamese: "Nay chốt bồi thường?"
+        vietnamese: "Hôm nay chốt cả bồi thường được không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -861,7 +861,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "明細を確認し、承認を得てから案をお示しします。",
         reading: "めいさいをかくにんし、しょうにんをえてからあんをおしめしします。",
-        vietnamese: "Rà, duyệt rồi đề xuất."
+        vietnamese: "Rà bảng kê, duyệt xong mới đưa phương án."
       },
       {
         speakerJa: "取引先の責任者",
@@ -869,7 +869,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その点は部長にも説明してほしいです。",
         reading: "そのてんはぶちょうにもせつめいしてほしいです。",
-        vietnamese: "Muốn gặp trưởng phòng."
+        vietnamese: "Điểm đó trưởng phòng cũng nên nói."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -877,7 +877,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "明日の訪問の際に、部長から原因と対策もご説明いたします。",
         reading: "あしたのほうもんのさいに、ぶちょうからげんいんとたいさくもごせつめいいたします。",
-        vietnamese: "Mai trình bày cả nguyên nhân."
+        vietnamese: "Mai tới, trưởng phòng nêu cả nguyên nhân, biện pháp."
       },
       {
         speakerJa: "取引先の責任者",
@@ -885,7 +885,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その後の連絡も忘れないでください。",
         reading: "そのあとのれんらくもわすれないでください。",
-        vietnamese: "Nhớ cập nhật tiếp."
+        vietnamese: "Sau đó nhớ giữ liên lạc."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -893,7 +893,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、毎週の報告を私が担当してもよろしいでしょうか。",
         reading: "はい、まいしゅうのほうこくをわたしがたんとうしてもよろしいでしょうか。",
-        vietnamese: "Tôi báo mỗi tuần nhé?"
+        vietnamese: "Vâng, tôi phụ trách báo hằng tuần được không ạ?"
       }
     ],
     vocabulary: {
@@ -937,19 +937,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "文を名詞にするときは「こと」を使い、「二度もご負担をおかけしたことを」とする。名詞だけの「ご負担を」よりも、だれが何をしたのかがはっきりし、責任を認める力が強い。「ご負担が生じたことを」と自然に起きたように書くと、他人事のように読まれるので、自分たちの行為として書く。例：前回のお約束を守れなかったことを、重く受け止めております。",
         contrastJa:
-          "緊急の手配の際のご指摘を重く受け止めております。（重大性を認識）／緊急の手配の際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "ご負担をおかけしたことを重く受け止めております。（自分の行為）／ご負担が生じたことは残念です。（他人事に聞こえる）",
+        contrastVi: "nhận lỗi / như người ngoài",
+        pitfallVi: "Mệnh đề thêm こと"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "相手に選んでもらいたいときは「担当させていただけますか」と質問の形にする。「させていただきたい」は希望を述べ、「させていただけますか」は返事を求める。相手がまだ怒っているときに希望ばかり並べると、自分の都合を優先していると思われるので、質問にして相手に決めてもらう。例：今後の窓口は、私に担当させていただきたいと存じます。",
         contrastJa:
-          "緊急の手配について直接ご説明させていただきたいと存じます。（機会をお願いする）／緊急の手配について本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "私が担当させていただきたいです。（希望を述べる）／私が担当させていただけますか。（返事を求める）",
+        contrastVi: "ý muốn / xin trả lời",
+        pitfallVi: "Khách giận thì nên hỏi"
       }
     },
     productionTasks: [
@@ -983,7 +983,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "来月の注文を続けるかは、今日の回答次第です。",
         reading: "らいげつのちゅうもんをつづけるかは、きょうのかいとうしだいです。",
-        vietnamese: "Đơn sau tùy hôm nay."
+        vietnamese: "Đơn tháng sau tùy câu trả lời hôm nay."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -992,7 +992,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         japanese: "度重なる遅れを深くお詫び申し上げます。代替品は今朝お受け取りいただけましたか。",
         reading:
           "たびかさなるおくれをふかくおわびもうしあげます。だいたいひんはけさおうけとりいただけましたか。",
-        vietnamese: "Xin lỗi. Đã nhận chưa?"
+        vietnamese: "Rất xin lỗi vì trễ nhiều lần. Sáng nay nhận hàng thay chưa ạ?"
       },
       {
         speakerJa: "取引先の責任者",
@@ -1000,7 +1000,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "届きましたが、追加の費用はどうなりましたか。",
         reading: "とどきましたが、ついかのひようはどうなりましたか。",
-        vietnamese: "Có, còn chi phí?"
+        vietnamese: "Rồi, còn phí phát sinh thì sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1009,7 +1009,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         japanese: "いただいた明細をもとに補償案を作成し、今は承認を待っております。",
         reading:
           "いただいためいさいをもとにほしょうあんをさくせいし、いまはしょうにんをまっております。",
-        vietnamese: "Đã lập, chờ duyệt."
+        vietnamese: "Đã lập phương án theo bảng kê, đang chờ duyệt."
       },
       {
         speakerJa: "取引先の責任者",
@@ -1017,7 +1017,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "また同じことが起きないと言えますか。",
         reading: "またおなじことがおきないといえますか。",
-        vietnamese: "Có tái diễn không?"
+        vietnamese: "Dám chắc không lặp lại không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1025,7 +1025,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "出荷の前日に在庫を確認する手順を加えました。",
         reading: "しゅっかのぜんじつにざいこをかくにんするてじゅんをくわえました。",
-        vietnamese: "Rà kho trước một ngày."
+        vietnamese: "Đã thêm bước kiểm kho trước ngày xuất."
       },
       {
         speakerJa: "取引先の責任者",
@@ -1033,7 +1033,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "誰が確認したか記録に残りますか。",
         reading: "だれがかくにんしたかきろくにのこりますか。",
-        vietnamese: "Có ghi tên chứ?"
+        vietnamese: "Có lưu ai kiểm không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1041,7 +1041,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、部長から本日その記録と対策をご説明します。",
         reading: "はい、ぶちょうからほんじつそのきろくとたいさくをごせつめいします。",
-        vietnamese: "Nay trưởng phòng trình bày."
+        vietnamese: "Vâng, nay trưởng phòng trình bày bản ghi và biện pháp."
       },
       {
         speakerJa: "取引先の責任者",
@@ -1049,7 +1049,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一か月間は結果を見たいと思います。",
         reading: "いっかげつかんはけっかをみたいとおもいます。",
-        vietnamese: "Muốn theo dõi một tháng."
+        vietnamese: "Tôi muốn xem kết quả một tháng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1058,7 +1058,7 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
         japanese: "毎週の実績をご報告し、一か月後に改めてお話を伺えればと存じます。",
         reading:
           "まいしゅうのじっせきをごほうこくし、いっかげつごにあらためておはなしをうかがえればとぞんじます。",
-        vietnamese: "Báo tuần, tháng sau bàn."
+        vietnamese: "Tôi báo kết quả hằng tuần, tháng sau xin gặp lại."
       }
     ],
     vocabulary: {
@@ -1102,19 +1102,19 @@ export const J2_W10: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～を重く受け止めております": {
         structureJa:
-          "重大な出来事や相手からの指摘を表す名詞＋を重く受け止めております。今回だけの不都合ではなく、相手の業務や信頼に及んだ影響まで認識していることを改まって述べる。「おります」によって、指摘を受けた後もその認識が続いていると伝える。相手が挙げた具体的な被害を自分の言葉で取り上げ、お詫びと当面の措置を続ける。補償額や取引条件について未承認の内容まで約束しないよう、今できることと判断が必要なことを分ける。",
+          "「重く受け止め、」と文を続けると、認識から行動へすぐにつながる。「遅延を重く受け止め、出荷前日の在庫確認を始めました」のように、後ろには、もう始めたことを過去形で書くと信頼されやすい。「検討してまいります」のような先の話だけでは、前回と同じ説明だと受け取られてしまう。例：取引の継続に関わる問題だと、重く受け止めております。",
         contrastJa:
-          "取引の見直しの際のご指摘を重く受け止めております。（重大性を認識）／取引の見直しの際のご指摘を承りました。（受け付けたことを伝える）",
-        contrastVi: "nhìn nhận mức độ",
-        pitfallVi: "Đừng chỉ nói 承知しました"
+          "遅延を重く受け止め、手順を改めました。（行動まで示す）／遅延を重く受け止めております。（認識だけを示す）",
+        contrastVi: "đã làm / mới nhận thức",
+        pitfallVi: "Nêu việc đã làm"
       },
       "～させていただきたい": {
         structureJa:
-          "動詞の使役形の「て形」＋いただきたいと存じます。相手の許可や協力を得て自分たちが行うことを控えめに申し出る。相手の時間を頂いて訪問したり、今後の報告の頻度を相談したりする場面で使う。すでに自社の責任で行うべき作業をすべてこの形にすると、許可がなければ動かないように響く場合がある。「手配いたします」と言い切る部分と、相手の都合を確かめる部分を分ける。",
+          "「読む」は「読ませて」、「送る」は「送らせて」となる。「送らさせて」のように「さ」を余分に入れる間違いが多いので注意する。また、一つの返事の中で何度も使うと、へりくだりすぎて内容が頭に入らない。結びの一文だけに使い、残りは「いたします」で簡潔に述べると、誠意と実行力の両方が伝わる。例：一か月後に、改めてお話を伺わせていただきたいと存じます。",
         contrastJa:
-          "取引の見直しについて直接ご説明させていただきたいと存じます。（機会をお願いする）／取引の見直しについて本日中に調査いたします。（自社の行動を約束する）",
-        contrastVi: "xin phép hay cam kết",
-        pitfallVi: "Không dùng để nhờ khách làm"
+          "毎週の実績を送らせていただきたいです。（正しい形）／毎週の実績をお送りいたします。（簡潔に言い切る）",
+        contrastVi: "xin phép / nói gọn",
+        pitfallVi: "Không nói 送らさせて"
       }
     },
     productionTasks: [

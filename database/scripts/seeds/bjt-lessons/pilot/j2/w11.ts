@@ -13,7 +13,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "予算を十五パーセントほど減らしたいのですが、納期も延ばせません。",
         reading: "よさんをじゅうごパーセントほどへらしたいのですが、のうきものばせません。",
-        vietnamese: "Giảm 15%, giữ hạn."
+        vietnamese: "Tôi muốn giảm 15% mà không lùi hạn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -21,7 +21,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "最も優先されるのは価格でしょうか、納期でしょうか。",
         reading: "もっともゆうせんされるのはかかくでしょうか、のうきでしょうか。",
-        vietnamese: "Giá hay hạn trước?"
+        vietnamese: "Ưu tiên nhất là giá hay hạn giao ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -29,7 +29,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "開店の日は変えられません。",
         reading: "かいてんのひはかえられません。",
-        vietnamese: "Ngày mở cố định."
+        vietnamese: "Ngày khai trương không đổi được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -37,7 +37,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、開店までに全数が必要ですか。",
         reading: "では、かいてんまでにぜんすうがひつようですか。",
-        vietnamese: "Cần đủ hàng không?"
+        vietnamese: "Vậy cần đủ hàng trước đó ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -45,7 +45,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "半分あれば営業を始められます。",
         reading: "はんぶんあればえいぎょうをはじめられます。",
-        vietnamese: "Nửa là đủ."
+        vietnamese: "Có một nửa là mở được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -53,7 +53,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "残りを後日お届けする案も検討できますね。",
         reading: "のこりをごじつおとどけするあんもけんとうできますね。",
-        vietnamese: "Có thể giao tách."
+        vietnamese: "Có thể xét giao phần còn lại sau nhỉ."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -61,7 +61,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ただし、追加の保証も希望しています。",
         reading: "ただし、ついかのほしょうもきぼうしています。",
-        vietnamese: "Cần thêm bảo hành."
+        vietnamese: "Nhưng tôi muốn cả bảo hành thêm."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -69,7 +69,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "特に保証が必要なのはどの部分でしょうか。",
         reading: "とくにほしょうがひつようなのはどのぶぶんでしょうか。",
-        vietnamese: "Phần nào nhất?"
+        vietnamese: "Cần nhất cho phần nào ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -77,7 +77,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "店で毎日のように使う機械です。",
         reading: "みせでまいにちのようにつかうきかいです。",
-        vietnamese: "Máy dùng hằng ngày."
+        vietnamese: "Máy dùng hằng ngày ở cửa hàng."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -85,7 +85,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "それでは、機械の保証を残す条件で試算いたします。",
         reading: "それでは、きかいのほしょうをのこすじょうけんでしさんいたします。",
-        vietnamese: "Sẽ tính giữ bảo hành máy."
+        vietnamese: "Vậy tôi tính theo hướng giữ bảo hành máy."
       }
     ],
     vocabulary: {
@@ -129,19 +129,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "名詞に付けて、その条件が成り立つ場合に何ができるかを述べる。値引きや納期を無条件で約束しないための形で、「半分の納品であれば、開店に間に合います」のように、条件と結果を必ず一つの文に入れる。条件を先に言うことで、相手はどこを動かせば望みがかなうのかを考えられる。相手の優先順位を聞いてから使うと、的外れな提案にならない。例：開店前に半分の納品であれば、日程を守れます。",
         contrastJa:
-          "分割納品であれば割引を検討できます。（条件を提案）／分割納品ですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "二回に分けた納品であれば、間に合います。（条件付きの提案）／二回に分けて納品します。（決まった内容）",
+        contrastVi: "có điều kiện / đã chốt",
+        pitfallVi: "Gộp điều kiện, kết quả"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "名詞に付けて、初めのものをやめ、別のものを採用することを表す。「一括の納品に代えて、二回の納品をご提案します」では、一括の納品はなくなる。「に加えて」にすると両方行うことになり、費用も手間も増えるので、取引では意味の違いが大きい。何がなくなるのかを相手にはっきり示し、よい点だけを強調しないことが信頼につながる。例：全数の一括納品に代えて、開店分を先にお届けする案をご用意します。",
         contrastJa:
-          "分割納品に代えて別の方法をご提案します。（元の条件を置き換える）／分割納品に加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "一括納品に代えて、分割納品をご提案します。（入れ替える）／納品に加えて、設置もいたします。（両方行う）",
+        contrastVi: "thay / thêm",
+        pitfallVi: "Trước に代えて: phần bỏ"
       }
     },
     productionTasks: [
@@ -174,7 +174,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "すべて今の条件のままで、価格だけ下げられませんか。",
         reading: "すべていまのじょうけんのままで、かかくだけさげられませんか。",
-        vietnamese: "Giữ hết, giảm giá nhé?"
+        vietnamese: "Giữ hết điều kiện, chỉ giảm giá được không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -182,7 +182,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "現行範囲のまま十五パーセントの値引きは困難です。",
         reading: "げんこうはんいのままじゅうごパーセントのねびきはこんなんです。",
-        vietnamese: "Khó giảm 15%."
+        vietnamese: "Giữ phạm vi này thì khó giảm 15%."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -190,7 +190,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "どの費用が大きいのですか。",
         reading: "どのひようがおおきいのですか。",
-        vietnamese: "Tốn nhất khoản nào?"
+        vietnamese: "Khoản nào tốn nhất?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -198,7 +198,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "設置と休日の作業に費用がかかります。",
         reading: "せっちときゅうじつのさぎょうにひようがかかります。",
-        vietnamese: "Lắp đặt ngày nghỉ."
+        vietnamese: "Lắp đặt và làm ngày nghỉ ạ."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -206,7 +206,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "設置はこちらで行うこともできます。",
         reading: "せっちはこちらでおこなうこともできます。",
-        vietnamese: "Chúng tôi tự lắp được."
+        vietnamese: "Lắp đặt bên tôi tự làm được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -214,7 +214,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "その場合は設置の費用を外して計算できます。",
         reading: "そのばあいはせっちのひようをはずしてけいさんできます。",
-        vietnamese: "Có thể trừ phí."
+        vietnamese: "Vậy tính trừ phí lắp đặt được."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -222,7 +222,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "保証に影響はありませんか。",
         reading: "ほしょうにえいきょうはありませんか。",
-        vietnamese: "Ảnh hưởng bảo hành?"
+        vietnamese: "Có ảnh hưởng bảo hành không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -230,7 +230,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "設置に伴う不具合は別に扱う必要があります。",
         reading: "せっちにともなうふぐあいはべつにあつかうひつようがあります。",
-        vietnamese: "Lỗi lắp xét riêng."
+        vietnamese: "Lỗi do lắp đặt phải xử lý riêng ạ."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -238,7 +238,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "そこがわからないと決められません。",
         reading: "そこがわからないときめられません。",
-        vietnamese: "Phải rõ mới quyết."
+        vietnamese: "Chưa rõ chỗ đó thì chưa quyết được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -246,7 +246,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "対象外になる作業を書面でお示しします。",
         reading: "たいしょうがいになるさぎょうをしょめんでおしめしします。",
-        vietnamese: "Sẽ ghi phần loại trừ."
+        vietnamese: "Tôi ghi văn bản việc nào ngoài phạm vi."
       }
     ],
     vocabulary: {
@@ -290,19 +290,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "動詞やイ形容詞には「の」を入れて「御社で設置されるのであれば」とする。相手がたった今言ったことを条件として受け取り、「そういうことでしたら」と話を進める働きがある。単に「設置すれば」と言うより、相手の意向を尊重した響きになる。条件を受け入れたときの不利な点も、同じ文か次の文で必ず伝える。例：設置を御社で行われるのであれば、その分の費用を外して計算いたします。",
         contrastJa:
-          "現地での設置であれば割引を検討できます。（条件を提案）／現地での設置ですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "設置が不要であれば、費用を外せます。（ナ形容詞に付く）／ご自身で設置されるのであれば、費用を外せます。（動詞に付く）",
+        contrastVi: "tính từ な / động từ",
+        pitfallVi: "Động từ thêm の"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "「の代わりに」は会話で広く使え、人にも物にも付く。「に代えて」は書き言葉に近く、条件や方法を正式に入れ替えるときに向く。見積もりの説明では「値引きに代えて、設置費用を対象から外します」のように、相手の要望をそのままではかなえられないとき、別の形で応えることを示せる。例：一律の値引きに代えて、休日の作業を平日に移す案をお出しします。",
         contrastJa:
-          "現地での設置に代えて別の方法をご提案します。（元の条件を置き換える）／現地での設置に加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "値引きに代えて、設置費用を外します。（正式な提案）／値引きの代わりに、設置費用を外しましょうか。（会話で気軽に）",
+        contrastVi: "văn bản / hội thoại",
+        pitfallVi: "Đời thường: の代わりに"
       }
     },
     productionTasks: [
@@ -336,7 +336,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "開店までの納品と保証の延長を両方お願いします。",
         reading: "かいてんまでののうひんとほしょうのえんちょうをりょうほうおねがいします。",
-        vietnamese: "Giao kịp, thêm bảo hành."
+        vietnamese: "Tôi muốn cả giao trước khai trương lẫn thêm bảo hành."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -344,7 +344,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "納期を維持する場合は保証範囲をご調整ください。",
         reading: "のうきをいじするばあいはほしょうはんいをごちょうせいください。",
-        vietnamese: "Giữ hạn xin chỉnh bảo hành."
+        vietnamese: "Giữ hạn thì xin chỉnh phạm vi bảo hành."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -352,7 +352,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "機械の保証は外せませんよ。",
         reading: "きかいのほしょうははずせませんよ。",
-        vietnamese: "Phải giữ phần máy."
+        vietnamese: "Bảo hành máy không bỏ được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -360,7 +360,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "機械は残して、消耗品を除く案はいかがですか。",
         reading: "きかいはのこして、しょうもうひんをのぞくあんはいかがですか。",
-        vietnamese: "Trừ vật tư nhé?"
+        vietnamese: "Giữ phần máy, trừ vật tư tiêu hao nhé?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -368,7 +368,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "消耗品の交換はどうなりますか。",
         reading: "しょうもうひんのこうかんはどうなりますか。",
-        vietnamese: "Thay thế thì sao?"
+        vietnamese: "Thay vật tư tính sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -376,7 +376,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "交換の際に部品の代金だけをいただきます。",
         reading: "こうかんのさいにぶひんのだいきんだけをいただきます。",
-        vietnamese: "Chỉ thu tiền linh kiện."
+        vietnamese: "Khi thay chỉ thu tiền linh kiện."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -384,7 +384,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "作業の費用は含まれるのですね。",
         reading: "さぎょうのひようはふくまれるのですね。",
-        vietnamese: "Công đã gồm?"
+        vietnamese: "Đã gồm công nhỉ."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -392,7 +392,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、作業の費用は今回の見積もりに含めます。",
         reading: "はい、さぎょうのひようはこんかいのみつもりにふくめます。",
-        vietnamese: "Vâng, đã tính."
+        vietnamese: "Vâng, công tính trong báo giá này."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -400,7 +400,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "その条件なら社内に説明できます。",
         reading: "そのじょうけんならしゃないにせつめいできます。",
-        vietnamese: "Có thể trình nội bộ."
+        vietnamese: "Vậy tôi trình nội bộ được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -408,7 +408,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "交換の条件を見積書に追記いたします。",
         reading: "こうかんのじょうけんをみつもりしょについきいたします。",
-        vietnamese: "Sẽ ghi thêm."
+        vietnamese: "Tôi ghi thêm điều kiện thay vào báo giá."
       }
     ],
     vocabulary: {
@@ -452,19 +452,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "「なら」は話し言葉で、相手の話を受けて助言するときに気軽に使う。「であれば」は同じ条件をより丁寧に述べ、商談や書面になじむ。「機械だけなら、できますよ」と「機械だけであれば、承ることが可能です」では、受ける印象がかなり違う。どちらを使う場合でも、含まれるものと含まれないものを後で文書に残す。例：保証の対象が機械だけであれば、開店までの納品を維持できます。",
         contrastJa:
-          "保証の延長であれば割引を検討できます。（条件を提案）／保証の延長ですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "機械だけであれば、延長が可能です。（商談や書面）／機械だけなら、延長できますよ。（気軽な会話）",
+        contrastVi: "thương lượng / thân mật",
+        pitfallVi: "Với khách: であれば"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "動詞の場合は「の」や「こと」で名詞にしてから付ける。「保証を延ばすことに代えて」は重いので、「保証の延長に代えて」と名詞でまとめるほうが読みやすい。入れ替えた後に相手の負担がどう変わるのかを、金額だけでなく手間の面からも説明する。例：消耗品の無償保証に代えて、部品代だけをいただく形にいたします。",
         contrastJa:
-          "保証の延長に代えて別の方法をご提案します。（元の条件を置き換える）／保証の延長に加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "保証の延長に代えて、交換の作業を無料にします。（名詞でまとめる）／保証を延ばすのをやめて、交換の作業を無料にします。（会話の説明）",
+        contrastVi: "danh từ gọn / nói miệng",
+        pitfallVi: "Đổi động từ ra danh từ"
       }
     },
     productionTasks: [
@@ -498,7 +498,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "支払いの方法で価格は変わりますか。",
         reading: "しはらいのほうほうでかかくはかわりますか。",
-        vietnamese: "Cách trả có ảnh hưởng?"
+        vietnamese: "Cách trả có làm đổi giá không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -506,7 +506,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一括払いであれば八％まで検討可能です。",
         reading: "いっかつばらいであればはちパーセントまでけんとうかのうです。",
-        vietnamese: "Trả gộp xét đến 8%."
+        vietnamese: "Trả một lần thì xét được tới 8%."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -514,7 +514,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "八％で決まりですね。",
         reading: "はちパーセントできまりですね。",
-        vietnamese: "Chốt 8% nhé?"
+        vietnamese: "Vậy chốt 8% nhé."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -522,7 +522,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "申し訳ありませんが、いまお伝えしたのは検討できる上限です。",
         reading: "もうしわけありませんが、いまおつたえしたのはけんとうできるじょうげんです。",
-        vietnamese: "Mới là mức trần."
+        vietnamese: "Xin lỗi, đó mới là mức tối đa có thể xét."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -530,7 +530,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "支払いはいつまでですか。",
         reading: "しはらいはいつまでですか。",
-        vietnamese: "Trả khi nào?"
+        vietnamese: "Hạn thanh toán khi nào?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -538,7 +538,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "納品した月の末までにお願いできますか。",
         reading: "のうひんしたつきのすえまでにおねがいできますか。",
-        vietnamese: "Cuối tháng giao được chứ?"
+        vietnamese: "Trả trước cuối tháng giao hàng được không ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -546,7 +546,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "経理に確認する必要があります。",
         reading: "けいりにかくにんするひつようがあります。",
-        vietnamese: "Cần hỏi kế toán."
+        vietnamese: "Phải hỏi kế toán đã."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -554,7 +554,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "分割の場合も比較できるようにいたしましょうか。",
         reading: "ぶんかつのばあいもひかくできるようにいたしましょうか。",
-        vietnamese: "So cả trả góp nhé?"
+        vietnamese: "Tôi tính cả trả nhiều kỳ để so nhé?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -562,7 +562,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "ええ、二回に分ける場合をお願いします。",
         reading: "ええ、にかいにわけるばあいをおねがいします。",
-        vietnamese: "Vâng, hai đợt."
+        vietnamese: "Vâng, cho trường hợp chia hai lần."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -570,7 +570,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、二つの支払条件で金額をお出しします。",
         reading: "では、ふたつのしはらいじょうけんできんがくをおだしします。",
-        vietnamese: "Sẽ tính hai cách."
+        vietnamese: "Vậy tôi tính tiền theo hai cách trả."
       }
     ],
     vocabulary: {
@@ -614,19 +614,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "似た表現の「に限り」は、「一括払いに限り八％を値引きします」のように、特典の範囲を示す決まった書き方で、広告や契約書でよく見る。こちらは決定を表すので、まだ検討の段階なら「一括払いであれば検討可能です」のほうが安全である。文の終わりが「検討」なのか「いたします」なのかを、相手と一緒に確かめておく。例：月末までのお支払いであれば、値引きの幅を検討できます。",
         contrastJa:
-          "代金のお支払いであれば割引を検討できます。（条件を提案）／代金のお支払いですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "一括払いであれば、検討可能です。（まだ決まっていない）／一括払いに限り、八％を値引きします。（決まった条件）",
+        contrastVi: "còn xét / đã quyết",
+        pitfallVi: "検討可能 chưa là hứa"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "支払いのように方法が二つに分かれるものは、「分割払いに代えて一括払いをお選びいただくと」のように、どちらからどちらへ変えるのかを順番どおりに書く。前後を逆にすると、正反対の条件になってしまう。電話で伝えるときは、最後に「お支払いは一回ということですね」と結果だけをもう一度確かめる。例：二回の分割払いに代えて、納品月の末に一括でお支払いいただく案です。",
         contrastJa:
-          "代金のお支払いに代えて別の方法をご提案します。（元の条件を置き換える）／代金のお支払いに加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "分割払いに代えて、一括払いにします。（一括になる）／一括払いに代えて、分割払いにします。（分割になる）",
+        contrastVi: "trả gộp / trả góp",
+        pitfallVi: "Đổi thứ tự là ngược nghĩa"
       }
     },
     productionTasks: [
@@ -660,7 +660,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "条件が多くて、どれを選べばいいか迷います。",
         reading: "じょうけんがおおくて、どれをえらべばいいかまよいます。",
-        vietnamese: "Nhiều cách quá."
+        vietnamese: "Nhiều điều kiện quá, khó chọn."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -668,7 +668,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三つの組み合わせ案を文書でご提示します。",
         reading: "みっつのくみあわせあんをぶんしょでごていじします。",
-        vietnamese: "Sẽ gửi ba phương án."
+        vietnamese: "Tôi gửi ba phương án bằng văn bản."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -676,7 +676,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一つ目は納期を優先してください。",
         reading: "ひとつめはのうきをゆうせんしてください。",
-        vietnamese: "Một, giữ hạn."
+        vietnamese: "Một, ưu tiên hạn giao."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -684,7 +684,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "はい、機械の保証を残し、開店までに納める案です。",
         reading: "はい、きかいのほしょうをのこし、かいてんまでにおさめるあんです。",
-        vietnamese: "Giữ máy và hạn."
+        vietnamese: "Vâng, giữ bảo hành máy, giao trước khai trương."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -692,7 +692,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "二つ目は価格を中心にお願いします。",
         reading: "ふたつめはかかくをちゅうしんにおねがいします。",
-        vietnamese: "Hai, ưu tiên giá."
+        vietnamese: "Hai, lấy giá làm chính."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -700,7 +700,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "一括払いで設置を御社にお願いする案にしましょう。",
         reading: "いっかつばらいでせっちをおんしゃにおねがいするあんにしましょう。",
-        vietnamese: "Trả gộp, tự lắp."
+        vietnamese: "Vậy là trả một lần, quý công ty tự lắp."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -708,7 +708,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "保証を広げる案も見たいです。",
         reading: "ほしょうをひろげるあんもみたいです。",
-        vietnamese: "Muốn cả bảo hành rộng."
+        vietnamese: "Tôi muốn xem cả bản mở rộng bảo hành."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -716,7 +716,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "三つ目は納品を分けて追加の保証をつけます。",
         reading: "みっつめはのうひんをわけてついかのほしょうをつけます。",
-        vietnamese: "Ba, tách giao thêm bảo hành."
+        vietnamese: "Ba, chia đợt giao và thêm bảo hành."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -724,7 +724,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "総額で比べられると助かります。",
         reading: "そうがくでくらべられるとたすかります。",
-        vietnamese: "Cần so tổng tiền."
+        vietnamese: "So theo tổng tiền thì tốt."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -732,7 +732,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "各案の総額と対象外の費用を並べて記載します。",
         reading: "かくあんのそうがくとたいしょうがいのひようをならべてきさいします。",
-        vietnamese: "Ghi tổng và phần ngoài."
+        vietnamese: "Tôi ghi song song tổng tiền và phí ngoài phạm vi."
       }
     ],
     vocabulary: {
@@ -776,19 +776,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "否定の「でなければ」は、「一括払いでなければ、この価格にはなりません」のように、欠かせない条件を強く示す。事実としては「一括払いであれば、この価格になります」と同じでも、受ける印象は厳しい。案を並べて選んでもらう書類では、肯定の形でそろえると、相手は前向きに比べることができる。例：価格を重視されるのであれば、二つ目の案が合っています。",
         contrastJa:
-          "条件の比較であれば割引を検討できます。（条件を提案）／条件の比較ですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "一括払いであれば、この価格です。（前向きに示す）／一括払いでなければ、この価格にはなりません。（強く制限する）",
+        contrastVi: "tích cực / hạn chế",
+        pitfallVi: "Nên dùng thể khẳng định"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "「書面をもって口頭の説明に代えます」のように「をもって〜に代える」とすると、簡略にするための決まった言い方になり、あいさつや通知で見かける。交渉の書類では、「第一案の保証に代えて、第二案では値引きを付ける」と、案どうしの違いを説明するのに使うと便利である。違う部分だけを取り出せば、表も短くなる。例：第三案では、早期の全数納品に代えて、追加の保証を付けています。",
         contrastJa:
-          "条件の比較に代えて別の方法をご提案します。（元の条件を置き換える）／条件の比較に加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "第二案は、設置に代えて値引きを付けました。（案の違いを示す）／書面をもってご説明に代えます。（決まった通知文）",
+        contrastVi: "so phương án / câu mẫu",
+        pitfallVi: "Nêu rõ bỏ gì, thêm gì"
       }
     },
     productionTasks: [
@@ -823,7 +823,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         japanese: "開店に必要な数量だけ先に届けば、残りは来月でも構いません。",
         reading:
           "かいてんにひつようなすうりょうだけさきにとどけば、のこりはらいげつでもかまいません。",
-        vietnamese: "Cần một phần trước."
+        vietnamese: "Đủ số cần cho khai trương trước, còn lại tháng sau cũng được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -831,7 +831,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、まず納期を優先し、残りの費用を見直しましょう。",
         reading: "では、まずのうきをゆうせんし、のこりのひようをみなおしましょう。",
-        vietnamese: "Ưu tiên hạn trước."
+        vietnamese: "Vậy ưu tiên hạn giao, xem lại phí phần sau."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -839,7 +839,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "それで十五パーセントも下がりますか。",
         reading: "それでじゅうごパーセントもさがりますか。",
-        vietnamese: "Giảm 15% được không?"
+        vietnamese: "Thế có giảm được 15%?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -847,7 +847,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "設置も含めたままでは難しいです。お支払いは一括で可能でしょうか。",
         reading: "せっちもふくめたままではむずかしいです。おしはらいはいっかつでかのうでしょうか。",
-        vietnamese: "Khó nếu gồm lắp. Trả gộp?"
+        vietnamese: "Gồm lắp đặt thì khó. Trả một lần được không ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -855,7 +855,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "全数が届いてからなら可能です。",
         reading: "ぜんすうがとどいてからならかのうです。",
-        vietnamese: "Sau khi nhận đủ."
+        vietnamese: "Nhận đủ hàng rồi thì được."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -863,7 +863,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "その条件で八パーセントを上限に検討いたします。",
         reading: "そのじょうけんではちパーセントをじょうげんにけんとういたします。",
-        vietnamese: "Xét tối đa 8%."
+        vietnamese: "Vậy tôi xét giảm tối đa 8%."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -871,7 +871,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "保証を広げる場合も同じですか。",
         reading: "ほしょうをひろげるばあいもおなじですか。",
-        vietnamese: "Thêm bảo hành cũng vậy?"
+        vietnamese: "Mở rộng bảo hành cũng vậy à?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -879,7 +879,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "追加の保証をつける場合は値引きの幅が変わります。",
         reading: "ついかのほしょうをつけるばあいはねびきのはばがかわります。",
-        vietnamese: "Mức giảm sẽ đổi."
+        vietnamese: "Thêm bảo hành thì mức giảm đổi khác."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -887,7 +887,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "両方の条件を持ち帰りたいです。",
         reading: "りょうほうのじょうけんをもちかえりたいです。",
-        vietnamese: "Muốn mang về so."
+        vietnamese: "Tôi muốn mang cả hai điều kiện về."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -896,7 +896,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         japanese: "標準の条件も加え、三案を本日中に文書でお渡しします。",
         reading:
           "ひょうじゅんのじょうけんもくわえ、さんあんをほんじつじゅうにぶんしょでおわたしします。",
-        vietnamese: "Nay gửi ba cách."
+        vietnamese: "Thêm điều kiện chuẩn, hôm nay tôi gửi ba bản."
       }
     ],
     vocabulary: {
@@ -940,19 +940,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "「であっても」は、その条件でも結果が変わらないことを示す。「一括払いであっても、設置を含めたままでは十五％は難しい」と言えば、支払い方法のほかにも動かす必要があると伝わる。「であれば」で可能なことを、「であっても」で限界を示すと、交渉の範囲がはっきりし、期待しすぎや誤解を防げる。例：全数を受け取った後のお支払いであれば、八％を上限に検討します。",
         contrastJa:
-          "開店日の確保であれば割引を検討できます。（条件を提案）／開店日の確保ですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "一括払いであれば、八％まで検討できます。（条件で変わる）／一括払いであっても、十五％は困難です。（条件でも変わらない）",
+        contrastVi: "đổi được / vẫn vậy",
+        pitfallVi: "ても nêu giới hạn"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "「に代わって」は人や組織が役目を引き継ぐときに使い、「部長に代わって私がご説明します」のように言う。条件や方法を入れ替えるのは「に代えて」である。どちらも「代」の字を使うので、読むときは前に来るのが人なのか、条件なのかで区別する。まとめの文書では、入れ替えた条件を表の備考に書くと見落とされない。例：設置を含む値引きに代えて、納品を二回に分ける案をお渡しします。",
         contrastJa:
-          "開店日の確保に代えて別の方法をご提案します。（元の条件を置き換える）／開店日の確保に加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "標準の保証に代えて、延長保証を付けます。（条件を入れ替える）／担当者に代わって、私が伺います。（人が代わる）",
+        contrastVi: "đổi điều kiện / thay người",
+        pitfallVi: "Thay người: に代わって"
       }
     },
     productionTasks: [
@@ -986,7 +986,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "社内では価格よりも保証を残すように言われました。",
         reading: "しゃないではかかくよりもほしょうをのこすようにいわれました。",
-        vietnamese: "Nội bộ muốn giữ bảo hành."
+        vietnamese: "Nội bộ muốn giữ bảo hành hơn là giá."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -994,7 +994,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "最優先は機械の保証という理解でよろしいですか。",
         reading: "さいゆうせんはきかいのほしょうというりかいでよろしいですか。",
-        vietnamese: "Ưu tiên máy đúng không?"
+        vietnamese: "Ưu tiên nhất là bảo hành máy, đúng không ạ?"
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -1002,7 +1002,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "はい、ただし開店の日も動かせません。",
         reading: "はい、ただしかいてんのひもうごかせません。",
-        vietnamese: "Vâng, giữ cả hạn."
+        vietnamese: "Vâng, nhưng ngày khai trương cũng cố định."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1010,7 +1010,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "では、消耗品だけを保証から外す方法がございます。",
         reading: "では、しょうもうひんだけをほしょうからはずすほうほうがございます。",
-        vietnamese: "Trừ vật tư thôi."
+        vietnamese: "Vậy có cách chỉ bỏ vật tư khỏi bảo hành."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -1018,7 +1018,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "支払いを二回に分けると値引きはどうなりますか。",
         reading: "しはらいをにかいにわけるとねびきはどうなりますか。",
-        vietnamese: "Hai đợt giảm sao?"
+        vietnamese: "Trả hai lần thì mức giảm sao?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1027,7 +1027,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         japanese: "八パーセントの案は一括払いが前提です。分割の場合は再計算が必要です。",
         reading:
           "はちパーセントのあんはいっかつばらいがぜんていです。ぶんかつのばあいはさいけいさんがひつようです。",
-        vietnamese: "8% cần trả gộp."
+        vietnamese: "8% là cho trả một lần. Trả hai lần phải tính lại."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -1035,7 +1035,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "一割五分の案は残せませんか。",
         reading: "いちわりごぶのあんはのこせませんか。",
-        vietnamese: "Còn cách giảm 15%?"
+        vietnamese: "Giữ được bản giảm 15% không?"
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1043,7 +1043,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "male",
         japanese: "今の保証と納期を守る限り、ご希望の金額には届きません。",
         reading: "いまのほしょうとのうきをまもるかぎり、ごきぼうのきんがくにはとどきません。",
-        vietnamese: "Giữ cả hai thì không."
+        vietnamese: "Giữ bảo hành và hạn này thì không đạt mức đó ạ."
       },
       {
         speakerJa: "顧客の購買担当者",
@@ -1051,7 +1051,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         voice: "female",
         japanese: "では、分割の案も入れてください。",
         reading: "では、ぶんかつのあんもいれてください。",
-        vietnamese: "Thêm trả góp nhé."
+        vietnamese: "Vậy thêm cả bản trả nhiều lần."
       },
       {
         speakerJa: "プロジェクトリーダー",
@@ -1060,7 +1060,7 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
         japanese: "承知しました。三案のうち一つを分割払いに変更してお送りします。",
         reading:
           "しょうちしました。さんあんのうちひとつをぶんかつばらいにへんこうしておおくりします。",
-        vietnamese: "Đổi một trong ba."
+        vietnamese: "Vâng, tôi đổi một trong ba bản sang trả nhiều lần rồi gửi."
       }
     ],
     vocabulary: {
@@ -1104,19 +1104,19 @@ export const J2_W11: Readonly<Record<string, PilotLesson>> = {
     grammar: {
       "～であれば": {
         structureJa:
-          "名詞＋であれば、条件が成立した場合に可能な対応。丁寧な商談で相手の希望を条件として取り上げ、こちらがどこまで応じられるかを示す。動詞を用いるときは「一括でお支払いいただけるのであれば」のように「の」を挟む。条件とその結果を同じ文に置き、単独で値引きだけが約束されたように聞こえないようにする。「検討可能です」は検討できる範囲を示す段階であり、社内で確定した金額を伝える場合は「承認を得ております」と区別する。",
+          "イ形容詞には「よろしければ」「難しければ」のように「ければ」を使い、「難しいであれば」とは言わない。「難しいのであれば」なら正しい。相手の社内事情を受けて条件を変えるときは、「一括が難しいのであれば、分割で再計算いたします」と、責めずに次の道を示す。条件が一つ変われば、前の数字は使えないことも添える。例：機械の保証が最優先であれば、消耗品を外す方法がございます。",
         contrastJa:
-          "分割でのお支払いであれば割引を検討できます。（条件を提案）／分割でのお支払いですので割引を適用します。（成立した条件に基づく処理）",
-        contrastVi: "nếu hay vì",
-        pitfallVi: "検討可能 chưa phải cam kết"
+          "一括払いが難しいのであれば、再計算します。（事情を受けて提案）／一括払いが難しければ、教えてください。（可能性を尋ねる）",
+        contrastVi: "đáp ứng / hỏi khả năng",
+        pitfallVi: "Không nói 難しいであれば"
       },
       "～に代えて": {
         structureJa:
-          "取りやめる条件や方法を表す名詞＋に代えて、新たに採用する条件や方法。交換の対象を先に示し、後ろで代わりの内容を具体的に述べる。両方を提供する「に加えて」とは取引の内容が変わる。相手にとって失われる利点にも触れ、新しい方法でどこまで補えるかを明確にする。書面では適用の開始時期や対象となる注文を添えると、すでに合意した条件にまで変更が及ぶという誤解を防げる。",
+          "名詞の前では「に代わる」となり、「値引きに代わる案」「一括払いに代わる方法」のように使う。相手の希望を断るときは、断る言葉のすぐ後に「それに代わる案」を出すと、話し合いが止まらない。代わりの案がまだないときに「代わる案を検討します」とだけ言うなら、いつまでに出すのかを必ず付ける。例：一割五分の値引きに代えて、保証と納期を守る案をお示しします。",
         contrastJa:
-          "分割でのお支払いに代えて別の方法をご提案します。（元の条件を置き換える）／分割でのお支払いに加えて別の方法もご用意します。（元の条件も残す）",
-        contrastVi: "thay hay thêm",
-        pitfallVi: "Trước に là phần bỏ"
+          "値引きに代えて、保証を残します。（動作を説明する）／値引きに代わる案をお示しします。（名詞を説明する）",
+        contrastVi: "tả việc / tả danh từ",
+        pitfallVi: "Trước danh từ: に代わる"
       }
     },
     productionTasks: [
