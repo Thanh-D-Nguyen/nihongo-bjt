@@ -7,6 +7,8 @@ const GRAMMAR_FIELDS = ["structureJa", "contrastJa", "contrastVi", "pitfallVi"];
 const PRODUCTION_FIELDS = ["promptJa", "promptVi", "modelJa", "modelVi"];
 const KANA = /[ぁ-ゖァ-ヺ]/u;
 const JAPANESE = /[ぁ-ゖァ-ヺ\p{Script=Han}]/u;
+// Unicode punctuation also includes spoken symbols such as % and &.
+const SILENT_PUNCTUATION = /[\s、。・「」『』()（）,.!?，．！？…]/gu;
 
 type ReportError = (code: string, message: string) => void;
 
@@ -323,9 +325,8 @@ function compoundReading(word: string, vocabulary: unknown): string {
 
 function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown): boolean {
   if (!isJapanese(source) || typeof reading !== "string") return false;
-  const normalized = reading.normalize();
-  if (!KANA.test(normalized) || /[^ぁ-ゖァ-ヺー\p{P}\s]/u.test(normalized)) return false;
-  const kana = normalized.replace(/[\p{P}\s]/gu, "");
+  const kana = reading.normalize().replace(SILENT_PUNCTUATION, "");
+  if (!KANA.test(kana) || /[^ぁ-ゖァ-ヺー]/u.test(kana)) return false;
   // Only consume supported expressions. Leftover digits flag unknown counters,
   // invalid ranges or notation that punctuation stripping would otherwise hide.
   const expanded = source
@@ -340,10 +341,10 @@ function hasWholeReading(source: unknown, reading: unknown, vocabulary: unknown)
       (_, digits: string, counter: string) => spokenNumber(digits, counter)
     );
   if (/\p{N}/u.test(expanded)) return false;
-  // Preserve unknown kanji so they cannot match a kana-only reading.
+  // Keep every unresolved token so it cannot match a kana-only reading.
   const script = expanded
     .replace(PILOT_WORD, (word) => compoundReading(word, vocabulary))
-    .replace(/[^ぁ-ゖァ-ヺー\p{Script=Han}々]/gu, "");
+    .replace(SILENT_PUNCTUATION, "");
   return kana === script;
 }
 

@@ -72,6 +72,23 @@ describe("pilot content validation", () => {
     ).toContain("PILOT_DIALOGUE_READING");
   });
 
+  it.each([
+    ["会議はZoomです。", "かいぎはです。"],
+    ["会議はZoomです。", "かいぎはずーむです。"],
+    ["AIです。", "です。"],
+    ["ＡＩです。", "です。"],
+    ["会議は＋です。", "かいぎはです。"],
+    ["３枚％です。", "さんまいです。"],
+    ["会議は٣です。", "かいぎはです。"]
+  ])("rejects an unmapped token in %s with reading %s", (japanese, reading) => {
+    expect(codes(changeTurn({ japanese, reading }))).toContain("PILOT_DIALOGUE_READING");
+  });
+
+  it("ignores dialogue punctuation and spacing around a supported time", () => {
+    const turn = { japanese: "「会議は １０：００ですか？」", reading: "かいぎはじゅうじですか" };
+    expect(codes(changeTurn(turn))).not.toContain("PILOT_DIALOGUE_READING");
+  });
+
   it.each(["しゃいん", "にゅうしゃいん"])(
     "rejects the truncated reading %s for 新入社員 in the J5 dialogue",
     (partial) => {
