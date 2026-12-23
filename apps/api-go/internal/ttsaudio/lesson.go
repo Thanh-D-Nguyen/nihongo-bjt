@@ -224,11 +224,9 @@ func LessonClips(raw json.RawMessage) ([]LessonClip, error) {
 	return clips, nil
 }
 
-// RewriteLessonAudio sets audioUrl on every dialogue turn, example and
-// activity: a hosted cleaned clip first, else a stored recording the seed
-// contract accepts as generated, else null (clients fall back to on-device
-// speech). Lesson vocabulary gets the hosted word clip (Resolver.WordURL), else
-// null.
+// RewriteLessonAudio prefers hosted clips for dialogue, examples, activities
+// and vocabulary. Only examples and activities can fall back to a valid stored
+// recording. Otherwise audioUrl is null for on-device speech.
 func RewriteLessonAudio(raw json.RawMessage, audio Resolver) (json.RawMessage, error) {
 	if len(raw) == 0 {
 		return raw, nil
@@ -241,16 +239,12 @@ func RewriteLessonAudio(raw json.RawMessage, audio Resolver) (json.RawMessage, e
 		return raw, nil
 	}
 	visitLessonRows(content, func(field string, _ int, item map[string]any, source string) {
-		legacy := legacyLessonAudioURL(item, field == "activities")
+		legacy := legacyLessonAudioURL(item, field)
 		item["audioUrl"] = nil
 		kind, fields := lessonClipIdentity(field, rowVoice(field, item), CleanLessonText(source))
 		if kind == "" {
 			return
 		}
-		// Prefer a resolved local clip; otherwise keep a valid generated
-		// recording instead of silently downgrading it to browser TTS. A
-		// dialogue turn only resolves its own voice-bound clip, never an
-		// example recording of the same sentence.
 		if url := audio.KokoroURL(kind, fields...); url != nil {
 			item["audioUrl"] = *url
 		} else if legacy != "" {
@@ -289,13 +283,17 @@ func rewriteLessonVocabularyAudio(content map[string]any, audio Resolver) {
 // accepts as generated audio. Activities need audioAssetStatus "generated"
 // with provider provenance; examples carry neither and only need the URL.
 // Either way the URL must parse as HTTPS with a hostname.
-func legacyLessonAudioURL(item map[string]any, activity bool) string {
+func legacyLessonAudioURL(item map[string]any, field string) string {
+	// A stored URL cannot establish which voice recorded a dialogue turn.
+	if field != "examples" && field != "activities" {
+		return ""
+	}
 	raw, _ := item["audioUrl"].(string)
 	raw = strings.TrimSpace(raw)
 	if parsed, err := url.Parse(raw); err != nil || parsed.Scheme != "https" || parsed.Hostname() == "" {
 		return ""
 	}
-	if activity {
+	if field == "activities" {
 		status, _ := item["audioAssetStatus"].(string)
 		provider, _ := item["audioProvider"].(string)
 		if status != "generated" || strings.TrimSpace(provider) == "" {

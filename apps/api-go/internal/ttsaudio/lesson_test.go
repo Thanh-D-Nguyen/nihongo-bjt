@@ -203,6 +203,9 @@ func TestLessonAudioFallbackRequiresProvenanceAndHost(t *testing.T) {
 	r := Resolver{Dir: t.TempDir(), BaseURL: "/api/media/tts-audio"}
 	const legacy = "https://cdn.example/legacy.mp3"
 	data, err := RewriteLessonAudio(json.RawMessage(`{
+		"dialogue":[
+			{"voice":"male","japanese":"はい。","audioUrl":"`+legacy+`"}
+		],
 		"activities":[
 			{"id":"valid","audioScript":"はい。","audioAssetStatus":"generated","audioProvider":"provider","audioUrl":"`+legacy+`"},
 			{"id":"no-status","audioScript":"はい。","audioProvider":"provider","audioUrl":"`+legacy+`"},
@@ -225,6 +228,9 @@ func TestLessonAudioFallbackRequiresProvenanceAndHost(t *testing.T) {
 	var got map[string][]map[string]any
 	if err := json.Unmarshal(data, &got); err != nil {
 		t.Fatal(err)
+	}
+	if v, ok := got["dialogue"][0]["audioUrl"]; !ok || v != nil {
+		t.Errorf("RewriteLessonAudio(missing male clip, stored %q) audioUrl = %v (present %v), want null", legacy, v, ok)
 	}
 	for _, row := range got["activities"] {
 		id := row["id"].(string)
