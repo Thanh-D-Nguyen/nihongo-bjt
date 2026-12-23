@@ -26,5 +26,6 @@ export const J2_READINGS: Readonly<Record<string, string>> = {
   迎: "むか",
   伸: "の",
   勧: "すす",
-  訓練: "くんれん"
+  訓練: "くんれん",
+  買: "か"
 };
