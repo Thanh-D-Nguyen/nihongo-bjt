@@ -1,5 +1,6 @@
 import { EXPANSION_READINGS, PILOT_LESSONS } from "../pilot/index.js";
 import type { BjtLevel, ProductionLessonUnit, ValidationIssue } from "../types.js";
+import { ADDITIONAL_COMPOUNDS } from "./additional-compounds.js";
 import { VIETNAMESE_DIACRITICS } from "./content-quality-validator.js";
 
 const VOCABULARY_FIELDS = ["collocationJa", "collocationVi", "exampleJa", "exampleVi"];
@@ -176,6 +177,7 @@ function spokenNumber(digits: string, counter: string): string {
 // Shared by all levels; new lessons add theirs in ../pilot/<level>/readings.ts,
 // which holds only words that share no kanji with a word here (crosses).
 export const PILOT_COMPOUNDS: Readonly<Record<string, string>> = {
+  ...ADDITIONAL_COMPOUNDS,
   方: "かた",
   働: "はたら",
   初: "はじ",

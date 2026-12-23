@@ -127,11 +127,11 @@ describe("pilot content validation", () => {
 
   it("reads a compound from the readings of the lesson's own level only", () => {
     const turn = {
-      japanese: "食堂で契約書を読んだそうです。",
-      reading: "しょくどうでけいやくしょをよんだそうです。"
+      japanese: "食堂で短編集を読んだそうです。",
+      reading: "しょくどうでたんぺんしゅうをよんだそうです。"
     };
     const lessons = expansion(turn);
-    const readings = { 食堂: "しょくどう", 契約書: "けいやくしょ", 読んだ: "よんだ" };
+    const readings = { 食堂: "しょくどう", 短編集: "たんぺんしゅう", 読んだ: "よんだ" };
     expect(validatePilotContent(lessons, { J5: readings })).toEqual([]);
     expect(validatePilotContent(lessons, { J4: readings }).map(({ code }) => code)).toEqual([
       "PILOT_DIALOGUE_READING"
@@ -183,6 +183,8 @@ describe("pilot content validation", () => {
       ["株式会社", "かぶしきがいしゃ"],
       ["技術開発部長", "ぎじゅつかいはつぶちょう"],
       ["行く", "いく"],
+      ["契約書", "けいやくしょ"],
+      ["お金", "おかね"],
       ["以上が", "いじょうが"],
       // The key is part of a shared word.
       ["資", "し"],
@@ -201,7 +203,7 @@ describe("pilot content validation", () => {
   });
 
   it("accepts a level key that shares at most kana with a shared word", () => {
-    const readings = { 食堂: "しょくどう", お金: "おかね", さん付け: "さんづけ", 株式: "かぶしき" };
+    const readings = { 食堂: "しょくどう", お茶: "おちゃ", さん付け: "さんづけ", 株式: "かぶしき" };
     expect(readingIssues([pilot], readings)).toEqual([]);
     const turn = { japanese: "皆さん付けです。", reading: "みなさんづけです。" };
     expect(readingIssues(expansion(turn), readings)).toEqual([]);
@@ -346,6 +348,7 @@ describe("pilot content validation", () => {
     ["新案", "ー"],
     // The kana of a key is read as written.
     ["行く", "いき"],
+    ["お茶", "ちゃ"],
     ["お金", "かね"]
   ])("reports the malformed level reading %j: %j without throwing", (word, reading) => {
     expect(readingIssues([pilot], { [word]: reading })).toEqual([["PILOT_LEVEL_READING", word]]);
@@ -482,7 +485,8 @@ describe("pilot content validation", () => {
   });
 
   it("rejects every single-kana deletion across all pilot turns", () => {
-    const accepted: string[] = [];
+    // Validate the reading tables once for the batch, keeping each deletion identifiable.
+    const mutations: ProductionLessonUnit[] = [];
     let turns = 0;
     // The five pilot lessons; the readings of every other lesson are compared the same way.
     for (const level of ["j5", "j4", "j3", "j2", "j1"]) {
@@ -494,15 +498,16 @@ describe("pilot content validation", () => {
         for (const { index: pos } of turn.reading.matchAll(/[ぁ-ゖァ-ヺー]/gu)) {
           const reading = turn.reading.slice(0, pos) + turn.reading.slice(pos + 1);
           const dialogue = lines.map((line, i) => (i === index ? { ...line, reading } : line));
-          const broken = { ...original, lessonContent: { ...content, dialogue } };
-          const issues = validatePilotContent([broken]);
-          if (!issues.some(({ code }) => code === "PILOT_DIALOGUE_READING"))
-            accepted.push(`${original.slug} dialogue[${index}] at ${pos}`);
+          const seedKey = `${original.slug} dialogue[${index}] at ${pos}`;
+          mutations.push({ ...original, seedKey, lessonContent: { ...content, dialogue } });
         }
       }
     }
     expect(turns).toBe(50);
-    expect(accepted).toEqual([]);
+    const rejected = validatePilotContent(mutations)
+      .filter(({ code }) => code === "PILOT_DIALOGUE_READING")
+      .map(({ seedKey }) => seedKey);
+    expect(rejected).toEqual(mutations.map(({ seedKey }) => seedKey));
   });
 
   it.each([

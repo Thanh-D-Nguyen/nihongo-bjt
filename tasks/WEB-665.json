@@ -1,0 +1,154 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-665",
+  "title": "J5 lesson dialogues and enrichment, weeks 1-12 (83 lessons)",
+  "start_head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Each of the 83 J5 lessons after the pilot has a ten-turn two-voice dialogue with kana readings, six enriched words, two enriched grammar points and two production tasks"
+      },
+      {
+        "id": "AC2",
+        "text": "Every J5 lesson's pilot sections are within 10 points of 60% Vietnamese and the lesson validator reports no error"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "DATABASE"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "test": "pilot Vietnamese ratio > every lesson of the written J5 weeks is enriched with a ten-turn dialogue",
+      "expect": "j5-w01-l02"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VALID_RED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:45:43.787Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:45:44.069Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:45:44.363Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:45:52.941Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:45:52.746Z",
+      "head": "c9bb760b8ddacbeb68e6a41ccd1c3f1e123cbec0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > every lesson of the written J5 weeks is enriched with a ten-turn dialogue",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j5-w01-l02', 'j5-w01-l03', …(4) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > every lesson of the written J5 weeks is enriched with a ten-turn dialogue": "j5-w01-l02"
+      },
+      "fingerprint": "c5a749f4bfa486838e0cbe30c3a310211a50d91833c1d25799f8a23e7e19aa00"
+    }
+  ],
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "c0fb9974-3710-40d8-aad1-2937a519b6da",
+        "task": "WEB-665",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "3d2ebbc09a9f36b67769937c69f7a3219a076cac92caf6c2a181073a262f6c6e",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "sed -i '' 's#\\$B/vitest run \\$S >#$B/vitest run $S --testTimeout=60000 >#' /tmp/j5src/commit.sh; grep -c testTimeout /tmp/j5src/commit.sh\nsed 's/^/ /' /dev/null\ncp /tmp/j5src/w07.txt /tmp/j5src/w07.hold && mv /tmp/j5src/w07.txt /tmp/j5src/w07.pending\nzsh /tmp/j5src/run.sh w06 | tail -1\nrm -f /dev/null.x 2>/dev/null; cd /Users/thanhnguyen/orca/workspaces/nihongo-bjt/expand-j5 && git checkout -q -- database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts && git status --short"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "3d2ebbc09a9f36b67769937c69f7a3219a076cac92caf6c2a181073a262f6c6e",
+          "environment": "local"
+        },
+        "digest": "36a67d05a68ec863da0247ad24bf2fb18917900b7b2d00ca9e6639a4c080b9fa",
+        "continuation": {
+          "step": "native:toolu_019RpneokmrrxdqSNvLgSiQP",
+          "native_tool_use_id": "toolu_019RpneokmrrxdqSNvLgSiQP"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-23T13:00:01.907Z",
+        "answered_at": "2026-12-23T13:00:07.868Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}
