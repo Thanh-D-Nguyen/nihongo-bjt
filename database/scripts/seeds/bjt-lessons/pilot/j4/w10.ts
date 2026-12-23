@@ -76,8 +76,8 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
         exampleVi: "Tôi báo khách việc giao bàn trễ."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
         exampleJa: "注文品の机は全部そろいましたか。",
         exampleVi: "Đã đủ bàn đặt mua chưa?"
       },
@@ -184,38 +184,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "椅子の到着を受付で待っています。",
-        exampleVi: "Tôi đợi ghế ở lễ tân."
+        exampleJa: "到着予定日は明日です。",
+        exampleVi: "Dự kiến ngày mai tới."
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "椅子の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao ghế trễ."
+        exampleJa: "遅延の理由を伺えますか。",
+        exampleVi: "Xin hỏi lý do chậm?"
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の椅子は全部そろいましたか。",
-        exampleVi: "Đã đủ ghế đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品の色が違います。",
+        exampleVi: "Hàng đặt sai màu."
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "椅子の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi ghế."
+        exampleJa: "状況が変わったら知らせます。",
+        exampleVi: "Tình hình đổi tôi báo."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "椅子の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu ghế."
+        exampleJa: "番号の確認に少し時間がかかります。",
+        exampleVi: "Kiểm mã mất chút thời gian."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "椅子の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về ghế."
+        exampleJa: "折り返しご連絡ください。",
+        exampleVi: "Xin liên hệ lại."
       }
     },
     grammar: {
@@ -312,38 +312,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "棚の到着を受付で待っています。",
-        exampleVi: "Tôi đợi kệ ở lễ tân."
+        exampleJa: "荷物の到着が遅れています。",
+        exampleVi: "Hàng đến trễ."
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "棚の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao kệ trễ."
+        exampleJa: "遅延は一日だけです。",
+        exampleVi: "Chỉ trễ một ngày."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の棚は全部そろいましたか。",
-        exampleVi: "Đã đủ kệ đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品は倉庫にあります。",
+        exampleVi: "Hàng đặt đang ở kho."
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "棚の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi kệ."
+        exampleJa: "今の状況を説明します。",
+        exampleVi: "Tôi giải thích tình hình hiện giờ."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "棚の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu kệ."
+        exampleJa: "配送会社に確認しました。",
+        exampleVi: "Tôi đã hỏi bên giao hàng."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "棚の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về kệ."
+        exampleJa: "折り返しは午後でもいいですか。",
+        exampleVi: "Chiều gọi lại được không?"
       }
     },
     grammar: {
@@ -445,38 +445,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "看板の到着を受付で待っています。",
-        exampleVi: "Tôi đợi biển hiệu ở lễ tân."
+        exampleJa: "到着の時間を調べます。",
+        exampleVi: "Tôi tra giờ đến."
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "看板の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao biển hiệu trễ."
+        exampleJa: "遅延のお知らせが届きました。",
+        exampleVi: "Đã nhận thông báo chậm trễ."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の看板は全部そろいましたか。",
-        exampleVi: "Đã đủ biển hiệu đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品を店で受け取れますか。",
+        exampleVi: "Nhận hàng đặt tại cửa hàng được không?"
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "看板の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi biển hiệu."
+        exampleJa: "道路の状況が悪いです。",
+        exampleVi: "Tình hình đường sá xấu."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "看板の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu biển hiệu."
+        exampleJa: "確認が取れたら出発します。",
+        exampleVi: "Xác nhận xong tôi khởi hành."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "看板の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về biển hiệu."
+        exampleJa: "折り返しの時刻を決めました。",
+        exampleVi: "Đã chốt giờ gọi lại."
       }
     },
     grammar: {
@@ -573,38 +573,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "制服の到着を受付で待っています。",
-        exampleVi: "Tôi đợi đồng phục ở lễ tân."
+        exampleJa: "到着後に箱を開けてください。",
+        exampleVi: "Hàng đến hãy mở hộp."
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "制服の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao đồng phục trễ."
+        exampleJa: "雪で遅延が出ています。",
+        exampleVi: "Có chậm trễ do tuyết."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の制服は全部そろいましたか。",
-        exampleVi: "Đã đủ đồng phục đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品のサイズを変更します。",
+        exampleVi: "Tôi đổi cỡ hàng đặt."
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "制服の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi đồng phục."
+        exampleJa: "状況によっては明日になります。",
+        exampleVi: "Tùy tình hình có thể sang mai."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "制服の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu đồng phục."
+        exampleJa: "希望日の確認をお願いします。",
+        exampleVi: "Nhờ xác nhận ngày mong muốn."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "制服の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về đồng phục."
+        exampleJa: "折り返しは携帯にお願いします。",
+        exampleVi: "Xin gọi lại số di động."
       }
     },
     grammar: {
@@ -696,38 +696,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "時計の到着を受付で待っています。",
-        exampleVi: "Tôi đợi đồng hồ ở lễ tân."
+        exampleJa: "到着したのは何時ですか。",
+        exampleVi: "Mấy giờ hàng tới?"
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "時計の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao đồng hồ trễ."
+        exampleJa: "遅延についておわびします。",
+        exampleVi: "Xin lỗi vì chậm trễ."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の時計は全部そろいましたか。",
-        exampleVi: "Đã đủ đồng hồ đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品が一つ足りません。",
+        exampleVi: "Thiếu một món hàng đặt."
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "時計の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi đồng hồ."
+        exampleJa: "状況を店長に伝えました。",
+        exampleVi: "Tôi đã báo tình hình cho quản lý."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "時計の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu đồng hồ."
+        exampleJa: "中身を確認しましょう。",
+        exampleVi: "Kiểm bên trong nhé."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "時計の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về đồng hồ."
+        exampleJa: "先ほど折り返しがありました。",
+        exampleVi: "Vừa có người gọi lại."
       }
     },
     grammar: {
@@ -829,38 +829,38 @@ export const J4_W10: Readonly<Record<string, PilotLesson>> = {
       到着: {
         collocationJa: "到着を待つ",
         collocationVi: "đợi hàng đến",
-        exampleJa: "照明器具の到着を受付で待っています。",
-        exampleVi: "Tôi đợi đèn ở lễ tân."
+        exampleJa: "到着まであと十分です。",
+        exampleVi: "Còn mười phút nữa đến."
       },
       遅延: {
         collocationJa: "配送の遅延",
         collocationVi: "giao trễ",
-        exampleJa: "照明器具の配送の遅延をお客様に伝えました。",
-        exampleVi: "Tôi báo khách việc giao đèn trễ."
+        exampleJa: "遅延が続いています。",
+        exampleVi: "Tình trạng chậm trễ vẫn tiếp diễn."
       },
       注文品: {
-        collocationJa: "注文品の数",
-        collocationVi: "số hàng đặt",
-        exampleJa: "注文品の照明器具は全部そろいましたか。",
-        exampleVi: "Đã đủ đèn đặt mua chưa?"
+        collocationJa: "注文品がそろう",
+        collocationVi: "đủ hàng đặt",
+        exampleJa: "注文品を二つに分けて送ります。",
+        exampleVi: "Tôi chia hàng đặt làm hai đợt gửi."
       },
       状況: {
         collocationJa: "状況を調べる",
         collocationVi: "tra tình trạng",
-        exampleJa: "照明器具の発送状況を調べてください。",
-        exampleVi: "Hãy tra tình trạng gửi đèn."
+        exampleJa: "詳しい状況はまだ分かりません。",
+        exampleVi: "Vẫn chưa rõ tình hình cụ thể."
       },
       確認: {
         collocationJa: "確認を取る",
         collocationVi: "xác nhận",
-        exampleJa: "照明器具の色は店に確認を取ります。",
-        exampleVi: "Tôi hỏi cửa hàng xác nhận màu đèn."
+        exampleJa: "確認のメールを送りました。",
+        exampleVi: "Tôi đã gửi thư xác nhận."
       },
       折り返し: {
         collocationJa: "折り返しの電話",
         collocationVi: "cuộc gọi lại",
-        exampleJa: "照明器具の件で折り返しの電話がありました。",
-        exampleVi: "Đã có người gọi lại về đèn."
+        exampleJa: "折り返しの電話を待ちます。",
+        exampleVi: "Tôi chờ cuộc gọi lại."
       }
     },
     grammar: {
