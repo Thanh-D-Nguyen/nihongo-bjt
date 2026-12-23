@@ -17,6 +17,7 @@ import {
 
 import { useGoAuth } from "../../lib/go-auth-provider";
 import { learnerApiFetchOptional } from "../../lib/learner-api";
+import { useLessonFocus } from "../[locale]/levels/[level]/lessons/[slug]/_components/lesson-focus";
 import { AnnouncementStrip } from "./announcement-strip";
 import { BrandFull } from "./brand-logo";
 import { CompanionBot, type CompanionBotLabels } from "./companion-bot";
@@ -142,6 +143,8 @@ export function LearnerAppFrame({
   const pathname = normalizePath(usePathname() ?? "");
   const base = `/${locale}`;
   const scrolled = useScrolled();
+  /* A pilot lesson brings its own bottom bar (WEB-651). */
+  const lessonFocus = useLessonFocus();
   const {
     isAuthenticated,
     displayName,
@@ -694,6 +697,7 @@ export function LearnerAppFrame({
         </div>
       </footer>
       {/* Mobile / Tablet Bottom Navigation Bar */}
+      {lessonFocus ? null : (
       <nav
         aria-label={nav.ariaMain}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
@@ -722,6 +726,7 @@ export function LearnerAppFrame({
           ))}
         </div>
       </nav>
+      )}
       {showCompanionMascot ? (
         <CompanionBot base={base} labels={companionLabels} locale={locale} />
       ) : null}
