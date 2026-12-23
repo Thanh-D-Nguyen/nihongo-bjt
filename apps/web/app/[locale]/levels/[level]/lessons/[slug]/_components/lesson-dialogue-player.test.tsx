@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ReactNode } from "react";
 
 import { LessonDetailClient } from "./lesson-detail-client";
+import { LessonDialoguePlayer } from "./lesson-dialogue-player";
 import vietnamese from "../../../../../../../messages/vi.json";
 
 // Rendered through LessonDetailClient (mocked lesson API) so the tests pin the
@@ -642,6 +643,46 @@ describe("Lesson dialogue player", () => {
       "おはよう。今日もよろしく。",
       expect.objectContaining({ rate: 1.25 })
     );
+  });
+
+  it.each([
+    ["新入社員", "新入社員 "],
+    ["スタッフ A", " スタッフ　 Ａ "]
+  ])("keeps one muted pilot role when %s returns as %j", async (first, returning) => {
+    const turns = [
+      {
+        speakerJa: first,
+        japanese: "おはようございます。",
+        vietnamese: "Chào buổi sáng.",
+        audioUrl: "/line1.mp3"
+      },
+      { speakerJa: "先輩", japanese: "おはよう。", vietnamese: "Chào em.", audioUrl: "/line2.mp3" },
+      {
+        speakerJa: returning,
+        japanese: "よろしくお願いします。",
+        vietnamese: "Mong anh giúp đỡ.",
+        audioUrl: "/line3.mp3"
+      }
+    ];
+    await act(async () => {
+      root.render(
+        <LessonDialoguePlayer
+          dialogue={turns}
+          levelCode="J5"
+          labels={vietnamese.lessonDetail.dialoguePlayer}
+        />
+      );
+    });
+    vi.useFakeTimers();
+    expect.soft(dialogue().querySelectorAll('[role="group"] button')).toHaveLength(2);
+    await click(`Nhập vai ${first}`);
+    await click("Phát cả hội thoại");
+    await act(async () => vi.advanceTimersByTime(4000));
+    await fire("/line2.mp3", "ended");
+    expect(current()).toEqual([2]);
+    expect(played).toEqual(["/line2.mp3"]);
+    expect(dialogue().textContent).toContain("Lượt của bạn");
+    expect(speech.speak).not.toHaveBeenCalled();
   });
 
   it("role-play on the regular dialogue mutes the chosen speaker's line", async () => {

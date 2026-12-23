@@ -130,7 +130,8 @@ export function LessonDialoguePlayer({
     () =>
       dialogue
         ? dialogue.map((turn) => ({
-            speaker: turn.speakerJa,
+            // Match normalizeSpeakerLabel in the pilot validator for both role buttons and playback.
+            speaker: turn.speakerJa.normalize("NFKC").trim().replace(/\s+/gu, " "),
             labelled: true,
             script: turn.japanese,
             reading: turn.reading,

@@ -3099,6 +3099,194 @@
         }
       ],
       "fingerprint": "282efa187dc1525642263fef5f08994fa135323cfcaab6346c4644800b84783f"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-23T01:44:11.529Z",
+      "head": "ee21cfa510a624e4b2c75f69c7e65d4c00b7ea3f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLessonDialogueTurnsResolveHostedClips|TestLessonVocabularyResolvesHostedWordClips)$ ./internal/ttsaudio",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPlanVoicesDialogueTurnsByCharacter)$ ./cmd/lesson-audio",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/ttsaudio:TestLessonDialogueTurnsResolveHostedClips",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/ttsaudio:TestLessonVocabularyResolvesHostedWordClips",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./cmd/lesson-audio:TestPlanVoicesDialogueTurnsByCharacter",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > only the five pilot lessons change their contentHash",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson has an 8-12 turn two-voice dialogue with a kana reading per turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot dialogue uses the lesson's vocabulary and grammar",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > each pilot lesson enriches all six words, both grammar points and has two production tasks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot dialogue that is too short or has a single voice",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts::WEB-648 pilot lessons > the validator rejects a pilot turn without a kana reading and an incomplete enrichment",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1+ hides scenario, prompt and explanation Vietnamese like J1",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a late ended or error of a retired audio node never changes a restarted session",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a finished clip is paused and its late ended does not advance a new Play all",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > levelCode from the lesson payload wins over the route segment",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1+ is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > offers 1.25x for the regular dialogue clip and browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > role-play on the regular dialogue mutes the chosen speaker's line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > renders every pilot turn above the examples, blind by default",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > starts blind at J1 too and keeps the toggles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Play all plays every pilot turn in order with a moving highlight",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > repeat plays only that pilot turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > the pilot player applies 1.25x to the playing clip",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > shows the kana reading under the script by default at J5 and toggles it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > hides the kana reading by default at J3 and shows it on request",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > role-play mutes the chosen speaker, shows their script during the gap, then continues",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > Stop during a role-play gap ends it and no later turn plays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > turning role-play off plays every turn normally",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot lesson dialogue > a muted first turn waits before the partner's clip plays",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows the collocation and the example under the word, with the hosted clip",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > shows grammar structure, contrast and pitfall with Vietnamese at J3",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J2",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > keeps grammar contrast and pitfall Vietnamese behind a toggle at J1+",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > production task reveals the model answer after the toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-pilot.test.tsx::Pilot vocabulary, grammar and production > at J1 the production model answer keeps its Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeating the line that is playing uses a fresh clip and ignores the old one",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7eb46b107f9e03fb7ad659d8100e7ea67019d5f7bfc8a76cbbcc6ed55d57de9c"
     }
   ],
   "closed": null,
