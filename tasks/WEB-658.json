@@ -1,0 +1,220 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-658",
+  "title": "Hide practised sentences in the linked words, kanji and grammar",
+  "start_head": "b085f8bf423bf6800f92fbfbacec5bce687bb465",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Text off: no practised sentence quoted in a meaning or explanation is in the group DOM, the grammar preview included"
+      },
+      {
+        "id": "AC2",
+        "text": "Text off: the detail dialog of a word, a kanji and a grammar point hides the same quotes"
+      },
+      {
+        "id": "AC3",
+        "text": "Text on: groups and dialogs show the full texts; headword, reading and pattern are never hidden; lessons without a dialogue are unchanged"
+      }
+    ],
+    "expected_behavior": "Those texts show … instead of the sentence while the text is off, also when HTML tags split it or the preview cuts it, and the full text when it is on again. Headwords, readings and patterns stay.",
+    "observed_behavior": "With the Japanese text off in Understand, the linked word, kanji and grammar groups and their detail dialog still show a practised sentence quoted in a meaning or explanation.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+      "expect": "not to contain 'おはよう'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+      "expect": "not to contain 'おはよう'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:07:21.104Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:07:21.372Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:07:21.582Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:07:49.602Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:09:10.348Z",
+      "head": "ea99775d52a54ed3bfc8cd820eff4921e66b7c48"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:07:49.375Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "FAIL",
+          "excerpt": "expected '<section class=\"rounded-2xl border bo…' not to contain 'おはよう'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "FAIL",
+          "excerpt": "挨拶語: expected '<div class=\"absolute inset-0 bg-black…' not to contain 'おはよう'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents": "not to contain 'おはよう'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item": "not to contain 'おはよう'"
+      },
+      "fingerprint": "5bf0b37f79a020b387cc13f126ee870b487da5cb5cf7329907b38a5f08406e77"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T12:08:47.861Z",
+      "head": "b085f8bf423bf6800f92fbfbacec5bce687bb465",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "expected 'Kiến thức trọng tâmTiếng Việtcâu trọn…' to contain 'nói “…” trước.'"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f7e095f9d868f52a7e0bbf7fb062634c038acd2517c86ecab1fc27477816b0c0"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T12:09:09.909Z",
+      "head": "ea99775d52a54ed3bfc8cd820eff4921e66b7c48",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a0b71f106bfae13226569f449c4dacd9ff0da793274b87c7594a24944ee7871e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:10:50.076Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a0b71f106bfae13226569f449c4dacd9ff0da793274b87c7594a24944ee7871e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:12:08.487Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in the linked contents",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides them in the detail dialog of a linked item",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a0b71f106bfae13226569f449c4dacd9ff0da793274b87c7594a24944ee7871e"
+    }
+  ],
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "reason": "changed only by WEB-657, WEB-656, WEB-655 after WEB-658 began",
+      "at": "2026-12-23T12:12:01.851Z"
+    }
+  ]
+}

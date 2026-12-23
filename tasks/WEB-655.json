@@ -3,7 +3,18 @@
   "id": "WEB-655",
   "title": "Weekly focus and full tab title for review and checkpoint lessons",
   "start_head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "2a949bb12fb14c8c07d328f6da4cb66a09aad52f",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+    "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "79387c73a08d6bf08235e9995bf986b22d1cf9e3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "e9aa730ec3808488382a61b6541579409675e3f3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417"
+  },
   "spec": {
     "problem": "",
     "acceptance": [
@@ -89,6 +100,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T11:38:03.026Z",
       "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:10:26.376Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:10:51.719Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
     }
   ],
   "evidence": [
@@ -227,7 +248,162 @@
         }
       ],
       "fingerprint": "965f5a15eecabd5966a647d4a1db42fc85d85aab3c3aad966039254b45cff7e1"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:10:51.205Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "480b255dadaaea4c5be777f00bb6a92ac4dfd0b8e25f02cd3254aadd99dccbfe"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:11:25.432Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T12:12:09.858Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:25.402Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:26.491Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:27.447Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-655 began",
+      "at": "2026-12-23T12:10:28.355Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-655 began",
+      "at": "2026-12-23T12:10:29.194Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:29.987Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:30.680Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:31.327Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:31.950Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:32.524Z"
+    }
+  ]
 }

@@ -3,7 +3,21 @@
   "id": "WEB-654",
   "title": "Show no key sentence in review and checkpoint lessons",
   "start_head": "ba7e01211402574098e9aa92ebe6c96f3268f47a",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "f05ddae5e190b2700becbb04076cd5e851a904e4",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
+    "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "84a530c6a4bc1c01a82e31b355519f101f2bad94",
+    "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "73b00c32672d4e901be10a8d35a9820e4b5ae2f8",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+    "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "79387c73a08d6bf08235e9995bf986b22d1cf9e3",
+    "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "e9aa730ec3808488382a61b6541579409675e3f3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417"
+  },
   "spec": {
     "problem": "",
     "acceptance": [
@@ -75,6 +89,21 @@
       "state": "VERIFYING",
       "at": "2026-12-23T11:32:04.202Z",
       "head": "ba7e01211402574098e9aa92ebe6c96f3268f47a"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T12:10:16.975Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:10:25.283Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:10:50.306Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
     }
   ],
   "evidence": [
@@ -134,7 +163,121 @@
         }
       ],
       "fingerprint": "8f9b7895891519e8d5c6e014116479f7ff361015ae61d1a780398e90f9d8295e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T12:10:49.911Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b865e59b755f7424a120a66789228e2880fb21a0ebd9d105543585cb15c59e87"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:12:08.437Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a review shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Weekly review and checkpoint with a dialogue > a checkpoint shows no key sentence in any stage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b865e59b755f7424a120a66789228e2880fb21a0ebd9d105543585cb15c59e87"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-654 began",
+      "at": "2026-12-23T12:10:16.094Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-654 began",
+      "at": "2026-12-23T12:10:17.107Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-654 began",
+      "at": "2026-12-23T12:10:18.507Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "reason": "changed only by WEB-655 after WEB-654 began",
+      "at": "2026-12-23T12:10:19.365Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx",
+      "reason": "changed only by WEB-655 after WEB-654 began",
+      "at": "2026-12-23T12:10:20.233Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "reason": "changed only by WEB-657, WEB-656, WEB-655 after WEB-654 began",
+      "at": "2026-12-23T12:10:21.146Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts",
+      "reason": "changed only by WEB-657, WEB-656, WEB-655, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:21.846Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:22.492Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:23.143Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:23.708Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts",
+      "reason": "changed only by WEB-656, WEB-655 after WEB-654 began",
+      "at": "2026-12-23T12:10:24.196Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:24.609Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-654 began",
+      "at": "2026-12-23T12:10:25.016Z"
+    }
+  ]
 }

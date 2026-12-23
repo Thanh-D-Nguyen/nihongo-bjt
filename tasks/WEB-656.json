@@ -3,7 +3,18 @@
   "id": "WEB-656",
   "title": "Whole-week goals and notes in review and checkpoint lessons",
   "start_head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8",
-  "preexisting_changes": {},
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "2a949bb12fb14c8c07d328f6da4cb66a09aad52f",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+    "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "79387c73a08d6bf08235e9995bf986b22d1cf9e3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "e9aa730ec3808488382a61b6541579409675e3f3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417"
+  },
   "spec": {
     "problem": "Review and checkpoint documents present the fifth lesson's sentence as the goal and focus of a unit that covers five sentences.",
     "acceptance": [
@@ -82,6 +93,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T11:44:42.101Z",
       "head": "d7a779fc6a029d31b0ecc1d17425bee4f3c750b8"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:10:33.932Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T12:10:50.757Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
     }
   ],
   "evidence": [
@@ -196,7 +217,144 @@
         }
       ],
       "fingerprint": "ed06af0a8b8a95576fc725b068eb1a97f0acf4f3286674ff22e9e2f8bd85413c"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:10:50.412Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "34f15209eb1ef36d157053f8b0fb9cd036f5e8c9ea7448fbd2068ad1c6ff9ab7"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:11:24.684Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2c6a3c5a13644080d6c3ade1c455f5a08aa4122fc4e9fa2253a99299a786a9fd"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T12:12:09.186Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint state the goals of the whole week",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint takes a goal or summary from one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review or checkpoint shows a usage note only beside its sentence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2c6a3c5a13644080d6c3ade1c455f5a08aa4122fc4e9fa2253a99299a786a9fd"
     }
   ],
-  "closed": null
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-656 began",
+      "at": "2026-12-23T12:10:33.056Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-656 began",
+      "at": "2026-12-23T12:10:34.036Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-656 began",
+      "at": "2026-12-23T12:10:34.791Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-656 began",
+      "at": "2026-12-23T12:10:35.547Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-656 began",
+      "at": "2026-12-23T12:10:36.220Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-656 began",
+      "at": "2026-12-23T12:10:36.815Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-656 began",
+      "at": "2026-12-23T12:10:37.368Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-656 began",
+      "at": "2026-12-23T12:10:37.853Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-656 began",
+      "at": "2026-12-23T12:10:38.287Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-656 began",
+      "at": "2026-12-23T12:10:38.690Z"
+    }
+  ]
 }

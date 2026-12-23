@@ -82,7 +82,14 @@
     "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "40b0f2cccde385fd2ddbf8dcd42bafcee9688ee4",
     "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.ts": "cf8f56cd39a76d00132ef7d73936c09a3af67c33",
     "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "10e0a6bb40b1f33d1283e41d51f2d4e5112a76fc",
-    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "8d91c9519f8cf9dd504dfc95e6ee93e3baae7a9a"
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "8d91c9519f8cf9dd504dfc95e6ee93e3baae7a9a",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "f05ddae5e190b2700becbb04076cd5e851a904e4",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
+    "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "84a530c6a4bc1c01a82e31b355519f101f2bad94",
+    "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b"
   },
   "spec": {
     "problem": "",
@@ -155,6 +162,21 @@
       "state": "VERIFYING",
       "at": "2026-12-23T11:28:25.584Z",
       "head": "fcccf39eba077afec6fc771a403afc24b2d08c2c"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T12:09:55.559Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:09:58.163Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:10:50.501Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
     }
   ],
   "evidence": [
@@ -201,6 +223,42 @@
         }
       ],
       "fingerprint": "618ef2b9ddcc309b5cb394c0352161d37c080f62669f675af45d36e42e4d2808"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T12:10:50.091Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b865e59b755f7424a120a66789228e2880fb21a0ebd9d105543585cb15c59e87"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:12:08.474Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text also hides the practised sentences quoted in word translations",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b865e59b755f7424a120a66789228e2880fb21a0ebd9d105543585cb15c59e87"
     }
   ],
   "closed": null,
@@ -600,6 +658,41 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
       "reason": "belongs to WEB-653, which started while WEB-652 waits for CI",
       "at": "2026-12-23T11:28:25.402Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-652 began",
+      "at": "2026-12-23T12:09:55.009Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-652 began",
+      "at": "2026-12-23T12:09:55.657Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-652 began",
+      "at": "2026-12-23T12:09:56.215Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "reason": "changed only by WEB-655 after WEB-652 began",
+      "at": "2026-12-23T12:09:56.730Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx",
+      "reason": "changed only by WEB-655 after WEB-652 began",
+      "at": "2026-12-23T12:09:57.177Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "reason": "changed only by WEB-657, WEB-656, WEB-655 after WEB-652 began",
+      "at": "2026-12-23T12:09:57.577Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts",
+      "reason": "changed only by WEB-656, WEB-655 after WEB-652 began",
+      "at": "2026-12-23T12:09:57.941Z"
     }
   ]
 }

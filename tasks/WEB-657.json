@@ -1,0 +1,368 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-657",
+  "title": "Lesson validator and seed tests hold for 420 lessons",
+  "start_head": "664a50dd57d3377b182d972c8f439b059c3b7b25",
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "2a949bb12fb14c8c07d328f6da4cb66a09aad52f",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e"
+  },
+  "spec": {
+    "problem": "Review A of the 420-lesson lane found a validator that accepts wrong readings and clip text, and five test gaps.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A level reading that contradicts a shared reading, alone or inside a longer key, that has no kanji, other characters, changed kana or a non-kana value, is reported as an error and never used; a valid longer form still wins and stays in its level"
+      },
+      {
+        "id": "AC2",
+        "text": "The five pilot lessons are checked with the shared readings only"
+      },
+      {
+        "id": "AC3",
+        "text": "A dialogue turn whose text is not exactly what CleanLessonText speaks is a validator error, so the manifest counts the clips the Go plan counts"
+      },
+      {
+        "id": "AC4",
+        "text": "The manifest test reads output for 420 x 12 turns, above 1 MiB, and checks the exit before parsing"
+      },
+      {
+        "id": "AC5",
+        "text": "Tests fail when a contentHash is not the hash of its document, when any review or checkpoint focus line differs from the week's own line, and when an empty week file is not wired"
+      },
+      {
+        "id": "AC6",
+        "text": "The ratio limit is compared in whole characters, so a lesson exactly 10 points away passes"
+      }
+    ],
+    "expected_behavior": "Conflicting or malformed level readings and unspeakable turn text are validator errors, and each test fails on the mutation the review used.",
+    "observed_behavior": "A level reading replaces a shared one (大人: こども passes), hides it inside a longer key, or crashes the RegExp; a turn whose text differs from what Go speaks passes; the manifest test cuts stdout at 1 MiB; five other tests miss a wrong contentHash, a lesson focus label, an unwired week and a ratio exactly on the limit.",
+    "rollback_plan": "Revert the WEB-657 commits. Only the validator and tests change: generated documents, contentHash and seeded rows are identical."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reports a level reading that replaces a shared one",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reports a longer level key that hides a shared reading",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > does not let a kana key shorten a kana turn",
+      "expect": "to deep equally contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > checks the pilot lesson with the shared readings only",
+      "expect": "to deeply equal []"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > reports a turn text that is not what the clip speaks",
+      "expect": "PILOT_DIALOGUE_CLIP_TEXT"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T12:01:21.660Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T12:01:21.836Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T12:01:22.008Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:03:08.738Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T12:07:06.269Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:10:39.733Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T12:10:42.318Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T12:03:08.260Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "FAIL",
+          "excerpt": "expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal [ …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deep equally contain [ 'PILOT_DIALOGUE_READING', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "FAIL",
+          "excerpt": "expected [ [ 'PILOT_DIALOGUE_READING', …(1) ] ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "FAIL",
+          "excerpt": "おはようございます。: expected [ Array(18) ] to include 'PILOT_DIALOGUE_CLIP_TEXT'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn": "to deep equally contain",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only": "to deeply equal []",
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks": "PILOT_DIALOGUE_CLIP_TEXT"
+      },
+      "fingerprint": "81f857f9d9bd0e590f3e783219412463ce807e66b253c6b00568382a5ebb21b2"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T12:07:05.644Z",
+      "head": "664a50dd57d3377b182d972c8f439b059c3b7b25",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "784ef80b24bcc0f7f5d51083a9224a67ba33c9e7eacad74673d2b81fb71019d0"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T12:10:46.635Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "784ef80b24bcc0f7f5d51083a9224a67ba33c9e7eacad74673d2b81fb71019d0"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:11:22.198Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8b02ef72a18c81a84d69fd6abbbde12afedd07f1e7cc0ff0314f535872329ec5"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:12:06.255Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a level reading that replaces a shared one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a longer level key that hides a shared reading",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > does not let a kana key shorten a kana turn",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > checks the pilot lesson with the shared readings only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reports a turn text that is not what the clip speaks",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8b02ef72a18c81a84d69fd6abbbde12afedd07f1e7cc0ff0314f535872329ec5"
+    }
+  ],
+  "closed": null,
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-657 began",
+      "at": "2026-12-23T12:10:39.040Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-657 began",
+      "at": "2026-12-23T12:10:39.837Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-657 began",
+      "at": "2026-12-23T12:10:40.565Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-657 began",
+      "at": "2026-12-23T12:10:41.213Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-657 began",
+      "at": "2026-12-23T12:10:41.835Z"
+    }
+  ]
+}
