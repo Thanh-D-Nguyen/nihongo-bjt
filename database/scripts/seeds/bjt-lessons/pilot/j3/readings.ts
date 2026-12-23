@@ -32,5 +32,8 @@ export const J3_READINGS: Readonly<Record<string, string>> = {
   近く: "ちかく",
   助かり: "たすかり",
   戻ったら: "もどったら",
-  遅く: "おそく"
+  遅く: "おそく",
+  箱: "はこ",
+  色: "いろ",
+  似た: "にた"
 };
