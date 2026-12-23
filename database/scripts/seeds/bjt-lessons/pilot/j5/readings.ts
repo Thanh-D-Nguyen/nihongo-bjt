@@ -37,7 +37,6 @@ export const J5_READINGS: Readonly<Record<string, string>> = {
   // Week 4
   雨: "あめ",
   倉庫: "そうこ",
-  八つ: "やっつ",
   写真: "しゃしん",
   撮: "と",
   故障: "こしょう",
