@@ -127,7 +127,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "READY_TO_CLOSE",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -203,6 +203,11 @@
       "state": "READY_TO_CLOSE",
       "at": "2026-12-23T17:34:54.120Z",
       "head": "58c9448761e49d1b7571a30cc34fb3c4c199939f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T20:10:59.139Z",
+      "head": "20199d39480fe3c8fa0d15b7db5cee1124ac7f98"
     }
   ],
   "evidence": [
@@ -339,7 +344,24 @@
       "fingerprint": "fa2e7c09a52dafa68d58e69145ff6f00d58413c7a33da69b6b236e8474a50c82"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2026-12-23T20:10:59.123Z",
+    "head": "20199d39480fe3c8fa0d15b7db5cee1124ac7f98",
+    "fingerprint": "fa2e7c09a52dafa68d58e69145ff6f00d58413c7a33da69b6b236e8474a50c82",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "894b394718aa7db5b6fa82655e73bc599442d018",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "7fbee0700bb77cf28c7a7dd082ed508e94d9dc82",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "51c6a73c106476d579095faa1132f402d7996f59",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "7117ea63a025cb21a32d8fc2b02b63dd9935eb90"
+    }
+  },
   "claimed": [],
   "disowned": [
     {
