@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { ALL_BJT_LESSON_UNITS } from "./levels/index.js";
 import { PILOT_LESSONS } from "./pilot/index.js";
+import { stableContentHash } from "./shared/id-factory.js";
 import type { ProductionLessonUnit } from "./types.js";
 import { validateBjtLessons } from "./validators/index.js";
 
@@ -98,10 +99,24 @@ const TARGETS: Record<string, { dialogue: string; example: string; model: string
   };
 const KANA = /^[぀-ヿ　-〿！-～ ー・、。！？「」（）…]+$/u;
 
+/**
+ * WEB-655 gave reviews and checkpoints a weekly first knowledge point in place
+ * of the fifth lesson's. With that one line put back they must still hash to the
+ * baseline, so nothing else in them changed. Lessons are compared as they are.
+ */
+const hashBeforeWeeklyFocus = (unit: ProductionLessonUnit) => {
+  if (unit.unitType === "lesson") return unit.contentHash;
+  const fifth = bySlug(unit.slug.replace(/(?:review|checkpoint)$/u, "l05"));
+  const { contentHash: _contentHash, ...base } = unit;
+  const [, ...rest] = unit.lessonContent.knowledgePoints;
+  const knowledgePoints = [fifth.lessonContent.knowledgePoints[0], ...rest];
+  return stableContentHash({ ...base, lessonContent: { ...unit.lessonContent, knowledgePoints } });
+};
+
 describe("WEB-648 pilot lessons", () => {
   it("only the enriched lessons change their contentHash", () => {
     const changed = ALL_BJT_LESSON_UNITS.filter(
-      (unit) => startHashes[unit.slug] !== unit.contentHash
+      (unit) => startHashes[unit.slug] !== hashBeforeWeeklyFocus(unit)
     ).map((unit) => unit.slug);
     expect(ALL_BJT_LESSON_UNITS).toHaveLength(Object.keys(startHashes).length);
     expect(changed.sort()).toEqual(Object.keys(PILOT_LESSONS).sort());

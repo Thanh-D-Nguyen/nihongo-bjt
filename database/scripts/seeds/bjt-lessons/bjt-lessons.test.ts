@@ -78,6 +78,39 @@ describe("production BJT lesson curriculum", () => {
       ).toBeGreaterThan(0);
   });
 
+  it("a review and a checkpoint list the week's five expressions as their focus", () => {
+    for (const slug of ["j5-w01-review", "j5-w01-checkpoint"]) {
+      const unit = ALL_BJT_LESSON_UNITS.find((candidate) => candidate.slug === slug);
+      expect(unit?.lessonContent.knowledgePoints, slug).toEqual([
+        "Ôn tập tuần 1: “chào buổi sáng”, “rất hân hạnh, tôi là Nguyễn”, “tôi đến từ Việt Nam”, “từ hôm nay mong anh/chị giúp đỡ”, “tôi xin phép về trước”.",
+        "Kênh giao tiếp: hội thoại; quan hệ: tiền bối – hậu bối.",
+        "Văn phong mục tiêu của J5: câu ngắn, です／ます rõ ràng; xác nhận trực tiếp nhưng mềm."
+      ]);
+    }
+  });
+
+  it("no review or checkpoint repeats the focus of one lesson", () => {
+    const focusOf = (unit: ProductionLessonUnit) => unit.lessonContent.knowledgePoints[0] ?? "";
+    const meaningOf = (unit: ProductionLessonUnit) =>
+      /^Trọng tâm: \S.*? \((.+)\)\.$/u.exec(focusOf(unit))?.[1] ?? "";
+    const weekly = ALL_BJT_LESSON_UNITS.filter((unit) => unit.unitType !== "lesson");
+    expect(weekly).toHaveLength(144);
+    for (const unit of weekly) {
+      const lessons = ALL_BJT_LESSON_UNITS.filter(
+        (other) =>
+          other.unitType === "lesson" &&
+          other.levelCode === unit.levelCode &&
+          other.weekNumber === unit.weekNumber
+      );
+      const meanings = lessons.map(meaningOf);
+      expect(meanings.filter(Boolean), unit.slug).toHaveLength(5);
+      expect(lessons.map(focusOf), unit.slug).not.toContain(focusOf(unit));
+      expect(focusOf(unit), unit.slug).toContain(
+        meanings.map((meaning) => `“${meaning}”`).join(", ")
+      );
+    }
+  });
+
   it("filters by level and week without disturbing curriculum order", () => {
     const selected = selectUnits(ALL_BJT_LESSON_UNITS, { dryRun: true, level: "J3", week: 4 });
     expect(selected).toHaveLength(7);

@@ -1079,7 +1079,10 @@ function buildDocument(
       contextVi: `${week.scenarioVi} Trọng tâm của bài: “${clause(focus.meaningVi)}”.`
     },
     knowledgePoints: [
-      `Trọng tâm: ${focus.phraseJa} (${clause(focus.meaningVi)}).`,
+      // A review or checkpoint covers the whole week, so no single line is its focus (WEB-655).
+      type === "lesson"
+        ? `Trọng tâm: ${focus.phraseJa} (${clause(focus.meaningVi)}).`
+        : `Ôn tập tuần ${week.week}: ${week.focuses.map((item) => `“${clause(item.meaningVi)}”`).join(", ")}.`,
       `Kênh giao tiếp: ${STIMULUS_LABELS_VI[week.stimulusType]}; quan hệ: ${RELATIONSHIP_LABELS_VI[week.relationship]}.`,
       `Văn phong mục tiêu của ${blueprint.level}: ${blueprint.register}.`
     ],
