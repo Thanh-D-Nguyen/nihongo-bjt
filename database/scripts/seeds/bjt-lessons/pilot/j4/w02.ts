@@ -182,38 +182,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "価格表の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của bảng giá."
+        exampleJa: "これが価格表の最新版ですか。",
+        exampleVi: "Đây là bảng giá mới nhất ạ?"
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "価格表の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho bảng giá."
+        exampleJa: "保存形式はPDFです。",
+        exampleVi: "Lưu dạng PDF."
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "価格表の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in bảng giá."
+        exampleJa: "配布する部数を教えてください。",
+        exampleVi: "Cho biết số bản cần phát."
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "価格表の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp bảng giá một ngày được không?"
+        exampleJa: "更新の期限は明日です。",
+        exampleVi: "Hạn cập nhật là ngày mai."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "価格表を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật bảng giá mỗi thứ hai."
+        exampleJa: "金額だけ更新してください。",
+        exampleVi: "Chỉ cập nhật số tiền nhé."
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら価格表の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ bảng giá."
+        exampleJa: "画面を共有してもいいですか。",
+        exampleVi: "Tôi chia sẻ màn hình nhé?"
       }
     },
     grammar: {
@@ -304,38 +304,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "座席表の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của sơ đồ chỗ ngồi."
+        exampleJa: "最新版には席の番号があります。",
+        exampleVi: "Bản mới nhất có số ghế."
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "座席表の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho sơ đồ chỗ ngồi."
+        exampleJa: "同じ形式で二枚作ります。",
+        exampleVi: "Tôi làm hai tờ cùng định dạng."
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "座席表の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in sơ đồ chỗ ngồi."
+        exampleJa: "部数は参加者の数と同じです。",
+        exampleVi: "Số bản bằng số người tham dự."
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "座席表の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp sơ đồ chỗ ngồi một ngày được không?"
+        exampleJa: "期限に間に合いました。",
+        exampleVi: "Đã kịp hạn."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "座席表を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật sơ đồ chỗ ngồi mỗi thứ hai."
+        exampleJa: "座席を替えたら表も更新します。",
+        exampleVi: "Đổi ghế thì tôi cập nhật cả sơ đồ."
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら座席表の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ sơ đồ chỗ ngồi."
+        exampleJa: "座席表を共有しましたか。",
+        exampleVi: "Anh chia sẻ sơ đồ chỗ ngồi chưa?"
       }
     },
     grammar: {
@@ -421,38 +421,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "当番表の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của lịch trực."
+        exampleJa: "最新版を壁に貼ります。",
+        exampleVi: "Tôi dán bản mới nhất lên tường."
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "当番表の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho lịch trực."
+        exampleJa: "形式を変える必要はありません。",
+        exampleVi: "Không cần đổi định dạng."
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "当番表の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in lịch trực."
+        exampleJa: "必要な部数だけ印刷します。",
+        exampleVi: "Tôi chỉ in đủ số cần dùng."
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "当番表の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp lịch trực một ngày được không?"
+        exampleJa: "期限の前日に連絡します。",
+        exampleVi: "Tôi báo một ngày trước hạn."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "当番表を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật lịch trực mỗi thứ hai."
+        exampleJa: "当番表は更新中です。",
+        exampleVi: "Đang cập nhật lịch trực."
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら当番表の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ lịch trực."
+        exampleJa: "全員で予定を共有しましょう。",
+        exampleVi: "Cùng chia sẻ lịch với mọi người nhé."
       }
     },
     grammar: {
@@ -538,38 +538,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "連絡網の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của danh sách liên lạc."
+        exampleJa: "最新版以外は使わないでください。",
+        exampleVi: "Xin chỉ dùng bản mới nhất."
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "連絡網の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho danh sách liên lạc."
+        exampleJa: "電話番号の形式をそろえます。",
+        exampleVi: "Tôi thống nhất cách ghi số điện thoại."
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "連絡網の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in danh sách liên lạc."
+        exampleJa: "部数が足りないので追加します。",
+        exampleVi: "Thiếu bản nên tôi in thêm."
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "連絡網の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp danh sách liên lạc một ngày được không?"
+        exampleJa: "期限を過ぎたリンクは開けません。",
+        exampleVi: "Không mở được liên kết hết hạn."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "連絡網を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật danh sách liên lạc mỗi thứ hai."
+        exampleJa: "住所の更新を忘れました。",
+        exampleVi: "Tôi quên cập nhật địa chỉ."
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら連絡網の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ danh sách liên lạc."
+        exampleJa: "共有する相手を確認します。",
+        exampleVi: "Tôi kiểm tra người nhận chia sẻ."
       }
     },
     grammar: {
@@ -650,38 +650,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "出席簿の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của sổ điểm danh."
+        exampleJa: "最新版にも名前がありません。",
+        exampleVi: "Bản mới nhất vẫn thiếu tên."
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "出席簿の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho sổ điểm danh."
+        exampleJa: "一覧形式で見られますか。",
+        exampleVi: "Xem dạng danh sách được không?"
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "出席簿の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in sổ điểm danh."
+        exampleJa: "欠席者の分だけ部数を減らします。",
+        exampleVi: "Tôi giảm số bản theo số người vắng."
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "出席簿の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp sổ điểm danh một ngày được không?"
+        exampleJa: "返信期限を件名に入れます。",
+        exampleVi: "Tôi ghi hạn trả lời vào tiêu đề."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "出席簿を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật sổ điểm danh mỗi thứ hai."
+        exampleJa: "出席簿の更新は終わりましたか。",
+        exampleVi: "Đã cập nhật xong sổ điểm danh chưa?"
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら出席簿の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ sổ điểm danh."
+        exampleJa: "共有の前に名前を見直しました。",
+        exampleVi: "Tôi soát tên trước khi chia sẻ."
       }
     },
     grammar: {
@@ -777,38 +777,38 @@ export const J4_W02: Readonly<Record<string, PilotLesson>> = {
       最新版: {
         collocationJa: "最新版を開く",
         collocationVi: "mở bản mới nhất",
-        exampleJa: "訪問予定表の最新版を開いてください。",
-        exampleVi: "Hãy mở bản mới nhất của lịch thăm khách."
+        exampleJa: "最新版を添付し直します。",
+        exampleVi: "Tôi đính lại bản mới nhất."
       },
       形式: {
         collocationJa: "形式を指定する",
         collocationVi: "chỉ định định dạng",
-        exampleJa: "訪問予定表の形式は主任が指定します。",
-        exampleVi: "Trưởng nhóm chọn định dạng cho lịch thăm khách."
+        exampleJa: "この形式なら携帯でも読めます。",
+        exampleVi: "Dạng này đọc được cả trên điện thoại."
       },
       部数: {
         collocationJa: "部数を減らす",
         collocationVi: "giảm số bản",
-        exampleJa: "訪問予定表の印刷部数を減らしました。",
-        exampleVi: "Đã giảm số bản in lịch thăm khách."
+        exampleJa: "部数を二倍にできますか。",
+        exampleVi: "Tăng gấp đôi số bản được không?"
       },
       期限: {
         collocationJa: "期限を延ばす",
         collocationVi: "gia hạn",
-        exampleJa: "訪問予定表の提出期限を一日延ばせますか。",
-        exampleVi: "Gia hạn nộp lịch thăm khách một ngày được không?"
+        exampleJa: "提出期限は昼までです。",
+        exampleVi: "Hạn nộp là buổi trưa."
       },
       更新: {
         collocationJa: "情報を更新する",
         collocationVi: "cập nhật thông tin",
-        exampleJa: "訪問予定表を毎週月曜に更新します。",
-        exampleVi: "Tôi cập nhật lịch thăm khách mỗi thứ hai."
+        exampleJa: "最後に更新したのは誰ですか。",
+        exampleVi: "Ai cập nhật lần cuối?"
       },
       共有: {
         collocationJa: "共有を止める",
         collocationVi: "ngừng chia sẻ",
-        exampleJa: "会議が終わったら訪問予定表の共有を止めます。",
-        exampleVi: "Họp xong tôi ngừng chia sẻ lịch thăm khách."
+        exampleJa: "先方にも変更を共有します。",
+        exampleVi: "Tôi báo thay đổi cho cả đối tác."
       }
     },
     grammar: {
