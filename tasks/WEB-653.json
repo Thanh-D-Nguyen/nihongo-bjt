@@ -593,6 +593,50 @@
         }
       ],
       "fingerprint": "121c280585b7a93021f12e48b3fdb47023864a032f533f998d55d50146d34d6f"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-23T18:52:06.618Z",
+      "head": "a3832c251e2b08a9ee300a2777b8691ac174fa33",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "121c280585b7a93021f12e48b3fdb47023864a032f533f998d55d50146d34d6f"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-23T18:52:29.830Z",
+      "head": "a3832c251e2b08a9ee300a2777b8691ac174fa33",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-personal-final",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Rechecked closed 121c280585b7 (only later manifest change is a comment). Prior review and closure retained, 3 behavioral RED/GREEN targets. CLI under WEB-683 sensitivity with stderr and status checked before parsing.",
+      "output_sha256": "056aedae17652c3c6e18c4f62b41a119c935d7d70fbae357d2770c7b91d94d34",
+      "attested": true,
+      "fingerprint": "121c280585b7a93021f12e48b3fdb47023864a032f533f998d55d50146d34d6f"
     }
   ],
   "closed": {
