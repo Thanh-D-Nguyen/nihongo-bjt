@@ -1,0 +1,136 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-681",
+  "title": "Parse shared ruby as HTML and check decoded sentence boundaries",
+  "start_head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Reject decoded sentence boundaries in each nested ruby base and reading, including quoted markup in attributes"
+      },
+      {
+        "id": "AC2",
+        "text": "Allow trailing quotes, spaces, decimals and independent readings"
+      }
+    ],
+    "expected_behavior": "Parse HTML and reject only multi-sentence bases or readings.",
+    "observed_behavior": "Shared readings escape detection through HTML attributes, nesting and encoded punctuation. Closing entities trigger false alarms.",
+    "rollback_plan": "Revert WEB-681 validator and regression tests together before validation. No database writes."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "test": "pilot content validation > rejects decoded shared ruby 0",
+      "expect": "PILOT_SHARED_RUBY"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "REVIEW_REQUIRED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T14:30:29.149Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T14:30:29.404Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T14:30:29.665Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T14:32:32.631Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T14:32:43.334Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T14:30:53.510Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects decoded shared ruby 0",
+          "outcome": "FAIL",
+          "excerpt": "expected [ Array(18) ] to include 'PILOT_SHARED_RUBY'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects decoded shared ruby 0": "PILOT_SHARED_RUBY"
+      },
+      "fingerprint": "efad35590c00558e881d73d0a883895d58924013e7cddace91b240ab49a4b54c"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T14:32:20.510Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects decoded shared ruby 0",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "72f3d99d4963823232735db482a9dc2fc6d39306e65e789b1a2ff74b846df360"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T14:32:43.124Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects decoded shared ruby 0",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
+    }
+  ],
+  "closed": null
+}

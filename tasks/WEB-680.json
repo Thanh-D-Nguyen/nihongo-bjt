@@ -174,6 +174,42 @@
         }
       ],
       "fingerprint": "ae8b66131829f2813940f66fdcd5360e59376e2932d14fb1c1a3dbd248249cde"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T14:32:20.520Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects shared ruby in either sentence order in nested lesson text",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "72f3d99d4963823232735db482a9dc2fc6d39306e65e789b1a2ff74b846df360"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T14:32:57.952Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > rejects shared ruby in either sentence order in nested lesson text",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eb6039a810cb0104c1fc5c6c5a45e149d8ba0b5e199dbc3b7004189c4c7c831a"
     }
   ],
   "closed": null,
