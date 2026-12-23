@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Listen, local } from "../../../../../_components/study-media";
 
 export type Word = {
@@ -28,7 +28,16 @@ function normalize(text: string) {
   return text.trim().replace(/\s+/gu, "").normalize("NFC");
 }
 
-export function Recall({ words, locale }: { words: Word[]; locale: string }) {
+export function Recall({
+  words,
+  locale,
+  layout = (cards) => cards
+}: {
+  words: Word[];
+  locale: string;
+  /** Arranges the word cards, e.g. one at a time. */
+  layout?: (cards: ReactNode[]) => ReactNode;
+}) {
   const [results, setResults] = useState<Record<number, boolean>>({});
   if (!words.length) return null;
   return (
@@ -40,17 +49,19 @@ export function Recall({ words, locale }: { words: Word[]; locale: string }) {
         {Object.values(results).filter(Boolean).length}/{words.length}{" "}
         {local(locale, "tự nhớ", "recalled", "正解")}
       </p>
-      {words.map((word, index) => (
-        <RecallWord
-          key={index}
-          word={word}
-          locale={locale}
-          result={results[index]}
-          onAnswer={(correct) =>
-            setResults((previous) => ({ ...previous, [index]: previous[index] ?? correct }))
-          }
-        />
-      ))}
+      {layout(
+        words.map((word, index) => (
+          <RecallWord
+            key={index}
+            word={word}
+            locale={locale}
+            result={results[index]}
+            onAnswer={(correct) =>
+              setResults((previous) => ({ ...previous, [index]: previous[index] ?? correct }))
+            }
+          />
+        ))
+      )}
     </section>
   );
 }

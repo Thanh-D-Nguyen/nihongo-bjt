@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { collapsesVietnamese } from "./lesson-dialogue-player";
+import { TextSwitch } from "./lesson-text-switch";
 
 // WEB-648 pilot lesson sections. Every field is optional: regular lessons
 // carry none of them and render exactly as before.
@@ -24,16 +25,13 @@ export type ProductionTask = {
 
 /** UI copy of the pilot sections (messages/*.json lessonDetail.pilot). */
 export type PilotLabels = {
-  showVietnamese: string;
-  hideVietnamese: string;
-  showExplanationVi: string;
-  hideExplanationVi: string;
+  vietnamese: string;
+  explanationVi: string;
   contrast: string;
   commonMistake: string;
   productionSection: string;
   yourAnswer: string;
-  showModel: string;
-  hideModel: string;
+  model: string;
   selfCheck: string;
   fitsSituation: string;
   usesPattern: string;
@@ -42,30 +40,6 @@ export type PilotLabels = {
 
 const control = "min-h-11 rounded-xl px-3 text-sm font-semibold text-accent hover:bg-accent/10";
 const entry = "w-full rounded-xl border border-border bg-surface px-3 py-3 text-base text-ink";
-
-function VietnameseToggle({
-  shown,
-  onToggle,
-  labels,
-  explanation = false
-}: {
-  shown: boolean;
-  onToggle: () => void;
-  labels: PilotLabels;
-  explanation?: boolean;
-}) {
-  return (
-    <button type="button" className={control} aria-expanded={shown} onClick={onToggle}>
-      {explanation
-        ? shown
-          ? labels.hideExplanationVi
-          : labels.showExplanationVi
-        : shown
-          ? labels.hideVietnamese
-          : labels.showVietnamese}
-    </button>
-  );
-}
 
 /** Collocation and example under a lesson word, when the lesson provides them. */
 export function WordEnrichment({
@@ -126,12 +100,7 @@ export function GrammarEnrichment({
         </p>
       )}
       {collapsed && hasVietnamese && (
-        <VietnameseToggle
-          explanation
-          labels={labels}
-          shown={showVi}
-          onToggle={() => setShowVi(!showVi)}
-        />
+        <TextSwitch label={labels.explanationVi} checked={showVi} onChange={setShowVi} />
       )}
       {showVi && item.contrastVi && <p className="text-muted">{item.contrastVi}</p>}
       {showVi && item.pitfallVi && (
@@ -148,11 +117,14 @@ export function GrammarEnrichment({
 export function ProductionTasks({
   tasks,
   levelCode,
-  labels
+  labels,
+  layout = (cards) => cards
 }: {
   tasks: ProductionTask[];
   levelCode: string;
   labels: PilotLabels;
+  /** Arranges the task cards, e.g. one at a time. */
+  layout?: (cards: ReactNode[]) => ReactNode;
 }) {
   if (!tasks.length) return null;
   return (
@@ -161,15 +133,17 @@ export function ProductionTasks({
       data-testid="lesson-production-tasks"
     >
       <h2 className="font-bold">{labels.productionSection}</h2>
-      {tasks.map((task, index) => (
-        <ProductionTaskCard
-          key={index}
-          task={task}
-          index={index}
-          levelCode={levelCode}
-          labels={labels}
-        />
-      ))}
+      {layout(
+        tasks.map((task, index) => (
+          <ProductionTaskCard
+            key={index}
+            task={task}
+            index={index}
+            levelCode={levelCode}
+            labels={labels}
+          />
+        ))
+      )}
     </section>
   );
 }
@@ -197,15 +171,15 @@ function ProductionTaskCard({
       <p className="text-muted">{task.promptVi}</p>
       <label className="block font-medium">
         {labels.yourAnswer}
-        <textarea className={entry + " mt-1 font-normal"} lang="ja" rows={3} />
+        <textarea className={entry + " mt-1 font-normal"} lang="ja" rows={2} />
       </label>
       <button
         type="button"
-        className={control}
+        className={control + " after:ml-1 after:content-['▾'] aria-expanded:after:content-['▴']"}
         aria-expanded={showModel}
         onClick={() => setShowModel(!showModel)}
       >
-        {showModel ? labels.hideModel : labels.showModel}
+        {labels.model}
       </button>
       {showModel && (
         <div className="space-y-1 rounded-lg bg-surface px-3 py-2">
@@ -213,16 +187,12 @@ function ProductionTaskCard({
             {task.modelJa}
           </p>
           {collapsed && (
-            <VietnameseToggle
-              labels={labels}
-              shown={showModelVi}
-              onToggle={() => setShowModelVi(!showModelVi)}
-            />
+            <TextSwitch label={labels.vietnamese} checked={showModelVi} onChange={setShowModelVi} />
           )}
           {showModelVi && <p className="text-muted">{task.modelVi}</p>}
         </div>
       )}
-      <fieldset>
+      <fieldset className="flex flex-wrap gap-x-4">
         <legend className="font-semibold">{labels.selfCheck}</legend>
         {criteria.map((label) => (
           <label className="flex min-h-11 items-center gap-2" key={label}>

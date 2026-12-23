@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { claimPlayback, releasePlayback } from "../../../../../_components/study-media";
 import { cancelJapaneseSpeech, speakJapanese } from "../../../../../../../lib/japanese-speech";
 import type { Example } from "./lesson-practice";
+import { TextSwitch } from "./lesson-text-switch";
 
 /** One turn of a pilot lesson dialogue (lessonContent.dialogue, WEB-648). */
 export type DialogueTurn = {
@@ -24,10 +25,12 @@ export type DialoguePlayerLabels = {
   shadowing: string;
   showText: string;
   hideText: string;
-  showReading: string;
-  hideReading: string;
   showVietnamese: string;
   hideVietnamese: string;
+  /** Switch names of the pilot player: what is shown, not what a press does. */
+  japaneseText: string;
+  reading: string;
+  vietnamese: string;
   rolePlay: string;
   rolePlayHint: string;
   /** "{speaker}" is the speaker label. */
@@ -99,6 +102,7 @@ function gapMs(seconds: number, script: string) {
 
 type Line = {
   speaker: string;
+  speakerVi?: string;
   labelled: boolean;
   script: string;
   reading?: string;
@@ -111,19 +115,29 @@ type Line = {
  * Plays a lesson dialogue line by line. Regular lessons pass examples[0..1]
  * ("話者：…" lines); pilot lessons pass lessonContent.dialogue, which starts
  * blind (script and Vietnamese hidden) for listening first.
+ *
+ * `practice` = false leaves out shadowing and role-play (the Listen stage): a
+ * choice made earlier is kept but not applied. `open` starts with the text shown.
  */
 export function LessonDialoguePlayer({
   examples,
   dialogue,
   levelCode,
   labels,
-  testId = "lesson-dialogue"
+  testId = "lesson-dialogue",
+  practice = true,
+  open = false,
+  speakerReadings = {}
 }: {
   examples?: Example[];
   dialogue?: DialogueTurn[];
   levelCode: string;
   labels: DialoguePlayerLabels;
   testId?: string;
+  practice?: boolean;
+  open?: boolean;
+  /** Kana by speakerJa, where the lesson provides one. */
+  speakerReadings?: Record<string, string>;
 }) {
   const blind = dialogue !== undefined;
   const lines = useMemo<Line[]>(
@@ -132,6 +146,7 @@ export function LessonDialoguePlayer({
         ? dialogue.map((turn) => ({
             // Match normalizeSpeakerLabel in the pilot validator for both role buttons and playback.
             speaker: turn.speakerJa.normalize("NFKC").trim().replace(/\s+/gu, " "),
+            speakerVi: turn.speakerVi,
             labelled: true,
             script: turn.japanese,
             reading: turn.reading,
@@ -156,8 +171,10 @@ export function LessonDialoguePlayer({
   const [gap, setGap] = useState<"shadow" | "turn" | null>(null);
   const [failed, setFailed] = useState(false);
   const [rate, setRate] = useState(1);
-  const [showScript, setShowScript] = useState(!blind);
-  const [showVi, setShowVi] = useState(() => !blind && showsVietnameseByDefault(levelCode));
+  const [showScript, setShowScript] = useState(!blind || open);
+  const [showVi, setShowVi] = useState(
+    () => (!blind || open) && showsVietnameseByDefault(levelCode)
+  );
   const [showReading, setShowReading] = useState(() => showsReadingByDefault(levelCode));
   const [shadowing, setShadowing] = useState(false);
   const [role, setRole] = useState<string | null>(null);
@@ -212,11 +229,11 @@ export function LessonDialoguePlayer({
     if (playing.current) playing.current.audio.playbackRate = rate;
   }, [rate]);
   useEffect(() => {
-    shadowingRef.current = shadowing;
-  }, [shadowing]);
+    shadowingRef.current = practice && shadowing;
+  }, [practice, shadowing]);
   useEffect(() => {
-    roleRef.current = role;
-  }, [role]);
+    roleRef.current = practice ? role : null;
+  }, [practice, role]);
 
   const play = useCallback(
     (order: number[], { rolePlay }: { rolePlay: boolean }) => {
@@ -296,8 +313,15 @@ export function LessonDialoguePlayer({
     stop();
     setRole(role === speaker ? null : speaker);
   };
+  const withVietnamese = (speaker: string) => {
+    const speakerVi = lines.find((line) => line.speaker === speaker)?.speakerVi;
+    return speakerVi ? `${speaker} · ${speakerVi}` : speaker;
+  };
   return (
-    <div className="space-y-3 rounded-xl border border-border p-4" data-testid={testId}>
+    <div
+      className={"rounded-xl border border-border " + (blind ? "space-y-2 p-3" : "space-y-3 p-4")}
+      data-testid={testId}
+    >
       <div className="flex flex-wrap items-center gap-1">
         <button
           type="button"
@@ -316,55 +340,62 @@ export function LessonDialoguePlayer({
           <span aria-hidden>{isPlaying ? "■" : "▶"}</span>
           {isPlaying ? stopLabel : allLabel}
         </button>
-        <span className="inline-flex rounded-xl border border-border p-0.5">
+        <span className={"inline-flex rounded-xl border border-border " + (blind ? "" : "p-0.5")}>
           {[0.75, 1, 1.25].map((speed) => (
             <button
               key={speed}
               type="button"
               aria-pressed={rate === speed}
               onClick={() => setRate(speed)}
-              className="min-h-11 min-w-11 rounded-lg px-2 text-sm font-semibold tabular-nums text-muted aria-pressed:bg-accent/10 aria-pressed:text-accent"
+              className={
+                "min-h-11 min-w-11 rounded-lg text-sm font-semibold tabular-nums text-muted aria-pressed:bg-accent/10 aria-pressed:text-accent " +
+                (blind ? "px-0.5" : "px-2")
+              }
             >
               {speed}×
             </button>
           ))}
         </span>
-        <button
-          type="button"
-          className={control}
-          aria-pressed={shadowing}
-          onClick={() => setShadowing(!shadowing)}
-        >
-          {labels.shadowing}
-        </button>
-        <button
-          type="button"
-          className={control}
-          aria-expanded={showScript}
-          onClick={() => setShowScript(!showScript)}
-        >
-          {showScript ? labels.hideText : labels.showText}
-        </button>
-        {hasReading && (
+        {practice && (
           <button
             type="button"
             className={control}
-            aria-pressed={showReading}
-            onClick={() => setShowReading(!showReading)}
+            aria-pressed={shadowing}
+            onClick={() => setShadowing(!shadowing)}
           >
-            {showReading ? labels.hideReading : labels.showReading}
+            {labels.shadowing}
           </button>
         )}
-        <button
-          type="button"
-          className={control}
-          aria-expanded={showVi}
-          onClick={() => setShowVi(!showVi)}
-        >
-          {showVi ? labels.hideVietnamese : labels.showVietnamese}
-        </button>
+        {blind ? (
+          <span className="flex flex-wrap gap-x-2">
+            <TextSwitch label={labels.japaneseText} checked={showScript} onChange={setShowScript} />
+            {hasReading && (
+              <TextSwitch label={labels.reading} checked={showReading} onChange={setShowReading} />
+            )}
+            <TextSwitch label={labels.vietnamese} checked={showVi} onChange={setShowVi} />
+          </span>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={control}
+              aria-expanded={showScript}
+              onClick={() => setShowScript(!showScript)}
+            >
+              {showScript ? labels.hideText : labels.showText}
+            </button>
+            <button
+              type="button"
+              className={control}
+              aria-expanded={showVi}
+              onClick={() => setShowVi(!showVi)}
+            >
+              {showVi ? labels.hideVietnamese : labels.showVietnamese}
+            </button>
+          </>
+        )}
       </div>
-      {speakers.length > 1 && (
+      {practice && speakers.length > 1 && (
         <div
           className="flex flex-wrap items-center gap-1"
           role="group"
@@ -379,7 +410,7 @@ export function LessonDialoguePlayer({
               aria-pressed={role === speaker}
               onClick={() => chooseRole(speaker)}
             >
-              {fill(labels.playRole, "speaker", speaker)}
+              {fill(labels.playRole, "speaker", withVietnamese(speaker))}
             </button>
           ))}
         </div>
@@ -389,7 +420,7 @@ export function LessonDialoguePlayer({
           {blind ? labels.listenFirst : labels.listenRepeat}
         </p>
       )}
-      <ol className="space-y-2">
+      <ol className={blind ? "space-y-1" : "space-y-2"}>
         {lines.map((line, index) => {
           const yourTurn = gap === "turn" && active === index;
           const scriptVisible = showScript || yourTurn;
@@ -398,17 +429,32 @@ export function LessonDialoguePlayer({
               key={index}
               aria-current={active === index ? "true" : undefined}
               className={
-                "rounded-xl border-l-4 p-3 " +
+                "rounded-xl border-l-4 " +
+                (blind ? "px-2 " : "p-3 ") +
                 (active === index ? "border-accent bg-accent-soft" : "border-transparent bg-paper")
               }
             >
               <div className="flex items-center gap-2">
+                {line.speakerVi && (
+                  <span className="text-sm font-semibold text-ink">{line.speakerVi}</span>
+                )}
                 <span
                   data-speaker
-                  className="rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-accent ring-1 ring-border"
+                  className={
+                    blind
+                      ? "text-sm text-muted"
+                      : "rounded-full bg-surface px-2.5 py-1 text-xs font-bold text-accent ring-1 ring-border"
+                  }
                   lang={line.labelled ? "ja" : undefined}
                 >
-                  {line.speaker}
+                  {speakerReadings[line.speaker] ? (
+                    <ruby>
+                      {line.speaker}
+                      <rt>{speakerReadings[line.speaker]}</rt>
+                    </ruby>
+                  ) : (
+                    line.speaker
+                  )}
                 </span>
                 {line.audioUrl && (
                   <audio
@@ -430,7 +476,10 @@ export function LessonDialoguePlayer({
                 </button>
               </div>
               {scriptVisible && (
-                <p className="mt-1 text-lg leading-8 text-ink" lang="ja">
+                <p
+                  className={"mt-1 leading-8 text-ink " + (blind ? "text-xl" : "text-lg")}
+                  lang="ja"
+                >
                   {line.script}
                 </p>
               )}

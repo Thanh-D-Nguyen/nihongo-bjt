@@ -15,6 +15,10 @@ import {
   type DialoguePlayerLabels,
   type DialogueTurn
 } from "./lesson-dialogue-player";
+import { localizeLessonTextVi } from "./lesson-content";
+import { useActivityResults } from "./lesson-stage-state";
+import { LessonStages, type StageLabels } from "./lesson-stages";
+import { TextSwitch } from "./lesson-text-switch";
 import {
   GrammarEnrichment,
   ProductionTasks,
@@ -44,7 +48,7 @@ interface LessonNav {
   sortOrder: number;
 }
 
-interface LessonData {
+export interface LessonData {
   id: string;
   slug: string;
   levelCode: string;
@@ -98,7 +102,7 @@ interface ProductionLessonContent {
   productionTasks?: ProductionTask[];
 }
 
-interface LessonActivity {
+export interface LessonActivity {
   id: string;
   questionType: string;
   stimulusType: string;
@@ -149,7 +153,7 @@ interface GrammarItem {
   details: Array<{ explanationVi: string | null }>;
 }
 
-interface Labels {
+export interface Labels {
   pageTitle: string;
   backToLevel: string;
   vocabSection: string;
@@ -207,9 +211,11 @@ interface Labels {
   loginToSave: string;
   savingProgress: string;
   progressError: string;
-  /** The player's copy plus the pilot dialogue section heading and intro. */
-  dialoguePlayer: DialoguePlayerLabels & { dialogueSection: string; dialogueIntro: string };
+  /** The player's copy plus the pilot dialogue section heading. */
+  dialoguePlayer: DialoguePlayerLabels & { dialogueSection: string };
   pilot: PilotLabels;
+  /** Pilot lessons (WEB-651) only. */
+  stages: StageLabels;
 }
 
 /* ── Main Component ────────────────────────── */
@@ -381,6 +387,166 @@ export function LessonDetailClient({
       items: grammars
     });
 
+  const contentGroups = sections.map((section) => (
+    <section className="mt-6" key={section.key}>
+      <button
+        className="mb-3 flex w-full items-center gap-2 text-left text-sm font-semibold text-ink"
+        onClick={() => toggleSection(section.key)}
+        type="button"
+      >
+        <span
+          className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} text-xs`}
+        >
+          {section.icon}
+        </span>
+        {section.label}
+        <span className="text-xs font-normal text-muted">{section.count}</span>
+        <span className="ml-auto text-[10px] font-normal text-muted">
+          {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
+        </span>
+        <svg
+          className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
+          fill="none"
+          stroke="currentColor"
+          viewBox="0 0 24 24"
+        >
+          <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+        </svg>
+      </button>
+
+      {!collapsedSections.has(section.key) ? (
+        section.key === "kanji" ? (
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {section.items.map((item) => {
+              const k = item.content as KanjiItem;
+              return (
+                <button
+                  className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
+                  key={k.id}
+                  onClick={() => setSelectedItem({ type: "kanji", content: k })}
+                  type="button"
+                >
+                  <span className="text-3xl font-bold text-ink" lang="ja">
+                    {k.character}
+                  </span>
+                  <span className="mt-1 text-xs text-muted">{k.meaningVi}</span>
+                  {k.onyomi ? (
+                    <span className="mt-0.5 text-[10px] text-muted" lang="ja">
+                      {k.onyomi}
+                    </span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <ul className="space-y-2">
+            {section.items.map((item) => {
+              if (section.key === "vocabulary") {
+                const v = item.content as VocabItem;
+                return (
+                  <li key={v.id}>
+                    <button
+                      className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
+                      onClick={() => setSelectedItem({ type: "vocabulary", content: v })}
+                      type="button"
+                    >
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-lg font-bold text-ink" lang="ja">
+                          {v.headword}
+                        </span>
+                        {v.reading ? (
+                          <span className="text-sm text-muted" lang="ja">
+                            {v.reading}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="mt-1 text-sm text-muted">
+                        {v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? ""}
+                      </p>
+                      {v.senses?.[0]?.pos ? (
+                        <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
+                          {v.senses[0].pos}
+                        </span>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              }
+              const g = item.content as GrammarItem;
+              return (
+                <li key={g.id}>
+                  <button
+                    className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
+                    onClick={() => setSelectedItem({ type: "grammar", content: g })}
+                    type="button"
+                  >
+                    <span className="text-base font-semibold text-ink" lang="ja">
+                      {g.pattern}
+                    </span>
+                    <p className="mt-1 text-sm text-muted">{g.meaningVi}</p>
+                    {g.details?.[0]?.explanationVi ? (
+                      <p className="mt-1 text-xs text-muted line-clamp-2">
+                        {grammarTextPreview(g.details[0].explanationVi)}
+                      </p>
+                    ) : null}
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )
+      ) : null}
+    </section>
+  ));
+  const modal = selectedItem ? (
+    <ContentModal
+      item={selectedItem}
+      labels={labels}
+      locale={locale}
+      onClose={() => setSelectedItem(null)}
+    />
+  ) : null;
+  // The lesson's own level decides how much Vietnamese is shown; the route
+  // segment is only a fallback (a J1 lesson opened under /J5/).
+  const lessonLevel = lesson.levelCode?.trim() || levelCode;
+
+  if (lesson.lessonContent?.dialogue?.length)
+    return (
+      <>
+        <LessonStages
+          key={lesson.id}
+          lesson={lesson}
+          levelCode={lessonLevel}
+          levelHref={`/${locale}/levels/${levelCode}`}
+          labels={labels}
+          locale={locale}
+          contentGroups={contentGroups}
+          progress={{
+            canSave: canSaveProgress,
+            completed: isCompleted,
+            saving: savingProgress,
+            failed: progressError,
+            toggle: handleToggleComplete
+          }}
+          onAllActivitiesChecked={handleAllActivitiesChecked}
+          renderActivity={(activity, index, onChecked) => (
+            <ActivityCard
+              activity={activity}
+              index={index}
+              key={activity.id}
+              labels={labels}
+              levelCode={lessonLevel}
+              locale={locale}
+              onChecked={onChecked}
+              pilot
+            />
+          )}
+        />
+        {modal}
+      </>
+    );
+
   return (
     <>
       <div className="mx-auto max-w-5xl px-4 pb-40 pt-6 sm:px-6 lg:pb-24">
@@ -497,133 +663,14 @@ export function LessonDetailClient({
           <RichLessonSections
             key={lesson.id}
             locale={locale}
-            // The lesson's own level decides how much Vietnamese is shown; the
-            // route segment is only a fallback (a J1 lesson opened under /J5/).
-            levelCode={lesson.levelCode?.trim() || levelCode}
+            levelCode={lessonLevel}
             content={lesson.lessonContent}
             labels={labels}
             onAllActivitiesChecked={handleAllActivitiesChecked}
           />
         ) : null}
 
-        {/* ── Collapsible Content Sections ── */}
-        {sections.map((section) => (
-          <section className="mt-6" key={section.key}>
-            <button
-              className="mb-3 flex w-full items-center gap-2 text-left text-sm font-semibold text-ink"
-              onClick={() => toggleSection(section.key)}
-              type="button"
-            >
-              <span
-                className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} text-xs`}
-              >
-                {section.icon}
-              </span>
-              {section.label}
-              <span className="text-xs font-normal text-muted">{section.count}</span>
-              <span className="ml-auto text-[10px] font-normal text-muted">
-                {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
-              </span>
-              <svg
-                className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M19 9l-7 7-7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                />
-              </svg>
-            </button>
-
-            {!collapsedSections.has(section.key) ? (
-              section.key === "kanji" ? (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {section.items.map((item) => {
-                    const k = item.content as KanjiItem;
-                    return (
-                      <button
-                        className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
-                        key={k.id}
-                        onClick={() => setSelectedItem({ type: "kanji", content: k })}
-                        type="button"
-                      >
-                        <span className="text-3xl font-bold text-ink" lang="ja">
-                          {k.character}
-                        </span>
-                        <span className="mt-1 text-xs text-muted">{k.meaningVi}</span>
-                        {k.onyomi ? (
-                          <span className="mt-0.5 text-[10px] text-muted" lang="ja">
-                            {k.onyomi}
-                          </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <ul className="space-y-2">
-                  {section.items.map((item) => {
-                    if (section.key === "vocabulary") {
-                      const v = item.content as VocabItem;
-                      return (
-                        <li key={v.id}>
-                          <button
-                            className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
-                            onClick={() => setSelectedItem({ type: "vocabulary", content: v })}
-                            type="button"
-                          >
-                            <div className="flex items-baseline gap-2">
-                              <span className="text-lg font-bold text-ink" lang="ja">
-                                {v.headword}
-                              </span>
-                              {v.reading ? (
-                                <span className="text-sm text-muted" lang="ja">
-                                  {v.reading}
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="mt-1 text-sm text-muted">
-                              {v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? ""}
-                            </p>
-                            {v.senses?.[0]?.pos ? (
-                              <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
-                                {v.senses[0].pos}
-                              </span>
-                            ) : null}
-                          </button>
-                        </li>
-                      );
-                    }
-                    const g = item.content as GrammarItem;
-                    return (
-                      <li key={g.id}>
-                        <button
-                          className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
-                          onClick={() => setSelectedItem({ type: "grammar", content: g })}
-                          type="button"
-                        >
-                          <span className="text-base font-semibold text-ink" lang="ja">
-                            {g.pattern}
-                          </span>
-                          <p className="mt-1 text-sm text-muted">{g.meaningVi}</p>
-                          {g.details?.[0]?.explanationVi ? (
-                            <p className="mt-1 text-xs text-muted line-clamp-2">
-                              {grammarTextPreview(g.details[0].explanationVi)}
-                            </p>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )
-            ) : null}
-          </section>
-        ))}
+        {contentGroups}
 
         {/* ── Prev / Next lesson nav ── */}
         <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border pt-6">
@@ -736,39 +783,9 @@ export function LessonDetailClient({
       </div>
 
       {/* ── Inline content modal ── */}
-      {selectedItem ? (
-        <ContentModal
-          item={selectedItem}
-          labels={labels}
-          locale={locale}
-          onClose={() => setSelectedItem(null)}
-        />
-      ) : null}
+      {modal}
     </>
   );
-}
-
-function localizeLessonTextVi(text: string): string {
-  if (!text) return text;
-  return text
-    .replace(/\bRegister mục tiêu\b/g, "Văn phong mục tiêu")
-    .replace(/\bdialogue\b/g, "hội thoại")
-    .replace(/\binternal_chat\b/g, "chat nội bộ")
-    .replace(/\bmemo\b/g, "biên bản nội bộ")
-    .replace(/\btelephone\b/g, "điện thoại")
-    .replace(/\bmeeting\b/g, "cuộc họp")
-    .replace(/\bannouncement\b/g, "thông báo nội bộ")
-    .replace(/\breport\b/g, "báo cáo công việc")
-    .replace(/\btable\b/g, "bảng số liệu")
-    .replace(/\bpolicy\b/g, "quy định nội bộ")
-    .replace(/\bproposal\b/g, "đề xuất")
-    .replace(/\bcomplaint\b/g, "phản hồi khách hàng")
-    .replace(/\bcolleague-colleague\b/g, "đồng nghiệp")
-    .replace(/\bsenior-junior\b/g, "tiền bối – hậu bối")
-    .replace(/\bmanager-staff\b/g, "quản lý – nhân viên")
-    .replace(/\bemployee-customer\b/g, "nhân viên – khách hàng")
-    .replace(/\bcompany-partner\b/g, "doanh nghiệp – đối tác")
-    .replace(/\bexecutive-stakeholder\b/g, "lãnh đạo – bên liên quan");
 }
 
 function RichLessonSections({
@@ -784,24 +801,10 @@ function RichLessonSections({
   labels: Labels;
   onAllActivitiesChecked?: () => void;
 }) {
-  const [checkedActivities, setCheckedActivities] = useState<Set<string>>(() => new Set());
-  const reportedAllChecked = useRef(false);
-  const handleActivityChecked = useCallback((id: string) => {
-    setCheckedActivities((previous) => {
-      if (previous.has(id)) return previous;
-      const next = new Set(previous);
-      next.add(id);
-      return next;
-    });
-  }, []);
-  useEffect(() => {
-    const total = content.activities.length;
-    if (total === 0 || reportedAllChecked.current) return;
-    if (content.activities.every((activity) => checkedActivities.has(activity.id))) {
-      reportedAllChecked.current = true;
-      onAllActivitiesChecked?.();
-    }
-  }, [checkedActivities, content.activities, onAllActivitiesChecked]);
+  const { onChecked: handleActivityChecked } = useActivityResults(
+    content.activities,
+    onAllActivitiesChecked
+  );
   return (
     <div className="mt-6 space-y-5">
       <section className="rounded-2xl border border-border bg-surface p-5">
@@ -844,24 +847,6 @@ function RichLessonSections({
           </p>
         </div>
       </section>
-
-      {content.dialogue?.length ? (
-        // Pilot lessons: hear the whole conversation first, before the words.
-        <section className="rounded-2xl border border-border bg-surface p-5">
-          <h2 className="text-base font-bold text-ink">
-            {labels.dialoguePlayer.dialogueSection}
-          </h2>
-          <p className="mt-1 text-sm text-muted">{labels.dialoguePlayer.dialogueIntro}</p>
-          <div className="mt-3">
-            <LessonDialoguePlayer
-              dialogue={content.dialogue}
-              levelCode={levelCode}
-              labels={labels.dialoguePlayer}
-              testId="lesson-pilot-dialogue"
-            />
-          </div>
-        </section>
-      ) : null}
 
       <section className="grid gap-4 lg:grid-cols-2">
         <div
@@ -1006,14 +991,17 @@ function ActivityCard({
   labels,
   levelCode,
   locale,
-  onChecked
+  onChecked,
+  pilot = false
 }: {
   activity: LessonActivity;
   index: number;
   labels: Labels;
   levelCode: string;
   locale: string;
-  onChecked?: (id: string) => void;
+  onChecked?: (id: string, correct: boolean) => void;
+  /** Pilot lessons: noun-labelled switches and no audio provider details. */
+  pilot?: boolean;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const [checked, setChecked] = useState(false);
@@ -1022,6 +1010,9 @@ function ActivityCard({
   const [showPromptVi, setShowPromptVi] = useState(vietnamese !== "hidden");
   const [showExplanationVi, setShowExplanationVi] = useState(vietnamese === "full");
   const isCorrect = checked && selected === activity.answer;
+  const hidesPromptVi =
+    vietnamese === "hidden" && Boolean(activity.scenarioVi || activity.promptVi);
+  const hidesExplanationVi = vietnamese !== "full" && Boolean(activity.explanationVi);
   return (
     <article className="rounded-2xl border border-border bg-surface p-5">
       <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-wide text-muted">
@@ -1031,7 +1022,14 @@ function ActivityCard({
           <span>· {labels.stimulusTypes[activity.stimulusType]}</span>
         ) : null}
       </div>
-      {vietnamese === "hidden" && (activity.scenarioVi || activity.promptVi) && (
+      {hidesPromptVi && pilot && (
+        <TextSwitch
+          label={labels.pilot.vietnamese}
+          checked={showPromptVi}
+          onChange={setShowPromptVi}
+        />
+      )}
+      {hidesPromptVi && !pilot && (
         <button
           className={toggleClass}
           aria-expanded={showPromptVi}
@@ -1051,7 +1049,7 @@ function ActivityCard({
         {activity.stimulusText}
       </p>
       {activity.audioScript ? (
-        <ActivityAudioPlayer activity={activity} labels={labels} />
+        <ActivityAudioPlayer activity={activity} labels={labels} showSource={!pilot} />
       ) : activity.audioAssetStatus === "unavailable" ? (
         <p className="mt-2 text-xs text-muted">{labels.audioUnavailable}</p>
       ) : null}
@@ -1098,7 +1096,7 @@ function ActivityCard({
         disabled={!selected || checked}
         onClick={() => {
           setChecked(true);
-          onChecked?.(activity.id);
+          onChecked?.(activity.id, selected === activity.answer);
         }}
         type="button"
       >
@@ -1124,7 +1122,14 @@ function ActivityCard({
           <p className="mt-2 text-sm leading-6" lang="ja">
             {activity.explanationJa}
           </p>
-          {vietnamese !== "full" && activity.explanationVi && (
+          {hidesExplanationVi && pilot && (
+            <TextSwitch
+              label={labels.pilot.explanationVi}
+              checked={showExplanationVi}
+              onChange={setShowExplanationVi}
+            />
+          )}
+          {hidesExplanationVi && !pilot && (
             <button
               className={toggleClass}
               aria-expanded={showExplanationVi}
@@ -1160,7 +1165,16 @@ function ActivityCard({
 const toggleClass =
   "mt-2 block min-h-11 rounded-xl px-3 text-sm font-semibold underline-offset-2 hover:underline";
 
-function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; labels: Labels }) {
+function ActivityAudioPlayer({
+  activity,
+  labels,
+  showSource
+}: {
+  activity: LessonActivity;
+  labels: Labels;
+  /** Whether to say where the sound comes from (recording or browser speech). */
+  showSource: boolean;
+}) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -1238,11 +1252,13 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
           <span aria-hidden>{isPlaying ? "■" : "▶"}</span>
           {isPlaying ? labels.stopAudio : labels.playAudio}
         </button>
-        <div className="text-xs leading-5 text-[#1E3A8A]">
-          <p className="font-semibold">
-            {generated ? labels.audioGeneratedReady : labels.audioTtsReady}
-          </p>
-        </div>
+        {showSource && (
+          <div className="text-xs leading-5 text-[#1E3A8A]">
+            <p className="font-semibold">
+              {generated ? labels.audioGeneratedReady : labels.audioTtsReady}
+            </p>
+          </div>
+        )}
       </div>
       {hasError ? <p className="mt-2 text-xs text-[#B91C1C]">{labels.audioPlaybackError}</p> : null}
     </div>
