@@ -22,5 +22,9 @@ export const J4_READINGS: Readonly<Record<string, string>> = {
   残: "のこ",
   戻: "もど",
   折: "お",
-  返: "かえ"
+  返: "かえ",
+  添付: "てんぷ",
+  数字: "すうじ",
+  赤: "あか",
+  点: "てん"
 };
