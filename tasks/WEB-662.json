@@ -20,7 +20,63 @@
     "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "4cf08500030c042a3319ac7005d0ff7b3c5ea578",
     "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b",
     "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
-    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462"
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "10faa457800e8e96fb1563a375a4ee69a36db55e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts": "bbd72c045198c95969b82aa35c7ecfc7d41b4d57",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts": "86169e84ef0f729c562bf432e08968f7f5b32ac7",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "51ba2e1364d617c78597e8bdfdfc84c43ac7a1e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts": "85f12cda76e0cba4f14e6535a74376543231d8a8",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts": "03c5b07ff9b9fe89426440f5b23d6c610cea2465",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts": "2af4ebfd2534099d6125ae108c80677367d84020",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "7a2f3c449dca07f13b68c925238d21ddf805e15e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "5f9f622c05520c3d68152f6eb00ffdbd8f25302a",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "c3644e67b9ec26ce8b419ae71e902869f557cb29",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "b0880d33938f45912db1f52abf6d210135074def",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "a84101b6e8d2b27df31313f796b897731af73914",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "39f7478450eeb731da66da984b2bc9de810ac0e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "4da010f4e8f5f3aa7693ef51d2428e17d50affba",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "bf1a14a48367d771f010c52b00a62edf5898ef70",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "72314cbe12e30b46e45240d1bddbae86e73aed20",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "af85ee5ca49150d8a7c510877d8ddff1da5ed263",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "9b453a235bde194afb20eea4f44a229a0ac52b9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "07cc93919a0835caa676ff582eae0303cbeb4e07",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "1e4d97a8c53fe55598980126772be275a17a95b7",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "e20cb6fc0d801d852ef0e416edc15deeac1ad98f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "3ca5d2c12d3841b0876b187f5481781b04974743",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts": "a38b9e009d3d317ed5983831c47ef32829e1510c",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "3e0e6820cf079d3346d429b7c5936855b5c8cc94",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts": "817ebb9b0220c4db93fac167d7b9265c93962172",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts": "13edc2077d1a4fc7cbda2809630c58dc1519b634",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts": "4d785a11267e70193b5a1eaab1091e2a114e44f9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts": "abe8c9b1a5127534629b25bf87cf945de0d0cc57",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "97c01462864c941f5fd2ee99e1f819b970a630f8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts": "397d268707a91e46b2ea3c639eee7cdb16e7daa9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts": "53bb2e037164bd933295b3f302930b3f85a00098",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts": "1b5f2422c2add7d600c176286c75ec13156a239b",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts": "221ac5f2f728188fbba4b1d76b9d0a8096512b05",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "153b733eb8f71c1dc21461a57298ad5fe584da53",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts": "021a37f141830a17aff447ed2a1232fd65a624c8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts": "82a63e6f6249fba31d39ce9f725853a73f09c485",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4"
   },
   "spec": {
     "problem": "Review A3 found practised sentences that stay readable with the Japanese text off.",
@@ -125,6 +181,16 @@
       "state": "VERIFYING",
       "at": "2026-12-23T14:33:52.617Z",
       "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T17:01:01.264Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T17:02:19.892Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
     }
   ],
   "evidence": [
@@ -404,6 +470,286 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
       "reason": "Integrated from WEB-680/681 after the lane split, tracked there.",
       "at": "2026-12-23T14:33:52.355Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:00:58.913Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:01.366Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:03.962Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:06.538Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:08.840Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:11.201Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:13.644Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:15.936Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:18.121Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:20.331Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:22.433Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:24.461Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:26.551Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:28.845Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:30.831Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:32.750Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:34.621Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:36.447Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:38.253Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:40.026Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:41.749Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:43.454Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:45.098Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:46.685Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:48.188Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:49.685Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:51.130Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:52.520Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:53.933Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:55.247Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:56.562Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:57.836Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:59.099Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:00.332Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:01.555Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:02.775Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:03.926Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:05.112Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:06.177Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:07.234Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:08.305Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:09.338Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:10.312Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:11.222Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:12.087Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:13.156Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:13.993Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:14.791Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:15.603Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:16.345Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:17.008Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:17.584Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:18.128Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:18.637Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:19.115Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:19.543Z"
     }
   ]
 }

@@ -21,7 +21,21 @@
     "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
     "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
     "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "67f9b0133979b7e38c97eb18e87bd9659f13dca7",
-    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "aa5c49734f0fb752122b10cf55c65fd632ae30d8"
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "aa5c49734f0fb752122b10cf55c65fd632ae30d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "4da010f4e8f5f3aa7693ef51d2428e17d50affba",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "bf1a14a48367d771f010c52b00a62edf5898ef70",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "72314cbe12e30b46e45240d1bddbae86e73aed20",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "af85ee5ca49150d8a7c510877d8ddff1da5ed263",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "9b453a235bde194afb20eea4f44a229a0ac52b9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "07cc93919a0835caa676ff582eae0303cbeb4e07",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "1e4d97a8c53fe55598980126772be275a17a95b7",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "e20cb6fc0d801d852ef0e416edc15deeac1ad98f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "3ca5d2c12d3841b0876b187f5481781b04974743",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0"
   },
   "spec": {
     "problem": "",
@@ -90,6 +104,26 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T16:38:41.229Z",
       "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:59:28.459Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:59:44.640Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T17:00:50.014Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T17:00:52.273Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
     }
   ],
   "evidence": [
@@ -136,6 +170,42 @@
         }
       ],
       "fingerprint": "5362f19b67b5a797795679f83f58e0d241a5e89dd7f47d71b5c19485dac2e2cc"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T16:59:43.735Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "52e72bb7c9062cde5a04a7f9ea7330cb4d117a5451ddf28790e05f749d53ae77"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T17:00:51.270Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4d648beaa16c3518f5c19138097dafeba0dbbbce9325112d34ad93650ea830d1"
     }
   ],
   "closed": null,
@@ -158,5 +228,77 @@
     "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
     "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
     "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts"
+  ],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:27.087Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:28.581Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:29.973Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:31.379Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:32.715Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:33.991Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:35.282Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:36.480Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:37.646Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:38.728Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:39.809Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:40.830Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:41.842Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "J2 reading changes belong to the other merged expansion lane as confirmed by its Git diff.",
+      "at": "2026-12-23T17:00:49.046Z"
+    }
   ]
 }

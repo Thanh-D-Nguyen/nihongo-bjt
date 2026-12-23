@@ -14,7 +14,11 @@
     "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "84a530c6a4bc1c01a82e31b355519f101f2bad94",
     "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b",
     "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8",
-    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b"
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "10faa457800e8e96fb1563a375a4ee69a36db55e",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts": "a38b9e009d3d317ed5983831c47ef32829e1510c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06"
   },
   "spec": {
     "problem": "",
@@ -158,6 +162,16 @@
       "state": "REVIEW_REQUIRED",
       "at": "2026-12-23T14:33:15.891Z",
       "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:58:01.106Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:59:38.027Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
     }
   ],
   "evidence": [
@@ -501,6 +515,42 @@
         }
       ],
       "fingerprint": "121c280585b7a93021f12e48b3fdb47023864a032f533f998d55d50146d34d6f"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-23T16:59:36.083Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts::expansion week files > has twelve week files for every level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts::pilot content validation > reads a compound from the readings of the lesson's own level only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts::pilot Vietnamese ratio > the script prints one summary line per level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts::audio manifest > prints every pilot dialogue turn as JSON",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ceb2ff27ecffe48880f3c71ec14196f0d5bbd229fe19431237900a3c8a0d99b6"
     }
   ],
   "closed": null,
@@ -560,6 +610,26 @@
       "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
       "reason": "Integrated from WEB-665 after the lane split, tracked there.",
       "at": "2026-12-23T14:32:20.905Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:57:58.818Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:01.238Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:03.903Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:07.070Z"
     }
   ]
 }
