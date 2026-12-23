@@ -108,7 +108,7 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
         modelVi: "Tôi từng trực lễ tân ở nhà trọ Nhật."
       },
       {
-        promptJa: "展示会で外国のお客様を案内した経験をはなしてください。",
+        promptJa: "展示会で外国のお客様を案内した経験を話してください。",
         promptVi: "Kể lần dẫn khách nước ngoài ở triển lãm.",
         modelJa: "展示会で外国のお客様をご案内したことがあります。",
         modelVi: "Tôi từng dẫn khách nước ngoài ở triển lãm."
@@ -167,38 +167,38 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       配属: {
         collocationJa: "配属先",
         collocationVi: "nơi nhận việc",
-        exampleJa: "配属先は販売課です。",
-        exampleVi: "Nơi tôi về là tổ bán hàng."
+        exampleJa: "配属は来月です。",
+        exampleVi: "Tháng sau tôi nhận nhiệm sở."
       },
       経験: {
         collocationJa: "経験を生かす",
         collocationVi: "vận dụng kinh nghiệm",
-        exampleJa: "販売課で接客の経験を生かします。",
-        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở tổ bán hàng."
+        exampleJa: "経験がなくても応募できます。",
+        exampleVi: "Chưa có kinh nghiệm vẫn ứng tuyển được."
       },
       担当: {
         collocationJa: "担当を決める",
         collocationVi: "phân công",
-        exampleJa: "販売課の担当を二人決めます。",
-        exampleVi: "Chọn hai người phụ trách tổ bán hàng."
+        exampleJa: "レジの担当は誰ですか。",
+        exampleVi: "Ai phụ trách quầy tính tiền?"
       },
       業務: {
         collocationJa: "業務を学ぶ",
         collocationVi: "học việc",
-        exampleJa: "販売課の業務を朝から学びます。",
-        exampleVi: "Tôi học việc ở tổ bán hàng từ sáng."
+        exampleJa: "開店前の業務を教えてください。",
+        exampleVi: "Hãy chỉ tôi việc trước giờ mở cửa."
       },
       指導: {
         collocationJa: "指導をお願いする",
         collocationVi: "nhờ hướng dẫn",
-        exampleJa: "販売課では誰に指導をお願いできますか。",
-        exampleVi: "Ở tổ bán hàng tôi có thể nhờ ai hướng dẫn?"
+        exampleJa: "店長の指導で商品を並べました。",
+        exampleVi: "Tôi bày hàng theo hướng dẫn của quản lý."
       },
       慣れる: {
         collocationJa: "環境に慣れる",
         collocationVi: "quen môi trường",
-        exampleJa: "販売課の環境に慣れるまで先輩と組みます。",
-        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở tổ bán hàng."
+        exampleJa: "レジに慣れるには練習が必要です。",
+        exampleVi: "Muốn quen máy tính tiền cần luyện tập."
       }
     },
     grammar: {
@@ -279,38 +279,38 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       配属: {
         collocationJa: "配属先",
         collocationVi: "nơi nhận việc",
-        exampleJa: "配属先は総務課です。",
-        exampleVi: "Nơi tôi về là tổ hành chính."
+        exampleJa: "配属の通知が届きました。",
+        exampleVi: "Tôi nhận được thông báo phân công."
       },
       経験: {
         collocationJa: "経験を生かす",
         collocationVi: "vận dụng kinh nghiệm",
-        exampleJa: "総務課で接客の経験を生かします。",
-        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở tổ hành chính."
+        exampleJa: "電話に出た経験はありますか。",
+        exampleVi: "Anh từng nghe điện thoại công việc chưa?"
       },
       担当: {
         collocationJa: "担当を決める",
         collocationVi: "phân công",
-        exampleJa: "総務課の担当を二人決めます。",
-        exampleVi: "Chọn hai người phụ trách tổ hành chính."
+        exampleJa: "郵便物は二人で担当します。",
+        exampleVi: "Hai người cùng phụ trách thư từ."
       },
       業務: {
         collocationJa: "業務を学ぶ",
         collocationVi: "học việc",
-        exampleJa: "総務課の業務を朝から学びます。",
-        exampleVi: "Tôi học việc ở tổ hành chính từ sáng."
+        exampleJa: "業務中は携帯を机に置きます。",
+        exampleVi: "Trong giờ làm tôi để điện thoại trên bàn."
       },
       指導: {
         collocationJa: "指導をお願いする",
         collocationVi: "nhờ hướng dẫn",
-        exampleJa: "総務課では誰に指導をお願いできますか。",
-        exampleVi: "Ở tổ hành chính tôi có thể nhờ ai hướng dẫn?"
+        exampleJa: "明日は新人の指導があります。",
+        exampleVi: "Mai có buổi hướng dẫn nhân viên mới."
       },
       慣れる: {
         collocationJa: "環境に慣れる",
         collocationVi: "quen môi trường",
-        exampleJa: "総務課の環境に慣れるまで先輩と組みます。",
-        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở tổ hành chính."
+        exampleJa: "電話に慣れるまでメモを見ます。",
+        exampleVi: "Tôi xem ghi chú đến khi quen nghe máy."
       }
     },
     grammar: {
@@ -396,38 +396,38 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       配属: {
         collocationJa: "配属先",
         collocationVi: "nơi nhận việc",
-        exampleJa: "配属先は広報課です。",
-        exampleVi: "Nơi tôi về là tổ truyền thông."
+        exampleJa: "妹も同じ支社に配属されました。",
+        exampleVi: "Em gái tôi cũng được phân về cùng chi nhánh."
       },
       経験: {
         collocationJa: "経験を生かす",
         collocationVi: "vận dụng kinh nghiệm",
-        exampleJa: "広報課で接客の経験を生かします。",
-        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở tổ truyền thông."
+        exampleJa: "接客の経験が役に立ちました。",
+        exampleVi: "Kinh nghiệm tiếp khách đã giúp ích."
       },
       担当: {
         collocationJa: "担当を決める",
         collocationVi: "phân công",
-        exampleJa: "広報課の担当を二人決めます。",
-        exampleVi: "Chọn hai người phụ trách tổ truyền thông."
+        exampleJa: "担当が変わったら教えてください。",
+        exampleVi: "Đổi người phụ trách thì báo tôi nhé."
       },
       業務: {
         collocationJa: "業務を学ぶ",
         collocationVi: "học việc",
-        exampleJa: "広報課の業務を朝から学びます。",
-        exampleVi: "Tôi học việc ở tổ truyền thông từ sáng."
+        exampleJa: "午後の業務は三時に終わります。",
+        exampleVi: "Việc buổi chiều kết thúc lúc ba giờ."
       },
       指導: {
         collocationJa: "指導をお願いする",
         collocationVi: "nhờ hướng dẫn",
-        exampleJa: "広報課では誰に指導をお願いできますか。",
-        exampleVi: "Ở tổ truyền thông tôi có thể nhờ ai hướng dẫn?"
+        exampleJa: "発音の指導を受けています。",
+        exampleVi: "Tôi đang được hướng dẫn phát âm."
       },
       慣れる: {
         collocationJa: "環境に慣れる",
         collocationVi: "quen môi trường",
-        exampleJa: "広報課の環境に慣れるまで先輩と組みます。",
-        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở tổ truyền thông."
+        exampleJa: "敬語に慣れるのに時間がかかります。",
+        exampleVi: "Cần thời gian để quen kính ngữ."
       }
     },
     grammar: {
@@ -454,7 +454,7 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
         modelVi: "Em muốn sớm quen vận hành máy."
       },
       {
-        promptJa: "夜勤を始めます。希望をはなしてください。",
+        promptJa: "夜勤を始めます。希望を話してください。",
         promptVi: "Nói mong muốn khi bắt đầu ca đêm.",
         modelJa: "早く夜の仕事に慣れたいです。",
         modelVi: "Em muốn sớm quen việc ban đêm."
@@ -528,38 +528,38 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       配属: {
         collocationJa: "配属先",
         collocationVi: "nơi nhận việc",
-        exampleJa: "配属先は輸出課です。",
-        exampleVi: "Nơi tôi về là tổ xuất khẩu."
+        exampleJa: "配属初日に名刺をもらいました。",
+        exampleVi: "Ngày đầu nhận việc tôi được phát danh thiếp."
       },
       経験: {
         collocationJa: "経験を生かす",
         collocationVi: "vận dụng kinh nghiệm",
-        exampleJa: "輸出課で接客の経験を生かします。",
-        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở tổ xuất khẩu."
+        exampleJa: "海外での経験を話してください。",
+        exampleVi: "Hãy kể trải nghiệm ở nước ngoài."
       },
       担当: {
         collocationJa: "担当を決める",
         collocationVi: "phân công",
-        exampleJa: "輸出課の担当を二人決めます。",
-        exampleVi: "Chọn hai người phụ trách tổ xuất khẩu."
+        exampleJa: "輸出の担当者に聞きましょう。",
+        exampleVi: "Cùng hỏi người phụ trách xuất khẩu nhé."
       },
       業務: {
         collocationJa: "業務を学ぶ",
         collocationVi: "học việc",
-        exampleJa: "輸出課の業務を朝から学びます。",
-        exampleVi: "Tôi học việc ở tổ xuất khẩu từ sáng."
+        exampleJa: "出張中の業務を引き継ぎます。",
+        exampleVi: "Tôi nhận bàn giao việc trong thời gian anh đi công tác."
       },
       指導: {
         collocationJa: "指導をお願いする",
         collocationVi: "nhờ hướng dẫn",
-        exampleJa: "輸出課では誰に指導をお願いできますか。",
-        exampleVi: "Ở tổ xuất khẩu tôi có thể nhờ ai hướng dẫn?"
+        exampleJa: "説明の仕方をご指導ください。",
+        exampleVi: "Xin chỉ tôi cách giải thích."
       },
       慣れる: {
         collocationJa: "環境に慣れる",
         collocationVi: "quen môi trường",
-        exampleJa: "輸出課の環境に慣れるまで先輩と組みます。",
-        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở tổ xuất khẩu."
+        exampleJa: "新しい席に慣れると仕事が楽になります。",
+        exampleVi: "Quen chỗ ngồi mới thì làm việc dễ hơn."
       }
     },
     grammar: {
@@ -615,8 +615,8 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       ),
       turn(
         junior,
-        "今月、営業部に配属されました、ホアンです。",
-        "こんげつ、えいぎょうぶにはいぞくされました、ホアンです。",
+        "今月、営業部に配属されました。ホアンです。",
+        "こんげつ、えいぎょうぶにはいぞくされました。ホアンです。",
         "Tôi là Hoàng, tháng này được phân về phòng kinh doanh."
       ),
       turn(
@@ -655,38 +655,38 @@ export const J4_W01: Readonly<Record<string, PilotLesson>> = {
       配属: {
         collocationJa: "配属先",
         collocationVi: "nơi nhận việc",
-        exampleJa: "配属先は企画課です。",
-        exampleVi: "Nơi tôi về là tổ kế hoạch."
+        exampleJa: "配属先に挨拶に行きます。",
+        exampleVi: "Tôi tới chào bộ phận mới."
       },
       経験: {
         collocationJa: "経験を生かす",
         collocationVi: "vận dụng kinh nghiệm",
-        exampleJa: "企画課で接客の経験を生かします。",
-        exampleVi: "Tôi vận dụng kinh nghiệm tiếp khách ở tổ kế hoạch."
+        exampleJa: "失敗も大切な経験です。",
+        exampleVi: "Thất bại cũng là kinh nghiệm quý."
       },
       担当: {
         collocationJa: "担当を決める",
         collocationVi: "phân công",
-        exampleJa: "企画課の担当を二人決めます。",
-        exampleVi: "Chọn hai người phụ trách tổ kế hoạch."
+        exampleJa: "今回の企画は私の担当です。",
+        exampleVi: "Lần này tôi phụ trách kế hoạch."
       },
       業務: {
         collocationJa: "業務を学ぶ",
         collocationVi: "học việc",
-        exampleJa: "企画課の業務を朝から学びます。",
-        exampleVi: "Tôi học việc ở tổ kế hoạch từ sáng."
+        exampleJa: "案内も業務の一つです。",
+        exampleVi: "Hướng dẫn khách cũng là một nhiệm vụ."
       },
       指導: {
         collocationJa: "指導をお願いする",
         collocationVi: "nhờ hướng dẫn",
-        exampleJa: "企画課では誰に指導をお願いできますか。",
-        exampleVi: "Ở tổ kế hoạch tôi có thể nhờ ai hướng dẫn?"
+        exampleJa: "指導の時間を決めませんか。",
+        exampleVi: "Chốt giờ hướng dẫn nhé?"
       },
       慣れる: {
         collocationJa: "環境に慣れる",
         collocationVi: "quen môi trường",
-        exampleJa: "企画課の環境に慣れるまで先輩と組みます。",
-        exampleVi: "Tôi làm cùng đàn anh đến khi quen môi trường ở tổ kế hoạch."
+        exampleJa: "朝の準備に慣れると十分でできます。",
+        exampleVi: "Quen rồi thì chuẩn bị buổi sáng chỉ mất mười phút."
       }
     },
     grammar: {
