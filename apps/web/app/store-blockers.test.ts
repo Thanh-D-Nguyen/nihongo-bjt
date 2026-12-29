@@ -44,16 +44,16 @@ describe("Kiokoto store blockers (WEB-684)", () => {
   });
 
   it("serves an AASA for the FlashcardApp deck-share routes", async () => {
-    let route: { GET: () => Response } | null = null;
+    let route: { GET: () => Response } | undefined;
     try {
       route = await import("./.well-known/apple-app-site-association/route");
     } catch {
-      route = null;
+      route = undefined;
     }
     expect(
       route,
       "AASA route must exist at /.well-known/apple-app-site-association",
-    ).not.toBeNull();
+    ).toBeDefined();
     const response = route!.GET();
     expect(response.status, "AASA must return HTTP 200").toBe(200);
     expect(
