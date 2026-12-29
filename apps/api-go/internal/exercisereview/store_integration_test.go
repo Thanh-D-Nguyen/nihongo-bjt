@@ -21,7 +21,9 @@ func TestStoreUsesCanonicalExerciseSchema(t *testing.T) {
 	if err != nil {
 		t.Fatalf("connect test database: %v", err)
 	}
-	defer db.Close()
+	// Registered before fixture cleanups so it runs after them (LIFO);
+	// a deferred Close would run before t.Cleanup and break fixture deletes.
+	t.Cleanup(db.Close)
 
 	var userID, exerciseID string
 	err = db.QueryRow(ctx, `INSERT INTO exercise.exercise
@@ -86,7 +88,9 @@ func TestRetiredExerciseExcludedFromDueAndUpsert(t *testing.T) {
 	if err != nil {
 		t.Fatalf("connect test database: %v", err)
 	}
-	defer db.Close()
+	// Registered before fixture cleanups so it runs after them (LIFO);
+	// a deferred Close would run before t.Cleanup and break fixture deletes.
+	t.Cleanup(db.Close)
 
 	var userID, exerciseID string
 	if err := db.QueryRow(ctx, `INSERT INTO exercise.exercise

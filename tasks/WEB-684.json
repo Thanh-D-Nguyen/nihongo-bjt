@@ -1027,6 +1027,73 @@
         }
       ],
       "fingerprint": "09850638fe0eb018317c5e4a5d83e589e0096c894088d8f80da82a64dc12f5ed"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-29T08:59:42.149Z",
+      "head": "913d29afc23d5bbf5632e309d74f49bec738568f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz2 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "docs/engineering/ENGINEERING_POLICY.md",
+          "summary": "AC6 remains unverified. Both required suite results are stale for the submitted fingerprint, and the package provides no successful deployment or live verification evidence. The available local checko…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/exercisereview/store_integration_test.go",
+          "summary": "The new test defers db.Close() but deletes fixtures in t.Cleanup. Deferred calls execute before test cleanup, so both DELETE operations run against a closed pool and their errors are discarded. Regist…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it can pass even if routing or deployment returns HTML or redirects the public URL. Add an HTTP-level check against the production build or deployed endpoint tha…"
+        }
+      ],
+      "package_sha256": "39542e09f131bb237fea6b07094ea5980d44504ec1db830b4ab35fd5d1b9ae6e",
+      "fingerprint": "09850638fe0eb018317c5e4a5d83e589e0096c894088d8f80da82a64dc12f5ed"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-29T08:59:57.873Z",
+      "head": "913d29afc23d5bbf5632e309d74f49bec738568f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
     }
   ],
   "closed": null
