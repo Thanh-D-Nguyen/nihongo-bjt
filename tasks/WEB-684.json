@@ -1,0 +1,521 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-684",
+  "title": "Fix Kiokoto store blockers: app-ads.txt, AASA, privacy/terms, 会議録 gloss",
+  "start_head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: /app-ads.txt contains google.com, pub-3369705605881794, DIRECT, f08c47fec0942fa0 and keeps the Pixel March pub-1186350298493783 line"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: /.well-known/apple-app-site-association serves JSON for VFGNZ488T7.com.ds.FlashcardApp with deck-share paths /vi|ja|en/decks/shared/* (real web route)"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: privacy VI/EN/JA covers AdMob/UMP advertising data, choices, retention and operator Nguyen Thanh + contact, from FlashcardApp admob-release-draft"
+      },
+      {
+        "id": "AC4",
+        "text": "AC4: terms VI/EN/JA covers subscription auto-renew, free trial, cancellation and Apple refunds"
+      },
+      {
+        "id": "AC5",
+        "text": "AC5: 会議録 gloss corrected to biên bản cuộc họp in lexeme + lexeme_sense via idempotent guarded migration 006 (no ad-hoc prod DB edit); related 会議/議事録 entries audited"
+      },
+      {
+        "id": "AC6",
+        "text": "AC6: quality gates pass, task CLOSED, pushed to main, CI/deploy green, live URLs verified"
+      }
+    ],
+    "expected_behavior": "All four store blockers fixed in source, deployed via normal CI/deploy pipeline, and verified live; prod DB only changed by the repo migration runner on deploy, guarded to the wrong gloss",
+    "observed_behavior": "Live kiokoto.com/app-ads.txt lacks the Kiokoto AdMob seller line; AASA returns HTML; privacy/terms (01/05/2026) omit AdMob/UMP/retention/operator and subscription terms; live API 会議録 shortMeaningVi='vụ kiện; nghi thức', sense='vụ kiện, nghi thức'",
+    "rollback_plan": "Migration 006 is data-only, idempotent and guarded (headword=会議録 AND gloss is the wrong vụ kiện/nghi thức value); no schema change. Rollback = revert commit; gloss can be restored by inverse guarded UPDATE if ever needed. Web files revert cleanly."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+      "expect": "app-ads.txt must list the Kiokoto AdMob seller"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+      "expect": "AASA route must exist"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+      "expect": "privacy vi must mention AdMob"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+      "expect": "terms vi must point refunds to Apple"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+      "expect": "migration 006 must exist"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-29T06:46:50.198Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-29T06:46:54.062Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-29T06:46:59.134Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-29T06:47:17.029Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T06:48:13.424Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-29T06:47:16.710Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-29T06:47:20.963Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-29T06:47:22.987Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-29T06:47:25.422Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "FAIL",
+          "excerpt": "terms vi must point refunds to Apple: expected '{\"metaTitle\":\"Điều khoản sử dụng — Ki…' to contain 'reportaproblem.apple.com'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds": "terms vi must point refunds to Apple"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-29T06:47:27.355Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "FAIL",
+          "excerpt": "terms vi must point refunds to Apple: expected '{\"metaTitle\":\"Điều khoản sử dụng — Ki…' to contain 'reportaproblem.apple.com'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "FAIL",
+          "excerpt": "migration 006 must exist to fix the 会議録 gloss: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds": "terms vi must point refunds to Apple",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded": "migration 006 must exist"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-29T06:48:12.048Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-29T06:48:20.495Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-29T07:08:15.959Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 1477,
+        "executed": 1477,
+        "passed": 1471,
+        "failed": 6,
+        "failed_new": 6,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1022,
+        "lint_errors": 1,
+        "lint_warnings": 0,
+        "new_debt": 7
+      },
+      "message": "RATCHET_VIOLATION: 7 new debt item(s), 0 floor drop(s)",
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-29T07:13:28.463Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "22bf9c3c228191c8b018fe416edec9baf09bb8fa19d141149b29419e2f3b6cd1"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-29T07:16:48.827Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 5,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The DELETE treats absence from exercise_session as proof that an exercise is unreferenced. The repository defines ON DELETE CASCADE from study.review_queue and exercise.exercise_answer, so this can de…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Cache invalidation matches only 'vụ kiện; nghi thức'. selectExerciseLexemes prefers the sense 'vụ kiện, nghi thức', and persistExerciseDrafts reuses existing generation keys even for previously assign…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The migration test only searches SQL text. It would pass with ineffective updates or missing WHERE guards. Engineering policy requires real PostgreSQL integration. Execute migration 006 twice against …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The web tests can pass when the AASA handler returns HTML, the legal sections are never rendered, the operator name is absent, or seller lines are commented out. Assert the actual GET response status,…"
+        },
+        {
+          "severity": "major",
+          "file": "docs/engineering/ENGINEERING_POLICY.md",
+          "summary": "AC6 remains unverified. Both mandatory suites are stale, with the latest recorded Go run failing and frontend run reporting six new test failures and one lint error. Obtain passing evidence bound to t…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The audit comment lists 会議室 and 議事録 but omits 会議 itself, which AC5 explicitly identifies. Record the actual 会議 audit result."
+        }
+      ],
+      "package_sha256": "54bf16a956bdf8fe6a88aaa12d35ea9188a66b7ff054d108bab6c0d2cddbfd80",
+      "fingerprint": "22bf9c3c228191c8b018fe416edec9baf09bb8fa19d141149b29419e2f3b6cd1"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-29T07:17:33.873Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "05e45cad1baed563ba63105694f6040ea5b1e95e2aa4a57975cbaef522e7f345"
+    }
+  ],
+  "closed": null
+}

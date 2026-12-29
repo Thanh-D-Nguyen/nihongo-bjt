@@ -35,9 +35,12 @@ export default async function PrivacyPolicyPage({
       body: t.section4Body,
       link: { href: `/${loc}/settings/privacy`, label: t.settingsPrivacyLink }
     },
+    { title: t.section5Title, body: t.section5Body },
+    { title: t.section6Title, body: t.section6Body },
+    { title: t.section7Title, body: t.section7Body },
     {
-      title: t.section5Title,
-      body: t.section5Body,
+      title: t.section8Title,
+      body: t.section8Body,
       link: { href: `/${loc}/feedback`, label: t.feedbackLink }
     },
   ];

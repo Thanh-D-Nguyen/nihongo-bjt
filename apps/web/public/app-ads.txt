@@ -1,5 +1,8 @@
-# Pixel March: Ant Puzzle - authorized digital sellers (IAB app-ads.txt)
-# AdMob publisher ID from the AdMob dashboard (docs/HUONG-DAN-PHAT-HANH-APP-STORE.md, section 8).
+# Authorized digital sellers (IAB app-ads.txt) for apps published on kiokoto.com.
+# Kiokoto (FlashcardApp) - AdMob publisher ID from the AdMob dashboard.
+google.com, pub-3369705605881794, DIRECT, f08c47fec0942fa0
+# Pixel March: Ant Puzzle - AdMob publisher ID from the AdMob dashboard
+# (docs/HUONG-DAN-PHAT-HANH-APP-STORE.md, section 8).
 google.com, pub-1186350298493783, DIRECT, f08c47fec0942fa0
 # TODO(owner): LevelPlay mediates only the AdMob network in 1.0 (4); if another LevelPlay network is enabled,
 # add its seller line from that network's official documentation before enabling it.

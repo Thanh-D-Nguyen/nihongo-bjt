@@ -31,6 +31,8 @@ export default async function TermsPage({
     { title: t.section3Title, body: t.section3Body },
     { title: t.section4Title, body: t.section4Body },
     { title: t.section5Title, body: t.section5Body },
+    { title: t.section6Title, body: t.section6Body },
+    { title: t.section7Title, body: t.section7Body },
   ];
 
   return (

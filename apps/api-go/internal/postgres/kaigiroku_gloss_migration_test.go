@@ -1,0 +1,99 @@
+package postgres
+
+import (
+	"context"
+	"os"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
+)
+
+// Migration 006 must correct the 会議録 gloss in lexeme + lexeme_sense, leave
+// unrelated and already-correct rows untouched, retire (not delete) cached
+// exercises embedding the wrong gloss, and be idempotent.
+func TestKaigirokuGlossMigration006(t *testing.T) {
+	url := os.Getenv("TEST_DATABASE_URL")
+	if url == "" {
+		t.Fatal("TEST_DATABASE_URL required; run with scripts/quality/with-test-db.sh")
+	}
+	ctx := context.Background()
+	db, err := pgxpool.New(ctx, url)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(db.Close)
+
+	sql, err := os.ReadFile("migrations/006_fix_kaigiroku_gloss.sql")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var kaigiroku, gijiroku, exerciseID string
+	insertLexeme := func(headword, reading, gloss string) string {
+		var id string
+		if err := db.QueryRow(ctx, `INSERT INTO content.lexeme (headword, reading, short_meaning_vi, updated_at)
+			VALUES ($1, $2, $3, NOW()) RETURNING id::text`, headword, reading, gloss).Scan(&id); err != nil {
+			t.Fatalf("insert lexeme %s: %v", headword, err)
+		}
+		return id
+	}
+	kaigiroku = insertLexeme("会議録", "かいぎろく", "vụ kiện; nghi thức")
+	gijiroku = insertLexeme("議事録", "ぎじろく", "biên bản cuộc họp")
+	t.Cleanup(func() {
+		_, _ = db.Exec(ctx, `DELETE FROM exercise.exercise WHERE source_id IN ($1, $2)`, kaigiroku, gijiroku)
+		_, _ = db.Exec(ctx, `DELETE FROM content.lexeme WHERE id IN ($1, $2)`, kaigiroku, gijiroku)
+	})
+
+	if _, err := db.Exec(ctx, `INSERT INTO content.lexeme_sense (lexeme_id, position, part_of_speech, meaning_vi)
+		VALUES ($1, 0, 'n', 'vụ kiện, nghi thức'), ($2, 0, 'n', 'biên bản cuộc họp')`, kaigiroku, gijiroku); err != nil {
+		t.Fatalf("insert senses: %v", err)
+	}
+
+	generationKey := "meaning_match:lexeme:" + kaigiroku + ":primary-senses-v3"
+	if err := db.QueryRow(ctx, `INSERT INTO exercise.exercise
+		(generation_key, exercise_type, source_type, source_id, prompt, choices, correct_answer)
+		VALUES ($1, 'meaning_match', 'lexeme', $2, '{"question":"会議録"}',
+			'[{"key":"A","text":"vụ kiện, nghi thức"}]', '{"key":"A"}')
+		RETURNING id::text`, generationKey, kaigiroku).Scan(&exerciseID); err != nil {
+		t.Fatalf("insert exercise: %v", err)
+	}
+
+	// Run twice: the second run must be a no-op (idempotent).
+	for run := 1; run <= 2; run++ {
+		if _, err := db.Exec(ctx, string(sql)); err != nil {
+			t.Fatalf("migration run %d: %v", run, err)
+		}
+	}
+
+	var gloss, sense, otherGloss, otherSense, retiredKey string
+	if err := db.QueryRow(ctx, `SELECT short_meaning_vi FROM content.lexeme WHERE id=$1`, kaigiroku).Scan(&gloss); err != nil {
+		t.Fatal(err)
+	}
+	if gloss != "biên bản cuộc họp" {
+		t.Fatalf("会議録 gloss=%q, want biên bản cuộc họp", gloss)
+	}
+	if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, kaigiroku).Scan(&sense); err != nil {
+		t.Fatal(err)
+	}
+	if sense != "biên bản cuộc họp" {
+		t.Fatalf("会議録 sense=%q, want biên bản cuộc họp", sense)
+	}
+	if err := db.QueryRow(ctx, `SELECT short_meaning_vi FROM content.lexeme WHERE id=$1`, gijiroku).Scan(&otherGloss); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, gijiroku).Scan(&otherSense); err != nil {
+		t.Fatal(err)
+	}
+	if otherGloss != "biên bản cuộc họp" || otherSense != "biên bản cuộc họp" {
+		t.Fatalf("unrelated 議事録 changed: gloss=%q sense=%q", otherGloss, otherSense)
+	}
+
+	// The cached exercise row survives with a retired generation_key, exactly
+	// one retirement suffix after two migration runs.
+	if err := db.QueryRow(ctx, `SELECT generation_key FROM exercise.exercise WHERE id=$1`, exerciseID).Scan(&retiredKey); err != nil {
+		t.Fatalf("exercise row must be preserved: %v", err)
+	}
+	if want := generationKey + ":retired-kaigiroku-20261229"; retiredKey != want {
+		t.Fatalf("generation_key=%q, want %q", retiredKey, want)
+	}
+}
