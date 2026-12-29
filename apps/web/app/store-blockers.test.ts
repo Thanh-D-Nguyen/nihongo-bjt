@@ -87,6 +87,11 @@ describe("Kiokoto store blockers (WEB-684)", () => {
       en: "retain",
       ja: "保持",
     };
+    const substantive: Record<string, string[]> = {
+      vi: ["địa chỉ IP", "Lựa chọn quyền riêng tư quảng cáo", "không cá nhân hóa"],
+      en: ["IP addresses", "Advertising privacy choices", "Non-personalized"],
+      ja: ["IPアドレス", "広告のプライバシー設定", "パーソナライズされていない"],
+    };
     for (const locale of ["vi", "en", "ja"] as const) {
       const page = await PrivacyPolicyPage({
         params: Promise.resolve({ locale }),
@@ -111,6 +116,12 @@ describe("Kiokoto store blockers (WEB-684)", () => {
         html,
         `privacy ${locale} must describe data retention`,
       ).toContain(retention[locale]);
+      for (const phrase of substantive[locale] ?? []) {
+        expect(
+          html,
+          `privacy ${locale} must substantively disclose "${phrase}"`,
+        ).toContain(phrase);
+      }
     }
   });
 

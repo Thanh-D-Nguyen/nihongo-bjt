@@ -28,7 +28,7 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	var kaigiroku, gijiroku, exerciseID string
+	var kaigiroku, gijiroku, kaigirokuValid, unrelatedWrong, exerciseID string
 	insertLexeme := func(headword, reading, gloss string) string {
 		var id string
 		if err := db.QueryRow(ctx, `INSERT INTO content.lexeme (headword, reading, short_meaning_vi, updated_at)
@@ -39,13 +39,19 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 	}
 	kaigiroku = insertLexeme("会議録", "かいぎろく", "vụ kiện; nghi thức")
 	gijiroku = insertLexeme("議事録", "ぎじろく", "biên bản cuộc họp")
+	// Guard fixtures: a 会議録 row with a distinct valid meaning and an
+	// unrelated headword carrying the erroneous gloss must both stay untouched,
+	// so removing either SQL guard fails this test.
+	kaigirokuValid = insertLexeme("会議録", "かいぎろく", "biên bản họp")
+	unrelatedWrong = insertLexeme("訴訟", "そしょう", "vụ kiện; nghi thức")
 	t.Cleanup(func() {
-		_, _ = db.Exec(ctx, `DELETE FROM exercise.exercise WHERE source_id IN ($1, $2)`, kaigiroku, gijiroku)
-		_, _ = db.Exec(ctx, `DELETE FROM content.lexeme WHERE id IN ($1, $2)`, kaigiroku, gijiroku)
+		_, _ = db.Exec(ctx, `DELETE FROM exercise.exercise WHERE source_id IN ($1, $2, $3, $4)`, kaigiroku, gijiroku, kaigirokuValid, unrelatedWrong)
+		_, _ = db.Exec(ctx, `DELETE FROM content.lexeme WHERE id IN ($1, $2, $3, $4)`, kaigiroku, gijiroku, kaigirokuValid, unrelatedWrong)
 	})
 
 	if _, err := db.Exec(ctx, `INSERT INTO content.lexeme_sense (lexeme_id, position, part_of_speech, meaning_vi)
-		VALUES ($1, 0, 'n', 'vụ kiện, nghi thức'), ($2, 0, 'n', 'biên bản cuộc họp')`, kaigiroku, gijiroku); err != nil {
+		VALUES ($1, 0, 'n', 'vụ kiện, nghi thức'), ($2, 0, 'n', 'biên bản cuộc họp'),
+			($3, 0, 'n', 'biên bản họp'), ($4, 0, 'n', 'vụ kiện, nghi thức')`, kaigiroku, gijiroku, kaigirokuValid, unrelatedWrong); err != nil {
 		t.Fatalf("insert senses: %v", err)
 	}
 
@@ -95,5 +101,37 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 	}
 	if want := generationKey + ":retired-kaigiroku-20261229"; retiredKey != want {
 		t.Fatalf("generation_key=%q, want %q", retiredKey, want)
+	}
+
+	// Guard fixtures unchanged after both runs.
+	for id, want := range map[string]string{kaigirokuValid: "biên bản họp", unrelatedWrong: "vụ kiện; nghi thức"} {
+		var g, sn string
+		if err := db.QueryRow(ctx, `SELECT short_meaning_vi FROM content.lexeme WHERE id=$1`, id).Scan(&g); err != nil {
+			t.Fatal(err)
+		}
+		if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, id).Scan(&sn); err != nil {
+			t.Fatal(err)
+		}
+		if g != want {
+			t.Fatalf("guard fixture %s gloss=%q, want unchanged %q", id, g, want)
+		}
+		_ = sn
+	}
+	var unrelatedSense string
+	if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, unrelatedWrong).Scan(&unrelatedSense); err != nil {
+		t.Fatal(err)
+	}
+	if unrelatedSense != "vụ kiện, nghi thức" {
+		t.Fatalf("unrelated sense changed to %q", unrelatedSense)
+	}
+
+	// Stored exercise content is corrected so scheduled reviews present the
+	// right answer.
+	var choices string
+	if err := db.QueryRow(ctx, `SELECT choices::text FROM exercise.exercise WHERE id=$1`, exerciseID).Scan(&choices); err != nil {
+		t.Fatal(err)
+	}
+	if choices != `[{"key": "A", "text": "biên bản cuộc họp"}]` {
+		t.Fatalf("exercise choices=%s, want corrected gloss", choices)
 	}
 }
