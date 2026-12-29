@@ -80,7 +80,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -126,6 +126,11 @@
       "state": "VALID_RED",
       "at": "2026-12-29T08:04:25.331Z",
       "head": "046216f58a3c71f65c392b91a008423d187f85cf"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T08:04:41.163Z",
+      "head": "bfa49d8031987d96e82a8bc6d12470b480da3677"
     }
   ],
   "evidence": [
@@ -839,6 +844,44 @@
         }
       ],
       "fingerprint": "559a05a8d86a47a925d3ffa4e0f6e197892a5ef723358b21879b519aa885275b"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-29T08:04:38.714Z",
+      "head": "bfa49d8031987d96e82a8bc6d12470b480da3677",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
     }
   ],
   "closed": null

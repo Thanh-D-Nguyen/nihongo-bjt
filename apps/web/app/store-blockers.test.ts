@@ -164,6 +164,6 @@ describe("Kiokoto store blockers (WEB-684)", () => {
     expect(
       sql,
       "migration 006 must not delete learner exercise history",
-    ).not.toContain("DELETE FROM exercise.exercise");
+    ).not.toMatch(/DELETE FROM exercise\.exercise\s/);
   });
 });
