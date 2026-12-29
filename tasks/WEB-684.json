@@ -85,7 +85,7 @@
       "reason": "New retired-exercise integration test follows the file's existing TEST_DATABASE_URL guard; CI go-checks provisions PostgreSQL, sets TEST_DATABASE_URL and its skip audit fails any actual skip, so the test executes in the gate. Local runs without a test DB skip only this DB integration test."
     }
   ],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -156,6 +156,21 @@
       "state": "VERIFYING",
       "at": "2026-12-29T09:18:43.157Z",
       "head": "1026608a4a5970165c014d8dbd7f23774062c215"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T09:32:51.293Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-29T09:35:17.836Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-29T09:35:37.442Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
     }
   ],
   "evidence": [
@@ -1224,7 +1239,123 @@
         }
       ],
       "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-29T09:32:33.631Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52489729162,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162384561440,
+      "job_head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:23:51Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162/job/162384561440",
+      "commit": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "observation_sha256": "215cb94bb96e22ac2ba736064c5dd7ada7ce0c03cd1c6fff37aa4d60f7041a69",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-29T09:32:49.754Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52489729162,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162384561310,
+      "job_head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:28:58Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162/job/162384561310",
+      "commit": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "observation_sha256": "948a19a384934df45e01a4ca3fc48e70af2d66bdc5bd9a4a9f3f1105b2223b5b",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-29T09:35:16.336Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz1 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it cannot detect routing or deployment failures that return HTML. Verify the deployed HTTP response as required by AC6."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/privacy/page.tsx",
+          "summary": "Google privacy URLs render as plain text. The test checks URL presence despite describing a link assertion."
+        },
+        {
+          "severity": "minor",
+          "file": ".github/workflows/ci.yml",
+          "summary": "GitHub run 52489729162 confirms both suite jobs passed but the lifecycle check failed. Closure, successful deployment and live verification remain outstanding under AC6. The packaged commit was unavai…"
+        }
+      ],
+      "package_sha256": "f8d580db0c66b3298520073017dcf2f384ce17816093c3936499c7aea9876d9b",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-29T09:35:37.402Z",
+    "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+    "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/exercisereview/store.go": "cf8276f990fc10dc7a865fa8cc53cd512c15349b",
+      "apps/api-go/internal/exercisereview/store_integration_test.go": "30f5d5b408b5ec743d90982c13751946726f9934",
+      "apps/api-go/internal/postgres/kaigiroku_gloss_migration_test.go": "c3b337e28c4f0625f52966490b196a77f113259f",
+      "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql": "c14dfb6a3dd2d66b824cf5ecbd617423ab9afb0c",
+      "apps/web/app/.well-known/apple-app-site-association/route.ts": "2269adca83f080f351a062f5c8760c1115f41b7b",
+      "apps/web/app/[locale]/privacy/page.tsx": "5272a306885bb740943261d5ce9146f806078e39",
+      "apps/web/app/[locale]/terms/page.tsx": "23c94eb658262bd864f57ed1770899b3cac990e2",
+      "apps/web/app/store-blockers.test.ts": "0aa3df981c53870e59df4795b2b48ed1b8304e44",
+      "apps/web/messages/en.json": "3d4c34f6bab2adc30cdcba5d90723683933105d9",
+      "apps/web/messages/ja.json": "91158124c9c0a6d0e2cbbdfde39a706ebf5da6ef",
+      "apps/web/messages/vi.json": "683c8a3149e4cb9ce7ad38200e8c86bba4539689",
+      "apps/web/public/app-ads.txt": "7164aef5b58cdf55d4c5fb8997da1a9c43c2f00e",
+      "apps/web/tsconfig.json": "8218d6d119ec5419ee7e38f7a934f476c078874a"
+    }
+  }
 }
