@@ -45,15 +45,8 @@ WHERE e.source_type = 'lexeme'
     OR e.prompt::text ILIKE '%vụ kiện, nghi thức%'
   );
 
--- Unschedule SRS reviews of those retired exercises: GetDueExercises joins
--- by exercise id and would otherwise keep presenting the incorrect answer.
--- Only the scheduling state is removed; the exercise rows and all learner
--- answer history are preserved, and a fresh exercise with the corrected
--- gloss is generated and scheduled through the normal flow.
-DELETE FROM exercise.exercise_review_state rs
-USING exercise.exercise e, content.lexeme l
-WHERE rs.exercise_id = e.id
-  AND e.source_type = 'lexeme'
-  AND e.source_id = l.id
-  AND l.headword = '会議録'
-  AND e.generation_key LIKE '%:retired-kaigiroku-20261229';
+-- Scheduling progress is preserved: exercise_review_state rows are kept, and
+-- the runtime excludes retired exercises (generation_key suffix
+-- ':retired-...') from due reviews and from late rating upserts, so the
+-- incorrect exercise is never presented again while learner history and
+-- scheduling records remain intact.

@@ -65,8 +65,9 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 	}
 
 	var reviewUser string
-	if err := db.QueryRow(ctx, `INSERT INTO exercise.exercise_review_state (user_id, exercise_id, updated_at)
-		VALUES (gen_random_uuid(), $1, NOW()) RETURNING user_id::text`, exerciseID).Scan(&reviewUser); err != nil {
+	if err := db.QueryRow(ctx, `INSERT INTO exercise.exercise_review_state
+		(user_id, exercise_id, state, ease_factor, interval_days, repetitions, lapses, due_at, updated_at)
+		VALUES (gen_random_uuid(), $1, 'review', 2.1, 14, 5, 2, NOW(), NOW()) RETURNING user_id::text`, exerciseID).Scan(&reviewUser); err != nil {
 		t.Fatalf("insert review state: %v", err)
 	}
 
@@ -133,13 +134,17 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 		t.Fatalf("unrelated sense changed to %q", unrelatedSense)
 	}
 
-	// The retired exercise is unscheduled so due reviews cannot present the
-	// incorrect answer again, while the row itself remains as history.
-	var reviewRows int
-	if err := db.QueryRow(ctx, `SELECT count(*) FROM exercise.exercise_review_state WHERE user_id=$1 AND exercise_id=$2`, reviewUser, exerciseID).Scan(&reviewRows); err != nil {
-		t.Fatal(err)
+	// Scheduling progress is preserved exactly (runtime exclusion, not
+	// deletion, keeps the retired exercise out of due reviews).
+	var state string
+	var ease float64
+	var interval, repetitions, lapses int
+	if err := db.QueryRow(ctx, `SELECT state, ease_factor, interval_days, repetitions, lapses
+		FROM exercise.exercise_review_state WHERE user_id=$1 AND exercise_id=$2`, reviewUser, exerciseID).
+		Scan(&state, &ease, &interval, &repetitions, &lapses); err != nil {
+		t.Fatalf("review_state must be preserved: %v", err)
 	}
-	if reviewRows != 0 {
-		t.Fatalf("review_state rows=%d, want 0 (retired exercise unscheduled)", reviewRows)
+	if state != "review" || ease != 2.1 || interval != 14 || repetitions != 5 || lapses != 2 {
+		t.Fatalf("review_state changed: %s %.2f %d %d %d", state, ease, interval, repetitions, lapses)
 	}
 }

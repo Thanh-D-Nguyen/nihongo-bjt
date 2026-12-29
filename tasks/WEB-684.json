@@ -131,6 +131,16 @@
       "state": "VERIFYING",
       "at": "2026-12-29T08:04:41.163Z",
       "head": "bfa49d8031987d96e82a8bc6d12470b480da3677"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T08:23:11.978Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T08:27:46.276Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2"
     }
   ],
   "evidence": [
@@ -882,6 +892,136 @@
         }
       ],
       "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-29T08:22:59.048Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52478219899,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162346080590,
+      "job_head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T08:09:50Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899/job/162346080590",
+      "commit": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "observation_sha256": "458ba6dd94c4017108fb19e34cd8ebf4ee9c3e15f4c83c8345b10b06d4ee1709",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-29T08:23:09.479Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52478219899,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162346080228,
+      "job_head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T08:17:38Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899/job/162346080228",
+      "commit": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "observation_sha256": "636cc95c818069922f299fd966d09246b43af891e42baf4d29210d9f410f3ffa",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-29T08:27:05.743Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Deleting exercise_review_state permanently discards learner scheduling progress, including repetitions, lapses and intervals. Normal exercise generation does not recreate that state, and the declared …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/exercisereview/store.go",
+          "summary": "Retirement is not enforced at runtime. A learner who loaded a review before migration can submit its rating afterward, recreating the deleted state through UpsertReviewState. GetDueExercises then serv…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it cannot detect a missing production route, redirect or HTML fallback. Add an HTTP-level check against the built application."
+        },
+        {
+          "severity": "minor",
+          "file": "tasks/WEB-684.json",
+          "summary": "AC6 remains unverified. [CI run 52478219899](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899) failed lifecycle because the task was still VERIFYING. Confirm closure, successful …"
+        }
+      ],
+      "package_sha256": "bc944aedbb8f0a8720287dd4a6828317df0148f0376ed6d32f59d4aae73c5cfb",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-29T08:27:43.554Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09850638fe0eb018317c5e4a5d83e589e0096c894088d8f80da82a64dc12f5ed"
     }
   ],
   "closed": null
