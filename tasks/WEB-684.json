@@ -146,6 +146,16 @@
       "state": "VERIFYING",
       "at": "2026-12-29T08:27:46.276Z",
       "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T09:16:29.033Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T09:18:43.157Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215"
     }
   ],
   "evidence": [
@@ -1094,6 +1104,126 @@
         }
       ],
       "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-29T09:16:12.029Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52486698811,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162374421878,
+      "job_head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:05:15Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811/job/162374421878",
+      "commit": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "observation_sha256": "40e3f9a87ec99c242fa9ff760f7ae48e73d2ce4c8139b014967c6d56ba62c4d8",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-29T09:16:27.495Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52486698811,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162374422206,
+      "job_head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:13:55Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811/job/162374422206",
+      "commit": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "observation_sha256": "137afbda5caf5a6e83eb5d1f8bdfd84e2ca89a783255297d4b5b3360db377860",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-29T09:18:07.992Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz2 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "tasks/WEB-684.json",
+          "summary": "AC6 remains unverified. The supplied evidence records successful CI suites but does not establish deployment success or live verification of the seller records, AASA response, localized policies and c…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The migration assertions can pass using SQL comments alone, and the deletion check is case-sensitive. The PostgreSQL integration test provides meaningful behavioral coverage, but these static assertio…"
+        }
+      ],
+      "package_sha256": "3ddd40341c4e4cbbfab20e0d13566936be89c62872b545d76c6cdad363119891",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-29T09:18:40.913Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
     }
   ],
   "closed": null

@@ -147,10 +147,15 @@ describe("Kiokoto store blockers (WEB-684)", () => {
   });
 
   it("migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded", () => {
-    const sql = readRepoFile(
+    const rawSql = readRepoFile(
       "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
       "migration 006 must exist to fix the 会議録 gloss",
     );
+    // Assertions must hold on executable SQL, not on explanatory comments.
+    const sql = rawSql
+      .split("\n")
+      .filter((line) => !line.trimStart().startsWith("--"))
+      .join("\n");
     expect(sql, "migration 006 must target 会議録").toContain("会議録");
     expect(sql, "migration 006 must set biên bản cuộc họp").toContain(
       "biên bản cuộc họp",
@@ -164,6 +169,6 @@ describe("Kiokoto store blockers (WEB-684)", () => {
     expect(
       sql,
       "migration 006 must not delete learner exercise history",
-    ).not.toMatch(/DELETE FROM exercise\.exercise\s/);
+    ).not.toMatch(/delete\s+from\s+exercise\./i);
   });
 });
