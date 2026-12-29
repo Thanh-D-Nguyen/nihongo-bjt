@@ -64,6 +64,12 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 		t.Fatalf("insert exercise: %v", err)
 	}
 
+	var reviewUser string
+	if err := db.QueryRow(ctx, `INSERT INTO exercise.exercise_review_state (user_id, exercise_id, updated_at)
+		VALUES (gen_random_uuid(), $1, NOW()) RETURNING user_id::text`, exerciseID).Scan(&reviewUser); err != nil {
+		t.Fatalf("insert review state: %v", err)
+	}
+
 	// Run twice: the second run must be a no-op (idempotent).
 	for run := 1; run <= 2; run++ {
 		if _, err := db.Exec(ctx, string(sql)); err != nil {
@@ -104,7 +110,10 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 	}
 
 	// Guard fixtures unchanged after both runs.
-	for id, want := range map[string]string{kaigirokuValid: "biên bản họp", unrelatedWrong: "vụ kiện; nghi thức"} {
+	for id, want := range map[string][2]string{
+		kaigirokuValid: {"biên bản họp", "biên bản họp"},
+		unrelatedWrong: {"vụ kiện; nghi thức", "vụ kiện, nghi thức"},
+	} {
 		var g, sn string
 		if err := db.QueryRow(ctx, `SELECT short_meaning_vi FROM content.lexeme WHERE id=$1`, id).Scan(&g); err != nil {
 			t.Fatal(err)
@@ -112,10 +121,9 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 		if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, id).Scan(&sn); err != nil {
 			t.Fatal(err)
 		}
-		if g != want {
-			t.Fatalf("guard fixture %s gloss=%q, want unchanged %q", id, g, want)
+		if g != want[0] || sn != want[1] {
+			t.Fatalf("guard fixture %s gloss=%q sense=%q, want unchanged %q/%q", id, g, sn, want[0], want[1])
 		}
-		_ = sn
 	}
 	var unrelatedSense string
 	if err := db.QueryRow(ctx, `SELECT meaning_vi FROM content.lexeme_sense WHERE lexeme_id=$1 AND position=0`, unrelatedWrong).Scan(&unrelatedSense); err != nil {
@@ -125,13 +133,13 @@ func TestKaigirokuGlossMigration006(t *testing.T) {
 		t.Fatalf("unrelated sense changed to %q", unrelatedSense)
 	}
 
-	// Stored exercise content is corrected so scheduled reviews present the
-	// right answer.
-	var choices string
-	if err := db.QueryRow(ctx, `SELECT choices::text FROM exercise.exercise WHERE id=$1`, exerciseID).Scan(&choices); err != nil {
+	// The retired exercise is unscheduled so due reviews cannot present the
+	// incorrect answer again, while the row itself remains as history.
+	var reviewRows int
+	if err := db.QueryRow(ctx, `SELECT count(*) FROM exercise.exercise_review_state WHERE user_id=$1 AND exercise_id=$2`, reviewUser, exerciseID).Scan(&reviewRows); err != nil {
 		t.Fatal(err)
 	}
-	if choices != `[{"key": "A", "text": "biên bản cuộc họp"}]` {
-		t.Fatalf("exercise choices=%s, want corrected gloss", choices)
+	if reviewRows != 0 {
+		t.Fatalf("review_state rows=%d, want 0 (retired exercise unscheduled)", reviewRows)
 	}
 }

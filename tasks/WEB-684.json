@@ -80,7 +80,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -116,6 +116,16 @@
       "state": "VERIFYING",
       "at": "2026-12-29T07:43:25.961Z",
       "head": "3481ec1888edb78c36008550406452ed4355fa3c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T07:59:55.779Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-29T08:04:25.331Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf"
     }
   ],
   "evidence": [
@@ -693,6 +703,142 @@
         }
       ],
       "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-29T07:59:44.202Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52475199366,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162336148503,
+      "job_head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:49:52Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366/job/162336148503",
+      "commit": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "observation_sha256": "e7b7f69ade66e1dda6bf1d2868d33d2fac08682c5f991b171e56d490db27e78a",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-29T07:59:53.450Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52475199366,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162336149051,
+      "job_head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:57:13Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366/job/162336149051",
+      "commit": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "observation_sha256": "2baf6aeb7a5ab70fcfc5264548640a46888438e8448b2b286c470e11ed4c5697",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-29T08:03:52.278Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Replacing the stored gloss can create duplicate answer choices when a distractor already says 'biên bản cuộc họp', as 議事録 does. Scheduled reviews still load the old exercise by ID and grade by key, so…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/kaigiroku_gloss_migration_test.go",
+          "summary": "The guard test discards the scanned sense with `_ = sn`. Removing the migration's s.meaning_vi predicate would overwrite the valid 会議録 sense and still pass. Assert the valid sense remains 'biên bản họ…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The exercise predicates use case-insensitive ILIKE while replace is case-sensitive. Capitalized variants can be retired without correction and rewritten on every deployment. Align matching and replace…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/messages/en.json",
+          "summary": "The English and Vietnamese privacy navigation instructions differ from FlashcardApp's actual settings labels, 'Ad privacy choices' and 'Tùy chọn quyền riêng tư quảng cáo'. Align both translations and …"
+        },
+        {
+          "severity": "minor",
+          "file": ".github/workflows/ci.yml",
+          "summary": "AC6 remains unverified. The [cited CI run](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366) failed lifecycle because WEB-684 was still VERIFYING. Closure, successful deployment …"
+        }
+      ],
+      "package_sha256": "2cc4887a0318b86b8d34eaa29e0e243cff64695a92ba16f479c25cc7a3f781d1",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-29T08:04:22.683Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "migration 006 must not delete learner exercise history: expected '-- Migration: 006_fix_kaigiroku_gloss…' not to contain 'DELETE FROM exercise.exercise'"
+        }
+      ],
+      "fingerprint": "559a05a8d86a47a925d3ffa4e0f6e197892a5ef723358b21879b519aa885275b"
     }
   ],
   "closed": null

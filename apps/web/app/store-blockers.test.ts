@@ -88,8 +88,8 @@ describe("Kiokoto store blockers (WEB-684)", () => {
       ja: "保持",
     };
     const substantive: Record<string, string[]> = {
-      vi: ["địa chỉ IP", "Lựa chọn quyền riêng tư quảng cáo", "không cá nhân hóa"],
-      en: ["IP addresses", "Advertising privacy choices", "Non-personalized"],
+      vi: ["địa chỉ IP", "Tùy chọn quyền riêng tư quảng cáo", "không cá nhân hóa"],
+      en: ["IP addresses", "Ad privacy choices", "Non-personalized"],
       ja: ["IPアドレス", "広告のプライバシー設定", "パーソナライズされていない"],
     };
     for (const locale of ["vi", "en", "ja"] as const) {

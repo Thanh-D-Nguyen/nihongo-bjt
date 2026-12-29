@@ -45,36 +45,15 @@ WHERE e.source_type = 'lexeme'
     OR e.prompt::text ILIKE '%vụ kiện, nghi thức%'
   );
 
--- Correct the wrong gloss inside already-generated exercises for this lexeme
--- so scheduled SRS reviews (which join by exercise id and display the stored
--- choices/explanation) stop presenting the incorrect answer. Rows and every
--- learner answer/review record pointing at them are preserved.
-UPDATE exercise.exercise e
-SET choices = replace(replace(e.choices::text,
-        'vụ kiện; nghi thức', 'biên bản cuộc họp'),
-        'vụ kiện, nghi thức', 'biên bản cuộc họp')::jsonb,
-    correct_answer = replace(replace(e.correct_answer::text,
-        'vụ kiện; nghi thức', 'biên bản cuộc họp'),
-        'vụ kiện, nghi thức', 'biên bản cuộc họp')::jsonb,
-    prompt = replace(replace(e.prompt::text,
-        'vụ kiện; nghi thức', 'biên bản cuộc họp'),
-        'vụ kiện, nghi thức', 'biên bản cuộc họp')::jsonb,
-    explanation = CASE WHEN e.explanation IS NULL THEN NULL
-        ELSE replace(replace(e.explanation,
-        'vụ kiện; nghi thức', 'biên bản cuộc họp'),
-        'vụ kiện, nghi thức', 'biên bản cuộc họp') END
-FROM content.lexeme l
-WHERE e.source_type = 'lexeme'
+-- Unschedule SRS reviews of those retired exercises: GetDueExercises joins
+-- by exercise id and would otherwise keep presenting the incorrect answer.
+-- Only the scheduling state is removed; the exercise rows and all learner
+-- answer history are preserved, and a fresh exercise with the corrected
+-- gloss is generated and scheduled through the normal flow.
+DELETE FROM exercise.exercise_review_state rs
+USING exercise.exercise e, content.lexeme l
+WHERE rs.exercise_id = e.id
+  AND e.source_type = 'lexeme'
   AND e.source_id = l.id
   AND l.headword = '会議録'
-  AND (
-    e.choices::text ILIKE '%vụ kiện; nghi thức%'
-    OR e.choices::text ILIKE '%vụ kiện, nghi thức%'
-    OR e.correct_answer::text ILIKE '%vụ kiện; nghi thức%'
-    OR e.correct_answer::text ILIKE '%vụ kiện, nghi thức%'
-    OR e.prompt::text ILIKE '%vụ kiện; nghi thức%'
-    OR e.prompt::text ILIKE '%vụ kiện, nghi thức%'
-    OR e.explanation ILIKE '%vụ kiện; nghi thức%'
-    OR e.explanation ILIKE '%vụ kiện, nghi thức%'
-  );
-
+  AND e.generation_key LIKE '%:retired-kaigiroku-20261229';
