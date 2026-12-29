@@ -79,7 +79,12 @@
   ],
   "sensitivity": null,
   "deletion": null,
-  "risk_acknowledgements": [],
+  "risk_acknowledgements": [
+    {
+      "finding": "test_skip_added:apps/api-go/internal/exercisereview/store_integration_test.go",
+      "reason": "New retired-exercise integration test follows the file's existing TEST_DATABASE_URL guard; CI go-checks provisions PostgreSQL, sets TEST_DATABASE_URL and its skip audit fails any actual skip, so the test executes in the gate. Local runs without a test DB skip only this DB integration test."
+    }
+  ],
   "state": "VERIFYING",
   "history": [
     {
