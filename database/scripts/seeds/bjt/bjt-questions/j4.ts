@@ -41,7 +41,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "visitor-reception",
           difficulty: "easy",
           options: opts(
-            "社員が名刺を渡しています。",
+            "社員が来客に自分の名刺を渡そうとしています。",
             "来客が帰ろうとしています。",
             "社員が来客に名刺をもらおうとしています。",
             "来客が道を聞いています。",
@@ -69,7 +69,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "room-change-notice",
           difficulty: "standard",
           options: opts(
-            "会議が中止になりました。",
+            "今日の会議が中止になりました。",
             "会議室が変更になりました。",
             "会議の時間が変わりました。",
             "参加者が増えました。",
@@ -114,7 +114,7 @@ export const J4_DATA: SeedLevelData = {
             "社員がエレベーターを修理しています。",
             "社員が荷物を届けようとしています。",
             "両手がふさがっている社員をボタン操作で手伝おうとしています。",
-            "社員が荷物を受け取っています。",
+            "社員がエレベーターの前で荷物を受け取って、サインをしています。",
             "C"
           ),
         },
@@ -167,7 +167,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "equipment-trouble",
           difficulty: "hard",
           options: opts(
-            "会議が終わったところです。",
+            "会議が終わって、プロジェクターを片付けています。",
             "プロジェクターの故障を報告しています。",
             "新しいプロジェクターを注文しています。",
             "プレゼンの練習をしています。",
@@ -204,7 +204,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "山田はいません。",
             "申し訳ございません、山田はただいま外出しております。戻りましたらこちらからお電話いたしましょうか。",
-            "山田は忙しいです。後で来てください。",
+            "お電話ありがとうございます。山田はただいま席におりますので、少々お待ちください。すぐに山田に代わります。",
             "山田に伝えます。さようなら。",
             "B"
           ),
@@ -232,7 +232,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "名刺です。どうぞ。",
             "初めまして。○○会社の△△と申します。どうぞよろしくお願いいたします。",
-            "こんにちは。名刺を交換しましょう。",
+            "お久しぶりでございます。○○会社の△△です。今日もよろしくお願いいたします。",
             "○○です。よろしく。",
             "B"
           ),
@@ -244,7 +244,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "schedule-change-email",
           difficulty: "hard",
           options: opts(
-            "会議の日にちが変わります。",
+            "お忙しいところ恐れ入りますが、会議は予定どおり行いますので、ご出席をお願いいたします。",
             "お忙しいところ恐れ入りますが、会議の日程を変更させていただきたく、ご連絡いたしました。",
             "会議は別の日にします。都合のいい日を教えてください。",
             "会議を延期します。",
@@ -261,7 +261,7 @@ export const J4_DATA: SeedLevelData = {
             "コピーして。",
             "すみません、この資料をコピーしてもらえますか。",
             "コピーしなさい。",
-            "コピーが必要です。",
+            "すみません、この資料のコピーを私がしましょうか。",
             "B"
           ),
         },
@@ -288,7 +288,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "わかりません。",
             "担当の者に代わりますので、少々お待ちいただけますか。",
-            "後でかけ直してください。",
+            "申し訳ございませんが、こちらではわかりませんので、後でかけ直してください。",
             "ネットで調べてください。",
             "B"
           ),
@@ -303,7 +303,7 @@ export const J4_DATA: SeedLevelData = {
             "大丈夫です。",
             "ありがとうございます。行ってまいります。",
             "はい、行きます。",
-            "出張は嫌です。",
+            "ありがとうございます。行ってらっしゃいませ。",
             "B"
           ),
         },
@@ -316,7 +316,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "ちょっと言いたいことがある。",
             "すみません、一点よろしいでしょうか。",
-            "聞いてください。",
+            "すみません、皆さんのご意見をお聞かせいただけますか。",
             "意見があります。",
             "B"
           ),
@@ -324,13 +324,13 @@ export const J4_DATA: SeedLevelData = {
         {
           prompt: "取引先の人が帰るとき、エレベーターまで見送ります。何と言いますか。",
           scenario: "エレベーターホールで見送り。",
-          explanationVi: "Khi tiễn khách hàng, B là lời cảm ơn trang trọng vì họ đã đến dù bận rộn. A quá đơn giản, C là lời mời chung chung, còn D trộn cách nói thân mật バイバイ với ngữ cảnh công việc.",
+          explanationVi: "Khi tiễn khách hàng, B là lời cảm ơn trang trọng vì họ đã đến dù bận rộn. A quá đơn giản, C là lời chào đón khi khách vừa đến chứ không phải lúc khách ra về, còn D trộn cách nói thân mật バイバイ với ngữ cảnh công việc.",
           skillTag: "farewell-courtesy",
           difficulty: "hard",
           options: opts(
             "さようなら。",
             "本日はお忙しい中、お越しいただきありがとうございました。",
-            "また来てください。",
+            "いらっしゃいませ。お待ちしておりました。どうぞこちらへお入りください。",
             "お気をつけて。バイバイ。",
             "B"
           ),
@@ -391,7 +391,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "closing-procedure",
           difficulty: "hard",
           options: opts(
-            "鍵をかける。",
+            "鍵をかけて帰る。",
             "ゴミを出す。",
             "床を掃除する。",
             "レジを締める。",
@@ -408,7 +408,7 @@ export const J4_DATA: SeedLevelData = {
             "火曜日の午前。",
             "火曜日の午後。",
             "水曜日の午後2時。",
-            "水曜日の午前。",
+            "水曜日の午前10時。",
             "C"
           ),
         },
@@ -468,7 +468,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "sign-comprehension",
           difficulty: "easy",
           options: opts(
-            "ノックすれば入れる。",
+            "ドアをノックすれば誰でも入れる。",
             "関係者でなければ入れない。",
             "誰でも入れる。",
             "5分後に入れる。",
@@ -485,7 +485,7 @@ export const J4_DATA: SeedLevelData = {
             "当日、直接行く。",
             "4月1日までに佐藤さんに連絡する。",
             "3,000円を先に払う。",
-            "居酒屋に予約する。",
+            "4月5日に居酒屋「さくら」に電話して予約する。",
             "B"
           ),
         },
@@ -559,7 +559,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "attendance-tracking",
           difficulty: "standard",
           options: opts(
-            "吉田さんと林さん。",
+            "吉田さんと林さんと、もう1人の技術部員。",
             "吉田さんだけ。",
             "林さんともう1人の技術部員。",
             "林さんだけ。",
@@ -581,16 +581,16 @@ export const J4_DATA: SeedLevelData = {
           ),
         },
         {
-          prompt: "電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行は15分後です。急行なら○○駅まで20分、各駅だと35分かかります」。急いでいる場合、どうしますか。",
+          prompt: "電車の時刻表を見ながら説明を聞いています。「この電車は各駅停車で、次の急行は15分後です。急行なら○○駅まで20分、各駅だと45分かかります」。急いでいる場合、どうしますか。",
           scenario: "駅のホーム。時刻表を見ている。",
-          explanationVi: "Tàu chậm: 35 phút. Tàu nhanh: 20 phút nhưng 15 phút nữa mới có. Nếu gấp → đợi tàu nhanh.",
+          explanationVi: "Tàu chậm (各駅停車) mất 45 phút. Tàu nhanh phải đợi 15 phút rồi đi 20 phút, tổng 35 phút, vẫn đến sớm hơn. Nếu gấp → đợi tàu nhanh.",
           skillTag: "transport-decision",
           difficulty: "hard",
           options: opts(
             "各駅停車に乗る。",
             "15分待って急行に乗る。",
             "タクシーに乗る。",
-            "バスに乗る。",
+            "急行が来るまで待って、各駅停車に乗る。",
             "B"
           ),
         },
@@ -601,7 +601,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "health-check-prep",
           difficulty: "hard",
           options: opts(
-            "早く寝る。",
+            "夜9時までに寝て、朝ごはんをたくさん食べる。",
             "夜9時以降は何も食べたり飲んだりしない。",
             "運動をする。",
             "薬を飲む。",
@@ -625,7 +625,7 @@ export const J4_DATA: SeedLevelData = {
             "山田さん。",
             "佐藤さん。",
             "田中さん。",
-            "全員。",
+            "山田さんと田中さん。",
             "B"
           ),
         },
@@ -722,7 +722,7 @@ export const J4_DATA: SeedLevelData = {
           explanationVi: "'議事録' = biên bản họp. 'Hãy ghi biên bản cuộc họp.'",
           skillTag: "business-vocabulary",
           difficulty: "standard",
-          options: opts("記録", "議事録", "メモ", "日記", "B"),
+          options: opts("準備", "議事録", "あいさつ", "日記", "B"),
         },
         {
           prompt: "ご不明な点が＿＿、お気軽にお問い合わせください。",
@@ -730,7 +730,7 @@ export const J4_DATA: SeedLevelData = {
           explanationVi: "'ございましたら' = nếu có (dạng lịch sự nhất). 'Nếu có điểm nào chưa rõ...'",
           skillTag: "conditional-keigo",
           difficulty: "hard",
-          options: opts("あれば", "あったら", "ございましたら", "ありましたら", "C"),
+          options: opts("あれば", "あったら", "ございましたら", "いらっしゃいましたら", "C"),
         },
         {
           prompt: "社長は来週、海外に＿＿予定です。",
@@ -786,7 +786,7 @@ export const J4_DATA: SeedLevelData = {
           explanationVi: "'にもかかわらず' = mặc dù. Dù mới vào năm thứ 3 mà đã được giao làm leader.",
           skillTag: "contrast-connector",
           difficulty: "hard",
-          options: opts("なのに", "にもかかわらず", "だから", "それで", "B"),
+          options: opts("のおかげで", "にもかかわらず", "だから", "それにもかかわらず", "B"),
         },
         {
           prompt: "来月の研修に＿＿いただけますでしょうか。",
@@ -810,7 +810,7 @@ export const J4_DATA: SeedLevelData = {
           explanationVi: "'提示して' = xuất trình. 'Xin xuất trình thẻ nhân viên để vào.'",
           skillTag: "instruction-verb",
           difficulty: "standard",
-          options: opts("見せて", "提示して", "持って", "出して", "B"),
+          options: opts("忘れて", "提示して", "捨てて", "なくしてから", "B"),
         },
       ],
     },
@@ -828,7 +828,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "資料を送ります。",
             "資料を添付いたしましたので、ご確認のほどよろしくお願いいたします。",
-            "資料はこれです。見てください。",
+            "資料をお送りいただき、ありがとうございました。内容を確認いたします。",
             "添付しました。",
             "B"
           ),
@@ -843,7 +843,7 @@ export const J4_DATA: SeedLevelData = {
             "それはできません。",
             "大変申し訳ございませんが、今回のご要望にはお応えしかねます。",
             "無理です。",
-            "難しいと思います。",
+            "かしこまりました。今回のご要望は、喜んでお引き受けいたします。",
             "B"
           ),
         },
@@ -857,7 +857,7 @@ export const J4_DATA: SeedLevelData = {
             "こうした方がいいと思います。",
             "差し出がましいようですが、一つご提案がございます。",
             "提案があります。聞いてください。",
-            "いい考えがあるんですが。",
+            "恐れ入りますが、何かいいご提案がございましたら、教えていただけますか。",
             "B"
           ),
         },
@@ -870,7 +870,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "じゃあ終わりにしましょう。",
             "他にご質問がなければ、本日の会議はこれで終了とさせていただきます。",
-            "もう終わりです。",
+            "皆さんおそろいですので、ただいまから本日の会議を始めさせていただきます。",
             "会議は終わりです。帰ってください。",
             "B"
           ),
@@ -884,7 +884,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "今日は休みます。",
             "申し訳ございませんが、体調が悪いため、本日お休みをいただけないでしょうか。",
-            "具合が悪いので帰ります。",
+            "お疲れ様です。本日は体調がとてもいいので、残業させていただけないでしょうか。",
             "熱があります。",
             "B"
           ),
@@ -899,7 +899,7 @@ export const J4_DATA: SeedLevelData = {
             "メールありがとう。",
             "ご連絡いただきありがとうございます。",
             "メールを読みました。",
-            "返事します。",
+            "メールをお送りいただけますか。お待ちしております。",
             "B"
           ),
         },
@@ -913,7 +913,7 @@ export const J4_DATA: SeedLevelData = {
             "これ、いいですよ。買ってください。",
             "こちらの商品は多くのお客様にご好評をいただいております。",
             "これが一番売れています。",
-            "安いから買った方がいいです。",
+            "こちらの商品はあまり売れておりませんので、おすすめいたしません。",
             "B"
           ),
         },
@@ -926,7 +926,7 @@ export const J4_DATA: SeedLevelData = {
           options: opts(
             "遅れます。",
             "大変申し訳ございません。電車遅延のため、10分ほど遅れる見込みです。",
-            "ちょっと遅くなります。",
+            "お待たせいたしました。ただいま到着いたしましたので、受付でお待ちしております。",
             "遅刻します。すみません。",
             "B"
           ),
@@ -941,7 +941,7 @@ export const J4_DATA: SeedLevelData = {
             "ありがとう。わかった。",
             "お忙しいところ、丁寧に教えていただきありがとうございました。",
             "なるほど。そうするんですね。",
-            "勉強になりました。",
+            "お忙しいところ恐縮ですが、仕事のやり方を教えていただけますか。",
             "B"
           ),
         },
@@ -987,7 +987,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "rule-application",
           difficulty: "standard",
           options: opts(
-            "月額5,000円を払う。",
+            "社員と同じように事前に申請して、月額5,000円を払う。",
             "受付に申し出て、2時間まで無料で使える。",
             "駐輪場に停める。",
             "近くのコインパーキングを使う。",
@@ -1004,7 +1004,7 @@ export const J4_DATA: SeedLevelData = {
             "経理部でもらう。",
             "上司からもらう。",
             "社内ポータルの書式集からダウンロードする。",
-            "メールに添付されている。",
+            "経理部から送られてくるメールの添付ファイルを使う。",
             "C"
           ),
         },
@@ -1043,7 +1043,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "action-extraction",
           difficulty: "hard",
           options: opts(
-            "パソコンを5階に持っていく。",
+            "パソコンと私物を全部段ボールに入れて、6月1日に自分で5階に運ぶ。",
             "私物を段ボールに入れて、不要な書類をシュレッダーにかける。",
             "引っ越し業者に電話する。",
             "6月1日に自分で荷物を運ぶ。",
@@ -1074,7 +1074,7 @@ export const J4_DATA: SeedLevelData = {
             "電話を切る。",
             "折り返しの連絡先を聞く。",
             "他の人に代わる。",
-            "メールで連絡する。",
+            "担当者の携帯電話の番号を教える。",
             "B"
           ),
         },
@@ -1099,7 +1099,7 @@ export const J4_DATA: SeedLevelData = {
           skillTag: "rule-application",
           difficulty: "hard",
           options: opts(
-            "はい、できます。",
+            "はい、1回2時間までなので、12時から14時も続けて予約できます。",
             "いいえ、連続予約は不可で、最低30分空ける必要があります。",
             "12時半からなら予約できます。",
             "上司の許可があればできます。",

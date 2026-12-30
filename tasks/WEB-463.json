@@ -1,0 +1,186 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-463",
+  "title": "Due review cards preview the next interval per rating (report #56)",
+  "start_head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The review buttons Again, Hard, Good, Easy give no hint when the card comes back (report #56).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Due flashcards include nextIntervalDays for again, hard, good and easy, and submitting a rating schedules the previewed interval"
+      }
+    ],
+    "expected_behavior": "Each due card carries the number of days until the next review for each rating, matching what submitting that rating schedules.",
+    "observed_behavior": "Rating buttons show only the label; the due-card API has no preview of the next interval.",
+    "rollback_plan": "Revert the commit; the field disappears and the buttons show labels only."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestDueFlashcardsPreviewNextIntervalPerRating",
+      "expect": "has no interval preview"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T11:16:32.545Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T11:16:32.778Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T11:16:32.964Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T11:17:56.362Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T11:18:35.855Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T11:24:57.916Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T11:25:22.656Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T11:17:52.113Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDueFlashcardsPreviewNextIntervalPerRating)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestDueFlashcardsPreviewNextIntervalPerRating",
+          "outcome": "SKIP",
+          "excerpt": "=== RUN TestDueFlashcardsPreviewNextIntervalPerRating handler_flashcard_review_interval_preview_test.go:15: TEST_DATABASE_URL not set; skipping integration test --- SKIP: TestDueFlashcardsPreviewNextIntervalPerRating (0.00s)",
+          "valid": false,
+          "reason": "test was skipped — a skip is neither RED nor GREEN (missing TEST_DATABASE_URL? run under scripts/quality/with-test-db.sh)"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestDueFlashcardsPreviewNextIntervalPerRating": "has no interval preview"
+      },
+      "fingerprint": "95a10283d7b4b3904e4de904528dd2b5aaf223c4ec9c00d43981063fd5eb7e61"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T11:17:56.092Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDueFlashcardsPreviewNextIntervalPerRating)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestDueFlashcardsPreviewNextIntervalPerRating",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDueFlashcardsPreviewNextIntervalPerRating handler_flashcard_review_interval_preview_test.go:62: due card has no interval preview for \"again\": {\"id\":\"18845cbc-c021-489f-aec1-8d5c84b9333f\",\"cardId\":\"6c3b6517-a5eb-4263-9b46-bd7dc6f88145\",\"state\":\"review\",\"dueAt\":\"2026-12-16T10:17:55.854918Z…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestDueFlashcardsPreviewNextIntervalPerRating": "has no interval preview"
+      },
+      "fingerprint": "95a10283d7b4b3904e4de904528dd2b5aaf223c4ec9c00d43981063fd5eb7e61"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T11:18:35.503Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDueFlashcardsPreviewNextIntervalPerRating)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestDueFlashcardsPreviewNextIntervalPerRating",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09d720282623159428f20743c539adb80bbade26f4c0885df03e6c70ab41a92a"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T11:24:57.581Z",
+      "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2776,
+        "executed": 2776,
+        "passed": 2776,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2776 passed, 0 allowed skip(s)",
+      "fingerprint": "09d720282623159428f20743c539adb80bbade26f4c0885df03e6c70ab41a92a"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T11:25:22.648Z",
+    "head": "315f84279aab6ba5690e0c2e6b968a8f1243596d",
+    "fingerprint": "09d720282623159428f20743c539adb80bbade26f4c0885df03e6c70ab41a92a",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcardreview/store.go": "77485fbe7731652e2ed9aef485885487fab2f558",
+      "apps/api-go/internal/httpserver/handler_flashcard_review_interval_preview_test.go": "80163ba7c424d4499a09157bee446eb56561f232"
+    }
+  }
+}

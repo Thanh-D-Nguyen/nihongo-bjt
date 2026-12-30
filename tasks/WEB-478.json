@@ -1,0 +1,316 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-478",
+  "title": "fix(layout): mobile bars above bottom nav, full-width frames, hideable companion",
+  "start_head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trên di động thanh chi tiết tra cứu và thanh dưới bài học bị thanh điều hướng che, kết quả tra cứu trùng lặp (#17); trang chi tiết bộ thẻ hẹp hơn các trang khác (#82); bot đồng hành che nội dung và không ẩn được (#147); ô thống kê hồ sơ bị bó hẹp (#148).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test companion-bot, search narrow-layout, lesson bottom bar, deck-detail width và me-page mobile đều xanh."
+      }
+    ],
+    "expected_behavior": "Các thanh nằm trên thanh điều hướng 57px, kết quả không trùng, khung bộ thẻ cùng độ rộng, bot có nút thu gọn và nhớ lựa chọn, thống kê hồ sơ chiếm hết bề ngang.",
+    "observed_behavior": "Thanh cố định ở bottom-0 nằm dưới thanh điều hướng z-40; khung bộ thẻ max-w-6xl lồng trong khung chung; không có nút ẩn bot.",
+    "rollback_plan": "Revert commit WEB-478."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx",
+      "test": "lesson detail report fixes > #17 keeps the lesson bottom bar above the mobile bottom navigation",
+      "expect": "below lg the bar must sit above"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx",
+      "test": "MePageClient mobile tabs > lays out all four tabs within the available mobile row",
+      "expect": "stats grid must span the full width"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/companion-bot.test.tsx",
+      "test": "CompanionBot mascot-only contract > renders the bot at mobile widths and clears the bottom navigation",
+      "expect": "bottom-[calc(96px"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/companion-bot.test.tsx",
+      "test": "CompanionBot mascot-only contract > #147 lets the learner tuck the mascot away and brings it back",
+      "expect": "tucks it away"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/_components/companion-bot.test.tsx",
+      "test": "CompanionBot mascot-only contract > #147 starts tucked away when the learner hid it before",
+      "expect": "mascot must stay tucked away"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx",
+      "test": "deck detail report #82 > uses the same content width as the deck library instead of a narrower column",
+      "expect": "max-w-6xl"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx",
+      "test": "search report #17 on a narrow screen > shows each word and reading once",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx",
+      "test": "search report #17 on a narrow screen > keeps the detail bar above the bottom navigation and leaves room under the list",
+      "expect": "the bar must sit above the 57px"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:49:09.097Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:49:09.296Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:49:09.528Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:49:24.105Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:49:38.751Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:52:27.143Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:52:43.447Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:49:23.428Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/companion-bot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx::lesson detail report fixes > #17 keeps the lesson bottom bar above the mobile bottom navigation",
+          "outcome": "FAIL",
+          "excerpt": "below lg the bar must sit above the 57px bottom navigation: expected 'fixed inset-x-0 bottom-0 z-30 border-…' to contain 'bottom-[calc(57px_+_env(safe-area-ins…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx::MePageClient mobile tabs > lays out all four tabs within the available mobile row",
+          "outcome": "FAIL",
+          "excerpt": "stats grid must span the full width: expected 'mt-4 grid grid-cols-2 gap-3 sm:grid-c…' to contain 'w-full'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > renders the bot at mobile widths and clears the bottom navigation",
+          "outcome": "FAIL",
+          "excerpt": "mascot must clear the mobile bottom navigation bar: expected 'pointer-events-auto absolute bottom-[…' to contain 'bottom-[calc(96px_+_env(safe-area-ins…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 lets the learner tuck the mascot away and brings it back",
+          "outcome": "FAIL",
+          "excerpt": "mascot must offer a button that tucks it away: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 starts tucked away when the learner hid it before",
+          "outcome": "FAIL",
+          "excerpt": "mascot must stay tucked away: expected <div …(2)>…(2)</div> to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx::deck detail report #82 > uses the same content width as the deck library instead of a narrower column",
+          "outcome": "FAIL",
+          "excerpt": "the page frame already limits the width: expected 'mx-auto w-full max-w-6xl space-y-5 px…' not to contain 'max-w-6xl'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > shows each word and reading once",
+          "outcome": "FAIL",
+          "excerpt": "expected [ '会議録', '会議室', '会議録', '会議室', '会議' ] to deeply equal [ '会議録', '会議室', '会議' ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > keeps the detail bar above the bottom navigation and leaves room under the list",
+          "outcome": "FAIL",
+          "excerpt": "the bar must sit above the 57px bottom navigation: expected 'fixed inset-x-0 bottom-0 z-30 border-…' to contain 'bottom-[calc(57px_+_env(safe-area-ins…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx::lesson detail report fixes > #17 keeps the lesson bottom bar above the mobile bottom navigation": "below lg the bar must sit above",
+        "vitest:apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx::MePageClient mobile tabs > lays out all four tabs within the available mobile row": "stats grid must span the full width",
+        "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > renders the bot at mobile widths and clears the bottom navigation": "bottom-[calc(96px",
+        "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 lets the learner tuck the mascot away and brings it back": "tucks it away",
+        "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 starts tucked away when the learner hid it before": "mascot must stay tucked away",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx::deck detail report #82 > uses the same content width as the deck library instead of a narrower column": "max-w-6xl",
+        "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > shows each word and reading once": "to deeply equal",
+        "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > keeps the detail bar above the bottom navigation and leaves room under the list": "the bar must sit above the 57px"
+      },
+      "fingerprint": "abef0bb32da0eb14425ab7757d117fc42ce5469bdd11312db1543afa95d01a71"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:49:37.097Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/_components/companion-bot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx::lesson detail report fixes > #17 keeps the lesson bottom bar above the mobile bottom navigation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx::MePageClient mobile tabs > lays out all four tabs within the available mobile row",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > renders the bot at mobile widths and clears the bottom navigation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 lets the learner tuck the mascot away and brings it back",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/_components/companion-bot.test.tsx::CompanionBot mascot-only contract > #147 starts tucked away when the learner hid it before",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx::deck detail report #82 > uses the same content width as the deck library instead of a narrower column",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > shows each word and reading once",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx::search report #17 on a narrow screen > keeps the detail bar above the bottom navigation and leaves room under the list",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e8bb7b675a67ce07c91ab397e8c8cc4efda4abac2b41a77667b4e8a6cde5f5ec"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:52:25.521Z",
+      "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 934,
+        "executed": 934,
+        "passed": 934,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 977,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e8bb7b675a67ce07c91ab397e8c8cc4efda4abac2b41a77667b4e8a6cde5f5ec"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:52:43.439Z",
+    "head": "a46ddee31242a9722ffc3f5ddcbc4ddb36e8ac88",
+    "fingerprint": "e8bb7b675a67ce07c91ab397e8c8cc4efda4abac2b41a77667b4e8a6cde5f5ec",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/flashcards/_components/deck-detail-client.tsx": "3155d47237517f6b25520184939bf13fa1950061",
+      "apps/web/app/[locale]/flashcards/_components/deck-detail-client.width.report-fixes.test.tsx": "716685678b40d17ad79acd957cc1d821c24c7dfe",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.report-fixes.test.tsx": "301e5e7151cb17859a5ce667e9b26bab7729d4d0",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "fb1babcdfc17623b697d57bd8cc87bbc99fa7819",
+      "apps/web/app/[locale]/me/_components/me-page-client.mobile.test.tsx": "b9fddf659f4cc75ee2072fe8881262f55f26b4c5",
+      "apps/web/app/[locale]/me/_components/me-page-client.tsx": "6e5ade4572d7c74f57fc6741a46bbb4af070f31f",
+      "apps/web/app/[locale]/search/_components/search-client.narrow-layout.report-fixes.test.tsx": "c8ecb4abf02ad21140f5abf0b14d65fd3cf22d84",
+      "apps/web/app/[locale]/search/_components/search-client.tsx": "3ca96a9584c873e7ce715cbc679474a69e84adfb",
+      "apps/web/app/_components/companion-bot.test.tsx": "032c23fb9b5b9ab3c7b7ae11c50635f152e56b16",
+      "apps/web/app/_components/companion-bot.tsx": "43afd2c72b2268a82ffea1c331d4d624eda22ce2",
+      "apps/web/messages/en.json": "4d810f9253607dc998c1f1dece9389f655b0360f",
+      "apps/web/messages/ja.json": "0d5eb4ae1c6389c90451fb0a7e6b2ea6f9438779",
+      "apps/web/messages/vi.json": "06aaa6596a973d1a44bc9d99a6717c3eec731d27"
+    }
+  }
+}

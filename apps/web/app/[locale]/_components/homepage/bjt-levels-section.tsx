@@ -24,7 +24,7 @@ interface Labels {
   vocab: string;
   kanji: string;
   grammar: string;
-  comingSoon?: string;
+  lessonCount: string;
   error: string;
 }
 
@@ -87,7 +87,7 @@ export function BjtLevelsSection({ labels, locale }: { labels: Labels; locale: s
               ) : (
                 <div className="mt-3 flex justify-center">
                   <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-500">
-                    {labels.comingSoon ?? (locale === "ja" ? "近日公開" : locale === "en" ? "Coming soon" : "Sắp ra mắt")}
+                    {labels.lessonCount.replace("{count}", new Intl.NumberFormat(locale).format(lv.publishedLessonCount))}
                   </span>
                 </div>
               )}

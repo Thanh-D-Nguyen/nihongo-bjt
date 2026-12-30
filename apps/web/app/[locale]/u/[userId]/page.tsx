@@ -44,6 +44,9 @@ export default async function PublicProfilePage({
     >
       <PublicProfileClient
         achievementNames={t.gamification.achievementNames}
+        purposeLabels={Object.fromEntries(
+          Object.entries(t.homepage.onboardingFlow.goals).map(([code, goal]) => [code, goal.label])
+        )}
         userId={userId}
         labels={t.publicProfile}
         locale={locale}

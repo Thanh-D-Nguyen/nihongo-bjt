@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Card,
-  CardContent,
   EmptyState,
   ErrorState,
   LoadingSkeleton,
@@ -10,7 +8,7 @@ import {
 } from "@nihongo-bjt/ui";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FormEvent, useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   AnnotatedJapaneseText,
@@ -21,11 +19,12 @@ import { learnerApiFetch } from "../../../../lib/learner-api";
 import { useStudyFocusMode } from "../../../../lib/use-study-focus-mode";
 import { ShareDrawer } from "../../_components/share-drawer";
 import { StudyFocusToggle } from "../../_components/study-focus-toggle";
-import { BjtAudioPlayer, isAudioSection } from "./bjt-audio-player";
+import { BjtAudioPlayer, isAudioSection, validatePracticeAudioAttribution, type PracticeAudioAttribution, type PracticeAudioRecoveryLabels } from "./bjt-audio-player";
 import { BjtFormatGuidePanel } from "./bjt-format-guide";
 import { PracticeModeTabs, type PracticeModeTabsLabels } from "./practice-mode-tabs";
 import { QuizResultsBreakdown } from "./quiz-results-breakdown";
 import { resolveQuizTestTitle } from "./quiz-title";
+import { toIntlLocale } from "@/lib/locale-utils";
 
 /** Animated number hook for count-up effects */
 function useAnimatedNumber(target: number, duration = 1200) {
@@ -71,6 +70,7 @@ export interface Template {
   level: string | null;
   sectionCount: number;
   sessionCount: number;
+  slug?: string;
   timeLimitSeconds: number | null;
   titleJa: string | null;
   title?: string;
@@ -112,8 +112,38 @@ interface BreakdownResponse {
   }>;
 }
 
+interface PracticeVideoStimulus {
+  url: string;
+  captionUrl: string;
+  descriptionJa: string;
+  credit: string;
+}
+
+// Match the raw same-origin path only; unlike $, the final assertion rejects a trailing newline.
+const practiceMediaPath = /^\/api\/media\/[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\/stream(?![\s\S])/;
+
+function validatePracticeVideo(stimulus: unknown): PracticeVideoStimulus | null {
+  if (!stimulus || typeof stimulus !== "object") return null;
+  const { url, captionUrl, descriptionJa, credit } = stimulus as Partial<PracticeVideoStimulus>;
+  if (typeof url !== "string" || !practiceMediaPath.test(url) ||
+      typeof captionUrl !== "string" || !practiceMediaPath.test(captionUrl) ||
+      typeof descriptionJa !== "string" || !descriptionJa.trim() ||
+      typeof credit !== "string" || !credit.trim()) return null;
+  return { url, captionUrl, descriptionJa, credit };
+}
+
+interface PracticeVideoLabels {
+  playbackLabel: string;
+  japaneseCaptions: string;
+  creditLabel: string;
+  playbackError: string;
+  retryPlayback: string;
+}
+
 interface QuestionPayload {
   question?: {
+    audioAttribution?: PracticeAudioAttribution | null;
+    publicShortAudioRecovery?: boolean;
     audioScript?: string | null;
     audioUrl?: string | null;
     id: string;
@@ -124,6 +154,7 @@ interface QuestionPayload {
     prompt: string;
     sectionCode?: string | null;
     skillTag: string;
+    videoStimulus?: PracticeVideoStimulus;
   };
   session: SessionPayload;
 }
@@ -185,6 +216,9 @@ export interface QuizLabels {
   officialReferenceLink: string;
   officialTemplatesDescription: string;
   officialTemplatesHeading: string;
+  practiceAudioUnavailable?: string;
+  sharedPracticeTitle?: string;
+  sharedPracticeDescription?: string;
   practiceModeCardDescription?: string;
   practiceModeCardTitle?: string;
   practiceTargetHeading: string;
@@ -242,6 +276,9 @@ export interface QuizLabels {
   start: string;
   subtitle: string;
   templateTypeMock?: string;
+  templateLengthShort?: string;
+  templateLengthFull?: string;
+  officialModePaidBadge?: string;
   templateTypeOfficial?: string;
   timerWarning?: string;
   title: string;
@@ -273,6 +310,7 @@ export interface QuizLabels {
   achievementFirst?: string;
   achievementStreak?: string;
   achievementPerfect?: string;
+  practiceAudioRecovery?: PracticeAudioRecoveryLabels;
   audio: {
     audioSection: string;
     hideScript: string;
@@ -282,6 +320,7 @@ export interface QuizLabels {
     transcriptAfterExam: string;
     ttsNotice: string;
   };
+  video: PracticeVideoLabels;
   image: {
     descriptionLabel: string;
     pendingLabel: string;
@@ -309,6 +348,7 @@ export interface QuizLabels {
       addCardNoDeck: string;
       addCardSuccess: string;
       bottomSheetClose: string;
+      captureDeckTitle?: string;
       errorHttp: string;
       errorNetwork: string;
       errorTimeout: string;
@@ -356,7 +396,33 @@ const BAND_COLORS: Record<string, string> = {
   J5: "text-slate-500"
 };
 
+// J3 through J1+ still share the baseline short question bank. J4 and J5
+// now have their own short forms and retain their original IDs and slugs.
+function isLegacySharedPractice(template: Template): boolean {
+  return template.type === "mock" &&
+    /^bjt-production-bjt-j(?:[1-3]|1plus)$/.test(template.slug ?? "");
+}
+
 const LEVEL_ORDER = ["J5", "J4", "J3", "J2", "J1", "J1+"];
+
+/** Tests at or under this length are the short version of a level's test. */
+const SHORT_TEST_MAX_SECONDS = 60 * 60;
+
+/** Easiest level first; within a level the short test before the full one. */
+function compareTemplates(
+  a: { level?: string | null; timeLimitSeconds?: number | null; titleVi?: string | null; title?: string | null },
+  b: { level?: string | null; timeLimitSeconds?: number | null; titleVi?: string | null; title?: string | null }
+) {
+  const rank = (t: { level?: string | null }) => {
+    const index = LEVEL_ORDER.indexOf(normalizeLevel(t.level) ?? "");
+    return index === -1 ? LEVEL_ORDER.length : index;
+  };
+  return (
+    rank(a) - rank(b) ||
+    (a.timeLimitSeconds ?? Number.MAX_SAFE_INTEGER) - (b.timeLimitSeconds ?? Number.MAX_SAFE_INTEGER) ||
+    (a.titleVi ?? a.title ?? "").localeCompare(b.titleVi ?? b.title ?? "")
+  );
+}
 
 const SHARE_LABELS = {
   title: "Share",
@@ -715,28 +781,6 @@ export function QuizClient({
     }
   }
 
-  async function startOfficialUpgrade() {
-    const uid = userId;
-    if (!uid) return;
-    setError(false);
-    try {
-      const response = await learnerApiFetch("/api/learner/monetization/checkout", {
-        body: JSON.stringify({ planSlug: "standard", userId: uid }),
-        headers: { "Content-Type": "application/json" },
-        method: "POST"
-      });
-      if (!response.ok) throw new Error("Checkout request failed");
-      const data = (await response.json()) as { checkoutUrl?: string };
-      if (data.checkoutUrl) {
-        window.location.href = data.checkoutUrl.startsWith("/")
-          ? `/${locale}${data.checkoutUrl}`
-          : data.checkoutUrl;
-      }
-    } catch {
-      setError(true);
-    }
-  }
-
   async function answer(optionKey: string, confidence?: "sure" | "guessing") {
     const uid = userId;
     if (!question?.question || !uid) return;
@@ -812,22 +856,31 @@ export function QuizClient({
   /* ---- Filtered templates ---- */
 
   const filteredTemplates = useMemo(() => {
-    return templates.filter((t) => {
-      if (typeFilter === "official") return t.type === "official";
-      if (t.type !== "practice" && t.type !== "mock") return false;
-      if (levelFilter !== "all" && normalizeLevel(t.level) !== levelFilter) return false;
-      return true;
-    });
+    if (typeFilter === "official") {
+      return templates.filter((template) => template.type === "official").sort(compareTemplates);
+    }
+    const levelSpecific = templates.filter((template) =>
+      (template.type === "practice" || template.type === "mock") &&
+      !isLegacySharedPractice(template) &&
+      (levelFilter === "all" || normalizeLevel(template.level) === levelFilter)
+    ).sort(compareTemplates);
+    if (levelFilter !== "all") return levelSpecific;
+
+    const shared = templates.filter(isLegacySharedPractice).sort(compareTemplates)[0];
+    return shared ? [...levelSpecific, shared] : levelSpecific;
   }, [templates, levelFilter, typeFilter]);
 
   const uniqueLevels = useMemo(() => {
     const levels = new Set(
       templates
-        .filter((template) => template.type === "practice" || template.type === "mock")
+        .filter((template) =>
+          (template.type === "practice" || template.type === "mock") &&
+          !isLegacySharedPractice(template)
+        )
         .map((template) => normalizeLevel(template.level))
         .filter(Boolean) as string[]
     );
-    return LEVEL_ORDER.filter((l) => levels.has(l));
+    return LEVEL_ORDER.filter((level) => levels.has(level));
   }, [templates]);
 
   /* ---- Format guide labels ---- */
@@ -897,24 +950,6 @@ export function QuizClient({
           eyebrow={labels.eyebrow}
           title={labels.title}
           description={labels.subtitle}
-          actions={
-            <div className="grid min-w-[18rem] grid-cols-2 gap-2">
-              {[
-                labels.heroPrimaryMetric ?? "80|questions",
-                labels.heroSecondaryMetric ?? "0-800|score"
-              ].map((item) => {
-                const [value, label] = item.split("|");
-                return (
-                  <Card key={item}>
-                    <CardContent className="p-3">
-                      <p className="text-2xl font-semibold text-ink">{value}</p>
-                      <p className="mt-1 text-[11px] font-semibold uppercase text-muted">{label}</p>
-                    </CardContent>
-                  </Card>
-                );
-              })}
-            </div>
-          }
         />
       )}
 
@@ -945,6 +980,11 @@ export function QuizClient({
           <QuizModeSelector
             labels={labels}
             mode={typeFilter}
+            officialLocked={
+              officialAvailability.phase === "ready" &&
+              officialAvailability.status.enabled &&
+              !officialAvailability.status.entitled
+            }
             onChange={(mode) => {
               setTypeFilter(mode);
               if (mode === "official") setLevelFilter("all");
@@ -979,7 +1019,7 @@ export function QuizClient({
               availability={officialAvailability}
               labels={labels}
               onRetry={() => userId && void loadOfficialStatus(userId)}
-              onUpgrade={startOfficialUpgrade}
+              locale={locale}
             />
           ) : null}
 
@@ -1217,10 +1257,13 @@ export function QuizClient({
 export function QuizModeSelector({
   labels,
   mode,
+  officialLocked = false,
   onChange
 }: {
   labels: QuizLabels;
   mode: QuizMode;
+  /** The learner's plan does not include the official simulation. */
+  officialLocked?: boolean;
   onChange: (mode: QuizMode) => void;
 }) {
   const options: Array<{
@@ -1287,6 +1330,12 @@ export function QuizModeSelector({
                   </span>
                 </span>
                 <span className="mt-5 text-lg font-bold leading-snug">{option.title}</span>
+                {option.mode === "official" && officialLocked ? (
+                  <span className="mt-2 inline-flex w-fit items-center gap-1 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs font-bold text-amber-strong">
+                    <span aria-hidden>🔒</span>
+                    {labels.officialModePaidBadge ?? "Gói trả phí"}
+                  </span>
+                ) : null}
                 <span className="mt-2 text-sm font-medium leading-6 text-muted">
                   {option.description}
                 </span>
@@ -1348,13 +1397,13 @@ function TemplateGridSkeleton({ label }: { label: string }) {
 export function OfficialAvailabilityPanel({
   availability,
   labels,
-  onRetry,
-  onUpgrade
+  locale,
+  onRetry
 }: {
   availability: OfficialAvailability;
   labels: QuizLabels;
   onRetry: () => void;
-  onUpgrade: () => void;
+  locale: string;
 }) {
   if (availability.phase === "loading") {
     return (
@@ -1394,16 +1443,16 @@ export function OfficialAvailabilityPanel({
   const { status } = availability;
   if (status.enabled && status.entitled && status.availableTemplates > 0) return null;
 
-  return <OfficialSimulationGate labels={labels} onUpgrade={onUpgrade} status={status} />;
+  return <OfficialSimulationGate labels={labels} locale={locale} status={status} />;
 }
 
 function OfficialSimulationGate({
   labels,
-  onUpgrade,
+  locale,
   status
 }: {
   labels: QuizLabels;
-  onUpgrade: () => void;
+  locale: string;
   status: OfficialSimulationStatus;
 }) {
   const mode = !status.enabled ? "closed" : !status.entitled ? "locked" : "noTemplates";
@@ -1431,13 +1480,12 @@ function OfficialSimulationGate({
           <p className="mt-2 max-w-2xl text-sm font-medium leading-6 text-muted">{description}</p>
         </div>
         {mode === "locked" ? (
-          <button
+          <Link
             className="inline-flex min-h-12 items-center justify-center rounded-full bg-ink px-5 text-sm font-bold text-surface outline-none ring-offset-2 transition-[transform,background-color] duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-ink/90 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]"
-            onClick={onUpgrade}
-            type="button"
+            href={`/${locale}/pricing`}
           >
             {labels.officialModeUpgradeCta}
-          </button>
+          </Link>
         ) : null}
       </div>
     </section>
@@ -1478,11 +1526,16 @@ export function ExamCard({
   const timeMin = template.timeLimitSeconds
     ? Math.max(1, Math.round(template.timeLimitSeconds / 60))
     : null;
+  const isShortTest =
+    template.timeLimitSeconds != null && template.timeLimitSeconds <= SHORT_TEST_MAX_SECONDS;
   const typeBadge =
     template.type === "official"
       ? (labels.templateTypeOfficial ?? "Chính thức")
-      : (labels.templateTypeMock ?? "Luyện tập");
+      : isShortTest
+        ? (labels.templateLengthShort ?? "Đề ngắn")
+        : (labels.templateLengthFull ?? "Đề đầy đủ");
   const isOfficial = template.type === "official";
+  const isShared = isLegacySharedPractice(template);
   const officialReferenceUrl = (() => {
     if (!isOfficial) return null;
     const rawUrl = template.blueprintMeta?.reference?.sourceUrl;
@@ -1497,6 +1550,7 @@ export function ExamCard({
     }
   })();
   const cardTitle =
+    isShared && labels.sharedPracticeTitle ? labels.sharedPracticeTitle :
     isOfficial && level
       ? title
           .replace(new RegExp(`\\s*[—-]?\\s*${escapeRegExp(level)}\\s*[—-]?\\s*`, "iu"), " ")
@@ -1505,7 +1559,7 @@ export function ExamCard({
           .trim()
       : title;
   const targetLabel =
-    !isOfficial && level ? (labels.hubMetaLevel ?? "Mức {level}").replace("{level}", level) : null;
+    !isOfficial && !isShared && level ? (labels.hubMetaLevel ?? "Mức {level}").replace("{level}", level) : null;
 
   return (
     <form
@@ -1593,8 +1647,13 @@ export function ExamCard({
           )}
         </div>
 
+        {isShared && labels.sharedPracticeDescription ? (
+          <p className="mt-2 text-xs leading-relaxed text-muted">
+            {labels.sharedPracticeDescription}
+          </p>
+        ) : null}
         {/* Description */}
-        {template.description?.trim() && (
+        {!isShared && template.description?.trim() && (
           <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-muted/80">
             {template.description}
           </p>
@@ -1655,6 +1714,78 @@ export function ExamCard({
 /*  Question Panel                                                     */
 /* ------------------------------------------------------------------ */
 
+function PracticeVideoPanel({
+  stimulus,
+  labels,
+  fallback
+}: {
+  stimulus: PracticeVideoStimulus;
+  labels: PracticeVideoLabels;
+  fallback: ReactNode;
+}) {
+  const [failed, setFailed] = useState(false);
+  const shouldFocus = useRef(false);
+  const descriptionId = useId();
+  const restoreFocus = useCallback((video: HTMLVideoElement | null) => {
+    if (!video || !shouldFocus.current) return;
+    shouldFocus.current = false;
+    video.focus();
+  }, []);
+
+  if (failed) {
+    return (
+      <>
+        <div className="mb-4 rounded-xl border border-ink/10 bg-paper/40 p-3">
+          <p className="text-sm leading-6 text-ink" role="alert">{labels.playbackError}</p>
+          <button
+            className="mt-2 min-h-12 rounded-lg px-3 text-sm font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            type="button"
+            onClick={() => {
+              shouldFocus.current = true;
+              setFailed(false);
+            }}
+          >
+            {labels.retryPlayback}
+          </button>
+        </div>
+        {fallback}
+      </>
+    );
+  }
+
+  return (
+    <figure className="mb-4 overflow-hidden rounded-xl border border-ink/10 bg-paper/30" data-practice-video>
+      <video
+        aria-describedby={descriptionId}
+        aria-label={labels.playbackLabel}
+        className="aspect-video max-h-[28rem] w-full bg-black object-contain"
+        controls
+        onErrorCapture={() => setFailed(true)}
+        playsInline
+        preload="none"
+        ref={restoreFocus}
+        src={stimulus.url}
+        tabIndex={0}
+      >
+        <track
+          kind="captions"
+          label={labels.japaneseCaptions}
+          src={stimulus.captionUrl}
+          srcLang="ja"
+        />
+      </video>
+      <figcaption className="space-y-1 px-3 py-2.5">
+        <p className="text-sm leading-relaxed text-ink" id={descriptionId} lang="ja">
+          {stimulus.descriptionJa}
+        </p>
+        <p className="text-xs leading-5 text-muted">
+          {labels.creditLabel}: {stimulus.credit}
+        </p>
+      </figcaption>
+    </figure>
+  );
+}
+
 export function QuizQuestionPanel({
   flagged,
   labels,
@@ -1677,7 +1808,7 @@ export function QuizQuestionPanel({
   const [selected, setSelected] = useState<string | null>(null);
   const [confidence, setConfidence] = useState<"sure" | "guessing" | null>(null);
 
-  // Options are deterministically shuffled by the backend per (sessionId, questionId)
+  // Options are deterministically shuffled by the backend per BJT question ID
   // while keeping canonical optionKey bound to its text; UI displays positional A/B/C/D badges.
   const options = useMemo(() => question.question?.options ?? [], [question.question?.options]);
   const handleAnswer = useCallback(
@@ -1701,9 +1832,10 @@ export function QuizQuestionPanel({
   useEffect(() => {
     if (!question.question || selected) return;
     const handler = (e: KeyboardEvent) => {
-      // Skip if user is typing in an input
-      const tag = (e.target as HTMLElement)?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      // Leave native video controls' keystrokes to the browser.
+      const target = e.target;
+      if (target instanceof HTMLElement &&
+          target.closest("input, textarea, select, [data-practice-video]")) return;
 
       const keyMap: Record<string, number> = {
         a: 0,
@@ -1731,6 +1863,36 @@ export function QuizQuestionPanel({
   }, [handleAnswer, onToggleFlag, options, question.question, selected]);
 
   if (!question.question) return null;
+
+  const isListening = isAudioSection(question.question.sectionCode);
+  const videoStimulus = isListening && question.session.testType === "practice"
+    ? validatePracticeVideo(question.question.videoStimulus)
+    : null;
+  const practiceAudioRecovery = question.session.testType === "practice" ||
+    (question.session.testType === "mock" && question.question.publicShortAudioRecovery === true);
+  const listeningFallback = (
+    <>
+      {(question.session.testType === "practice" || question.session.testType === "mock") &&
+        !question.question.audioUrl?.trim() &&
+        !question.question.audioScript?.trim() &&
+        labels.practiceAudioUnavailable && (
+          <p className="mb-4 rounded-lg border border-ink/10 bg-paper/40 px-3 py-2 text-sm text-muted">
+            {labels.practiceAudioUnavailable}
+          </p>
+        )}
+      <BjtAudioPlayer
+        key={JSON.stringify([question.session.id, question.question.id])}
+        practiceRecovery={practiceAudioRecovery ? labels.practiceAudioRecovery : undefined}
+        attribution={practiceAudioRecovery ? validatePracticeAudioAttribution(question.question.audioAttribution) : null}
+        audioUrl={question.question.audioUrl}
+        audioScript={question.question.audioScript}
+        sectionCode={question.question.sectionCode}
+        maxPlays={2}
+        labels={labels.audio}
+        transcriptAvailable={question.session.testType !== "official"}
+      />
+    </>
+  );
 
   return (
     <article className="overflow-hidden rounded-2xl border border-ink/8 bg-surface shadow-sm">
@@ -1795,17 +1957,14 @@ export function QuizQuestionPanel({
 
       {/* Question body */}
       <div className="p-4 sm:p-5">
-        {/* Audio player for LC/LR sections */}
-        {isAudioSection(question.question.sectionCode) && (
-          <BjtAudioPlayer
-            audioUrl={question.question.audioUrl}
-            audioScript={question.question.audioScript}
-            sectionCode={question.question.sectionCode}
-            maxPlays={2}
-            labels={labels.audio}
-            transcriptAvailable={question.session.testType !== "official"}
+        {isListening && (videoStimulus ? (
+          <PracticeVideoPanel
+            key={JSON.stringify([question.session.id, question.question.id, videoStimulus.url, videoStimulus.captionUrl])}
+            stimulus={videoStimulus}
+            labels={labels.video}
+            fallback={listeningFallback}
           />
-        )}
+        ) : listeningFallback)}
 
         {/* Question image */}
         {question.question.imageUrl && (
@@ -1846,6 +2005,7 @@ export function QuizQuestionPanel({
           readingAssistMode &&
           readingAssistMode !== "off" ? (
             <AnnotatedJapaneseText
+              key={question.question.id}
               analyzePath="/api/reading-assist/analyze"
               analyticsPath="/api/reading-assist/analytics"
               displayMode={readingAssistMode}
@@ -1992,9 +2152,11 @@ function ResultsSummary({
     results.totalQuestions > 0
       ? Math.round((results.correctCount / results.totalQuestions) * 100)
       : 0;
-  const band = results.estimatedBjtBand ?? "—";
+  const band = results.estimatedBjtBand;
+  const hasEstimatedScore = results.estimatedScore != null;
+  const hasEstimates = hasEstimatedScore || Boolean(band);
   const score = results.estimatedScore ?? 0;
-  const bandColor = BAND_COLORS[band] ?? "text-ink";
+  const bandColor = BAND_COLORS[band ?? ""] ?? "text-ink";
 
   // Animated values
   const animAccuracy = useAnimatedNumber(accuracy);
@@ -2062,28 +2224,33 @@ function ResultsSummary({
               </div>
             </div>
 
-            {/* Score + Band */}
-            <div className="flex gap-6 text-center sm:flex-col sm:gap-4 sm:text-left">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {(labels.scoreLabel ?? "Điểm").replace(":", "").replace(" (thang 800)", "")}
-                </p>
-                <p className="mt-1 text-3xl font-extrabold tabular-nums text-ink">
-                  {formatEstimatedScore(results.estimatedScore, animScore)}
-                </p>
-                <p className="text-[10px] text-muted">{labels.totalScore ?? "/ 800"}</p>
+            {hasEstimates && (
+              <div className="flex gap-6 text-center sm:flex-col sm:gap-4 sm:text-left">
+                {hasEstimatedScore && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      {(labels.scoreLabel ?? "Điểm").replace(":", "").replace(" (thang 800)", "")}
+                    </p>
+                    <p className="mt-1 text-3xl font-extrabold tabular-nums text-ink">
+                      {formatEstimatedScore(results.estimatedScore, animScore)}
+                    </p>
+                    <p className="text-[10px] text-muted">{labels.totalScore ?? "/ 800"}</p>
+                  </div>
+                )}
+                {band && (
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wider text-muted">
+                      {labels.bandLabel}
+                    </p>
+                    <p
+                      className={`mt-1 text-3xl font-extrabold transition-all duration-500 ${bandVisible ? bandColor : "text-transparent"}`}
+                    >
+                      {bandVisible ? band : "—"}
+                    </p>
+                  </div>
+                )}
               </div>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {labels.bandLabel}
-                </p>
-                <p
-                  className={`mt-1 text-3xl font-extrabold transition-all duration-500 ${bandVisible ? bandColor : "text-transparent"}`}
-                >
-                  {bandVisible ? band : "—"}
-                </p>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* Coach message */}
@@ -2128,8 +2295,12 @@ function ResultsSummary({
             </div>
           )}
 
-          {/* Caveat */}
-          <p className="mt-3 text-center text-[11px] text-muted">{labels.estimatedScoreCaveat}</p>
+          {hasEstimates && (
+            <p className="mt-3 text-center text-[11px] text-muted">{labels.estimatedScoreCaveat}</p>
+          )}
+          {results.testType === "practice" && labels.practiceAudioRecovery && (
+            <p className="mt-3 text-center text-xs leading-5 text-muted">{labels.practiceAudioRecovery.resultNotice}</p>
+          )}
         </div>
 
         {/* Action buttons */}
@@ -2330,7 +2501,9 @@ function SessionHistoryTimeline({
   labels: QuizLabels;
   locale: string;
 }) {
-  if (history.length === 0) return null;
+  // An unfinished session has no result yet, so it would only show blanks.
+  const completed = history.filter((s) => s.completedAt);
+  if (completed.length === 0) return null;
 
   return (
     <section className="overflow-hidden rounded-2xl border border-ink/8 bg-surface shadow-sm">
@@ -2338,7 +2511,7 @@ function SessionHistoryTimeline({
         <h3 className="text-sm font-bold text-ink">{labels.historyTitle ?? "Lịch sử luyện tập"}</h3>
       </div>
       <div className="divide-y divide-ink/5">
-        {history.slice(0, 5).map((s) => {
+        {completed.slice(0, 5).map((s) => {
           const accuracy = s.totalQuestions > 0 ? Math.round((s.correctCount / s.totalQuestions) * 100) : 0;
           const bandColor = BAND_COLORS[s.estimatedBjtBand ?? ""] ?? "text-ink";
           const date = s.completedAt ? new Date(s.completedAt) : null;
@@ -2360,16 +2533,16 @@ function SessionHistoryTimeline({
               <div className="min-w-0 flex-1">
                 <p className="truncate text-xs font-semibold text-ink">{historyTitle}</p>
                 <p className="text-[10px] text-muted">
-                  {date ? date.toLocaleDateString() : "—"}
+                  {date ? date.toLocaleDateString(toIntlLocale(locale)) : null}
                   {" · "}
                   {s.correctCount}/{s.totalQuestions} ({accuracy}%)
                 </p>
               </div>
               {/* Score + band */}
               <div className="flex items-center gap-2 flex-shrink-0">
-                <span className="text-xs font-bold tabular-nums text-ink">
-                  {s.estimatedScore ?? "—"}
-                </span>
+                {s.estimatedScore != null ? (
+                  <span className="text-xs font-bold tabular-nums text-ink">{s.estimatedScore}</span>
+                ) : null}
                 {s.estimatedBjtBand && (
                   <span className={`text-xs font-bold ${bandColor}`}>{s.estimatedBjtBand}</span>
                 )}

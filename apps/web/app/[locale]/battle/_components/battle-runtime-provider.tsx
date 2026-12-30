@@ -971,6 +971,7 @@ export function BattleRuntimeProvider({
         completeCountdown
       }) satisfies BattleRuntimeContextValue,
     [
+      botComment,
       labels,
       locale,
       userId,

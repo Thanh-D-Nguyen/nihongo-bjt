@@ -1,0 +1,210 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-501",
+  "title": "Search: play the recorded word and kanji audio",
+  "start_head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #25: the dictionary API already returns audioUrl (hosted TTS clips) for words, their example sentences and kanji, but the search detail panel ignores it, reads everything with the browser voice and says audio 'will be added when licensing and a release library are ready'.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The read-aloud button plays the recorded clip when the item has an audioUrl and falls back to the browser voice when it has none or the clip cannot play; stop stops either."
+      },
+      {
+        "id": "AC2",
+        "text": "In the search detail panel the header button uses the word's or kanji's audioUrl and example sentences use their own audioUrl."
+      },
+      {
+        "id": "AC3",
+        "text": "The panel no longer promises future audio: it says the recorded voice is available, or that the browser voice reads the word, in vi, en and ja."
+      }
+    ],
+    "expected_behavior": "Pressing the speaker on 会社 plays the recorded clip from /api/media/tts-audio.",
+    "observed_behavior": "The browser voice reads 会社 and the panel says audio will be added later.",
+    "rollback_plan": "Revert the commit; the button goes back to the browser voice only."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx",
+      "test": "Search detail audio (report #25) > plays the recorded clip when there is one",
+      "expect": "expected [] to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx",
+      "test": "Search detail audio (report #25) > plays the word's clip from the detail header and no longer promises audio later",
+      "expect": "sẽ được bổ sung"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T13:51:53.312Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T13:51:55.057Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-19T13:51:56.604Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-19T13:52:09.195Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-19T13:52:13.973Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-19T13:54:27.564Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T13:55:33.260Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T13:52:07.676Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 6,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the recorded clip when there is one",
+          "outcome": "FAIL",
+          "excerpt": "expected [] to deeply equal [ Array(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the word's clip from the detail header and no longer promises audio later",
+          "outcome": "FAIL",
+          "excerpt": "expected 'BJT · tiếng Nhật công việc会社かいしゃTừ đi…' not to contain 'sẽ được bổ sung'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the recorded clip when there is one": "expected [] to deeply equal",
+        "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the word's clip from the detail header and no longer promises audio later": "sẽ được bổ sung"
+      },
+      "fingerprint": "8d7c6159dff80133cbba2ced2ab0e758c6a2911a3ccec6cf3d4fa5e70f3b80cb"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T13:52:12.610Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the recorded clip when there is one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx::Search detail audio (report #25) > plays the word's clip from the detail header and no longer promises audio later",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "8d7c6159dff80133cbba2ced2ab0e758c6a2911a3ccec6cf3d4fa5e70f3b80cb"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T13:54:26.122Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 984,
+        "executed": 984,
+        "passed": 984,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 992,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "8d7c6159dff80133cbba2ced2ab0e758c6a2911a3ccec6cf3d4fa5e70f3b80cb"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T13:55:30.172Z",
+      "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a4e127890487abeed",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "7f25bb19794e57ccf2a8c9a551a8fccf5d4a6dc0445dedcf65d6d3cd7ae174ba",
+      "attested": true,
+      "fingerprint": "8d7c6159dff80133cbba2ced2ab0e758c6a2911a3ccec6cf3d4fa5e70f3b80cb"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T13:55:33.254Z",
+    "head": "f4648bd2b1615fd5e960acf49a3018e009ca55cc",
+    "fingerprint": "8d7c6159dff80133cbba2ced2ab0e758c6a2911a3ccec6cf3d4fa5e70f3b80cb",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/search/_components/kanji-detail-dto.ts": "67b46053cb86118f89d2cf9c952366e9a4285876",
+      "apps/web/app/[locale]/search/_components/search-detail-audio.test.tsx": "2bb38a951d66c9d3e8b0908c6b0d270e8171e05c",
+      "apps/web/app/[locale]/search/_components/search-detail-learner-actions.tsx": "38818fa3e09fb16af1d79a2ff00405438e450a24",
+      "apps/web/app/[locale]/search/_components/search-detail-panel.tsx": "867b8132b6d541e7333ba5c1813fad86f96c4015",
+      "apps/web/messages/en.json": "a79b7549a7459a0610fa791832a3d6aab7ec0166",
+      "apps/web/messages/ja.json": "266a077460a5dc6da951af570ffd713e363a90d6",
+      "apps/web/messages/vi.json": "f9ef71a25ad91128fa6eeb11e252fc0eb1136005"
+    }
+  }
+}

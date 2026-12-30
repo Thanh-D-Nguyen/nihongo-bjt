@@ -11,4 +11,8 @@ export interface DeckApiRow {
   createdAt?: string;
   updatedAt?: string;
   _count?: { cards: number };
+  /** This learner's cards in the deck that are due now (report #70). */
+  dueCount?: number;
+  /** This learner's cards in the deck reviewed at an interval of 21 days or more. */
+  masteredCount?: number;
 }

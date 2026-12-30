@@ -1,0 +1,836 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-662",
+  "title": "Hide practised sentences whatever unseen characters they are written with",
+  "start_head": "2add04275742b3785a9c2cf0c123df989fa06334",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "7b32ab83d018e68171c4f4d6cd2d851eec98a4a6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts": "b9043391d2e799ea01711b4c3814248535416096",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts": "f2a5ff4204150aa0249719189bc89c86489430ac",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts": "6c11db73c8dbe267ba0a63e1a8e368c4b209fc3c",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts": "cbba37ec71041f26b32d339866e68b5a0dec4341",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts": "cb1228698335cb24d018aa206cb8e3850b2b4cb6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts": "1d947ddeb4c2a2b8fa4925c132627023e4f0435e",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts": "86cc67bcb9c78c09f833c79f84fe5cc90eb226c2",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts": "39c1987cb83fba55578ed7b0b235575195801796",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts": "0d9a63b0dddb740822a5f44a0fd79f894d9711e3",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts": "23b88e5fb3c52921667ffd4eb35ab8b5684e73d6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts": "0fe8e5d3a471e0a889c6621e6f2977d377bea23d",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts": "b57d41b5a03e6b2180d1e6230b12a0bb3e3dbe8d",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "4cf08500030c042a3319ac7005d0ff7b3c5ea578",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "9334460cf097c32e1af780efae173c24698cc7c7",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "dbfa0744be7619afd24769f0bf3dd1a32cdb7462",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "10faa457800e8e96fb1563a375a4ee69a36db55e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts": "bbd72c045198c95969b82aa35c7ecfc7d41b4d57",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts": "86169e84ef0f729c562bf432e08968f7f5b32ac7",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "51ba2e1364d617c78597e8bdfdfc84c43ac7a1e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts": "85f12cda76e0cba4f14e6535a74376543231d8a8",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts": "03c5b07ff9b9fe89426440f5b23d6c610cea2465",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts": "2af4ebfd2534099d6125ae108c80677367d84020",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "7a2f3c449dca07f13b68c925238d21ddf805e15e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "5f9f622c05520c3d68152f6eb00ffdbd8f25302a",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "c3644e67b9ec26ce8b419ae71e902869f557cb29",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "b0880d33938f45912db1f52abf6d210135074def",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "a84101b6e8d2b27df31313f796b897731af73914",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "39f7478450eeb731da66da984b2bc9de810ac0e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "4da010f4e8f5f3aa7693ef51d2428e17d50affba",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "bf1a14a48367d771f010c52b00a62edf5898ef70",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "72314cbe12e30b46e45240d1bddbae86e73aed20",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "af85ee5ca49150d8a7c510877d8ddff1da5ed263",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "9b453a235bde194afb20eea4f44a229a0ac52b9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "07cc93919a0835caa676ff582eae0303cbeb4e07",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "1e4d97a8c53fe55598980126772be275a17a95b7",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "e20cb6fc0d801d852ef0e416edc15deeac1ad98f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "3ca5d2c12d3841b0876b187f5481781b04974743",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts": "a38b9e009d3d317ed5983831c47ef32829e1510c",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "3e0e6820cf079d3346d429b7c5936855b5c8cc94",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts": "817ebb9b0220c4db93fac167d7b9265c93962172",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts": "13edc2077d1a4fc7cbda2809630c58dc1519b634",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts": "4d785a11267e70193b5a1eaab1091e2a114e44f9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts": "abe8c9b1a5127534629b25bf87cf945de0d0cc57",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "97c01462864c941f5fd2ee99e1f819b970a630f8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts": "397d268707a91e46b2ea3c639eee7cdb16e7daa9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts": "53bb2e037164bd933295b3f302930b3f85a00098",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts": "1b5f2422c2add7d600c176286c75ec13156a239b",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts": "221ac5f2f728188fbba4b1d76b9d0a8096512b05",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "153b733eb8f71c1dc21461a57298ad5fe584da53",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts": "021a37f141830a17aff447ed2a1232fd65a624c8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts": "82a63e6f6249fba31d39ce9f725853a73f09c485",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "79df51d27655acf08799448f4bb2a1b7b1a1021d"
+  },
+  "spec": {
+    "problem": "Review A3 found practised sentences that stay readable with the Japanese text off.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Text off: a practised sentence is not readable in the grammar preview or dialog with any Mn, Cf, variation selector or ignorable character, separate voicing mark, reference, tag or ruby at any place in it"
+      },
+      {
+        "id": "AC2",
+        "text": "The text around the sentence, its furigana included, stays as it was"
+      },
+      {
+        "id": "AC3",
+        "text": "Text on again: the HTML of preview and dialog is exactly the same as before"
+      },
+      {
+        "id": "AC4",
+        "text": "Deterministic fuzz tests cover the filter and the rendered lesson"
+      }
+    ],
+    "expected_behavior": "Both sides are compared by their letters only: NFKD without marks, format, ignorable characters and spaces.",
+    "observed_behavior": "U+FE00, U+034F, U+E0100 in ruby or a voicing mark in the next tag keep the sentence readable in the preview and the dialog.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+      "expect": "not to contain"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "test": "pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+      "expect": "sau đó"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "test": "Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+      "expect": "の会議です"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T13:02:23.288Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T13:02:23.848Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T13:02:24.187Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T13:04:55.532Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T13:35:05.773Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T14:33:41.287Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T14:33:52.617Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:45.830Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:10.170Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-23T17:01:01.264Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T17:02:19.892Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T17:34:54.797Z",
+      "head": "58c9448761e49d1b7571a30cc34fb3c4c199939f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T20:11:00.049Z",
+      "head": "20199d39480fe3c8fa0d15b7db5cee1124ac7f98"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T13:04:55.253Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "FAIL",
+          "excerpt": "a variation selector (preview): expected '～型0tự giới thiệu前 まえ nói “初&#xFE00;めま…' not to contain '初'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "FAIL",
+          "excerpt": "expected '～型0tự giới thiệu前 まえ nói “ お早う御座います お…' not to contain 'ございます'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ { …(2) }, { …(2) }, …(1874) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Nói 確︀認し͏ます️。 sau đó.' to be 'Nói … sau đó.' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it": "to deeply equal",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several": "sau đó"
+      },
+      "fingerprint": "4e4916eb47ba6d53fd6be555062defa20085cba864c9812d61a82eb96fcb9486"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T13:33:48.413Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "FAIL",
+          "excerpt": "a variation selector (preview): expected '～型0tự giới thiệu前 まえ nói “初&#xFE00;めま…' not to contain '初'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "FAIL",
+          "excerpt": "expected '～型0tự giới thiệu前 まえ nói “ お早う御座います お…' not to contain 'ございます'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ { …(2) }, { …(2) }, …(1874) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Nói 確︀認し͏ます️。 sau đó.' to be 'Nói … sau đó.' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "FAIL",
+          "excerpt": "expected '<p>初めまして、グエンです。<ruby>次<rt>つぎ</rt></ru…' to be '<p>…<ruby>次<rt>つぎ</rt></ruby>の会議です。</…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana": "not to contain",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it": "to deeply equal",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several": "sau đó",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby": "の会議です"
+      },
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T13:35:05.398Z",
+      "head": "2add04275742b3785a9c2cf0c123df989fa06334",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T14:34:07.525Z",
+      "head": "1ddb67bcb434fdbdb0d02e100cc642e00c4ebbbe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that has unseen characters in it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > hidden text hides a sentence that is only in the furigana",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > fuzz: hides every way to write a sentence and nothing around it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts::pilot lesson text filters > hides practised sentences in a note, whole or one of several",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx::Pilot lesson example practice > decodes the target too and preserves the other sentence and its ruby",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T16:25:45.609Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 51379728188,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188",
+      "run_status": "in_progress",
+      "run_conclusion": null,
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 158746015307,
+      "job_head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-23T16:23:23Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188/job/158746015307",
+      "commit": "709811980929907091de7f98a5df9e8af04240d7",
+      "observation_sha256": "40ccfef92e5a7b92cbd9fcb97bce2ecb44fda11bcbbe049052264e6ecf8d9074",
+      "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-23T20:11:00.033Z",
+    "head": "20199d39480fe3c8fa0d15b7db5cee1124ac7f98",
+    "fingerprint": "d309c066a804c308938d4b52e2d61845786cf669d2600505dd860b1360563753",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "a1b82ea39ad37f35f78ff9f186bcbc419b109cb7",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "894b394718aa7db5b6fa82655e73bc599442d018",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "51c6a73c106476d579095faa1132f402d7996f59"
+    }
+  },
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:40.460Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:41.473Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:42.426Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:43.398Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:44.300Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:45.147Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:45.966Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:46.755Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:47.484Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:48.205Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:48.902Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:49.550Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:50.177Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:50.790Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:51.329Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "Integrated from WEB-680/681 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:51.887Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "Integrated from WEB-680/681 after the lane split, tracked there.",
+      "at": "2026-12-23T14:33:52.355Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:00:58.913Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:01.366Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:03.962Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:06.538Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:08.840Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:11.201Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:13.644Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:15.936Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:18.121Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:20.331Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:22.433Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:24.461Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:26.551Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:28.845Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:30.831Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:32.750Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:34.621Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:36.447Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:38.253Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:40.026Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:41.749Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:43.454Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:45.098Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:46.685Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:48.188Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:49.685Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:51.130Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:52.520Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:53.933Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:55.247Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:56.562Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:57.836Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:01:59.099Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:00.332Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:01.555Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:02.775Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:03.926Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:05.112Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:06.177Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:07.234Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:08.305Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:09.338Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:10.312Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:11.222Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:12.087Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:13.156Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:13.993Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:14.791Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:15.603Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:16.345Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:17.008Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:17.584Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:18.128Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:18.637Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:19.115Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T17:02:19.543Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:54.520Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
+      "at": "2026-12-23T18:53:36.440Z"
+    }
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

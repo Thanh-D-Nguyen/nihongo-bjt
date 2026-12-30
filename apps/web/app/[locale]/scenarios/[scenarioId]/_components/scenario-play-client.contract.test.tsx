@@ -291,7 +291,7 @@ describe("scenario play API contract", () => {
     container.remove();
   });
 
-  it("omits duplicate choice and situation sub-lines when textJa matches primary text and keeps differing pairs", async () => {
+  it("omits duplicate situation sub-lines and shows choices in Japanese only before answering", async () => {
     const dedupeScenario = {
       ...scenario,
       steps: [
@@ -333,10 +333,10 @@ describe("scenario play API contract", () => {
 
     expect(
       choiceButtons[1]?.querySelectorAll("p"),
-      "choice with distinct textVi and textJa must keep its Japanese sub-line"
-    ).toHaveLength(1);
-    expect(choiceButtons[1]?.textContent).toContain("Tiêu đề chung chung");
-    expect(choiceButtons[1]?.querySelector("p")?.textContent).toBe("一般的な件名");
+      "before answering, a choice shows only its Japanese text (report #98)"
+    ).toHaveLength(0);
+    expect(choiceButtons[1]?.textContent).toContain("一般的な件名");
+    expect(choiceButtons[1]?.textContent).not.toContain("Tiêu đề chung chung");
 
     act(() => root.unmount());
     container.remove();

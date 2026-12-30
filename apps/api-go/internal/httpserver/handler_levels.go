@@ -8,12 +8,14 @@ import (
 	"log/slog"
 	"net"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 func levelReadRateLimit(limiter *authn.RateLimiter, endpoint string, logger *slog.Logger, trustedProxyCIDRs []*net.IPNet, next http.Handler) http.Handler {
@@ -68,9 +70,19 @@ func levelFilters(code string) ([]string, int, bool) {
 	return nil, 0, false
 }
 
+// levelCodeParam reads the level code from the path. The router keeps the
+// escaped form when the path was sent escaped, so "J1%2B" is decoded to "J1+".
+func levelCodeParam(r *http.Request) string {
+	raw := chi.URLParam(r, "code")
+	if decoded, err := url.PathUnescape(raw); err == nil {
+		raw = decoded
+	}
+	return strings.ToUpper(strings.TrimSpace(raw))
+}
+
 func levelDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		_, _, ok := levelFilters(code)
 		if !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
@@ -140,7 +152,7 @@ func levelListHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 
 func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		if _, _, ok := levelFilters(code); !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
 			return
@@ -154,7 +166,20 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'activities')='array' THEN l.lesson_content->'activities' ELSE '[]'::jsonb END),
 			count(lx.id) FILTER (WHERE i.content_type='vocabulary') +
             jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'vocabulary')='array' THEN l.lesson_content->'vocabulary' ELSE '[]'::jsonb END),
-            count(kx.id) FILTER (WHERE i.content_type='kanji'),
+            (SELECT count(DISTINCT ch) FROM (
+				SELECT regexp_split_to_table(w, '') AS ch FROM (
+					SELECT lx2.headword AS w FROM curriculum.bjt_lesson_item i2
+						JOIN content.lexeme lx2 ON i2.content_type='vocabulary' AND lx2.id=i2.content_id AND lx2.status='active'
+						WHERE i2.lesson_id=l.id
+					UNION ALL
+					SELECT kx2.character FROM curriculum.bjt_lesson_item i3
+						JOIN content.kanji kx2 ON i3.content_type='kanji' AND kx2.id=i3.content_id AND kx2.status='active'
+						WHERE i3.lesson_id=l.id
+					UNION ALL
+					SELECT v->>'japanese' FROM jsonb_array_elements(CASE WHEN jsonb_typeof(l.lesson_content->'vocabulary')='array' THEN l.lesson_content->'vocabulary' ELSE '[]'::jsonb END) v
+						WHERE jsonb_typeof(v)='object'
+				) words WHERE w IS NOT NULL
+			) chars WHERE ch ~ '[一-鿿㐀-䶿々]'),
 			count(gx.id) FILTER (WHERE i.content_type='grammar') +
             jsonb_array_length(CASE WHEN jsonb_typeof(l.lesson_content->'grammar')='array' THEN l.lesson_content->'grammar' ELSE '[]'::jsonb END),
 			COALESCE($2::uuid IS NOT NULL AND bool_or(p.lesson_id IS NOT NULL),false)
@@ -172,6 +197,7 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 		}
 		defer rows.Close()
 		lessons := make([]map[string]any, 0)
+		titles := make([]string, 0)
 		for rows.Next() {
 			var id, slug, titleVi, titleJa, unitType string
 			var descriptionVi, descriptionJa *string
@@ -185,21 +211,36 @@ func levelLessonsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			lessons = append(lessons, map[string]any{"id": id, "slug": slug, "sortOrder": sortOrder, "titleVi": titleVi, "titleJa": titleJa,
 				"descriptionVi": descriptionVi, "descriptionJa": descriptionJa, "weekNumber": weekNumber, "unitType": unitType, "unitOrder": unitOrder,
 				"estimatedDurationMin": duration, "activityCount": activities, "vocabCount": vocab, "kanjiCount": kanji, "grammarCount": grammar, "isCompleted": completed})
+			titles = append(titles, titleJa)
 		}
 		if err := rows.Err(); err != nil {
 			logger.Error("iterate BJT lesson summaries", "code", code, "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
+		rows.Close()
+		if levelShowsFurigana(code) && len(titles) > 0 {
+			furigana, err := japaneseFurigana(r.Context(), db, titles)
+			if err != nil {
+				logger.Error("furigana for BJT lesson titles", "code", code, "error", err)
+			} else {
+				for i := range lessons {
+					lessons[i]["titleJaFurigana"] = furigana[i]
+				}
+			}
+		}
 		writeJSON(w, http.StatusOK, lessons)
 	}
 }
 
 type levelKanjiCard struct {
+	Tip             *string         `json:"tip"`
+	StrokeCount     *int            `json:"strokeCount"`
 	ID              string          `json:"id"`
 	Character       string          `json:"character"`
 	MeaningVi       *string         `json:"meaningVi"`
 	GlossVi         *string         `json:"glossVi"`
+	GlossSource     *string         `json:"glossSource"` // "gloss" | "han_viet" | null
 	Onyomi          *string         `json:"onyomi"`
 	Kunyomi         *string         `json:"kunyomi"`
 	Level           int             `json:"level"`
@@ -207,6 +248,7 @@ type levelKanjiCard struct {
 	Examples        json.RawMessage `json:"examples"`
 	AudioURL        *string         `json:"audioUrl"`
 	IllustrationURL *string         `json:"illustrationUrl,omitempty"`
+	IllustrationAlt *string         `json:"illustrationAlt"`
 }
 
 type levelVocabularyCard struct {
@@ -218,6 +260,7 @@ type levelVocabularyCard struct {
 	Senses         json.RawMessage `json:"senses"`
 	AudioURL       *string         `json:"audioUrl"`
 	ImageURL       *string         `json:"imageUrl"`
+	ImageAlt       *string         `json:"imageAlt"`
 }
 
 type levelGrammarCard struct {
@@ -227,12 +270,14 @@ type levelGrammarCard struct {
 	JLPTLevel       *string         `json:"jlptLevel"`
 	Details         json.RawMessage `json:"details"`
 	ImageURL        *string         `json:"imageUrl,omitempty"`
+	ImageAlt        *string         `json:"imageAlt"`
 	ExampleImageURL *string         `json:"exampleImageUrl,omitempty"`
+	ExampleImageAlt *string         `json:"exampleImageAlt"`
 }
 
 func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustrationBaseURL string, cfg *config.Config) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		code := strings.ToUpper(strings.TrimSpace(chi.URLParam(r, "code")))
+		code := levelCodeParam(r)
 		jlpt, kanjiLevel, ok := levelFilters(code)
 		if !ok {
 			writeJSONError(w, "level not found", http.StatusNotFound)
@@ -252,11 +297,11 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 				FROM content.lexeme l WHERE l.status='active' AND string_to_array(l.jlpt_level, ',') && $1::text[]
 				AND ($2='' OR l.headword ILIKE '%'||$2||'%' OR l.reading ILIKE '%'||$2||'%' OR l.short_meaning_vi ILIKE '%'||$2||'%') ORDER BY l.headword,l.id LIMIT $3 OFFSET $4`
 		case "kanji":
-			sql = `SELECT k.id, k.character, k.meaning_vi, k.onyomi, k.kunyomi, k.level, k.image_path,
+			sql = `SELECT k.id, k.character, k.meaning_vi, k.gloss_vi, k.onyomi, k.kunyomi, k.level, k.image_path,k.tip,k.stroke_count,
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('component',c.character,'meaningVi',c.han_viet) ORDER BY c.position) FROM (SELECT * FROM content.kanji_component WHERE kanji_id=k.id ORDER BY position LIMIT 4) c),'[]'::jsonb),
 					COALESCE((SELECT jsonb_agg(jsonb_build_object('word',e.word,'reading',e.reading,'meaningVi',e.meaning_vi) ORDER BY e.position) FROM (SELECT * FROM content.kanji_example WHERE kanji_id=k.id ORDER BY position LIMIT 4) e),'[]'::jsonb)
 				FROM content.kanji k WHERE k.status='active' AND k.level=$1
-				AND ($2='' OR k.character=$2 OR k.meaning_vi ILIKE '%'||$2||'%' OR k.onyomi ILIKE '%'||$2||'%' OR k.kunyomi ILIKE '%'||$2||'%') ORDER BY k.frequency NULLS LAST,k.character LIMIT $3 OFFSET $4`
+				AND ($2='' OR k.character=$2 OR k.meaning_vi ILIKE '%'||$2||'%' OR k.gloss_vi ILIKE '%'||$2||'%' OR k.onyomi ILIKE '%'||$2||'%' OR k.kunyomi ILIKE '%'||$2||'%') ORDER BY k.frequency NULLS LAST,k.character LIMIT $3 OFFSET $4`
 		case "grammar":
 			sql = `SELECT jsonb_build_object('id',g.id,'pattern',g.pattern,'meaningVi',g.meaning_vi,'jlptLevel',g.jlpt_level,
 					'details',COALESCE((SELECT jsonb_agg(jsonb_build_object('explanationVi',d.explanation) ORDER BY d.position) FROM (SELECT * FROM content.grammar_point_detail WHERE grammar_point_id=g.id ORDER BY position LIMIT 2) d),'[]'::jsonb))
@@ -285,11 +330,12 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 			if kind == "kanji" {
 				var card levelKanjiCard
 				var imagePath *string
-				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &card.Onyomi, &card.Kunyomi,
-					&card.Level, &imagePath, &card.Components, &card.Examples)
-				card.GlossVi = card.MeaningVi
+				var glossVi *string
+				scanErr = rows.Scan(&card.ID, &card.Character, &card.MeaningVi, &glossVi, &card.Onyomi, &card.Kunyomi,
+					&card.Level, &imagePath, &card.Tip, &card.StrokeCount, &card.Components, &card.Examples)
 				card.AudioURL = audio.KokoroURL("kanji", card.Character)
 				card.IllustrationURL = resolveKanjiIllustrationURL(card.Character, imagePath, nil, illustrationBaseURL)
+				setKanjiCardGloss(&card, glossVi)
 				item = card
 			} else {
 				var raw json.RawMessage
@@ -299,6 +345,7 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelVocabularyCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = vocabImageURL(cfg, card.Headword, card.Reading)
+					card.ImageAlt = studymedia.WordAlt(card.ImageURL, card.Headword, card.Reading, card.ShortMeaningVi)
 					card.AudioURL = audio.WordURL(card.Headword, card.Reading)
 					item = card
 				}
@@ -306,7 +353,9 @@ func levelReferenceHandler(db *pgxpool.Pool, logger *slog.Logger, kind, illustra
 					var card levelGrammarCard
 					scanErr = json.Unmarshal(raw, &card)
 					card.ImageURL = grammarImageURL(cfg, card.ID)
+					card.ImageAlt = studymedia.Alt(card.ImageURL, "Ảnh minh họa ngữ pháp "+card.Pattern, &card.MeaningVi)
 					card.ExampleImageURL = exampleImageURL(cfg, card.ID)
+					card.ExampleImageAlt = studymedia.Alt(card.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+card.Pattern, nil)
 					item = card
 				}
 			}
@@ -343,4 +392,69 @@ func levelPage(r *http.Request) (int, int, bool) {
 		return 0, 0, false
 	}
 	return limit, offset, true
+}
+
+// furiganaSegment is one piece of a Japanese text. Reading is set only for a
+// piece that holds kanji and is a word the dictionary knows.
+type furiganaSegment struct {
+	Text    string `json:"text"`
+	Reading string `json:"reading,omitempty"`
+}
+
+// levelShowsFurigana reports whether learners at this level get furigana on
+// lesson titles: the two beginner levels.
+func levelShowsFurigana(code string) bool {
+	return code == "J5" || code == "J4"
+}
+
+// japaneseFurigana splits each text into segments with readings for known
+// kanji words, using one dictionary lookup for all the texts.
+func japaneseFurigana(ctx context.Context, db *pgxpool.Pool, texts []string) ([][]furiganaSegment, error) {
+	const separator = "\n"
+	cleaned := make([]string, len(texts))
+	for i, text := range texts {
+		cleaned[i] = strings.ReplaceAll(text, separator, " ")
+	}
+	tokens, err := tokenizeReadingAssist(ctx, db, strings.Join(cleaned, separator), true)
+	if err != nil {
+		return nil, err
+	}
+	result := make([][]furiganaSegment, len(texts))
+	index := 0
+	for _, token := range tokens {
+		if token.Surface == separator {
+			index++
+			continue
+		}
+		if index >= len(result) {
+			break
+		}
+		segments := result[index]
+		reading := ""
+		if containsKanji([]rune(token.Surface)) && token.Reading != "" && token.Reading != token.Surface {
+			reading = token.Reading
+		}
+		if reading == "" && len(segments) > 0 && segments[len(segments)-1].Reading == "" {
+			segments[len(segments)-1].Text += token.Surface
+		} else {
+			segments = append(segments, furiganaSegment{Text: token.Surface, Reading: reading})
+		}
+		result[index] = segments
+	}
+	for i := range result {
+		if result[i] == nil {
+			result[i] = []furiganaSegment{}
+		}
+	}
+	return result, nil
+}
+
+// setKanjiCardGloss fills the card's meaning fields. glossVi keeps the
+// report #59 compatibility fallback (real gloss, else the Hán Việt reading);
+// glossSource tells clients which one it is so the reading is never shown or
+// announced as a meaning. The alt text only uses the real gloss.
+func setKanjiCardGloss(card *levelKanjiCard, glossVi *string) {
+	var gloss *string
+	card.GlossVi, card.GlossSource, gloss = studymedia.KanjiGloss(glossVi, card.MeaningVi)
+	card.IllustrationAlt = studymedia.KanjiAlt(card.IllustrationURL, card.Character, gloss)
 }

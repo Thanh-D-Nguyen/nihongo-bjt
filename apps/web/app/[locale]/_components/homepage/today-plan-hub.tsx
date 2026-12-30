@@ -137,6 +137,9 @@ function SnapshotRow({
   );
 }
 
+const REVIEW_SESSION_CARDS = 50;
+const SECONDS_PER_CARD = 9;
+
 export function TodayPlanHub({
   analytics,
   analyticsError,
@@ -175,12 +178,12 @@ export function TodayPlanHub({
               <span className="inline-flex rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-blue-100 ring-1 ring-white/15">
                 {copy.guestEyebrow}
               </span>
-              <h1
+              <h2
                 className="mt-4 text-2xl font-bold leading-snug text-white sm:text-3xl"
                 id="today-plan-heading"
               >
                 {copy.guestTitle}
-              </h1>
+              </h2>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-blue-100/85 sm:text-base">
                 {copy.guestSub}
               </p>
@@ -233,15 +236,26 @@ export function TodayPlanHub({
       (analytics?.totals.completedBjtSessions ?? 0) > 0 ||
       (analytics?.totals.completedExerciseSessions ?? 0) > 0
   );
-  const accuracyPct =
-    (analytics?.totals.bjtAccuracyPct ?? 0) > 0
+  // The card carries a 7-day badge, so it reads the 7-day window when the
+  // server sends one rather than every quiz ever taken (report #50).
+  const recent = analytics?.rangeTotals;
+  const hasRecentAnswers = Boolean(recent && (recent.completedBjtSessions > 0 || recent.bjtAccuracyPct > 0));
+  const accuracyPct = recent
+    ? recent.bjtAccuracyPct
+    : (analytics?.totals.bjtAccuracyPct ?? 0) > 0
       ? (analytics?.totals.bjtAccuracyPct ?? 0)
       : (analytics?.totals.exerciseAccuracyPct ?? 0);
+  const showsAccuracy = recent ? hasRecentAnswers : hasCompletedSessions;
   const readiness = analyticsError
     ? copy.analyticsUnavailable
-    : hasCompletedSessions
+    : showsAccuracy
       ? `${Math.round(accuracyPct)}%`
-      : copy.readinessUnavailable;
+      : recent && hasCompletedSessions
+        ? (copy.readinessNoRecent ?? copy.readinessUnavailable)
+        : copy.readinessUnavailable;
+  // One review session takes up to 50 cards at roughly 9 seconds each (reports #47, #48).
+  const sessionCards = Math.min(dueCount, REVIEW_SESSION_CARDS);
+  const sessionMinutes = Math.max(1, Math.ceil((sessionCards * SECONDS_PER_CARD) / 60));
   const streak = analytics?.totals.streakDays ?? 0;
 
   if (!hubReady) {
@@ -251,9 +265,9 @@ export function TodayPlanHub({
         aria-labelledby="today-plan-heading"
         className="mx-auto w-full max-w-[1280px]"
       >
-        <h1 className="sr-only" id="today-plan-heading">
+        <h2 className="sr-only" id="today-plan-heading">
           {copy.title}
-        </h1>
+        </h2>
         <div className="mb-6 space-y-3">
           <SkeletonLine className="h-3 w-36" />
           <SkeletonLine className="h-9 w-64 max-w-full" />
@@ -279,9 +293,9 @@ export function TodayPlanHub({
   if (hubError && !hub) {
     return (
       <section className="mx-auto w-full max-w-[1280px]" aria-labelledby="today-plan-heading">
-        <h1 className="sr-only" id="today-plan-heading">
+        <h2 className="sr-only" id="today-plan-heading">
           {copy.title}
-        </h1>
+        </h2>
         <HomeStateCard title={copy.errorTitle} tone="error" />
         <button
           className="mt-3 min-h-11 rounded-md bg-surface px-4 text-sm font-semibold text-ink shadow-sm ring-1 ring-border transition-transform duration-200 ease-[var(--ease-spring)] hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus active:translate-y-0"
@@ -297,9 +311,9 @@ export function TodayPlanHub({
   if (!hub) {
     return (
       <section className="mx-auto w-full max-w-[1280px]" aria-labelledby="today-plan-heading">
-        <h1 className="sr-only" id="today-plan-heading">
+        <h2 className="sr-only" id="today-plan-heading">
           {copy.title}
-        </h1>
+        </h2>
         <HomeStateCard
           action={copy.emptyCta}
           href={`/${locale}/flashcards?tab=review`}
@@ -317,12 +331,12 @@ export function TodayPlanHub({
           <p className="text-xs font-semibold uppercase tracking-[0.08em] text-muted">
             {copy.dateLabel.replace("{date}", formatDate(locale, hub.today))}
           </p>
-          <h1
+          <h2
             className="mt-2 text-[1.75rem] font-bold leading-tight text-ink sm:text-3xl"
             id="today-plan-heading"
           >
             {copy.title}
-          </h1>
+          </h2>
         </div>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted sm:mt-0 sm:text-right">
           {copy.meta}
@@ -415,10 +429,10 @@ export function TodayPlanHub({
           <div className="grid gap-3 sm:grid-cols-2">
             <ActionCard
               accentClassName="bg-srs-review"
-              description={(dueCount > 0 ? copy.reviewSubWithCount : copy.reviewSub).replace(
-                "{count}",
-                String(dueCount)
-              )}
+              description={(dueCount > 0 ? copy.reviewSubWithCount : copy.reviewSub)
+                .replace("{count}", String(dueCount))
+                .replace("{session}", String(sessionCards))
+                .replace("{minutes}", String(sessionMinutes))}
               href={`/${locale}/flashcards?tab=review`}
               title={
                 dueCount > 0
@@ -464,7 +478,7 @@ export function TodayPlanHub({
                 <p
                   className={cn(
                     "font-bold tabular-nums text-brand-navy",
-                    hasCompletedSessions && !analyticsError ? "text-3xl" : "text-lg leading-snug"
+                    showsAccuracy && !analyticsError ? "text-3xl" : "text-lg leading-snug"
                   )}
                 >
                   {readiness}
@@ -489,7 +503,9 @@ export function TodayPlanHub({
                 hub.greeting.japanese
               )}
             </p>
-            <p className="mt-2 text-xs leading-relaxed text-muted">{copy.dailyPhraseMeaning}</p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              {copy.dailyPhraseMeanings?.[hub.greeting.japanese] ?? copy.dailyPhraseMeaning}
+            </p>
           </SnapshotRow>
         </aside>
       </div>

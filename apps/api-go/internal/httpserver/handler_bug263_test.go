@@ -20,7 +20,10 @@ func TestBug263DailyGreetingTimeZone(t *testing.T) {
 			if now.Hour() >= 5 && now.Hour() < 11 {
 				want = "おはようございます"
 			}
-			if now.Hour() >= 11 && now.Hour() < 18 {
+			if now.Hour() >= 11 && now.Hour() < 17 {
+				want = "こんにちは"
+			}
+			if now.Hour() >= 17 && now.Hour() < 22 {
 				want = "お疲れさまです"
 			}
 			rr := httptest.NewRecorder()

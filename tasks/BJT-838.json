@@ -1,0 +1,307 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-838",
+  "title": "Remove order-dependent short BJT feedback",
+  "start_head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+  "preexisting_changes": {
+    "node_modules": "symlink:8e05b5c607ce0e410d4d5f56d3e6b6383fac9b07",
+    "packages/database/prisma/migrations/20261221143000_bjt_short_explanation_order_independent/migration.sql": "1c3a54ae5368bd0277783a5957a84708e4048403"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 42 explanations are independent of option order and update only the exact old copies"
+      }
+    ],
+    "expected_behavior": "Feedback identifies answers by meaning; grades and display labels stay unchanged",
+    "observed_behavior": "Short forms use canonical letters in feedback even when options shuffle",
+    "rollback_plan": "Use a separate data migration restoring former wording only for matching new copies if necessary; no schema or attempt changes"
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx",
+      "test": "short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels",
+      "expect": "BJT838 feedback must not refer to a fixed answer letter"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T05:28:25.846Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T05:28:26.218Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T05:28:26.853Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T05:29:07.626Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T05:29:14.546Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T05:29:34.244Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T05:29:47.548Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T05:31:31.676Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T06:06:58.360Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-21T06:27:31.501Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T06:27:43.179Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T06:27:43.720Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T05:29:07.478Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx::short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels",
+          "outcome": "FAIL",
+          "excerpt": "BJT838 feedback must not refer to a fixed answer letter: expected '<article class=\"space-y-4\"><div class…' not to contain '(B)'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx::short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels": "BJT838 feedback must not refer to a fixed answer letter"
+      },
+      "fingerprint": "6f835eef2617a43863812e07bd7bd7227a3de6711ce0e8eceb36ac02b1828363"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T05:29:14.051Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx::short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "632519da6793bfaabd417d2c8122e12ac772a35a12939c1624192f0cfc5437e2"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T05:29:46.045Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx::short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "20585c5ef639d2b24c8345e79e869c299b17f5f66d4ef3081a433cc0339a694e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T05:31:31.281Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 127,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "a6da795baf8a63268f13c3021f0b7ccc639a1c30c1082ff9d7569f9b68936af3"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T06:06:42.499Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 2817,
+        "executed": 2817,
+        "passed": 2817,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "bf264a2a47f565db38728aea2c2b1775c32aee1a5443ca9e6ca35a771381286a"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T06:06:57.431Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx::short-form explanation feedback (BJT-838) > shows order-independent feedback with canonical and shuffled labels",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b37e2e20fa787824d3e5c5475dda4501a5335d3089ec74e918f611d3fc18bb01"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-21T06:16:21.806Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 999,
+        "executed": 999,
+        "passed": 999,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 993,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "b37e2e20fa787824d3e5c5475dda4501a5335d3089ec74e918f611d3fc18bb01"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-21T06:27:31.380Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2817,
+        "executed": 2817,
+        "passed": 2817,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2817 passed, 0 allowed skip(s)",
+      "fingerprint": "b37e2e20fa787824d3e5c5475dda4501a5335d3089ec74e918f611d3fc18bb01"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-21T06:27:42.935Z",
+      "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bjt835_release_review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "b37e2e20fa787824d3e5c5475dda4501a5335d3089ec74e918f611d3fc18bb01"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T06:27:43.712Z",
+    "head": "9ea444e9fc472622f1aa73aa3c9f7c9ce7520452",
+    "fingerprint": "b37e2e20fa787824d3e5c5475dda4501a5335d3089ec74e918f611d3fc18bb01",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-results-breakdown.test.tsx": "d48192272947b534943eb46906a303e8d291c5f7",
+      "database/scripts/seeds/bjt/bjt-short-exam-questions.ts": "a4a9cf9529cf8bcef6bcca821dbcadbe786da2ae",
+      "database/scripts/seeds/bjt/seed-content-quality.test.ts": "45a97f85b64bbc6a23698cbef0dd2ed1841b1d11",
+      "packages/database/prisma/migrations/20261221143000_bjt_short_explanation_order_independent/migration.sql": "c6d6a85f4e59e999426b07a171d7a0143790c879"
+    }
+  },
+  "claimed": [
+    "packages/database/prisma/migrations/20261221143000_bjt_short_explanation_order_independent/migration.sql"
+  ]
+}

@@ -923,7 +923,7 @@ export function OperationsResourceClient({
     return () => {
       cancelled = true;
     };
-  }, [endpoint, extraKey, isCmsAdmin, listPage, loadCmsListCore, pageSize, query, searchParam, status, statusParam]);
+  }, [endpoint, extraParamState, isCmsAdmin, listPage, loadCmsListCore, pageSize, query, searchParam, status, statusParam]);
 
   const pageCount = Math.max(1, Math.ceil(total / pageSize) || 1);
   const rowFrom = total === 0 ? 0 : (listPage - 1) * pageSize + 1;

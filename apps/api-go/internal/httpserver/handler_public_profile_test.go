@@ -18,8 +18,8 @@ import (
 func seedPublicProfileUser(t *testing.T, db *pgxpool.Pool, userID string) {
 	t.Helper()
 	_, err := db.Exec(context.Background(), `INSERT INTO profile.user_profile
-		(id, display_name, email, keycloak_subject, status, updated_at)
-		VALUES ($1, 'Visible Learner', $2, $3, 'active', now())`,
+		(id, display_name, email, keycloak_subject, status, privacy_level, updated_at)
+		VALUES ($1, 'Visible Learner', $2, $3, 'active', 'public', now())`,
 		userID, fmt.Sprintf("public-profile-%s@example.test", userID[:8]), "private-auth-subject")
 	if err != nil {
 		t.Fatalf("seed public profile: %v", err)
@@ -159,7 +159,7 @@ func TestPublicProfileRouteReturnsAllowlistedProfile(t *testing.T) {
 		t.Errorf("profile identity did not match fixture: id=%v displayName=%v", body["id"], body["displayName"])
 	}
 	if body["relationship"] != nil || body["stats"] == nil || body["achievements"] == nil {
-		t.Errorf("anonymous standard profile should expose stats with a null relationship: %+v", body)
+		t.Errorf("anonymous viewers of a public profile should see stats with a null relationship: %+v", body)
 	}
 	for _, key := range []string{"email", "keycloakSubject", "authSyncStatus"} {
 		if _, ok := body[key]; ok {

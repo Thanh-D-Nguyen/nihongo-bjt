@@ -1,0 +1,46 @@
+name: Update BJT lessons on Oracle
+
+# Manual only. Releases never seed production; an operator dispatches this to
+# apply the lesson curriculum of the serving release (see
+# deploy/oci/seed-bjt-lessons.sh for what each mode reads and writes).
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "dry-run checks only; apply backs up then updates; undo restores a backup"
+        type: choice
+        options: [dry-run, apply, undo]
+        default: dry-run
+      backup_id:
+        description: "undo only: the backup id printed by the apply run"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-production
+  cancel-in-progress: false
+
+jobs:
+  lessons:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, Linux, ARM64, kotobawork-oci]
+    timeout-minutes: 30
+    environment: oracle-production
+    steps:
+      - name: Run the lesson update from the serving release
+        shell: bash
+        env:
+          OCI_PUBLIC_HOST: ${{ vars.OCI_PUBLIC_HOST }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ vars.GOOGLE_OAUTH_CLIENT_ID }}
+          APPLE_OAUTH_CLIENT_IDS: ${{ vars.APPLE_OAUTH_CLIENT_IDS }}
+          MODE: ${{ inputs.mode }}
+          BACKUP_ID: ${{ inputs.backup_id }}
+        run: |
+          set -euo pipefail
+          sha="$(cat /srv/kotobawork/runtime/release-sha)"
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          bash "/srv/kotobawork/releases/$sha/deploy/oci/seed-bjt-lessons.sh" "$MODE" "$BACKUP_ID"

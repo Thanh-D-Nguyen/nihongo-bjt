@@ -1,0 +1,350 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-641",
+  "title": "Keep one page heading on learner homepage",
+  "start_head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Global page heading remains available before and after auth resolves; signed-out and signed-in plan headings are localized and level two."
+      }
+    ],
+    "expected_behavior": "Home exposes one page-level heading and the Today plan exposes a level-two section heading.",
+    "observed_behavior": "Production English guest homepage exposes two level-one headings after auth settles.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx",
+      "test": "HomepageClient focus layout > keeps exactly one page heading for guests",
+      "expect": "homepage must expose a single page-level heading"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx",
+      "test": "HomepageClient focus layout > keeps exactly one page heading for signed-in learners",
+      "expect": "homepage must expose a single page-level heading"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T13:14:56.429Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T13:14:56.628Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T13:14:56.778Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T13:18:31.224Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T13:18:34.744Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T13:20:09.467Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T13:20:09.677Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T13:15:00.006Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123": "homepage must expose a single page-level heading"
+      },
+      "fingerprint": "afcf1bc023927d44a8189c41c1e1b95d2956aa3ab6b5f78a8b2a439b3871cfb7"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T13:15:11.524Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0d35c368753bfd6eb4ac952b7d02bb8ae8892e7f40324d56206f37236c48d95b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T13:16:49.252Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 956,
+        "executed": 956,
+        "passed": 956,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 987,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "0d35c368753bfd6eb4ac952b7d02bb8ae8892e7f40324d56206f37236c48d95b"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T13:17:17.024Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "vitest wrote no report for apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx (config error?): [WARN] Unsupported engine: wanted: {\"node\":\"24.16.0\"} (current: {\"node\":\"v24.24.0\",\"pnpm\":\"11.25.0\"}) Scope: all 7 workspace projects [ENOENT] ENOENT: no such file or directory, mkdir '/home/agent/.local/share/pnpm' pnpm: ENOENT: no such file or directory, mkdir '/home/agent/.local/share…",
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners": "homepage must expose a single page-level heading"
+      },
+      "fingerprint": "9836968a17a98103d164268eda8e36aa54309204838a58d412b6c6e135812674"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T13:17:35.250Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "vitest wrote no report for apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx (config error?): [WARN] Unsupported engine: wanted: {\"node\":\"24.16.0\"} (current: {\"node\":\"v24.24.0\",\"pnpm\":\"11.25.0\"}) Scope: all 7 workspace projects [ERR_PNPM_UNSAFE_MODULES_DIR] Refusing to remove the modules directory at \"/workspace/scratch/e33cf3ff4b31/kio/node_modules\" because its resolved target i…",
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners": "homepage must expose a single page-level heading"
+      },
+      "fingerprint": "9836968a17a98103d164268eda8e36aa54309204838a58d412b6c6e135812674"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-17T13:18:03.704Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"HomepageClient focus layout > keeps exactly one page heading for user null\" in apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"HomepageClient focus layout > keeps exactly one page heading for user user-123\" in apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx",
+          "valid": false,
+          "reason": "test not found/collected"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user null": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for user user-123": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners": "homepage must expose a single page-level heading"
+      },
+      "fingerprint": "147b86c8404a63b8304050aa359df2b35728300bc13b42df46909dd1390ed77e"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-17T13:18:31.153Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners",
+          "outcome": "FAIL",
+          "excerpt": "homepage must expose a single page-level heading: expected <h1 class=\"sr-only\"></h1> <h1 …(2)></h1> to have a length of 1 but got 2",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests": "homepage must expose a single page-level heading",
+        "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners": "homepage must expose a single page-level heading"
+      },
+      "fingerprint": "147b86c8404a63b8304050aa359df2b35728300bc13b42df46909dd1390ed77e"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-17T13:18:34.647Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for guests",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx::HomepageClient focus layout > keeps exactly one page heading for signed-in learners",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9836968a17a98103d164268eda8e36aa54309204838a58d412b6c6e135812674"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-17T13:20:09.398Z",
+      "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 956,
+        "executed": 956,
+        "passed": 956,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 987,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "9836968a17a98103d164268eda8e36aa54309204838a58d412b6c6e135812674"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T13:20:09.673Z",
+    "head": "46a3e4e72b9acf3e26d54b77cc131ff036584068",
+    "fingerprint": "9836968a17a98103d164268eda8e36aa54309204838a58d412b6c6e135812674",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/_components/homepage/homepage-client.test.tsx": "62fd2607299b8dd68730102380b9ab70aba2a8eb",
+      "apps/web/app/[locale]/_components/homepage/today-plan-hub.tsx": "8b75fa79cf4d0c9395ef3ea40e1c3d961569bf5c"
+    }
+  }
+}

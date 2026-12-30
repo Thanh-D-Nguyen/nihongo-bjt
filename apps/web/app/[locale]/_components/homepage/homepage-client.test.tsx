@@ -134,6 +134,39 @@ describe("HomepageClient focus layout", () => {
     });
   });
 
+  async function expectSinglePageHeading(userId: string | null) {
+    authState.userId = userId;
+    authState.isLoading = true;
+    const container = document.createElement("div");
+    const root = createRoot(container);
+    const render = async () => {
+      await act(async () => root.render(
+        <HomepageClient
+          adLabels={viMessages.adSurface}
+          labels={viMessages.homepage}
+          locale="vi"
+          pushBannerLabels={viMessages.pushBanner}
+        />
+      ));
+    };
+
+    try {
+      await render();
+      expect(container.querySelector("main h1")?.textContent).toBe(viMessages.homepage.pageHeading);
+      authState.isLoading = false;
+      await render();
+      expect(container.querySelectorAll("main h1"), "homepage must expose a single page-level heading").toHaveLength(1);
+      expect(container.querySelector("h2#today-plan-heading")?.textContent).toBe(
+        userId ? viMessages.homepage.todayPlan.title : viMessages.homepage.todayPlan.guestTitle
+      );
+    } finally {
+      await act(async () => root.unmount());
+    }
+  }
+
+  it("keeps exactly one page heading for guests", () => expectSinglePageHeading(null));
+  it("keeps exactly one page heading for signed-in learners", () => expectSinglePageHeading("user-123"));
+
   it("unmounts HomepageSectionsTabs, caps NHK Easy reading strip at 3 articles, and places AdSlot below the reading strip", async () => {
     const container = document.createElement("div");
     document.body.appendChild(container);

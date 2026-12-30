@@ -7,6 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useGoAuth } from "../../../../lib/go-auth-provider";
 import { learnerApiFetchOptional } from "../../../../lib/learner-api";
 import { StudyTrackTabs, type StudyTrackTabsLabels } from "../../levels/_components/study-track-tabs";
+import { newsLevelLabel } from "./nhk-text";
 
 type NewsType = "easy" | "normal" | "business" | "livedoor";
 
@@ -27,6 +28,7 @@ interface Labels {
   difficulty: string;
   loading: string;
   errorLoad: string;
+  levelTemplate?: string;
 }
 
 interface HomepageLabels {
@@ -192,6 +194,9 @@ export function NhkNewsListClient({
                   <img
                     alt={article.title}
                     className="h-full w-full object-contain"
+                    decoding="async"
+                    height={360}
+                    width={640}
                     loading={index < 6 ? "eager" : "lazy"}
                     src={article.imageUrl}
                   />
@@ -220,9 +225,9 @@ export function NhkNewsListClient({
                   >
                     {sourceTabLabel(activeType, homepageLabels)}
                   </span>
-                  {article.difficulty ? (
+                  {newsLevelLabel(article.difficulty, article.sourceType ?? activeType, labels.levelTemplate) ? (
                     <span className="inline-flex min-h-6 items-center rounded-full bg-paper px-2.5 text-[11px] font-semibold leading-none text-muted ring-1 ring-border">
-                      {article.difficulty}
+                      {newsLevelLabel(article.difficulty, article.sourceType ?? activeType, labels.levelTemplate)}
                     </span>
                   ) : null}
                   {readArticleIds.has(article.id) && (

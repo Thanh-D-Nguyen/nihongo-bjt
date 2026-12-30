@@ -84,7 +84,7 @@ func (f *fakeBattleStore) AbandonInProgressForUser(_ context.Context, _ string, 
 	return nil
 }
 
-func (f *fakeBattleStore) CreateBotBattle(_ context.Context, _, _, fairnessSeed string, maxRounds int) (*CreatedBattle, error) {
+func (f *fakeBattleStore) CreateBotBattle(_ context.Context, _, _, fairnessSeed string, maxRounds int, _ string) (*CreatedBattle, error) {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	f.seq++

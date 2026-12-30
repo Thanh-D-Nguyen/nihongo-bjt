@@ -54,3 +54,12 @@ func TestDeterministicUniformDistribution(t *testing.T) {
 		}
 	}
 }
+
+func TestBJTR3_DisplayRejectsInvalidBindings(t *testing.T) {
+	keys := []string{"A", "B", "C", "D"}
+	for _, order := range [][]string{{}, {"A", "B", "C"}, {"A", "A", "C", "D"}, {"A", "B", "C", "E"}, {"A", "B", "C", ""}} {
+		if got, err := Display(keys, "q", order, func(k string) string { return k }); err == nil {
+			t.Errorf("Display(%q) = %v, want invalid binding error", order, got)
+		}
+	}
+}

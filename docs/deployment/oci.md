@@ -37,6 +37,14 @@ First operator as performed on 2026-10-16 (no secret ever appears in chat, logs 
 
 Content is not seeded by releases. Follow [Importing the local content snapshot](oci-content-import.md) to restore the reviewed dictionary and learning content, verify it, and rebuild search. Ordinary pushes preserve that data.
 
+To rebuild search without an admin sign-in, dispatch the manual **Rebuild search index on Oracle** workflow from `main`, only when no deploy is queued (a queued run in the shared `oracle-production` group replaces a pending one). Under the deploy lock it checks that `reporting.v_content_search_documents` is not empty, then runs the serving release's `/app/search-reindex` in a one-off container of the `api` service, so the live API keeps its memory. The command reconciles Meilisearch with that projection, reapplies the index settings and verifies the document count; PostgreSQL is only read. Unlike the admin rebuild it writes no admin audit entry, so the Actions run history is the record. If the job is cancelled or times out, the one-off container may keep running for up to its 30-minute limit; find it with `docker ps --filter label=com.docker.compose.oneoff=True --filter label=com.docker.compose.service=api` and let it finish or stop it before the next deploy.
+
+The BJT lesson curriculum (`pnpm seed:bjt-lessons`) is applied by the manual **Update BJT lessons on Oracle** workflow, never by a release. Dispatch it from `main` after the release that carries the new curriculum is serving, and only when no deploy is queued (a queued run in the shared `oracle-production` group replaces a pending one):
+
+- `dry-run` (default) validates the lessons in that release's migrations image and reads no data.
+- `apply` holds the deploy lock, copies `curriculum.bjt_lesson` and its `content.content_version` rows into `ops_backup.*_<backup id>`, prints the 14-digit backup id, then upserts the lessons by slug. Lesson ids and learner progress are kept; titles, content and week/order come from the new curriculum.
+- `undo` with that backup id puts back every lesson column except `id` and the saved version rows. Lessons that `apply` created (new slugs) are not removed by `undo`, since learners may already have progress on them. Drop the `ops_backup` tables once the update is confirmed.
+
 ## Baseline procedure for an imported database (not used for the first deploy)
 
 The pre-release Oracle database was imported without `_prisma_migrations`. Do not run historical migrations blindly on it, and do not reset it without an operator decision. Before enabling a release on such a database:

@@ -1,8 +1,12 @@
 export interface KanjiDetailDto {
+  /** Recorded clip of the kanji, when the API has one (report #25). */
+  audioUrl?: string | null;
   character: string;
   id: string;
   kunyomi: string | null;
   meaningVi: string | null;
+  /** Vietnamese meaning beside the Hán Việt reading in meaningVi (report #59). */
+  glossVi: string | null;
   onyomi: string | null;
   strokeCount: number | null;
   level: number | null;
@@ -42,6 +46,7 @@ export function normalizeKanjiDetailDto(raw: unknown): KanjiDetailDto {
       character: "",
       components: [],
       examples: [],
+      glossVi: null,
       id: "",
       kunyomi: null,
       level: null,
@@ -57,9 +62,11 @@ export function normalizeKanjiDetailDto(raw: unknown): KanjiDetailDto {
   const comps = Array.isArray(r.components) ? (r.components as KanjiDetailDto["components"]) : undefined;
   const ex = Array.isArray(r.examples) ? (r.examples as KanjiDetailDto["examples"]) : undefined;
   return {
+    audioUrl: strOrNull(pickField(r, "audioUrl", "audio_url")),
     character: String(r.character ?? ""),
     components: comps,
     examples: ex,
+    glossVi: strOrNull(pickField(r, "glossVi", "gloss_vi")),
     id: String(r.id ?? ""),
     kunyomi: strOrNull(pickField(r, "kunyomi", "kunyomi")),
     level: numOrNull(pickField(r, "level", "level")),

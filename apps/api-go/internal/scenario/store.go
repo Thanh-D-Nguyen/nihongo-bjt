@@ -81,6 +81,9 @@ type StepAnswerResult struct {
 	IsOptimal     bool    `json:"isOptimal"`
 	PointsAwarded int     `json:"pointsAwarded"`
 	FeedbackVi    *string `json:"feedbackVi,omitempty"`
+	// OptimalChoiceKey names the best choice of the step, so a learner who
+	// picked a weaker one can see which line to use (report #99).
+	OptimalChoiceKey string `json:"optimalChoiceKey"`
 }
 
 // CompleteRequest is the JSON body for POST /api/scenarios/{scenarioId}/complete.
@@ -234,13 +237,15 @@ func (s *Store) SubmitStepAnswer(ctx context.Context, stepID, choiceKey string) 
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
-	const q = `SELECT ch.choice_key, ch.is_optimal, ch.feedback_vi, ch.points_awarded
+	const q = `SELECT ch.choice_key, ch.is_optimal, ch.feedback_vi, ch.points_awarded,
+		(SELECT best.choice_key FROM content.scenario_choice best WHERE best.step_id = st.id
+		 ORDER BY best.is_optimal DESC, best.points_awarded DESC, best.choice_key LIMIT 1)
 	FROM content.scenario_choice ch JOIN content.scenario_step st ON st.id = ch.step_id
 	JOIN content.business_scenario bs ON bs.id = st.scenario_id
 	WHERE (ch.choice_key = $1 OR ch.id::text = $1) AND st.id = $2 AND bs.active = true`
 
 	var result StepAnswerResult
-	if err := s.db.QueryRow(ctx, q, choiceKey, stepID).Scan(&result.ChoiceKey, &result.IsOptimal, &result.FeedbackVi, &result.PointsAwarded); err != nil {
+	if err := s.db.QueryRow(ctx, q, choiceKey, stepID).Scan(&result.ChoiceKey, &result.IsOptimal, &result.FeedbackVi, &result.PointsAwarded, &result.OptimalChoiceKey); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrNotFound
 		}

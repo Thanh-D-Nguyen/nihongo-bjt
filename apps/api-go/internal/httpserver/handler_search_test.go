@@ -336,7 +336,7 @@ func TestSearchCanonicalPage(t *testing.T) {
 	} {
 		seen := make(seenLexemes)
 		page, err := client.SearchFiltered(context.Background(), "会議", "lexeme", tc.limit, tc.offset, func(results *[]search.SearchResult) error {
-			seen.filter(results, levels)
+			seen.filter(results, levels, nil)
 			return nil
 		})
 		if err != nil || len(page.Results) != tc.count || page.Results[0].ID != fmt.Sprint(tc.first) {

@@ -49,9 +49,13 @@ export interface HomepageLabels {
     scenariosSub: string;
     dailyPhraseLabel: string;
     dailyPhraseMeaning: string;
+    /** When each daily greeting is used, keyed by the Japanese greeting (report #51). */
+    dailyPhraseMeanings?: Record<string, string>;
     snapshotLabel: string;
     readinessLabel: string;
     readinessUnavailable: string;
+    /** Shown when nothing was answered in the 7-day window (report #50). */
+    readinessNoRecent?: string;
     analyticsUnavailable: string;
     estimatedBadge: string;
     streakLabel: string;
@@ -148,6 +152,7 @@ export interface HomepageLabels {
   recommendStart: string;
   sectionViewAll: string;
   sectionLoadingHint: string;
+  pageHeading?: string;
   newsFlashcardCreated: string;
   newsFlashcardExists: string;
   newsFlashcardError: string;
@@ -166,6 +171,7 @@ export interface HomepageLabels {
     kanji: string;
     grammar: string;
     error: string;
+    lessonCount: string;
   };
   tabs: {
     today: string;
@@ -196,6 +202,12 @@ export interface NhkArticle {
 
 export interface LearnerAnalytics {
   insight: string;
+  /** Totals for the requested window (the homepage asks for 7 days). */
+  rangeTotals?: {
+    bjtAccuracyPct: number;
+    completedBjtSessions: number;
+    reviewCount: number;
+  };
   totals: {
     bjtAccuracyPct: number;
     completedBjtSessions: number;

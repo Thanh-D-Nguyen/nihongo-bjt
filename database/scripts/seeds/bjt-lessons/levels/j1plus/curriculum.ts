@@ -8,8 +8,12 @@ export const J1PLUS_BLUEPRINT: LevelBlueprint = {
   register:
     "executive Japanese: hàm ý, governance, xung đột lợi ích, bất định và trách nhiệm thể chế",
   speakerRoleJa: "事業本部長",
+  speakerRoleVi: "Giám đốc khối kinh doanh",
   counterpartRoleJa: "経営会議議長",
+  counterpartRoleVi: "Chủ tịch hội đồng điều hành",
   acknowledgementJa: "承知いたしました。利害関係者への影響と中長期的な含意を整理して付議します。",
+  acknowledgementVi:
+    "Tôi đã rõ. Tôi sẽ tổng hợp tác động đến các bên liên quan và hàm ý trung, dài hạn để trình hội đồng.",
   closingJa: "格別のご理解とご支援を賜りますよう、謹んでお願い申し上げます。",
   weeks: [
     defineWeek({

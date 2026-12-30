@@ -121,7 +121,7 @@ describe("NHK regression", () => {
     expect(levelsTab!.getAttribute("aria-current")).toBeNull();
     expect(scenariosTab!.getAttribute("aria-current")).toBeNull();
     expect(levelsTab!.textContent?.trim()).toBe("Lộ trình BJT");
-    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống công sở");
+    expect(scenariosTab!.textContent?.trim()).toBe("Tình huống giao tiếp");
     expect(readingTab!.textContent?.trim()).toBe("Đọc NHK");
 
     await act(async () => root.unmount());
@@ -159,7 +159,7 @@ describe("NHK regression", () => {
     expect(fallbackBox.textContent, "NHK Easy badge must not overlap the fallback NHK NEWS EASY banner").not.toContain(en.homepage.newsEasy);
 
     expect(cardWithImg!.textContent, "card body must still show NHK Easy badge").toContain(en.homepage.newsEasy);
-    expect(cardWithImg!.textContent, "card body must still show article difficulty").toContain("N4");
+    expect(cardWithImg!.textContent, "easy news has no real level estimate, so the card must not claim N4 (report #13)").not.toContain("N4");
 
     await act(async () => root.unmount());
   });

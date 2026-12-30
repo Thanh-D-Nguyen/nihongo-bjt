@@ -113,7 +113,7 @@ export function IamRoleAuditClient({
   labels: Labels;
   locale: string;
 }) {
-  const t = (k: string) => labels[k] ?? k;
+  const t = useCallback((k: string) => labels[k] ?? k, [labels]);
 
   const [data, setData] = useState<AuditResponse | null>(null);
   const [loading, setLoading] = useState(false);
@@ -200,7 +200,7 @@ export function IamRoleAuditClient({
     } finally {
       setLoading(false);
     }
-  }, [buildQuery]);
+  }, [buildQuery, t]);
 
   useEffect(() => {
     void loadData();

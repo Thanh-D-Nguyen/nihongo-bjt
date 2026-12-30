@@ -1,0 +1,209 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-487",
+  "title": "Trang Ngữ pháp chỉ hiện 50 mẫu đầu",
+  "start_head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+  "preexisting_changes": {
+    "apps/api-go/internal/httpserver/grammar_list_paging_test.go": "524b5b330c6042b4340310f94e7dd413a0f66b37"
+  },
+  "spec": {
+    "problem": "API danh sách ngữ pháp bỏ qua limit và offset nên trang Ngữ pháp chỉ hiện 50 mẫu đầu trong 2149 mẫu và không có nút tải thêm.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test TestGrammarListHonoursLimitAndOffset: trang 1 có 2 mẫu đầu, trang 2 có mẫu thứ 3, limit 0, 101, x và offset -1 trả 400."
+      }
+    ],
+    "expected_behavior": "API trả đúng số mẫu theo limit (1 đến 100) và bắt đầu từ offset; giá trị sai trả 400 như API từ vựng.",
+    "observed_behavior": "Trên kiokoto.com, /api/content/grammar?limit=30&offset=30 trả về đúng 50 mẫu như offset=0.",
+    "rollback_plan": "Revert commit; API quay về luôn trả 50 mẫu đầu."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestGrammarListHonoursLimitAndOffset",
+      "expect": "first page"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T10:46:18.395Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T10:46:18.612Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T10:46:18.819Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T10:47:11.903Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T10:47:45.349Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T10:56:12.661Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T10:56:17.814Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T10:47:00.079Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarListHonoursLimitAndOffset)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarListHonoursLimitAndOffset grammar_list_paging_test.go:25: failed to connect to `user=postgres database=nihongo_bjt`: 127.0.0.1:15432 (127.0.0.1): dial error: dial tcp 127.0.0.1:15432: connect: connection refused --- FAIL: TestGrammarListHonoursLimitAndOffset (0.00s)",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"connection refused\")"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset": "first page"
+      },
+      "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T10:47:11.803Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarListHonoursLimitAndOffset)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarListHonoursLimitAndOffset grammar_list_paging_test.go:55: first page = [3d1fb7c6-8761-437e-b232-ef6e300c8b36 94aa98e0-59c8-4882-9585-abbed4e3084c 50e9d385-6e37-4caa-8f2c-81d578e86ed6], want the first 2 of [3d1fb7c6-8761-437e-b232-ef6e300c8b36 94aa98e0-59c8-4882-9585-abbed4e3084c 5…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset": "first page"
+      },
+      "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T10:47:45.156Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarListHonoursLimitAndOffset)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "600c61562061f7cd93890321b2857afed19dd311b57038f5ad2bf3d8ae0b2701"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T10:50:39.260Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2791,
+        "executed": 2791,
+        "passed": 2790,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "600c61562061f7cd93890321b2857afed19dd311b57038f5ad2bf3d8ae0b2701"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T10:56:12.481Z",
+      "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2791,
+        "executed": 2791,
+        "passed": 2791,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2791 passed, 0 allowed skip(s)",
+      "fingerprint": "600c61562061f7cd93890321b2857afed19dd311b57038f5ad2bf3d8ae0b2701"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T10:56:17.808Z",
+    "head": "1a70313da665091eaf0babe99a689cb4c79f5872",
+    "fingerprint": "600c61562061f7cd93890321b2857afed19dd311b57038f5ad2bf3d8ae0b2701",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go": "9a84173012c42e3565c027534cde102a730393a1"
+    }
+  }
+}

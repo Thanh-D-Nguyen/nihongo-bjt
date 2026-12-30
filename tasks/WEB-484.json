@@ -1,0 +1,181 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-484",
+  "title": "Gamification seed files daily-explorer under learning",
+  "start_head": "8395622226259c7d1e05d523c195223338e6e369",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #132: the gamification seed files the daily-explorer achievement (daily sessions completed) under social, and its upsert rewrites category, so re-running the seed would undo the WEB-483 data fix.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "TestGamificationSeedFilesDailyExplorerUnderLearning reads the seed and finds daily-explorer with category learning."
+      }
+    ],
+    "expected_behavior": "The seed files daily-explorer under learning, matching the production data fix.",
+    "observed_behavior": "seed-gamification.ts has category social for daily-explorer.",
+    "rollback_plan": "Revert the commit; the seed only changes when someone runs it."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/gamification",
+      "test": "TestGamificationSeedFilesDailyExplorerUnderLearning",
+      "expect": "daily-explorer seed category = \"social\", want learning"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T15:46:29.032Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T15:46:29.239Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T15:46:29.488Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T15:46:31.476Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T15:46:35.962Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-16T15:51:41.081Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T15:52:56.984Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T15:52:57.591Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T15:46:31.229Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGamificationSeedFilesDailyExplorerUnderLearning)$ ./internal/gamification"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/gamification:TestGamificationSeedFilesDailyExplorerUnderLearning",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGamificationSeedFilesDailyExplorerUnderLearning seed_category_test.go:23: daily-explorer seed category = \"social\", want learning --- FAIL: TestGamificationSeedFilesDailyExplorerUnderLearning (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/gamification:TestGamificationSeedFilesDailyExplorerUnderLearning": "daily-explorer seed category = \"social\", want learning"
+      },
+      "fingerprint": "e1533ca1674cd71f0ecd14acdf94bb9317ea6cbdd334867a71001290f845c279"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T15:46:35.639Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGamificationSeedFilesDailyExplorerUnderLearning)$ ./internal/gamification"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/gamification:TestGamificationSeedFilesDailyExplorerUnderLearning",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "56486358ed6cb13dad5be5a224ca517d20f8a00d318641edb5182f54680e1839"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T15:51:40.776Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2790,
+        "executed": 2790,
+        "passed": 2790,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2790 passed, 0 allowed skip(s)",
+      "fingerprint": "56486358ed6cb13dad5be5a224ca517d20f8a00d318641edb5182f54680e1839"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T15:52:56.694Z",
+      "head": "8395622226259c7d1e05d523c195223338e6e369",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:aad2dcfd74eca627c",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "f5fe9320401a50f189133a028082d97497946e32cdc9c993793b71e51be55673",
+      "attested": true,
+      "fingerprint": "56486358ed6cb13dad5be5a224ca517d20f8a00d318641edb5182f54680e1839"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T15:52:57.582Z",
+    "head": "8395622226259c7d1e05d523c195223338e6e369",
+    "fingerprint": "56486358ed6cb13dad5be5a224ca517d20f8a00d318641edb5182f54680e1839",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/gamification/seed_category_test.go": "1a1e9e60b393f5dbc083719cfe084bbed36f0e7e",
+      "database/scripts/seeds/core/seed-gamification.ts": "ee2d7e97b63e332a47d59e5251ca852e20201d79"
+    }
+  }
+}

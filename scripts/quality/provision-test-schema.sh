@@ -3,9 +3,11 @@
 # Prisma migrations (packages/database) + Go-side SQL (apps/api-go/internal/postgres/migrations).
 # Used by CI and scripts/quality/with-test-db.sh. Never point this at a shared database.
 # Usage: scripts/quality/provision-test-schema.sh <postgres-url>
+#        scripts/quality/provision-test-schema.sh   (URL from TEST_DATABASE_URL: keeps credentials out of argv)
 set -euo pipefail
 
-url="${1:?usage: provision-test-schema.sh <postgres-url>}"
+url="${1:-${TEST_DATABASE_URL:-}}"
+[ -n "$url" ] || { echo "usage: provision-test-schema.sh <postgres-url> (or set TEST_DATABASE_URL)" >&2; exit 2; }
 REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$REPO_ROOT"
 

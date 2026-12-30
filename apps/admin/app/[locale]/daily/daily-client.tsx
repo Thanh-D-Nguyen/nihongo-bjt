@@ -12,7 +12,7 @@ import {
   AdminSection,
   AdminStatusBadge
 } from "@nihongo-bjt/ui";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { adminApiFetch } from "@/lib/admin-api";
 
@@ -66,7 +66,7 @@ export function DailyAdminClient({
   const [nhkStatus, setNhkStatus] = useState<string | null>(null);
   const [widgets, setWidgets] = useState<DailyWidgetConfig[]>([]);
 
-  async function loadWidgets() {
+  const loadWidgets = useCallback(async () => {
     setLoading(true);
     try {
       const response = await adminApiFetch(`/api/admin/daily/widgets?locale=${locale}`);
@@ -80,9 +80,9 @@ export function DailyAdminClient({
     } finally {
       setLoading(false);
     }
-  }
+  }, [locale]);
 
-  async function loadNhkConfig() {
+  const loadNhkConfig = useCallback(async () => {
     try {
       const response = await adminApiFetch(`/api/admin/nhk-news/config?locale=${locale}`);
       if (!response.ok) throw new Error("NHK config request failed");
@@ -90,12 +90,12 @@ export function DailyAdminClient({
     } catch {
       setError(true);
     }
-  }
+  }, [locale]);
 
   useEffect(() => {
     void loadWidgets();
     void loadNhkConfig();
-  }, []);
+  }, [loadWidgets, loadNhkConfig]);
 
   async function toggleWidget(widget: DailyWidgetConfig) {
     const response = await adminApiFetch(`/api/admin/daily/widgets/${widget.id}`, {

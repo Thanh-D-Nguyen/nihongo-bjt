@@ -1,0 +1,355 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-831",
+  "title": "Connect approved listening clips to free BJT practice questions",
+  "start_head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "a32e7e2b46cf4fcfee8abf8491db738fe6239989"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "An authenticated learner gets the currently assigned practice listening clip only if both MP4 and Japanese VTT pass the public editorial asset gate."
+      },
+      {
+        "id": "AC2",
+        "text": "Official, mock, writing, legacy, malformed and withdrawn media never expose a clip or caption URL; existing answers and scoring are unchanged."
+      },
+      {
+        "id": "AC3",
+        "text": "The learner player never autoplays, offers Japanese captions without defaulting them on, avoids duplicate audio, shows credit, and recovers with a localized fallback."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "No schema or user data changes. Revert the optional read contract and frontend branch together; older clients ignore the new field. Rollback or removal of a clip must clear the editorial binding and revoke the assets; existing answer history is independent."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "AUTH_SECURITY",
+      "DATABASE",
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestBJT831PracticeQuestionVideoStimulus",
+      "expect": "approved listening clip and captions must be returned together"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+      "test": "BJT-831 practice video > renders safe captioned media only in listening practice",
+      "expect": "BJT831 video stimulus must render for eligible listening practice"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T04:42:06.506Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T04:42:07.333Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T04:42:08.124Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T04:42:24.367Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T04:42:57.656Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T04:44:08.361Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T04:44:54.135Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T04:45:20.270Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T04:52:58.918Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T04:53:04.942Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T04:53:06.118Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T04:42:24.303Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT831PracticeQuestionVideoStimulus)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT831PracticeQuestionVideoStimulus handler_quiz_video_stimulus_test.go:81: approved listening clip and captions must be returned together: {\"question\":{\"audioScript\":null,\"audioUrl\":null,\"id\":\"4f243b70-93b8-479e-b5a8-0ea55c55a028\",\"imageAlt\":null,\"imageUrl\":null,\"options\":[{\"optionKey\":…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus": "approved listening clip and captions must be returned together"
+      },
+      "fingerprint": "8192fafa9967c8feb7eb002881ef2036b707325de839330153b6ed75ebd65102"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T04:42:57.564Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT831PracticeQuestionVideoStimulus)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d960fe7237ec0c30ecb1185ab291111ac3d2b66aff0e1bdf5ef74241074ff8e2"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T04:44:08.279Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT831PracticeQuestionVideoStimulus)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT831PracticeQuestionVideoStimulus handler_quiz_video_stimulus_test.go:81: approved listening clip and captions must be returned together: {\"question\":{\"audioScript\":null,\"audioUrl\":null,\"id\":\"3a9ed086-76c5-4ad8-b61c-3c1318f2b5ab\",\"imageAlt\":null,\"imageUrl\":null,\"options\":[{\"optionKey\":…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-831 practice video renders safe captioned media only in listening practice",
+          "outcome": "NOT_FOUND",
+          "excerpt": "no test named \"BJT-831 practice video renders safe captioned media only in listening practice\" in apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+          "valid": false,
+          "reason": "test not found/collected"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus": "approved listening clip and captions must be returned together",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-831 practice video renders safe captioned media only in listening practice": "BJT831 video stimulus must render for eligible listening practice"
+      },
+      "fingerprint": "620bf6a6bc1d055362783ff96418dc57804047735e331539f115a63d7b1b7f52"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T04:44:54.066Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT831PracticeQuestionVideoStimulus)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT831PracticeQuestionVideoStimulus handler_quiz_video_stimulus_test.go:81: approved listening clip and captions must be returned together: {\"question\":{\"audioScript\":null,\"audioUrl\":null,\"id\":\"541fc424-4fed-41c0-8c59-fd813ab7d5eb\",\"imageAlt\":null,\"imageUrl\":null,\"options\":[{\"optionKey\":…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-831 practice video > renders safe captioned media only in listening practice",
+          "outcome": "FAIL",
+          "excerpt": "BJT831 video stimulus must render for eligible listening practice: expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus": "approved listening clip and captions must be returned together",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-831 practice video > renders safe captioned media only in listening practice": "BJT831 video stimulus must render for eligible listening practice"
+      },
+      "fingerprint": "620bf6a6bc1d055362783ff96418dc57804047735e331539f115a63d7b1b7f52"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T04:45:20.094Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT831PracticeQuestionVideoStimulus)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT831PracticeQuestionVideoStimulus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-831 practice video > renders safe captioned media only in listening practice",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T04:45:52.498Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "node /workspace/shared/kiokoto-test-runtime/bjt830/BJT-831-web-browser-smoke.cjs /workspace/scratch/e33cf3ff4b31/bjt831-web-review/browser-entry.js",
+      "exit_code": 0,
+      "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T04:51:23.974Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2805,
+        "executed": 2805,
+        "passed": 2805,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2805 passed, 0 allowed skip(s)",
+      "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-18T04:52:58.752Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 964,
+        "executed": 964,
+        "passed": 964,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-18T04:53:04.761Z",
+      "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent BJT integration reviewer",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "c003711e89263fa69821ad5131b7dc0aca871862e468255118b169ed84a4300b",
+      "attested": true,
+      "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T04:53:06.115Z",
+    "head": "5b17e80f9b4e0869c83dbe5e243f463e23036f2f",
+    "fingerprint": "1381ff6e9136d0fecd9b22813a7875672352394438cd51a1f3fd874ac4d70e19",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "browser_e2e": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_quiz_session.go": "1cd509ff643b540d251d6341276560b9ecd01388",
+      "apps/api-go/internal/httpserver/handler_quiz_video_stimulus_test.go": "326b6a5f1187eebd89a1cd42151dc017670a4e89",
+      "apps/api-go/internal/httpserver/quiz_video_stimulus.go": "8b2a8734d7630837fcd0265e92ec8929d2c24ba9",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx": "dbeca548abc44282a4064543e92884bdf30aabc0",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "adb6b6d3e51bb51d2dabc1e64193c2b9b5933f1b",
+      "apps/web/messages/en.json": "e89277693214bfc96bdf189e0b9f8b2ef6a25429",
+      "apps/web/messages/ja.json": "81ee2c81a1cc7b0f164017433aa0e8e04b657869",
+      "apps/web/messages/vi.json": "7ffb620ad6f5e411b84525d3b3ef979d58995011",
+      "docs/mobile/EXAM_PRACTICE_API_CONTRACT.md": "95241a2703c0cbdb10e36b1f87145f9e284c4901"
+    }
+  }
+}

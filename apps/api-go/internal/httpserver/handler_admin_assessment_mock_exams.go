@@ -751,12 +751,16 @@ func adminAssessmentMockExamsDuplicateHandler(db *pgxpool.Pool, logger *slog.Log
 			questionRows.Close()
 			for _, questionID := range questionIDs {
 				var copiedQuestionID string
+				var audio, image *string
 				err := tx.QueryRow(ctx, `INSERT INTO assessment.bjt_question (section_id,prompt,scenario,audio_script,audio_url,image_url,image_alt,image_prompt,explanation_vi,skill_tag,difficulty,source_type,source_id,remediation_card_id,quality_flags,status,tags,created_at,updated_at)
 					SELECT $1,prompt,scenario,audio_script,audio_url,image_url,image_alt,image_prompt,explanation_vi,skill_tag,difficulty,source_type,source_id,remediation_card_id,quality_flags,status,tags,NOW(),NOW()
-					FROM assessment.bjt_question WHERE id=$2 RETURNING id::text`, copiedSectionID, questionID).Scan(&copiedQuestionID)
+					FROM assessment.bjt_question WHERE id=$2 RETURNING id::text,audio_url,image_url`, copiedSectionID, questionID).Scan(&copiedQuestionID, &audio, &image)
 				if err != nil {
 					logger.Error("copy mock exam question", "error", err)
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
+					return
+				}
+				if !allowQuestionLinks(w, r, logger, tx, copiedQuestionID, audio, image) {
 					return
 				}
 				if _, err := tx.Exec(ctx, `INSERT INTO assessment.bjt_question_option (question_id,option_key,text,is_correct,created_at)

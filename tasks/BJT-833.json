@@ -1,0 +1,240 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-833",
+  "title": "Make listening failures recoverable in BJT practice",
+  "start_head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "a27dbf75eb2fd0ce65d1cc4e40c253b938e9060b"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Free practice transcripts are collapsed on question load and reveal via explicitly labeled text practice; the overall result stays mixed practice accuracy, not a listening-only assessment."
+      },
+      {
+        "id": "AC2",
+        "text": "A broken or rejected practice audio request offers a retry and optional Japanese text without autoplay or duplicate audio; legacy unbound questions stay usable."
+      },
+      {
+        "id": "AC3",
+        "text": "Video/caption failures use the same fallback and remain answerable, including the J5 menu 15:00 cue; official transcript and media gate and score calculation are unchanged."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+      "test": "BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play",
+      "expect": "BJT833 practice transcript is collapsed on first load"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T05:44:46.814Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T05:44:47.492Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T05:44:48.096Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T05:44:52.172Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T05:45:46.053Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T05:48:32.943Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T05:48:43.779Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T05:44:52.121Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play",
+          "outcome": "FAIL",
+          "excerpt": "BJT833 practice transcript is collapsed on first load: expected 'Câu 1ReadingA/B/C/D to select · F to …' not to contain '午後三時'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play": "BJT833 practice transcript is collapsed on first load"
+      },
+      "fingerprint": "95fb116f24799db48cd79545f0e5df021c37a595ba83647c9ec42d6c508ac35b"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T05:45:45.916Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a77a2e8bfb6ee1937d924c47bddaa309b463cdf814a3b04d977098b7e1c19d2b"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T05:46:10.334Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "2486e92a01aa0050da9e4ceec652a78a142b5902d06dced642dc44e7a94b8430"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T05:47:01.609Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-833 practice audio recovery > keeps the menu text hidden until explicitly requested and recovers from a rejected play",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b5af6a3cf0225d3918b52deae3c3e0fd1ef6fc60cccd12ba5b749409e32740d7"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T05:48:32.809Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 965,
+        "executed": 965,
+        "passed": 965,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "b5af6a3cf0225d3918b52deae3c3e0fd1ef6fc60cccd12ba5b749409e32740d7"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T05:48:41.536Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/shared/kiokoto-test-runtime/bjt830/BJT-833-browser-run.sh",
+      "exit_code": 0,
+      "fingerprint": "b5af6a3cf0225d3918b52deae3c3e0fd1ef6fc60cccd12ba5b749409e32740d7"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T05:48:42.469Z",
+      "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent BJT practice audio reviewer",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "b5af6a3cf0225d3918b52deae3c3e0fd1ef6fc60cccd12ba5b749409e32740d7"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T05:48:43.775Z",
+    "head": "c8e548db9cb5f4731c50fcb60141874089bfd91e",
+    "fingerprint": "b5af6a3cf0225d3918b52deae3c3e0fd1ef6fc60cccd12ba5b749409e32740d7",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/bjt-audio-player.tsx": "b5aa313e36147208b53bf55f2df83a9fafb8bf75",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx": "dda9ec81e6e2af8e0b9ebb32aeb2290d24a0803c",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "b495ff179bb38531f8b30c29fe83bdbe9db66826",
+      "apps/web/messages/en.json": "6bf1ebb64b8b7ee2db20e6696197623b24ba80c0",
+      "apps/web/messages/ja.json": "da167f1e4da19e5ade74ddc55b9fc46566880c48",
+      "apps/web/messages/vi.json": "2c0c85588e3e76eb1a1046f21ffe5afd7b75c54a",
+      "docs/plans/BJT-J5-MEDIA-PREFLIGHT.md": "6abfd3821ff9cb75c27276d8d9e7963bde67d3cb"
+    }
+  }
+}

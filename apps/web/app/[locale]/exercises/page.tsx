@@ -23,7 +23,7 @@ export default async function ExercisesPage({
   const t = messages[locale] ?? messages.vi;
 
   return (
-    <RequireAuth locale={locale}>
+    <RequireAuth locale={locale} title={t.exercises.title}>
       <Suspense
         fallback={
           <div

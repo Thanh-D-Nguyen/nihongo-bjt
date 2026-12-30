@@ -1,5 +1,6 @@
 "use client";
 
+import { BattleDocument } from "./battle-document";
 import type { GameTypeRoundProps } from "./shared-props";
 
 /**
@@ -68,6 +69,8 @@ export function SpeedDuelRound({
         )}
       </div>
 
+      <BattleDocument question={round.question} />
+
       {/* Question — full width, clear reading */}
       <div className={`rounded-2xl border px-4 py-4 transition-all ${
         isCritical
@@ -77,7 +80,7 @@ export function SpeedDuelRound({
             : "border-ink/10 bg-surface"
       }`}>
         <p className="text-base font-semibold leading-7 text-ink sm:text-lg" lang="ja">
-          {round.question.prompt}
+          {answerResult?.roundIndex === round.roundIndex && answerResult.prompt ? answerResult.prompt : round.question.prompt}
         </p>
       </div>
 

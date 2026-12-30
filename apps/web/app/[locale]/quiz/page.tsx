@@ -22,7 +22,7 @@ export default async function QuizPage({
   const t = messages[locale] ?? messages.vi;
 
   return (
-    <RequireAuth locale={locale}>
+    <RequireAuth locale={locale} title={t.quiz.title}>
       <QuizClient labels={t.quiz} locale={locale} practiceModeLabels={t.practiceModes} />
     </RequireAuth>
   );

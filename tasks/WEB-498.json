@@ -1,0 +1,274 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-498",
+  "title": "Kanji: Vietnamese meanings beside the Hán Việt reading",
+  "start_head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #59: a kanji entry shows only its Hán Việt reading (殿: 'ĐIỆN, ĐIẾN'), so a learner cannot see what the kanji means. content.kanji.meaning_vi holds Hán Việt; there is no field for a modern Vietnamese meaning. Kanji flashcards built from the dictionary show only Hán Việt on the back and only the on reading.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "content.kanji gains a nullable gloss_vi column; the 2,211 kanji with a JLPT level get a short Vietnamese meaning that passes the publication text filter; a gloss an editor already set is kept and kanji outside the list stay NULL."
+      },
+      {
+        "id": "AC2",
+        "text": "Kanji flashcards that still hold the generated text get 'Hán Việt; meaning' (on the back of a forward card, on the front of a reversed card) and 'on / kun' as the reading when both exist; each field is changed only while it still holds the generated text; taken-down cards, cards whose new text would fail the publication rules, and cards in a public or shared deck that would exceed the publication total text limit are left unchanged, so the deferred publication checks cannot fail the deploy."
+      },
+      {
+        "id": "AC3",
+        "text": "reporting.v_content_search_documents describes a kanji as 'Hán Việt; meaning'; a second run changes nothing. API and screens that show the meaning are WEB-500 in the same pull request."
+      }
+    ],
+    "expected_behavior": "殿 shows 'ĐIỆN, ĐIẾN' with 'cung điện; ngài (hậu tố kính ngữ -dono)'.",
+    "observed_behavior": "kiokoto.com shows only 'ĐIỆN, ĐIẾN' for 殿 in kanji detail, search and kanji flashcards.",
+    "rollback_plan": "In this order: (1) kanji cards whose text matches the new form get back_text / front_text = k.meaning_vi and reading = coalesce(nullif(onyomi,''), kunyomi); (2) restore the view's kanji description to k.meaning_vi; (3) UPDATE content.kanji SET gloss_vi = NULL; drop the column last, after reverting WEB-500. Cards must be reverted before gloss_vi is cleared, or their new text can no longer be matched. Rollout: run the search-reindex workflow after deploy; mobile offline caches keep the old card text until the deck next syncs a change."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data and additive-column migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by a provisioned-schema Go test that seeds edited and generated rows, applies the migration twice and checks cards and the search view.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T08:41:52.611Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T08:42:19.167Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-19T08:42:19.939Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T08:49:29.640Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-19T09:02:59.068Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T09:10:05.433Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-19T09:35:56.406Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T09:38:10.185Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-19T09:40:03.374Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T09:40:04.313Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T08:47:24.166Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2813,
+        "executed": 2813,
+        "passed": 2813,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2813 passed, 0 allowed skip(s)",
+      "fingerprint": "332faf454f2bec8b3f6a78aff95b0b1ea7b793b42057dba3cdb5b46571b1abb7"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T08:49:28.975Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 974,
+        "executed": 974,
+        "passed": 974,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "332faf454f2bec8b3f6a78aff95b0b1ea7b793b42057dba3cdb5b46571b1abb7"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T09:07:51.737Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2813,
+        "executed": 2813,
+        "passed": 2813,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2813 passed, 0 allowed skip(s)",
+      "fingerprint": "e54eead053be82b1c13dbf0495f35f30cb41ba8b3702b9a2402c550ed7a453f8"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T09:10:04.671Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 974,
+        "executed": 974,
+        "passed": 974,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e54eead053be82b1c13dbf0495f35f30cb41ba8b3702b9a2402c550ed7a453f8"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-19T09:35:55.650Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2813,
+        "executed": 2813,
+        "passed": 2813,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2813 passed, 0 allowed skip(s)",
+      "fingerprint": "7e7d41c7be5695bd20875f199ba4ef34c1b16d1795e32f835dfdbafadfdae9ae"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-19T09:38:09.414Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 974,
+        "executed": 974,
+        "passed": 974,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "7e7d41c7be5695bd20875f199ba4ef34c1b16d1795e32f835dfdbafadfdae9ae"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-19T09:40:02.712Z",
+      "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a2665e317138cf515",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "ac9de60d71fb587bb61e16bde3cba32baee850569382ef95227704c244e63731",
+      "attested": true,
+      "fingerprint": "7e7d41c7be5695bd20875f199ba4ef34c1b16d1795e32f835dfdbafadfdae9ae"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T09:40:04.306Z",
+    "head": "28e9acedbe6c4803bd2adbc306190779b9ec9790",
+    "fingerprint": "7e7d41c7be5695bd20875f199ba4ef34c1b16d1795e32f835dfdbafadfdae9ae",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/kanji_gloss_migration_test.go": "cfc90f464b9333488a6d2822fe9c190323bb6f94",
+      "packages/database/prisma/migrations/20261219140000_kanji_gloss_vi/migration.sql": "426145f4017b6c958245fdfc35e687f2a8a9d03a",
+      "packages/database/prisma/schema.prisma": "51359bc447c78c7b2132530e0fc7f92938ab23a0"
+    }
+  }
+}

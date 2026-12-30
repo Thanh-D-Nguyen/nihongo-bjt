@@ -70,11 +70,11 @@ describe("LearnerAnalyticsClient API contract", () => {
     const todayRow = Array.from(container.querySelectorAll<HTMLTableRowElement>("details tbody tr"))
       .find((row) => row.cells[0].textContent === today);
     expect(todayRow && Array.from(todayRow.cells).map((cell) => cell.textContent)).toEqual([
-      today, "37", "12", "2"
+      today, "37", "12", "2", "0", "0"
     ]);
     expect(container.querySelectorAll("details tbody tr")).toHaveLength(7);
     expect(container.querySelectorAll('[role="img"][aria-label*="20"]').length).toBeGreaterThanOrEqual(7);
-    expect(container.querySelector('[aria-label*="Phút học"]')).toBeTruthy();
+    expect(container.querySelector(`[aria-label*="${viMessages.analytics.activityCountShort}"]`)).toBeTruthy();
     expect(container.textContent).not.toContain(viMessages.analytics.emptyDescription);
     expect(container.textContent).not.toContain(viMessages.analytics.activityEmpty);
     expect(container.textContent).not.toContain(viMessages.analytics.weakSkillsEmpty);

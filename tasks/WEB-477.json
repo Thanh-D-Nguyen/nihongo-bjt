@@ -1,0 +1,248 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-477",
+  "title": "fix(pricing): plan order, VN prices, badge and ad labelling",
+  "start_head": "5878d563d05553966b0733d47c561ade7b7ebf2e",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang Gói dịch vụ xếp gói lộn xộn, giá viết kiểu nước ngoài, nhãn nổi bật không tên, không nói gói sau thêm gì so với gói trước, liệt kê 'ít quảng cáo' cạnh 'không quảng cáo' (#15); quảng cáo không ghi rõ là quảng cáo bên ngoài (#16, #146).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test pricing-client.report-fixes và ad-slot đều xanh."
+      }
+    ],
+    "expected_behavior": "Gói xếp từ rẻ tới đắt, giá kiểu Việt Nam, badge 'Phổ biến nhất', mỗi gói ghi 'Mọi thứ trong gói trước, cộng thêm', quảng cáo có nhãn 'Quảng cáo' trước và vùng riêng.",
+    "observed_behavior": "Thứ tự Tiêu chuẩn, Miễn phí, Plus; badge chỉ có ★; quảng cáo không có nhãn đầu.",
+    "rollback_plan": "Revert commit WEB-477."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/_components/ads/ad-slot.test.tsx",
+      "test": "AdSlot decision safety > #16 #146 marks the ad as an outside ad, label first, in its own region",
+      "expect": "Quảng cáo"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx",
+      "test": "Pricing report fixes (#15) > lists plans from cheapest up and writes prices the Vietnamese way",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx",
+      "test": "Pricing report fixes (#15) > names the highlighted plan's badge",
+      "expect": "Phổ biến nhất"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx",
+      "test": "Pricing report fixes (#15) > lists what each plan adds to the one before",
+      "expect": "Mọi thứ trong gói Miễn phí"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx",
+      "test": "Pricing report fixes (#15) > doesn't list fewer ads next to no ads",
+      "expect": "Xóa hoàn toàn quảng cáo"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:39:11.376Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:39:11.557Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:39:11.751Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:39:16.428Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:39:22.038Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:41:51.358Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:42:01.384Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:39:16.098Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/ads/ad-slot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/ads/ad-slot.test.tsx::AdSlot decision safety > #16 #146 marks the ad as an outside ad, label first, in its own region",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'Quảng cáo' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists plans from cheapest up and writes prices the Vietnamese way",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Tiêu chuẩn', 'Miễn phí', 'Plus' ] to deeply equal [ 'Miễn phí', 'Plus', 'Tiêu chuẩn' ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > names the highlighted plan's badge",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Miễn phí0đ/thángTính năng:Tính năng h…' to contain 'Phổ biến nhất'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists what each plan adds to the one before",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Miễn phí0đ/thángTính năng:Tính năng h…' to contain 'Mọi thứ trong gói Miễn phí, cộng thêm:'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > doesn't list fewer ads next to no ads",
+          "outcome": "FAIL",
+          "excerpt": "expected '★Plus79,000đ/thángTính năng:Tính năng…' to contain 'Xóa hoàn toàn quảng cáo'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/_components/ads/ad-slot.test.tsx::AdSlot decision safety > #16 #146 marks the ad as an outside ad, label first, in its own region": "Quảng cáo",
+        "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists plans from cheapest up and writes prices the Vietnamese way": "to deeply equal",
+        "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > names the highlighted plan's badge": "Phổ biến nhất",
+        "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists what each plan adds to the one before": "Mọi thứ trong gói Miễn phí",
+        "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > doesn't list fewer ads next to no ads": "Xóa hoàn toàn quảng cáo"
+      },
+      "fingerprint": "13cb8383e7a8351555900ce743e31e2a9ed581e20575204156efe771b494a38d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:39:21.107Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/_components/ads/ad-slot.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/_components/ads/ad-slot.test.tsx::AdSlot decision safety > #16 #146 marks the ad as an outside ad, label first, in its own region",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists plans from cheapest up and writes prices the Vietnamese way",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > names the highlighted plan's badge",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > lists what each plan adds to the one before",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx::Pricing report fixes (#15) > doesn't list fewer ads next to no ads",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "384884033e35ce8a4bb8bc95b3b25f53ddea1689db112ed9efe384a676506907"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:41:50.366Z",
+      "head": "5878d563d05553966b0733d47c561ade7b7ebf2e",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 927,
+        "executed": 927,
+        "passed": 927,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 976,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "384884033e35ce8a4bb8bc95b3b25f53ddea1689db112ed9efe384a676506907"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:42:01.376Z",
+    "head": "5878d563d05553966b0733d47c561ade7b7ebf2e",
+    "fingerprint": "384884033e35ce8a4bb8bc95b3b25f53ddea1689db112ed9efe384a676506907",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/_components/ads/ad-slot.test.tsx": "167974f8a19907c2fdcf4518de1e8d224abff492",
+      "apps/web/app/[locale]/_components/ads/ad-slot.tsx": "5fc51b5b2deeaf855c9dfc829ae6a48d14ea6513",
+      "apps/web/app/[locale]/flashcards/_components/flashcards-page-client.tsx": "28044e5427534259ee7a87c6448167be714e4aed",
+      "apps/web/app/[locale]/pricing/_components/pricing-client.report-fixes.test.tsx": "6e4432ec99079e86fde4152eb859aebeff0c1bd4",
+      "apps/web/app/[locale]/pricing/_components/pricing-client.tsx": "610e623be0fcb4ec4cb0aaa0393229baaf3fa485",
+      "apps/web/messages/en.json": "708d1c9f04817a52e79d2cdd4fc8ae9d3413cbfd",
+      "apps/web/messages/ja.json": "695b3902165179ac00abb8b9f46abd5577ceccb0",
+      "apps/web/messages/vi.json": "b03978ba9c4c8bb2ffb58ac5b172b6b5c3f9130f"
+    }
+  }
+}

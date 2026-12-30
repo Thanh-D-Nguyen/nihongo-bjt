@@ -1,0 +1,609 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-469",
+  "title": "Scenario fixes from the test report (#99-#101, #105, #106)",
+  "start_head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "In conversation scenarios a weaker answer still scores but the learner never learns which choice was best, cannot retry the step, the results page has no finished model piece and says 'Chơi lại', there is no way back to the list from inside a scenario, the menu says 'Tình huống công sở' while the page says 'Tình huống giao tiếp', and the long list has no filter or search.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "TestScenarioAnswerNamesTheBestChoice and the scenario report-fix vitest files pass; existing tab label tests updated; Go and frontend suites green."
+      }
+    ],
+    "expected_behavior": "The step answer API returns optimalChoiceKey; the best choice is marked after a weaker answer with a 'Làm lại bước này' button; the results list each step's best choice and a model piece built from them with a 'Làm lại' button; a '← Tất cả tình huống' link; tab renamed to 'Tình huống giao tiếp'; group (Công sở / Đời sống), level filters and accent-insensitive search.",
+    "observed_behavior": "Choosing 田中部長殿 shows '+5 điểm, chưa tối ưu' with no correct choice marked anywhere; results only show the score and 'Chơi lại'; no back link; tab and title differ; no search or filters.",
+    "rollback_plan": "Revert the WEB-469 commit; the API only adds one response field, no data change."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestScenarioAnswerNamesTheBestChoice",
+      "expect": "want the best choice B"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx",
+      "test": "scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step",
+      "expect": "to contain 'Lựa chọn tốt nhất'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx",
+      "test": "scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button",
+      "expect": "invalid for this assertion"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx",
+      "test": "scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one",
+      "expect": "to be '/vi/scenarios'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx",
+      "test": "scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life",
+      "expect": "Tình huống"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx",
+      "test": "scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level",
+      "expect": "not to be null"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx",
+      "test": "StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/_components/levels-client.test.tsx",
+      "test": "LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news",
+      "expect": "Tình huống giao tiếp"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/nhk-news-regression.test.tsx",
+      "test": "NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios",
+      "expect": "Tình huống giao tiếp"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx",
+      "test": "scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news",
+      "expect": "Tình huống giao tiếp"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T12:20:26.092Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T12:20:26.359Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T12:20:26.581Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T12:21:30.833Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T12:22:04.494Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T12:35:47.825Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T12:40:26.149Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T12:40:33.037Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T12:21:06.056Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestScenarioAnswerNamesTheBestChoice)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestScenarioAnswerNamesTheBestChoice 2026/12/16 12:20:50 INFO request method=POST path=/api/scenarios/steps/69a76702-bfeb-4259-a88a-c3c0744a0712/answer status=200 duration=5.529784ms bytes=81 handler_scenario_best_choice_test.go:68: answer A: optimalChoiceKey = \"\", want the best choice B 202…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step",
+          "outcome": "FAIL",
+          "excerpt": "expected 'B.田中部長Kính gửi trưởng phòng Tanaka' to contain 'Lựa chọn tốt nhất'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button",
+          "outcome": "FAIL",
+          "excerpt": "the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be '/vi/scenarios' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level",
+          "outcome": "FAIL",
+          "excerpt": "expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Lộ trình BJT', …(2) ] to deeply equal [ 'Lộ trình BJT', …(2) ]",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"Tình huống\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice": "want the best choice B",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step": "to contain 'Lựa chọn tốt nhất'",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button": "invalid for this assertion",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one": "to be '/vi/scenarios'",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life": "Tình huống",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level": "not to be null",
+        "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales": "Tình huống",
+        "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news": "Tình huống giao tiếp",
+        "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios": "Tình huống giao tiếp",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news": "Tình huống giao tiếp"
+      },
+      "fingerprint": "61c7b817516e3b0b21d615db77c121b04e88d5b15120b8a6095248520fe59108"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T12:21:29.998Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestScenarioAnswerNamesTheBestChoice)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestScenarioAnswerNamesTheBestChoice 2026/12/16 12:21:15 INFO request method=POST path=/api/scenarios/steps/18257113-896b-439e-8ebe-be011d999844/answer status=200 duration=3.113216ms bytes=81 handler_scenario_best_choice_test.go:68: answer A: optimalChoiceKey = \"\", want the best choice B 202…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step",
+          "outcome": "FAIL",
+          "excerpt": "expected 'B.田中部長Kính gửi trưởng phòng Tanaka' to contain 'Lựa chọn tốt nhất'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button",
+          "outcome": "FAIL",
+          "excerpt": "the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be '/vi/scenarios' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level",
+          "outcome": "FAIL",
+          "excerpt": "expected null not to be null",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'Lộ trình BJT', …(2) ] to deeply equal [ 'Lộ trình BJT', …(2) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tình huống công sở' to be 'Tình huống giao tiếp' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice": "want the best choice B",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step": "to contain 'Lựa chọn tốt nhất'",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button": "invalid for this assertion",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one": "to be '/vi/scenarios'",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life": "Tình huống",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level": "not to be null",
+        "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales": "to deeply equal",
+        "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news": "Tình huống giao tiếp",
+        "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios": "Tình huống giao tiếp",
+        "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news": "Tình huống giao tiếp"
+      },
+      "fingerprint": "61c7b817516e3b0b21d615db77c121b04e88d5b15120b8a6095248520fe59108"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T12:22:02.959Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestScenarioAnswerNamesTheBestChoice)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "62ee7f90e926924c05b662ccb47fc0fdddea424fe64e8a0c17f11e82109acee0"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T12:27:37.692Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2781,
+        "executed": 2781,
+        "passed": 2781,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2781 passed, 0 allowed skip(s)",
+      "fingerprint": "62ee7f90e926924c05b662ccb47fc0fdddea424fe64e8a0c17f11e82109acee0"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T12:30:23.234Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 880,
+        "executed": 880,
+        "passed": 879,
+        "failed": 1,
+        "failed_new": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 958,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 1
+      },
+      "message": "RATCHET_VIOLATION: 1 new debt item(s), 0 floor drop(s)",
+      "fingerprint": "62ee7f90e926924c05b662ccb47fc0fdddea424fe64e8a0c17f11e82109acee0"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-16T12:35:45.530Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2781,
+        "executed": 2781,
+        "passed": 2781,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2781 passed, 0 allowed skip(s)",
+      "fingerprint": "b917d0faea5eea20e2148742625c6c7eba857df333af3bbbe3e03d71cbf27ce1"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-16T12:38:57.173Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 880,
+        "executed": 880,
+        "passed": 880,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 958,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "b917d0faea5eea20e2148742625c6c7eba857df333af3bbbe3e03d71cbf27ce1"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-16T12:40:24.353Z",
+      "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestScenarioAnswerNamesTheBestChoice)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestScenarioAnswerNamesTheBestChoice",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #99 marks the best choice after a weaker answer and lets the learner retry the step",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #105 ends with the model piece built from the best choices and a Làm lại button",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx::scenario play report fixes (WEB-469) > #106 links back to every scenario from inside one",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #100 names the page and its tab the same way and tells workplace from daily life",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx::scenario list report fixes (WEB-469) > #101 searches by name, ignoring accents, and filters by level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx::StudyTrackTabs > renders all 3 study track links with accurate active state across tracks and locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient > renders StudyTrackTabs with Lộ trình BJT active and navigation links to /scenarios and /news",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders StudyTrackTabs with Đọc NHK active and navigation links to /levels and /scenarios",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx::scenario list > renders StudyTrackTabs with Tình huống giao tiếp active and navigation links to /levels and /news",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b917d0faea5eea20e2148742625c6c7eba857df333af3bbbe3e03d71cbf27ce1"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T12:40:33.028Z",
+    "head": "5f7d759f8832734ca459363c5315966ec4a0fbd1",
+    "fingerprint": "b917d0faea5eea20e2148742625c6c7eba857df333af3bbbe3e03d71cbf27ce1",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_scenario_best_choice_test.go": "ce7e5a44599fe4e1b22136ed9cb291fc33885234",
+      "apps/api-go/internal/scenario/store.go": "2dd692c7fd9618d0101cb98b335d746bfa456c1d",
+      "apps/web/app/[locale]/levels/_components/levels-client.test.tsx": "112b0036460bf7a5e724abe5bdd97775a091e731",
+      "apps/web/app/[locale]/levels/_components/study-track-tabs.test.tsx": "c99d88323a9bf141e8365e24e7b4ae32c15999b2",
+      "apps/web/app/[locale]/levels/page.test.tsx": "b5b107015940f10e83d643d825300fde50e08152",
+      "apps/web/app/[locale]/news/nhk-news-regression.test.tsx": "e1df1776c802582d09c69166159b808b5eb9e743",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.report-fixes.test.tsx": "e20ed42fae3683f3ddece9a90c6248d53ea45c30",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tsx": "23951e7c6031f70f36b6f72303ab106eac8e21d1",
+      "apps/web/app/[locale]/scenarios/_components/scenario-list-client.report-fixes.test.tsx": "dcf96c7399bf6ac148593f53458c12f351024e21",
+      "apps/web/app/[locale]/scenarios/_components/scenario-list-client.test.tsx": "6ad4e1c95cc10c188a54c0d8574be717b3014dd2",
+      "apps/web/app/[locale]/scenarios/_components/scenario-list-client.tsx": "4351c4b16a9ae058f3ae6100ad517227e1403140",
+      "apps/web/messages/en.json": "9630880521cc4c31473d5e2fa86464e2598a0a45",
+      "apps/web/messages/ja.json": "abf766acb45fca60168fc792499dd68a5008a35f",
+      "apps/web/messages/vi.json": "1da9b17c0d452246bc77c47f9b87ac613c42756d",
+      "docs/openapi.json": "204c86a736c5419faeb1d601bd40149df9c82428"
+    }
+  }
+}

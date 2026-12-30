@@ -20,6 +20,11 @@ export type PrivacyLabels = {
   export: string;
   listTitle: string;
   load: string;
+  publicProfileHint: string;
+  publicProfileSave: string;
+  publicProfileSaved: string;
+  publicProfileTitle: string;
+  publicProfileToggle: string;
   subtitle: string;
   title: string;
   userId: string;
@@ -47,6 +52,8 @@ export function PrivacySettingsClient({ labels }: { labels: PrivacyLabels }) {
   const { userId } = useGoAuth();
   const [rows, setRows] = useState<Row[]>([]);
   const [sharePostcardOptIn, setSharePostcardOptIn] = useState(false);
+  const [publicProfile, setPublicProfile] = useState(false);
+  const [publicProfileSaved, setPublicProfileSaved] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [consentSaved, setConsentSaved] = useState(false);
 
@@ -79,8 +86,11 @@ export function PrivacySettingsClient({ labels }: { labels: PrivacyLabels }) {
       if (!r.ok) {
         throw new Error("load-profile");
       }
-      const body = (await r.json()) as { profile?: { sharePostcardOptIn?: boolean } };
+      const body = (await r.json()) as {
+        profile?: { privacyLevel?: string; sharePostcardOptIn?: boolean };
+      };
       setSharePostcardOptIn(body.profile?.sharePostcardOptIn === true);
+      setPublicProfile(body.profile?.privacyLevel === "public");
     } catch {
       setError(labels.error);
     }
@@ -133,6 +143,27 @@ export function PrivacySettingsClient({ labels }: { labels: PrivacyLabels }) {
     }
   }
 
+  async function savePublicProfile() {
+    if (!userId) {
+      return;
+    }
+    setError(null);
+    setPublicProfileSaved(false);
+    try {
+      const r = await learnerApiFetch("/api/auth/profile", {
+        body: JSON.stringify({ privacyLevel: publicProfile ? "public" : "private" }),
+        headers: { "Content-Type": "application/json" },
+        method: "PUT"
+      });
+      if (!r.ok) {
+        throw new Error("save-profile");
+      }
+      setPublicProfileSaved(true);
+    } catch {
+      setError(labels.error);
+    }
+  }
+
   async function downloadExport(id: string) {
     setError(null);
     try {
@@ -162,6 +193,29 @@ export function PrivacySettingsClient({ labels }: { labels: PrivacyLabels }) {
       <PageHeader description={labels.subtitle} title={labels.title} />
       <Card className="border-ink/10 shadow-sm">
         <CardContent className="space-y-4 p-5 sm:p-6">
+          <section className="space-y-3 rounded-xl border border-ink/10 bg-paper/50 p-4">
+            <h2 className="text-base font-semibold text-ink">{labels.publicProfileTitle}</h2>
+            <p className="text-sm text-muted">{labels.publicProfileHint}</p>
+            <Toggle
+              checked={publicProfile}
+              disabled={!userId}
+              label={labels.publicProfileToggle}
+              onChange={(v) => {
+                setPublicProfile(v);
+                setPublicProfileSaved(false);
+              }}
+            />
+            <button
+              className="rounded-xl border border-ink/15 bg-ink px-4 py-2 text-sm font-semibold text-surface hover:bg-ink/90 disabled:opacity-50"
+              disabled={!userId}
+              type="button"
+              onClick={() => void savePublicProfile()}
+            >
+              {labels.publicProfileSave}
+            </button>
+            {publicProfileSaved ? <p className="text-xs text-muted">{labels.publicProfileSaved}</p> : null}
+          </section>
+
           <section className="space-y-3 rounded-xl border border-ink/10 bg-paper/50 p-4">
             <h2 className="text-base font-semibold text-ink">{labels.consentTitle}</h2>
             <p className="text-sm text-muted">{labels.consentHint}</p>

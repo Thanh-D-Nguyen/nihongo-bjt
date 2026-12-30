@@ -22,6 +22,8 @@ import { useGoAuth } from "../../../../lib/go-auth-provider";
 import { learnerApiFetch } from "../../../../lib/learner-api";
 import type { DeckLabels } from "./deck-browser";
 import { deckDisplayDesc, deckDisplayTitle } from "./deck-card";
+import { DeckOverflowMenu } from "./deck-overflow-menu";
+import { useDocumentTitle } from "../../../../hooks/use-document-title";
 import type { DeckApiRow } from "./deck-types";
 import { DeckComposerPanel, type DeckComposerInitialData } from "./deck-composer-panel";
 import { DeckStudySession, type DeckStudyMedia } from "./deck-study-session";
@@ -77,6 +79,7 @@ export function DeckDetailClient({
   const { userId } = useGoAuth();
   const router = useRouter();
   const [deck, setDeck] = useState<DeckDetailPayload | null>(null);
+  useDocumentTitle(deck ? (locale === "ja" && deck.titleJa ? deck.titleJa : deck.titleVi) : null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pendingDelete, setPendingDelete] = useState(false);
@@ -203,7 +206,7 @@ export function DeckDetailClient({
 
   if ((loading && !deck) || !styleReady) {
     return (
-      <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 lg:py-8">
+      <div className="w-full space-y-5 py-5 lg:py-8" data-testid="deck-detail-frame">
         <LoadingSkeleton className="h-10 w-44 rounded-xl" />
         <LoadingSkeleton className="h-44 rounded-2xl" />
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
@@ -271,7 +274,7 @@ export function DeckDetailClient({
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-5 px-4 py-5 sm:px-6 lg:py-8">
+    <div className="w-full space-y-5 py-5 lg:py-8" data-testid="deck-detail-frame">
       <nav className="flex flex-wrap items-center gap-2 text-sm text-muted">
         <Link
           className="inline-flex min-h-11 items-center rounded-xl px-3 font-semibold outline-none ring-offset-2 transition hover:bg-ink/5 hover:text-ink focus-visible:ring-2 focus-visible:ring-accent"
@@ -324,29 +327,33 @@ export function DeckDetailClient({
                   <HeaderActionButton
                     disabled={shareLoading}
                     icon={<ShareIcon />}
-                    label={shareLoading ? "Đang tạo link…" : "Chia sẻ"}
+                    label={shareLoading ? labels.shareCreating : labels.shareDeck}
                     onClick={() => void handleShare()}
                   />
                 ) : (
                   <>
                     <HeaderActionButton
                       icon={shareCopied ? <CheckIcon /> : <CopyIcon />}
-                      label={shareCopied ? "Đã copy" : "Copy link"}
+                      label={shareCopied ? labels.shareCopied : labels.shareCopyLink}
                       onClick={() => void handleCopyLink()}
                     />
                     <HeaderActionButton
                       disabled={shareLoading}
                       icon={<LockIcon />}
-                      label="Tắt share"
+                      label={labels.shareDisable}
                       onClick={() => void handleUnshare()}
                     />
                   </>
                 )}
-                <HeaderActionButton
-                  danger
-                  icon={<TrashIcon />}
-                  label="Gỡ"
-                  onClick={() => setPendingDelete(true)}
+                <DeckOverflowMenu
+                  actions={[
+                    {
+                      danger: true,
+                      label: labels.deleteOwnedDeck,
+                      onSelect: () => setPendingDelete(true)
+                    }
+                  ]}
+                  label={labels.moreActions}
                 />
               </div>
             ) : null}
@@ -637,18 +644,6 @@ function LockIcon() {
     <IconBase>
       <rect height="11" rx="2" width="16" x="4" y="11" />
       <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-    </IconBase>
-  );
-}
-
-function TrashIcon() {
-  return (
-    <IconBase>
-      <path d="M3 6h18" />
-      <path d="M8 6V4h8v2" />
-      <path d="M19 6v14H5V6" />
-      <path d="M10 11v6" />
-      <path d="M14 11v6" />
     </IconBase>
   );
 }

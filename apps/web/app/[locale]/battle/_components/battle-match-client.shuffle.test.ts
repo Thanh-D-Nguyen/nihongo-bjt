@@ -17,6 +17,8 @@ describe("resolveBattleAnswerDisplayLabel", () => {
   it("maps canonical correctOptionKey to 1-based positional number for mock_exam", () => {
     expect(resolveBattleAnswerDisplayLabel(shuffled, "B", "mock_exam")).toBe("4");
     expect(resolveBattleAnswerDisplayLabel(shuffled, "A", "mock_exam")).toBe("2");
+    expect(resolveBattleAnswerDisplayLabel(shuffled, "B", "mock_exam_sprint")).toBe("4");
+    expect(resolveBattleAnswerDisplayLabel(shuffled, "B", "listening_challenge")).toBe("4");
   });
 
   it("falls back to raw optionKey when options are absent", () => {

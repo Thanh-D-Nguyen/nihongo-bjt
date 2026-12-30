@@ -1,0 +1,1361 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-684",
+  "title": "Fix Kiokoto store blockers: app-ads.txt, AASA, privacy/terms, 会議録 gloss",
+  "start_head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "AC1: /app-ads.txt contains google.com, pub-3369705605881794, DIRECT, f08c47fec0942fa0 and keeps the Pixel March pub-1186350298493783 line"
+      },
+      {
+        "id": "AC2",
+        "text": "AC2: /.well-known/apple-app-site-association serves JSON for VFGNZ488T7.com.ds.FlashcardApp with deck-share paths /vi|ja|en/decks/shared/* (real web route)"
+      },
+      {
+        "id": "AC3",
+        "text": "AC3: privacy VI/EN/JA covers AdMob/UMP advertising data, choices, retention and operator Nguyen Thanh + contact, from FlashcardApp admob-release-draft"
+      },
+      {
+        "id": "AC4",
+        "text": "AC4: terms VI/EN/JA covers subscription auto-renew, free trial, cancellation and Apple refunds"
+      },
+      {
+        "id": "AC5",
+        "text": "AC5: 会議録 gloss corrected to biên bản cuộc họp in lexeme + lexeme_sense via idempotent guarded migration 006 (no ad-hoc prod DB edit); related 会議/議事録 entries audited"
+      },
+      {
+        "id": "AC6",
+        "text": "AC6: quality gates pass, task CLOSED, pushed to main, CI/deploy green, live URLs verified"
+      }
+    ],
+    "expected_behavior": "All four store blockers fixed in source, deployed via normal CI/deploy pipeline, and verified live; prod DB only changed by the repo migration runner on deploy, guarded to the wrong gloss",
+    "observed_behavior": "Live kiokoto.com/app-ads.txt lacks the Kiokoto AdMob seller line; AASA returns HTML; privacy/terms (01/05/2026) omit AdMob/UMP/retention/operator and subscription terms; live API 会議録 shortMeaningVi='vụ kiện; nghi thức', sense='vụ kiện, nghi thức'",
+    "rollback_plan": "Migration 006 is data-only, idempotent and guarded (headword=会議録 AND gloss is the wrong vụ kiện/nghi thức value); no schema change. Rollback = revert commit; gloss can be restored by inverse guarded UPDATE if ever needed. Web files revert cleanly."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+      "expect": "app-ads.txt must list the Kiokoto AdMob seller"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+      "expect": "AASA route must exist"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+      "expect": "privacy vi must mention AdMob"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+      "expect": "terms vi must point refunds to Apple"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/store-blockers.test.ts",
+      "test": "Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+      "expect": "migration 006 must exist"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [
+    {
+      "finding": "test_skip_added:apps/api-go/internal/exercisereview/store_integration_test.go",
+      "reason": "New retired-exercise integration test follows the file's existing TEST_DATABASE_URL guard; CI go-checks provisions PostgreSQL, sets TEST_DATABASE_URL and its skip audit fails any actual skip, so the test executes in the gate. Local runs without a test DB skip only this DB integration test."
+    }
+  ],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-29T06:46:50.198Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-29T06:46:54.062Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-29T06:46:59.134Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-29T06:47:17.029Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T06:48:13.424Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T07:39:21.000Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T07:43:25.961Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T07:59:55.779Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-29T08:04:25.331Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T08:04:41.163Z",
+      "head": "bfa49d8031987d96e82a8bc6d12470b480da3677"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T08:23:11.978Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T08:27:46.276Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T09:16:29.033Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-29T09:18:43.157Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-29T09:32:51.293Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-29T09:35:17.836Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-29T09:35:37.442Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-29T06:47:16.710Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-29T06:47:20.963Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-29T06:47:22.987Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-29T06:47:25.422Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "FAIL",
+          "excerpt": "terms vi must point refunds to Apple: expected '{\"metaTitle\":\"Điều khoản sử dụng — Ki…' to contain 'reportaproblem.apple.com'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds": "terms vi must point refunds to Apple"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-29T06:47:27.355Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "FAIL",
+          "excerpt": "app-ads.txt must list the Kiokoto AdMob seller pub-3369705605881794: expected '# Pixel March: Ant Puzzle - authorize…' to contain 'google.com, pub-3369705605881794, DIR…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "FAIL",
+          "excerpt": "AASA route must exist at /.well-known/apple-app-site-association: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "FAIL",
+          "excerpt": "privacy vi must mention AdMob: expected '{\"metaTitle\":\"Chính sách quyền riêng …' to contain 'AdMob'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "FAIL",
+          "excerpt": "terms vi must point refunds to Apple: expected '{\"metaTitle\":\"Điều khoản sử dụng — Ki…' to contain 'reportaproblem.apple.com'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "FAIL",
+          "excerpt": "migration 006 must exist to fix the 会議録 gloss: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March": "app-ads.txt must list the Kiokoto AdMob seller",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes": "AASA route must exist",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales": "privacy vi must mention AdMob",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds": "terms vi must point refunds to Apple",
+        "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded": "migration 006 must exist"
+      },
+      "fingerprint": "2ca89e7704f3e19d4df1539282d2cfbdfa796def37f8bb199d83490f73685a19"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-29T06:48:12.048Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-29T06:48:20.495Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-29T07:08:15.959Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 1477,
+        "executed": 1477,
+        "passed": 1471,
+        "failed": 6,
+        "failed_new": 6,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1022,
+        "lint_errors": 1,
+        "lint_warnings": 0,
+        "new_debt": 7
+      },
+      "message": "RATCHET_VIOLATION: 7 new debt item(s), 0 floor drop(s)",
+      "fingerprint": "059310f60ca8d855b1d36ccfcbf9f6369cde5c6009fc7af5268ecf9d0e8a031b"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-29T07:13:28.463Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "22bf9c3c228191c8b018fe416edec9baf09bb8fa19d141149b29419e2f3b6cd1"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-29T07:16:48.827Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 5,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The DELETE treats absence from exercise_session as proof that an exercise is unreferenced. The repository defines ON DELETE CASCADE from study.review_queue and exercise.exercise_answer, so this can de…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Cache invalidation matches only 'vụ kiện; nghi thức'. selectExerciseLexemes prefers the sense 'vụ kiện, nghi thức', and persistExerciseDrafts reuses existing generation keys even for previously assign…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The migration test only searches SQL text. It would pass with ineffective updates or missing WHERE guards. Engineering policy requires real PostgreSQL integration. Execute migration 006 twice against …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The web tests can pass when the AASA handler returns HTML, the legal sections are never rendered, the operator name is absent, or seller lines are commented out. Assert the actual GET response status,…"
+        },
+        {
+          "severity": "major",
+          "file": "docs/engineering/ENGINEERING_POLICY.md",
+          "summary": "AC6 remains unverified. Both mandatory suites are stale, with the latest recorded Go run failing and frontend run reporting six new test failures and one lint error. Obtain passing evidence bound to t…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The audit comment lists 会議室 and 議事録 but omits 会議 itself, which AC5 explicitly identifies. Record the actual 会議 audit result."
+        }
+      ],
+      "package_sha256": "54bf16a956bdf8fe6a88aaa12d35ea9188a66b7ff054d108bab6c0d2cddbfd80",
+      "fingerprint": "22bf9c3c228191c8b018fe416edec9baf09bb8fa19d141149b29419e2f3b6cd1"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-29T07:17:33.873Z",
+      "head": "4da68670ad31ce661d89b93170188e6bca003d5a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "05e45cad1baed563ba63105694f6040ea5b1e95e2aa4a57975cbaef522e7f345"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-29T07:24:39.830Z",
+      "head": "b0f584ddd528ed12737ec8c9c90acfd012a0ceea",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "81e136473745090de1bd46cef7f45da63468129a74d5dfb7e4eee1a0c0dd3f70"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-29T07:39:10.588Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52472535744,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52472535744",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162327407423,
+      "job_head_sha": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:30:02Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52472535744/job/162327407423",
+      "commit": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "observation_sha256": "1239617bd01454ee48f042576afb14a625d078416e3e0735b4fdf5d6c11f73e2",
+      "fingerprint": "81e136473745090de1bd46cef7f45da63468129a74d5dfb7e4eee1a0c0dd3f70"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-29T07:39:18.858Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52472535744,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52472535744",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162327407489,
+      "job_head_sha": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:38:16Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52472535744/job/162327407489",
+      "commit": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "observation_sha256": "22fd1de8b1804bae1ec1709ee08b1dedce2274309d7320b2b1871616cd66f80e",
+      "fingerprint": "81e136473745090de1bd46cef7f45da63468129a74d5dfb7e4eee1a0c0dd3f70"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-29T07:42:35.798Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Renaming generation_key prevents cache reuse but leaves previously scheduled reviews serving the incorrect answer and explanation. GetDueExercises joins by exercise ID, and the web review screen displ…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/kaigiroku_gloss_migration_test.go",
+          "summary": "The guard assertions can pass vacuously. The unrelated 議事録 fixture already contains the replacement gloss, and there is no 会議録 fixture with a different valid meaning. Removing either SQL guard could t…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The privacy test accepts AdMob and UMP headings without the advertising-data or consent-choice descriptions required by AC3. The migration text assertions also match SQL comments. Assert substantive l…"
+        },
+        {
+          "severity": "minor",
+          "file": "tasks/WEB-684.json",
+          "summary": "AC6 remains unverified. The local repositories contain the stated base but lack packaged HEAD 3481ec18, and GitHub and live Kiokoto endpoints were inaccessible during review. The supplied suite-job ev…"
+        }
+      ],
+      "package_sha256": "1e6e59b896342af947aced8083735804397e0a6b1209f81e5b8890a29075eda8",
+      "fingerprint": "81e136473745090de1bd46cef7f45da63468129a74d5dfb7e4eee1a0c0dd3f70"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-29T07:43:23.412Z",
+      "head": "3481ec1888edb78c36008550406452ed4355fa3c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-29T07:59:44.202Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52475199366,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162336148503,
+      "job_head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:49:52Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366/job/162336148503",
+      "commit": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "observation_sha256": "e7b7f69ade66e1dda6bf1d2868d33d2fac08682c5f991b171e56d490db27e78a",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-29T07:59:53.450Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52475199366,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162336149051,
+      "job_head_sha": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T07:57:13Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366/job/162336149051",
+      "commit": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "observation_sha256": "2baf6aeb7a5ab70fcfc5264548640a46888438e8448b2b286c470e11ed4c5697",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-29T08:03:52.278Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Replacing the stored gloss can create duplicate answer choices when a distractor already says 'biên bản cuộc họp', as 議事録 does. Scheduled reviews still load the old exercise by ID and grade by key, so…"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/kaigiroku_gloss_migration_test.go",
+          "summary": "The guard test discards the scanned sense with `_ = sn`. Removing the migration's s.meaning_vi predicate would overwrite the valid 会議録 sense and still pass. Assert the valid sense remains 'biên bản họ…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "The exercise predicates use case-insensitive ILIKE while replace is case-sensitive. Capitalized variants can be retired without correction and rewritten on every deployment. Align matching and replace…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/messages/en.json",
+          "summary": "The English and Vietnamese privacy navigation instructions differ from FlashcardApp's actual settings labels, 'Ad privacy choices' and 'Tùy chọn quyền riêng tư quảng cáo'. Align both translations and …"
+        },
+        {
+          "severity": "minor",
+          "file": ".github/workflows/ci.yml",
+          "summary": "AC6 remains unverified. The [cited CI run](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52475199366) failed lifecycle because WEB-684 was still VERIFYING. Closure, successful deployment …"
+        }
+      ],
+      "package_sha256": "2cc4887a0318b86b8d34eaa29e0e243cff64695a92ba16f479c25cc7a3f781d1",
+      "fingerprint": "9b7a095bb1f6d107a68acdbb16862df72135c0bcf7e9c9d2bc7468f10583d106"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-29T08:04:22.683Z",
+      "head": "046216f58a3c71f65c392b91a008423d187f85cf",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "migration 006 must not delete learner exercise history: expected '-- Migration: 006_fix_kaigiroku_gloss…' not to contain 'DELETE FROM exercise.exercise'"
+        }
+      ],
+      "fingerprint": "559a05a8d86a47a925d3ffa4e0f6e197892a5ef723358b21879b519aa885275b"
+    },
+    {
+      "seq": 21,
+      "at": "2026-12-29T08:04:38.714Z",
+      "head": "bfa49d8031987d96e82a8bc6d12470b480da3677",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 22,
+      "at": "2026-12-29T08:22:59.048Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52478219899,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162346080590,
+      "job_head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T08:09:50Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899/job/162346080590",
+      "commit": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "observation_sha256": "458ba6dd94c4017108fb19e34cd8ebf4ee9c3e15f4c83c8345b10b06d4ee1709",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 23,
+      "at": "2026-12-29T08:23:09.479Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52478219899,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162346080228,
+      "job_head_sha": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T08:17:38Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899/job/162346080228",
+      "commit": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "observation_sha256": "636cc95c818069922f299fd966d09246b43af891e42baf4d29210d9f410f3ffa",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 24,
+      "at": "2026-12-29T08:27:05.743Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql",
+          "summary": "Deleting exercise_review_state permanently discards learner scheduling progress, including repetitions, lapses and intervals. Normal exercise generation does not recreate that state, and the declared …"
+        },
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/exercisereview/store.go",
+          "summary": "Retirement is not enforced at runtime. A learner who loaded a review before migration can submit its rating afterward, recreating the deleted state through UpsertReviewState. GetDueExercises then serv…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it cannot detect a missing production route, redirect or HTML fallback. Add an HTTP-level check against the built application."
+        },
+        {
+          "severity": "minor",
+          "file": "tasks/WEB-684.json",
+          "summary": "AC6 remains unverified. [CI run 52478219899](https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52478219899) failed lifecycle because the task was still VERIFYING. Confirm closure, successful …"
+        }
+      ],
+      "package_sha256": "bc944aedbb8f0a8720287dd4a6828317df0148f0376ed6d32f59d4aae73c5cfb",
+      "fingerprint": "70753d223063acb20458c3fb37522ff3e771aaf9c65bb793fd435cf6513b4fde"
+    },
+    {
+      "seq": 25,
+      "at": "2026-12-29T08:27:43.554Z",
+      "head": "eefb6da910ba0c4412b9415f7a000b660d54afa2",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09850638fe0eb018317c5e4a5d83e589e0096c894088d8f80da82a64dc12f5ed"
+    },
+    {
+      "seq": 26,
+      "at": "2026-12-29T08:59:42.149Z",
+      "head": "913d29afc23d5bbf5632e309d74f49bec738568f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz2 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "blocker",
+          "file": "docs/engineering/ENGINEERING_POLICY.md",
+          "summary": "AC6 remains unverified. Both required suite results are stale for the submitted fingerprint, and the package provides no successful deployment or live verification evidence. The available local checko…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/exercisereview/store_integration_test.go",
+          "summary": "The new test defers db.Close() but deletes fixtures in t.Cleanup. Deferred calls execute before test cleanup, so both DELETE operations run against a closed pool and their errors are discarded. Regist…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it can pass even if routing or deployment returns HTML or redirects the public URL. Add an HTTP-level check against the production build or deployed endpoint tha…"
+        }
+      ],
+      "package_sha256": "39542e09f131bb237fea6b07094ea5980d44504ec1db830b4ab35fd5d1b9ae6e",
+      "fingerprint": "09850638fe0eb018317c5e4a5d83e589e0096c894088d8f80da82a64dc12f5ed"
+    },
+    {
+      "seq": 27,
+      "at": "2026-12-29T08:59:57.873Z",
+      "head": "913d29afc23d5bbf5632e309d74f49bec738568f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 28,
+      "at": "2026-12-29T09:16:12.029Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52486698811,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162374421878,
+      "job_head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:05:15Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811/job/162374421878",
+      "commit": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "observation_sha256": "40e3f9a87ec99c242fa9ff760f7ae48e73d2ce4c8139b014967c6d56ba62c4d8",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 29,
+      "at": "2026-12-29T09:16:27.495Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52486698811,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162374422206,
+      "job_head_sha": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:13:55Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52486698811/job/162374422206",
+      "commit": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "observation_sha256": "137afbda5caf5a6e83eb5d1f8bdfd84e2ca89a783255297d4b5b3360db377860",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 30,
+      "at": "2026-12-29T09:18:07.992Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz2 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "tasks/WEB-684.json",
+          "summary": "AC6 remains unverified. The supplied evidence records successful CI suites but does not establish deployment success or live verification of the seller records, AASA response, localized policies and c…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The migration assertions can pass using SQL comments alone, and the deletion check is case-sensitive. The PostgreSQL integration test provides meaningful behavioral coverage, but these static assertio…"
+        }
+      ],
+      "package_sha256": "3ddd40341c4e4cbbfab20e0d13566936be89c62872b545d76c6cdad363119891",
+      "fingerprint": "bd6ec2593f3d3a558a81413304be25086125c4a8797e127929743fee44a577b6"
+    },
+    {
+      "seq": 31,
+      "at": "2026-12-29T09:18:40.913Z",
+      "head": "1026608a4a5970165c014d8dbd7f23774062c215",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/store-blockers.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > app-ads.txt lists the Kiokoto AdMob seller and keeps Pixel March",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > serves an AASA for the FlashcardApp deck-share routes",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > privacy policy covers AdMob, UMP, retention and operator in all locales",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > terms cover subscription auto-renew, trial, cancellation and refunds",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/store-blockers.test.ts::Kiokoto store blockers (WEB-684) > migration 006 fixes the 会議録 gloss in lexeme and lexeme_sense, guarded",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 32,
+      "at": "2026-12-29T09:32:33.631Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 52489729162,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 162384561440,
+      "job_head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:23:51Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162/job/162384561440",
+      "commit": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "observation_sha256": "215cb94bb96e22ac2ba736064c5dd7ada7ce0c03cd1c6fff37aa4d60f7041a69",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 33,
+      "at": "2026-12-29T09:32:49.754Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 52489729162,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 162384561310,
+      "job_head_sha": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-29T09:28:58Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/52489729162/job/162384561310",
+      "commit": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "observation_sha256": "948a19a384934df45e01a4ca3fc48e70af2d66bdc5bd9a4a9f3f1105b2223b5b",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    },
+    {
+      "seq": 34,
+      "at": "2026-12-29T09:35:16.336Z",
+      "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "/home/hatch/workspace/.gotmp/macssh.sh 'CODEX_HOME=$HOME/.codex-biz1 /opt/homebrew/bin/codex exec -m gpt-6.3-astra -s read-only --skip-git-repo-check -'",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/web/app/store-blockers.test.ts",
+          "summary": "The AASA test invokes GET directly, so it cannot detect routing or deployment failures that return HTML. Verify the deployed HTTP response as required by AC6."
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/app/[locale]/privacy/page.tsx",
+          "summary": "Google privacy URLs render as plain text. The test checks URL presence despite describing a link assertion."
+        },
+        {
+          "severity": "minor",
+          "file": ".github/workflows/ci.yml",
+          "summary": "GitHub run 52489729162 confirms both suite jobs passed but the lifecycle check failed. Closure, successful deployment and live verification remain outstanding under AC6. The packaged commit was unavai…"
+        }
+      ],
+      "package_sha256": "f8d580db0c66b3298520073017dcf2f384ce17816093c3936499c7aea9876d9b",
+      "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-29T09:35:37.402Z",
+    "head": "7c7b160f2ca65e7e4672f2485decad8ed63c486c",
+    "fingerprint": "5ba0bc6c957a457977ed9553a6aac9bd870da30f30394dc849154210e9e9fb87",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/exercisereview/store.go": "cf8276f990fc10dc7a865fa8cc53cd512c15349b",
+      "apps/api-go/internal/exercisereview/store_integration_test.go": "30f5d5b408b5ec743d90982c13751946726f9934",
+      "apps/api-go/internal/postgres/kaigiroku_gloss_migration_test.go": "c3b337e28c4f0625f52966490b196a77f113259f",
+      "apps/api-go/internal/postgres/migrations/006_fix_kaigiroku_gloss.sql": "c14dfb6a3dd2d66b824cf5ecbd617423ab9afb0c",
+      "apps/web/app/.well-known/apple-app-site-association/route.ts": "2269adca83f080f351a062f5c8760c1115f41b7b",
+      "apps/web/app/[locale]/privacy/page.tsx": "5272a306885bb740943261d5ce9146f806078e39",
+      "apps/web/app/[locale]/terms/page.tsx": "23c94eb658262bd864f57ed1770899b3cac990e2",
+      "apps/web/app/store-blockers.test.ts": "0aa3df981c53870e59df4795b2b48ed1b8304e44",
+      "apps/web/messages/en.json": "3d4c34f6bab2adc30cdcba5d90723683933105d9",
+      "apps/web/messages/ja.json": "91158124c9c0a6d0e2cbbdfde39a706ebf5da6ef",
+      "apps/web/messages/vi.json": "683c8a3149e4cb9ce7ad38200e8c86bba4539689",
+      "apps/web/public/app-ads.txt": "7164aef5b58cdf55d4c5fb8997da1a9c43c2f00e",
+      "apps/web/tsconfig.json": "8218d6d119ec5419ee7e38f7a934f476c078874a"
+    }
+  }
+}

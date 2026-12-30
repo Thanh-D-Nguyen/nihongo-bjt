@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 667,
-  "openAPIOperations": 667,
+  "sourceRegisteredOperations": 669,
+  "openAPIOperations": 669,
   "verifiedContracts": 0,
   "testEvidencedContracts": 14,
-  "sourceOnlyContracts": 653,
-  "unverifiedContracts": 667,
+  "sourceOnlyContracts": 655,
+  "unverifiedContracts": 669,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -239,7 +239,7 @@
       "testEvidencedContracts": 4
     },
     "Media": {
-      "routes": 19,
+      "routes": 21,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -32821,6 +32821,53 @@
       }
     },
     {
+      "method": "HEAD",
+      "path": "/api/media/{id}",
+      "handler": "getMediaMetadataHandler(deps.MediaStore, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": [
+        "deps.MediaStore != nil && deps.MediaBucket != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "head",
+        "openAPIPath": "/api/media/{id}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.MediaStore != nil && deps.MediaBucket != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
       "method": "GET",
       "path": "/api/media/{id}/private-preview",
       "handler": "getPrivateImageAssetHandler(deps.DBPool, deps.MediaBucket, deps.Logger)",
@@ -32910,6 +32957,53 @@
       },
       "contract": {
         "method": "get",
+        "openAPIPath": "/api/media/{id}/stream",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [
+          "deps.MediaStore != nil && deps.MediaBucket != nil"
+        ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "HEAD",
+      "path": "/api/media/{id}/stream",
+      "handler": "streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger)",
+      "family": "Media",
+      "guards": null,
+      "runtimeConditions": [
+        "deps.MediaStore != nil && deps.MediaBucket != nil"
+      ],
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "head",
         "openAPIPath": "/api/media/{id}/stream",
         "status": "unverified"
       },
@@ -34253,7 +34347,7 @@
     {
       "method": "GET",
       "path": "/api/quiz/templates/{id}/printable",
-      "handler": "getPrintableTemplateHandler(deps.QuizTemplateStore, deps.Logger)",
+      "handler": "printable",
       "family": "Examinations",
       "guards": null,
       "runtimeConditions": [

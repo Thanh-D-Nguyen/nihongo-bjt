@@ -1,0 +1,562 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-674",
+  "title": "J4 lessons: target phrases as written and readings reconciled with the shared table",
+  "start_head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "dc300422d9ccac1eae29fde42f2257c8e48df426",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "9e486856b635c28554f39e72fdc2422d19a83200",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "279e9460baef8e76d0cec5835423a5005a192a68",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "67f9b0133979b7e38c97eb18e87bd9659f13dca7",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "aa5c49734f0fb752122b10cf55c65fd632ae30d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "4da010f4e8f5f3aa7693ef51d2428e17d50affba",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "bf1a14a48367d771f010c52b00a62edf5898ef70",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "72314cbe12e30b46e45240d1bddbae86e73aed20",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "af85ee5ca49150d8a7c510877d8ddff1da5ed263",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "9b453a235bde194afb20eea4f44a229a0ac52b9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "07cc93919a0835caa676ff582eae0303cbeb4e07",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "1e4d97a8c53fe55598980126772be275a17a95b7",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "e20cb6fc0d801d852ef0e416edc15deeac1ad98f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "3ca5d2c12d3841b0876b187f5481781b04974743",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "79df51d27655acf08799448f4bb2a1b7b1a1021d"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "All 59 J4 target phrases after the pilot stand verbatim in a turn of their lesson"
+      },
+      {
+        "id": "AC2",
+        "text": "Every J4 dialogue reading equals the kana of its script under the shared table that J1, J3 and J5 also use"
+      },
+      {
+        "id": "AC3",
+        "text": "All 83 J4 expansions teach both weekly patterns with distinct examples, explanations, contrasts and pitfalls based on their dialogues. Preserve dialogue and keep each lesson within 40–60% Vietnamese."
+      }
+    ],
+    "expected_behavior": "59 of 59 stand verbatim and the validator reports 0 errors",
+    "observed_behavior": "39 of 59 target phrases stood partly in kana; with the J5/J1/J3 table 46 J4 keys and 32 turns failed the validator",
+    "rollback_plan": "Seed source only, nothing is seeded by this change: git revert the WEB-674 commit; lessons already in a database are restored by running the seed of the previous commit."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "test": "J4 lessons > says every target phrase as the curriculum writes it",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "test": "J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T16:37:48.308Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T16:37:48.558Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T16:37:48.805Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:38:08.807Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T16:38:26.049Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:38:41.229Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:59:28.459Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:59:44.640Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T17:00:50.014Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T17:00:52.273Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T19:48:08.745Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T20:10:16.383Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T21:33:37.114Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T21:33:38.344Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T16:38:08.116Z",
+      "head": "c5cd23473332ae3b3c51663d9e10cbb6f9a7337c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 17,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j4-w01-l02: 接客をしたことがあります。', …(38) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it": "to deeply equal"
+      },
+      "fingerprint": "5362f19b67b5a797795679f83f58e0d241a5e89dd7f47d71b5c19485dac2e2cc"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T16:38:25.416Z",
+      "head": "89b0efe11c8f64c9071f8fe2e03d54b71154dadb",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5362f19b67b5a797795679f83f58e0d241a5e89dd7f47d71b5c19485dac2e2cc"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T16:59:43.735Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "52e72bb7c9062cde5a04a7f9ea7330cb4d117a5451ddf28790e05f749d53ae77"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T17:00:51.270Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4d648beaa16c3518f5c19138097dafeba0dbbbce9325112d34ad93650ea830d1"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T17:31:12.847Z",
+      "head": "2bc037650515590e9aff3ee4ff5a3061e2507401",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "bafe2940a83379ea331bc20503f65cf2fb2d13825f8ea37fbadba74e0707c7f2"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T17:50:24.256Z",
+      "head": "7b219ba8483fb5f56ca0e67f2ef713927f3f083b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0f3fee841f4d54e057c34045d241c4aa786818d035cbfe5731983d14785801b8"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T19:07:18.190Z",
+      "head": "6e707afd221a70c8e47c447fdbbc39414f2ae3e3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "27ecb42fc4ce7e7d41e0e65203779dcf75f82abedc4493f5cebb4a9ac01b3faf"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T19:48:07.736Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 22,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j4-w01-l02: 接客をしたことがあります。', …(38) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "FAIL",
+          "excerpt": "expected [ …(840) ] to deeply equal []",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls": "to deeply equal"
+      },
+      "fingerprint": "091f80d5fcf67cbdc6d0779a3ba31f6ae0f11330f9c4b612fb3348ac7b35752d"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T20:10:15.363Z",
+      "head": "c5ac639811c5311125492dba9993a9f9951c999f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d8e4e2ecac64a9c27e5e521358a2a54c3c4cb315bed66826c65b4dd59be180c9"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-23T20:12:30.821Z",
+      "head": "e408abe2bc385f7c20fc23cbf7a840a63098db21",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e45fb878e0f9469caae2ca7fc56e53440de22419006ef90e28ef7ce88defb8dd"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T21:19:40.149Z",
+      "head": "e337ff66f0678d718d085c995ee4a0df9a5a009d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > says every target phrase as the curriculum writes it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts::J4 lessons > gives each lesson distinct grammar examples, contrasts and pitfalls",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "af6163b9615a99325b60b00d7438cf6909b454938a0dc3ff7d2660cb378e670b"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-23T21:33:36.188Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Claude Opus personal fresh session",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "6558bf01f196e5ad5320d2366bd1ae0ca66e67da2ce1c0d6f4dfebf12313a4ab",
+      "attested": true,
+      "fingerprint": "af6163b9615a99325b60b00d7438cf6909b454938a0dc3ff7d2660cb378e670b"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-23T21:33:38.330Z",
+    "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+    "fingerprint": "af6163b9615a99325b60b00d7438cf6909b454938a0dc3ff7d2660cb378e670b",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "c26e18e613fa551ae83681dfbfddb46a4f17b6e4",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "55d10b97de5784b213f93090362152c31b66180f",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "3378cc52f2668565e33b0efe64df68fa0c87ca64",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "0dbe7241bc6795111ef528671a9c362377b9b6a9",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "0be87bd561d5a6572f14e6a3251ef11a11923338",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "2ae5fc27d608cc88b6fa6a2601b91124529ec003",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "aa7884417c1c3eede41b6a1d3e548a69fe32dffe",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "3e0e6820cf079d3346d429b7c5936855b5c8cc94",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "541cae99dd55767e30717e232ba8ef8cce4ea1aa",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "fd7789dd0b2ef6f3235fa3e3b016b6bfe0537c83",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "023e7e30d8f5385b5f8ceafa32a0c1ab4a2f545e",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "ff8f0fd57d15b77dbeaa966a460038a7717f1a4d",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "9459fa99523dbb1418218cca337d7a4322344932",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "f6dd9bb7fac5db36fb9df37f4233322212da8d26",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "4936cac4cf004d150549695e57a77fbfa5b6d06d",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "cee3707c8a3286885e0ddd86f64cbc431183a926",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "1e8f0f6c6bb40333ed6838196aa4a279223501e4",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "1e4abc8d85e5b55f4420d5b0a27a889231eb71cd",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "6542e3123e0e5be9bb46dc4b50635470202b350b",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "7c6ac9c66b4841afe84430223fe199b3b929401e",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "24c6034aeec04faaa6c1d742a9661e49a561c2d6",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "6dd7a76645c656945808d911acff1d44770e4dbd",
+      "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "e711ef9d3290cd1b23c04c03597eb8ff7c53f82f",
+      "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "803a85ed0abcd4488a363cebdde96f6b8ca56210",
+      "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "023d6c5b065de32c18f8a33d53fac97fa85d09fa"
+    }
+  },
+  "claimed": [
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts"
+  ],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:27.087Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:28.581Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:29.973Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:31.379Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:32.715Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:33.991Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:35.282Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:36.480Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:37.646Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:38.728Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:39.809Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:40.830Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J4 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:41.842Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "J2 reading changes belong to the other merged expansion lane as confirmed by its Git diff.",
+      "at": "2026-12-23T17:00:49.046Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:57.028Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
+      "at": "2026-12-23T18:53:38.999Z"
+    }
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}

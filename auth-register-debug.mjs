@@ -1,3 +1,5 @@
+import console from 'node:console';
+import process from 'node:process';
 import { chromium } from 'playwright';
 const BASE = process.env.STAGING_BASE_URL || 'http://192.168.1.8:18080';
 const ts = Date.now();
@@ -19,7 +21,7 @@ async function run() {
   page.on('response', async resp => {
     if (resp.url().includes('/api/')) {
       let body = '';
-      try { body = await resp.text(); } catch {}
+      try { body = await resp.text(); } catch (error) { console.warn('Response body unavailable', error.message); }
       allRequests.push({ type: 'resp', status: resp.status(), url: resp.url(), body: body.substring(0, 500) });
     }
   });
@@ -32,9 +34,9 @@ async function run() {
 
   // List all form elements for debugging
   const formInfo = await page.evaluate(() => {
-    const forms = document.querySelectorAll('form');
-    const inputs = document.querySelectorAll('input');
-    const buttons = document.querySelectorAll('button');
+    const forms = globalThis.document.querySelectorAll('form');
+    const inputs = globalThis.document.querySelectorAll('input');
+    const buttons = globalThis.document.querySelectorAll('button');
     return {
       formsCount: forms.length,
       forms: Array.from(forms).map(f => ({ action: f.action, method: f.method, id: f.id, className: f.className })),
@@ -72,7 +74,7 @@ async function run() {
   // Check for client-side validation errors before submit
   const preSubmitErrors = await page.evaluate(() => {
     const errs = [];
-    document.querySelectorAll('[role="alert"], .error, .text-red-500, .text-destructive').forEach(e => {
+    globalThis.document.querySelectorAll('[role="alert"], .error, .text-red-500, .text-destructive').forEach(e => {
       if (e.textContent?.trim()) errs.push(e.textContent.trim());
     });
     return errs;
@@ -104,7 +106,7 @@ async function run() {
   // Check for error messages that appeared after submit
   const postSubmitErrors = await page.evaluate(() => {
     const errs = [];
-    document.querySelectorAll('[role="alert"], .error, .text-red-500, .text-destructive, [data-error]').forEach(e => {
+    globalThis.document.querySelectorAll('[role="alert"], .error, .text-red-500, .text-destructive, [data-error]').forEach(e => {
       if (e.textContent?.trim()) errs.push(e.textContent.trim());
     });
     return errs;

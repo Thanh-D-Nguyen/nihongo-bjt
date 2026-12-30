@@ -18,7 +18,6 @@ import {
   type QuestionAuditRecord,
   type RecommendedAction,
   type SemanticChecks,
-  type SemanticStatus,
 } from "./bjt-audit-types.js";
 
 const LAYER_A_PATH = resolve(process.cwd(), "audit/bjt-audit-layer-a.json");
@@ -103,7 +102,7 @@ async function main() {
   const semanticByQuestion = new Map(semanticResults.map((r) => [r.questionId, r]));
   let adjudicationByQuestion = new Map<string, RecommendedAction>();
   try {
-    const adjudication = JSON.parse(await readFile(ADJUDICATION_PATH, "utf8")) as { reviews?: Array<{ questionId: string; finalDecision: RecommendedAction }> };
+    const adjudication = JSON.parse(await readFile(ADJUDICATION_PATH, "utf8")) as { reviews?: Array<{ questionId: string; revalidatedDecision?: string; finalDecision: RecommendedAction }> };
     adjudicationByQuestion = new Map((adjudication.reviews ?? []).map((r) => [r.questionId, r.revalidatedDecision === "KEEP_AS_IS" ? "KEEP" : r.finalDecision]));
   } catch { /* targeted adjudication is optional */ }
 

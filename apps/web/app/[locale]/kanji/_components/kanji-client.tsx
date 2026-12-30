@@ -9,6 +9,7 @@ interface KanjiItem {
   id: string;
   character: string;
   meaningVi: string | null;
+  glossVi?: string | null;
   onyomi: string | null;
   kunyomi: string | null;
   level: number | null;
@@ -150,6 +151,11 @@ export function KanjiClient({ labels, locale }: { labels: Labels; locale: string
                 <span className="mt-1.5 w-full truncate text-center text-xs font-medium text-ink/80" title={item.meaningVi ?? undefined}>
                   {item.meaningVi}
                 </span>
+                {item.glossVi ? (
+                  <span className="w-full truncate text-center text-[11px] text-ink/70" title={item.glossVi}>
+                    {item.glossVi}
+                  </span>
+                ) : null}
                 <div className="mt-1 w-full truncate text-center text-[10px] text-muted" lang="ja">
                   {item.onyomi ? <span className="jp-text">{item.onyomi}</span> : null}
                   {item.kunyomi ? <span className="jp-text">{item.onyomi ? " · " : ""}{item.kunyomi}</span> : null}

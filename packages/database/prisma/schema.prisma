@@ -161,6 +161,7 @@ model Kanji {
   id               String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   character        String             @db.VarChar(8)
   meaningVi        String?            @map("meaning_vi")
+  glossVi          String?            @map("gloss_vi")
   onyomi           String?
   kunyomi          String?
   strokeCount      Int?               @map("stroke_count")

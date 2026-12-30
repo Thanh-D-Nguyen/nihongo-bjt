@@ -1,0 +1,241 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-644",
+  "title": "Separate shared BJT practice and disclose missing audio",
+  "start_head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "1d33d0589b91fb0d1e3583dadbee7c831b904c13"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "No duplicate legacy cards, API or data writes; explicit missing-audio notice only for practice audio-section questions without media."
+      }
+    ],
+    "expected_behavior": "Show one clearly labeled shared short set under all levels, keep level-specific full forms in filters, and disclose text-only listening practice.",
+    "observed_behavior": "Six live legacy short exams show identical questions labeled by level; listening items can silently render as text-only.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+      "expect": "legacy forms must not masquerade as different levels"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+      "test": "text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio",
+      "expect": "missing practice audio must be disclosed"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T03:15:14.937Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T03:15:15.602Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T03:15:16.265Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T03:15:22.034Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T03:16:10.626Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T03:17:43.922Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T03:17:48.527Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T03:15:21.974Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "FAIL",
+          "excerpt": "legacy forms must not masquerade as different levels: expected [ '', '', '' ] to deeply equal [ 'Đề luyện BJT — J5', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio",
+          "outcome": "FAIL",
+          "excerpt": "missing practice audio must be disclosed: expected '<article class=\"overflow-hidden round…' to contain 'Audio is unavailable for this practic…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific": "legacy forms must not masquerade as different levels",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio": "missing practice audio must be disclosed"
+      },
+      "fingerprint": "ce8939608ba3297a088f1cb5174bd9203fb1c6fc866525e91983dff3b43f5062"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T03:15:44.312Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "legacy forms must not masquerade as different levels: expected [ '', '' ] to deeply equal [ 'Đề luyện BJT — J5', …(1) ]"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "48bf7bddf701fdcf4ed4455a123ae567f4433992a90943b6156d5e9d5f2335f4"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T03:15:54.019Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "FAIL",
+          "valid": false,
+          "excerpt": "legacy forms must not masquerade as different levels: expected [ '', 'Bài luyện chung từ đề cũ' ] to deeply equal [ 'Đề luyện BJT — J5', …(1) ]"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "51e56e1f9adc109027256dcff54d1dca81e42c851749ed0bc29474655c47cec4"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T03:16:10.479Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::shared legacy practice (WEB-644) > shows shared short practice once and keeps level filters specific",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::text-only listening practice (WEB-644) > discloses unavailable audio rather than implying the learner heard audio",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e113dc7a304e87e2793c6c426b6bab15ab13778f2fed1db809ab0fa64568c250"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T03:17:43.795Z",
+      "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 960,
+        "executed": 960,
+        "passed": 960,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e113dc7a304e87e2793c6c426b6bab15ab13778f2fed1db809ab0fa64568c250"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T03:17:48.522Z",
+    "head": "84b2f5f39c41ffa7362b8430a5341a016e8a124c",
+    "fingerprint": "e113dc7a304e87e2793c6c426b6bab15ab13778f2fed1db809ab0fa64568c250",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx": "6c24da03843fd6cbc1b7d58eed336f202277f5b9",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx": "7ede9a806eb4075d717a525cd38068a95ee00616",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "c126997bb31b7a9179690becb07ab52b3001ff7a",
+      "apps/web/messages/en.json": "c46d90c07d05d67458c89dda38d6458672d0891b",
+      "apps/web/messages/ja.json": "e67e00deabf985546e4ecd0186a7a7d7e49c2cdc",
+      "apps/web/messages/vi.json": "8ce3083f0ef06122d777570ba0a588acb615985a"
+    }
+  }
+}

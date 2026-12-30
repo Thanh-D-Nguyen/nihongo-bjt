@@ -1,5 +1,51 @@
 import { ACTIVITY_TYPES, ANSWER_KEYS, BJT_LEVELS, STIMULUS_TYPES, UNIT_TYPES } from "../types.js";
-import type { ProductionLessonUnit, ValidationIssue } from "../types.js";
+import type { LessonActivity, ProductionLessonUnit, ValidationIssue } from "../types.js";
+
+// Check JSON primitives before interpolation, indexing or string methods.
+// Enum membership, answer consistency and option counts remain semantic checks.
+const requiredStrings = [
+  "id",
+  "questionType",
+  "stimulusType",
+  "scenarioJa",
+  "scenarioVi",
+  "stimulusText",
+  "audioAssetStatus",
+  "prompt",
+  "promptVi",
+  "answer",
+  "explanationJa",
+  "explanationVi",
+  "skillTag",
+  "difficulty",
+  "businessTopic",
+  "relationship"
+] as const;
+const nullableStrings = [
+  "audioScript",
+  "audioUrl",
+  "audioProvider",
+  "audioVoice",
+  "audioVersion"
+] as const;
+
+export function canTraverseActivity(row: LessonActivity): boolean {
+  return (
+    row !== null &&
+    typeof row === "object" &&
+    !Array.isArray(row) &&
+    requiredStrings.every((key) => typeof row[key] === "string") &&
+    nullableStrings.every((key) => row[key] === null || typeof row[key] === "string") &&
+    Array.isArray(row.options) &&
+    row.options.every(
+      (option) =>
+        typeof option?.key === "string" &&
+        typeof option.text === "string" &&
+        typeof option.isCorrect === "boolean" &&
+        typeof option.rationaleVi === "string"
+    )
+  );
+}
 
 export function validateSchema(units: ProductionLessonUnit[]): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
@@ -91,14 +137,14 @@ export function validateSchema(units: ProductionLessonUnit[]): ValidationIssue[]
         message: "At least two learning objectives are required.",
         ...context
       });
-    if (unit.lessonContent.vocabulary.length < 6)
+    if (!Array.isArray(unit.lessonContent.vocabulary) || unit.lessonContent.vocabulary.length < 6)
       issues.push({
         severity: "error",
         code: "VOCABULARY_TOO_SMALL",
         message: "At least six vocabulary items are required.",
         ...context
       });
-    if (unit.lessonContent.grammar.length < 2)
+    if (!Array.isArray(unit.lessonContent.grammar) || unit.lessonContent.grammar.length < 2)
       issues.push({
         severity: "error",
         code: "GRAMMAR_TOO_SMALL",

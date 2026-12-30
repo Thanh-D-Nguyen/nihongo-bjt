@@ -48,7 +48,7 @@ const DECKS: DeckData[] = [
     descriptionVi: "Các mẫu câu chào hỏi, tự giới thiệu bản thân trong môi trường làm việc Nhật Bản",
     descriptionJa: "職場での自己紹介と基本的な挨拶表現",
     cards: [
-      { front: "初めまして、〇〇と申します。", back: "Xin chào, tôi là ○○. (Lần đầu gặp mặt)", reading: "はじめまして、○○ともうします。" },
+      { front: "初めまして、〇〇と申します。", back: "Xin chào, tôi là 〇〇. (Lần đầu gặp mặt)", reading: "はじめまして、〇〇ともうします。" },
       { front: "本日からお世話になります。", back: "Từ hôm nay xin được nhờ vả mọi người. (Ngày đầu đi làm)", reading: "ほんじつからおせわになります。" },
       { front: "よろしくお願いいたします。", back: "Rất mong được chỉ giáo. (Câu kết khi giới thiệu)", reading: "よろしくおねがいいたします。" },
       { front: "お疲れ様です。", back: "Chào anh/chị (lời chào đồng nghiệp trong ngày)", reading: "おつかれさまです。" },
@@ -70,9 +70,9 @@ const DECKS: DeckData[] = [
     descriptionVi: "Cách nghe/gọi điện thoại chuyên nghiệp trong môi trường doanh nghiệp Nhật",
     descriptionJa: "ビジネス電話の基本的な応対表現",
     cards: [
-      { front: "お電話ありがとうございます。〇〇会社でございます。", back: "Cảm ơn quý khách đã gọi điện. Đây là công ty ○○.", reading: "おでんわありがとうございます。○○かいしゃでございます。" },
+      { front: "お電話ありがとうございます。〇〇会社でございます。", back: "Cảm ơn quý khách đã gọi điện. Đây là công ty 〇〇.", reading: "おでんわありがとうございます。〇〇かいしゃでございます。" },
       { front: "少々お待ちください。", back: "Xin vui lòng chờ một chút.", reading: "しょうしょうおまちください。" },
-      { front: "申し訳ございませんが、〇〇は只今席を外しております。", back: "Xin lỗi, ○○ hiện không có mặt tại chỗ.", reading: "もうしわけございませんが、○○はただいませきをはずしております。" },
+      { front: "申し訳ございませんが、〇〇は只今席を外しております。", back: "Xin lỗi, 〇〇 hiện không có mặt tại chỗ.", reading: "もうしわけございませんが、〇〇はただいませきをはずしております。" },
       { front: "折り返しお電話いたしましょうか。", back: "Tôi gọi lại cho quý khách nhé?", reading: "おりかえしおでんわいたしましょうか。" },
       { front: "お伝えいただけますか。", back: "Anh/chị có thể nhắn lại giúp tôi được không?", reading: "おつたえいただけますか。" },
       { front: "恐れ入りますが、もう一度おっしゃっていただけますか。", back: "Xin lỗi, anh/chị có thể nói lại lần nữa không?", reading: "おそれいりますが、もういちどおっしゃっていただけますか。" },

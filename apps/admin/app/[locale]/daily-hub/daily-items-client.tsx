@@ -1026,7 +1026,7 @@ function ConfigsTab({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const load = async () => {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -1038,11 +1038,11 @@ function ConfigsTab({
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [load]);
 
   const toggle = async (cfg: WidgetConfig) => {
     try {

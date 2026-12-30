@@ -131,6 +131,10 @@
     "levelsNav": "Lộ trình BJT",
     "magazine": "Magazine",
     "sessionChecking": "Đang đồng bộ phiên…",
+    "authGateTitle": "Cần tài khoản miễn phí",
+    "authGateBody": "Tạo tài khoản miễn phí để dùng mục này và lưu tiến độ học của bạn.",
+    "authGateRegister": "Tạo tài khoản miễn phí",
+    "authGateLogin": "Đăng nhập",
     "settings": "Cài đặt",
     "profile": "Hồ sơ",
     "signOut": "Đăng xuất",
@@ -181,7 +185,7 @@
         "SRS_QUEUE_BACKLOG": "Hàng đợi ôn đang dài ({count} thẻ) — ưu tiên phiên ôn ngắn."
       },
       "secondaryLabel": "Gợi ý khác",
-      "subtitle": "Bot đồng hành có thể xuất hiện ở mọi trang để nhắc luyện tập, mở battle nhanh và giữ mạch học.",
+      "subtitle": "Bot đồng hành có thể xuất hiện ở mọi trang để nhắc luyện tập, mở trận đấu trí nhanh và giữ mạch học.",
       "title": "Bot đồng hành",
       "messagesEmpty": "Chưa có tin nhắn",
       "tipSectionLabel": "Mẹo hôm nay",
@@ -198,7 +202,9 @@
       "onboardingStep3Body": "Click vào mình bất cứ lúc nào để trò chuyện. Kéo thả để di chuyển nhé!",
       "onboardingNext": "Tiếp",
       "onboardingSkip": "Bỏ qua",
-      "onboardingFinish": "Bắt đầu!"
+      "onboardingFinish": "Bắt đầu!",
+      "hide": "Thu gọn bot đồng hành",
+      "show": "Hiện lại bot đồng hành"
     },
     "localeSwitcher": "Ngôn ngữ",
     "localeSwitcherAria": "Đổi ngôn ngữ hiển thị",
@@ -206,18 +212,21 @@
     "localeJa": "日本語",
     "localeEn": "English",
     "themeToggleToDark": "Chuyển sang giao diện tối",
-    "themeToggleToLight": "Chuyển sang giao diện sáng"
+    "themeToggleToLight": "Chuyển sang giao diện sáng",
+    "myProgress": "Tiến độ học tập",
+    "myPlan": "Gói của tôi",
+    "pageLoading": "Đang mở trang…"
   },
   "practiceModes": {
     "ariaLabel": "Chế độ luyện thi",
     "quizTab": "Thi thử & Đề BJT",
     "exercisesTab": "Bài tập kỹ năng nhanh",
-    "battleLink": "Đấu phản xạ cùng Bot →"
+    "battleLink": "Đấu trí BJT →"
   },
   "studyTracks": {
     "ariaLabel": "Lộ trình học tập",
     "levelsTab": "Lộ trình BJT",
-    "scenariosTab": "Tình huống công sở",
+    "scenariosTab": "Tình huống giao tiếp",
     "readingTab": "Đọc NHK"
   },
   "home": {
@@ -274,12 +283,12 @@
       "reviewTitle": "Ôn {count} thẻ đến hạn",
       "reviewEmptyTitle": "Hàng đợi ôn tập đã gọn",
       "reviewSub": "Chưa có thẻ đến hạn",
-      "reviewSubWithCount": "~8 phút · giữ trí nhớ dài hạn",
+      "reviewSubWithCount": "Phiên này {session} thẻ · khoảng {minutes} phút",
       "remediationTitle": "Sửa lỗi gần đây",
       "remediationSub": "Biến lỗi sai thành câu luyện",
       "mistakeReviewTitle": "Ôn lỗi sai BJT",
       "mistakeReviewSub": "Luyện lại dạng câu dễ nhầm để tăng độ chính xác",
-      "scenariosTitle": "Tình huống công sở thực tế",
+      "scenariosTitle": "Tình huống giao tiếp thực tế",
       "scenariosSub": "Luyện hội thoại báo cáo, họp và trao đổi với đồng nghiệp Nhật",
       "dailyPhraseLabel": "Lời chào theo thời điểm",
       "dailyPhraseMeaning": "Cách chào lịch sự phù hợp với thời điểm hiện tại trong môi trường công việc.",
@@ -302,7 +311,14 @@
       "weakAreasSubtitle": "Kỹ năng cần cải thiện",
       "readinessTitle": "Sẵn sàng thi thử",
       "readinessSubtitle": "Dựa trên kết quả gần đây",
-      "readinessCta": "Thi thử ngay"
+      "readinessCta": "Thi thử ngay",
+      "readinessNoRecent": "Chưa làm bài trong 7 ngày",
+      "dailyPhraseMeanings": {
+        "おはようございます": "Chào buổi sáng, dùng tới khoảng 10–11 giờ, cả với đồng nghiệp lẫn khách.",
+        "こんにちは": "Chào ban ngày, dùng với khách hoặc người ngoài công ty; với đồng nghiệp thường nói お疲れさまです.",
+        "お疲れさまです": "Chào đồng nghiệp cuối ngày làm việc hoặc khi gặp nhau trong công ty.",
+        "こんばんは": "Chào buổi tối, dùng với người ngoài công ty sau giờ làm."
+      }
     },
     "readingStripTitle": "Đọc nhanh NHK Easy",
     "readingStripSub": "Giữ phản xạ đọc tiếng Nhật mỗi ngày với tối đa 3 bản tin ngắn.",
@@ -443,6 +459,7 @@
       "vocab": "từ vựng",
       "kanji": "kanji",
       "grammar": "ngữ pháp",
+      "lessonCount": "{count} bài học",
       "error": "Không thể tải lộ trình BJT."
     },
     "tabs": {
@@ -567,7 +584,8 @@
           "desc": "Tăng tốc cho mục tiêu BJT"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto: học tiếng Nhật thương mại và luyện thi BJT"
   },
   "nhkDetail": {
     "backToHome": "← Trang chủ",
@@ -595,7 +613,7 @@
     "deckNameLabel": "Tên bộ thẻ",
     "deckNamePlaceholder": "Ví dụ: NHK - Từ mới trong bài",
     "deckCreated": "Đã tạo bộ thẻ từ bài viết",
-    "signInToAdd": "Đăng nhập để tạo thẻ",
+    "signInToAdd": "Đăng nhập để tạo thẻ →",
     "publishedAt": "Đăng {time}",
     "addWordFlashcard": "Thêm từ này vào thẻ",
     "wordAdded": "Đã thêm",
@@ -608,7 +626,31 @@
     "furiganaOn": "Furigana",
     "furiganaOff": "Ẩn",
     "cardsUnavailable": "Bài này chưa có từ vựng được trích xuất để tạo thẻ.",
-    "titleNormal": "Tin tức NHK"
+    "titleNormal": "Tin tức NHK",
+    "sourceArticle": "Xem nguồn bài →",
+    "levelTemplate": "JLPT {jlpt} (tương đương {bjt})",
+    "posLabels": {
+      "n": "danh từ",
+      "noun": "danh từ",
+      "n-adv": "trạng từ",
+      "adv": "trạng từ",
+      "adj-no": "tính từ (の)",
+      "adj-na": "tính từ đuôi な",
+      "adj-i": "tính từ đuôi い",
+      "vs": "danh động từ",
+      "exp": "cụm từ",
+      "prt": "trợ từ",
+      "pn": "đại từ",
+      "ctr": "trợ từ đếm",
+      "conj": "liên từ",
+      "int": "thán từ",
+      "suf": "hậu tố",
+      "pref": "tiền tố",
+      "verb": "động từ",
+      "adjective": "tính từ",
+      "adverb": "trạng từ",
+      "other": "khác"
+    }
   },
   "dashboard": {
     "commandCenterDescription": "Một hành động chính rõ ràng, tiến độ nhìn thấy được, không bị quá tải.",
@@ -770,7 +812,7 @@
     "kindAll": "Tất cả",
     "tabSaved": "Đã lưu",
     "loading": "Đang tìm...",
-    "placeholder": "例: 会議, N2, kinh doanh",
+    "placeholder": "Ví dụ: 会議, N2, kinh doanh",
     "submit": "Tìm kiếm",
     "subtitle": "Tra cứu từ vựng, kanji, ngữ pháp và ví dụ tiếng Nhật.",
     "title": "Tìm nhanh nội dung học",
@@ -824,7 +866,8 @@
     "detailPitchVariantLabel": "Kiểu {n}",
     "detailPitchLabel": "Trọng âm / phiên âm (nguồn)",
     "detailAudioUnavailable": "Âm thanh",
-    "detailRomajiSoon": "Âm thanh minh họa sẽ được bổ sung khi đã có bản quyền và kho phát hành.",
+    "detailAudioRecorded": "Bấm nút loa ở trên để nghe giọng đọc đã thu sẵn.",
+    "detailAudioBrowserVoice": "Từ này chưa có file giọng đọc; nút loa dùng giọng đọc của trình duyệt.",
     "detailPreviewHint": "Đây là kết quả dạng ví dụ câu — xem bản dịch và ngữ cảnh trong danh sách.",
     "detailProductBadge": "Từ điển nội bộ",
     "detailMobileHint": "Chạm một dòng để chọn, hoặc dùng phím mũi tên khi đang trên dòng; mở chi tiết đầy đủ từ thanh dưới.",
@@ -1119,14 +1162,14 @@
     "deckStudyCompleteAccuracy": "Tỷ lệ đúng",
     "deckStudyRestart": "Học lại",
     "deckStudyStartReview": "Ôn tập SRS",
-    "deckStudyExampleManage": "Examples theo thẻ",
+    "deckStudyExampleManage": "Câu ví dụ theo thẻ",
     "deckStudyExampleHeading": "Câu ví dụ liên quan",
-    "deckStudyExampleToggleHide": "Ẩn examples",
-    "deckStudyExampleToggleShow": "Hiện examples",
+    "deckStudyExampleToggleHide": "Ẩn câu ví dụ",
+    "deckStudyExampleToggleShow": "Hiện câu ví dụ",
     "deckStudyExampleFilterPlaceholder": "Lọc theo câu Nhật, cách đọc hoặc nghĩa...",
-    "deckStudyExampleEmpty": "Thẻ này chưa có example trong dữ liệu nguồn.",
-    "deckStudyExampleCopy": "Copy",
-    "deckStudyExampleCopied": "Đã copy",
+    "deckStudyExampleEmpty": "Thẻ này chưa có câu ví dụ trong dữ liệu nguồn.",
+    "deckStudyExampleCopy": "Sao chép",
+    "deckStudyExampleCopied": "Đã sao chép",
     "deckStudyExampleRead": "Đọc",
     "deckStudyExampleSourceLexeme": "Từ vựng",
     "deckStudyExampleSourceGrammar": "Ngữ pháp",
@@ -1256,7 +1299,30 @@
     "deleteOwnedDeckCancel": "Hủy",
     "deleteOwnedDeckDeleting": "Đang gỡ…",
     "deleteOwnedDeckError": "Không gỡ được bộ. Thử lại sau.",
-    "deckStudyRateEasy": "Dễ"
+    "deckStudyRateEasy": "Dễ",
+    "moreActions": "Thêm thao tác",
+    "shareDeck": "Chia sẻ",
+    "shareCreating": "Đang tạo link…",
+    "shareCopyLink": "Sao chép link",
+    "shareCopied": "Đã sao chép",
+    "shareDisable": "Tắt chia sẻ",
+    "libraryPageTitle": "Thư viện bộ thẻ",
+    "progressDue": "{n} thẻ đến hạn",
+    "progressMastered": "đã thuộc {pct}%",
+    "sharedBadge": "Bộ thẻ được chia sẻ",
+    "sharedCardCount": "{count} thẻ",
+    "sharedCloneCount": "{count} lượt thêm vào thư viện",
+    "sharedPreview": "Xem trước",
+    "sharedMoreCards": "… và {count} thẻ khác",
+    "sharedAddHint": "Thêm bộ thẻ này vào thư viện của bạn",
+    "sharedAddCta": "Thêm vào thư viện",
+    "sharedSignInHint": "Cần đăng nhập để thêm bộ thẻ vào thư viện",
+    "sharedNotFoundTitle": "Không tìm thấy bộ thẻ",
+    "sharedNotFoundBody": "Liên kết này có thể đã hết hạn hoặc bộ thẻ đã bị ẩn.",
+    "sharedBackToLibrary": "Về thư viện thẻ",
+    "sharedExplore": "Khám phá Kiokoto →",
+    "sharedMetaTitle": "Bộ thẻ được chia sẻ",
+    "sharedMetaDescription": "Bộ {count} thẻ từ Kiokoto"
   },
   "battle": {
     "eyebrow": "BJT",
@@ -1280,7 +1346,7 @@
     "finalScore": "Tỉ số cuối",
     "lobbyConnectionOffline": "Đang kết nối lại",
     "lobbyConnectionOnline": "Đã kết nối",
-    "lobbyTitle": "Phòng battle global",
+    "lobbyTitle": "Phòng đấu chung",
     "lobbySubtitle": "Chat cùng người học khác, gọi bot luyện nhanh hoặc gửi lời thách đấu nhẹ nhàng.",
     "matchActiveBanner": "Bạn đang có trận chưa kết thúc.",
     "enterActiveMatch": "Vào sàn đấu",
@@ -1290,7 +1356,7 @@
     "lobbyOnline": "{count} online",
     "lobbyOpenRoster": "Mở danh sách bot và người online",
     "lobbyCloseRoster": "Đóng",
-    "lobbyMessagePlaceholder": "Nhắn vào phòng battle…",
+    "lobbyMessagePlaceholder": "Nhắn vào phòng đấu…",
     "lobbySend": "Gửi",
     "lobbyEmpty": "Chưa có tin nhắn nào. Hãy mở màn bằng một câu chào hoặc rủ luyện BJT.",
     "lobbyChatTimeLabel": "{time}",
@@ -1314,8 +1380,8 @@
     "statsMilestoneSteady60": "Phong độ ổn (≥60% sau 5 trận)",
     "statsLoadError": "Chưa tải được thành tích. Thử tải lại trang.",
     "statsRefreshHint": "Cập nhật sau mỗi trận hoàn thành.",
-    "leaderboardHeading": "Bảng xếp hạng battle",
-    "leaderboardSubtitle": "Xếp theo số trận thắng; cùng điểm thì ưu tiên điểm trung bình mỗi trận.",
+    "leaderboardHeading": "Bảng xếp hạng đấu",
+    "leaderboardSubtitle": "Xếp theo số trận thắng; bằng số trận thắng thì xếp theo điểm trung bình mỗi trận.",
     "leaderboardWindow30d": "30 ngày",
     "leaderboardWindow90d": "90 ngày",
     "leaderboardWindowAll": "Mọi thời điểm",
@@ -1330,7 +1396,7 @@
     "leaderboardYourRank": "Bạn đang hạng {rank} trong tổng {total} người có thành tích.",
     "leaderboardEmpty": "Chưa có dữ liệu xếp hạng trong khung thời gian này. Hãy hoàn thành vài trận để vào bảng!",
     "leaderboardLoadError": "Chưa tải được bảng xếp hạng.",
-    "leaderboardFoldTitle": "Bảng xếp hạng battle — chạm để mở",
+    "leaderboardFoldTitle": "Bảng xếp hạng đấu — chạm để mở",
     "popoverStatsHeading": "Thành tích sàn đấu",
     "popoverStatsLoading": "Đang tải…",
     "popoverStatsCouldNotLoad": "Không tải được thống kê.",
@@ -1401,7 +1467,7 @@
     "start": "Bắt đầu đấu với bot",
     "startBotDisabledHint": "Chờ kết nối realtime và tải danh sách bot.",
     "subtitle": "Thử thách kiến thức tiếng Nhật với bot — trả lời nhanh và chính xác để thắng!",
-    "systemReady": "Hệ thống battle sẵn sàng",
+    "systemReady": "Hệ thống đấu trí sẵn sàng",
     "title": "Đấu trí BJT",
     "userId": "Mã người học",
     "userPopoverMember": "Người trong phòng",
@@ -1429,7 +1495,13 @@
     "pvpSessionBadge": "Đối kháng người học",
     "progressBarLabel": "Tiến độ vòng",
     "timeBarLabel": "Thời gian",
-    "shareResult": "Chia sẻ kết quả"
+    "shareResult": "Chia sẻ kết quả",
+    "difficultyExpert": "Chuyên gia",
+    "botCount": "{count} bot",
+    "botAccuracyShort": "đúng {pct}%",
+    "botAccuracyHint": "Tỉ lệ trả lời đúng của bot",
+    "realtimeUnavailable": "Chưa kết nối được máy chủ trận đấu. Kiểm tra mạng hoặc tắt trình chặn quảng cáo, rồi thử lại.",
+    "realtimeRetry": "Thử lại"
   },
   "quiz": {
     "eyebrow": "BJT",
@@ -1462,22 +1534,25 @@
     "officialTemplatesHeading": "Chọn đề mô phỏng",
     "officialTemplatesDescription": "Mỗi đề đánh giá tổng hợp cả ba phần và trả về điểm ước tính trên thang 0–800.",
     "practiceModeCardTitle": "Luyện theo mục tiêu J",
+    "sharedPracticeTitle": "Bài luyện chung từ đề cũ",
+    "sharedPracticeDescription": "Các câu hỏi dùng chung cho mọi cấp độ. Muốn luyện theo cấp J, hãy chọn đề đầy đủ của cấp đó.",
+    "practiceAudioUnavailable": "Câu này chưa có âm thanh. Bạn có thể đọc nội dung để trả lời.",
     "practiceModeCardDescription": "Chọn J5–J1+ như mục tiêu luyện tập để vá điểm yếu trước khi làm mô phỏng chính thức.",
     "practiceTargetHeading": "Chọn mục tiêu luyện tập",
     "formatGuideSummary": "Cấu trúc BJT chính thức, rút gọn để luyện",
     "formatGuideIntro": "BJT đo năng lực giao tiếp tiếng Nhật trong bối cảnh công việc: xử lý thông tin từ âm thanh, văn bản, hình ảnh, biểu đồ và chọn phản hồi phù hợp.",
     "formatGuideBullet1": "Đề chính thức có 80 câu và kéo dài khoảng 2 giờ.",
-    "formatGuideBullet2": "Kết quả là điểm scale 0–800, quy đổi thành 6 rank từ J5 đến J1+; đây là rank kết quả, không phải cấp đề để đăng ký.",
+    "formatGuideBullet2": "Kết quả là điểm quy đổi 0–800, xếp thành 6 rank từ J5 đến J1+; đây là rank kết quả, không phải cấp đề để đăng ký.",
     "formatGuideBullet3": "Ba phần chính: Nghe hiểu, Nghe-đọc hiểu, Đọc hiểu.",
     "formatGuideBullet4": "Mỗi câu là trắc nghiệm 4 lựa chọn; điểm chính thức xử lý bằng IRT, không chỉ cộng số câu đúng.",
-    "formatGuideBullet5": "Trong app, điểm và band là ước lượng để theo dõi tiến bộ, không phải kết quả thi chính thức.",
+    "formatGuideBullet5": "Trong app, điểm và cấp độ là ước lượng để theo dõi tiến bộ, không phải kết quả thi chính thức.",
     "formatGuideDisclaimer": "Kiokoto là công cụ luyện tập độc lập. Cấu trúc trên được tóm tắt từ thông tin chính thức của BJT/Pearson VUE; hãy đối chiếu nguồn chính thức trước khi đăng ký thi.",
     "formatGuideHelpLink": "Trợ giúp",
     "heroPrimaryMetric": "80|câu trong đề thật",
-    "heroSecondaryMetric": "0–800|thang điểm scale",
+    "heroSecondaryMetric": "0–800|thang điểm",
     "officialStatQuestions": "80|câu hỏi",
     "officialStatTime": "~2 giờ|thời lượng",
-    "officialStatScore": "0–800|điểm scale",
+    "officialStatScore": "0–800|thang điểm",
     "officialStatRanks": "J5–J1+|rank kết quả",
     "officialPartListening": "Phần 1: Nghe hiểu",
     "officialPartListeningReading": "Phần 2: Nghe-đọc hiểu",
@@ -1488,7 +1563,7 @@
     "officialStrategyTitle": "Nên luyện thế nào trên Kiokoto",
     "officialStrategy1": "J5–J4: ưu tiên từ vựng-ngữ pháp và câu ngắn để tăng độ chắc.",
     "officialStrategy2": "J3–J2: luyện tình huống mail, họp, báo cáo; xem lại giải thích từng câu sau khi làm.",
-    "officialStrategy3": "J1/J1+: làm đề timed, in đề để review lỗi và theo dõi điểm scale qua nhiều lần.",
+    "officialStrategy3": "J1/J1+: làm đề tính giờ, in đề để xem lại lỗi và theo dõi điểm qua nhiều lần.",
     "hubTemplatesHeading": "Chọn bài luyện theo mục tiêu",
     "hubTemplatesDescription": "Mỗi đề có phần và câu hỏi đã cấu hình. Làm xong để xem điểm ước lượng và phân tích từng câu.",
     "hubExamCount": "{n} đề",
@@ -1527,7 +1602,7 @@
       "LC_STATEMENT": "Nghe hiểu phát ngôn (聴解)",
       "LC_INTEGRATED": "Nghe hiểu tổng hợp (聴解)",
       "LR_SITUATION": "Nắm bắt tình huống (聴読解)",
-      "LR_DOCUMENT": "Đọc tài liệu kết hợp nghe",
+      "LR_DOCUMENT": "Đọc tài liệu kết hợp nghe (聴読解)",
       "LR_INTEGRATED": "Nghe-đọc tổng hợp (聴読解)",
       "RC_VOCAB_GRAMMAR": "Từ vựng - Ngữ pháp (読解)",
       "RC_EXPRESSION": "Biểu đạt - Đọc hiểu (読解)",
@@ -1572,11 +1647,11 @@
     "coachJ2": "Bạn cần nền ổn. Ưu tiên ổn hóa từ vựng tình huống công sở và câu hỏi tốc độ trung bình, rồi mở lại đề cũ theo từng mảng.",
     "coachJ3": "Đây vẫn là tín hiệu tích lũy. Tập bám ý tứ đoạn giao hàng/mail, sau đó lặp lại cùng đoạn để tăng độ chắc.",
     "coachJ4": "Còn dư địa; đừng nản. Chọn một loại tình huống (họp, mail, hỏi đường) và luyện 10 câu cùng loại theo từng ngày.",
-    "coachJ5": "Mỗi lần làm bài giúp bạn tìm ra điểm yếu. Ghi 2–3 từ/hay cụm từ đã mơ, ôn lại trước bài mới — nhịp từ từ vẫn tốt.",
-    "completedTitle": "Kết quả practice",
+    "coachJ5": "Ghi lại 2–3 từ hoặc cụm từ bạn chưa chắc và ôn lại trước bài tiếp theo.",
+    "completedTitle": "Kết quả luyện tập",
     "correctSummary": "Đúng {correct} / {total} câu",
     "error": "Chưa thể tải hoặc lưu bài quiz.",
-    "load": "Tải template",
+    "load": "Tải đề",
     "noQuestion": "Bạn đã hoàn tất các câu hỏi hiện có (hoặc bài này chưa có câu).",
     "placeholder": "Mã người học (thử nghiệm cục bộ)",
     "scoreLabel": "Điểm ước lượng (thang 800):",
@@ -1605,6 +1680,7 @@
     "readingAssist": {
       "sectionTitle": "Hỗ trợ đọc trong câu hỏi",
       "annotated": {
+        "captureDeckTitle": "Từ vựng BJT",
         "addCardAction": "Thêm vào flashcard",
         "addCardError": "Chưa thể thêm thẻ. Vui lòng thử lại.",
         "addCardNoDeck": "Bạn chưa có deck hoạt động để thêm thẻ.",
@@ -1621,6 +1697,22 @@
         "retryAction": "Thử lại",
         "serviceUnavailable": "Hỗ trợ đọc tạm thời không khả dụng. Vui lòng thử lại."
       }
+    },
+    "practiceAudioRecovery": {
+      "playbackError": "Không phát được âm thanh. Bạn có thể thử lại hoặc dùng bản chữ nếu có.",
+      "retryAudio": "Thử phát lại",
+      "switchToText": "Chuyển sang luyện bằng bản chữ",
+      "textPracticeNotice": "Luyện bằng bản chữ không đánh giá riêng kỹ năng nghe.",
+      "resultNotice": "Đây là tỷ lệ đúng của cả bài luyện, kể cả câu làm với bản chữ. Đây không phải điểm nghe.",
+      "creditLabel": "Nguồn giọng đọc",
+      "stopAudio": "Dừng âm thanh"
+    },
+    "video": {
+      "playbackLabel": "Video tình huống",
+      "japaneseCaptions": "Tiếng Nhật",
+      "creditLabel": "Nguồn video",
+      "playbackError": "Không tải được video hoặc phụ đề. Bạn vẫn có thể trả lời câu hỏi.",
+      "retryPlayback": "Thử tải lại video"
     },
     "audio": {
       "audioSection": "Phần nghe",
@@ -1656,7 +1748,7 @@
       "instructions": "Hướng dẫn",
       "chooseAnswer": "Chọn phương án phù hợp nhất trong các lựa chọn.",
       "independentNotice": "Đây là đề luyện tập độc lập của Kiokoto, không phải đề thi chính thức.",
-      "listeningNotice": "Phần nghe được in dưới dạng kịch bản văn bản; bản in không phát audio.",
+      "listeningNotice": "Phần nghe chỉ in các lựa chọn; lời thoại nằm ở phần kịch bản cuối đề.",
       "answerSheet": "Phiếu trả lời",
       "answerSheetHint": "Chọn đáp án trên phiếu, rồi bật “Hiện đáp án” để tự đối chiếu.",
       "scoreTitle": "Tham khảo cấp độ BJT",
@@ -1681,9 +1773,15 @@
         "LC": "Nghe hiểu",
         "LR": "Nghe và đọc hiểu",
         "RC": "Đọc hiểu"
-      }
+      },
+      "listeningScriptTitle": "Kịch bản phần nghe",
+      "listeningPrompt": "Nghe và chọn câu trả lời phù hợp nhất. Lời thoại nằm ở phần kịch bản cuối đề."
     },
-    "focusMode": "Tập trung"
+    "focusMode": "Tập trung",
+    "officialModePaidBadge": "Gói trả phí",
+    "templateLengthShort": "Đề ngắn",
+    "templateLengthFull": "Đề đầy đủ",
+    "historyTitle": "Lịch sử luyện tập"
   },
   "onboarding": {
     "eyebrow": "BJT",
@@ -1744,7 +1842,12 @@
     "delete": "Yêu cầu xoá tài khoản",
     "listTitle": "Yêu cầu gần đây",
     "empty": "Chưa có yêu cầu.",
-    "load": "Tải danh sách"
+    "load": "Tải danh sách",
+    "publicProfileTitle": "Hồ sơ công khai",
+    "publicProfileHint": "Khi bật, ai có liên kết hồ sơ đều xem được tên, mục đích học, chuỗi ngày, thành tích và kết quả đấu của bạn. Khi tắt, chỉ bạn và bạn bè xem được.",
+    "publicProfileToggle": "Cho mọi người xem hồ sơ của tôi",
+    "publicProfileSave": "Lưu cài đặt hồ sơ",
+    "publicProfileSaved": "Đã lưu cài đặt hồ sơ."
   },
   "profilePage": {
     "metaTitle": "Hồ sơ — Kiokoto",
@@ -1941,7 +2044,10 @@
     "heatmapLabel": "Bản đồ nhiệt hoạt động",
     "shareProgress": "Chia sẻ tiến bộ",
     "viewAchievements": "Xem thành tích",
-    "trendVsPrevious": "So với {n} ngày trước đó"
+    "trendVsPrevious": "So với {n} ngày trước đó",
+    "activityCountShort": "Hoạt động",
+    "activityReviewsShort": "Lượt ôn",
+    "activityQuizzesShort": "Bài làm"
   },
   "helpPage": {
     "metaTitle": "Trợ giúp — Kiokoto",
@@ -1958,12 +2064,21 @@
     "faq4a": "Có. Dữ liệu được lưu trữ bảo mật và bạn có thể yêu cầu xuất hoặc xóa bất kỳ lúc nào trong phần Cài đặt.",
     "contactTitle": "Liên hệ hỗ trợ",
     "contactDesc": "Nếu bạn không tìm thấy câu trả lời, hãy gửi góp ý qua trang Góp ý.",
-    "contactLink": "Gửi góp ý"
+    "contactLink": "Gửi góp ý",
+    "contactEmailLabel": "Hoặc gửi email cho chúng tôi:",
+    "faq5q": "Cấp J5 đến J1+ nghĩa là gì?",
+    "faq5a": "BJT xếp kết quả thành 6 bậc, từ J5 (thấp nhất) đến J1+ (cao nhất). Trang Trình độ BJT chia bài học theo các bậc này để bạn bắt đầu từ bậc phù hợp.",
+    "faq6q": "Thẻ đến hạn là gì?",
+    "faq6a": "Mỗi thẻ được hẹn ngày ôn lại tùy theo mức bạn nhớ. Thẻ đến hạn là thẻ đã tới ngày ôn; bạn ôn chúng ở mục Ôn tập trên thanh điều hướng.",
+    "faq7q": "Tôi quên mật khẩu thì làm sao?",
+    "faq7a": "Bấm \"Quên mật khẩu?\" ở trang đăng nhập và nhập email của tài khoản. Bạn sẽ nhận liên kết để đặt mật khẩu mới.",
+    "faq8q": "Các gói trả phí khác nhau thế nào?",
+    "faq8a": "Trang Gói dịch vụ liệt kê từng gói và những gì gói đó thêm so với gói rẻ hơn."
   },
   "termsPage": {
     "metaTitle": "Điều khoản sử dụng — Kiokoto",
     "title": "Điều khoản sử dụng",
-    "subtitle": "Cập nhật lần cuối: 01/05/2026",
+    "subtitle": "Cập nhật lần cuối: 29/12/2026",
     "section1Title": "1. Chấp nhận điều khoản",
     "section1Body": "Bằng việc truy cập và sử dụng Kiokoto, bạn đồng ý tuân thủ các điều khoản được nêu tại đây.",
     "section2Title": "2. Tài khoản người dùng",
@@ -1973,7 +2088,11 @@
     "section4Title": "4. Quyền riêng tư",
     "section4Body": "Chúng tôi tôn trọng quyền riêng tư của bạn. Xem chi tiết tại trang Chính sách Quyền riêng tư.",
     "section5Title": "5. Thay đổi điều khoản",
-    "section5Body": "Chúng tôi có thể cập nhật điều khoản này. Thay đổi sẽ được thông báo trên nền tảng."
+    "section5Body": "Chúng tôi có thể cập nhật điều khoản này. Thay đổi sẽ được thông báo trên nền tảng.",
+    "section6Title": "6. Đăng ký trả phí tự động gia hạn (Kiokoto Pro)",
+    "section6Body": "Kiokoto Pro là gói đăng ký trả phí tự động gia hạn, mua qua App Store của Apple (hoặc nền tảng nơi bạn đăng ký). Giá và kỳ hạn được hiển thị rõ trước khi bạn xác nhận mua; khoản thanh toán được trừ vào tài khoản Apple của bạn khi xác nhận. Gói đăng ký tự động gia hạn trừ khi bạn huỷ ít nhất 24 giờ trước khi kỳ hiện tại kết thúc; phí gia hạn được trừ trong vòng 24 giờ trước khi kỳ mới bắt đầu, theo giá tại thời điểm gia hạn. Bạn có thể quản lý hoặc huỷ đăng ký trong phần cài đặt tài khoản App Store. Xoá ứng dụng hoặc xoá tài khoản Kiokoto không tự huỷ gói đăng ký. Khi huỷ, bạn vẫn dùng được tính năng Pro đến hết kỳ đã thanh toán.",
+    "section7Title": "7. Dùng thử miễn phí, huỷ và hoàn tiền",
+    "section7Body": "Nếu gói đăng ký có thời gian dùng thử miễn phí, thời lượng dùng thử được hiển thị trước khi đăng ký. Để tránh bị trừ phí, hãy huỷ ít nhất 24 giờ trước khi thời gian dùng thử kết thúc; phần dùng thử còn lại sẽ mất hiệu lực khi bạn mua gói đăng ký. Việc hoàn tiền cho các khoản đã thanh toán qua App Store do Apple xử lý theo chính sách của Apple và quy định pháp luật áp dụng; bạn có thể gửi yêu cầu tại https://reportaproblem.apple.com. Chúng tôi không thể trực tiếp hoàn tiền cho giao dịch qua App Store. Huỷ đăng ký chỉ ngăn các kỳ gia hạn tiếp theo, không hoàn lại phần kỳ đã thanh toán trừ khi Apple hoặc pháp luật quy định khác."
   },
   "privacyPolicyPage": {
     "metaTitle": "Chính sách quyền riêng tư — Kiokoto",
@@ -1989,8 +2108,14 @@
     "section4Body": "Dữ liệu được lưu trữ bảo mật trên máy chủ với mã hóa kết nối. Phiên đăng nhập được bảo vệ nghiêm ngặt.",
     "section5Title": "5. Quyền của bạn",
     "section5Body": "Bạn có quyền yêu cầu xuất dữ liệu hoặc xóa tài khoản bất kỳ lúc nào trong phần Cài đặt > Quyền riêng tư.",
-    "section6Title": "6. Liên hệ",
-    "section6Body": "Nếu có thắc mắc về chính sách quyền riêng tư, vui lòng liên hệ qua trang Góp ý.",
+    "section6Title": "6. Quảng cáo và đối tác (Google AdMob)",
+    "section6Body": "Ứng dụng iOS sử dụng Google AdMob để hiển thị quảng cáo. Google và các đối tác quảng cáo của Google có thể xử lý địa chỉ IP, thông tin thiết bị, mã nhận dạng thiết bị hoặc quảng cáo khi được phép, vị trí tương đối suy ra từ địa chỉ IP, thông tin về quảng cáo được hiển thị và tương tác với quảng cáo, cùng dữ liệu hiệu năng và chẩn đoán. Tùy cấu hình và lựa chọn của bạn, dữ liệu này có thể được dùng để phân phối và đo lường quảng cáo, giới hạn tần suất hiển thị, phát hiện gian lận, cải thiện dịch vụ và cá nhân hóa quảng cáo khi được phép. Quảng cáo không cá nhân hóa vẫn có thể yêu cầu xử lý thông tin để phân phối và đo lường. Xem Chính sách quyền riêng tư của Google (https://policies.google.com/privacy) và cách Google sử dụng thông tin từ các ứng dụng sử dụng dịch vụ của Google (https://policies.google.com/technologies/partner-sites).",
+    "section7Title": "7. Lựa chọn quyền riêng tư quảng cáo (UMP và ATT)",
+    "section7Body": "Ở những khu vực áp dụng, ứng dụng hiển thị thông báo đồng ý (UMP — User Messaging Platform của Google) về mục đích xử lý dữ liệu và các đối tác quảng cáo trước khi quảng cáo được cá nhân hóa. Khi tính năng này có sẵn, bạn có thể xem hoặc thay đổi lựa chọn tại Cài đặt > Tùy chọn quyền riêng tư quảng cáo trong ứng dụng. Nếu ứng dụng yêu cầu quyền theo dõi của Apple (App Tracking Transparency), bạn có thể từ chối ngay trong thông báo đó, hoặc thay đổi sau tại Cài đặt iOS > Quyền riêng tư & Bảo mật > Theo dõi. Từ chối theo dõi không làm mất quyền sử dụng các tính năng học tập; quảng cáo vẫn có thể hiển thị ở dạng không cá nhân hóa.",
+    "section8Title": "8. Lưu giữ dữ liệu và bên nhận dữ liệu",
+    "section8Body": "Chúng tôi lưu giữ dữ liệu tài khoản và dữ liệu học tập trong thời gian tài khoản của bạn còn hoạt động và trong thời gian cần thiết để cung cấp dịch vụ. Khi bạn yêu cầu xóa tài khoản trong Cài đặt > Quyền riêng tư, dữ liệu cá nhân gắn với tài khoản sẽ bị xóa hoặc ẩn danh, trừ phần phải lưu giữ theo yêu cầu pháp luật, để ngăn gian lận hoặc giải quyết tranh chấp. Thư góp ý và email hỗ trợ được lưu giữ trong thời gian cần cho việc hỗ trợ và các nghĩa vụ liên quan. Dữ liệu do Google, Apple và các nhà cung cấp dịch vụ (lưu trữ, thanh toán, quảng cáo) xử lý được lưu giữ theo chính sách của từng bên. Chúng tôi không bán dữ liệu cá nhân của bạn.",
+    "section9Title": "9. Đơn vị vận hành và liên hệ",
+    "section9Body": "Kiokoto được vận hành bởi Nguyen Thanh. Nếu có thắc mắc về chính sách quyền riêng tư, yêu cầu xuất hoặc xóa dữ liệu, vui lòng liên hệ qua trang Góp ý hoặc email globalaccess.vn@gmail.com. Khi chính sách này thay đổi, chúng tôi sẽ cập nhật tại trang này cùng ngày cập nhật mới.",
     "settingsPrivacyLink": "Mở Cài đặt quyền riêng tư",
     "feedbackLink": "Gửi góp ý"
   },
@@ -2054,7 +2179,7 @@
     "nextQuestion": "Câu tiếp theo",
     "completeSession": "Hoàn thành",
     "correct": "Đúng rồi!",
-    "incorrect": "Sai rồi!",
+    "incorrect": "Chưa đúng, xem lại đáp án nhé",
     "score": "Điểm",
     "history": "Lịch sử luyện tập",
     "noExercises": "Chưa có bài tập nào. Nhấn tạo để bắt đầu.",
@@ -2075,13 +2200,13 @@
       "N1": "N1"
     },
     "filterType": "Loại bài",
-    "filterLevel": "Cấp độ",
+    "filterLevel": "Cấp độ JLPT",
     "questionOf": "Câu {current} / {total}",
     "timeSpent": "Thời gian",
     "error": "Có lỗi xảy ra. Vui lòng thử lại.",
     "recommended": "Gợi ý cho bạn",
     "recommendedEmpty": "Chưa có gợi ý cá nhân hóa. Hoàn thành một phiên luyện tập để nhận đề xuất phù hợp.",
-    "browseAll": "Xem tất cả bài tập",
+    "browseAll": "Chọn dạng bài",
     "filters": {
       "all": "Tất cả",
       "recommended": "Gợi ý",
@@ -2122,8 +2247,10 @@
     "completed": {
       "dailyGoal": "Mục tiêu ngày",
       "goalComplete": "Mục tiêu hoàn thành!",
-      "todayProgress": "{completed}/{goal} bài hôm nay"
-    }
+      "todayProgress": "{completed}/{goal} câu hôm nay"
+    },
+    "listen": "Nghe phát âm",
+    "leaveConfirm": "Bạn đang làm dở bài. Rời trang sẽ mất tiến độ, vẫn rời đi?"
   },
   "gamification": {
     "title": "Thành tích",
@@ -2205,10 +2332,10 @@
       "achievement.battle_warrior.platinum": "Bất bại — 500 trận thắng",
       "achievement.quiz_ace.name": "Cao thủ BJT",
       "achievement.quiz_ace.description": "Hoàn thành các bài luyện thi BJT",
-      "achievement.quiz_ace.bronze": "Khởi động — 5 bài đạt",
-      "achievement.quiz_ace.silver": "Ổn định — 20 bài đạt",
-      "achievement.quiz_ace.gold": "Xuất sắc — 50 bài đạt",
-      "achievement.quiz_ace.platinum": "Huyền thoại BJT — 150 bài đạt",
+      "achievement.quiz_ace.bronze": "Khởi động — 5 bài",
+      "achievement.quiz_ace.silver": "Ổn định — 20 bài",
+      "achievement.quiz_ace.gold": "Xuất sắc — 50 bài",
+      "achievement.quiz_ace.platinum": "Huyền thoại BJT — 150 bài",
       "achievement.review_diligent.name": "Siêng năng ôn tập",
       "achievement.review_diligent.description": "Ôn tập đều đặn với hệ thống SRS",
       "achievement.review_diligent.bronze": "Chăm chỉ — 100 lượt ôn",
@@ -2221,7 +2348,8 @@
       "achievement.daily_explorer.silver": "Thói quen tốt — 30 phiên",
       "achievement.daily_explorer.gold": "Không bỏ cuộc — 90 phiên",
       "achievement.daily_explorer.platinum": "Mỗi ngày một bước — 365 phiên"
-    }
+    },
+    "categoryFilterLabel": "Lọc theo nhóm thành tích"
   },
   "cardgen": {
     "title": "Tạo thẻ tự động",
@@ -2270,7 +2398,7 @@
       "eveningGreeting": "今日もお疲れ様、{name}さん",
       "todayTasks": "今日のタスク",
       "clockIn": "出勤する",
-      "streakLabel": "Streak {n} {suffix}",
+      "streakLabel": "Chuỗi {n} {suffix}",
       "streakSuffix": "ngày liên tục",
       "todayTasksHint": "Bắt đầu ngày làm việc bằng cách hoàn thành nhiệm vụ đầu tiên.",
       "reviewInboxLink": "Mở 振り返り トレイ",
@@ -2522,10 +2650,11 @@
   "levels": {
     "title": "Trình độ BJT",
     "subtitle": "Chọn trình độ BJT để xem nội dung phù hợp",
-    "scoreRange": "Điểm",
+    "overline": "Lộ trình BJT",
     "vocab": "từ vựng",
     "kanji": "kanji",
     "grammar": "ngữ pháp",
+    "lessonCount": "{count} bài học",
     "loading": "Đang tải...",
     "error": "Không thể tải dữ liệu.",
     "assessmentIntro": "Hãy làm bài đánh giá BJT để xác định trình độ và theo dõi lộ trình học.",
@@ -2562,7 +2691,11 @@
     "reviewUnitLabel": "Ôn tập",
     "checkpointUnitLabel": "Checkpoint",
     "minutesLabel": "phút",
-    "activitiesLabel": "hoạt động"
+    "activitiesLabel": "hoạt động",
+    "itemsLabel": "nội dung",
+    "startLesson": "Bắt đầu Bài 1 →",
+    "continueLesson": "Học tiếp: Bài {n} →",
+    "reviewFromStart": "Ôn lại từ Bài 1 →"
   },
   "lessonDetail": {
     "pageTitle": "Bài học",
@@ -2580,7 +2713,7 @@
     "prevLesson": "Bài trước",
     "practiceQuiz": "Luyện đề BJT",
     "itemsInLesson": "nội dung",
-    "breadcrumbLevels": "Cấp độ",
+    "breadcrumbLevels": "Trình độ BJT",
     "collapseSection": "Thu gọn",
     "expandSection": "Mở rộng",
     "completed": "Đã hoàn thành",
@@ -2609,6 +2742,7 @@
     "nuanceSection": "Sắc thái và quan hệ trên dưới",
     "commonMistakesSection": "Lỗi người Việt thường mắc",
     "checkAnswer": "Kiểm tra đáp án",
+    "retryAnswer": "Làm lại",
     "correctAnswer": "Chính xác",
     "incorrectAnswer": "Chưa phù hợp nhất",
     "chooseAnswer": "Chọn một đáp án",
@@ -2644,7 +2778,72 @@
     "audioGeneratedReady": "Audio tạo sẵn sàng",
     "playAudio": "Nghe audio",
     "stopAudio": "Dừng",
-    "audioPlaybackError": "Thiết bị không phát được audio này. Bạn vẫn có thể đọc transcript."
+    "audioPlaybackError": "Thiết bị không phát được audio này. Bạn vẫn có thể đọc transcript.",
+    "dialoguePlayer": {
+      "dialogueSection": "Hội thoại",
+      "japaneseText": "Chữ Nhật",
+      "playAll": "Phát cả hội thoại",
+      "stop": "Dừng phát",
+      "shadowing": "Chế độ nói theo",
+      "showText": "Hiện chữ",
+      "hideText": "Ẩn chữ",
+      "reading": "Cách đọc",
+      "vietnamese": "Tiếng Việt",
+      "showVietnamese": "Hiện tiếng Việt",
+      "hideVietnamese": "Ẩn tiếng Việt",
+      "rolePlay": "Nhập vai",
+      "rolePlayHint": "Chọn vai để tự nói lượt đó:",
+      "playRole": "Nhập vai {speaker}",
+      "repeatLine": "Nghe lại dòng {line}",
+      "speakerFallback": "Người {label}",
+      "listenFirst": "Nghe trước, bật “Chữ Nhật” khi cần",
+      "listenRepeat": "Nghe rồi nói theo, không nhìn chữ",
+      "shadowPrompt": "Nói theo…",
+      "yourTurn": "Lượt của bạn — nói theo script",
+      "playbackError": "Không phát được âm thanh hội thoại."
+    },
+    "pilot": {
+      "vietnamese": "Tiếng Việt",
+      "explanationVi": "Giải thích tiếng Việt",
+      "contrast": "Đối chiếu",
+      "commonMistake": "Lỗi hay gặp",
+      "productionSection": "Tự nói trong tình huống",
+      "yourAnswer": "Câu trả lời của bạn",
+      "model": "Đáp án mẫu",
+      "selfCheck": "Tự đánh giá",
+      "fitsSituation": "Đúng tình huống",
+      "usesPattern": "Dùng mẫu của bài",
+      "rightPoliteness": "Lịch sự đúng mức"
+    },
+    "stages": {
+      "listen": "Nghe",
+      "understand": "Hiểu",
+      "speak": "Nói/Luyện",
+      "check": "Kiểm tra",
+      "wrap": "Tổng kết",
+      "position": "Chặng {current}/{total}",
+      "contents": "Mục lục",
+      "about": "Về bài này",
+      "exit": "Thoát bài học",
+      "back": "Quay lại",
+      "next": "Tiếp tục",
+      "done": "Đã xong",
+      "seen": "Đã xem",
+      "goal": "Mục tiêu",
+      "words": "{count} từ",
+      "grammarPoints": "{count} ngữ pháp",
+      "speakAlong": "Nói theo và nhập vai",
+      "moreExamples": "Ví dụ và câu so sánh",
+      "practiceExamples": "Luyện nghe ví dụ",
+      "usage": "Cụm từ và ví dụ",
+      "writeSentences": "Tự đặt câu",
+      "remember": "Ghi nhớ",
+      "result": "Đúng {correct}/{total} câu",
+      "previousItem": "Mục trước",
+      "nextItem": "Mục sau",
+      "reviewAll": "Ôn lại toàn bài",
+      "restart": "Học lại theo chặng"
+    }
   },
   "reviewSession": {
     "entryTitle": "Sẵn sàng ôn tập?",
@@ -2658,7 +2857,7 @@
     "emptyDueCtaSearch": "Thêm thẻ từ Tra cứu",
     "emptyDueCtaDecks": "Xem các bộ thẻ",
     "flipPrompt": "Chạm để lật thẻ",
-    "typePrompt": "Gõ nghĩa hoặc đọc",
+    "typePrompt": "Gõ nghĩa tiếng Việt hoặc cách đọc bằng kana",
     "typePlaceholder": "Nhập câu trả lời…",
     "typeSubmit": "Kiểm tra",
     "matchPrompt": "Chọn nghĩa đúng",
@@ -2689,7 +2888,14 @@
     "reading": "Cách đọc",
     "playAudio": "Phát âm",
     "examplesLabel": "Ví dụ",
-    "focusMode": "Tập trung"
+    "focusMode": "Tập trung",
+    "keyboardHintType": "Enter: kiểm tra · 1/2/3/4: đánh giá · Esc: thoát",
+    "keyboardHintMatch": "Chọn một đáp án · 1/2/3/4: đánh giá · Esc: thoát",
+    "undo": "Hoàn tác",
+    "showReading": "Xem cách đọc",
+    "intervalDays": "{n} ngày",
+    "intervalMonths": "{n} tháng",
+    "intervalYears": "{n} năm"
   },
   "appearancePage": {
     "title": "Giao diện",
@@ -2738,7 +2944,9 @@
     "checkoutPendingShort": "Chờ xác nhận",
     "retry": "Thử lại",
     "signInToUpgrade": "Đăng nhập để nâng cấp",
-    "startFree": "Bắt đầu học ngay"
+    "startFree": "Bắt đầu học ngay",
+    "everythingIn": "Mọi thứ trong gói {plan}, cộng thêm:",
+    "mostPopular": "Phổ biến nhất"
   },
   "subscription": {
     "title": "Gói đăng ký",
@@ -2981,21 +3189,22 @@
     "errorTitle": "Có lỗi xảy ra",
     "errorDesc": "Vui lòng thử lại sau.",
     "privateProfile": "Hồ sơ riêng tư",
-    "privateProfileDesc": "Người dùng này đã đặt hồ sơ ở chế độ riêng tư.",
+    "privateProfileDesc": "Người dùng này chưa công khai hồ sơ.",
     "memberSince": "Thành viên từ",
     "targetBand": "Mục tiêu BJT",
-    "online": "Đang online",
-    "offline": "Offline",
+    "online": "Đang hoạt động",
+    "offline": "Không hoạt động",
     "lastSeen": "Hoạt động lần cuối",
     "stats": {
-      "streak": "Streak",
-      "longestStreak": "Streak dài nhất",
+      "streak": "Chuỗi ngày",
+      "longestStreak": "Chuỗi dài nhất",
       "studyDays": "Ngày học",
       "achievements": "Thành tích",
       "battles": "Trận đấu",
       "winRate": "Tỷ lệ thắng",
       "days": "ngày",
-      "wins": "T"
+      "wins": "T",
+      "battleWins": "trận · {n} thắng"
     },
     "achievements": {
       "title": "Thành tích nổi bật",
@@ -3025,7 +3234,9 @@
     "relativeDaysAgo": "{count} ngày trước",
     "selfPreview": "Đây là cách người khác nhìn thấy hồ sơ của bạn",
     "copyUrl": "Sao chép link",
-    "editProfile": "Sửa hồ sơ"
+    "editProfile": "Sửa hồ sơ",
+    "hiddenFromOthers": "Hồ sơ của bạn đang ẩn với người khác.",
+    "hiddenFromOthersCta": "Bật hồ sơ công khai"
   },
   "scenarios": {
     "list": {
@@ -3073,7 +3284,16 @@
       "attemptsOne": "🎮 {count} lượt chơi",
       "empty": "Chưa có tình huống nào.",
       "loadError": "Chưa tải được danh sách tình huống.",
-      "retry": "Thử lại"
+      "retry": "Thử lại",
+      "searchLabel": "Tìm tình huống",
+      "searchPlaceholder": "Tìm theo tên, ví dụ: email, ngân hàng",
+      "groupLabel": "Nhóm tình huống",
+      "groupAll": "Tất cả",
+      "groupWork": "Công sở",
+      "groupLife": "Đời sống",
+      "difficultyLabel": "Cấp độ",
+      "difficultyAll": "Mọi cấp độ",
+      "noMatch": "Không có tình huống phù hợp. Bạn thử bỏ bớt bộ lọc nhé."
     },
     "play": {
       "loadError": "Không thể tải tình huống. Hãy thử tải lại trang.",
@@ -3081,7 +3301,7 @@
       "completeError": "Chưa lưu được kết quả. Hãy thử lại.",
       "notFound": "Không tìm thấy tình huống.",
       "score": "{total}/{max} điểm",
-      "replay": "Chơi lại",
+      "replay": "Làm lại",
       "back": "Quay lại",
       "step": "Bước {current}/{total}",
       "stepLabel": "Bước {step}:",
@@ -3092,7 +3312,12 @@
       "showResult": "Xem kết quả",
       "continue": "Tiếp tục →",
       "retry": "Thử lại",
-      "focusMode": "Tập trung"
+      "focusMode": "Tập trung",
+      "allScenarios": "Tất cả tình huống",
+      "bestChoice": "Lựa chọn tốt nhất",
+      "retryStep": "Làm lại bước này",
+      "modelAnswerTitle": "Bài mẫu",
+      "modelAnswerHint": "Ghép từ lựa chọn tốt nhất của từng bước."
     }
   },
   "systemPages": {
@@ -3104,5 +3329,9 @@
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDescription": "Trang này không tồn tại. Chọn liên kết bên dưới để tiếp tục học.",
     "notFoundMetaTitle": "Không tìm thấy trang — Kiokoto"
+  },
+  "seo": {
+    "description": "Học tiếng Nhật thương mại và luyện thi BJT: lộ trình J5 đến J1, thẻ ghi nhớ, đề thi thử và tin tức NHK dễ đọc.",
+    "ogLocale": "vi_VN"
   }
 }

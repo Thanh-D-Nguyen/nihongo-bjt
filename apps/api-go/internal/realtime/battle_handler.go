@@ -601,7 +601,7 @@ func (h *BattleHandler) handleChallengeBot(c *Conn, msg *Message) {
 	fairnessSeed := randomHex(16)
 	var created *CreatedBattle
 	if store != nil {
-		cb, err := store.CreateBotBattle(ctx, c.UserID, input.BotKey, fairnessSeed, maxRounds)
+		cb, err := store.CreateBotBattle(ctx, c.UserID, input.BotKey, fairnessSeed, maxRounds, gameType)
 		if err != nil {
 			if errors.Is(err, ErrBattleNoQuestions) {
 				sendConnEvent(c, "battle:error", map[string]string{"code": "no_questions"})
@@ -778,14 +778,7 @@ func (h *BattleHandler) beginBotRound(c *Conn, roomCode string) {
 		RoomCode:        roomCode,
 		TimeLimitSec:    room.ConfigTimeSec,
 		TotalRounds:     room.TotalRounds,
-		Question: ClientQuestionBody{
-			QuestionID:  q.QuestionID,
-			Prompt:      q.Prompt,
-			SkillTag:    q.SkillTag,
-			AudioScript: q.AudioScript,
-			AudioUrl:    q.AudioUrl,
-			Options:     q.SafeOptions(),
-		},
+		Question:        q.clientBody(room.RoomCode),
 	}
 	room.mu.Unlock()
 
@@ -1075,6 +1068,7 @@ func (h *BattleHandler) finishBotRound(c *Conn, room *RoomState, userOptionKey *
 	sendConnEvent(c, "battle:answer_result", AnswerResultPayload{
 		BotCorrect:       &botCorrectCopy,
 		CorrectOptionKey: correct,
+		Prompt:           q.AnswerReveal(),
 		RoundIndex:       roundIdx,
 		UserCorrect:      userCorrect,
 	})
@@ -1510,14 +1504,7 @@ func (h *BattleHandler) beginPvpRound(roomCode string) {
 		RoomCode:        roomCode,
 		TimeLimitSec:    defaultRoundTimeSec,
 		TotalRounds:     room.TotalRounds,
-		Question: ClientQuestionBody{
-			QuestionID:  q.QuestionID,
-			Prompt:      q.Prompt,
-			SkillTag:    q.SkillTag,
-			AudioScript: q.AudioScript,
-			AudioUrl:    q.AudioUrl,
-			Options:     q.SafeOptions(),
-		},
+		Question:        q.clientBody(room.RoomCode),
 	}
 	room.mu.Unlock()
 
@@ -1713,6 +1700,7 @@ func (h *BattleHandler) finishPvpRound(room *PvpRoomState) {
 	uCorrectCopy := uCorrect
 	h.sendBattleUserEvent(userID, "battle:answer_result", AnswerResultPayload{
 		CorrectOptionKey: correct,
+		Prompt:           q.AnswerReveal(),
 		OpponentCorrect:  &oCorrectCopy,
 		RoundIndex:       roundIdx,
 		UserCorrect:      uCorrect,
@@ -1724,6 +1712,7 @@ func (h *BattleHandler) finishPvpRound(room *PvpRoomState) {
 
 	h.sendBattleUserEvent(oppUserID, "battle:answer_result", AnswerResultPayload{
 		CorrectOptionKey: correct,
+		Prompt:           q.AnswerReveal(),
 		OpponentCorrect:  &uCorrectCopy,
 		RoundIndex:       roundIdx,
 		UserCorrect:      oCorrect,
@@ -1946,14 +1935,7 @@ func (h *BattleHandler) buildPvpResyncLocked(room *PvpRoomState, viewerUserID st
 				RoomCode:        room.RoomCode,
 				TimeLimitSec:    defaultRoundTimeSec,
 				TotalRounds:     room.TotalRounds,
-				Question: ClientQuestionBody{
-					QuestionID:  q.QuestionID,
-					Prompt:      q.Prompt,
-					SkillTag:    q.SkillTag,
-					AudioScript: q.AudioScript,
-					AudioUrl:    q.AudioUrl,
-					Options:     q.SafeOptions(),
-				},
+				Question:        q.clientBody(room.RoomCode),
 			}
 			rem := defaultRoundTimeSec - int(time.Since(room.RoundStart).Seconds())
 			if rem < 0 {
@@ -1972,14 +1954,7 @@ func (h *BattleHandler) buildPvpResyncLocked(room *PvpRoomState, viewerUserID st
 				RoomCode:        room.RoomCode,
 				TimeLimitSec:    defaultRoundTimeSec,
 				TotalRounds:     room.TotalRounds,
-				Question: ClientQuestionBody{
-					QuestionID:  q.QuestionID,
-					Prompt:      q.Prompt,
-					SkillTag:    q.SkillTag,
-					AudioScript: q.AudioScript,
-					AudioUrl:    q.AudioUrl,
-					Options:     q.SafeOptions(),
-				},
+				Question:        q.clientBody(room.RoomCode),
 			}
 			zero := 0
 			timeLeftSec = &zero

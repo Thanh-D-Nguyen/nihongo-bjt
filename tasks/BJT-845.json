@@ -1,0 +1,221 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-845",
+  "title": "Publish nineteen original J2 visual stimuli",
+  "start_head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The public full-form J2 has no image bindings but nineteen originals passed independent mobile/answer-neutrality editorial QA.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Only exact 19 independently approved original public full-form J2 visual stimuli may be bound; no question semantics, answers, audio, or attempts change."
+      },
+      {
+        "id": "AC2",
+        "text": "Authenticated runtime renders the reserved rights-checked assets; stale rows fail the entire batch and check/apply/repeat/undo are covered."
+      },
+      {
+        "id": "AC3",
+        "text": "Exact healthy CI-validated release consumes one durable new production marker, preserving all old markers and rollback behavior."
+      }
+    ],
+    "expected_behavior": "Bind only the exact cleared J2 batch; all earlier images, question and learner state remain untouched.",
+    "observed_behavior": "",
+    "rollback_plan": "Authorized undo restores only exact batch-owned URL / alt to the previous NULL and alt, blocking its rights with no prior-marker changes. Uncertain applies never rerun automatically."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "modify",
+    "rationale": "Small additive fixed-J2 manifest and one-shot Oracle slot; preserves the existing serializable CAS, rights policy, prior CLI modes, and rollback."
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestJ2VisualStillsOperator",
+      "expect": "exact nineteen J2 original visuals operator must return"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T12:15:08.354Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T12:15:10.214Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T12:15:14.160Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T12:20:48.001Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T12:21:51.097Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T12:56:52.646Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T12:56:55.704Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T12:20:47.813Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ2VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ2VisualStillsOperator",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestJ2VisualStillsOperator bjt_j2_stills_visuals_test.go:120: exact nineteen J2 original visuals operator must return check (0 changes): exit status 2 flag provided but not defined: -bjt-j2-visual-stills Usage of /workspace/scratch/e33cf3ff4b31/bjt845-runtime/tmp/TestJ2VisualStillsOperator33…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestJ2VisualStillsOperator": "exact nineteen J2 original visuals operator must return"
+      },
+      "fingerprint": "65197f2a9d1978d15c9f863a0d944abd56b6047b33b7cef524a222468b07d106"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T12:21:50.253Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ2VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ2VisualStillsOperator",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0db2e12da100d3f147650fb42f3c1db8d369b7931d45fbadd843e6cfe1481744"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T12:22:30.121Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "python3 deploy/oci/deploy-release.test.py",
+      "exit_code": 0,
+      "fingerprint": "0db2e12da100d3f147650fb42f3c1db8d369b7931d45fbadd843e6cfe1481744"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T12:22:39.473Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bjt835_release_review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "11d65e726489110b988b2fefd3da5f094822c6766be00a5e58ffde5f0b4017a5",
+      "attested": true,
+      "fingerprint": "0db2e12da100d3f147650fb42f3c1db8d369b7931d45fbadd843e6cfe1481744"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T12:56:46.171Z",
+      "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2823,
+        "executed": 2823,
+        "passed": 2823,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2823 passed, 0 allowed skip(s)",
+      "fingerprint": "0db2e12da100d3f147650fb42f3c1db8d369b7931d45fbadd843e6cfe1481744"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T12:56:55.694Z",
+    "head": "787cf08a20fa76e8c5f06ea2347739d5fd0c8fa5",
+    "fingerprint": "0db2e12da100d3f147650fb42f3c1db8d369b7931d45fbadd843e6cfe1481744",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_j2_stills_visuals.go": "0fe96e20016ff2c3a24f79ad11c0e268bf705eef",
+      "apps/api-go/cmd/asset-ingest/bjt_j2_stills_visuals_test.go": "3bc3f10e0311e5c720ff6243bab8eb320478dbf9",
+      "apps/api-go/cmd/asset-ingest/bjt_stills.go": "c8c6523f393347e3e0917a5dbe27cb793c43bed0",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q01.webp": "4a834d902edfd03e85c7dddcf46b509ff5144233",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q02.webp": "8133ccf309243306278fcf324289a22056610f2a",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q04.webp": "28938459dc368183526ed3b8b99455066a1b4fff",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q05.webp": "1657cfde80b763cd0bd7bf3c76c25a281f8ba34b",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q06.webp": "703a790dfb16aa845f9a30b61deadbd4f50caf33",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q31.webp": "88f87b7b5c8c909d9a9b082ce6b4c98754d4b4a9",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q32.webp": "be96068109d8d4f5447068211a2403c6445586cf",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q33.webp": "50b5701de5012c7eb9cc113e97ce982661f01bdf",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q34.webp": "ac542bf2e4ed5c3e3ad6b2049fca5e1f5480dc4c",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q36.webp": "5d06e523740e8b0450dc35ad23cabde5bace4d4e",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q37.webp": "5157876c9e1eca3fe4618a02438097dc4c49ae4d",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q38.webp": "73a11fb58ac3fba3c8f6d4761df4a7205f1133f1",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q39.webp": "c30f4c2f7c18c1753045808a5a8d6a49b7108ea2",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q40.webp": "82ca5ea46ce1b0075a59fc25882e2968379a1a98",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q41.webp": "44bd85b4493c7ab74c4e56ffa1bb7144ae75a48d",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q42.webp": "72fd399f5c548ab1544b26756d90e2fe396059e5",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q43.webp": "16023eb0f0bda7b93fd8ef1e845e238d6ac3f9f4",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q44.webp": "d1361b24f2383902790788c6985debe602cce73f",
+      "apps/api-go/cmd/asset-ingest/j2_stills/j2-q45.webp": "3064d6dc86235deed49ab98bb9229ec7f0a2d0c8",
+      "apps/api-go/cmd/asset-ingest/main.go": "3231fa3de394ae8e7d9fc3b282064f6ad335e5a6",
+      "deploy/oci/deploy-release.sh": "43b1c536cfa37278d54dcb5b6c3aab2caf90717c",
+      "deploy/oci/deploy-release.test.py": "0decb939908bb349faabba747329b0954f2c84f8",
+      "docs/plans/BJT-J2-VISUAL-PREFLIGHT.md": "a794c5739de77b67758c913eb15222c87e74199d"
+    }
+  }
+}

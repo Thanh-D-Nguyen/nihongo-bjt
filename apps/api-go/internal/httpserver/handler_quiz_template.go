@@ -54,7 +54,7 @@ func getTemplateHandler(store *quiztemplate.Store, logger *slog.Logger) http.Han
 }
 
 // getPrintableTemplateHandler implements GET /api/quiz/templates/{id}/printable.
-// Public route — denies official simulations (403).
+// Public route — denies official simulations (403). Answers only after a completed attempt.
 func getPrintableTemplateHandler(store *quiztemplate.Store, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		// Extract id from path: .../templates/{id}/printable
@@ -84,6 +84,19 @@ func getPrintableTemplateHandler(store *quiztemplate.Store, logger *slog.Logger)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)
 			return
 		}
+		// The answer key and explanations are for learners who finished this test.
+		reveal := false
+		if identity, ok := authn.GetLearnerIdentity(r.Context()); ok {
+			if reveal, err = store.HasCompletedAttempt(r.Context(), identity.UserID, pt.ID); err != nil {
+				logger.Error("printable attempt lookup", "error", err, "id", id)
+				writeJSONError(w, "internal error", http.StatusInternalServerError)
+				return
+			}
+		}
+		if !reveal {
+			pt.HideAnswers()
+		}
+		w.Header().Set("Cache-Control", "private, no-store")
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(pt)

@@ -11,6 +11,7 @@ import { checkInvariants } from "./invariants.mjs";
 import { isTaskRecord, needsTask } from "./policy.mjs";
 import { staleReferences } from "./deletion.mjs";
 import { scanDiff } from "./diffscan.mjs";
+import { ghApi, reverifyCiGates } from "./ci-gate.mjs";
 import { TASK_SCHEMA, evaluate, orderedGates } from "./task.mjs";
 
 const WORKTREE = "WORKTREE";
@@ -28,7 +29,7 @@ function readTaskAt(root, head, file) {
 /**
  * @returns {{ problems: string[], notes: string[], tasks: object[], diff: string[] }}
  */
-export function lifecycleCheck(root, policy, { base, head = WORKTREE, acceptPartial = false }) {
+export function lifecycleCheck(root, policy, { base, head = WORKTREE, acceptPartial = false, verifyCi = true, ciApi = ghApi }) {
   const problems = [];
   const notes = [];
   const tasks = [];
@@ -88,6 +89,8 @@ export function lifecycleCheck(root, policy, { base, head = WORKTREE, acceptPart
       const s = evaluation.gates[gate];
       if (!["PASS", "BLOCKED"].includes(s.status)) problems.push(`[${label}] gate ${gate}: ${s.status} — ${s.detail}`);
     }
+    // ci_gate evidence is machine-recomputable: fetch the run again; any mismatch or no answer fails.
+    if (verifyCi) for (const p of reverifyCiGates(policy, root, task, evaluation, files, ciApi)) problems.push(`[${label}] ${p}`);
     if (["VERIFIED", "PARTIAL"].includes(evaluation.status) && task.closed.status !== evaluation.status) {
       problems.push(`[${label}] closed.status ${task.closed.status} but evidence supports ${evaluation.status} (a BLOCKED gate cannot be reported as VERIFIED)`);
     }

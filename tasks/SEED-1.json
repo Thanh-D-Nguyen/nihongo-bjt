@@ -1,0 +1,252 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "SEED-1",
+  "title": "Manual Oracle workflow to update BJT lessons with backup and undo",
+  "start_head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Releases never seed production, so the 504 BJT lessons on kiokoto.com still carry content version 2026.07.2 while the repository curriculum is 2026.12.1; there is no reviewed way to apply pnpm seed:bjt-lessons on Oracle.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A workflow_dispatch-only workflow on refs/heads/main runs on the kotobawork-oci runner in the oracle-production environment and deploy concurrency group, defaults to dry-run, and passes inputs through env to the serving release's deploy/oci/seed-bjt-lessons.sh."
+      },
+      {
+        "id": "AC2",
+        "text": "dry-run runs pnpm seed:bjt-lessons --dry-run in the release migrations image and makes no psql call."
+      },
+      {
+        "id": "AC3",
+        "text": "apply copies curriculum.bjt_lesson and the bjt_lesson content_version rows into ops_backup tables named by a 14-digit backup id before the seed runs, and prints that id."
+      },
+      {
+        "id": "AC4",
+        "text": "undo with a 14-digit backup id restores every lesson column except id from the backup and replaces the bjt_lesson content_version rows with the saved ones; malformed ids and unknown modes exit 2 before any docker call."
+      }
+    ],
+    "expected_behavior": "An operator can preview, apply and undo the lesson curriculum update on Oracle from GitHub Actions, with the deploy lock held and a backup taken first.",
+    "observed_behavior": "No workflow or script applies lesson content on Oracle; the deploy explicitly never seeds.",
+    "rollback_plan": "Revert the commit to remove the workflow and script. Data applied by the workflow is undone by dispatching it with mode undo and the printed backup id; ops_backup tables can be dropped afterwards."
+  },
+  "classification": {
+    "classes": [
+      "INFRASTRUCTURE",
+      "CI_QUALITY_SYSTEM"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "scripts/quality/harness/seed-bjt-lessons-workflow.test.ts",
+      "test": "BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script",
+      "expect": "seed workflow missing"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T23:53:11.549Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T23:55:17.485Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T23:55:34.508Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T23:55:37.547Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T00:07:42.195Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T00:07:42.697Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T23:55:34.226Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/seed-bjt-lessons-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/seed-bjt-lessons-workflow.test.ts::BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script",
+          "outcome": "FAIL",
+          "excerpt": "seed workflow missing: expected false to be true // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:scripts/quality/harness/seed-bjt-lessons-workflow.test.ts::BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script": "seed workflow missing"
+      },
+      "fingerprint": "77174cab1a163a1ea084f2af7fd0a8e2a528de5005465d9cf822ca0495a99a9a"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T23:55:37.257Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/seed-bjt-lessons-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/seed-bjt-lessons-workflow.test.ts::BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "77174cab1a163a1ea084f2af7fd0a8e2a528de5005465d9cf822ca0495a99a9a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T23:55:47.012Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/seed-bjt-lessons-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/seed-bjt-lessons-workflow.test.ts::BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eece3e38e7a1dc1fb7396f964abc73180a02800b6434d9f656ffc8d538712356"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T23:57:22.871Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 294,
+        "executed": 294,
+        "passed": 294,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "eece3e38e7a1dc1fb7396f964abc73180a02800b6434d9f656ffc8d538712356"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T00:02:27.545Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run scripts/quality/harness/seed-bjt-lessons-workflow.test.ts --config scripts/quality/harness/vitest.config.mjs --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:scripts/quality/harness/seed-bjt-lessons-workflow.test.ts::BJT lesson update workflow for Oracle > is manual, main-only, serialised with deploys and runs the serving release's script",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "cbcf0d9f5c48531a0d86ad29524b3c3361e68bd1485168d7601c4bbe30c04f10"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T00:03:55.940Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "suite",
+      "gate": "suite_harness",
+      "command": "bash scripts/quality/verify-harness.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 295,
+        "executed": 295,
+        "passed": 295,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0
+      },
+      "message": "",
+      "fingerprint": "cbcf0d9f5c48531a0d86ad29524b3c3361e68bd1485168d7601c4bbe30c04f10"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T00:07:36.071Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a442da2e13e3e490e",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "cf2414f6ceb8f5fcb20d3c63922f1a203468cedc16ef414dd35445a508a2953d",
+      "attested": true,
+      "fingerprint": "cbcf0d9f5c48531a0d86ad29524b3c3361e68bd1485168d7601c4bbe30c04f10"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-18T00:07:41.831Z",
+      "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/seed-bjt-lessons.sh && python3 -c \"import yaml,sys; d=yaml.safe_load(open(\\\".github/workflows/seed-bjt-lessons.yml\\\")); assert list(d[True])==[\\\"workflow_dispatch\\\"], d[True]; print(\\\"workflow ok\\\")\" && pnpm exec vitest run --config scripts/quality/harness/vitest.config.mjs scripts/quality/harness/seed-bjt-lessons-workflow.test.ts",
+      "exit_code": 0,
+      "fingerprint": "cbcf0d9f5c48531a0d86ad29524b3c3361e68bd1485168d7601c4bbe30c04f10"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T00:07:42.691Z",
+    "head": "c578d2d20c1d17e30eef0b878a93face62e1fa98",
+    "fingerprint": "cbcf0d9f5c48531a0d86ad29524b3c3361e68bd1485168d7601c4bbe30c04f10",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_harness": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      ".github/workflows/seed-bjt-lessons.yml": "2b93b42cd33349ba864b198c86415e9c4d20e993",
+      "deploy/oci/seed-bjt-lessons.sh": "a14ad5f866649d7811341326578031f2fb44bc4d",
+      "docs/deployment/oci.md": "8ca25b131ea956df6fa39eb854afe8526992fa49",
+      "scripts/quality/harness/seed-bjt-lessons-workflow.test.ts": "93065ccfcba6860263d134878ad525bf8507d24b"
+    }
+  }
+}

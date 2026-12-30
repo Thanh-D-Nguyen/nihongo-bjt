@@ -1,0 +1,1047 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-655",
+  "title": "Weekly focus and full tab title for review and checkpoint lessons",
+  "start_head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+  "preexisting_changes": {
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts": "e8ac18a7dd9cf9cdab374c1e0fc67be930eff43d",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts": "3becab65521e0480ba4c7c6540ec9f082ab9ffc2",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "2dc0f8c3ec60eff6cca99463f3eccb3c8232e84e",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx": "2a949bb12fb14c8c07d328f6da4cb66a09aad52f",
+    "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx": "15ad3f71888d11c194fd1f2df83272c6dafe6a9e",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "c6d1d4a896bacac7afad7f3cad9e436a09546f36",
+    "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts": "0dbcfaf1c087ce61333cf71297b3a4575fc59918",
+    "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts": "79387c73a08d6bf08235e9995bf986b22d1cf9e3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts": "e9aa730ec3808488382a61b6541579409675e3f3",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts": "00c7e00db419a14ba077ff213e0ba8aa8e7f0417",
+    "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts": "80104578e5ee99399ca864ca0681a95b20dedcc8",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "7b32ab83d018e68171c4f4d6cd2d851eec98a4a6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts": "b9043391d2e799ea01711b4c3814248535416096",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts": "f2a5ff4204150aa0249719189bc89c86489430ac",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts": "6c11db73c8dbe267ba0a63e1a8e368c4b209fc3c",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts": "cbba37ec71041f26b32d339866e68b5a0dec4341",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts": "cb1228698335cb24d018aa206cb8e3850b2b4cb6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts": "1d947ddeb4c2a2b8fa4925c132627023e4f0435e",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts": "86cc67bcb9c78c09f833c79f84fe5cc90eb226c2",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts": "39c1987cb83fba55578ed7b0b235575195801796",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts": "0d9a63b0dddb740822a5f44a0fd79f894d9711e3",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts": "23b88e5fb3c52921667ffd4eb35ab8b5684e73d6",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts": "0fe8e5d3a471e0a889c6621e6f2977d377bea23d",
+    "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts": "b57d41b5a03e6b2180d1e6230b12a0bb3e3dbe8d",
+    "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "58e54388e99eeb30add36fd51fb493e7b78ed68b",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "10faa457800e8e96fb1563a375a4ee69a36db55e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts": "bbd72c045198c95969b82aa35c7ecfc7d41b4d57",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts": "86169e84ef0f729c562bf432e08968f7f5b32ac7",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "51ba2e1364d617c78597e8bdfdfc84c43ac7a1e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts": "85f12cda76e0cba4f14e6535a74376543231d8a8",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts": "03c5b07ff9b9fe89426440f5b23d6c610cea2465",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts": "2af4ebfd2534099d6125ae108c80677367d84020",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "7a2f3c449dca07f13b68c925238d21ddf805e15e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "5f9f622c05520c3d68152f6eb00ffdbd8f25302a",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "c3644e67b9ec26ce8b419ae71e902869f557cb29",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "b0880d33938f45912db1f52abf6d210135074def",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "a84101b6e8d2b27df31313f796b897731af73914",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "39f7478450eeb731da66da984b2bc9de810ac0e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "b5beaaa75335cb55047ab39aea2ed2654e3f1f9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "4da010f4e8f5f3aa7693ef51d2428e17d50affba",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "bf1a14a48367d771f010c52b00a62edf5898ef70",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "72314cbe12e30b46e45240d1bddbae86e73aed20",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "af85ee5ca49150d8a7c510877d8ddff1da5ed263",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "9b453a235bde194afb20eea4f44a229a0ac52b9c",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "07cc93919a0835caa676ff582eae0303cbeb4e07",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "1e4d97a8c53fe55598980126772be275a17a95b7",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "e20cb6fc0d801d852ef0e416edc15deeac1ad98f",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "3ca5d2c12d3841b0876b187f5481781b04974743",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "823ff6b3ece55b0361ba8b74e4b54257a6fa81d8",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "e6fc4b6791fa109f7adfa9cc89fe349f6aaa0bac",
+    "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "177ee3b233a867c1f4cac20ca65dedd6e8cafb16",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts": "a38b9e009d3d317ed5983831c47ef32829e1510c",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "3e0e6820cf079d3346d429b7c5936855b5c8cc94",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts": "817ebb9b0220c4db93fac167d7b9265c93962172",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts": "13edc2077d1a4fc7cbda2809630c58dc1519b634",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts": "4d785a11267e70193b5a1eaab1091e2a114e44f9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts": "abe8c9b1a5127534629b25bf87cf945de0d0cc57",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "97c01462864c941f5fd2ee99e1f819b970a630f8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts": "397d268707a91e46b2ea3c639eee7cdb16e7daa9",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts": "53bb2e037164bd933295b3f302930b3f85a00098",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts": "1b5f2422c2add7d600c176286c75ec13156a239b",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts": "221ac5f2f728188fbba4b1d76b9d0a8096512b05",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "153b733eb8f71c1dc21461a57298ad5fe584da53",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts": "021a37f141830a17aff447ed2a1232fd65a624c8",
+    "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts": "82a63e6f6249fba31d39ce9f725853a73f09c485",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The knowledge points of every review and checkpoint name all five expressions of the week, in lesson order, and no longer present the fifth lesson's line as the focus"
+      },
+      {
+        "id": "AC2",
+        "text": "Every l01-l05 lesson keeps its contentHash; a review or checkpoint document changes in its first knowledge point only"
+      },
+      {
+        "id": "AC3",
+        "text": "The Japanese tab title of a review or checkpoint with a dialogue keeps its unit label, and a regular lesson with a dialogue still leaves out the target sentence"
+      }
+    ],
+    "expected_behavior": "The first knowledge point of a review or checkpoint lists the meanings of the week's five expressions. Its Japanese tab title is kept in full. Regular lessons keep their document, contentHash and shortened tab title.",
+    "observed_behavior": "Every review and checkpoint (144) had the fifth lesson's line as its first knowledge point (\"Trọng tâm: お先に失礼します。 …\"), because focusIndex is capped at the last focus of the week. The Japanese tab title of a review or checkpoint with a dialogue lost 週間復習 or 実務チェック, because the part after the colon was cut for every unit type.",
+    "rollback_plan": "Revert the commits. No schema or migration is involved. If the seed has already been run with this content, run it again after the revert: the 144 review and checkpoint rows are rewritten by contentHash; learner progress is not touched."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts",
+      "test": "production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+      "expect": "to be 'Ôn tập tuần 1"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "test": "a review with a dialogue keeps its full Japanese title",
+      "expect": "週間復習"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts",
+      "test": "a checkpoint with a dialogue keeps its full Japanese title",
+      "expect": "実務チェック"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T11:36:06.194Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T11:36:15.772Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T11:36:16.023Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T11:37:11.402Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T11:38:03.026Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T12:10:26.376Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T12:10:51.719Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T14:32:45.192Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T14:32:59.699Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T16:25:42.897Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T16:26:05.457Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:58:02.090Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-23T16:59:34.466Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T11:37:02.404Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(5) ] to not include 'Trọng tâm: お先に失礼します。 (tôi xin phép về…'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"not to include\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 6: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 7: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson": "not to include",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title": "週間復習",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
+      },
+      "fingerprint": "4ae7943438ed76030f860c8d3113d62f052c39009e850ac1f3d5be193a1f36ec"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T11:37:11.139Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(5) ] to not include 'Trọng tâm: お先に失礼します。 (tôi xin phép về…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 6: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 7: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson": "to not include",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title": "週間復習",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
+      },
+      "fingerprint": "4ae7943438ed76030f860c8d3113d62f052c39009e850ac1f3d5be193a1f36ec"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T11:38:02.678Z",
+      "head": "590be05b0c67b4f57cce1c3d94c5d5c33cf2db41",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "965f5a15eecabd5966a647d4a1db42fc85d85aab3c3aad966039254b45cff7e1"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T12:10:51.205Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "480b255dadaaea4c5be777f00bb6a92ac4dfd0b8e25f02cd3254aadd99dccbfe"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T12:11:25.432Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T12:12:09.858Z",
+      "head": "6a31681eedeab7c62917ad597c3fad83ce616727",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T14:33:05.570Z",
+      "head": "a8f91aaecda99a50a53d7647e7b9c7f2aa50b83e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T16:25:34.575Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude-personal-opus",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "bd2ef7e23ab57da19ce83e94c36f92731fdae9d43a4e3b87dc624d6f97bfd4cb",
+      "attested": true,
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T16:25:42.602Z",
+      "head": "709811980929907091de7f98a5df9e8af04240d7",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 51379728188,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188",
+      "run_status": "in_progress",
+      "run_conclusion": null,
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 158746015307,
+      "job_head_sha": "709811980929907091de7f98a5df9e8af04240d7",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2026-12-23T16:23:23Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/51379728188/job/158746015307",
+      "commit": "709811980929907091de7f98a5df9e8af04240d7",
+      "observation_sha256": "40ccfef92e5a7b92cbd9fcb97bce2ecb44fda11bcbbe049052264e6ecf8d9074",
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-23T17:09:28.346Z",
+      "head": "e8c10ad56d8ea6335e1176f485912c92fbb784cd",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 2,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected [ …(3) ] to deeply equal [ …(3) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "FAIL",
+          "excerpt": "j5-w01-review: expected 'Trọng tâm: お先に失礼します。 (tôi xin phép về…' to be 'Ôn tập tuần 1: “chào buổi sáng”, “rất…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 6: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 6: 職場の挨拶：週間復習 — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'J5 レッスン 7: 職場の挨拶 — Kiokoto' to be 'J5 レッスン 7: 職場の挨拶：実務チェック — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus": "to deeply equal",
+        "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson": "to be 'Ôn tập tuần 1",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title": "週間復習",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title": "実務チェック"
+      },
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-23T17:23:57.953Z",
+      "head": "60203e988579cb7511bf176d87a3e5e22d1ee2cc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > a review and a checkpoint list the week's five expressions as their focus",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts::production BJT lesson curriculum > no review or checkpoint repeats the focus of one lesson",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a review with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts::a checkpoint with a dialogue keeps its full Japanese title",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-23T16:26:05.443Z",
+    "head": "709811980929907091de7f98a5df9e8af04240d7",
+    "fingerprint": "7de009868d50de6935a4de05f06afa8dd43c654df3d053589d3397eae30a32f0",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/lesson-title.test.ts": "f05ddae5e190b2700becbb04076cd5e851a904e4",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "416efde5860edac407e0850243212a41754523f2",
+      "database/scripts/seeds/bjt-lessons/bjt-lessons.test.ts": "22551f55dd3bc0e881645ea3137ebb7046b247a9",
+      "database/scripts/seeds/bjt-lessons/pilot-lessons.test.ts": "73b00c32672d4e901be10a8d35a9820e4b5ae2f8",
+      "database/scripts/seeds/bjt-lessons/shared/build-curriculum.ts": "ea4bd67ce30dc3877292b39fcfbbb61bc2a87e5b"
+    }
+  },
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.test.ts",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:25.402Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-content.ts",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:26.491Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx",
+      "reason": "changed only by WEB-658 after WEB-655 began",
+      "at": "2026-12-23T12:10:27.447Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.test.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-655 began",
+      "at": "2026-12-23T12:10:28.355Z"
+    },
+    {
+      "path": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-stages.tsx",
+      "reason": "changed only by WEB-658, WEB-654, WEB-652 after WEB-655 began",
+      "at": "2026-12-23T12:10:29.194Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:29.987Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/expansion.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:30.680Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/vietnamese-ratio.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:31.327Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.test.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:31.950Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-content-validator.ts",
+      "reason": "changed only by WEB-657, WEB-653 after WEB-655 began",
+      "at": "2026-12-23T12:10:32.524Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/pilot-readings.fuzz.test.ts",
+      "reason": "New fixed-seed readings tests belong to WEB-661 only.",
+      "at": "2026-12-23T13:34:05.333Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:44.284Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w01.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:45.389Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w02.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:46.320Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w03.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:47.239Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w04.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:48.466Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w05.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:50.102Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w06.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:51.825Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w07.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:53.394Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w08.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:54.602Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w09.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:55.826Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w10.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:56.896Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w11.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:57.730Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j5/w12.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:58.484Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts",
+      "reason": "Integrated from WEB-665 after the lane split, tracked there.",
+      "at": "2026-12-23T14:32:59.201Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:57:58.835Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:02.240Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:05.600Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:09.077Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:11.848Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:14.597Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:17.226Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:19.788Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:22.306Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:24.694Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:26.968Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:29.168Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:31.396Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:33.626Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:35.755Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:37.855Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:40.149Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:42.501Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:44.575Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:46.537Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:48.490Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:50.309Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:52.128Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:53.914Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:55.633Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:57.296Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:58:58.946Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:00.575Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:02.248Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:03.747Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:05.499Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:07.132Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:08.730Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:10.610Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:12.205Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:13.696Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:15.087Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:16.484Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:17.869Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:19.157Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:20.390Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j3/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:21.792Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:23.184Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:24.407Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:25.544Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:26.651Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:27.581Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:28.435Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:29.253Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:30.044Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:30.818Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:31.561Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:32.262Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:32.899Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:33.507Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+      "reason": "Added by J1–J4 expansion tasks WEB-671, WEB-673, WEB-674 and WEB-682 after integration 70981198.",
+      "at": "2026-12-23T16:59:34.034Z"
+    }
+  ]
+}

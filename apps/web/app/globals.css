@@ -2867,6 +2867,10 @@ button.primary:disabled {
   border-color: var(--flashcard-border);
   color: var(--flashcard-foreground);
 }
+/* Review session: the theme font is for Japanese text only (report #65). */
+.flashcard-review-card [lang="ja"] {
+  font-family: var(--flashcard-ja-font, inherit);
+}
 .flashcard-theme-primary {
   color: var(--flashcard-foreground);
   font-size: clamp(1.75rem, 7vw, 4.25rem);

@@ -17,6 +17,7 @@ import (
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 // ── Story Arcs ──────────────────────────────────────────────────────────────
@@ -183,6 +184,7 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 
 		type Lexeme struct {
 			ImageURL       *string `json:"imageUrl"`
+			ImageAlt       *string `json:"imageAlt"`
 			AudioURL       *string `json:"audioUrl"`
 			ID             string  `json:"id"`
 			Headword       string  `json:"headword"`
@@ -200,22 +202,22 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 			var query string
 			var args []interface{}
 			if q != "" && jlpt != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND (headword ILIKE $1 OR reading ILIKE $1) AND jlpt_level = $2
 					ORDER BY headword ASC, id ASC LIMIT $3 OFFSET $4`
 				args = []interface{}{"%" + q + "%", jlpt, batchSize, rawOffset}
 			} else if q != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND (headword ILIKE $1 OR reading ILIKE $1)
 					ORDER BY headword ASC, id ASC LIMIT $2 OFFSET $3`
 				args = []interface{}{"%" + q + "%", batchSize, rawOffset}
 			} else if jlpt != "" {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active' AND jlpt_level = $1
 					ORDER BY headword ASC, id ASC LIMIT $2 OFFSET $3`
 				args = []interface{}{jlpt, batchSize, rawOffset}
 			} else {
-				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi
+				query = `SELECT id, headword, reading, kanji_meaning_vi, jlpt_level, short_meaning_vi, ` + commonKanaSQL + `
 					FROM content.lexeme WHERE status = 'active'
 					ORDER BY headword ASC, id ASC LIMIT $1 OFFSET $2`
 				args = []interface{}{batchSize, rawOffset}
@@ -231,7 +233,8 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 			for rows.Next() {
 				scanned++
 				var l Lexeme
-				if err := rows.Scan(&l.ID, &l.Headword, &l.Reading, &l.KanjiMeaningVi, &l.JLPTLevel, &l.ShortMeaningVi); err != nil {
+				var commonKana string
+				if err := rows.Scan(&l.ID, &l.Headword, &l.Reading, &l.KanjiMeaningVi, &l.JLPTLevel, &l.ShortMeaningVi, &commonKana); err != nil {
 					rows.Close()
 					logger.Error("scan lexeme", "error", err)
 					writeJSONError(w, "internal error", http.StatusInternalServerError)
@@ -246,6 +249,9 @@ func listLexemesHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *
 				}
 				l.ImageURL = vocabImageURL(cfg, l.Headword, l.Reading)
 				l.AudioURL = ttsAudioResolver(cfg).WordURL(l.Headword, l.Reading)
+				// Asset URLs above are named from the stored reading; only the response is reordered.
+				l.Reading = commonReadingFirst(l.Reading, commonKana)
+				l.ImageAlt = studymedia.WordAlt(l.ImageURL, l.Headword, l.Reading, l.ShortMeaningVi) // describes the displayed order
 				lexemes = append(lexemes, l)
 				if len(lexemes) == limit {
 					break
@@ -303,6 +309,7 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 		}
 		type LexemeDetail struct {
 			ImageURL       *string         `json:"imageUrl"`
+			ImageAlt       *string         `json:"imageAlt"`
 			ID             string          `json:"id"`
 			Headword       string          `json:"headword"`
 			Reading        *string         `json:"reading,omitempty"`
@@ -332,6 +339,9 @@ func getLexemeDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logg
 		audio := ttsAudioResolver(cfg)
 		ld.AudioURL = audio.WordURL(ld.Headword, ld.Reading)
 		ld.ImageURL = vocabImageURL(cfg, ld.Headword, ld.Reading)
+		// Asset URLs above are named from the stored reading; only the response is reordered.
+		ld.Reading = commonReadingFirst(ld.Reading, commonKanaFromPronunciation(ld.Pronunciation))
+		ld.ImageAlt = studymedia.WordAlt(ld.ImageURL, ld.Headword, ld.Reading, ld.ShortMeaningVi) // describes the displayed order
 
 		const senseQ = `SELECT id::text, position, meaning_vi, part_of_speech FROM content.lexeme_sense
 			WHERE lexeme_id = $1 ORDER BY position ASC LIMIT 20`
@@ -411,6 +421,22 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 	return func(w http.ResponseWriter, r *http.Request) {
 		limit := 50
 		offset := 0
+		if raw := r.URL.Query().Get("limit"); raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil || parsed < 1 || parsed > 100 {
+				writeJSONError(w, "limit must be an integer between 1 and 100", http.StatusBadRequest)
+				return
+			}
+			limit = parsed
+		}
+		if raw := r.URL.Query().Get("offset"); raw != "" {
+			parsed, err := strconv.Atoi(raw)
+			if err != nil || parsed < 0 {
+				writeJSONError(w, "offset must be a nonnegative integer", http.StatusBadRequest)
+				return
+			}
+			offset = parsed
+		}
 		q := r.URL.Query().Get("q")
 		jlpt := r.URL.Query().Get("jlptLevel")
 
@@ -421,7 +447,9 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 			JLPTLevel       *string `json:"jlptLevel,omitempty"`
 			Category        *string `json:"category,omitempty"`
 			ImageURL        *string `json:"imageUrl,omitempty"`
+			ImageAlt        *string `json:"imageAlt"`
 			ExampleImageURL *string `json:"exampleImageUrl,omitempty"`
+			ExampleImageAlt *string `json:"exampleImageAlt"`
 		}
 
 		var query string
@@ -463,7 +491,9 @@ func listGrammarHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.Confi
 				continue
 			}
 			g.ImageURL = grammarImageURL(cfg, g.ID)
+			g.ImageAlt = studymedia.Alt(g.ImageURL, "Ảnh minh họa ngữ pháp "+g.Pattern, &g.MeaningVi)
 			g.ExampleImageURL = exampleImageURL(cfg, g.ID)
+			g.ExampleImageAlt = studymedia.Alt(g.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+g.Pattern, nil)
 			items = append(items, g)
 		}
 		if items == nil {
@@ -499,7 +529,9 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.
 			Category        *string  `json:"category,omitempty"`
 			Details         []Detail `json:"details"`
 			ImageURL        *string  `json:"imageUrl,omitempty"`
+			ImageAlt        *string  `json:"imageAlt"`
 			ExampleImageURL *string  `json:"exampleImageUrl,omitempty"`
+			ExampleImageAlt *string  `json:"exampleImageAlt"`
 		}
 
 		var gd GrammarDetail
@@ -510,7 +542,9 @@ func getGrammarDetailHandler(db *pgxpool.Pool, logger *slog.Logger, cfg *config.
 			return
 		}
 		gd.ImageURL = grammarImageURL(cfg, gd.ID)
+		gd.ImageAlt = studymedia.Alt(gd.ImageURL, "Ảnh minh họa ngữ pháp "+gd.Pattern, &gd.MeaningVi)
 		gd.ExampleImageURL = exampleImageURL(cfg, gd.ID)
+		gd.ExampleImageAlt = studymedia.Alt(gd.ExampleImageURL, "Ảnh ví dụ ngữ pháp "+gd.Pattern, nil)
 
 		const detQ = `SELECT position, meaning_vi, explanation, note, synopsis
 			FROM content.grammar_point_detail WHERE grammar_point_id = $1 ORDER BY position ASC`

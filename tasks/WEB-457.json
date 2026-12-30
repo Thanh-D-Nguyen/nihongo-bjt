@@ -1,0 +1,214 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-457",
+  "title": "Typed flashcard answers accept any one meaning (report #53)",
+  "start_head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #53: on /vi/flashcards?tab=review, card 殿 with answer 'ĐIỆN, ĐIẾN', typing 'điện' is graded wrong",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Typing one meaning from a comma-separated, upper-case backText is graded correct"
+      },
+      {
+        "id": "AC2",
+        "text": "Lists separated by 、 ; ； / ／ are split the same way"
+      },
+      {
+        "id": "AC3",
+        "text": "Decomposed (NFD) Vietnamese input matches the composed answer"
+      },
+      {
+        "id": "AC4",
+        "text": "A different meaning is still graded incorrect"
+      }
+    ],
+    "expected_behavior": "Typed answers are compared case-insensitively and in NFC form against each meaning in the backText list (split on , 、 ; ； / ／), and any one meaning counts as correct",
+    "observed_behavior": "gradeTyped compares the whole backText 'điện, điến' with the input, so one meaning from a comma list never matches; decomposed (NFD) Vietnamese input also never matches",
+    "rollback_plan": "Revert the WEB-457 commit"
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx",
+      "test": "ReviewSession typed answers (report #53) > accepts any one meaning from a comma-separated, upper-case answer list",
+      "expect": "expected 'incorrect' to be 'correct'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx",
+      "test": "ReviewSession typed answers (report #53) > accepts a meaning from lists separated by 、 ; or /",
+      "expect": "expected 'incorrect' to be 'correct'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx",
+      "test": "ReviewSession typed answers (report #53) > treats decomposed Vietnamese input (as typed on macOS) like the composed answer",
+      "expect": "expected 'incorrect' to be 'correct'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T09:26:29.301Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T09:26:29.628Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T09:26:29.915Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T09:26:34.110Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T09:26:39.692Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T09:28:52.756Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T09:29:03.034Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T09:26:33.902Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts any one meaning from a comma-separated, upper-case answer list",
+          "outcome": "FAIL",
+          "excerpt": "expected 'incorrect' to be 'correct' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts a meaning from lists separated by 、 ; or /",
+          "outcome": "FAIL",
+          "excerpt": "expected 'incorrect' to be 'correct' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > treats decomposed Vietnamese input (as typed on macOS) like the composed answer",
+          "outcome": "FAIL",
+          "excerpt": "expected 'incorrect' to be 'correct' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts any one meaning from a comma-separated, upper-case answer list": "expected 'incorrect' to be 'correct'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts a meaning from lists separated by 、 ; or /": "expected 'incorrect' to be 'correct'",
+        "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > treats decomposed Vietnamese input (as typed on macOS) like the composed answer": "expected 'incorrect' to be 'correct'"
+      },
+      "fingerprint": "ffc7648e56433e2cb3caa054e03cb6fe2c36989a03c7026850dbe87cb5dbea3d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T09:26:39.389Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts any one meaning from a comma-separated, upper-case answer list",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > accepts a meaning from lists separated by 、 ; or /",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx::ReviewSession typed answers (report #53) > treats decomposed Vietnamese input (as typed on macOS) like the composed answer",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "69bd5117a39b3db17b688cbf038a74f60bf27c8ede4986678afd5a5921b3924f"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T09:28:52.401Z",
+      "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 834,
+        "executed": 834,
+        "passed": 834,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "69bd5117a39b3db17b688cbf038a74f60bf27c8ede4986678afd5a5921b3924f"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T09:29:03.023Z",
+    "head": "5495c1fdaab3ad98dcc9ba244a9d37bf8140b960",
+    "fingerprint": "69bd5117a39b3db17b688cbf038a74f60bf27c8ede4986678afd5a5921b3924f",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/flashcards/_components/review-session.tsx": "ac7642460a424f855c51f422260186d5b4cd2fdb",
+      "apps/web/app/[locale]/flashcards/_components/review-session.typed-grade.test.tsx": "cdceff58cc1492cfd5639f2eeb4213e81a4c6e2b"
+    }
+  }
+}

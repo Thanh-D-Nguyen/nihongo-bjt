@@ -1,0 +1,201 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-489",
+  "title": "Shared deck page speaks the visitor's language",
+  "start_head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The public shared-deck page (/{locale}/decks/shared/{token}) hard-codes Vietnamese and English text, so English and Japanese visitors see 'Bộ thẻ không tìm thấy', 'Clone vào thư viện', 'Shared Deck' and similar.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "English page shows English copy and no Vietnamese fixed text, for both found and not-found decks"
+      },
+      {
+        "id": "AC2",
+        "text": "Japanese page shows Japanese copy"
+      },
+      {
+        "id": "AC3",
+        "text": "vi, en and ja messages define the same shared-deck keys"
+      }
+    ],
+    "expected_behavior": "Every fixed string on the shared-deck page and its metadata comes from the locale's messages (vi, en, ja); Vietnamese copy says 'thêm vào thư viện' instead of the English loanword 'clone'.",
+    "observed_behavior": "GET /en/decks/shared/{token} renders Vietnamese headings and buttons mixed with the English word 'Shared Deck' and 'clone'.",
+    "rollback_plan": "Revert the commit; copy-only change."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/decks/shared/[token]/page.test.tsx",
+      "test": "shared deck page copy > shows English copy with no Vietnamese text to English visitors",
+      "expect": "not to match"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T11:14:24.974Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T11:14:25.137Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T11:14:28.916Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T11:14:51.634Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T11:15:26.506Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T11:17:46.748Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T11:17:54.923Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T11:14:44.898Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/decks/shared/[token]/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/decks/shared/[token]/page.test.tsx::shared deck page copy > shows English copy with no Vietnamese text to English visitors",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' not to match /[ạảãàáâậầấẩẫăặằắẳẵđệềếểễẹẻẽèéêọỏõòóô…/i",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"VIETNAMESE\""
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/decks/shared/[token]/page.test.tsx::shared deck page copy > shows English copy with no Vietnamese text to English visitors": "VIETNAMESE"
+      },
+      "fingerprint": "99ed276c9efdda5bcbe7825ddb283401d06c86d3e2c49dbda0cacd61a1a59444"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T11:14:51.471Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/decks/shared/[token]/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/decks/shared/[token]/page.test.tsx::shared deck page copy > shows English copy with no Vietnamese text to English visitors",
+          "outcome": "FAIL",
+          "excerpt": "expected '<main class=\"mx-auto w-full max-w-2xl…' not to match /[ạảãàáâậầấẩẫăặằắẳẵđệềếểễẹẻẽèéêọỏõòóô…/i",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/decks/shared/[token]/page.test.tsx::shared deck page copy > shows English copy with no Vietnamese text to English visitors": "not to match"
+      },
+      "fingerprint": "99ed276c9efdda5bcbe7825ddb283401d06c86d3e2c49dbda0cacd61a1a59444"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T11:15:25.997Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/decks/shared/[token]/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/decks/shared/[token]/page.test.tsx::shared deck page copy > shows English copy with no Vietnamese text to English visitors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "563249c4a7e69c6527d319a3bacd4d6d2d0925b0991c0b257226b5a5dfd905cc"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T11:17:46.191Z",
+      "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 951,
+        "executed": 951,
+        "passed": 951,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 986,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "563249c4a7e69c6527d319a3bacd4d6d2d0925b0991c0b257226b5a5dfd905cc"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T11:17:54.914Z",
+    "head": "b708d8156b215ca733e2cd8a9f740181e0e80e4d",
+    "fingerprint": "563249c4a7e69c6527d319a3bacd4d6d2d0925b0991c0b257226b5a5dfd905cc",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/decks/shared/[token]/page.test.tsx": "258cecc9fc144d5c19882dbaefe6f122bb051066",
+      "apps/web/app/[locale]/decks/shared/[token]/page.tsx": "d5a845d2ba3cb3366c2b634695b690887b09ec79",
+      "apps/web/messages/en.json": "cc98764b0d7f3273887ccc2f240782c09729e3ac",
+      "apps/web/messages/ja.json": "52f9fa33ae5badec9de6c3fc9f3783458ab6dadd",
+      "apps/web/messages/vi.json": "0e6cf89b04602768926d4a2a3e7d42a8d50f80ef"
+    }
+  }
+}

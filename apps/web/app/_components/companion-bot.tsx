@@ -46,7 +46,12 @@ export type CompanionBotLabels = {
   onboardingFinish?: string;
   chatPlaceholder?: string;
   chatSend?: string;
+  /* Report #147: the mascot can be tucked away so it never covers content. */
+  hide?: string;
+  show?: string;
 };
+
+export const COMPANION_COLLAPSED_STORAGE_KEY = "kiokoto.companion.collapsed";
 
 const companionRive = {
   artboard: null,
@@ -136,6 +141,7 @@ export function CompanionBot({
 }) {
   const [tipIndex, setTipIndex] = useState(-1);
   const [bubbleVisible, setBubbleVisible] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const hideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearHideTimer = useCallback(() => {
@@ -146,6 +152,31 @@ export function CompanionBot({
   }, []);
 
   useEffect(() => clearHideTimer, [clearHideTimer]);
+
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(COMPANION_COLLAPSED_STORAGE_KEY) === "1") setCollapsed(true);
+    } catch {
+      /* storage unavailable: keep the mascot visible */
+    }
+  }, []);
+
+  const setCollapsedAndRemember = useCallback(
+    (next: boolean) => {
+      setCollapsed(next);
+      if (next) {
+        clearHideTimer();
+        setBubbleVisible(false);
+      }
+      try {
+        if (next) window.localStorage.setItem(COMPANION_COLLAPSED_STORAGE_KEY, "1");
+        else window.localStorage.removeItem(COMPANION_COLLAPSED_STORAGE_KEY);
+      } catch {
+        /* storage unavailable: the choice lasts for this page only */
+      }
+    },
+    [clearHideTimer]
+  );
 
   const handleTap = useCallback(() => {
     setTipIndex((prev) => (prev + 1) % MASCOT_TIPS.length);
@@ -161,14 +192,35 @@ export function CompanionBot({
   const mood: CompanionMood = bubbleVisible && activeTip ? activeTip.mood : "idle";
   const riveState = moodToRiveState(mood);
 
+  const hideLabel = labels.hide ?? labels.close;
+  const showLabel = labels.show ?? labels.collapsedLabel;
+
+  if (collapsed) {
+    return (
+      <aside aria-label={labels.ariaLabel} className="pointer-events-none fixed inset-0 z-30">
+        <button
+          aria-label={showLabel}
+          className="pointer-events-auto absolute bottom-[calc(96px_+_env(safe-area-inset-bottom))] right-0 inline-flex h-10 w-7 items-center justify-center rounded-l-xl border border-r-0 border-border bg-surface/95 text-base shadow-md backdrop-blur transition hover:w-9 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 lg:bottom-[max(24px,calc(24px_+_env(safe-area-inset-bottom)))]"
+          data-testid="companion-show"
+          onClick={() => setCollapsedAndRemember(false)}
+          title={showLabel}
+          type="button"
+        >
+          <span aria-hidden>🐕</span>
+        </button>
+      </aside>
+    );
+  }
+
   return (
     <aside
       aria-label={labels.ariaLabel}
       className="pointer-events-none fixed inset-0 z-30"
     >
-      {/* Mascot container */}
+      {/* Mascot container: below lg it sits well above the bottom navigation (report #147). */}
       <div
-        className="pointer-events-auto absolute bottom-[calc(69px_+_env(safe-area-inset-bottom))] lg:bottom-[max(24px,calc(24px_+_env(safe-area-inset-bottom)))]"
+        className="pointer-events-auto absolute bottom-[calc(96px_+_env(safe-area-inset-bottom))] lg:bottom-[max(24px,calc(24px_+_env(safe-area-inset-bottom)))]"
+        data-testid="companion-mascot"
         style={{
           height: `${MASCOT_SIZE}px`,
           right: `${HOME_RIGHT}px`,
@@ -176,7 +228,7 @@ export function CompanionBot({
         }}
       >
         {/* Tap-to-delight short speech bubble (auto-hides after 4s, zero API calls) */}
-        <div className="absolute bottom-full right-[-8px] mb-2">
+        <div className="absolute bottom-full right-0 mb-2">
           <CompanionSpeechBubble
             customText={activeTip ? { ja: activeTip.ja, vi: activeTip.vi, en: activeTip.en } : null}
             locale={locale}
@@ -184,6 +236,17 @@ export function CompanionBot({
             visible={bubbleVisible}
           />
         </div>
+
+        <button
+          aria-label={hideLabel}
+          className="absolute -left-2 -top-2 z-10 inline-flex h-6 w-6 items-center justify-center rounded-full border border-border bg-surface text-[11px] leading-none text-muted shadow-sm transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40"
+          data-testid="companion-hide"
+          onClick={() => setCollapsedAndRemember(true)}
+          title={hideLabel}
+          type="button"
+        >
+          <span aria-hidden>×</span>
+        </button>
 
         {/* Mascot */}
         <div

@@ -427,7 +427,9 @@ describe("Deployment SHA gate (verify-ci-passed.sh with a stubbed gh)", () => {
     expect(ok.args).toContain(`head_sha=${sha}`);
     expect(ok.args).toContain("event=push");
     expect(ok.args).toContain("branch=main");
-    expect(ok.args).toContain("status=success");
+    expect(ok.args).toContain('.conclusion == "success"');
+    expect(ok.args).toContain('.status == "completed"');
+    expect(ok.args).toContain(`.head_sha == "${sha}"`);
     expect(runGate("0").code).toBe(1);
     expect(runGate("garbage").code).toBe(2);
     expect(runGate("1", "main").code).toBe(2);

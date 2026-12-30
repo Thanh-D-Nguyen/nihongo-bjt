@@ -3,9 +3,12 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import type { BjtQuestionImageBrief } from "./bjt-question-image-metadata.js";
 
-export const DETERMINISTIC_RENDERER_VERSION = "1.0.0";
+export const DETERMINISTIC_RENDERER_VERSION = "1.1.0";
 const WIDTH = 1600;
-const HEIGHT = 900;
+const MIN_HEIGHT = 900;
+const BODY_LINE_HEIGHT = 44;
+const BODY_MAX_GRAPHEMES = 42;
+const graphemeSegmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
 const ARCHETYPES = new Set([
   "schedule", "table", "chart", "email", "notice", "form", "diagram", "map_layout", "document"
   , "illustration", "workplace_photo", "workplace_interaction", "meeting", "office_environment", "object_scene"
@@ -66,23 +69,43 @@ function contentLines(brief: BjtQuestionImageBrief): string[] {
   return [...new Set([...brief.exactTextElements, ...brief.exactDataElements].map((value) => value.trim()).filter(Boolean))];
 }
 
-function wrap(value: string, width = 54): string[] {
-  const chunks: string[] = [];
-  for (let i = 0; i < value.length; i += width) chunks.push(value.slice(i, i + width));
-  return chunks.length ? chunks : [""];
+function wrap(value: string): string[] {
+  return value.split(/\r?\n/u).flatMap((paragraph) => {
+    const glyphs = Array.from(graphemeSegmenter.segment(paragraph), (part) => part.segment);
+    const chunks: string[] = [];
+    for (let i = 0; i < glyphs.length; i += BODY_MAX_GRAPHEMES) {
+      chunks.push(glyphs.slice(i, i + BODY_MAX_GRAPHEMES).join(""));
+    }
+    return chunks.length ? chunks : [""];
+  });
 }
 
-function renderBody(brief: BjtQuestionImageBrief, lines: string[]): string {
+function renderBody(brief: BjtQuestionImageBrief, lines: string[]): { svg: string; bottom: number } {
   const kind = brief.archetype!;
-  if (["table", "chart", "schedule"].includes(kind)) {
-    const rowHeight = 64;
-    const rows = lines.map((line, index) => `<rect x="100" y="${190 + index * rowHeight}" width="1400" height="${rowHeight}" fill="${index % 2 ? "#f3f6f8" : "#fff"}" stroke="#b7c4ce"/><text x="130" y="${232 + index * rowHeight}" class="body">${escapeXml(line)}</text>`).join("");
-    return `<rect x="100" y="150" width="1400" height="${Math.max(64, lines.length * rowHeight)}" fill="#fff" stroke="#7f92a1" stroke-width="3"/>${rows}`;
+  const table = ["table", "chart", "schedule"].includes(kind);
+  const diagram = ["diagram", "map_layout"].includes(kind);
+  if (table || diagram) {
+    let y = 190;
+    const rows = lines.map((line, index) => {
+      const wrapped = wrap(line);
+      const height = Math.max(table ? 64 : 76, wrapped.length * BODY_LINE_HEIGHT + 20);
+      const x = table ? 100 : 120;
+      const width = table ? 1400 : 1360;
+      const fill = table ? (index % 2 ? "#f3f6f8" : "#fff") : "#eef4f7";
+      const box = `<rect x="${x}" y="${y}" width="${width}" height="${height}" fill="${fill}" stroke="${table ? "#b7c4ce" : "#6f8798"}"${diagram ? ' rx="10"' : ""}/>`;
+      const content = wrapped.map((chunk, i) =>
+        `<text x="${x + 30}" y="${y + 40 + i * BODY_LINE_HEIGHT}" class="body">${escapeXml(chunk)}</text>`
+      ).join("");
+      y += height + (diagram ? 22 : 0);
+      return box + content;
+    });
+    return { svg: rows.join(""), bottom: y };
   }
-  if (["diagram", "map_layout"].includes(kind)) {
-    return lines.map((line, index) => `<rect x="120" y="${190 + index * 110}" width="1360" height="76" rx="10" fill="#eef4f7" stroke="#6f8798" stroke-width="3"/><text x="155" y="${240 + index * 110}" class="body">${escapeXml(line)}</text>`).join("");
-  }
-  return lines.flatMap((line) => wrap(line)).map((line, index) => `<text x="120" y="${220 + index * 62}" class="body">${escapeXml(line)}</text>`).join("");
+  const wrapped = lines.flatMap(wrap);
+  const svg = wrapped.map((line, index) =>
+    `<text x="120" y="${220 + index * BODY_LINE_HEIGHT}" class="body">${escapeXml(line)}</text>`
+  ).join("");
+  return { svg, bottom: 220 + wrapped.length * BODY_LINE_HEIGHT };
 }
 
 export function hashImageBrief(brief: BjtQuestionImageBrief): string {
@@ -95,9 +118,11 @@ export function renderDeterministicSvg(brief: BjtQuestionImageBrief): Determinis
   const lines = contentLines(brief);
   const title = `${brief.archetype!.replace("_", " ")} · ${brief.level}`;
   const body = renderBody(brief, lines);
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}" viewBox="0 0 ${WIDTH} ${HEIGHT}"><style>.title{font:700 42px Arial,"Noto Sans JP",sans-serif;fill:#17324d}.body{font:400 30px Arial,"Noto Sans JP",sans-serif;fill:#152536}.meta{font:400 20px Arial,"Noto Sans JP",sans-serif;fill:#617386}</style><rect width="100%" height="100%" fill="#f7f8fa"/><rect x="48" y="48" width="1504" height="804" rx="18" fill="#fff" stroke="#c8d2dc" stroke-width="3"/><text x="120" y="130" class="title">${escapeXml(title)}</text>${body}<text x="120" y="800" class="meta">KotobaWorks · deterministic stimulus · ${escapeXml(brief.briefVersion)}</text></svg>`;
+  const footerY = Math.max(800, body.bottom + 60);
+  const height = Math.max(MIN_HEIGHT, footerY + 100);
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${height}" viewBox="0 0 ${WIDTH} ${height}"><style>.title{font:700 42px Arial,"Noto Sans JP",sans-serif;fill:#17324d}.body{font:400 30px Arial,"Noto Sans JP",sans-serif;fill:#152536}.meta{font:400 20px Arial,"Noto Sans JP",sans-serif;fill:#617386}</style><rect width="100%" height="100%" fill="#f7f8fa"/><rect x="48" y="48" width="1504" height="${height - 96}" rx="18" fill="#fff" stroke="#c8d2dc" stroke-width="3"/><text x="120" y="130" class="title">${escapeXml(title)}</text>${body.svg}<text x="120" y="${footerY}" class="meta">KotobaWorks · deterministic stimulus · ${escapeXml(brief.briefVersion)}</text></svg>`;
   const outputChecksumSha256 = createHash("sha256").update(svg).digest("hex");
-  return { rendererType: brief.archetype!, rendererVersion: DETERMINISTIC_RENDERER_VERSION, briefHashSha256, outputChecksumSha256, width: WIDTH, height: HEIGHT, contentId: brief.questionStableId, generatedPath: `generated/bjt/${brief.questionStableId.replace(/[^a-zA-Z0-9._-]+/gu, "_")}-${briefHashSha256.slice(0, 12)}.svg`, svg };
+  return { rendererType: brief.archetype!, rendererVersion: DETERMINISTIC_RENDERER_VERSION, briefHashSha256, outputChecksumSha256, width: WIDTH, height, contentId: brief.questionStableId, generatedPath: `generated/bjt/${brief.questionStableId.replace(/[^a-zA-Z0-9._-]+/gu, "_")}-${briefHashSha256.slice(0, 12)}-v${DETERMINISTIC_RENDERER_VERSION}.svg`, svg };
 }
 
 export function deterministicRenderProvenance(result: DeterministicRenderResult): DeterministicRenderProvenance {

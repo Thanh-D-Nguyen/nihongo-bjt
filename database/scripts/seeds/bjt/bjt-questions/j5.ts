@@ -70,7 +70,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "instruction-comprehension",
           difficulty: "easy",
           options: opts(
-            "作業員が部品を検査しています。",
+            "作業員が部品の数を数えて、ノートに書いています。",
             "作業員が部品を箱に入れる指示を受けています。",
             "班長が機械を修理しています。",
             "作業員が休憩をしています。",
@@ -143,7 +143,7 @@ export const J5_DATA: SeedLevelData = {
             "バスが終点に着きました。",
             "次の停留所の案内をしています。",
             "バスが故障しました。",
-            "ドライバーが道を間違えました。",
+            "ドライバーが道を間違えてしまいました。",
             "B"
           ),
         },
@@ -169,7 +169,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "standard",
           options: opts(
             "スタッフがポイントカードについて聞いています。",
-            "お客さんが薬の相談をしています。",
+            "お客さんが風邪の薬についてスタッフに相談しています。",
             "スタッフが商品を説明しています。",
             "お客さんが返品しています。",
             "A"
@@ -183,7 +183,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "hard",
           options: opts(
             "お客さんのきっぷに問題があります。",
-            "改札機が故障しています。",
+            "改札機が故障して、動かなくなっています。",
             "駅員がきっぷを販売しています。",
             "お客さんが定期券を更新しています。",
             "A"
@@ -232,7 +232,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "phone-handling",
           difficulty: "standard",
           options: opts(
-            "田中は今いません。",
+            "申し訳ありません。田中は今、会社にいません。",
             "少々お待ちください。田中に代わります。",
             "田中は忙しいです。",
             "田中は知りません。",
@@ -289,7 +289,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "standard",
           options: opts(
             "6時に上がってもよろしいですか。",
-            "6時にまだ仕事がある？",
+            "明日も6時まで働いてもよろしいですか。",
             "もう帰っていい？",
             "6時は早いです。",
             "A"
@@ -303,7 +303,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "standard",
           options: opts(
             "こちらに置きました。ありがとうございました。",
-            "自分で持ってきてください。",
+            "申し訳ありませんが、ご自分で取りに来てください。",
             "もう行きます。",
             "お金をください。",
             "A"
@@ -319,7 +319,7 @@ export const J5_DATA: SeedLevelData = {
             "知りません。",
             "確認いたしますので、少々お待ちください。",
             "自分で見てください。",
-            "高いですよ。",
+            "その商品はとても高いですから、やめたほうがいいですよ。",
             "B"
           ),
         },
@@ -332,7 +332,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "じゃあ帰ります。",
             "ありがとうございます。お先に失礼します。",
-            "本当ですか。うれしいです。",
+            "本当ですか。じゃあ、明日も早く帰っていいですか。",
             "いいんですか？",
             "B"
           ),
@@ -366,7 +366,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "announcement-comprehension",
           difficulty: "standard",
           options: opts(
-            "電車が遅れている。",
+            "風が強いので、電車がいつもよりゆっくり走っている。",
             "電車が止まっていて、別の方法で行く必要がある。",
             "電車の時刻が変わった。",
             "駅が閉まっている。",
@@ -383,7 +383,7 @@ export const J5_DATA: SeedLevelData = {
             "パンを注文する。",
             "5時半に店を開ける。",
             "6時にパンを届ける。",
-            "朝のシフトを休む。",
+            "明日の朝のシフトを休む。",
             "B"
           ),
         },
@@ -395,7 +395,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "standard",
           options: opts(
             "2番の窓口。",
-            "診察室。",
+            "2階の診察室。",
             "1番の窓口。",
             "薬局。",
             "C"
@@ -408,7 +408,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "time-detail-extraction",
           difficulty: "standard",
           options: opts(
-            "閉店まで。",
+            "お店が閉まるまで。",
             "3時まで。",
             "5時まで。",
             "明日まで。",
@@ -424,7 +424,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "大きい家具を運ぶ。",
             "小さい箱を運んで、壊れやすいものを教える。",
-            "全部の荷物を梱包する。",
+            "壊れやすいものも全部、自分で箱に入れて運ぶ。",
             "壊れやすいものだけ運ぶ。",
             "B"
           ),
@@ -451,7 +451,7 @@ export const J5_DATA: SeedLevelData = {
           difficulty: "hard",
           options: opts(
             "水を持っていく。",
-            "水はありません。",
+            "申し訳ございません。今日はお水がございません。",
             "水はあちらにございます。ご自由にどうぞ。",
             "水は有料です。",
             "C"
@@ -475,7 +475,7 @@ export const J5_DATA: SeedLevelData = {
             "新商品の案内。",
             "アルバイトを募集している。",
             "営業時間の変更。",
-            "閉店のお知らせ。",
+            "店が来週から休みになるお知らせ。",
             "B"
           ),
         },
@@ -503,7 +503,7 @@ export const J5_DATA: SeedLevelData = {
             "中に入って待つ。",
             "今日は休みなので、別の日に来る。",
             "裏口から入る。",
-            "電話をかけて開けてもらう。",
+            "店に電話をかけて、ドアを開けてもらう。",
             "B"
           ),
         },
@@ -528,7 +528,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "schedule-reading",
           difficulty: "hard",
           options: opts(
-            "午後1:30から行ける。",
+            "水曜日も午後1:30から5:00まで行ける。",
             "水曜日の午後は休みなので行けない。",
             "午後5時まで行ける。",
             "水曜日は一日中休み。",
@@ -550,7 +550,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "time-restriction-comprehension",
           difficulty: "easy",
           options: opts(
-            "はい、頼めます。",
+            "はい、ランチセットは一日中いつでも頼めます。",
             "いいえ、14時までなので頼めません。",
             "ドリンクだけ頼めます。",
             "980円追加で頼めます。",
@@ -564,7 +564,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "restriction-comprehension",
           difficulty: "standard",
           options: opts(
-            "はい、3パック買えます。",
+            "はい、3パックまでなら買えます。",
             "いいえ、2パックまでです。",
             "いいえ、1パックだけです。",
             "今日は買えません。",
@@ -684,7 +684,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "requirement-identification",
           difficulty: "standard",
           options: opts(
-            "用紙だけ。",
+            "記入した用紙だけ。コピーはいらない。",
             "身分証明書の原本。",
             "記入した用紙と身分証明書のコピー。",
             "写真2枚。",
@@ -745,7 +745,7 @@ export const J5_DATA: SeedLevelData = {
           explanationVi: "'までに' = trước thời điểm đó. Công việc phải xong trước tuần sau.",
           skillTag: "particle-usage",
           difficulty: "standard",
-          options: opts("までに", "まで", "から", "より", "A"),
+          options: opts("までに", "まで", "から", "よりも", "A"),
         },
         {
           prompt: "エアコンが＿＿いるので、暑いです。",
@@ -777,7 +777,7 @@ export const J5_DATA: SeedLevelData = {
           explanationVi: "'なので' = vì (dạng lịch sự của だから). Sản phẩm phổ biến nên hết ngay.",
           skillTag: "reason-connector",
           difficulty: "standard",
-          options: opts("だから", "なので", "けど", "でも", "B"),
+          options: opts("なのに", "なので", "けど", "でも", "B"),
         },
         {
           prompt: "＿＿を押してから、コピーのボタンを押してください。",
@@ -793,7 +793,7 @@ export const J5_DATA: SeedLevelData = {
           explanationVi: "'したら' = sau khi. Mỗi sáng sau khi đến công ty thì kiểm tra email.",
           skillTag: "conditional-form",
           difficulty: "standard",
-          options: opts("して", "したら", "すると", "しても", "B"),
+          options: opts("したのに", "したら", "したけど", "しても", "B"),
         },
         {
           prompt: "この資料を10＿＿コピーしてください。",
@@ -801,7 +801,7 @@ export const J5_DATA: SeedLevelData = {
           explanationVi: "「部」(bộ) là đơn vị đếm dùng cho tài liệu, sách vở. Khi nhờ in ấn, 「10部コピーしてください」nghĩa là in 10 bộ bản sao. Chú ý: 部 (bộ tài liệu) và 分 (phút) đều đọc 'bu' nhưng nghĩa khác nhau, cần phân biệt qua ngữ cảnh.",
           skillTag: "counter-word",
           difficulty: "hard",
-          options: opts("個", "枚", "部", "冊", "C"),
+          options: opts("個", "台", "部", "冊", "C"),
         },
         {
           prompt: "お客様にお茶を＿＿しましょうか。",
@@ -837,7 +837,7 @@ export const J5_DATA: SeedLevelData = {
             "ちょっとお聞きしてもいいですか。",
             "道を教えろ。",
             "ここはどこだ。",
-            "地図をください。",
+            "駅までの道を教えてあげましょうか。",
             "A"
           ),
         },
@@ -851,7 +851,7 @@ export const J5_DATA: SeedLevelData = {
             "名前は何？",
             "お名前を教えてください。",
             "失礼ですが、お名前をお聞かせいただけますか。",
-            "だれ？",
+            "失礼ですが、お電話番号をお聞かせいただけますか。",
             "C"
           ),
         },
@@ -864,7 +864,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "やあ、はじめまして。",
             "はじめまして。○○と申します。よろしくお願いいたします。",
-            "こんにちは。○○です。",
+            "お久しぶりです。○○でございます。いつもお世話になっております。",
             "どうも。○○です。よろしく。",
             "B"
           ),
@@ -906,7 +906,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "終わった。",
             "ご依頼の件、完了いたしました。",
-            "やっと終わりました。",
+            "ご依頼の件、まだ始めておりません。",
             "できました。どうぞ。",
             "B"
           ),
@@ -920,7 +920,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "遅れてすみません。",
             "お待たせして申し訳ございません。",
-            "ちょっと遅れちゃった。",
+            "お待ちしておりました。どうぞお入りください。",
             "遅れました。",
             "B"
           ),
@@ -935,7 +935,7 @@ export const J5_DATA: SeedLevelData = {
             "じゃあね。",
             "それでは、失礼いたします。",
             "切るよ。",
-            "はい、さようなら。",
+            "もしもし、田中と申します。山田さんはいらっしゃいますか。",
             "B"
           ),
         },
@@ -948,7 +948,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "ねえ、これなに？",
             "すみません、1つ質問してもよろしいですか。",
-            "質問があります。",
+            "すみません、この答えを教えてあげましょうか。",
             "ちょっと聞きたいんだけど。",
             "B"
           ),
@@ -962,7 +962,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "コピー機を教えて。",
             "すみません、コピー機の使い方を教えていただけますか。",
-            "コピーしたいんだけど。",
+            "すみません、コピー機が壊れているので、修理していただけますか。",
             "これ、どうやるの？",
             "B"
           ),
@@ -982,7 +982,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "notice-comprehension",
           difficulty: "easy",
           options: opts(
-            "社員食堂で食べる。",
+            "いつもどおり社員食堂で食べる。",
             "1階の売店を利用する。",
             "外のレストランに行く。",
             "お昼を食べない。",
@@ -1038,7 +1038,7 @@ export const J5_DATA: SeedLevelData = {
           skillTag: "message-comprehension",
           difficulty: "standard",
           options: opts(
-            "会議をキャンセルしたい。",
+            "明日の打ち合わせをキャンセルしたい。",
             "打ち合わせの時間を変更したい。",
             "新しい資料がほしい。",
             "佐藤さんに会いたい。",
@@ -1096,7 +1096,7 @@ export const J5_DATA: SeedLevelData = {
           options: opts(
             "はい、入れます。",
             "いいえ、保護者と一緒でないと入れません。",
-            "水泳帽があれば入れます。",
+            "はい、水着と水泳帽を着用していれば入れます。",
             "午前中だけ入れます。",
             "B"
           ),

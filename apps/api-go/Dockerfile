@@ -26,7 +26,9 @@ RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
     go build -trimpath -ldflags="-s -w" -o kanji-illustrations-ingest ./cmd/kanji-illustrations-ingest && \
     CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
-    go build -trimpath -ldflags="-s -w" -o asset-ingest ./cmd/asset-ingest
+    go build -trimpath -ldflags="-s -w" -o asset-ingest ./cmd/asset-ingest && \
+    CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} \
+    go build -trimpath -ldflags="-s -w" -o search-reindex ./cmd/search-reindex
 
 # Runtime includes FFmpeg for validating assets before ingest publishes them.
 FROM alpine:3.21.3
@@ -43,6 +45,8 @@ COPY --from=builder /build/bootstrap-admin .
 COPY --from=builder /build/life-feed-sync .
 COPY --from=builder /build/kanji-illustrations-ingest .
 COPY --from=builder /build/asset-ingest .
+# Full search rebuild, run by the "Rebuild search index on Oracle" workflow.
+COPY --from=builder /build/search-reindex .
 
 USER appuser
 

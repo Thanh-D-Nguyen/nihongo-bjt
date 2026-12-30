@@ -9,13 +9,18 @@ import { FlashcardsPageClient } from "./_components/flashcards-page-client";
 const messages: Record<string, typeof vi> = { ja, vi, en };
 
 export async function generateMetadata({
-  params
+  params,
+  searchParams
 }: {
   params: Promise<{ locale: string }>;
+  searchParams?: Promise<{ tab?: string; deckId?: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const sp = (await searchParams) ?? {};
   const t = messages[locale] ?? messages.vi;
-  return { title: `${t.flashcards.title} — Kiokoto` };
+  const isReview = sp.tab === "review" || (sp.tab !== "library" && typeof sp.deckId === "string");
+  const title = isReview ? t.flashcards.title : t.decks.libraryPageTitle;
+  return { title: `${title} — Kiokoto` };
 }
 
 export default async function FlashcardsPage({
@@ -40,7 +45,10 @@ export default async function FlashcardsPage({
         : ("library" as const);
 
   return (
-    <RequireAuth locale={locale}>
+    <RequireAuth
+      locale={locale}
+      title={initialMain === "review" ? t.flashcards.title : t.decks.libraryPageTitle}
+    >
       <Suspense
         fallback={
           <div

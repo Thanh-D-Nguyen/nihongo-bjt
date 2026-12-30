@@ -37,6 +37,8 @@ type Labels = {
   signInToUpgrade?: string;
   startFree?: string;
   entitlementLabels?: Record<string, string>;
+  everythingIn?: string;
+  mostPopular?: string;
   quotaLabels?: Record<string, string>;
   windowLabels?: Record<string, string>;
 };
@@ -151,8 +153,8 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
   if (loading) {
     return (
       <main className="mx-auto w-full max-w-4xl px-4 py-12">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 w-48 rounded bg-border" />
+        <h1 className="mb-4 text-2xl font-bold text-ink sm:text-3xl">{labels.title}</h1>
+        <div aria-busy="true" className="animate-pulse space-y-4">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => <div key={i} className="h-64 rounded-2xl border border-border bg-surface" />)}
           </div>
@@ -172,6 +174,24 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
     );
   }
 
+  // Cheapest first, and each plan lists only what it adds to the one before (report #15).
+  const planConfig = (plan: PlanData) =>
+    plan.config as { displayName?: string; displayNameVi?: string; displayNameJa?: string; price?: number; billingInterval?: string; recommended?: boolean } | null;
+  const planName = (plan: PlanData) => {
+    const cfg = planConfig(plan);
+    return (locale === "ja"
+      ? (cfg?.displayNameJa ?? cfg?.displayName)
+      : locale === "vi" ? (cfg?.displayNameVi ?? cfg?.displayName) : cfg?.displayName) ?? plan.slug;
+  };
+  const sortedPlans = [...plans].sort((a, b) => (planConfig(a)?.price ?? 0) - (planConfig(b)?.price ?? 0));
+  const priceFormat = new Intl.NumberFormat(locale === "ja" ? "ja-JP" : locale === "en" ? "en-US" : "vi-VN");
+  const addedEntitlements = (planIndex: number) => {
+    const earlier = new Set(sortedPlans.slice(0, planIndex).flatMap((p) => p.entitlements ?? []));
+    const own = (sortedPlans[planIndex]?.entitlements ?? []).filter((e) => !earlier.has(e));
+    // "Remove ads" already covers "fewer ads".
+    return own.includes("ads.remove") ? own.filter((e) => e !== "ads.reduced") : own;
+  };
+
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12">
       <div className="mb-8 text-center">
@@ -180,15 +200,14 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
       </div>
 
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {plans.map((plan) => {
+        {sortedPlans.map((plan, planIndex) => {
           const isCurrent = plan.slug === currentSlug;
           const isFree = plan.slug === "free";
-          const cfg = plan.config as { displayName?: string; displayNameVi?: string; displayNameJa?: string; price?: number; billingInterval?: string; recommended?: boolean } | null;
+          const cfg = planConfig(plan);
           const price = cfg?.price ?? 0;
           const recommended = cfg?.recommended ?? false;
-          const displayName = locale === "ja"
-            ? (cfg?.displayNameJa ?? cfg?.displayName)
-            : locale === "vi" ? (cfg?.displayNameVi ?? cfg?.displayName) : cfg?.displayName;
+          const displayName = planName(plan);
+          const previousPlan = planIndex > 0 ? sortedPlans[planIndex - 1] : null;
 
           return (
             <div
@@ -200,22 +219,26 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
               }`}
             >
               {recommended && (
-                <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-indigo-600 px-3 py-0.5 text-xs font-medium text-white">
-                  ★
+                <span className="absolute -top-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-indigo-600 px-3 py-0.5 text-xs font-medium text-white">
+                  ★ {labels.mostPopular ?? "Phổ biến nhất"}
                 </span>
               )}
               <h3 className="text-lg font-semibold text-ink">
-                {displayName ?? plan.slug}
+                {displayName}
               </h3>
               <div className="mt-2">
                 <span className="text-2xl font-bold text-ink">
-                  {price.toLocaleString()}đ
+                  {`${priceFormat.format(price)}đ`}
                   <span className="text-sm font-normal text-muted">{labels.perMonth}</span>
                 </span>
               </div>
 
               <div className="mt-4 flex-1 space-y-2 text-sm text-muted">
-                <p className="font-medium text-ink">{labels.features}:</p>
+                <p className="font-medium text-ink">
+                  {previousPlan && labels.everythingIn
+                    ? labels.everythingIn.replace("{plan}", () => planName(previousPlan))
+                    : `${labels.features}:`}
+                </p>
                 {(plan.quotas ?? []).map((q) => {
                   const value = q.limit >= 999999
                     ? labels.unlimited
@@ -228,7 +251,7 @@ export function PricingClient({ labels, locale }: { labels: Labels; locale: stri
                     </p>
                   );
                 })}
-                {(plan.entitlements ?? []).map((e) => (
+                {addedEntitlements(planIndex).map((e) => (
                   <p key={e} className="flex items-center gap-1.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-400" />
                     {entitlementLabel(e)}

@@ -1,0 +1,157 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-493",
+  "title": "Email apology scenario: recipient step and Vietnamese choice lines (report #103, #104)",
+  "start_head": "ff1aa554507565a9befe8d312573d0bb57b520ee",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #103: in the scenario 'Email xin lỗi đến muộn họp', step 2 asks the learner to write the email's opening but the choices are only recipient lines. Report #104: step 3 choices have no Vietnamese translation while steps 1 and 2 do, and steps 1 and 2 repeat the Japanese inside the translation line.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Step 2 asks (vi and ja) to choose how to write the recipient line, not the email opening."
+      },
+      {
+        "id": "AC2",
+        "text": "All nine choices of the scenario have a Vietnamese-only translation in text_vi that differs from text_ja, so every step shows its translation the same way."
+      },
+      {
+        "id": "AC3",
+        "text": "The migration only changes rows that still hold the old text and a second run changes nothing."
+      }
+    ],
+    "expected_behavior": "Each step shows the Japanese choice with a Vietnamese translation under it; step 2 asks for the recipient line.",
+    "observed_behavior": "Step 2 asks for the opening; step 3 shows Japanese only; steps 1-2 show Japanese twice.",
+    "rollback_plan": "The migration names every old value; a reverse UPDATE restores them. Revert the commit for code."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data-only migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by the provisioned-schema Go test (old-value guards, scope, idempotency), rollback analysis and review.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T14:49:42.687Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T14:49:42.898Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-18T14:49:46.575Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T14:56:22.689Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-18T14:57:14.969Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T14:57:15.535Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T14:54:20.721Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2809,
+        "executed": 2809,
+        "passed": 2809,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2809 passed, 0 allowed skip(s)",
+      "fingerprint": "36626a670121efab1a6e50830f915d550db7e7dff199ef8a1647700cbf4b7e35"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T14:56:22.371Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 967,
+        "executed": 967,
+        "passed": 967,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "36626a670121efab1a6e50830f915d550db7e7dff199ef8a1647700cbf4b7e35"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T14:57:14.647Z",
+      "head": "ff1aa554507565a9befe8d312573d0bb57b520ee",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a6670fc522ed069a1",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "4425e2856353ae4b261c9e5d0f6c736d5d0938938faf252f608a04d939c8acb8",
+      "attested": true,
+      "fingerprint": "36626a670121efab1a6e50830f915d550db7e7dff199ef8a1647700cbf4b7e35"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T14:57:15.519Z",
+    "head": "ff1aa554507565a9befe8d312573d0bb57b520ee",
+    "fingerprint": "36626a670121efab1a6e50830f915d550db7e7dff199ef8a1647700cbf4b7e35",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/scenario/email_scenario_migration_test.go": "b7cfcd9c802b664bdd829a48e1a9c51f2e4f0f90",
+      "packages/database/prisma/migrations/20261218120000_email_scenario_translations/migration.sql": "d9a15289cc83e5bc336147d1237eb7634876f4a2"
+    }
+  }
+}

@@ -214,21 +214,39 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			}
 			dayCount = parsed
 		}
-		// Return aggregated learner analytics
+		// Daily activity for the selected period, keyed by UTC day so it lines
+		// up with the calendar the web client draws. Flashcard reviews and
+		// finished quizzes and exercises count as study, not only timed
+		// sessions, so a learner who only reviewed cards still sees their day.
 		type DailyStats struct {
 			Date       string `json:"date"`
 			Minutes    int    `json:"minutes"`
 			XPEarned   int    `json:"xpEarned"`
 			LessonsCnt int    `json:"lessonsCount"`
+			Reviews    int    `json:"reviews"`
+			Quizzes    int    `json:"quizzes"`
 		}
-		const q = `SELECT date_trunc('day', started_at)::date as day,
-			COALESCE(SUM(duration_minutes), 0) as minutes,
-			COALESCE(SUM(xp_earned), 0) as xp,
-			COUNT(*) as lessons
-			FROM learning.study_session
-			WHERE user_id = $1 AND started_at >= NOW() - ($2::int * INTERVAL '1 day')
-			GROUP BY day ORDER BY day ASC`
-		rows, err := db.Query(r.Context(), q, userID, dayCount)
+		now := time.Now().UTC()
+		rangeEnd := now
+		rangeStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC).AddDate(0, 0, -(dayCount - 1))
+		previousStart := rangeStart.AddDate(0, 0, -dayCount)
+		const q = `WITH activity AS (
+				SELECT (started_at AT TIME ZONE 'UTC')::date AS day, COALESCE(duration_minutes, 0) AS minutes,
+					COALESCE(xp_earned, 0) AS xp, 1 AS lessons, 0 AS reviews, 0 AS quizzes
+				FROM learning.study_session WHERE user_id = $1 AND started_at >= $2
+				UNION ALL
+				SELECT (reviewed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 1, 0
+				FROM learning.review_event WHERE user_id = $1 AND reviewed_at >= $2
+				UNION ALL
+				SELECT (completed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 0, 1
+				FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2
+				UNION ALL
+				SELECT (completed_at AT TIME ZONE 'UTC')::date, 0, 0, 0, 0, 1
+				FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2
+			)
+			SELECT day, SUM(minutes)::int, SUM(xp)::int, SUM(lessons)::int, SUM(reviews)::int, SUM(quizzes)::int
+			FROM activity GROUP BY day ORDER BY day ASC`
+		rows, err := db.Query(r.Context(), q, userID, rangeStart)
 		if err != nil {
 			logger.Error("get learner analytics", "error", err)
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
@@ -239,7 +257,7 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		for rows.Next() {
 			var s DailyStats
 			var day time.Time
-			if err := rows.Scan(&day, &s.Minutes, &s.XPEarned, &s.LessonsCnt); err != nil {
+			if err := rows.Scan(&day, &s.Minutes, &s.XPEarned, &s.LessonsCnt, &s.Reviews, &s.Quizzes); err != nil {
 				logger.Error("scan learner analytics", "error", err)
 				writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 				return
@@ -249,6 +267,18 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		}
 		if err := rows.Err(); err != nil {
 			logger.Error("iterate learner analytics", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		rangeTotals, err := learnerRangeTotals(r.Context(), db, userID, rangeStart, rangeEnd)
+		if err != nil {
+			logger.Error("get learner range totals", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		previousTotals, err := learnerRangeTotals(r.Context(), db, userID, previousStart, rangeStart)
+		if err != nil {
+			logger.Error("get learner previous totals", "error", err)
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 			return
 		}
@@ -282,6 +312,16 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
 			return
 		}
+		// The streak table is only touched by a few activities, so a learner who
+		// reviewed cards or played a scenario still saw 0 days. Count any study
+		// day in the learner's own time zone as well (report #49).
+		activityStreak, err := learnerActivityStreak(r.Context(), db, userID)
+		if err != nil {
+			logger.Error("get learner activity streak", "error", err)
+			writeJSONError(w, "unable to load learner analytics", http.StatusInternalServerError)
+			return
+		}
+		streakDays = max(streakDays, activityStreak)
 		totalQuestions := bjtQuestions + exerciseAnswers
 		if totalQuestions > 0 {
 			bjtAccuracyPct = math.Round((100.0*float64(bjtCorrect+exerciseCorrect)/float64(totalQuestions))*10) / 10
@@ -291,9 +331,12 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(http.StatusOK)
 		_ = json.NewEncoder(w).Encode(map[string]interface{}{
-			"dailyStats": stats,
-			"userId":     userID,
-			"insight":    "",
+			"dailyStats":     stats,
+			"userId":         userID,
+			"insight":        "",
+			"range":          map[string]any{"days": dayCount, "start": rangeStart.Format(time.RFC3339), "end": rangeEnd.Format(time.RFC3339)},
+			"rangeTotals":    rangeTotals,
+			"previousTotals": previousTotals,
 			"totals": map[string]interface{}{
 				"bjtAccuracyPct":            bjtAccuracyPct,
 				"completedBjtSessions":      completedBjtSessions,
@@ -306,6 +349,69 @@ func getAnalyticsLearnerHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			},
 		})
 	}
+}
+
+// learnerActivityStreakSQL counts the run of consecutive study days that ends
+// today or yesterday in the learner's time zone. Any study counts: a card
+// review, an exercise answer, a finished quiz or scenario, or a study session.
+const learnerActivityStreakSQL = `WITH tz AS (
+		SELECT COALESCE((SELECT n.name FROM profile.user_profile p
+			JOIN pg_timezone_names n ON n.name = p.timezone WHERE p.id = $1 LIMIT 1), 'UTC') AS name
+	), activity AS (
+		SELECT reviewed_at AS at FROM learning.review_event WHERE user_id = $1
+		UNION ALL
+		SELECT a.answered_at FROM exercise.exercise_answer a
+			JOIN exercise.exercise_session s ON s.id = a.session_id WHERE s.user_id = $1
+		UNION ALL
+		SELECT completed_at FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed'
+		UNION ALL
+		SELECT completed_at FROM content.user_scenario_attempt WHERE user_id = $1
+		UNION ALL
+		SELECT started_at FROM learning.study_session WHERE user_id = $1
+	), study_day AS (
+		SELECT DISTINCT (activity.at AT TIME ZONE tz.name)::date AS day FROM activity, tz WHERE activity.at IS NOT NULL
+	), run AS (
+		SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS grp FROM study_day
+	), streak AS (
+		SELECT count(*)::int AS length, max(day) AS last_day FROM run GROUP BY grp
+	)
+	SELECT COALESCE((SELECT max(length) FROM streak, tz WHERE last_day >= (NOW() AT TIME ZONE tz.name)::date - 1), 0)`
+
+func learnerActivityStreak(ctx context.Context, db *pgxpool.Pool, userID string) (int, error) {
+	var streak int
+	err := db.QueryRow(ctx, learnerActivityStreakSQL, userID).Scan(&streak)
+	return streak, err
+}
+
+// learnerRangeTotals sums the learner's study in [from, to): flashcard
+// reviews, finished BJT quizzes, and answer accuracy across quizzes and
+// exercises, matching how the all-time totals are counted.
+func learnerRangeTotals(ctx context.Context, db *pgxpool.Pool, userID string, from, to time.Time) (map[string]any, error) {
+	var reviewCount, quizSessions, correct, questions int
+	err := db.QueryRow(ctx, `SELECT
+		(SELECT count(*)::int FROM learning.review_event WHERE user_id = $1 AND reviewed_at >= $2 AND reviewed_at < $3),
+		(SELECT count(*)::int FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3),
+		(SELECT COALESCE(SUM(correct_count), 0)::int FROM (
+			SELECT correct_count FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3
+			UNION ALL
+			SELECT correct_count FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3) answered),
+		(SELECT COALESCE(SUM(total_questions), 0)::int FROM (
+			SELECT total_questions FROM assessment.quiz_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3
+			UNION ALL
+			SELECT total_questions FROM exercise.exercise_session WHERE user_id = $1 AND status = 'completed' AND completed_at >= $2 AND completed_at < $3) answered)`,
+		userID, from, to).Scan(&reviewCount, &quizSessions, &correct, &questions)
+	if err != nil {
+		return nil, err
+	}
+	accuracy := 0.0
+	if questions > 0 {
+		accuracy = math.Round((100.0*float64(correct)/float64(questions))*10) / 10
+	}
+	return map[string]any{
+		"bjtAccuracyPct":       accuracy,
+		"completedBjtSessions": quizSessions,
+		"reviewCount":          reviewCount,
+	}, nil
 }
 
 // getAnalyticsHandler implements GET /api/analytics.
@@ -2064,7 +2170,7 @@ func deletePushSubscribeHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 // Authenticated learner route.
 func getStudyFeedHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
-		_, ok := authn.GetLearnerIdentity(r.Context())
+		identity, ok := authn.GetLearnerIdentity(r.Context())
 		if !ok {
 			writeJSONError(w, "unauthorized", http.StatusUnauthorized)
 			return
@@ -2092,13 +2198,22 @@ func getStudyFeedHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc
 			Metadata map[string]string `json:"metadata"`
 		}
 		// Legacy lessons use active as their public status and may lack published_at.
-		const q = `SELECT id::text, title_vi, slug, level_code, COUNT(*) OVER ()
-			FROM curriculum.bjt_lesson
-			WHERE status IN ('active', 'published')
-				AND (published_at IS NULL OR published_at <= NOW())
-			ORDER BY level_code, sort_order, id
+		// Lessons nearest the learner's level come first; a learner with no level
+		// yet starts from J5, never from the hardest J1 lessons (report #108).
+		const q = `WITH learner AS (
+				SELECT COALESCE(NULLIF((SELECT onboarding_current_level FROM profile.user_profile WHERE id::text = $2), 0), 5) AS lvl
+			), lessons AS (
+				SELECT id, title_vi, slug, level_code, sort_order,
+					CASE level_code WHEN 'J5' THEN 5 WHEN 'J4' THEN 4 WHEN 'J3' THEN 3 WHEN 'J2' THEN 2 WHEN 'J1' THEN 1 ELSE 0 END AS level_rank
+				FROM curriculum.bjt_lesson
+				WHERE status IN ('active', 'published')
+					AND (published_at IS NULL OR published_at <= NOW())
+			)
+			SELECT id::text, title_vi, slug, level_code, COUNT(*) OVER ()
+			FROM lessons, learner
+			ORDER BY ABS(level_rank - learner.lvl), level_rank DESC, sort_order, id
 			LIMIT $1`
-		rows, err := db.Query(r.Context(), q, limit)
+		rows, err := db.Query(r.Context(), q, limit, identity.UserID)
 		if err != nil {
 			logger.Error("query study feed", "error", err)
 			writeJSONError(w, "internal error", http.StatusInternalServerError)

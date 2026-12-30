@@ -40,18 +40,44 @@ export interface DeckCardLabels {
   listAriaLabel: string;
   gridAriaLabel: string;
   openDeckAria: string;
+  /** "{n} due" style text; {n} is replaced (report #70). */
+  progressDue?: string;
+  /** "{pct}% known" style text; {pct} is replaced (report #70). */
+  progressMastered?: string;
 }
 
 export function deckDisplayTitle(d: DeckApiRow, locale: string) {
   return locale === "ja" && d.titleJa ? d.titleJa : d.titleVi;
 }
 
+const INTERNAL_DESC_MARKER = /^[a-z][a-z0-9-]*:[^\s]+$/;
+
+function cleanDeckDesc(desc: string | null | undefined) {
+  const text = desc?.trim();
+  if (!text || INTERNAL_DESC_MARKER.test(text)) return null;
+  return text;
+}
+
 export function deckDisplayDesc(d: DeckApiRow, locale: string) {
-  return locale === "ja" && d.descriptionJa ? d.descriptionJa : d.descriptionVi;
+  const ja = cleanDeckDesc(d.descriptionJa);
+  if (locale === "ja" && ja) return ja;
+  // System decks only carry a Vietnamese description, so only show it to
+  // Vietnamese readers. A learner's own deck keeps the text they wrote.
+  if (locale !== "vi" && !d.ownerUserId) return null;
+  return cleanDeckDesc(d.descriptionVi);
 }
 
 export function deckCardCount(d: DeckApiRow) {
   return d._count?.cards ?? 0;
+}
+
+/** Report #70: the learner's progress on a deck, or null when there is nothing to show. */
+export function deckProgressText(d: DeckApiRow, labels: Pick<DeckCardLabels, "progressDue" | "progressMastered">) {
+  const total = deckCardCount(d);
+  if (total <= 0 || !labels.progressDue || !labels.progressMastered) return null;
+  if (typeof d.dueCount !== "number" || typeof d.masteredCount !== "number") return null;
+  const pct = Math.round((Math.min(d.masteredCount, total) / total) * 100);
+  return `${labels.progressDue.replace("{n}", String(d.dueCount))} · ${labels.progressMastered.replace("{pct}", String(pct))}`;
 }
 
 function formatShortDate(iso: string | undefined, locale: string) {
@@ -115,6 +141,7 @@ export function DeckCard({
   const title = deckDisplayTitle(deck, locale);
   const desc = deckDisplayDesc(deck, locale);
   const n = deckCardCount(deck);
+  const progress = deckProgressText(deck, labels);
   const visLabel = deck.visibility === "public" ? labels.public : labels.private;
   const statusLabel = deck.status === "active" ? labels.statusActive : labels.statusArchived;
   const dateIso = deck.updatedAt ?? deck.createdAt;
@@ -124,17 +151,19 @@ export function DeckCard({
 
   const metaInner = (
     <>
-      <span className="tabular-nums">
-        {`${n} ${labels.cards}`}
-      </span>
+      <span className="tabular-nums">{`${n} ${labels.cards}`}</span>
+      {progress ? (
+        <>
+          <span aria-hidden>·</span>
+          <span className="tabular-nums font-semibold text-ink" data-testid="deck-progress">{progress}</span>
+        </>
+      ) : null}
       <span aria-hidden>·</span>
       <span>{statusLabel}</span>
       {dateStr ? (
         <>
           <span aria-hidden>·</span>
-          <span>
-            {`${dateLabel}: ${dateStr}`}
-          </span>
+          <span>{`${dateLabel}: ${dateStr}`}</span>
         </>
       ) : null}
     </>

@@ -10,11 +10,13 @@ const prisma = createPrismaClient(process.env.DATABASE_URL!);
 const minio = new Minio.Client({ endPoint: process.env.MINIO_ENDPOINT ?? "127.0.0.1", port: Number(process.env.MINIO_PORT ?? 9000), useSSL: process.env.MINIO_USE_SSL === "true", accessKey: process.env.MINIO_ACCESS_KEY ?? "minioadmin", secretKey: process.env.MINIO_SECRET_KEY ?? "minioadmin" });
 const bucket = process.env.MINIO_BUCKET ?? "nihongo-bjt-media";
 const rows = await prisma.bjtQuestion.findMany({ where: { qualityFlags: { path: ["imageGeneration", "provider"], equals: "xkiro" } }, select: { id: true, imageUrl: true, imageAlt: true, imagePrompt: true, qualityFlags: true, section: { select: { code: true, test: { select: { slug: true, type: true } } } } } });
+type Generation = { objectKey?: string; mediaAssetId?: string; model?: string; provider?: string; promptHashSha256?: string };
 const assets = [];
 for (const row of rows) {
-  const generation = (row.qualityFlags as any)?.imageGeneration ?? {};
+  const generation = (row.qualityFlags as { imageGeneration?: Generation } | null)?.imageGeneration ?? {};
   let objectPresent = false; let checksumMatches = false; let byteSize: number | null = null;
   try {
+    if (generation.objectKey === undefined) throw new Error("Missing image object key");
     const stat = await minio.statObject(bucket, generation.objectKey);
     objectPresent = true; byteSize = stat.size;
     const stream = await minio.getObject(bucket, generation.objectKey); const hash = createHash("sha256");

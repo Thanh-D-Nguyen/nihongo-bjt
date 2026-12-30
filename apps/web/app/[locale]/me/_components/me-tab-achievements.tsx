@@ -18,6 +18,7 @@ export function MeTabAchievements({
   return (
     <div className="me-tab-achievements">
       <AchievementsPageClient
+        embedded
         labels={labels as GamificationLabels}
         locale={locale}
       />

@@ -7,6 +7,9 @@ import { learnerApiFetchOptional } from "../../../../lib/learner-api";
 import { levelNameWithoutCode } from "../../../../lib/level-display";
 import { StudyTrackTabs, type StudyTrackTabsLabels } from "./study-track-tabs";
 
+const quizLinkClassName =
+  "inline-flex min-h-10 items-center justify-center rounded-xl bg-ink px-4 text-sm font-bold text-surface outline-none ring-offset-2 transition hover:bg-ink/85 focus-visible:ring-2 focus-visible:ring-accent active:scale-[0.98]";
+
 interface LevelItem {
   code: string;
   nameJa: string;
@@ -40,11 +43,11 @@ interface LearnerAnalytics {
 interface Labels {
   title: string;
   subtitle: string;
-  scoreRange: string;
+  overline: string;
   vocab: string;
   kanji: string;
   grammar: string;
-  comingSoon?: string;
+  lessonCount: string;
   loading: string;
   error: string;
   assessmentIntro: string;
@@ -100,7 +103,7 @@ export function LevelsClient({
     return (
       <div className="mx-auto max-w-4xl px-4 py-6 sm:px-6">
         <StudyTrackTabs activeTrack="levels" className="mb-6" labels={studyTrackLabels} locale={locale} />
-        <div className="h-8 w-48 animate-pulse rounded bg-[var(--color-border)]" />
+        <h1 className="text-h1 mt-2 text-ink">{labels.title}</h1>
         <div className="mt-8 space-y-6">
           {[1, 2, 3, 4].map((i) => (
             <div className="flex gap-4" key={i}>
@@ -143,7 +146,7 @@ export function LevelsClient({
       <StudyTrackTabs activeTrack="levels" className="mb-6" labels={studyTrackLabels} locale={locale} />
       {/* Page Header */}
       <div className="mb-8">
-        <p className="text-overline text-muted">{labels.scoreRange}</p>
+        <p className="text-overline text-muted">{labels.overline}</p>
         <h1 className="text-h1 mt-2 text-ink">{labels.title}</h1>
         <p className="text-body mt-2 text-muted">{labels.subtitle}</p>
       </div>
@@ -155,7 +158,7 @@ export function LevelsClient({
             {labels.assessmentIntro}
           </p>
           <Link
-            className="btn btn-primary btn-sm mt-4 inline-flex"
+            className={`${quizLinkClassName} mt-4`}
             href={`/${locale}/quiz`}
           >
             {labels.assessmentCta}
@@ -224,7 +227,7 @@ export function LevelsClient({
                       </>
                     ) : (
                       <span className="rounded-md bg-[var(--color-paper)] px-2.5 py-1 text-[10px] font-semibold text-muted ring-1 ring-[var(--color-border)]">
-                        {labels.comingSoon ?? (locale === "ja" ? "近日公開" : locale === "en" ? "Coming soon" : "Sắp ra mắt")}
+                        {labels.lessonCount.replace("{count}", new Intl.NumberFormat(locale).format(lv.publishedLessonCount))}
                       </span>
                     )}
                   </div>
@@ -274,7 +277,7 @@ export function LevelsClient({
         )}
 
         <Link
-          className="btn btn-primary btn-sm mt-5 inline-flex"
+          className={`${quizLinkClassName} mt-5`}
           href={`/${locale}/quiz`}
         >
           {labels.readinessCta}

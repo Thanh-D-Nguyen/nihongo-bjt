@@ -179,7 +179,7 @@ export function LearningPathsAdminClient({
 
   const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / PAGE_SIZE));
   const items = data?.items ?? [];
-  const counters = data?.statusCounts ?? {};
+  const counters = useMemo(() => data?.statusCounts ?? {}, [data?.statusCounts]);
 
   const openDetail = useCallback(async (id: string) => {
     setDrawerLoading(true);

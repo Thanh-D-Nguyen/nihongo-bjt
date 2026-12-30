@@ -1,0 +1,220 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-496",
+  "title": "Public decks: show the hidden cards and the two withdrawn workplace decks",
+  "start_head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "On the public decks screen, 'BJT Từ vựng kinh doanh cơ bản' and 'Keigo trong email business' show 0 cards: their seed cards are stored with status 'published' while the app only shows 'active' cards, and each card links a made-up Unsplash image that the publication rules reject. 'Tự giới thiệu & Chào hỏi nơi công sở' and 'Ứng xử qua điện thoại công sở' are missing: three of their cards use the character ○ (U+25CB), which the publication text filter (20261205120000_ugc_publication_and_reports) rejects, so that migration withdrew both decks to private.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "The cards of the two empty system decks become active and lose the made-up seed image links; a system deck with no cards at all gets its 20 / 10 seed cards, a deck that already holds some keeps them; their descriptions no longer promise an image on every card."
+      },
+      {
+        "id": "AC2",
+        "text": "In the two withdrawn system decks, ○ in seed card text becomes 〇 (U+3007) (users' clones that link the same cards see 〇 too), and each seeded deck becomes public again unless an admin took it down, a report was upheld, or any of its cards still fails the publication rules."
+      },
+      {
+        "id": "AC3",
+        "text": "Anything that would still fail the deferred publication checks is skipped instead of failing the deploy; a second run changes nothing; user-owned decks and other cards are untouched. The seed scripts are fixed in WEB-499 in the same pull request."
+      }
+    ],
+    "expected_behavior": "All 25 system decks appear on the public decks screen with their cards.",
+    "observed_behavior": "kiokoto.com /api/flashcards/decks lists 23 workplace decks with 12 cards and the two BJT seed decks with 0 cards; the self-introduction and phone decks are absent.",
+    "rollback_plan": "A follow-up migration can undo each step: set the affected cards back to 'published', restore ○ in the three cards (their old text is in seed-flashcard-decks-workplace.ts), set the two decks private and the two descriptions back (old text is in this migration). The deleted image links pointed at made-up URLs and are not worth restoring; they can be re-created from seed-learning-practice.ts if wanted."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data-only migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by a provisioned-schema Go test that seeds the production states, applies the migration twice and forces the deferred publication checks.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-19T07:46:12.032Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-19T07:46:12.331Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T07:46:12.575Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-19T07:53:30.192Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T07:55:57.389Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-19T08:02:15.887Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-19T08:08:57.924Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-19T08:12:51.971Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-19T08:12:52.797Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-19T07:53:29.710Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2811,
+        "executed": 2811,
+        "passed": 2811,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2811 passed, 0 allowed skip(s)",
+      "fingerprint": "fb356dd475e169a3b592133dcd2f7f4512951529f8ff9f3835f9006840edec35"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-19T07:55:56.898Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 974,
+        "executed": 974,
+        "passed": 974,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "fb356dd475e169a3b592133dcd2f7f4512951529f8ff9f3835f9006840edec35"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-19T08:06:50.431Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2811,
+        "executed": 2811,
+        "passed": 2811,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2811 passed, 0 allowed skip(s)",
+      "fingerprint": "d4c16bfb5362469be94700cf12dcb993b83d90d970ac25e7eced15e294f05ebf"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-19T08:08:57.397Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 974,
+        "executed": 974,
+        "passed": 974,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 991,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "d4c16bfb5362469be94700cf12dcb993b83d90d970ac25e7eced15e294f05ebf"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-19T08:12:51.434Z",
+      "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a2618c98534f0e7db",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "e51fea9d1a1c432eb50186a9eaf662398680773893a5c14df4358b7d850d8e98",
+      "attested": true,
+      "fingerprint": "d4c16bfb5362469be94700cf12dcb993b83d90d970ac25e7eced15e294f05ebf"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-19T08:12:52.790Z",
+    "head": "7867c4c7dc69b0e785a02266f7112bd0f74e904d",
+    "fingerprint": "d4c16bfb5362469be94700cf12dcb993b83d90d970ac25e7eced15e294f05ebf",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/public_deck_visibility_migration_test.go": "4bde7974d3765d0ef076503e215c1d370b4d07bd",
+      "packages/database/prisma/migrations/20261219120000_public_deck_visibility/migration.sql": "b564df7722f466e9f64814623dbbeca0f9ba5c20"
+    }
+  }
+}

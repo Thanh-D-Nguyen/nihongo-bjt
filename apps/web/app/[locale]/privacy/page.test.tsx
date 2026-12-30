@@ -31,7 +31,7 @@ describe("Privacy policy links", () => {
       const page = await PrivacyPolicyPage({ params: Promise.resolve({ locale }) });
       const html = renderToStaticMarkup(page);
       const sections = html.split("<section>");
-      expect(sections, "missing iOS disclosure").toHaveLength(7);
+      expect(sections, "missing iOS disclosure").toHaveLength(10);
       expect(sections[0]).toContain(date);
       for (const disclosure of [...disclosures, "IP"]) {
         expect(sections[3], locale).toContain(disclosure);

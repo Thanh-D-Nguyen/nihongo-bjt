@@ -75,7 +75,7 @@ export function IamPermissionsClient({
   labels: Labels;
   locale: string;
 }) {
-  const t = (k: string) => labels[k] ?? k;
+  const t = useCallback((k: string) => labels[k] ?? k, [labels]);
 
   const [rows, setRows] = useState<PermissionRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -111,7 +111,7 @@ export function IamPermissionsClient({
       setRows([]);
       setError(t("errorLoad"));
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadList();
@@ -137,7 +137,7 @@ export function IamPermissionsClient({
         setDetailLoading(false);
       }
     },
-    []
+    [t]
   );
 
   useEffect(() => {

@@ -10,7 +10,6 @@ import {
   type ReactNode
 } from "react";
 
-import { getServerApiBaseUrl } from "./server-api-url";
 
 /**
  * Go-native learner auth state.

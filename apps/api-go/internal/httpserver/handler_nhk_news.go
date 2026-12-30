@@ -121,7 +121,9 @@ func nhkArticleDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handler
 		if len(vocabulary) == 0 || string(vocabulary) == "null" {
 			vocabulary = []byte("[]")
 		}
-		if !article.CanGenerateCards && article.HasBody {
+		staleVocabulary := article.CanGenerateCards && nhkVocabularyNeedsRebuild(vocabulary,
+			nhkArticlePlainText(article.Title, stringValue(article.BodyPlain), stringValue(article.BodyHTML)))
+		if (!article.CanGenerateCards || staleVocabulary) && article.HasBody {
 			sample := []nhkFeedArticle{{
 				ID:            article.ID,
 				SourceType:    article.SourceType,
@@ -135,6 +137,11 @@ func nhkArticleDetailHandler(db *pgxpool.Pool, logger *slog.Logger) http.Handler
 				vocabulary = sample[0].VocabularyJSON
 				article.CanGenerateCards = true
 				_, _ = db.Exec(r.Context(), `UPDATE content.nhk_article SET vocabulary=$2::jsonb, updated_at=NOW() WHERE id=$1`, article.ID, string(vocabulary))
+			} else if staleVocabulary {
+				// A list saved before report #1 was fixed is wrong; no list is better.
+				vocabulary = []byte("[]")
+				article.CanGenerateCards = false
+				_, _ = db.Exec(r.Context(), `UPDATE content.nhk_article SET vocabulary='[]'::jsonb, updated_at=NOW() WHERE id=$1`, article.ID)
 			}
 		}
 		article.Vocabulary = vocabulary
@@ -304,6 +311,10 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 			writeJSONError(w, "article vocabulary is invalid", http.StatusInternalServerError)
 			return
 		}
+		staleVocabulary := nhkVocabularyNeedsRebuild(vocabJSON, nhkArticlePlainText(title, stringValue(bodyPlain), stringValue(bodyHTML)))
+		if staleVocabulary {
+			words = words[:0]
+		}
 		if len(words) == 0 && (strings.TrimSpace(stringValue(bodyHTML)) != "" || strings.TrimSpace(stringValue(bodyPlain)) != "") {
 			sample := []nhkFeedArticle{{
 				ID:        id,
@@ -315,6 +326,8 @@ func nhkFlashcardHandler(db *pgxpool.Pool, logger *slog.Logger, wholeArticle boo
 			if len(sample[0].VocabularyJSON) > 0 && string(sample[0].VocabularyJSON) != "[]" {
 				_ = json.Unmarshal(sample[0].VocabularyJSON, &words)
 				_, _ = db.Exec(r.Context(), `UPDATE content.nhk_article SET vocabulary=$2::jsonb, updated_at=NOW() WHERE id=$1`, id, string(sample[0].VocabularyJSON))
+			} else if staleVocabulary {
+				_, _ = db.Exec(r.Context(), `UPDATE content.nhk_article SET vocabulary='[]'::jsonb, updated_at=NOW() WHERE id=$1`, id)
 			}
 		}
 		if wholeArticle {

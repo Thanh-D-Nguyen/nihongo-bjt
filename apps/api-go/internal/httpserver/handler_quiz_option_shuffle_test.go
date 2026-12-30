@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -9,6 +10,9 @@ import (
 	"testing"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/placement"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/quiztemplate"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/scenario"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/session"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/studyplan"
@@ -75,6 +79,9 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		if res.Code != http.StatusOK {
 			t.Fatalf("GET question session=%s: want 200, got %d: %s", sessionID, res.Code, res.Body.String())
 		}
+		if bytes.Contains(res.Body.Bytes(), []byte("audioScript")) || bytes.Contains(res.Body.Bytes(), []byte("transcript")) {
+			t.Fatal("quiz JSON leaked transcript")
+		}
 		var payload struct {
 			Question struct {
 				ID      string         `json:"id"`
@@ -93,8 +100,8 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		return payload.Question.Options
 	}
 
+	// Distribution is across question IDs. Every session must reproduce all four positions.
 	const numSessions = 400
-	var posCounts [4]int
 	sessionBySlot := [4]string{}
 	firstSessionID := ""
 	var firstOrder []servedOption
@@ -117,20 +124,17 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 			firstOrder = opts
 		}
 
+		// R2/F1: served keys are display positions, never the stored option_key.
 		seen := make(map[string]bool, 4)
 		correctSlot := -1
 		for slot, opt := range opts {
-			wantText, ok := expectedTextByKey[opt.OptionKey]
-			if !ok {
-				t.Fatalf("session %s returned unknown optionKey %q", startData.ID, opt.OptionKey)
+			if opt.OptionKey != string(rune('A'+slot)) {
+				t.Fatalf("session %s served non-positional optionKey %q at slot %d", startData.ID, opt.OptionKey, slot)
 			}
-			if opt.Text != wantText {
-				t.Fatalf("session %s broke optionKey->text binding: key %q got text %q, want %q", startData.ID, opt.OptionKey, opt.Text, wantText)
+			if seen[opt.Text] {
+				t.Fatalf("session %s returned duplicate option text %q", startData.ID, opt.Text)
 			}
-			if seen[opt.OptionKey] {
-				t.Fatalf("session %s returned duplicate optionKey %q", startData.ID, opt.OptionKey)
-			}
-			seen[opt.OptionKey] = true
+			seen[opt.Text] = true
 			if opt.Text == expectedTextByKey["B"] {
 				correctSlot = slot
 			}
@@ -138,7 +142,9 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		if correctSlot < 0 {
 			t.Fatalf("session %s omitted correct option text", startData.ID)
 		}
-		posCounts[correctSlot]++
+		if !reflect.DeepEqual(opts, firstOrder) {
+			t.Fatalf("different sessions served %v vs %v", opts, firstOrder)
+		}
 		if sessionBySlot[correctSlot] == "" {
 			sessionBySlot[correctSlot] = startData.ID
 		}
@@ -149,23 +155,6 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		again := fetchQuestion(firstSessionID)
 		if !reflect.DeepEqual(again, firstOrder) {
 			t.Fatalf("quiz session refetch %d changed option order: got %+v, want %+v", retry, again, firstOrder)
-		}
-	}
-
-	t.Logf("quiz_session served correct-answer positions (N=%d): slot0=%d (%.1f%%) slot1=%d (%.1f%%) slot2=%d (%.1f%%) slot3=%d (%.1f%%)",
-		numSessions,
-		posCounts[0], float64(posCounts[0])*100/numSessions,
-		posCounts[1], float64(posCounts[1])*100/numSessions,
-		posCounts[2], float64(posCounts[2])*100/numSessions,
-		posCounts[3], float64(posCounts[3])*100/numSessions,
-	)
-
-	minBound := int(float64(numSessions) * 0.15)
-	maxBound := int(float64(numSessions) * 0.35)
-	for slot, count := range posCounts {
-		if count < minBound || count > maxBound {
-			t.Errorf("quiz session answer-position distribution out of uniform bounds: slot %d got %d/%d (%.1f%%), want [%d, %d] (15%%-35%%); full counts=%v",
-				slot, count, numSessions, float64(count)*100/numSessions, minBound, maxBound, posCounts)
 		}
 	}
 
@@ -183,6 +172,9 @@ func TestQuizSessionOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 			fmt.Sprintf(`{"questionId":%q,"selectedOption":%q}`, questionID, chosenKey))
 		if ansRes.Code != http.StatusCreated {
 			t.Fatalf("grade correct option from slot %d (key=%s): want 201, got %d: %s", slot, chosenKey, ansRes.Code, ansRes.Body.String())
+		}
+		if bytes.Contains(ansRes.Body.Bytes(), []byte("audioScript")) {
+			t.Fatal("unexpected script on submit")
 		}
 		var graded struct {
 			Session struct {
@@ -300,8 +292,9 @@ func TestPlacementOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		return nil
 	}
 
+	// Distribution is across question IDs. Every session must reproduce all four positions.
 	const numSessions = 400
-	var posCounts [4]int
+	var firstOrder []placementOpt
 	var gradedCorrect bool
 
 	for i := 0; i < numSessions; i++ {
@@ -360,9 +353,13 @@ func TestPlacementOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		if correctSlot < 0 {
 			t.Fatalf("placement session %s omitted correct option", started.SessionID)
 		}
-		posCounts[correctSlot]++
+		if i == 0 {
+			firstOrder = opts
+		} else if !reflect.DeepEqual(opts, firstOrder) {
+			t.Fatalf("placement order changed: %v vs %v", opts, firstOrder)
+		}
 
-		if !gradedCorrect && correctSlot != 1 {
+		if !gradedCorrect {
 			answers := make(map[string]string, len(started.Questions))
 			for _, q := range started.Questions {
 				if q.ID == questionID {
@@ -396,24 +393,8 @@ func TestPlacementOptionShuffleDistributionStabilityAndGrading(t *testing.T) {
 		}
 	}
 
-	t.Logf("placement served correct-answer positions (N=%d): slot0=%d (%.1f%%) slot1=%d (%.1f%%) slot2=%d (%.1f%%) slot3=%d (%.1f%%)",
-		numSessions,
-		posCounts[0], float64(posCounts[0])*100/numSessions,
-		posCounts[1], float64(posCounts[1])*100/numSessions,
-		posCounts[2], float64(posCounts[2])*100/numSessions,
-		posCounts[3], float64(posCounts[3])*100/numSessions,
-	)
-
-	minBound := int(float64(numSessions) * 0.15)
-	maxBound := int(float64(numSessions) * 0.35)
-	for slot, count := range posCounts {
-		if count < minBound || count > maxBound {
-			t.Errorf("placement answer-position distribution out of uniform bounds: slot %d got %d/%d (%.1f%%), want [%d, %d] (15%%-35%%); full counts=%v",
-				slot, count, numSessions, float64(count)*100/numSessions, minBound, maxBound, posCounts)
-		}
-	}
 	if !gradedCorrect {
-		t.Errorf("never observed correct option shifted off slot 1 to verify placement grading")
+		t.Errorf("never observed correct option to verify placement grading")
 	}
 }
 
@@ -550,5 +531,45 @@ func TestScenarioChoiceShuffleDistributionStabilityAndGrading(t *testing.T) {
 		if !result.IsOptimal || result.PointsAwarded != 10 {
 			t.Fatalf("scenario grading by choiceKey failed: got %+v, want isOptimal=true pointsAwarded=10", result)
 		}
+	}
+}
+
+func TestBJTAudioOrderAndPrivacy(t *testing.T) {
+	const id = "f390a4e8-f1ef-4196-ba26-ada8673ad125"
+	serve := func(session string) []placement.QuestionOption {
+		qs := []placement.Question{{ID: id, Options: []placement.QuestionOption{{OptionKey: "A"}, {OptionKey: "B"}, {OptionKey: "C"}, {OptionKey: "D"}}}}
+		placement.ShuffleQuestionOptions(qs, session)
+		return qs[0].Options
+	}
+	if a, b := serve("first"), serve("second"); !reflect.DeepEqual(a, b) {
+		t.Errorf("BJT session order changed: %v vs %v", a, b)
+	}
+	script := "hidden script"
+	for _, v := range []any{quiztemplate.PrintableQuestion{AudioScript: &script}, realtime.BattleQuestionPayload{AudioScript: &script}, realtime.QuestionEventPayload{Question: realtime.ClientQuestionBody{AudioScript: &script}}} {
+		b, err := json.Marshal(v)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range []string{"audioScript", "transcript", script} {
+			if bytes.Contains(b, []byte(key)) {
+				t.Errorf("BJT pre-answer %T leaked %s", v, key)
+			}
+		}
+	}
+	opts := serve("third")
+	if len(opts) != 4 || opts[2].OptionKey != "A" {
+		t.Fatalf("narration order %v, expected original A in position 3", opts)
+	}
+	var q realtime.BattleQuestionPayload
+	for _, o := range opts {
+		q.Options = append(q.Options, realtime.BattleQuestionOption{OptionKey: o.OptionKey, IsCorrect: o.OptionKey == "A"})
+	}
+	chosen := q.SafeOptions()[2].OptionKey
+	if !q.HasOption(chosen) || chosen != q.CorrectOptionKey() || q.SafeOptions()[0].OptionKey == q.CorrectOptionKey() {
+		t.Fatalf("grade by key failed for %v", q.Options)
+	}
+	result, err := json.Marshal(realtime.AnswerResultPayload{CorrectOptionKey: q.CorrectOptionKey(), UserCorrect: true})
+	if err != nil || !bytes.Contains(result, []byte(`"correctOptionKey":"A"`)) || bytes.Contains(result, []byte("audioScript")) {
+		t.Fatalf("post-answer JSON %s, %v", result, err)
 	}
 }

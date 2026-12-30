@@ -1,0 +1,267 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-474",
+  "title": "fix(news): NHK article page report fixes",
+  "start_head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang Tin tức NHK: nút bài gốc trỏ sai và còn link tiếng Anh (#12), nghĩa từ hiển thị chữ hoa Hán Việt và nhãn loại từ thô (#11), tin Easy bị gán cấp N4 tự đặt (#13), trình phát audio hiện cả khi audio không tải được (#45), dòng đăng nhập không phải link (#46).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test report-fixes của trang NHK và test regression thẻ tin đều xanh."
+      }
+    ],
+    "expected_behavior": "Nút xem nguồn trỏ về NHK, bỏ link tiếng Anh, nghĩa ngắn viết thường kèm tên loại từ, tin Easy không có cấp tự đặt, audio ẩn cho tới khi tải được, dòng đăng nhập dẫn về /login?returnTo=bài.",
+    "observed_behavior": "Thẻ và trang chi tiết hiện 'Trình độ: N4', link Permalink tiếng Anh, nghĩa 'THUẾ GIÁ TRỊ GIA TĂNG', audio hỏng vẫn hiện, chữ đăng nhập không bấm được.",
+    "rollback_plan": "Revert commit WEB-474."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx",
+      "test": "NHK article report fixes > #12 points the original button at NHK and drops the feed's English links",
+      "expect": "Permalink"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx",
+      "test": "NHK article report fixes > #11 shows a short meaning with Vietnamese spelling and word-type names",
+      "expect": "THUẾ GIÁ TRỊ GIA TĂNG"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx",
+      "test": "NHK article report fixes > #13 gives easy news no made-up level",
+      "expect": "Trình độ: N4"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx",
+      "test": "NHK article report fixes > #45 hides the audio player until the audio actually loads",
+      "expect": "to contain 'hidden'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx",
+      "test": "NHK article report fixes > #46 turns the sign-in line into a link back to the article",
+      "expect": "expected undefined"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/news/nhk-news-regression.test.tsx",
+      "test": "NHK regression > renders news card badges in the card body without overlapping thumbnail graphics and avoids cropping corner logos",
+      "expect": "must not claim N4"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:45:50.441Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:45:50.636Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:45:50.823Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:46:02.772Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:46:09.472Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:48:18.581Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:48:21.038Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:46:02.449Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #12 points the original button at NHK and drops the feed's English links",
+          "outcome": "FAIL",
+          "excerpt": "expected [ '← Trang chủ', …(4) ] to not include 'Permalink'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #11 shows a short meaning with Vietnamese spelling and word-type names",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Trang chủ/Tin tức NHK EasyTrình độ:…' not to contain 'THUẾ GIÁ TRỊ GIA TĂNG'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #13 gives easy news no made-up level",
+          "outcome": "FAIL",
+          "excerpt": "expected '← Trang chủ/Tin tức NHK EasyTrình độ:…' not to contain 'Trình độ: N4'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #45 hides the audio player until the audio actually loads",
+          "outcome": "FAIL",
+          "excerpt": "expected 'mt-5 flex items-center gap-3 rounded-…' to contain 'hidden'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #46 turns the sign-in line into a link back to the article",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be '/vi/login?returnTo=%2Fvi%2Fnews%2Feas…' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders news card badges in the card body without overlapping thumbnail graphics and avoids cropping corner logos",
+          "outcome": "FAIL",
+          "excerpt": "easy news has no real level estimate, so the card must not claim N4 (report #13): expected 'NHK EasyN4通常ニュース203 days ago' not to contain 'N4'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #12 points the original button at NHK and drops the feed's English links": "Permalink",
+        "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #11 shows a short meaning with Vietnamese spelling and word-type names": "THUẾ GIÁ TRỊ GIA TĂNG",
+        "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #13 gives easy news no made-up level": "Trình độ: N4",
+        "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #45 hides the audio player until the audio actually loads": "to contain 'hidden'",
+        "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #46 turns the sign-in line into a link back to the article": "expected undefined",
+        "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders news card badges in the card body without overlapping thumbnail graphics and avoids cropping corner logos": "must not claim N4"
+      },
+      "fingerprint": "cc71c87648048264fad101add4d7706b1e3b73ac1a477c810ff834b98baaab43"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:46:08.569Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/news/nhk-news-regression.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #12 points the original button at NHK and drops the feed's English links",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #11 shows a short meaning with Vietnamese spelling and word-type names",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #13 gives easy news no made-up level",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #45 hides the audio player until the audio actually loads",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx::NHK article report fixes > #46 turns the sign-in line into a link back to the article",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/news/nhk-news-regression.test.tsx::NHK regression > renders news card badges in the card body without overlapping thumbnail graphics and avoids cropping corner logos",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "87c2b85746534a2e7f36879ddf7bded355f1bb0e09d100085735f9017712c1f7"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:48:17.668Z",
+      "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 905,
+        "executed": 905,
+        "passed": 905,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 967,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "87c2b85746534a2e7f36879ddf7bded355f1bb0e09d100085735f9017712c1f7"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:48:21.029Z",
+    "head": "e05aabc64bd724f21abe07ae29a7a5f247eaa04f",
+    "fingerprint": "87c2b85746534a2e7f36879ddf7bded355f1bb0e09d100085735f9017712c1f7",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.report-fixes.test.tsx": "87f3764e3da20db3329e969d76f64f22342adfa6",
+      "apps/web/app/[locale]/news/[id]/_components/nhk-article-detail-client.tsx": "eaa7916384e05478079a893d2fe623037dfbea72",
+      "apps/web/app/[locale]/news/_components/nhk-news-list-client.tsx": "503e2ce0529e0345fe76206f9ed4862a39db9928",
+      "apps/web/app/[locale]/news/_components/nhk-text.ts": "614d4c65e4288e4fea2b4c6a4bfc130be114324b",
+      "apps/web/app/[locale]/news/nhk-news-regression.test.tsx": "a549fcad6d76686b316cc8343040d5bf544ea128",
+      "apps/web/messages/en.json": "d063aa19d27cf280aff131df0160fda3d41f567d",
+      "apps/web/messages/ja.json": "81bd9a6029106aff491fa731ab7ae1885b1806f8",
+      "apps/web/messages/vi.json": "964db1701a3a3d632bec270c84bcab18b03e60ed"
+    }
+  }
+}

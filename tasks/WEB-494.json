@@ -1,0 +1,157 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-494",
+  "title": "Rename the 30 week 1 BJT lesson rows to week/lesson slugs (report #6, data)",
+  "start_head": "5e03eb6fd94ce2c6775d788ece4b81311029758f",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #6: the first five lessons of every BJT level keep slugs from an old curriculum (e.g. j5-03-email-writing is 'Tôi đến từ Việt Nam'), so the URL describes a different lesson than the page. 30 lesson rows across J5, J4, J3, J2, J1 and J1+ are affected; every other lesson uses {level}-wNN-lNN.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A data migration renames the 30 existing week 1 lesson rows from {level}-0N-{topic} to {level}-w01-l0N in place (same ids, so learner progress stays attached)."
+      },
+      {
+        "id": "AC2",
+        "text": "A row is renamed only when its old slug matches the topic for its position and the new slug is free; other rows are untouched."
+      },
+      {
+        "id": "AC3",
+        "text": "A second run of the migration changes nothing."
+      }
+    ],
+    "expected_behavior": "Week 1 lesson rows carry {level}-w01-l01..l05 slugs.",
+    "observed_behavior": "j5-03-email-writing shows 'Tôi đến từ Việt Nam'.",
+    "rollback_plan": "The migration header lists the old-to-new mapping; a reverse UPDATE restores the old slugs. The seeder must then be reverted too (WEB-495), since it upserts by slug."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "schema_only",
+    "reason": "Data-only migration: CI provisions the canonical schema with every migration applied, so no test can fail on base code; verified by the provisioned-schema Go test (all 30 renames, mismatched and blocked rows kept, idempotency), rollback analysis and review.",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T14:57:26.300Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T14:57:26.540Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-18T14:57:27.012Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T15:04:26.727Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2026-12-18T15:06:18.848Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T15:06:19.431Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T15:02:27.245Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2810,
+        "executed": 2810,
+        "passed": 2810,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2810 passed, 0 allowed skip(s)",
+      "fingerprint": "3b05a097acf55f3588fd0074254d698b58d0abb8f8f7109959c157fd57148802"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T15:04:26.432Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 967,
+        "executed": 967,
+        "passed": 967,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "3b05a097acf55f3588fd0074254d698b58d0abb8f8f7109959c157fd57148802"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T15:06:18.535Z",
+      "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "research-subagent:a0785a3605cd1cf56",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "c2c4968643135f9e522bf475da3a88b3e9c053e0ec4a39a6f2e501dd66385dc4",
+      "attested": true,
+      "fingerprint": "3b05a097acf55f3588fd0074254d698b58d0abb8f8f7109959c157fd57148802"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T15:06:19.421Z",
+    "head": "5e03eb6fd94ce2c6775d788ece4b81311029758f",
+    "fingerprint": "3b05a097acf55f3588fd0074254d698b58d0abb8f8f7109959c157fd57148802",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/lesson_slug_migration_test.go": "5ad993215b54a9a26746d7c731d24474656adc70",
+      "packages/database/prisma/migrations/20261218130000_bjt_lesson_week1_slugs/migration.sql": "cc6c450ceb98281a938b9ae499d83565d0580a53"
+    }
+  }
+}

@@ -25,6 +25,10 @@ export interface SearchDetailLabels {
   bjtTopicsLabel: string;
   closeSheet: string;
   detailAudioUnavailable: string;
+  /** Shown when the word has a recorded clip (report #25). */
+  detailAudioRecorded: string;
+  /** Shown when the word has no recorded clip and the browser voice reads it. */
+  detailAudioBrowserVoice: string;
   detailEmpty: string;
   detailError: string;
   detailExamplesLabel: string;
@@ -52,7 +56,6 @@ export interface SearchDetailLabels {
   detailPitchVariantLabel: string;
   detailPreviewHint: string;
   detailProductBadge: string;
-  detailRomajiSoon: string;
   detailSense: string;
   detailActionsFootnote: string;
   detailBookmarkAdd: string;
@@ -81,6 +84,8 @@ export type DetailPayload =
 
 /** Minimal DTOs aligned with Prisma JSON over HTTP */
 export interface LexemeDetailDto {
+  /** Recorded clip of the headword, when the API has one. */
+  audioUrl?: string | null;
   headword: string;
   id: string;
   jlptLevel: string | null;
@@ -97,6 +102,7 @@ export interface LexemeDetailDto {
 }
 
 interface ExampleDto {
+  audioUrl?: string | null;
   id: string;
   japaneseText: string;
   reading: string | null;
@@ -234,6 +240,12 @@ export function SearchDetailPanel({
                 />
               ) : null}
               <SearchReadAloudButton
+                key={result.id}
+                audioUrl={
+                  detail && (detail.kind === "lexeme" || detail.kind === "kanji") && detail.data.id === result.id
+                    ? detail.data.audioUrl ?? null
+                    : null
+                }
                 className={cn(!bookmarkKind && "min-w-0")}
                 labels={{
                   read: labels.detailReadAloud,
@@ -381,7 +393,9 @@ function LexemeDetailBody({
           <p className="text-xs font-bold uppercase tracking-wide text-muted">
             {labels.detailAudioUnavailable}
           </p>
-          <p className="mt-1 text-xs leading-relaxed text-muted">{labels.detailRomajiSoon}</p>
+          <p className="mt-1 text-xs leading-relaxed text-muted">
+            {dto.audioUrl ? labels.detailAudioRecorded : labels.detailAudioBrowserVoice}
+          </p>
         </div>
       </section>
 
@@ -432,6 +446,7 @@ function LexemeDetailBody({
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-2">
                             <SearchReadAloudButton
+                              audioUrl={ex.audioUrl ?? null}
                               compact
                               labels={{
                                 read: labels.detailReadAloud,
@@ -507,12 +522,13 @@ function KanjiDetailBody({
 }) {
   return (
     <>
-      {dto.meaningVi ? (
+      {dto.meaningVi || dto.glossVi ? (
         <section className="mb-4">
           <h3 className="text-xs font-bold uppercase tracking-wide text-muted">
             {labels.detailMeaningsLabel}
           </h3>
           <p className="mt-2 text-sm leading-relaxed text-ink">{dto.meaningVi}</p>
+          {dto.glossVi ? <p className="mt-1 text-sm leading-relaxed text-ink/85">{dto.glossVi}</p> : null}
         </section>
       ) : null}
       <section className="mb-4 text-sm">

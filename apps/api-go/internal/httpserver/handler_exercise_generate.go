@@ -9,6 +9,7 @@ import (
 	"math/rand"
 	"net/http"
 	"net/url"
+	"sort"
 	"strings"
 	"unicode"
 
@@ -54,6 +55,8 @@ type exerciseLexeme struct {
 	Reading  string
 	Meaning  string
 	Level    *string
+	// PartOfSpeech comes from the first sense, when the dictionary has one.
+	PartOfSpeech string
 }
 
 type exerciseSentence struct {
@@ -156,22 +159,72 @@ func buildExerciseDrafts(ctx context.Context, db *pgxpool.Pool, exerciseType, le
 	return translationDrafts(sentences, count), nil
 }
 
+// distractorDistance ranks how alike two meanings look, lower is closer. Wrong
+// choices of another word class or written another way (a capitalised greeting
+// among lowercase nouns) are easy to rule out, so they come last (reports #83, #109).
+func distractorDistance(target, candidate exerciseLexeme) int {
+	distance := 0
+	switch {
+	case target.PartOfSpeech != "" && candidate.PartOfSpeech != "" && !strings.EqualFold(target.PartOfSpeech, candidate.PartOfSpeech):
+		distance += 8
+	case target.PartOfSpeech == "" || candidate.PartOfSpeech == "":
+		distance += 2
+	}
+	if startsUpper(target.Meaning) != startsUpper(candidate.Meaning) {
+		distance += 4
+	}
+	if words := len(strings.Fields(target.Meaning)) - len(strings.Fields(candidate.Meaning)); words > 2 || words < -2 {
+		distance++
+	}
+	return distance
+}
+
+func startsUpper(text string) bool {
+	for _, r := range text {
+		return unicode.IsUpper(r)
+	}
+	return false
+}
+
 func lexemeExerciseDrafts(exerciseType string, lexemes []exerciseLexeme, count int) []exerciseDraft {
 	letters := [...]string{"A", "B", "C", "D"}
 	drafts := make([]exerciseDraft, 0, count)
-	for i := 0; i+4 < len(lexemes) && len(drafts) < count; i += 5 {
+	used := make([]bool, len(lexemes))
+	for i := 0; i < len(lexemes) && len(drafts) < count; i++ {
+		if used[i] {
+			continue
+		}
 		target := lexemes[i]
+		candidates := make([]int, 0, len(lexemes))
+		for j := range lexemes {
+			if j != i && !used[j] {
+				candidates = append(candidates, j)
+			}
+		}
+		sort.SliceStable(candidates, func(a, b int) bool {
+			return distractorDistance(target, lexemes[candidates[a]]) < distractorDistance(target, lexemes[candidates[b]])
+		})
 		values := []string{target.Meaning}
+		picked := []int{}
 		seen := map[string]bool{strings.ToLower(target.Meaning): true}
-		for _, candidate := range lexemes[i+1 : i+5] {
-			key := strings.ToLower(candidate.Meaning)
-			if !seen[key] {
-				seen[key] = true
-				values = append(values, candidate.Meaning)
+		for _, j := range candidates {
+			key := strings.ToLower(lexemes[j].Meaning)
+			if seen[key] {
+				continue
+			}
+			seen[key] = true
+			values = append(values, lexemes[j].Meaning)
+			picked = append(picked, j)
+			if len(values) == 4 {
+				break
 			}
 		}
 		if len(values) < 4 {
 			continue
+		}
+		used[i] = true
+		for _, j := range picked {
+			used[j] = true
 		}
 		choices, answer := multipleChoice(values, letters[:])
 		prompt := map[string]any{"text": target.Headword, "reading": target.Reading}
@@ -370,7 +423,9 @@ func selectExerciseLexemes(ctx context.Context, db *pgxpool.Pool, level string, 
 	_, err = tx.Exec(ctx, `DECLARE exercise_lexemes NO SCROLL CURSOR FOR SELECT id::text, headword, COALESCE(reading, ''),
 		COALESCE((SELECT NULLIF(trim(s.meaning_vi), '') FROM content.lexeme_sense s
 			WHERE s.lexeme_id = l.id AND trim(s.meaning_vi) <> '' ORDER BY s.position LIMIT 1),
-			NULLIF(kanji_meaning_vi, ''), short_meaning_vi), jlpt_level
+			NULLIF(kanji_meaning_vi, ''), short_meaning_vi), jlpt_level,
+		COALESCE((SELECT NULLIF(trim(s.part_of_speech), '') FROM content.lexeme_sense s
+			WHERE s.lexeme_id = l.id AND trim(COALESCE(s.part_of_speech, '')) <> '' ORDER BY s.position LIMIT 1), '')
 		FROM content.lexeme l
 		WHERE status = 'active'
 			AND (EXISTS (SELECT 1 FROM content.lexeme_sense s WHERE s.lexeme_id = l.id AND trim(s.meaning_vi) <> '')
@@ -389,7 +444,7 @@ func selectExerciseLexemes(ctx context.Context, db *pgxpool.Pool, level string, 
 		for rows.Next() {
 			count++
 			var item exerciseLexeme
-			if err := rows.Scan(&item.ID, &item.Headword, &item.Reading, &item.Meaning, &item.Level); err != nil {
+			if err := rows.Scan(&item.ID, &item.Headword, &item.Reading, &item.Meaning, &item.Level, &item.PartOfSpeech); err != nil {
 				rows.Close()
 				return nil, err
 			}

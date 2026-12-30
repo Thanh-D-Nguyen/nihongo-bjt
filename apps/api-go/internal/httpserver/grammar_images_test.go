@@ -104,11 +104,15 @@ func TestPublicGrammarImageContract(t *testing.T) {
 						t.Errorf("imageUrl for installed grammar = %v, want %q", got, imageURL)
 					}
 					want["imageUrl"] = imageURL
+					want["imageAlt"] = "Ảnh minh họa ngữ pháp " + pattern + " — ngữ pháp"
+					want["exampleImageAlt"] = nil
 				} else {
 					if got := item["exampleImageUrl"]; got != exampleImageURL {
 						t.Errorf("exampleImageUrl for installed example = %v, want %q", got, exampleImageURL)
 					}
 					want["exampleImageUrl"] = exampleImageURL
+					want["imageAlt"] = nil
+					want["exampleImageAlt"] = "Ảnh ví dụ ngữ pháp " + pattern
 				}
 				if !reflect.DeepEqual(item, want) {
 					t.Errorf("GET %s row = %#v, want %#v", path, item, want)

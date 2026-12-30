@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import en from "@/messages/en.json";
 import ja from "@/messages/ja.json";
 import vi from "@/messages/vi.json";
@@ -325,7 +325,7 @@ export function DailyRadarSection({ labels, locale }: { labels: DailyRadarLabels
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  async function load() {
+  const load = useCallback(async () => {
     setLoading(true);
     setError(false);
     try {
@@ -336,11 +336,11 @@ export function DailyRadarSection({ labels, locale }: { labels: DailyRadarLabels
     } finally {
       setLoading(false);
     }
-  }
+  }, [locale]);
 
   useEffect(() => {
     void load();
-  }, [locale]);
+  }, [load]);
 
   // Group cards by category, preserving API order
   const categoryGroups = useMemo(() => {

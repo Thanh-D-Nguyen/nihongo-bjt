@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { toIntlLocale } from "@/lib/locale-utils";
 import { useGoAuth } from "../../../../../lib/go-auth-provider";
 import { learnerApiFetchOptional } from "../../../../../lib/learner-api";
 import { OnlineIndicator } from "./online-indicator";
@@ -66,6 +67,8 @@ interface PublicProfileLabels {
   online: string;
   privateProfile: string;
   privateProfileDesc: string;
+  hiddenFromOthers: string;
+  hiddenFromOthersCta: string;
   purpose: string;
   relativeDaysAgo: string;
   relativeHoursAgo: string;
@@ -76,6 +79,7 @@ interface PublicProfileLabels {
   stats: {
     achievements: string;
     battles: string;
+    battleWins: string;
     days: string;
     longestStreak: string;
     studyDays: string;
@@ -88,12 +92,14 @@ interface PublicProfileLabels {
 
 interface Props {
   achievementNames: Record<string, string>;
+  /** Learning purpose codes mapped to the words learners chose them by. */
+  purposeLabels: Record<string, string>;
   userId: string;
   labels: PublicProfileLabels;
   locale: string;
 }
 
-export function PublicProfileClient({ achievementNames, userId, labels, locale }: Props) {
+export function PublicProfileClient({ achievementNames, purposeLabels, userId, labels, locale }: Props) {
   const { isAuthenticated } = useGoAuth();
   const [profile, setProfile] = useState<PublicProfileData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -130,7 +136,9 @@ export function PublicProfileClient({ achievementNames, userId, labels, locale }
   if (!profile) return null;
 
   const isSelf = profile.relationship === "self";
-  const isPrivate = profile.privacyLevel === "private" && profile.relationship !== "friend" && !isSelf;
+  // The API leaves out the stats of a profile the viewer may not see.
+  const isPrivate = !isSelf && !profile.stats;
+  const hiddenFromOthers = isSelf && profile.privacyLevel !== "public";
   const profileUrl = typeof window !== "undefined" ? `${window.location.origin}/${locale}/u/${userId}` : "";
 
   return (
@@ -191,7 +199,7 @@ export function PublicProfileClient({ achievementNames, userId, labels, locale }
               </span>
               {!profile.online && profile.lastSeenAt && (
                 <span className="text-xs text-muted">
-                  · {labels.lastSeen} {formatRelativeTime(profile.lastSeenAt, labels)}
+                  · {labels.lastSeen} {formatRelativeTime(profile.lastSeenAt, labels, locale)}
                 </span>
               )}
             </div>
@@ -212,15 +220,27 @@ export function PublicProfileClient({ achievementNames, userId, labels, locale }
             </span>
           )}
           <span className="text-sm text-muted">
-            {labels.memberSince} {new Date(profile.memberSince).toLocaleDateString()}
+            {labels.memberSince} {new Date(profile.memberSince).toLocaleDateString(toIntlLocale(locale))}
           </span>
         </div>
 
         {/* Learning Purpose */}
         {profile.learningPurpose && (
           <p className="mt-3 text-sm text-muted/80 italic">
-            {labels.purpose}: {profile.learningPurpose}
+            {labels.purpose}: {purposeLabels[profile.learningPurpose] ?? profile.learningPurpose.replace(/_/g, " ")}
           </p>
+        )}
+
+        {hiddenFromOthers && (
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber/30 bg-amber-soft px-4 py-3 text-sm text-ink">
+            <span>🔒 {labels.hiddenFromOthers}</span>
+            <a
+              className="font-semibold text-accent hover:underline"
+              href={`/${locale}/settings/privacy`}
+            >
+              {labels.hiddenFromOthersCta}
+            </a>
+          </div>
         )}
 
         {/* Private Profile Wall */}
@@ -314,7 +334,7 @@ function ProfileError({ labels }: { labels: PublicProfileLabels }) {
   );
 }
 
-function formatRelativeTime(isoString: string, labels: PublicProfileLabels): string {
+function formatRelativeTime(isoString: string, labels: PublicProfileLabels, locale: string): string {
   const date = new Date(isoString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -326,7 +346,7 @@ function formatRelativeTime(isoString: string, labels: PublicProfileLabels): str
   if (diffMin < 60) return labels.relativeMinutesAgo.replace("{count}", String(diffMin));
   if (diffHr < 24) return labels.relativeHoursAgo.replace("{count}", String(diffHr));
   if (diffDay < 7) return labels.relativeDaysAgo.replace("{count}", String(diffDay));
-  return date.toLocaleDateString();
+  return date.toLocaleDateString(toIntlLocale(locale));
 }
 
 function ShareButton({ url, labels }: { url: string; labels: PublicProfileLabels }) {

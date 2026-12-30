@@ -1,0 +1,226 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-844",
+  "title": "Publish nineteen original J3 visual stimuli",
+  "start_head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "The public full-form J3 practice has no image URLs but nineteen originals independently passed offline mobile/answer-neutrality QA.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "J3 exact published practice UUID, level, slug, source digest and old alt/actual SQL NULL guard; all 19 exact approved immutable WebPs and Japanese alts."
+      },
+      {
+        "id": "AC2",
+        "text": "Keep 34 earlier J4/J5 assets and their markers plus all learner, paid, audio and source text/options untouched; reject official/wrong level, source drift, stale media, and correctly restore assets/rights on undo."
+      },
+      {
+        "id": "AC3",
+        "text": "Use the existing Oracle production lock, exact readiness/main guard and unique durable marker; verify CI, one apply and public readback of all 53 streams."
+      }
+    ],
+    "expected_behavior": "Bind only the exact approved original J3 images via a dedicated one-shot publication, not paid or source-data changes.",
+    "observed_behavior": "",
+    "rollback_plan": "Authorized undo checks exact bound URL/alt, restores NULL and prior alt, blocks only owned media and keeps all existing markers. No automated retry after uncertain apply."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "modify",
+    "rationale": "Small additive fixed-J3 branch of the proven bounded operator; no change in CAS, lifetime, learner scope, or existing mode behavior."
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestJ3VisualStillsOperator",
+      "expect": "exact nineteen J3 original visuals operator must return"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T11:03:47.621Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T11:03:47.879Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T11:03:48.312Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T11:05:09.252Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T11:06:21.268Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-21T11:26:46.651Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T11:26:51.590Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T11:26:53.070Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T11:05:09.059Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ3VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ3VisualStillsOperator",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestJ3VisualStillsOperator bjt_j3_stills_visuals_test.go:111: exact nineteen J3 original visuals operator must return check (0 changes): exit status 2 flag provided but not defined: -bjt-j3-visual-stills Usage of /tmp/TestJ3VisualStillsOperator3843559563/001/asset-ingest: -apply write valida…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestJ3VisualStillsOperator": "exact nineteen J3 original visuals operator must return"
+      },
+      "fingerprint": "7353a3691453df31a4befeaf337f1305829f14bf0a4c81155c7375b0418e4758"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T11:06:18.722Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ3VisualStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ3VisualStillsOperator",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eda302ed71f2679cd0c4c3ab73820e5c1e3534080c5cd8e3835cbe23533cab46"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T11:06:46.350Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/deploy-release.sh && python3 deploy/oci/deploy-release.test.py",
+      "exit_code": 0,
+      "fingerprint": "eda302ed71f2679cd0c4c3ab73820e5c1e3534080c5cd8e3835cbe23533cab46"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T11:26:45.760Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2822,
+        "executed": 2822,
+        "passed": 2822,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2822 passed, 0 allowed skip(s)",
+      "fingerprint": "eda302ed71f2679cd0c4c3ab73820e5c1e3534080c5cd8e3835cbe23533cab46"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T11:26:50.724Z",
+      "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "independent-bjt835-release-review",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "5220bb850bcd60173b19a297d4e61e0ce96cec0449461c7607abb5b2e12deba4",
+      "attested": true,
+      "fingerprint": "eda302ed71f2679cd0c4c3ab73820e5c1e3534080c5cd8e3835cbe23533cab46"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T11:26:53.065Z",
+    "head": "fe5150ac9aa10aaea0e76d334c7740c564aa7c13",
+    "fingerprint": "eda302ed71f2679cd0c4c3ab73820e5c1e3534080c5cd8e3835cbe23533cab46",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_j3_stills_visuals.go": "4ea9525e365b909fe50af56609ad42fb197483a2",
+      "apps/api-go/cmd/asset-ingest/bjt_j3_stills_visuals_test.go": "1178f188434ae11304de04bc609eee36f1b6dd60",
+      "apps/api-go/cmd/asset-ingest/bjt_stills.go": "c991a5804643973a5fb4f162ab018825ce0958cb",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q02.webp": "082fe56d4d173176bcb263b0a550915144369fe8",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q03.webp": "8bbed1cb25d3a1697053ba1b627c8fb0f3b99d1e",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q04.webp": "0156e49eb427c1c38acd303c35013c04fd1eaa8d",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q05.webp": "9587a942d3ced014e7d911d28bf34f0c073d6a4c",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q07.webp": "f9376d264117f1b2f4cf7a781550737d620dd341",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q09.webp": "c0b259622b38674ae14d7e47edfdd8e71a2f9048",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q11.webp": "39e5c4060af59ffc93ee234a2a0a949391c6d6cf",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q12.webp": "d6a81df7241966a6bcf9003b25ee91f4a0f1a54a",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q31.webp": "d64251753eb3bd1ae98c5ac000a5fd9efd645c00",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q32.webp": "576b3d3cc7c25965002d24a004f9988cc7b27142",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q33.webp": "20dbe1a6d9a912e2e48b89d36dd722c2b07a8d04",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q34.webp": "ac87c7348d7b59ebcaf015292725dded0402443d",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q35.webp": "169566bb925ccd1ed01de69630700235fb21956b",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q38.webp": "733fdf3cf0e633a759a7c040f227f339edf20a9d",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q40.webp": "2ca1c38b46475406881826887b3c74ace1453bef",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q41.webp": "99e5f3e86b01514c1f137ca3fac43eef1224dc0d",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q42.webp": "58447496a5d1f9b2381a5182bb255ad9f3e686e3",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q44.webp": "880ca9e093ee205ccce33c310eefc8d6478117bf",
+      "apps/api-go/cmd/asset-ingest/j3_stills/j3-q45.webp": "61f74ee31a0338ed24a37d4e647f3d9dabb241f4",
+      "apps/api-go/cmd/asset-ingest/main.go": "ade3211730a1797cc6162b78a0e5799d36fea1de",
+      "deploy/oci/deploy-release.sh": "b2930703aece68bf7d08046902456ddfd480aade",
+      "deploy/oci/deploy-release.test.py": "de3fcc4a078e5e7b8242183ea01717908d79686b",
+      "docs/plans/BJT-J3-VISUAL-PREFLIGHT.md": "bf98fbb68b602dc1b1a61cbebfe373b37cb2a00f"
+    }
+  }
+}

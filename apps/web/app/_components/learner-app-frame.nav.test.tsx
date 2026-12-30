@@ -136,6 +136,9 @@ describe("LearnerAppFrame 5-item canonical navigation", () => {
     await act(async () => menuButtons[0]!.click());
     expect(host.querySelector('header a[href="/vi/me"]')).not.toBeNull();
     expect(host.querySelector('header a[href="/vi/me?tab=settings"]')).not.toBeNull();
+    // WEB-467 (report #135): the account menu also reaches progress and the subscription plan
+    expect(host.querySelector('header a[href="/vi/me?tab=progress"]')).not.toBeNull();
+    expect(host.querySelector('header a[href="/vi/settings/subscription"]')).not.toBeNull();
     expect(
       host.querySelector('header a[href="/vi/daily-standup"]'),
       "avatar dropdown must remove /vi/daily-standup link"

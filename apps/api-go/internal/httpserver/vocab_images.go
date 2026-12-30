@@ -9,6 +9,7 @@ import (
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/kanjiart"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/vocabart"
 )
 
@@ -38,7 +39,21 @@ func hostedImageDirectory(cfg *config.Config, dirname string) string {
 }
 
 func vocabImageURL(cfg *config.Config, headword string, reading *string) *string {
-	return hostedImageURL(cfg, vocabart.DirName, vocabart.Filename(headword, reading))
+	lookup := func(r *string) *string { return hostedImageURL(cfg, vocabart.DirName, vocabart.Filename(headword, r)) }
+	if url := lookup(reading); url != nil || reading == nil || strings.TrimSpace(*reading) == "" {
+		return url
+	}
+	for _, token := range ttsaudio.ReadingTokens(*reading) {
+		if token != *reading {
+			if url := lookup(&token); url != nil {
+				return url
+			}
+		}
+	}
+	if *reading == headword {
+		return nil
+	}
+	return lookup(&headword)
 }
 
 func hostedImageURL(cfg *config.Config, dirname, name string) *string {

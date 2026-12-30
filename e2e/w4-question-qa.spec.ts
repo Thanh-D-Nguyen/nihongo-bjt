@@ -1,4 +1,4 @@
-import { test, devices } from "@playwright/test";
+import { test } from "@playwright/test";
 
 const VIEWPORTS = [
   { name: "1440", viewport: { width: 1440, height: 900 } },

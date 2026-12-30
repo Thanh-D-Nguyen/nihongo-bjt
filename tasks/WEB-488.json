@@ -1,0 +1,249 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-488",
+  "title": "Dictionary shows the common reading first",
+  "start_head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Dictionary list, word detail and search show every stored reading of a word in import order, so common words lead with rare readings (頭 starts with つぶり, 私 with わい, 遊ぶ with すさぶ).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "List and detail responses for a word with jumbled readings start with pronunciation[0].kana"
+      },
+      {
+        "id": "AC2",
+        "text": "Rows whose first pronunciation kana is missing or not among the readings are returned unchanged"
+      },
+      {
+        "id": "AC3",
+        "text": "Image and audio URLs are still computed from the stored reading"
+      }
+    ],
+    "expected_behavior": "Lexeme list, lexeme detail and lexeme search results return the reading with the word's first pronunciation kana first, followed by the other readings in their stored order, with repeated copies of that reading removed. Stored data, picture and audio lookups keep using the stored reading unchanged.",
+    "observed_behavior": "GET /api/content/lexemes/{id} and /api/content/lexemes?q= return reading 'つぶり つむ ... あたま ...' for 頭; the first pronunciation entry (あたま) is the common reading but is buried.",
+    "rollback_plan": "Revert the commit; the change is read-path only and touches no stored data."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestLexemeReadingsLeadWithCommonReading",
+      "expect": "list reading"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T11:07:09.295Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T11:07:09.509Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-17T11:07:09.717Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-17T11:08:24.847Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T11:09:05.888Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T11:14:07.084Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T11:14:18.754Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T11:07:41.231Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./apps/api-go/internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./apps/api-go/internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# ./apps/api-go/internal/httpserver stat /tmp/quality-wt-Eub8OF/tree/apps/api-go/apps/api-go/internal/httpserver: directory not found FAIL ./apps/api-go/internal/httpserver [setup failed]",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./apps/api-go/internal/httpserver:TestLexemeReadingsLeadWithCommonReading": "list reading"
+      },
+      "fingerprint": "f6c60902ff4d6c9b199c901af735761d10120f9f802358df3ce35cf76fd5cff2"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T11:07:51.793Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./apps/api-go/internal/httpserver",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./apps/api-go/internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# ./apps/api-go/internal/httpserver stat /tmp/quality-wt-dmSQEi/tree/apps/api-go/apps/api-go/internal/httpserver: directory not found FAIL ./apps/api-go/internal/httpserver [setup failed]",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver [github.com/kiokoto/nihongo-bjt/api-go/internal/httpserver.test] internal/httpserver/lexeme_reading_order_test.go:99:12: undefined: commonReadingFirst internal/httpserver/lexeme_reading_order_test.go:105:12: undefined: commonReadingFirst FA…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./apps/api-go/internal/httpserver:TestLexemeReadingsLeadWithCommonReading": "list reading",
+        "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading": "list reading"
+      },
+      "fingerprint": "f6c60902ff4d6c9b199c901af735761d10120f9f802358df3ce35cf76fd5cff2"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T11:08:24.544Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLexemeReadingsLeadWithCommonReading lexeme_reading_order_test.go:68: list reading = \"つぶり つむ かぶり あたま どたま あたま\", want \"あたま つぶり つむ かぶり どたま\" lexeme_reading_order_test.go:75: detail reading = \"つぶり つむ かぶり あたま どたま あたま\", want \"あたま つぶり つむ かぶり どたま\" lexeme_reading_order_test.go:92: search reading = …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading": "list reading"
+      },
+      "fingerprint": "1e5b0dd9d40558af11ff024c62b95cf1ba6a1e00fa3d7d6cf55089cb641fc31f"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-17T11:09:05.465Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ba06d32a212399adc16bdaa2df368a9908a9d3fc02017cbb2c4735d524d6d8b5"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-17T11:09:28.249Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestLexemeReadingsLeadWithCommonReading)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestLexemeReadingsLeadWithCommonReading",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "33bfbac7e227264bebe1d47599bc5b8c670439f5d7ee98b40d584d32c7d9347c"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-17T11:14:06.684Z",
+      "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2792,
+        "executed": 2792,
+        "passed": 2792,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2792 passed, 0 allowed skip(s)",
+      "fingerprint": "33bfbac7e227264bebe1d47599bc5b8c670439f5d7ee98b40d584d32c7d9347c"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T11:14:18.749Z",
+    "head": "8a616f558e19f8ee4b8e6d44c3e3bc77bdc51114",
+    "fingerprint": "33bfbac7e227264bebe1d47599bc5b8c670439f5d7ee98b40d584d32c7d9347c",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go": "c5aacb8aa02ecb242306878e82781b90703fdd3f",
+      "apps/api-go/internal/httpserver/handler_search.go": "87d9ca18d5e8e782d44755ec8558d0c8831dbc05",
+      "apps/api-go/internal/httpserver/lexeme_reading_order.go": "2dae4482024955802f45321ba80e4a2db6ad2de4",
+      "apps/api-go/internal/httpserver/lexeme_reading_order_test.go": "6b60a04abb022407755600bf28ff3388fc53e0dd"
+    }
+  }
+}

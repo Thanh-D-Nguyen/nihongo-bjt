@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/search"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/vietnamese"
 )
 
 const (
@@ -108,9 +109,23 @@ func searchHandlerWithConfig(
 		}
 		ctx := r.Context()
 		seen := make(seenLexemes)
-		resp, err := searchClient.SearchFiltered(ctx, query, scope, limit, offset, func(results *[]search.SearchResult) error {
-			return seen.enrich(ctx, db, results)
-		})
+		var resp *search.SearchResponse
+		var err error
+		if vietnamese.HasToneMarks(query) {
+			// Meilisearch folds tone marks; prefer meanings with the exact marks.
+			exact, exactErr := searchExactVietnamese(ctx, db, query, scope)
+			if exactErr != nil {
+				logger.Warn("search: exact Vietnamese lookup failed; using folded search", "error", exactErr)
+			} else if len(exact) > 0 {
+				resp = &search.SearchResponse{Query: query, Type: scope, Total: int64(len(exact)), Limit: limit, Offset: offset, Results: pageSearchResults(exact, limit, offset)}
+				err = seen.enrich(ctx, db, &resp.Results)
+			}
+		}
+		if resp == nil {
+			resp, err = searchClient.SearchFiltered(ctx, query, scope, limit, offset, func(results *[]search.SearchResult) error {
+				return seen.enrich(ctx, db, results)
+			})
+		}
 		if err != nil {
 			logger.Error("search: query or enrichment failed", "error", err)
 			writeJSONError(w, "search failed", http.StatusInternalServerError)
@@ -161,19 +176,19 @@ func (seen seenLexemes) enrich(ctx context.Context, db *pgxpool.Pool, results *[
 		return nil
 	}
 	rows, err := db.Query(ctx, `
-		SELECT id::text, 'lexeme'::text, jlpt_level
+		SELECT id::text, 'lexeme'::text, jlpt_level, `+commonKanaSQL+`
 		FROM content.lexeme WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'kanji'::text, CASE WHEN level BETWEEN 1 AND 5 THEN 'N' || level::text END
+		SELECT id::text, 'kanji'::text, CASE WHEN level BETWEEN 1 AND 5 THEN 'N' || level::text END, ''
 		FROM content.kanji WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'grammar'::text, jlpt_level
+		SELECT id::text, 'grammar'::text, jlpt_level, ''
 		FROM content.grammar_point WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'example'::text, NULL::text
+		SELECT id::text, 'example'::text, NULL::text, ''
 		FROM content.example_sentence WHERE id::text = ANY($1::text[]) AND status = 'active'
 		UNION ALL
-		SELECT id::text, 'lesson'::text, NULL::text
+		SELECT id::text, 'lesson'::text, NULL::text, ''
 		FROM curriculum.bjt_lesson
 		WHERE id::text = ANY($1::text[])
 			AND status IN ('active', 'published')
@@ -184,23 +199,28 @@ func (seen seenLexemes) enrich(ctx context.Context, db *pgxpool.Pool, results *[
 	}
 	defer rows.Close()
 	levels := make(map[contentKey]*string, len(ids))
+	commonKana := make(map[string]string)
 	for rows.Next() {
 		var id string
 		var kind string
 		var level *string
-		if err := rows.Scan(&id, &kind, &level); err != nil {
+		var kana string
+		if err := rows.Scan(&id, &kind, &level, &kana); err != nil {
 			return fmt.Errorf("scan canonical search level: %w", err)
 		}
 		levels[contentKey{id: id, kind: kind}] = level
+		if kind == "lexeme" && kana != "" {
+			commonKana[id] = kana
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("iterate canonical search levels: %w", err)
 	}
-	seen.filter(results, levels)
+	seen.filter(results, levels, commonKana)
 	return nil
 }
 
-func (seen seenLexemes) filter(results *[]search.SearchResult, levels map[contentKey]*string) {
+func (seen seenLexemes) filter(results *[]search.SearchResult, levels map[contentKey]*string, commonKana map[string]string) {
 	active := make([]search.SearchResult, 0, len(*results))
 	for _, result := range *results {
 		if result.Kind == "grammar" {
@@ -212,6 +232,8 @@ func (seen seenLexemes) filter(results *[]search.SearchResult, levels map[conten
 				if !dictionaryGlossUsable(result.Title, result.Description) {
 					continue
 				}
+				// Search results carry no asset URLs for words, so only the shown order changes.
+				result.Reading = commonReadingFirst(result.Reading, commonKana[result.ID])
 				key := lexemeKey{title: strings.TrimSpace(result.Title)}
 				if result.Reading != nil {
 					key.reading = strings.TrimSpace(*result.Reading)

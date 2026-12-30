@@ -1,0 +1,193 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-461",
+  "title": "Tell guests a free account is needed instead of redirecting (report #5)",
+  "start_head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Pages that need an account sent guests to the login page after a few seconds with no warning, and login greets them as returning users (report #5).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "A guest on a page that needs an account sees a free-account prompt with sign-up first and login second, both with returnTo, and is not redirected"
+      }
+    ],
+    "expected_behavior": "Guests see that a free account is needed, with a button to create one and a login link, both returning to the page.",
+    "observed_behavior": "Flashcards, quiz, scenarios and exercises show 'Đang đồng bộ phiên…' then redirect to /login.",
+    "rollback_plan": "Revert the commit; guests are redirected to login again."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/require-auth.test.tsx",
+      "test": "RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)",
+      "expect": "to not be called at all"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T09:14:07.734Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T09:14:08.058Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T09:14:08.385Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T09:14:24.046Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T09:14:37.722Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T09:17:35.708Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T09:17:54.823Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T09:14:11.604Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/require-auth.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/require-auth.test.tsx::RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)",
+          "outcome": "FAIL",
+          "excerpt": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times Received: 1st vi.fn() call: Array [ \"/vi/login?returnTo=%2Fvi%2Fflashcards%3Ftab%3Dreview\", ] Number of calls: 1",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"expected \\\"spy\\\" to not be called\""
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/require-auth.test.tsx::RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)": "expected \"spy\" to not be called"
+      },
+      "fingerprint": "63f0303f4970045879e244e34217bc1335a2da55bf7fe3fb069ace0f80470669"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T09:14:23.828Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/require-auth.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/require-auth.test.tsx::RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)",
+          "outcome": "FAIL",
+          "excerpt": "expected \"vi.fn()\" to not be called at all, but actually been called 1 times Received: 1st vi.fn() call: Array [ \"/vi/login?returnTo=%2Fvi%2Fflashcards%3Ftab%3Dreview\", ] Number of calls: 1",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/require-auth.test.tsx::RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)": "to not be called at all"
+      },
+      "fingerprint": "63f0303f4970045879e244e34217bc1335a2da55bf7fe3fb069ace0f80470669"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T09:14:37.062Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/require-auth.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/require-auth.test.tsx::RequireAuth > tells guests that a free account is needed and offers sign-up before login (report #5)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1bf07a1dfa392a68560396d5c97d5022c91e88c61b18abdfaecade17862ee959"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T09:17:35.057Z",
+      "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 842,
+        "executed": 842,
+        "passed": 842,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 948,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "1bf07a1dfa392a68560396d5c97d5022c91e88c61b18abdfaecade17862ee959"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T09:17:54.814Z",
+    "head": "f9b85f77b43b1e09314f00ff0c95fb4037683fff",
+    "fingerprint": "1bf07a1dfa392a68560396d5c97d5022c91e88c61b18abdfaecade17862ee959",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/require-auth.test.tsx": "5c303b8d5faab65425f3490644fd2d2e485389e1",
+      "apps/web/components/auth/require-auth.tsx": "263c204b3d9c6cc9fba1f4be71db8b6e9dc849cf",
+      "apps/web/messages/en.json": "afcb629eef2b190c1abf9ef8a586ae0f5178f1f4",
+      "apps/web/messages/ja.json": "082e30bcc5e4e6f890a20a1d4c84d39624aaed42",
+      "apps/web/messages/vi.json": "73db30c1b0e27dbe56bd774c54ce5800aa027155"
+    }
+  }
+}

@@ -49,11 +49,41 @@ export interface VocabularySeed {
   japanese: string;
   reading: string;
   meaningVi: string;
+  /** Pilot lessons (WEB-648) only: a typical collocation and an example sentence. */
+  collocationJa?: string;
+  collocationVi?: string;
+  exampleJa?: string;
+  exampleVi?: string;
 }
 
 export interface GrammarSeed {
   pattern: string;
   explanationVi: string;
+  /** Pilot lessons (WEB-648) only: form, a confusable contrast and a Vietnamese learner pitfall. */
+  structureJa?: string;
+  contrastJa?: string;
+  contrastVi?: string;
+  pitfallVi?: string;
+}
+
+/** One turn of a pilot lesson dialogue (WEB-648). */
+export interface DialogueTurn {
+  speakerJa: string;
+  speakerVi: string;
+  /** Character voice: the audio producer picks Misaki (female) or Shinya (male). */
+  voice: "female" | "male";
+  japanese: string;
+  vietnamese: string;
+  /** Kana reading of the whole turn, for the furigana toggle. */
+  reading: string;
+}
+
+/** A pilot production task: a situation, the learner answers, then sees a model. */
+export interface ProductionTask {
+  promptJa: string;
+  promptVi: string;
+  modelJa: string;
+  modelVi: string;
 }
 
 export interface FocusSeed {
@@ -61,6 +91,11 @@ export interface FocusSeed {
   meaningVi: string;
   intentVi: string;
   nuanceVi: string;
+  /** Natural reply from the other person in the scene, when the curriculum provides one. */
+  replyJa?: string;
+  replyVi?: string;
+  /** Who says the focus line. Defaults to the learner ("speaker"). */
+  saidBy?: "speaker" | "counterpart";
 }
 
 export interface WeekSeed {
@@ -79,6 +114,9 @@ export interface WeekSeed {
   vocabulary: VocabularySeed[];
   grammar: GrammarSeed[];
   focuses: FocusSeed[];
+  /** Overrides the blueprint counterpart when the week talks to someone else (a caller, a customer). */
+  counterpartRoleJa?: string;
+  counterpartRoleVi?: string;
 }
 
 export interface LevelBlueprint {
@@ -92,8 +130,11 @@ export interface LevelBlueprint {
     | "executive";
   register: string;
   speakerRoleJa: string;
+  speakerRoleVi: string;
   counterpartRoleJa: string;
+  counterpartRoleVi: string;
   acknowledgementJa: string;
+  acknowledgementVi: string;
   closingJa: string;
   weeks: WeekSeed[];
 }
@@ -159,6 +200,10 @@ export interface LessonDocument {
   vietnameseLearnerPitfalls: string[];
   activities: LessonActivity[];
   summaryVi: string[];
+  /** Pilot lessons (WEB-648) only. */
+  dialogue?: DialogueTurn[];
+  /** Pilot lessons (WEB-648) only. */
+  productionTasks?: ProductionTask[];
   analytics: {
     recommendationTopics: string[];
     skillTags: string[];

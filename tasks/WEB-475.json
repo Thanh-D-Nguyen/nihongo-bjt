@@ -1,0 +1,580 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-475",
+  "title": "fix(seo): lang, metadata and tab titles per page",
+  "start_head": "7cbb173620d09521b4c468fd128decd5a065e088",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Trang thiếu <html lang> đúng ngôn ngữ, thiếu mô tả, canonical, hreflang, Open Graph (#7); tiêu đề tab chung chung như 'Kiokoto', 'Bài học', không nói trang đang xem (#8, #149).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Các test seo-metadata, tab title kịch bản và proxy đều xanh."
+      }
+    ],
+    "expected_behavior": "Mỗi trang có lang theo locale, mô tả và canonical/hreflang/Open Graph; tiêu đề tab nêu bài, cấp, bài báo, kịch bản.",
+    "observed_behavior": "Tab chỉ hiện 'Kiokoto' hoặc 'Bài học — Kiokoto'; proxy chuyển hướng cả trang đã có locale nên không truyền path cho lang/canonical.",
+    "rollback_plan": "Revert commit WEB-475."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+      "expect": "expected undefined to be 'ja'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+      "expect": "must describe the page"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#8 tab titles name what the page shows > names a lesson by level, number and title",
+      "expect": "J5 Bài 1: Chào buổi sáng"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+      "expect": "J5 — Trình độ BJT"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#8 tab titles name what the page shows > names a news page after the article",
+      "expect": "消費税が上がります"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx",
+      "test": "#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+      "expect": "must name its tab"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx",
+      "test": "scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+      "expect": "Email xin lỗi"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/proxy.test.ts",
+      "test": "proxy > runs on the site root and on locale pages only",
+      "expect": "to deeply equal"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/proxy.test.ts",
+      "test": "proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+      "expect": "expected 307 to be 200"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:32:24.228Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:32:24.471Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:32:24.703Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:33:13.225Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:33:23.625Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:36:01.914Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:36:15.014Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:32:33.311Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'ja' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+          "outcome": "FAIL",
+          "excerpt": "generateMetadata is not a function",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bài học — Kiokoto' to be 'J5 Bài 1: Chào buổi sáng — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJT — Kiokoto' to be 'J5 — Trình độ BJT — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tin tức NHK Easy — Kiokoto' to be '消費税が上がります — Tin tức NHK Easy — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+          "outcome": "FAIL",
+          "excerpt": "generateMetadata is not a function",
+          "valid": false,
+          "reason": "runtime crash or non-assertion exception is not a valid RED/sensitivity failure"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Kiokoto' to be 'Email xin lỗi — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/' to deeply equal [ '/', '/(vi|ja|en)', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+          "outcome": "FAIL",
+          "excerpt": "expected 307 to be 200 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale": "expected undefined to be 'ja'",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph": "generateMetadata is not a function",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title": "J5 Bài 1: Chào buổi sáng",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list": "J5 — Trình độ BJT",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article": "消費税が上がります",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto": "generateMetadata is not a function",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads": "Email xin lỗi",
+        "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only": "to deeply equal",
+        "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)": "expected 307 to be 200"
+      },
+      "fingerprint": "edcff9c05dcf4b93dedf7f8149d56c5ac2ecb42e35b8178cc729c553642b0626"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:32:41.709Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1cefffc1eed1221aa0f6cdb79a803ece87e57dcce43c533487893ef253951156"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:33:01.743Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'ja' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+          "outcome": "FAIL",
+          "excerpt": "the locale layout must describe the page: expected undefined to be type of 'function'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bài học — Kiokoto' to be 'J5 Bài 1: Chào buổi sáng — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJT — Kiokoto' to be 'J5 — Trình độ BJT — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tin tức NHK Easy — Kiokoto' to be '消費税が上がります — Tin tức NHK Easy — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+          "outcome": "FAIL",
+          "excerpt": "the scenarios page must name its tab: expected undefined to be type of 'function'",
+          "valid": false,
+          "reason": "failure output does not contain the expected text \"must describe the page\""
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Kiokoto' to be 'Email xin lỗi — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/' to deeply equal [ '/', '/(vi|ja|en)', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+          "outcome": "FAIL",
+          "excerpt": "expected 307 to be 200 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale": "expected undefined to be 'ja'",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph": "must describe the page",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title": "J5 Bài 1: Chào buổi sáng",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list": "J5 — Trình độ BJT",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article": "消費税が上がります",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto": "must describe the page",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads": "Email xin lỗi",
+        "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only": "to deeply equal",
+        "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)": "expected 307 to be 200"
+      },
+      "fingerprint": "9a5fe749ba65c2dc7f7a89cfdd60782780419a680dbfad76880dac2de0888e06"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T13:33:12.740Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+          "outcome": "FAIL",
+          "excerpt": "expected undefined to be 'ja' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+          "outcome": "FAIL",
+          "excerpt": "the locale layout must describe the page: expected undefined to be type of 'function'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bài học — Kiokoto' to be 'J5 Bài 1: Chào buổi sáng — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Trình độ BJT — Kiokoto' to be 'J5 — Trình độ BJT — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Tin tức NHK Easy — Kiokoto' to be '消費税が上がります — Tin tức NHK Easy — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+          "outcome": "FAIL",
+          "excerpt": "the scenarios page must name its tab: expected undefined to be type of 'function'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Kiokoto' to be 'Email xin lỗi — Kiokoto' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only",
+          "outcome": "FAIL",
+          "excerpt": "expected '/' to deeply equal [ '/', '/(vi|ja|en)', …(1) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+          "outcome": "FAIL",
+          "excerpt": "expected 307 to be 200 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale": "expected undefined to be 'ja'",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph": "must describe the page",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title": "J5 Bài 1: Chào buổi sáng",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list": "J5 — Trình độ BJT",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article": "消費税が上がります",
+        "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto": "must name its tab",
+        "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads": "Email xin lỗi",
+        "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only": "to deeply equal",
+        "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)": "expected 307 to be 200"
+      },
+      "fingerprint": "9a5fe749ba65c2dc7f7a89cfdd60782780419a680dbfad76880dac2de0888e06"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T13:33:21.445Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/proxy.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > sets <html lang> from the page's locale",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#7 pages say what language they are in and where they live > gives each page a Vietnamese description, canonical, hreflang and Open Graph",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a lesson by level, number and title",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a level page after its level, not the levels list",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names a news page after the article",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx::#8 tab titles name what the page shows > names the scenarios page instead of just Kiokoto",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx::scenario play tab title > #8 #149 names the browser tab after the scenario once it loads",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > runs on the site root and on locale pages only",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/proxy.test.ts::proxy > passes a locale page through with its path for <html lang> and canonical links (report #7)",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "15842f9b083661ac418a1c1c7e5f1ccaa73afca29d92c7d510551ba4493c2677"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-16T13:35:59.946Z",
+      "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 911,
+        "executed": 911,
+        "passed": 911,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 969,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "15842f9b083661ac418a1c1c7e5f1ccaa73afca29d92c7d510551ba4493c2677"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:36:15.007Z",
+    "head": "7cbb173620d09521b4c468fd128decd5a065e088",
+    "fingerprint": "15842f9b083661ac418a1c1c7e5f1ccaa73afca29d92c7d510551ba4493c2677",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/flashcards/_components/deck-detail-client.tsx": "b3f1e83e81cd0cdac1e9cbf017b4cee1783184b4",
+      "apps/web/app/[locale]/layout.tsx": "cc2cbbc3365340a09b35e80b4a02ca55b1a40246",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/page.tsx": "2bf83b49c39e8cb767524e4c1d5b7c64d9f59ef0",
+      "apps/web/app/[locale]/levels/[level]/page.tsx": "c460a4b3533a0fc7b62edc65f9faa5b2574878f6",
+      "apps/web/app/[locale]/news/[id]/page.tsx": "a934fc37fe65aa6238ffd36e88a920fb92b90461",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tab-title.test.tsx": "4e59bd38ce75ed8db3acb8c1abe9dfe9d3b038fa",
+      "apps/web/app/[locale]/scenarios/[scenarioId]/_components/scenario-play-client.tsx": "70ebd3e01ae6aae3b11a14fb22ac45bb922fa968",
+      "apps/web/app/[locale]/scenarios/page.tsx": "85570b55f02b509d5b0920245427534b60f6867a",
+      "apps/web/app/[locale]/seo-metadata.report-fixes.test.tsx": "8d9410d8b5c9886d83cc9fe283e868a56fa54285",
+      "apps/web/app/layout.tsx": "4ab93098fa3663af7ba1463aaba70e7993bfcac4",
+      "apps/web/hooks/use-document-title.ts": "66a37bd545c18e262adbd271b1fc05ebc7e61248",
+      "apps/web/lib/page-path.ts": "09f704adc343197f1764ae24d6677c5070a4079e",
+      "apps/web/lib/public-api.ts": "896b56274a9edcb3e71f0132d901bd29b5683801",
+      "apps/web/messages/en.json": "961a71e9cb93c21d15456cca73e41566fef840d4",
+      "apps/web/messages/ja.json": "bc361e4168f98442d0308b5136d4bc5d14df354b",
+      "apps/web/messages/vi.json": "591ab1b92554959f4034f640b9e1fd495e2b2b83",
+      "apps/web/proxy.test.ts": "0fffffee903a0ca4e4339c71630faa167a348cf9",
+      "apps/web/proxy.ts": "e7e54d7ea3f5b1a57079f6e198d56aff3bbecf66"
+    }
+  }
+}

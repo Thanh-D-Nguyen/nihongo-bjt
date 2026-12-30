@@ -33,6 +33,7 @@ type LearnerPublicProfile struct {
 	DensityPreference  *string `json:"densityPreference"`
 	FontSizePreference *string `json:"fontSizePreference"`
 	SharePostcardOptIn bool    `json:"sharePostcardOptIn"`
+	PrivacyLevel       string  `json:"privacyLevel,omitempty"`
 }
 
 // PublicProfile is the allowlisted contract for a learner's public profile.
@@ -51,6 +52,9 @@ type PublicProfile struct {
 	Relationship    *string             `json:"relationship"`
 	Online          bool                `json:"online"`
 	LastSeenAt      *string             `json:"lastSeenAt"`
+	// LastActivityAt is the learner's latest review, used to keep "last
+	// active" current when the realtime connection never reported them.
+	LastActivityAt *time.Time `json:"-"`
 }
 
 type PublicProfileStats struct {
@@ -133,29 +137,47 @@ func (s *Store) GetPublicProfile(ctx context.Context, userID string, viewerID *s
 		p.Relationship = &relationship
 	}
 
+	// A profile is shown to everyone only after the learner turns it on
+	// (privacy_level 'public'). The default ('standard') and 'private' keep
+	// it to the learner and their friends.
 	canView := p.Relationship != nil && *p.Relationship == "self" ||
-		p.Relationship == nil && p.PrivacyLevel != "private" ||
+		p.Relationship == nil && p.PrivacyLevel == "public" ||
 		p.Relationship != nil && *p.Relationship != "blocked" &&
-			(p.PrivacyLevel == "public" || p.PrivacyLevel == "standard" || *p.Relationship == "friend")
+			(p.PrivacyLevel == "public" || *p.Relationship == "friend")
 	if !canView {
 		p.TargetBJTBand, p.LearningPurpose = nil, nil
 		return p, nil
 	}
 
 	p.Stats = &PublicProfileStats{}
-	err = s.db.QueryRow(ctx, `SELECT
-		COALESCE((SELECT current_streak FROM gamification.user_streak WHERE user_id=$1 ORDER BY current_streak DESC LIMIT 1), 0),
-		COALESCE((SELECT longest_streak FROM gamification.user_streak WHERE user_id=$1 ORDER BY current_streak DESC LIMIT 1), 0),
-		(SELECT count(DISTINCT reviewed_at::date)::int FROM learning.review_event WHERE user_id=$1),
+	var storedCurrent, storedLongest, studyCurrent, studyLongest int
+	err = s.db.QueryRow(ctx, `WITH study_day AS (
+			SELECT DISTINCT reviewed_at::date AS day FROM learning.review_event WHERE user_id=$1
+		), run AS (
+			SELECT day, day - (ROW_NUMBER() OVER (ORDER BY day))::int AS grp FROM study_day
+		), streak AS (
+			SELECT count(*)::int AS length, max(day) AS last_day FROM run GROUP BY grp
+		)
+		SELECT
+		COALESCE((SELECT current_streak FROM gamification.user_streak WHERE user_id=$1 AND last_activity_date >= CURRENT_DATE - 1 ORDER BY current_streak DESC LIMIT 1), 0),
+		COALESCE((SELECT max(longest_streak) FROM gamification.user_streak WHERE user_id=$1), 0),
+		COALESCE((SELECT max(length) FROM streak WHERE last_day >= CURRENT_DATE - 1), 0),
+		COALESCE((SELECT max(length) FROM streak), 0),
+		(SELECT count(*)::int FROM study_day),
+		(SELECT max(reviewed_at) FROM learning.review_event WHERE user_id=$1),
 		(SELECT count(*)::int FROM gamification.user_achievement WHERE user_id=$1 AND earned_at IS NOT NULL),
 		(SELECT count(*) FILTER (WHERE (user_id=$1 AND user_score>opponent_score) OR (opponent_user_id=$1 AND opponent_score>user_score))::int FROM learning.battle_session WHERE status='completed' AND (user_id=$1 OR opponent_user_id=$1)),
 		(SELECT count(*)::int FROM learning.battle_session WHERE status='completed' AND (user_id=$1 OR opponent_user_id=$1))`, userID).Scan(
-		&p.Stats.CurrentStreak, &p.Stats.LongestStreak, &p.Stats.TotalStudyDays,
+		&storedCurrent, &storedLongest, &studyCurrent, &studyLongest, &p.Stats.TotalStudyDays, &p.LastActivityAt,
 		&p.Stats.AchievementCount, &p.Stats.BattleWins, &p.Stats.BattleTotal,
 	)
 	if err != nil {
 		return nil, fmt.Errorf("profile: get public profile stats: %w", err)
 	}
+	// The streak table can lag behind the review history (older accounts,
+	// activities that never updated it), so count study days as well.
+	p.Stats.CurrentStreak = max(storedCurrent, studyCurrent)
+	p.Stats.LongestStreak = max(storedLongest, studyLongest, p.Stats.CurrentStreak)
 	if p.Stats.BattleTotal > 0 {
 		rate := float64((p.Stats.BattleWins*100 + p.Stats.BattleTotal/2) / p.Stats.BattleTotal)
 		p.Stats.BattleWinRate = &rate
@@ -216,7 +238,8 @@ func (s *Store) GetLearnerPublicProfile(ctx context.Context, userID string) (*Le
 	defer cancel()
 
 	const q = `SELECT id, display_name, email, status, keycloak_subject,
-		cover_asset_id, theme_mode, density_preference, font_size_preference, share_postcard_opt_in
+		cover_asset_id, theme_mode, density_preference, font_size_preference, share_postcard_opt_in,
+		COALESCE(privacy_level, 'standard')
 	FROM profile.user_profile
 	WHERE id = $1 AND status = 'active'`
 
@@ -225,6 +248,7 @@ func (s *Store) GetLearnerPublicProfile(ctx context.Context, userID string) (*Le
 	if err := row.Scan(
 		&p.ID, &p.DisplayName, &p.Email, &p.Status, &p.KeycloakSubject,
 		&p.CoverAssetID, &p.ThemeMode, &p.DensityPreference, &p.FontSizePreference, &p.SharePostcardOptIn,
+		&p.PrivacyLevel,
 	); err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
 			return nil, ErrProfileNotFound
@@ -294,6 +318,7 @@ type UpdateProfileParams struct {
 	ClearCoverAssetID       bool
 	AdsPersonalizationOptIn *bool
 	SharePostcardOptIn      *bool
+	PrivacyLevel            *string
 }
 
 // UpdateLearnerProfile applies a partial update to the learner's profile and
@@ -355,6 +380,11 @@ func (s *Store) UpdateLearnerProfile(ctx context.Context, userID string, params 
 	if params.SharePostcardOptIn != nil {
 		setClauses = append(setClauses, fmt.Sprintf("share_postcard_opt_in = $%d", argIdx))
 		args = append(args, *params.SharePostcardOptIn)
+		argIdx++
+	}
+	if params.PrivacyLevel != nil {
+		setClauses = append(setClauses, fmt.Sprintf("privacy_level = $%d", argIdx))
+		args = append(args, *params.PrivacyLevel)
 		argIdx++
 	}
 

@@ -7,21 +7,34 @@ interface ActivityBarChartProps {
     date: string;
     lessonsCount: number;
     minutes: number;
+    quizzes?: number;
+    reviews?: number;
     xpEarned: number;
   }>;
   labels: {
+    activities?: string;
     lessons: string;
     minutes: string;
+    quizzes?: string;
+    reviews?: string;
     xp: string;
   };
 }
 
+/** Study actions on one day: flashcard reviews, finished quizzes and lessons. */
+export function dailyActivityCount(point: ActivityBarChartProps["data"][number]): number {
+  return (point.reviews ?? 0) + (point.quizzes ?? 0) + point.lessonsCount;
+}
+
 /**
- * Daily study minutes with a hover tooltip for the API's other study stats.
+ * Daily study activity with a hover tooltip for the API's other study stats.
+ * Bars count study actions, so a day of flashcard reviews shows even when no
+ * timed session was recorded.
  */
 export function ActivityBarChart({ data, labels }: ActivityBarChartProps) {
   const [hovered, setHovered] = useState<number | null>(null);
-  const max = Math.max(1, ...data.map((p) => p.minutes));
+  const max = Math.max(1, ...data.map(dailyActivityCount));
+  const barLabel = labels.activities ?? labels.minutes;
 
   // For mobile: show max ~14 bars with labels, rest just bars
   const showLabels = data.length <= 14;
@@ -39,8 +52,22 @@ export function ActivityBarChart({ data, labels }: ActivityBarChartProps) {
         >
           <p className="font-bold text-ink tabular-nums">{data[hovered].date}</p>
           <div className="mt-1 space-y-0.5">
+            {labels.reviews && (
+              <p className="flex items-center gap-1.5">
+                <span className="inline-block size-2 rounded-sm bg-emerald-500" />
+                <span className="text-muted">{labels.reviews}:</span>
+                <span className="font-semibold text-ink">{data[hovered].reviews ?? 0}</span>
+              </p>
+            )}
+            {labels.quizzes && (
+              <p className="flex items-center gap-1.5">
+                <span className="inline-block size-2 rounded-sm bg-sky-500" />
+                <span className="text-muted">{labels.quizzes}:</span>
+                <span className="font-semibold text-ink">{data[hovered].quizzes ?? 0}</span>
+              </p>
+            )}
             <p className="flex items-center gap-1.5">
-              <span className="inline-block size-2 rounded-sm bg-emerald-500" />
+              <span className="inline-block size-2 rounded-sm bg-ink/30" />
               <span className="text-muted">{labels.minutes}:</span>
               <span className="font-semibold text-ink">{data[hovered].minutes}</span>
             </p>
@@ -62,10 +89,10 @@ export function ActivityBarChart({ data, labels }: ActivityBarChartProps) {
       <div
         className="flex h-36 items-end gap-[2px] sm:gap-1"
         role="img"
-        aria-label={labels.minutes}
+        aria-label={barLabel}
       >
         {data.map((p, i) => {
-          const total = p.minutes;
+          const total = dailyActivityCount(p);
           const heightPct = Math.max(total === 0 ? 0 : 3, (total / max) * 100);
 
           return (
@@ -104,7 +131,7 @@ export function ActivityBarChart({ data, labels }: ActivityBarChartProps) {
       <div className="mt-3 flex flex-wrap items-center gap-3 text-[10px] text-muted sm:text-xs">
         <span className="inline-flex items-center gap-1.5">
           <span className="inline-block size-2.5 rounded-sm bg-emerald-500/85" />
-          {labels.minutes}
+          {barLabel}
         </span>
       </div>
     </div>

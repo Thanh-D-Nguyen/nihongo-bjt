@@ -117,6 +117,10 @@ jobs:
   lifecycle:
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # Read-only: the lifecycle check re-fetches ci_gate evidence (CI run/job facts) from the Actions API.
+    permissions:
+      contents: read
+      actions: read
     services:
       postgres:
         image: postgres:17
@@ -173,6 +177,8 @@ jobs:
           # quality:accept-partial; on push the PR decision already applied.
           # Step-scoped so the harness self-test never inherits the switch.
           QUALITY_ACCEPT_PARTIAL: ${{ github.event_name == 'push' || contains(github.event.pull_request.labels.*.name, 'quality:accept-partial') }}
+          # ci_gate evidence is re-verified with gh against the real run; without it the check fails closed.
+          GH_TOKEN: ${{ github.token }}
         run: node scripts/quality/harness/cli.mjs check --ci --base "$QUALITY_BASE" --head HEAD
       # Harness self-test incl. the adversarial mutation suite (zero skips allowed).
       - name: Harness self-test

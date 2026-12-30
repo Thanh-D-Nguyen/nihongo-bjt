@@ -12,6 +12,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/studymedia"
 )
 
 // listKanjiHandler implements GET /api/kanji.
@@ -45,23 +46,25 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 			ID              string  `json:"id"`
 			Character       string  `json:"character"`
 			MeaningVi       *string `json:"meaningVi,omitempty"`
+			GlossVi         *string `json:"glossVi,omitempty"`
 			Onyomi          *string `json:"onyomi,omitempty"`
 			Kunyomi         *string `json:"kunyomi,omitempty"`
 			StrokeCount     *int    `json:"strokeCount,omitempty"`
 			Level           *int    `json:"level,omitempty"`
 			Frequency       *int    `json:"frequency,omitempty"`
 			IllustrationURL *string `json:"illustrationUrl,omitempty"`
+			IllustrationAlt *string `json:"illustrationAlt"`
 		}
 
 		var query string
 		var args []interface{}
 		if q != "" {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
-				FROM content.kanji WHERE status = 'active' AND (character LIKE $1 OR meaning_vi ILIKE $1 OR onyomi ILIKE $1 OR kunyomi ILIKE $1)
+			query = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
+				FROM content.kanji WHERE status = 'active' AND (character LIKE $1 OR meaning_vi ILIKE $1 OR gloss_vi ILIKE $1 OR onyomi ILIKE $1 OR kunyomi ILIKE $1)
 				ORDER BY frequency ASC NULLS LAST LIMIT $2 OFFSET $3`
 			args = []interface{}{"%" + q + "%", limit, offset}
 		} else {
-			query = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
+			query = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, image_path
 				FROM content.kanji WHERE status = 'active'
 				ORDER BY frequency ASC NULLS LAST LIMIT $1 OFFSET $2`
 			args = []interface{}{limit, offset}
@@ -80,12 +83,14 @@ func listKanjiHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logger *sl
 		for rows.Next() {
 			var k Kanji
 			var imagePath *string
-			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency, &imagePath); err != nil {
+			if err := rows.Scan(&k.ID, &k.Character, &k.MeaningVi, &k.GlossVi, &k.Onyomi, &k.Kunyomi, &k.StrokeCount, &k.Level, &k.Frequency, &imagePath); err != nil {
 				logger.Error("scan kanji", "error", err)
 				writeJSONError(w, "internal error", http.StatusInternalServerError)
 				return
 			}
+			k.GlossVi = studymedia.RealGloss(k.GlossVi) // blank gloss is missing, never a meaning
 			k.IllustrationURL = resolveKanjiIllustrationURL(k.Character, imagePath, nil, baseURL)
+			k.IllustrationAlt = studymedia.KanjiAlt(k.IllustrationURL, k.Character, k.GlossVi)
 			kanjis = append(kanjis, k)
 		}
 		if err := rows.Err(); err != nil {
@@ -138,6 +143,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			ID              string  `json:"id"`
 			Character       string  `json:"character"`
 			MeaningVi       *string `json:"meaningVi,omitempty"`
+			GlossVi         *string `json:"glossVi,omitempty"`
 			Onyomi          *string `json:"onyomi,omitempty"`
 			Kunyomi         *string `json:"kunyomi,omitempty"`
 			StrokeCount     *int    `json:"strokeCount,omitempty"`
@@ -147,6 +153,7 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Tip             *string `json:"tip,omitempty"`
 			ImagePath       *string `json:"imagePath,omitempty"`
 			IllustrationURL *string `json:"illustrationUrl,omitempty"`
+			IllustrationAlt *string `json:"illustrationAlt"`
 			StrokeSvgPath   *string `json:"strokeSvgPath,omitempty"`
 			StrokeSvgHash   *string `json:"strokeSvgHash,omitempty"`
 			// ReadingAudio lists hosted TTS clips per raw reading token.
@@ -156,10 +163,10 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			Components   []Component         `json:"components"`
 		}
 
-		const q = `SELECT id, character, meaning_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
+		const q = `SELECT id, character, meaning_vi, gloss_vi, onyomi, kunyomi, stroke_count, level, frequency, detail, tip, image_path, stroke_svg_path, stroke_svg_hash
 			FROM content.kanji WHERE id = $1 AND status = 'active'`
 		var kd KanjiDetail
-		if err := db.QueryRow(r.Context(), q, id).Scan(&kd.ID, &kd.Character, &kd.MeaningVi, &kd.Onyomi, &kd.Kunyomi,
+		if err := db.QueryRow(r.Context(), q, id).Scan(&kd.ID, &kd.Character, &kd.MeaningVi, &kd.GlossVi, &kd.Onyomi, &kd.Kunyomi,
 			&kd.StrokeCount, &kd.Level, &kd.Frequency, &kd.Detail, &kd.Tip, &kd.ImagePath, &kd.StrokeSvgPath, &kd.StrokeSvgHash); err != nil {
 			if err == pgx.ErrNoRows {
 				writeJSONError(w, "kanji not found", http.StatusNotFound)
@@ -169,7 +176,9 @@ func getKanjiDetailHandlerWithConfig(db *pgxpool.Pool, cfg *config.Config, logge
 			}
 			return
 		}
+		kd.GlossVi = studymedia.RealGloss(kd.GlossVi) // blank gloss is missing, never a meaning
 		kd.IllustrationURL = resolveKanjiIllustrationURL(kd.Character, kd.ImagePath, nil, kanjiIllustrationBaseURL(cfg))
+		kd.IllustrationAlt = studymedia.KanjiAlt(kd.IllustrationURL, kd.Character, kd.GlossVi)
 		audio := ttsAudioResolver(cfg)
 		kd.AudioURL = audio.KokoroURL("kanji", kd.Character)
 		kd.ReadingAudio = kanjiReadingAudioList(audio, kd.Onyomi, kd.Kunyomi)

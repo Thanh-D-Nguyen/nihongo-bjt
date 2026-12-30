@@ -80,6 +80,39 @@ describe("PrintExamClient", () => {
     expect(host.querySelectorAll(".border-positive")).toHaveLength(1);
   });
 
+  it("hides the answer-key toggle when the server withholds the key (R2 F5)", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
+      id: "exam-2",
+      level: "J3",
+      sections: [{
+        code: "LC_SCENE",
+        displayOrder: 1,
+        id: "section-1",
+        questions: [{
+          id: "question-1",
+          number: 1,
+          options: [{ key: "A", text: "Sai" }, { key: "B", text: "Đúng" }],
+          prompt: "議長が「…」と述べています。"
+        }],
+        titleVi: "Nghe hiểu"
+      }],
+      slug: "practice-j3",
+      timeLimitSeconds: 2700,
+      titleVi: "Đề luyện J3",
+      totalQuestions: 1,
+      type: "practice"
+    }), { status: 200 })));
+    host = document.createElement("div");
+    document.body.append(host);
+    root = createRoot(host);
+    await act(async () => {
+      root?.render(createElement(PrintExamClient, { examId: "exam-2", labels: viMessages.quiz, locale: "vi" }));
+    });
+    expect(host.textContent).toContain("議長が「…」と述べています。");
+    expect(host.querySelector("input[type=checkbox]")).toBeNull();
+    expect(host.textContent).not.toContain(viMessages.quiz.print.showAnswers);
+  });
+
   it("prints positional A/B/C/D option badges and aligns the answer-sheet bubble for shuffled options", async () => {
     const fetchMock = vi.fn().mockResolvedValueOnce(
       new Response(

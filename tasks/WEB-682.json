@@ -1,0 +1,506 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-682",
+  "title": "J2 dialogue and enrichment for 83 lessons",
+  "start_head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315",
+  "preexisting_changes": {
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts": "51ba2e1364d617c78597e8bdfdfc84c43ac7a1e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts": "7a2f3c449dca07f13b68c925238d21ddf805e15e",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts": "5f9f622c05520c3d68152f6eb00ffdbd8f25302a",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts": "c3644e67b9ec26ce8b419ae71e902869f557cb29",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts": "b0880d33938f45912db1f52abf6d210135074def",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts": "a84101b6e8d2b27df31313f796b897731af73914",
+    "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts": "39f7478450eeb731da66da984b2bc9de810ac0e4",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts": "c0fdea8346784b89e90cd02de586e11dfa4a9d06",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts": "9d86a8f4ef127fa5eaad245ff5fede16331a7e36",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts": "f685eb0d7c0a2005bc2959ec49234f9b19a3b94c",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts": "22794084d5ca1fec5c57d45041bae28b468c2d35",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts": "8620355cd6609b77e973a585c3219586a29c891f",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts": "69757abe5b55773bbad58da0a14fb5c53e256ec9",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts": "73a3b076346913b48a8263ecd94c5e9303f40d44",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts": "f80ee9fa649795980e0790a770bb318654e8eb8a",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts": "8bcae65edc76d34a27322dd176d87418d1a1e044",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts": "fabc2b00848520c57c39705fc84db06993aa5da0",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts": "39e885750cfdb53f7b0f4422ae0f20154b792f3e",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts": "51d6386258e308354a97bc1ee56fc861375fa542",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts": "037ee468c13e22a5685cfb8a7417c1a7ad1294d4",
+    "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts": "1c733b73fd6df2d03569f02d38d1cb2297fd5d5c",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts": "ff75ebdaf602d27798886f50d96c9dc2def53a40",
+    "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts": "79df51d27655acf08799448f4bb2a1b7b1a1021d"
+  },
+  "spec": {
+    "problem": "Only the first J2 lesson had complete pilot enrichment.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "84 J2 lessons, ten alternating turns, complete enrichment, Vietnamese mean near 25%, validator clean"
+      },
+      {
+        "id": "AC2",
+        "text": "Coordinator decision P2-J2-3 supersedes only the near-25% mean in AC1. Accept the measured 34.35% Vietnamese mean and meaning-preserving corrections within the 35% per-lesson cap. Cutting translations to hit 25% would lose essential distinctions such as reallocation of staff and budget."
+      }
+    ],
+    "expected_behavior": "84 J2 lessons with ten alternating turns, complete enrichment and a clean validator. Preserve Vietnamese meaning within 35% of pilot sections per lesson. The coordinator accepted the 34.35% baseline mean in place of the 25% target.",
+    "observed_behavior": "83 missing J2 lessons at a31bcce5.",
+    "rollback_plan": "Revert the WEB-682 content, reading and test changes together in reverse commit order. Verify all levels with validate-bjt-lessons.ts --no-report. No database or media changes."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts",
+      "test": "J2 lessons > has all 84 lessons",
+      "expect": "to deeply equal"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-23T16:09:13.477Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-23T16:09:20.330Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-23T16:09:25.369Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:09:52.521Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T16:53:23.764Z",
+      "head": "1a4ba474fcd3ea23915f6b53f897d0428b91065e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T16:59:46.432Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T17:00:13.806Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-23T17:00:54.401Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-23T17:00:57.132Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-23T21:33:40.022Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-23T21:33:41.074Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-23T16:09:52.339Z",
+      "head": "a31bcce550c0077f3062cfb7a12ae44b06ed9315",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "FAIL",
+          "excerpt": "expected [ 'j2-w01-l01' ] to deeply equal [ 'j2-w01-checkpoint', …(83) ]",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons": "to deeply equal"
+      },
+      "fingerprint": "17761460889c3279911667c47552107d116d0505d8aac0fc5862f967290f5c2a"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-23T16:53:23.125Z",
+      "head": "1a4ba474fcd3ea23915f6b53f897d0428b91065e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "871d630390ffae0ad4b889636c165bb6b6ccacc6dbbf0d36f5e71ac56253c49c"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-23T17:00:12.844Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "fb25aa23f81ebc9b36e92567f205fdb0ff48dc076506299cc3a9958ea6cbf8f2"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-23T17:00:56.291Z",
+      "head": "48d065f3e59d7e944ed60a880fd37bcd451e3af4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c23ce955e4d96cf76cc4a79a5458f80423970b1281e65faf857efa29d573a2c7"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-23T17:29:51.513Z",
+      "head": "2bc037650515590e9aff3ee4ff5a3061e2507401",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "75f63b1acf53a2280f34d21c40d73f39de4cacba255b8a550f3e6a4fe89f5eb3"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-23T17:50:24.839Z",
+      "head": "7b219ba8483fb5f56ca0e67f2ef713927f3f083b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a68b939e4f3e7aff32e8529711717c3ac4837b4e33260efebcaa70d68790da13"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-23T19:07:20.547Z",
+      "head": "6e707afd221a70c8e47c447fdbbc39414f2ae3e3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7533f1e01524b0cd8c8c5b70c75fb8a8c27e00ff8a408a5cd7457886800fff4d"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-23T20:12:33.147Z",
+      "head": "e408abe2bc385f7c20fc23cbf7a840a63098db21",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts::J2 lessons > has all 84 lessons",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f9f42a88abc13479ce44392206f4dcd8575111ad6642de88ed72757d5397c484"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-23T21:33:39.271Z",
+      "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Claude Opus personal fresh session",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "6558bf01f196e5ad5320d2366bd1ae0ca66e67da2ce1c0d6f4dfebf12313a4ab",
+      "attested": true,
+      "fingerprint": "f9f42a88abc13479ce44392206f4dcd8575111ad6642de88ed72757d5397c484"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-23T21:33:41.060Z",
+    "head": "ab940229789c6c4b74998ba47f4c261e320be254",
+    "fingerprint": "f9f42a88abc13479ce44392206f4dcd8575111ad6642de88ed72757d5397c484",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "database/scripts/seeds/bjt-lessons/pilot/j1/lessons.test.ts": "c26e18e613fa551ae83681dfbfddb46a4f17b6e4",
+      "database/scripts/seeds/bjt-lessons/pilot/j1/readings.ts": "28de15bab9d6e06678721a5b8a1395f94fd43861",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/lessons.test.ts": "089e9790d678967964d7287283230b9aafe7d891",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/readings.ts": "41d7f5abe8af7baa947b01b7cac15cb693599ea0",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w01.ts": "a5d0c059d04bdb37bf2ae2d60b798cff6ebd4705",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w02.ts": "b29a94b8e6b348afce5c4c71ac09dea52bc503c5",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w03.ts": "a00b98e1bba853a566622bba27fa67041d2fe5fa",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w04.ts": "35b28163e9bb520955b34da08f59f412ed85603e",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w05.ts": "e1280d7d2131bda2175020d88a0dc6ab3954d453",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w06.ts": "c9f384ecdab7c820a35e8ce16a3a810862a46fd6",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w07.ts": "99e7e1e90e19c968bcf8a955e826d8a35eea1101",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w08.ts": "78a5779d8dab7d2e07c0eb2424b6c6eae46762c9",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w09.ts": "047b35ac484ebdd49f19444d567c480a17660aa2",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w10.ts": "fafc71549db86366030268677ad60da369146fed",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w11.ts": "3ce8d7905dd787becb97c1b537f4644e19dbbf82",
+      "database/scripts/seeds/bjt-lessons/pilot/j2/w12.ts": "6993aa53d11fb9a97f793e32b0f8b048ef871f88",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/readings.ts": "3e0e6820cf079d3346d429b7c5936855b5c8cc94",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/w05.ts": "541cae99dd55767e30717e232ba8ef8cce4ea1aa",
+      "database/scripts/seeds/bjt-lessons/pilot/j3/w10.ts": "fd7789dd0b2ef6f3235fa3e3b016b6bfe0537c83",
+      "database/scripts/seeds/bjt-lessons/pilot/j5/readings.ts": "803a85ed0abcd4488a363cebdde96f6b8ca56210",
+      "database/scripts/seeds/bjt-lessons/validators/additional-compounds.ts": "023d6c5b065de32c18f8a33d53fac97fa85d09fa"
+    }
+  },
+  "claimed": [],
+  "disowned": [
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w03.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:44.758Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w07.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:46.540Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w08.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:48.144Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w09.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:49.726Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w10.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:51.233Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w11.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:52.711Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j1/w12.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:54.115Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/lessons.test.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:55.509Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w01.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:56.921Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w02.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:58.258Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w03.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T16:59:59.538Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w04.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:00.831Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w05.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:02.172Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w06.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:03.374Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w07.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:04.563Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w08.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:05.794Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w09.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:07.022Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w10.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:08.110Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w11.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:09.156Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/w12.ts",
+      "reason": "Separate level or validator work owned by the corresponding merged lane. This task covers J2 content and the reading tables it modifies.",
+      "at": "2026-12-23T17:00:10.145Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/j4/readings.ts",
+      "reason": "J4 reading changes belong to the other merged expansion lane as confirmed by its Git diff.",
+      "at": "2026-12-23T17:00:53.578Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.test.ts",
+      "reason": "WEB-653 owns the stdout-before-status replay fix in b090c478.",
+      "at": "2026-12-23T17:34:58.299Z"
+    },
+    {
+      "path": "database/scripts/seeds/bjt-lessons/pilot/audio-manifest.ts",
+      "reason": "WEB-683 owns the audio manifest comment from a3832c25.",
+      "at": "2026-12-23T18:53:41.154Z"
+    }
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": [
+      {
+        "id": "68b863fa-54a2-49c1-b5be-926570167004",
+        "task": "WEB-682",
+        "action": {
+          "kind": "delete_persistent_data",
+          "target": {
+            "id": "shell operation",
+            "fingerprint": "500260cc1bb90a5340cd681b3d87a87707405ae645e2959a3a431dd1fd657c5e",
+            "environment": "local"
+          },
+          "impact": "Destroy potentially persistent data",
+          "command": "rm -rf /Users/thanhnguyen/orca/workspaces/nihongo-bjt/expand-merge/.replay3.fPrUMp"
+        },
+        "impact": "Destroy potentially persistent data",
+        "target": {
+          "id": "shell operation",
+          "fingerprint": "500260cc1bb90a5340cd681b3d87a87707405ae645e2959a3a431dd1fd657c5e",
+          "environment": "local"
+        },
+        "digest": "30ee533f3e5fb9fcbb5d9deeb0fc809d772851f9f84ea61ef0e51a9d76ee4440",
+        "continuation": {
+          "step": "native:toolu_01Fn8Gr3gQYDVG79KX5nsYtc",
+          "native_tool_use_id": "toolu_01Fn8Gr3gQYDVG79KX5nsYtc"
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2026-12-23T17:53:08.370Z",
+        "answered_at": "2026-12-23T17:53:22.286Z",
+        "execution": "alternative"
+      }
+    ]
+  }
+}

@@ -227,6 +227,24 @@
           "titleJa": {
             "type": "string"
           },
+          "titleJaFurigana": {
+            "description": "Beginner levels only: the Japanese title split into pieces, with a reading on each known kanji word",
+            "items": {
+              "properties": {
+                "reading": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
           "titleVi": {
             "type": "string"
           },
@@ -352,9 +370,17 @@
             "nullable": true,
             "type": "string"
           },
+          "dueCount": {
+            "description": "Cards in this deck due for the signed-in learner now.",
+            "type": "integer"
+          },
           "id": {
             "format": "uuid",
             "type": "string"
+          },
+          "masteredCount": {
+            "description": "Cards in this deck the learner reviews at an interval of 21 days or more.",
+            "type": "integer"
           },
           "ownerUserId": {
             "format": "uuid",
@@ -786,6 +812,11 @@
           },
           "id": {
             "format": "uuid",
+            "type": "string"
+          },
+          "imageAlt": {
+            "description": "Vietnamese alt text for imageUrl, in display order: headword (reading) — meaning; null when that image is not published.",
+            "nullable": true,
             "type": "string"
           },
           "imageUrl": {
@@ -1588,6 +1619,10 @@
           "isOptimal": {
             "type": "boolean"
           },
+          "optimalChoiceKey": {
+            "description": "The best choice of this step, so a weaker answer can point to it.",
+            "type": "string"
+          },
           "pointsAwarded": {
             "type": "integer"
           }
@@ -1595,6 +1630,7 @@
         "required": [
           "choiceKey",
           "isOptimal",
+          "optimalChoiceKey",
           "pointsAwarded"
         ],
         "type": "object"
@@ -17319,8 +17355,18 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageAlt": {
+                        "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "exampleImageUrl": {
                         "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
+                      "imageAlt": {
+                        "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                        "nullable": true,
                         "type": "string"
                       },
                       "imageUrl": {
@@ -17377,8 +17423,18 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "exampleImageAlt": {
+                      "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                      "nullable": true,
+                      "type": "string"
+                    },
                     "exampleImageUrl": {
                       "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                      "type": "string"
+                    },
+                    "imageAlt": {
+                      "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                      "nullable": true,
                       "type": "string"
                     },
                     "imageUrl": {
@@ -21345,8 +21401,18 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "exampleImageAlt": {
+                        "description": "Vietnamese alt text for exampleImageUrl; null when that image is not published.",
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "exampleImageUrl": {
                         "description": "Public WebP URL for the grammar point’s first example scene. Omitted when unpublished.",
+                        "type": "string"
+                      },
+                      "imageAlt": {
+                        "description": "Vietnamese alt text for imageUrl; null when that image is not published.",
+                        "nullable": true,
                         "type": "string"
                       },
                       "imageUrl": {
@@ -21473,13 +21539,28 @@
                         },
                         "type": "array"
                       },
+                      "glossSource": {
+                        "description": "Origin of glossVi: gloss = the kanji's Vietnamese meaning; han_viet = compatibility fallback to the Hán Việt reading (not a meaning); null when glossVi is null.",
+                        "enum": [
+                          "gloss",
+                          "han_viet",
+                          null
+                        ],
+                        "nullable": true,
+                        "type": "string"
+                      },
                       "glossVi": {
-                        "description": "Vietnamese gloss from the canonical kanji meaning.",
+                        "description": "Trimmed Vietnamese gloss, else the Hán Việt reading for compatibility (see glossSource).",
                         "nullable": true,
                         "type": "string"
                       },
                       "id": {
                         "format": "uuid",
+                        "type": "string"
+                      },
+                      "illustrationAlt": {
+                        "description": "Vietnamese alt text for illustrationUrl, using only the real gloss (never the Hán Việt reading); null when that image is not published.",
+                        "nullable": true,
                         "type": "string"
                       },
                       "illustrationUrl": {
@@ -21500,6 +21581,16 @@
                       "onyomi": {
                         "nullable": true,
                         "type": "string"
+                      },
+                      "strokeCount": {
+                        "description": "Number of strokes; null when unknown.",
+                        "nullable": true,
+                        "type": "integer"
+                      },
+                      "tip": {
+                        "description": "Study tip for the kanji; null when none is stored.",
+                        "nullable": true,
+                        "type": "string"
                       }
                     },
                     "required": [
@@ -21511,7 +21602,11 @@
                       "kunyomi",
                       "level",
                       "components",
-                      "examples"
+                      "examples",
+                      "tip",
+                      "strokeCount",
+                      "glossSource",
+                      "illustrationAlt"
                     ],
                     "type": "object"
                   },
@@ -22512,6 +22607,59 @@
             "deps.MediaStore != nil && deps.MediaBucket != nil"
           ]
         }
+      },
+      "head": {
+        "operationId": "headBJTMetadata",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active BJT asset with cleared rights and a matching license.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset ID."
+          },
+          "404": {
+            "description": "Asset absent or unavailable."
+          },
+          "405": {
+            "description": "HEAD is reserved for the bjt-staging namespace."
+          }
+        },
+        "summary": "Check BJT metadata headers without downloading the body",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "getMediaMetadataHandler(deps.MediaStore, deps.Logger)",
+          "runtimeConditions": [
+            "deps.MediaStore != nil && deps.MediaBucket != nil"
+          ]
+        }
       }
     },
     "/api/media/{id}/private-preview": {
@@ -22573,6 +22721,59 @@
           }
         },
         "summary": "Source-discovered route handled by streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger)",
+        "tags": [
+          "Media"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "streamMediaHandler(deps.MediaStore, deps.MediaBucket, deps.Logger)",
+          "runtimeConditions": [
+            "deps.MediaStore != nil && deps.MediaBucket != nil"
+          ]
+        }
+      },
+      "head": {
+        "operationId": "headBJTStream",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Active BJT asset with cleared rights and a matching license.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "enum": [
+                    "no-store"
+                  ],
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid asset ID."
+          },
+          "404": {
+            "description": "Asset absent or unavailable."
+          },
+          "405": {
+            "description": "HEAD is reserved for the bjt-staging namespace."
+          }
+        },
+        "summary": "Check BJT stream headers without downloading the body",
         "tags": [
           "Media"
         ],
@@ -23716,7 +23917,7 @@
         },
         "x-route-source": {
           "guards": null,
-          "handler": "getPrintableTemplateHandler(deps.QuizTemplateStore, deps.Logger)",
+          "handler": "printable",
           "runtimeConditions": [
             "deps.QuizTemplateStore != nil"
           ]

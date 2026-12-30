@@ -43,7 +43,7 @@ interface FlashcardSeed {
   backText: string;
   reading: string;
   sourceType: string;
-  imageQuery: string; // Unsplash search query for representative image
+  imageQuery: string; // image idea for a future illustration (not seeded: public deck cards may not link images)
   imageAlt: string;
 }
 
@@ -263,7 +263,7 @@ async function main() {
   }
   console.log(`  ✅ ${COMPETENCIES.length} competencies upserted`);
 
-  // 3. Seed Flashcard Decks + Cards + Media Assets
+  // 3. Seed Flashcard Decks + Cards
   console.log("🃏 Seeding flashcard decks...");
 
   const bjtDeck = await prisma.deck.upsert({
@@ -273,8 +273,8 @@ async function main() {
       id: "00000000-0000-4000-8000-fc0000000001",
       titleVi: "BJT Từ vựng kinh doanh cơ bản",
       titleJa: "BJT基本ビジネス語彙",
-      descriptionVi: "20 từ vựng kinh doanh thiết yếu cho BJT J5-J3. Mỗi thẻ có hình ảnh minh họa.",
-      descriptionJa: "BJT J5〜J3向けビジネス基本語彙20語。各カードにイメージ付き。",
+      descriptionVi: "20 từ vựng kinh doanh thiết yếu cho BJT J5-J3.",
+      descriptionJa: "BJT J5〜J3向けビジネス基本語彙20語。",
       status: "active",
       visibility: "public",
     },
@@ -287,20 +287,20 @@ async function main() {
       id: "00000000-0000-4000-8000-fc0000000002",
       titleVi: "Keigo trong email business",
       titleJa: "ビジネスメール敬語",
-      descriptionVi: "10 mẫu câu kính ngữ thường dùng trong email kinh doanh. Mỗi thẻ có hình minh họa.",
-      descriptionJa: "ビジネスメールで使う敬語フレーズ10選。各カードにイメージ付き。",
+      descriptionVi: "10 mẫu câu kính ngữ thường dùng trong email kinh doanh.",
+      descriptionJa: "ビジネスメールで使う敬語フレーズ10選。",
       status: "active",
       visibility: "public",
     },
   });
 
   // Seed cards for BJT vocab deck
-  console.log("  📝 Seeding BJT vocabulary cards + images...");
-  await seedCardsWithImages(bjtDeck.id, BJT_VOCAB_CARDS);
+  console.log("  📝 Seeding BJT vocabulary cards...");
+  await seedDeckCards(bjtDeck.id, BJT_VOCAB_CARDS);
 
   // Seed cards for keigo deck
-  console.log("  📝 Seeding keigo cards + images...");
-  await seedCardsWithImages(keigoDeck.id, BUSINESS_KEIGO_CARDS);
+  console.log("  📝 Seeding keigo cards...");
+  await seedDeckCards(keigoDeck.id, BUSINESS_KEIGO_CARDS);
 
   // 4. Seed Daily Content Items with images
   console.log("📰 Seeding daily content with images...");
@@ -376,61 +376,32 @@ async function main() {
   console.log(`  🎯 ${COMPETENCIES.length} competencies`);
   console.log(`  🃏 ${BJT_VOCAB_CARDS.length + BUSINESS_KEIGO_CARDS.length} flashcards (2 decks)`);
   console.log(`  📰 ${DAILY_CONTENT_SEEDS.length} daily content items`);
-  console.log(`  🖼️  ${BJT_VOCAB_CARDS.length + BUSINESS_KEIGO_CARDS.length} media assets`);
 }
 
-async function seedCardsWithImages(deckId: string, cards: FlashcardSeed[]) {
-  for (let i = 0; i < cards.length; i++) {
-    const card = cards[i];
-    const objectKey = `seed/${SEED_PROVENANCE}/${card.imageQuery}.jpg`;
-    const imageUrl = `https://images.unsplash.com/photo-1${String(i).padStart(5, "0")}?w=640&q=80&fit=crop`;
-
-    // Upsert media asset
-    const asset = await prisma.mediaAsset.upsert({
-      where: { objectKey },
-      update: {
-        sourceUrl: imageUrl,
-        license: "Unsplash License (free for commercial use with attribution)",
-        provenance: { source: "unsplash", query: card.imageQuery, seedVersion: SEED_PROVENANCE },
-        accessibility: { altText: card.imageAlt, role: "illustrative" },
-        rightsStatus: "approved",
-      },
-      create: {
-        objectKey,
-        mimeType: "image/jpeg",
-        provider: "unsplash",
-        sourceUrl: imageUrl,
-        license: "Unsplash License (free for commercial use with attribution)",
-        provenance: { source: "unsplash", query: card.imageQuery, seedVersion: SEED_PROVENANCE },
-        accessibility: { altText: card.imageAlt, role: "illustrative" },
-        rightsStatus: "approved",
-        status: "active",
-      },
-    });
-
-    // Upsert flashcard variant
+// Public deck cards must be 'active' to show, and a card in a public deck may not link a primary image
+// (publication rules from migration 20261205120000). The cards used to link made-up Unsplash URLs; they
+// are seeded without images now, as production has been since migration 20261219120000.
+async function seedDeckCards(deckId: string, cards: FlashcardSeed[]) {
+  for (const card of cards) {
     const existingCard = await prisma.flashcardVariant.findFirst({
       where: { frontText: card.frontText, sourceType: card.sourceType },
     });
 
-    let cardRecord;
-    if (existingCard) {
-      cardRecord = await prisma.flashcardVariant.update({
-        where: { id: existingCard.id },
-        data: { backText: card.backText, reading: card.reading, status: "published" },
-      });
-    } else {
-      cardRecord = await prisma.flashcardVariant.create({
-        data: {
-          frontText: card.frontText,
-          backText: card.backText,
-          reading: card.reading,
-          sourceType: card.sourceType,
-          sourceId: deckId,
-          status: "published",
-        },
-      });
-    }
+    const cardRecord = existingCard
+      ? await prisma.flashcardVariant.update({
+          where: { id: existingCard.id },
+          data: { backText: card.backText, reading: card.reading, status: "active" },
+        })
+      : await prisma.flashcardVariant.create({
+          data: {
+            frontText: card.frontText,
+            backText: card.backText,
+            reading: card.reading,
+            sourceType: card.sourceType,
+            sourceId: deckId,
+            status: "active",
+          },
+        });
 
     // Link card to deck (if not already linked)
     const existingLink = await prisma.deckCard.findFirst({
@@ -440,16 +411,6 @@ async function seedCardsWithImages(deckId: string, cards: FlashcardSeed[]) {
       const deckCardCount = await prisma.deckCard.count({ where: { deckId } });
       await prisma.deckCard.create({
         data: { deckId, cardId: cardRecord.id, position: deckCardCount },
-      });
-    }
-
-    // Link media to card (if not already linked)
-    const existingMediaLink = await prisma.cardMediaLink.findFirst({
-      where: { cardId: cardRecord.id, assetId: asset.id, role: "primary_image" },
-    });
-    if (!existingMediaLink) {
-      await prisma.cardMediaLink.create({
-        data: { cardId: cardRecord.id, assetId: asset.id, role: "primary_image" },
       });
     }
   }

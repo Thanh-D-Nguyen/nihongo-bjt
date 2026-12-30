@@ -13,6 +13,8 @@ import (
 
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/learnerview"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/optionshuffle"
 )
 
@@ -259,7 +261,7 @@ type BattleStore interface {
 	GetPlayableBot(ctx context.Context, botKey string) (*PlayableBattleBot, error)
 	GetPublishedConfig(ctx context.Context, configID string) (*BattleConfigParams, error)
 	AbandonInProgressForUser(ctx context.Context, userID, reason string) error
-	CreateBotBattle(ctx context.Context, userID, botKey, fairnessSeed string, maxRounds int) (*CreatedBattle, error)
+	CreateBotBattle(ctx context.Context, userID, botKey, fairnessSeed string, maxRounds int, gameType string) (*CreatedBattle, error)
 	CreatePvpBattle(ctx context.Context, userID, opponentUserID, fairnessSeed string, maxRounds int) (*CreatedBattle, error)
 	UpdateBotRoundWithScores(ctx context.Context, u BotRoundUpdate) error
 	UpdatePvpRoundWithScores(ctx context.Context, u PvpRoundUpdate) error
@@ -363,27 +365,74 @@ func (s *PostgresBattleStore) AbandonInProgressForUser(ctx context.Context, user
 	return err
 }
 
+func (q BattleQuestionPayload) clientBody(room string) ClientQuestionBody {
+	return ClientQuestionBody{
+		QuestionID: learnerview.QuestionID(room, q.QuestionID, q.storedOrder),
+		Prompt:     q.Prompt, SkillTag: q.SkillTag, AudioScript: q.AudioScript,
+		AudioUrl: q.AudioUrl, Options: q.SafeOptions(),
+		Scenario: q.Scenario, ImageURL: q.ImageURL, ImageAlt: q.ImageAlt,
+	}
+}
+
+// Protect both direct payloads and nested question events (including PvP resync).
+func (q BattleQuestionPayload) MarshalJSON() ([]byte, error) {
+	type wire BattleQuestionPayload
+	q.QuestionID = learnerview.QuestionID("battle", q.QuestionID, q.storedOrder)
+	q.AudioUrl = media.LearnerBJTURL(q.AudioUrl)
+	q.ImageURL = media.LearnerBJTURL(q.ImageURL)
+	return json.Marshal(wire(q))
+}
+func (q ClientQuestionBody) MarshalJSON() ([]byte, error) {
+	type wire ClientQuestionBody
+	q.AudioUrl = media.LearnerBJTURL(q.AudioUrl)
+	q.ImageURL = media.LearnerBJTURL(q.ImageURL)
+	return json.Marshal(wire(q))
+}
+
 func (s *PostgresBattleStore) loadQuestionPool(ctx context.Context) ([]BattleQuestionPayload, error) {
-	const q = `SELECT q.id::text, q.prompt, q.skill_tag, q.audio_script, q.audio_url
+	return s.loadPoolForGame(ctx, "speed_duel")
+}
+
+// Filter before LIMIT so a listening-heavy test cannot exhaust the reading pool.
+func (s *PostgresBattleStore) loadPoolForGame(ctx context.Context, gameType string) ([]BattleQuestionPayload, error) {
+	listening := gameType == "listening_challenge"
+	const q = `SELECT q.id::text, q.prompt, q.skill_tag, q.audio_url, s.code, q.quality_flags->'bjtDisplayPermutation',
+		q.scenario, q.image_url, q.image_alt
 		FROM assessment.bjt_question q
 		JOIN assessment.bjt_test_section s ON s.id = q.section_id
 		JOIN assessment.bjt_mock_test t ON t.id = s.test_id
 		WHERE q.status = 'published' AND t.status = 'published'
+          AND (left(s.code,3) IN ('LC_','LR_')) = $1::boolean
+          AND (($1 AND q.audio_url IS NOT NULL) OR (NOT $1 AND btrim(q.prompt) NOT IN ('','「…」')))
 		ORDER BY q.id
 		LIMIT 200`
-	rows, err := s.db.Query(ctx, q)
+	rows, err := s.db.Query(ctx, q, listening)
 	if err != nil {
 		return nil, err
 	}
 	var questions []BattleQuestionPayload
 	var ids []string
 	idxByID := make(map[string]int)
+	orders := map[string][]string{}
 	for rows.Next() {
 		var item BattleQuestionPayload
-		if err := rows.Scan(&item.QuestionID, &item.Prompt, &item.SkillTag, &item.AudioScript, &item.AudioUrl); err != nil {
+		var section string
+		var order []string
+		if err := rows.Scan(&item.QuestionID, &item.FullPrompt, &item.SkillTag, &item.AudioUrl, &section, &order,
+			&item.Scenario, &item.ImageURL, &item.ImageAlt); err != nil {
 			rows.Close()
 			return nil, err
 		}
+		item.AudioUrl = media.LearnerBJTURL(item.AudioUrl)
+		item.ImageURL = media.LearnerBJTURL(item.ImageURL)
+		if listening && item.AudioUrl == nil {
+			continue
+		}
+		orders[item.QuestionID] = order
+		item.storedOrder = order != nil
+		// battle:question carries the pre-answer prompt; battle:answer_result reveals FullPrompt.
+		item.Prompt = learnerview.PreAnswer(section, item.AudioUrl != nil, item.FullPrompt)
+		item.Scenario = learnerview.PreAnswerPtr(section, item.AudioUrl != nil, item.Scenario)
 		idxByID[item.QuestionID] = len(questions)
 		ids = append(ids, item.QuestionID)
 		questions = append(questions, item)
@@ -423,6 +472,14 @@ func (s *PostgresBattleStore) loadQuestionPool(ctx context.Context) ([]BattleQue
 	valid := make([]BattleQuestionPayload, 0, len(questions))
 	for _, item := range questions {
 		if len(item.Options) > 0 && item.CorrectOptionKey() != "" {
+			item.Options, err = optionshuffle.Display(item.Options, item.QuestionID, orders[item.QuestionID], func(o BattleQuestionOption) string { return o.OptionKey })
+			if err != nil {
+				return nil, err
+			}
+			// Grade and serve by display position; the stored key layout never leaves the server.
+			for i := range item.Options {
+				item.Options[i].OptionKey = learnerview.OptionKey(i)
+			}
 			valid = append(valid, item)
 		}
 	}
@@ -458,11 +515,11 @@ func (s *PostgresBattleStore) makeUniqueRoomCode(ctx context.Context) (string, e
 }
 
 // CreateBotBattle selects questions, creates a battle_session (mode='bot') and its battle_round rows.
-func (s *PostgresBattleStore) CreateBotBattle(ctx context.Context, userID, botKey, fairnessSeed string, maxRounds int) (*CreatedBattle, error) {
+func (s *PostgresBattleStore) CreateBotBattle(ctx context.Context, userID, botKey, fairnessSeed string, maxRounds int, gameType string) (*CreatedBattle, error) {
 	if maxRounds <= 0 {
 		maxRounds = defaultMaxRounds
 	}
-	pool, err := s.loadQuestionPool(ctx)
+	pool, err := s.loadPoolForGame(ctx, gameType)
 	if err != nil {
 		return nil, err
 	}
@@ -471,7 +528,6 @@ func (s *PostgresBattleStore) CreateBotBattle(ctx context.Context, userID, botKe
 		n = len(pool)
 	}
 	picked := ShuffleDeterministic(pool, fairnessSeed)[:n]
-	shuffleBattleQuestionOptions(picked, fairnessSeed)
 	roomCode, err := s.makeUniqueRoomCode(ctx)
 	if err != nil {
 		return nil, err
@@ -526,7 +582,6 @@ func (s *PostgresBattleStore) CreatePvpBattle(ctx context.Context, userID, oppon
 		n = len(pool)
 	}
 	picked := ShuffleDeterministic(pool, fairnessSeed)[:n]
-	shuffleBattleQuestionOptions(picked, fairnessSeed)
 	roomCode, err := s.makeUniqueRoomCode(ctx)
 	if err != nil {
 		return nil, err

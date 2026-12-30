@@ -2,6 +2,19 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { getServerApiBaseUrl } from "@/lib/server-api-url";
+import vi from "../../../../../messages/vi.json";
+import en from "../../../../../messages/en.json";
+import ja from "../../../../../messages/ja.json";
+
+const messages: Record<string, typeof vi> = { vi, en, ja };
+
+function deckCopy(locale: string) {
+  return (messages[locale] ?? messages.vi).decks;
+}
+
+function withCount(template: string, count: number) {
+  return template.replace("{count}", String(count));
+}
 
 interface DeckPreview {
   titleVi: string;
@@ -37,17 +50,22 @@ async function fetchPreview(token: string): Promise<DeckPreview | null> {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { token } = await params;
+  const { locale, token } = await params;
+  const t = deckCopy(locale);
   const preview = await fetchPreview(token);
   if (!preview) {
-    return { title: "Shared Deck — Kiokoto" };
+    return { title: `${t.sharedMetaTitle} — Kiokoto` };
   }
+  const title = locale === "ja" && preview.titleJa ? preview.titleJa : preview.titleVi;
+  const description =
+    (locale === "ja" && preview.descriptionJa ? preview.descriptionJa : preview.descriptionVi) ??
+    withCount(t.sharedMetaDescription, preview.cardCount);
   return {
-    title: `${preview.titleVi} — Kiokoto`,
-    description: preview.descriptionVi ?? `Bộ thẻ ${preview.cardCount} thẻ`,
+    title: `${title} — Kiokoto`,
+    description,
     openGraph: {
-      title: preview.titleVi,
-      description: preview.descriptionVi ?? `Bộ thẻ ${preview.cardCount} thẻ từ Kiokoto`,
+      title,
+      description,
       type: "website",
     },
   };
@@ -55,6 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function SharedDeckPage({ params }: PageProps) {
   const { locale, token } = await params;
+  const t = deckCopy(locale);
   const preview = await fetchPreview(token);
 
   if (!preview) {
@@ -66,13 +85,13 @@ export default async function SharedDeckPage({ params }: PageProps) {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v3m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <h1 className="text-xl font-bold text-ink">Bộ thẻ không tìm thấy</h1>
-          <p className="text-sm text-muted">Liên kết này có thể đã hết hạn hoặc bộ thẻ đã bị ẩn.</p>
+          <h1 className="text-xl font-bold text-ink">{t.sharedNotFoundTitle}</h1>
+          <p className="text-sm text-muted">{t.sharedNotFoundBody}</p>
           <Link
             href={`/${locale}/flashcards`}
             className="inline-flex min-h-11 items-center justify-center rounded-xl bg-ink px-5 text-sm font-bold text-surface transition hover:bg-ink/90"
           >
-            Về thư viện thẻ
+            {t.sharedBackToLibrary}
           </Link>
         </div>
       </main>
@@ -88,11 +107,11 @@ export default async function SharedDeckPage({ params }: PageProps) {
       <header className="space-y-3">
         <div className="flex items-center gap-2 text-xs text-muted">
           <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2.5 py-0.5 font-semibold text-accent">
-            Shared Deck
+            {t.sharedBadge}
           </span>
-          <span>{preview.cardCount} thẻ</span>
+          <span>{withCount(t.sharedCardCount, preview.cardCount)}</span>
           <span>·</span>
-          <span>{preview.cloneCount} lần clone</span>
+          <span>{withCount(t.sharedCloneCount, preview.cloneCount)}</span>
         </div>
         <h1 className="text-2xl font-bold leading-tight text-ink sm:text-3xl">{title}</h1>
         {desc && <p className="text-sm leading-relaxed text-muted sm:text-base">{desc}</p>}
@@ -101,7 +120,7 @@ export default async function SharedDeckPage({ params }: PageProps) {
       {/* Sample cards — only front text, blurred back hint */}
       {preview.sampleCards.length > 0 && (
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold text-muted">Xem trước</h2>
+          <h2 className="text-sm font-semibold text-muted">{t.sharedPreview}</h2>
           <div className="space-y-2">
             {preview.sampleCards.map((card, i) => (
               <div
@@ -117,9 +136,9 @@ export default async function SharedDeckPage({ params }: PageProps) {
               </div>
             ))}
           </div>
-          {preview.cardCount > 5 && (
+          {preview.cardCount > preview.sampleCards.length && (
             <p className="text-center text-xs text-muted">
-              … và {preview.cardCount - 5} thẻ khác
+              {withCount(t.sharedMoreCards, preview.cardCount - preview.sampleCards.length)}
             </p>
           )}
         </section>
@@ -127,14 +146,14 @@ export default async function SharedDeckPage({ params }: PageProps) {
 
       {/* Clone CTA */}
       <div className="rounded-2xl border border-ink/10 bg-paper p-5 text-center shadow-sm">
-        <p className="text-sm text-muted mb-3">Thêm bộ thẻ này vào thư viện của bạn</p>
+        <p className="text-sm text-muted mb-3">{t.sharedAddHint}</p>
         <Link
           href={`/${locale}/flashcards?cloneToken=${encodeURIComponent(token)}`}
           className="inline-flex min-h-12 items-center justify-center rounded-xl bg-action px-6 text-sm font-bold text-white shadow-md transition hover:opacity-90 active:scale-[0.97]"
         >
-          Clone vào thư viện
+          {t.sharedAddCta}
         </Link>
-        <p className="mt-3 text-xs text-muted">Cần đăng nhập để clone bộ thẻ</p>
+        <p className="mt-3 text-xs text-muted">{t.sharedSignInHint}</p>
       </div>
 
       {/* Footer */}
@@ -143,7 +162,7 @@ export default async function SharedDeckPage({ params }: PageProps) {
           href={`/${locale}`}
           className="text-sm font-semibold text-accent hover:underline"
         >
-          Khám phá Kiokoto →
+          {t.sharedExplore}
         </Link>
       </footer>
     </main>

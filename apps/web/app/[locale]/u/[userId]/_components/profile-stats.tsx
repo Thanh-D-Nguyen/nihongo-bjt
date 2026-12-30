@@ -15,6 +15,7 @@ interface Props {
   labels: {
     achievements: string;
     battles: string;
+    battleWins: string;
     days: string;
     longestStreak: string;
     studyDays: string;
@@ -58,7 +59,7 @@ export function ProfileStats({ stats, labels }: Props) {
       icon: "⚔️",
       label: labels.battles,
       value: stats.battleTotal ?? 0,
-      suffix: `(${stats.battleWins ?? 0}${labels.wins})`,
+      suffix: labels.battleWins.replace("{n}", String(stats.battleWins ?? 0)),
       accent: "text-accent",
     },
     {
@@ -85,7 +86,10 @@ export function ProfileStats({ stats, labels }: Props) {
             <div className={`text-xl sm:text-2xl font-bold tabular-nums ${item.accent}`}>
               {item.value}
               {item.suffix && (
-                <span className="text-xs font-normal text-muted ml-1">{item.suffix}</span>
+                <>
+                  {" "}
+                  <span className="text-xs font-normal text-muted ml-1">{item.suffix}</span>
+                </>
               )}
             </div>
             <div className="text-xs text-muted mt-0.5 font-medium">{item.label}</div>

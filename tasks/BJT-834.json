@@ -1,0 +1,313 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-834",
+  "title": "Serve reviewed BJT audio and images with visible voice credit",
+  "start_head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "b396d058d10259e64e6fbfb995c64d8fe4f9a14a"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Editorial free-practice MP3/WebP reuse the guarded media namespace, with required attribution before MP3 can be served; rights revocation and wrong MIME remain denied."
+      },
+      {
+        "id": "AC2",
+        "text": "Only the current authenticated free-practice question gets plain-text attribution and license from a cleared MP3 at the same-origin stream path; never a private, paid, unknown, or revoked asset."
+      },
+      {
+        "id": "AC3",
+        "text": "The learner views the approved audio credit and CC BY link beside its audio controls, including after video failure; no credit cards, grading or previous attempts change."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "No schema or answer mutations. Revert presentation and additive formats; if necessary unbind production media while leaving the existing static route deny in place. Rights metadata remains canonical."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "AUTH_SECURITY",
+      "DATABASE",
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestBJT834EditorialAudioCredit",
+      "expect": "BJT834 reviewed practice audio must expose verified credit"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx",
+      "test": "BJT-834 editorial credit > shows approved practice credit as text and never renders an untrusted license link",
+      "expect": "BJT834 validated voice credit must be visible"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T06:18:16.197Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T06:18:16.927Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T06:18:17.643Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T06:18:33.883Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T06:20:05.218Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-18T06:28:52.394Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T06:28:53.775Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T06:28:54.698Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T06:18:33.826Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT834EditorialAudioCredit)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT834EditorialAudioCredit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT834EditorialAudioCredit handler_quiz_audio_credit_test.go:67: BJT834 reviewed practice audio must expose verified credit --- FAIL: TestBJT834EditorialAudioCredit (0.17s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestBJT834EditorialAudioCredit": "BJT834 reviewed practice audio must expose verified credit"
+      },
+      "fingerprint": "252b1bbd71131a5f439c75339d35ce1bedcc662d0ffbdebaea2d4fdd4e167cbb"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T06:18:54.155Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT834EditorialAudioCredit)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT834EditorialAudioCredit",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestBJT834EditorialAudioCredit handler_quiz_audio_credit_test.go:67: BJT834 reviewed practice audio must expose verified credit --- FAIL: TestBJT834EditorialAudioCredit (0.07s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-834 editorial credit > shows approved practice credit as text and never renders an untrusted license link",
+          "outcome": "FAIL",
+          "excerpt": "BJT834 validated voice credit must be visible: expected '<article class=\"overflow-hidden round…' to contain 'Voice attribution &lt;img src=invalid…'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestBJT834EditorialAudioCredit": "BJT834 reviewed practice audio must expose verified credit",
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-834 editorial credit > shows approved practice credit as text and never renders an untrusted license link": "BJT834 validated voice credit must be visible"
+      },
+      "fingerprint": "e8fbbc7518a5d403e6011e2dfff0bffe87b8ba34afcd3df931389d413e1f0255"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T06:20:04.984Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT834EditorialAudioCredit)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT834EditorialAudioCredit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-834 editorial credit > shows approved practice credit as text and never renders an untrusted license link",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "913d98a89ff5875cd2911612205c19ebbc0a753ce1e956cca2c8c93ceb76314d"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-18T06:21:10.743Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestBJT834EditorialAudioCredit)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestBJT834EditorialAudioCredit",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx::BJT-834 editorial credit > shows approved practice credit as text and never renders an untrusted license link",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-18T06:27:03.255Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2807,
+        "executed": 2807,
+        "passed": 2807,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2807 passed, 0 allowed skip(s)",
+      "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-18T06:28:46.302Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 966,
+        "executed": 966,
+        "passed": 966,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-18T06:28:52.196Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "command",
+      "gate": "browser_e2e",
+      "command": "bash /workspace/shared/kiokoto-test-runtime/bjt830/BJT-834-authenticated-run.sh",
+      "exit_code": 0,
+      "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-18T06:28:53.581Z",
+      "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent BJT editorial asset reviewer",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "fb7d0e1aebfbf594cce7d64d33befc5766a52d0d9e4e49b8323ada0609435c69",
+      "attested": true,
+      "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T06:28:54.695Z",
+    "head": "b12f7ddebbed7ef221a0063acea1b55da00ef99e",
+    "fingerprint": "5458ba062bbf634c2807ff8bba05462efd0dc028b716928ad00dbb70d05192a9",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "browser_e2e": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_quiz_audio_credit_test.go": "f91dfd2cc581ad56f1b99636020fc1d4cce6e844",
+      "apps/api-go/internal/httpserver/handler_quiz_session.go": "cc332d8d5e19e1da11a9e6e4be5c67de65dcba08",
+      "apps/api-go/internal/httpserver/quiz_video_stimulus.go": "3dbe0819bb4a4ac7e618009f1cfa48f2c44ae477",
+      "apps/api-go/internal/media/store.go": "e5dd3fe25fed5fe8eb868aecd04424588d9dbce3",
+      "apps/web/app/[locale]/quiz/_components/bjt-audio-player.tsx": "58148e748a8283a4eab6fe629f9744c4e9c84432",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.reading-assist.integration.test.tsx": "916d81cbb0c5792b266d66356f79cabe1d65dbfc",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "c70432e951c2857d325e87a661a4781d9ef48cd7",
+      "apps/web/messages/en.json": "f3530c464704189554d1fa8ebf465fe7388925e9",
+      "apps/web/messages/ja.json": "0fb44d25e2108be9c6b16003aad4e37c12928a0a",
+      "apps/web/messages/vi.json": "3d7c17b10275bfbfeb8dafc297bb6614ec1caa8d",
+      "docs/plans/BJT-J5-MEDIA-PREFLIGHT.md": "6ce064e0be04079b8bd1ad9b3c056a4560a41272"
+    }
+  }
+}

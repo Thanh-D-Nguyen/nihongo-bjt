@@ -1,0 +1,1066 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-647",
+  "title": "Lesson dialogue player + Vietnamese visibility by level",
+  "start_head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Lesson examples section shows a dialogue player for examples[0..1]: speaker chip parsed from the 'X：' prefix (ttsaudio rule, fallback Người A/B), script without the label, Vietnamese + noteVi"
+      },
+      {
+        "id": "AC2",
+        "text": "Play all plays line 1 then line 2 (audioUrl, else browser TTS of the label-free text), highlights the playing line (aria-current), Stop ends it; examples[2..] are rendered under 'Câu so sánh' and never played by Play all"
+      },
+      {
+        "id": "AC3",
+        "text": "Per-line repeat, 0.75x/1x speed for audio (live playbackRate) and TTS (rate), script and Vietnamese toggles; Vietnamese shown by default at J5-J4 and unknown levels, hidden at J3-J1"
+      },
+      {
+        "id": "AC4",
+        "text": "Shadowing mode inserts a 1.5-4s 'Nói theo…' gap after each line (clip duration, else text-length estimate); Stop cancels the gap immediately"
+      },
+      {
+        "id": "AC5",
+        "text": "Stop/unmount/claimPlayback takeover end playback cleanly; late ended/error events of an old session never advance or show errors; a real audio error shows a localized error and clears the highlight"
+      },
+      {
+        "id": "AC6",
+        "text": "ActivityCard Vietnamese by level: J5/unknown as today; J4-J3 explanationVi behind a toggle; J2-J1 scenarioVi+promptVi behind 'Hiện tiếng Việt' and explanationVi behind its own toggle; payload data unchanged"
+      },
+      {
+        "id": "AC7",
+        "text": "Comparison Shadowing cards hide Vietnamese by default at J3-J1 with their own toggle; other callers keep the current default"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > repeat plays only that line and highlights it while playing",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > unmounting stops the playing line",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx",
+      "test": "Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+      "expect": "dialogue player: expected null to be truthy"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "test": "ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+      "expect": "not to contain 'Với người trên dùng thể lịch sự.'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "test": "ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+      "expect": "not to contain 'Với người trên dùng thể lịch sự.'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "test": "ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+      "expect": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx",
+      "test": "ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+      "expect": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-22T16:04:46.279Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-22T16:04:54.173Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-22T16:04:57.625Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-22T16:10:51.278Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-22T16:11:04.932Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-22T16:12:12.235Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-22T16:15:51.183Z",
+      "head": "bc556039cf65eb95abe49c90bc0bf89a4ddce2cd"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-22T16:08:00.634Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'"
+      },
+      "fingerprint": "67aa18e1c4f4035af2f4d6ac6603488907b590c1f2d2057b3766249e6a48393f"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-22T16:09:56.323Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7c485e635840e77371589e291852884370774a0ed726491de617d71876f8f049"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-22T16:10:50.977Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 3,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'"
+      },
+      "fingerprint": "e331160ad8b8d0e33f1539935e7ef16a26019f9b83444b6939a7305cd1e371f4"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-22T16:10:57.202Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 3,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+          "outcome": "FAIL",
+          "excerpt": "dialogue player: expected null to be truthy",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Với người trên dùng thể lịch sự.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "FAIL",
+          "excerpt": "expected '#1Chọn cách diễn đạt phù hợpBối cảnh:…' not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples": "dialogue player: expected null to be truthy",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle": "not to contain 'Với người trên dùng thể lịch sự.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'",
+        "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese": "not to contain 'Bối cảnh: chào buổi sáng ở văn phòng.'"
+      },
+      "fingerprint": "e331160ad8b8d0e33f1539935e7ef16a26019f9b83444b6939a7305cd1e371f4"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-22T16:11:04.633Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs",
+        "pnpm exec vitest run apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shows examples[0..1] as speaker lines and keeps examples[2] as a comparison",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > falls back to Người A / Người B when the line has no speaker label",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J5 is shown=true and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J3 is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Vietnamese default at J1 is shown=false and the toggle reveals it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Play all plays line 1 then line 2 with a moving highlight and never the comparison",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > Stop ends playback and a late ended event of the stopped session does not advance",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > repeat plays only that line and highlights it while playing",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > applies 0.75x / 1x to the playing clip and to browser speech",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > lines without audioUrl use browser speech of the label-free text and advance on end",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > hides and shows the script and the Vietnamese of both lines",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > shadowing mode waits a speak-back gap after each line and Stop cancels it",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > clamps the shadowing gap to 1.5–4 s and applies it to a repeated line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > a real audio error shows a localized message, clears the highlight and stops the chain",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > another clip taking over stops the dialogue without a late advance",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > unmounting stops the playing line",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx::Lesson dialogue player > plays a single-line dialogue and renders no player without examples",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J3 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J4 keeps the explanation Vietnamese behind a toggle",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J1 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx::ActivityCard Vietnamese by level > J2 hides scenario, prompt and explanation Vietnamese",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e331160ad8b8d0e33f1539935e7ef16a26019f9b83444b6939a7305cd1e371f4"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-22T16:12:11.936Z",
+      "head": "8606605a9c7fa1bef41affcad632fe810ca8debe",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1048,
+        "executed": 1048,
+        "passed": 1048,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1004,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e331160ad8b8d0e33f1539935e7ef16a26019f9b83444b6939a7305cd1e371f4"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-22T16:15:51.170Z",
+    "head": "bc556039cf65eb95abe49c90bc0bf89a4ddce2cd",
+    "fingerprint": "e331160ad8b8d0e33f1539935e7ef16a26019f9b83444b6939a7305cd1e371f4",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-activity-vietnamese.test.tsx": "be4983be06502f88caf3c66c3101622ed02d4b67",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-detail-client.tsx": "e2c7ead0afa4524d4054016374a4e21a932851d4",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.test.tsx": "50d14302240a61994f1505e9a5dbda06050cfb36",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-dialogue-player.tsx": "9204ab96a3c81a7f458b87d6b8bd8e5a216d4abe",
+      "apps/web/app/[locale]/levels/[level]/lessons/[slug]/_components/lesson-practice.tsx": "40e938c20c0f55457374faacc7d0e1d1bc1edd2d"
+    }
+  }
+}

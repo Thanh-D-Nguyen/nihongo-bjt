@@ -149,12 +149,26 @@ export function detailPathForKind(kind: SearchResult["kind"], id: string): strin
   }
 }
 
+/**
+ * Report #17: the API can return the same word twice (for example from two dictionary
+ * sources). Keep the first result for each kind + word + reading.
+ */
+export function dedupeSearchResults(results: SearchResult[]): SearchResult[] {
+  const seen = new Set<string>();
+  return results.filter((result) => {
+    const key = `${result.kind}\u0000${result.title.trim()}\u0000${(result.reading ?? "").trim()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
+
 export function filterSearchResults(
   results: SearchResult[],
   filter: KindFilter,
   level: string
 ): SearchResult[] {
-  return results.filter(
+  return dedupeSearchResults(results).filter(
     (result) =>
       (filter === "all" || result.kind === filter) &&
       (!level || result.jlptLevel?.split(",").some((value) => value.trim() === level))
@@ -517,7 +531,7 @@ export function SearchClient({
 
   const kindCounts = useMemo(() => {
     const counts: Record<string, number> = {};
-    for (const r of results) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
+    for (const r of dedupeSearchResults(results)) counts[r.kind] = (counts[r.kind] ?? 0) + 1;
     return counts;
   }, [results]);
 
@@ -1146,7 +1160,7 @@ export function SearchClient({
         )}
 
         {!loading && !error && hasSearched && visibleResults.length > 0 && (
-          <div className="mt-4 px-4 sm:px-0 md:mt-5 md:grid md:grid-cols-[minmax(220px,20rem)_minmax(0,1fr)] md:items-start md:gap-6 lg:mt-6 lg:grid-cols-[minmax(260px,min(100%,24rem))_minmax(0,1fr)] lg:gap-8">
+          <div className="mt-4 px-4 pb-24 sm:px-0 md:mt-5 md:pb-0 md:grid md:grid-cols-[minmax(220px,20rem)_minmax(0,1fr)] md:items-start md:gap-6 lg:mt-6 lg:grid-cols-[minmax(260px,min(100%,24rem))_minmax(0,1fr)] lg:gap-8">
             <section
               aria-label={labels.resultsRegionLabel}
               className="min-w-0 md:max-w-sm lg:max-w-sm xl:max-w-md"
@@ -1204,7 +1218,10 @@ export function SearchClient({
         ) : null}
 
         {showMobileDetailBar ? (
-          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/6 bg-paper/85 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-16px_40px_-8px_rgba(0,0,0,0.12)] backdrop-blur-2xl md:hidden">
+          <div
+            className="fixed inset-x-0 bottom-[calc(57px_+_env(safe-area-inset-bottom))] z-30 border-t border-ink/6 bg-paper/95 pb-3 pt-3 shadow-[0_-4px_12px_-6px_rgba(0,0,0,0.12)] backdrop-blur-2xl md:hidden"
+            data-testid="search-mobile-detail-bar"
+          >
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4">
               {/* Kind icon badge */}
               <span

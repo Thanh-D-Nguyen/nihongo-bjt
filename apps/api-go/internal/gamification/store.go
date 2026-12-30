@@ -378,6 +378,9 @@ func (s *Store) GetAllAchievementDefinitions(ctx context.Context) ([]Achievement
 
 // BrowseAllAchievements returns all achievements with user progress overlay.
 func (s *Store) BrowseAllAchievements(ctx context.Context, userID string) ([]BrowseAchievement, error) {
+	if err := s.SyncAchievementProgress(ctx, userID); err != nil {
+		return nil, err
+	}
 	defs, err := s.GetAllAchievementDefinitions(ctx)
 	if err != nil {
 		return nil, err
@@ -431,6 +434,9 @@ func (s *Store) BrowseAllAchievements(ctx context.Context, userID string) ([]Bro
 
 // GetUserAchievements returns the user's earned achievement progress.
 func (s *Store) GetUserAchievements(ctx context.Context, userID string) ([]UserAchievementProgress, error) {
+	if err := s.SyncAchievementProgress(ctx, userID); err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
@@ -465,6 +471,9 @@ func (s *Store) GetUserAchievements(ctx context.Context, userID string) ([]UserA
 
 // GetPendingAchievements returns newly earned achievements not yet acknowledged.
 func (s *Store) GetPendingAchievements(ctx context.Context, userID string) ([]PendingAchievement, error) {
+	if err := s.SyncAchievementProgress(ctx, userID); err != nil {
+		return nil, err
+	}
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 

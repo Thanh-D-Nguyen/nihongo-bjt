@@ -1,0 +1,312 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-480",
+  "title": "feat(decks): show due and mastered progress per deck",
+  "start_head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Thư viện bộ thẻ không cho biết mỗi bộ còn bao nhiêu thẻ đến hạn và đã thuộc bao nhiêu (#70); bản tiếng Anh ghi 'sheet' thay cho 'cards'.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test Go TestListDecks_ReportsDueAndMasteredCardsForTheLearner và các test deck-card progress đều xanh."
+      }
+    ],
+    "expected_behavior": "API trả dueCount và masteredCount (khoảng ôn ≥ 21 ngày) cho người học; thẻ bộ hiện '12 thẻ đến hạn · đã thuộc 40%'; tiếng Anh ghi 'cards'.",
+    "observed_behavior": "API danh sách bộ thẻ không trả số thẻ đến hạn/đã thuộc của người học; thẻ bộ chỉ ghi số thẻ.",
+    "rollback_plan": "Revert commit WEB-480."
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestListDecks_ReportsDueAndMasteredCardsForTheLearner",
+      "expect": "want 2 cards due for this learner"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx",
+      "test": "deck card report #70 > shows the learner's due cards and how much of the deck they know",
+      "expect": "12 thẻ đến hạn"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx",
+      "test": "deck card report #70 > says cards, not sheets, in English",
+      "expect": "20 cards"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T13:57:11.261Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T13:57:11.443Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T13:57:11.615Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T13:57:29.707Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T13:57:50.034Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T14:10:46.125Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T14:11:06.931Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T13:57:29.421Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestListDecks_ReportsDueAndMasteredCardsForTheLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestListDecks_ReportsDueAndMasteredCardsForTheLearner",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestListDecks_ReportsDueAndMasteredCardsForTheLearner handler_flashcard_deck_progress_report_test.go:86: dueCount = <nil>; want 2 cards due for this learner --- FAIL: TestListDecks_ReportsDueAndMasteredCardsForTheLearner (0.05s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > shows the learner's due cards and how much of the deck they know",
+          "outcome": "FAIL",
+          "excerpt": "expected '<a href=\"/vi/flashcards/decks/deck-1\"…' to contain '12 thẻ đến hạn · đã thuộc 40%'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > says cards, not sheets, in English",
+          "outcome": "FAIL",
+          "excerpt": "expected '<a href=\"/vi/flashcards/decks/deck-1\"…' to contain '20 cards'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestListDecks_ReportsDueAndMasteredCardsForTheLearner": "want 2 cards due for this learner",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > shows the learner's due cards and how much of the deck they know": "12 thẻ đến hạn",
+        "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > says cards, not sheets, in English": "20 cards"
+      },
+      "fingerprint": "8507658722c1aa0f712052202a41207f11abc01df507a42c6428b3a72b89804b"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T13:57:48.843Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestListDecks_ReportsDueAndMasteredCardsForTheLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestListDecks_ReportsDueAndMasteredCardsForTheLearner",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > shows the learner's due cards and how much of the deck they know",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > says cards, not sheets, in English",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "fd3b52d6125a834a38cb41bff5289af83f6740d11b287b064a031b75d0bb8599"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:59:23.931Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2788,
+        "executed": 2788,
+        "passed": 2787,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "fd3b52d6125a834a38cb41bff5289af83f6740d11b287b064a031b75d0bb8599"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-16T14:02:00.914Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 943,
+        "executed": 943,
+        "passed": 943,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 980,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "fd3b52d6125a834a38cb41bff5289af83f6740d11b287b064a031b75d0bb8599"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-16T14:02:21.177Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestListDecks_ReportsDueAndMasteredCardsForTheLearner)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestListDecks_ReportsDueAndMasteredCardsForTheLearner",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > shows the learner's due cards and how much of the deck they know",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx::deck card report #70 > says cards, not sheets, in English",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "79dcf17011f77582425b18291ef42ae5dad2a250ee23f9a477484019256dd150"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-16T14:08:29.997Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2788,
+        "executed": 2788,
+        "passed": 2788,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2788 passed, 0 allowed skip(s)",
+      "fingerprint": "79dcf17011f77582425b18291ef42ae5dad2a250ee23f9a477484019256dd150"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-16T14:10:44.709Z",
+      "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 943,
+        "executed": 943,
+        "passed": 943,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 980,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "79dcf17011f77582425b18291ef42ae5dad2a250ee23f9a477484019256dd150"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T14:11:06.923Z",
+    "head": "30bf3340113ff8c4dc2904c58937056968eb2ee1",
+    "fingerprint": "79dcf17011f77582425b18291ef42ae5dad2a250ee23f9a477484019256dd150",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/flashcarddeck/store.go": "04abe6cb66e742de97b66fe332eb44fdc7f9d9ad",
+      "apps/api-go/internal/httpserver/handler_flashcard_deck_progress_report_test.go": "590a52485c15007835462c195b2fd664ead81075",
+      "apps/web/app/[locale]/flashcards/_components/deck-browser.tsx": "cfbfa6a773171ff897918b6f12108ff443fcbaa0",
+      "apps/web/app/[locale]/flashcards/_components/deck-card.progress.report-fixes.test.tsx": "26512005f0556e8fae007df690f64cbc4dc7aa7c",
+      "apps/web/app/[locale]/flashcards/_components/deck-card.tsx": "b088ed862b701797ab346dadf1b35fe025f84985",
+      "apps/web/app/[locale]/flashcards/_components/deck-types.ts": "631203a9773e5b950fcf28035b1e019a9593866e",
+      "apps/web/messages/en.json": "c114c30a8a6b1d6d5a2e7eb85a5335c1782d8c2c",
+      "apps/web/messages/ja.json": "8d60195d0306f8343fed55a7017e457703fc82bb",
+      "apps/web/messages/vi.json": "28e5319d0b6e0c65cec54b2066b1c939e97f267a",
+      "docs/openapi.json": "012381fe6145c7c3a6bc679b66933ec925555592"
+    }
+  }
+}

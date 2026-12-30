@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import "./globals.css";
+import { localeFromPath, PATHNAME_HEADER } from "../lib/page-path";
 
 /**
  * Inline blocking script to apply theme class BEFORE first paint.
@@ -23,7 +25,7 @@ const THEME_INIT_SCRIPT = `
 `;
 
 export const metadata: Metadata = {
-  description: "BJT and daily Japanese learning platform",
+  description: "Học tiếng Nhật thương mại và luyện thi BJT cùng Kiokoto.",
   icons: [{ rel: "icon", type: "image/svg+xml", url: "/pwa-icon.svg" }],
   title: "Kiokoto"
 };
@@ -37,9 +39,10 @@ export const viewport: Viewport = {
   width: "device-width"
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const lang = localeFromPath((await headers()).get(PATHNAME_HEADER));
   return (
-    <html suppressHydrationWarning>
+    <html lang={lang} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

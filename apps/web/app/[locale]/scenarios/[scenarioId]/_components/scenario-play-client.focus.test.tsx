@@ -124,6 +124,6 @@ describe("ScenarioPlayClient study focus mode toggle (WEB-447)", () => {
     expect(container.textContent).toContain("Trưởng phòng hỏi tiến độ dự án.");
     expect(container.textContent).toContain("Tanaka");
     expect(container.textContent).toContain("Department Manager");
-    expect(container.textContent).toContain("Báo cáo kết luận trước rồi nêu chi tiết.");
+    expect(container.textContent).toContain("結論から簡潔にご報告いたします。");
   });
 });

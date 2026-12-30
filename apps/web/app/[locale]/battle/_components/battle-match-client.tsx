@@ -40,7 +40,7 @@ export function resolveBattleAnswerDisplayLabel(
 ): string {
   const idx = options.findIndex((o) => o.optionKey === optionKey);
   if (idx < 0) return optionKey;
-  if (gameType === "mock_exam") return String(idx + 1);
+  if (gameType === "mock_exam" || gameType === "mock_exam_sprint" || gameType === "listening_challenge") return String(idx + 1);
   return idx < 26 ? String.fromCharCode(65 + idx) : String(idx + 1);
 }
 

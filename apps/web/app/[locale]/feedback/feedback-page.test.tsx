@@ -103,4 +103,14 @@ describe("learner feedback form", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(container.querySelector("p.text-red-600")?.textContent?.normalize("NFC"), "feedback 429 requires rate limit guidance").toBe("Bạn gửi quá nhanh. Vui lòng đợi một chút rồi thử lại.");
   });
+
+  it("#26 uses the brand action colour for the send button and a readable locked state", async () => {
+    await act(async () => root.render(<FeedbackPage />));
+    const submit = container.querySelector<HTMLButtonElement>('button[type="submit"]') ??
+      [...container.querySelectorAll("button")].find((button) => button.textContent === vietnamese.feedbackPage.submit);
+    expect(submit, "send button must render").toBeTruthy();
+    expect(submit!.className).toContain("bg-action");
+    expect(submit!.className).not.toContain("bg-leaf");
+    expect(submit!.className, "a locked button must not be white text on a faded colour").toContain("disabled:text-muted");
+  });
 });

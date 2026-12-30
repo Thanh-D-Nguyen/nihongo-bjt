@@ -6,7 +6,6 @@ import {
   type FlashcardThemeConfig
 } from "@nihongo-bjt/shared";
 import {
-  Button,
   Card,
   CardContent,
   CardHeader,
@@ -247,8 +246,7 @@ export function FlashcardsPageClient({
     [deckLabels, flashcardLabels]
   );
 
-  const waitingForDefaultTab =
-    explicitMain === null && !dueResolved && !userSwitchedTabRef.current;
+  const waitingForDefaultTab = explicitMain === null && !dueResolved && !userSwitchedTabRef.current;
 
   const activeRail = useMemo(() => {
     if (waitingForDefaultTab) return null;
@@ -357,9 +355,6 @@ export function FlashcardsPageClient({
               {flashcardLabels.stylePickerTitle}
             </button>
           </div>
-          {!waitingForDefaultTab && main === "library" && !createOpen ? (
-            <AdSlot labels={adLabels} locale={locale} placementCode="flashcard_library_inline" />
-          ) : null}
         </div>
         <div className="grid grid-cols-2 border-t border-ink/[0.08] bg-paper/55 sm:flex sm:justify-end">
           <div className="flex min-h-12 items-center justify-center px-4 text-xs font-semibold text-muted sm:justify-start">
@@ -487,31 +482,10 @@ export function FlashcardsPageClient({
         </aside>
 
         <div className="min-w-0 space-y-4">
-          {!waitingForDefaultTab ? (
+          {!waitingForDefaultTab && main === "review" ? (
             <SectionHeader
-              title={
-                main === "review"
-                  ? (flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab)
-                  : (flashcardLabels.libraryNavDecks ?? deckLabels.title)
-              }
-              description={
-                main === "review"
-                  ? flashcardLabels.libraryReviewDescription
-                  : flashcardLabels.libraryDecksDescription
-              }
-              actions={
-                main === "library" ? (
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    type="button"
-                    onClick={() => selectRail("review")}
-                  >
-                    <IconReview aria-hidden size={16} />
-                    {flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab}
-                  </Button>
-                ) : undefined
-              }
+              title={flashcardLabels.libraryNavReview ?? flashcardLabels.reviewTab}
+              description={flashcardLabels.libraryReviewDescription}
             />
           ) : null}
           <div
@@ -628,6 +602,7 @@ export function FlashcardsPageClient({
       {/* Immersive review session overlay */}
       {sessionActive ? (
         <ReviewSession
+          autoStart
           labels={reviewSessionLabels}
           locale={locale}
           scopeDeckId={scopeDeckId}
@@ -651,6 +626,10 @@ export function FlashcardsPageClient({
         onStyleApplied={(config) => setStyleConfig(config)}
         labels={flashcardLabels}
       />
+      {/* The ad sits below the library, away from the study tools (report #16, #146). */}
+      {!waitingForDefaultTab && main === "library" && !createOpen ? (
+        <AdSlot className="mt-10" labels={adLabels} locale={locale} placementCode="flashcard_library_inline" />
+      ) : null}
     </main>
   );
 }

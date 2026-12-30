@@ -1,0 +1,231 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "BJT-841",
+  "title": "Publish original J5 scene images for questions 2, 3 and 7",
+  "start_head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Three J5 free-practice scenes have no media and the reviewed originals now match their anchors.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Exact three current J5 source anchors, rights and old fields are verified before image-only upload; drift aborts atomically."
+      },
+      {
+        "id": "AC2",
+        "text": "Apply and scoped undo are idempotent and preserve question content, grades, audio and old markers."
+      },
+      {
+        "id": "AC3",
+        "text": "Oracle performs one attempt in the existing lock only when the validated release is exactly healthy and current."
+      }
+    ],
+    "expected_behavior": "Only J5 practice questions 2, 3 and 7 receive their reviewed original WebPs after exact anchor and old image checks.",
+    "observed_behavior": "The current one-shot operator only supports the initial still and document batches.",
+    "rollback_plan": "Run the exact reviewed scene-only undo under Oracle lock on the healthy release, restoring prior alt and clearing only its bound images with exact compare-and-swap; block its own registry records and retain all markers and learner history."
+  },
+  "classification": {
+    "classes": [
+      "DATABASE",
+      "DOMAIN_LOGIC",
+      "INFRASTRUCTURE"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./cmd/asset-ingest",
+      "test": "TestJ5SceneStillsOperator",
+      "expect": "exact three J5 original scene stills operator must return"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-21T08:07:10.293Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-21T08:07:11.889Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-21T08:07:13.323Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-21T08:07:24.271Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-21T08:07:37.780Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-21T08:31:25.736Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-21T08:32:05.884Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-21T08:32:06.667Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-21T08:07:24.116Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5SceneStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5SceneStillsOperator",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestJ5SceneStillsOperator bjt_stills_scenes_test.go:90: exact three J5 original scene stills operator must return check (0 changes): exit status 2 flag provided but not defined: -bjt-scene-stills Usage of /tmp/TestJ5SceneStillsOperator4269755838/001/asset-ingest: -apply write validated files…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./cmd/asset-ingest:TestJ5SceneStillsOperator": "exact three J5 original scene stills operator must return"
+      },
+      "fingerprint": "1175df044cf8c10ec14ce0c29d7de30d7902006c5bb5ef8ef30b6c6757dbc4b2"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-21T08:07:37.110Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestJ5SceneStillsOperator)$ ./cmd/asset-ingest"
+      ],
+      "targets": [
+        {
+          "id": "go:./cmd/asset-ingest:TestJ5SceneStillsOperator",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-21T08:08:03.458Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "command",
+      "gate": "infra_validation",
+      "command": "bash -c bash -n deploy/oci/deploy-release.sh && python3 deploy/oci/deploy-release.test.py",
+      "exit_code": 0,
+      "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-21T08:15:07.524Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2819,
+        "executed": 2819,
+        "passed": 2818,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-21T08:31:25.114Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2819,
+        "executed": 2819,
+        "passed": 2819,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2819 passed, 0 allowed skip(s)",
+      "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-21T08:32:05.489Z",
+      "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "Independent BJT transport reviewer",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "Reviewed all 9 scoped bytes against exact v2 patch 0358035de926 and green fingerprint 0af9b7161364.",
+      "output_sha256": "b5aeb81cb6f8d8728cecf2ae7f03ee11cb1d32ac355c9e535ff051219d58dbf7",
+      "attested": true,
+      "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-21T08:32:06.661Z",
+    "head": "f6e553d8734d20f3c45c0938b70022edf55f9933",
+    "fingerprint": "0af9b71613640b5eaa3bbaef511cff21e9db91b7512dba1f6ea74434eb8fbb8a",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "infra_validation": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/cmd/asset-ingest/bjt_stills_scenes.go": "e2a745b2df82c27307c623496e538907cf9e80a9",
+      "apps/api-go/cmd/asset-ingest/bjt_stills_scenes_test.go": "553358cd4d6691653f12eb00ce222318cf81317a",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q02-restaurant-v2.webp": "e17396cc74d19a343a1dbc713d0149a8479a9225",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q03-reception-v2.webp": "1de8efffcecf4da680f547550fcff5a710b26b9e",
+      "apps/api-go/cmd/asset-ingest/j5_stills/j5-q07-parcel.webp": "9f856b8fdb34a622baee9d658bb5de184c258ddd",
+      "apps/api-go/cmd/asset-ingest/main.go": "cd557154d417f99ee0a0be6f5c8482293f0ba272",
+      "deploy/oci/deploy-release.sh": "c25f70856f306ac7f0b2761dc8c1564442d6545f",
+      "deploy/oci/deploy-release.test.py": "80162e356f7e37e979cf88a02ae4c9545b52131d",
+      "docs/plans/BJT-J5-MEDIA-PREFLIGHT.md": "f91e3c773fdcb4ed5ec9c268507a24c75ea5ca8c"
+    }
+  }
+}

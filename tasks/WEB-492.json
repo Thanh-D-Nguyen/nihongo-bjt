@@ -1,0 +1,176 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-492",
+  "title": "Levels page assessment buttons render as buttons and overline fits the roadmap (report #24)",
+  "start_head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Report #24: on /vi/levels the two calls to action ('Làm bài đánh giá', 'Thi thử') use btn/btn-primary/btn-sm classes that no stylesheet defines, so they render as plain text; the page overline says 'ĐIỂM' (score), which does not describe a roadmap page.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Both quiz links on the levels page use the shared UI button styles (buttonClassName) and no undefined btn classes."
+      },
+      {
+        "id": "AC2",
+        "text": "The levels page overline names the BJT roadmap in vi, en and ja instead of 'Điểm/score/スコア'."
+      }
+    ],
+    "expected_behavior": "Assessment and mock-exam links look like primary buttons; overline reads 'Lộ trình BJT' / 'BJT roadmap' / 'BJTロードマップ'.",
+    "observed_behavior": "Links render as unstyled text; overline reads 'ĐIỂM'.",
+    "rollback_plan": "Revert the commit; only one component and three message strings change."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/levels/_components/levels-client.test.tsx",
+      "test": "LevelsClient report #24 > styles quiz links as real buttons and labels the page as the BJT roadmap",
+      "expect": "overline must describe the roadmap"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T13:39:16.380Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T13:39:27.603Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T13:40:01.918Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T13:40:13.394Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd"
+    },
+    {
+      "state": "CLASSIFIED",
+      "at": "2026-12-18T13:41:19.351Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T13:41:22.964Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T13:44:02.400Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T13:44:09.778Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T13:40:01.727Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient report #24 > styles quiz links as real buttons and labels the page as the BJT roadmap",
+          "outcome": "FAIL",
+          "excerpt": "vi overline must describe the roadmap, not a score: expected 'Điểm' to be 'Lộ trình BJT' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient report #24 > styles quiz links as real buttons and labels the page as the BJT roadmap": "overline must describe the roadmap"
+      },
+      "fingerprint": "9512550c81b4eae086342c5c296de6bb5135dea25bc706f2688f8aa95308ef4d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T13:40:12.758Z",
+      "head": "4132fe2cdbcc4705134df2fdb161b0dc3de6b6bd",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/levels/_components/levels-client.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/levels/_components/levels-client.test.tsx::LevelsClient report #24 > styles quiz links as real buttons and labels the page as the BJT roadmap",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T13:44:01.819Z",
+      "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 967,
+        "executed": 967,
+        "passed": 967,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 989,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T13:44:09.771Z",
+    "head": "e4ddf7c2672dc490e3706a098a1c57cff55031de",
+    "fingerprint": "980b487c0094214df8e518c9d7bf5a27db6e1215964f83ba922b9d54695e3d94",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/levels/_components/levels-client.test.tsx": "275ca96d1e6a932581465987703eb8d1f81c2894",
+      "apps/web/app/[locale]/levels/_components/levels-client.tsx": "712012f3ff67d3400e048c4d1dfe33cde55f815a",
+      "apps/web/messages/en.json": "4fdef0c0d8c5d2876b2db088a4507faaf399e84c",
+      "apps/web/messages/ja.json": "3a8c1a049e5ccf14735af931bf9ccb7340246180",
+      "apps/web/messages/vi.json": "40e98bf2ca5b1d2a53adc8fafa85cc6c76ac4f5c"
+    }
+  }
+}

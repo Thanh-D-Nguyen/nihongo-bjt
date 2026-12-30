@@ -1,0 +1,167 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-643",
+  "title": "Show honest, localized BJT practice results",
+  "start_head": "c0217f86880408da9bbabb96d560f034e32a4977",
+  "preexisting_changes": {
+    "apps/web/tsconfig.tsbuildinfo": "189d20d0349b72287db54a42d0125d6cfc16520e"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Unscored practice results display accuracy and review without blank score or rank; scored results keep score, rank and caveat."
+      }
+    ],
+    "expected_behavior": "Show localized results and only display score or rank when supplied; keep counts and review.",
+    "observed_behavior": "Production practice results show Kết quả practice and empty score and rank cards",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx",
+      "test": "BJT score presentation (WEB-643) > does not advertise an estimated score or band on an unscored result",
+      "expect": "unscored practice must not show empty BJT metrics"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-18T02:59:55.159Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-18T02:59:56.245Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-18T02:59:57.292Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-18T03:00:01.895Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-18T03:00:19.768Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-18T03:01:59.276Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-18T03:02:04.442Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-18T03:00:01.844Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::BJT score presentation (WEB-643) > does not advertise an estimated score or band on an unscored result",
+          "outcome": "FAIL",
+          "excerpt": "unscored practice must not show empty BJT metrics: expected 'Kết quả practice0%Đúng 6 / 21 câuĐiểm…' not to contain '/ 800'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::BJT score presentation (WEB-643) > does not advertise an estimated score or band on an unscored result": "unscored practice must not show empty BJT metrics"
+      },
+      "fingerprint": "bca6e2f94891587fcbd9bd1c432b29051f538c4d452a03299570ed910532a3e6"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-18T03:00:19.656Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx::BJT score presentation (WEB-643) > does not advertise an estimated score or band on an unscored result",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "61ee8119d1a284d265a61407b5ead0602cdb1bffda16751620953c5114144d6d"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-18T03:01:59.192Z",
+      "head": "c0217f86880408da9bbabb96d560f034e32a4977",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 958,
+        "executed": 958,
+        "passed": 958,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 988,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "61ee8119d1a284d265a61407b5ead0602cdb1bffda16751620953c5114144d6d"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-18T03:02:04.438Z",
+    "head": "c0217f86880408da9bbabb96d560f034e32a4977",
+    "fingerprint": "61ee8119d1a284d265a61407b5ead0602cdb1bffda16751620953c5114144d6d",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/quiz/_components/quiz-client.report-fixes.test.tsx": "6122cdfd5351a033f83ef87c7172e542874a4835",
+      "apps/web/app/[locale]/quiz/_components/quiz-client.tsx": "8cf90a17def530a9021fcc61374765a7e6ced066",
+      "apps/web/messages/vi.json": "77d8473265f384ed2d020889cc499e1e5c2fffa0"
+    }
+  }
+}

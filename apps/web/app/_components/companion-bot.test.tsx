@@ -147,7 +147,8 @@ describe("CompanionBot mascot-only contract", () => {
     expect(aside!.className, "companion root must not be hidden below the lg breakpoint").not.toContain("hidden");
     const mascot = aside!.querySelector<HTMLElement>('[style*="width"]');
     expect(mascot, "mascot container must be rendered").not.toBeNull();
-    expect(mascot!.className, "mascot must clear the mobile bottom navigation bar").toContain("bottom-[calc(69px_+_env(safe-area-inset-bottom))]");
+    // Report #147: raised well above the bottom navigation so it stops covering content.
+    expect(mascot!.className, "mascot must clear the mobile bottom navigation bar").toContain("bottom-[calc(96px_+_env(safe-area-inset-bottom))]");
     expect(mascot!.className, "mascot must keep its desktop offset on lg screens").toContain("lg:bottom-[max(24px,calc(24px_+_env(safe-area-inset-bottom)))]");
     expect(mascot!.style.bottom, "mascot bottom must come from the responsive classes, not an inline style").toBe("");
   });
@@ -176,5 +177,33 @@ describe("CompanionBot mascot-only contract", () => {
     expect(html.match(/Hello learner/g) ?? []).toHaveLength(2);
     expect(html).not.toContain("Xin chào");
     expect(html).not.toContain("vừa xong");
+  });
+
+  it("#147 lets the learner tuck the mascot away and brings it back", async () => {
+    window.localStorage.removeItem("kiokoto.companion.collapsed");
+    root = createRoot(container);
+    await act(() => root.render(<PageBoundary><CompanionBot base="/vi" locale="vi" labels={viMessages.nav.companion} /></PageBoundary>));
+    const hide = container.querySelector<HTMLButtonElement>(`button[aria-label="${viMessages.nav.companion.hide}"]`);
+    expect(hide, "mascot must offer a button that tucks it away").not.toBeNull();
+    await act(async () => {
+      hide!.click();
+    });
+    expect(container.querySelector('[style*="width"]'), "tucked-away mascot must not cover the page").toBeNull();
+    expect(window.localStorage.getItem("kiokoto.companion.collapsed"), "the choice must last across pages").toBe("1");
+    const show = container.querySelector<HTMLButtonElement>(`button[aria-label="${viMessages.nav.companion.show}"]`);
+    expect(show, "a small tab must bring the mascot back").not.toBeNull();
+    await act(async () => {
+      show!.click();
+    });
+    expect(container.querySelector('[style*="width"]'), "mascot must come back").not.toBeNull();
+    expect(window.localStorage.getItem("kiokoto.companion.collapsed")).toBeNull();
+  });
+
+  it("#147 starts tucked away when the learner hid it before", async () => {
+    window.localStorage.setItem("kiokoto.companion.collapsed", "1");
+    root = createRoot(container);
+    await act(() => root.render(<PageBoundary><CompanionBot base="/vi" locale="vi" labels={viMessages.nav.companion} /></PageBoundary>));
+    expect(container.querySelector('[style*="width"]'), "mascot must stay tucked away").toBeNull();
+    window.localStorage.removeItem("kiokoto.companion.collapsed");
   });
 });

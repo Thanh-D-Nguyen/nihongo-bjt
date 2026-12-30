@@ -17,12 +17,15 @@ import {
 
 import { useGoAuth } from "../../lib/go-auth-provider";
 import { learnerApiFetchOptional } from "../../lib/learner-api";
+import { useLessonFocus } from "../[locale]/levels/[level]/lessons/[slug]/_components/lesson-focus";
 import { AnnouncementStrip } from "./announcement-strip";
 import { BrandFull } from "./brand-logo";
 import { CompanionBot, type CompanionBotLabels } from "./companion-bot";
 import { LocaleSwitcher, type LocaleSwitcherLabels } from "./locale-switcher";
+import { NavigationProgress } from "./navigation-progress";
 import { ThemeToggle } from "./theme-toggle";
 import {
+  IconAnalytics,
   IconDocument,
   IconHelp,
   IconHome,
@@ -84,6 +87,8 @@ export type LearnerNavLabels = {
   learn: string;
   levelsNav: string;
   magazine: string;
+  myPlan: string;
+  myProgress: string;
   quiz: string;
   review: string;
   saved: string;
@@ -91,6 +96,7 @@ export type LearnerNavLabels = {
   searchClose: string;
   searchPlaceholder: string;
   sessionChecking: string;
+  pageLoading?: string;
   settings: string;
   signOut: string;
   signIn: string;
@@ -137,6 +143,8 @@ export function LearnerAppFrame({
   const pathname = normalizePath(usePathname() ?? "");
   const base = `/${locale}`;
   const scrolled = useScrolled();
+  /* A pilot lesson brings its own bottom bar (WEB-651). */
+  const lessonFocus = useLessonFocus();
   const {
     isAuthenticated,
     displayName,
@@ -153,9 +161,22 @@ export function LearnerAppFrame({
   const searchInputRef = useRef<HTMLInputElement | null>(null);
   const mobileSearchInputRef = useRef<HTMLInputElement | null>(null);
   const userMenuRef = useRef<HTMLDivElement | null>(null);
+  const [isMac, setIsMac] = useState(true);
+  const [showSessionBadge, setShowSessionBadge] = useState(false);
   useEffect(() => {
     setMounted(true);
+    setIsMac(/Mac|iPhone|iPad/u.test(window.navigator.platform || window.navigator.userAgent));
   }, []);
+
+  /* Only mention the session check when it is slow, not on every page (report #9). */
+  useEffect(() => {
+    if (!authLoading) {
+      setShowSessionBadge(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setShowSessionBadge(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [authLoading]);
 
   /* ── Global keyboard shortcut: Cmd/Ctrl+K focuses search ── */
   useEffect(() => {
@@ -165,7 +186,12 @@ export function LearnerAppFrame({
         const input = window.matchMedia("(max-width: 767px)").matches
           ? mobileSearchInputRef.current
           : searchInputRef.current;
-        input?.focus();
+        if (!input) {
+          // On the search page the page's own box is the only search box (report #22).
+          document.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+          return;
+        }
+        input.focus();
         setGlobalSearchOpen(true);
       }
     };
@@ -210,6 +236,8 @@ export function LearnerAppFrame({
 
   const hideChrome = pathname === `${base}/register` || pathname === `${base}/quiz/session`;
   const showCompanionMascot = pathname === base || pathname === `${base}/me`;
+  /* Report #22: the search page has its own search box, so the header box is left out there. */
+  const onSearchPage = pathname === `${base}/search` || pathname.startsWith(`${base}/search/`);
 
   const reviewHref = dueCount > 0 ? `${base}/flashcards?tab=review` : `${base}/flashcards`;
 
@@ -326,7 +354,10 @@ export function LearnerAppFrame({
   }
 
   return (
-    <AppShell>
+    // A pilot lesson has its own header and bottom bar; the shell padding is for the tab bar.
+    <AppShell className={lessonFocus ? "[&>div]:pb-0" : undefined}>
+      <NavigationProgress label={nav.pageLoading ?? nav.sessionChecking} />
+      {lessonFocus ? null : (
       <header
         className={cn(
           "sticky top-0 z-40 -mx-4 mb-5 bg-paper/95 px-4 backdrop-blur-2xl transition-[box-shadow,border-color,min-height] duration-200 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 relative",
@@ -387,6 +418,8 @@ export function LearnerAppFrame({
           </nav>
 
           {/* Search — fills remaining space */}
+          {onSearchPage ? <div aria-hidden className="min-w-0 flex-1" /> : null}
+          {onSearchPage ? null : (
           <form
             className="relative hidden min-w-48 flex-1 md:block"
             role="search"
@@ -425,7 +458,7 @@ export function LearnerAppFrame({
               />
               {/* Keyboard shortcut hint */}
               <kbd className="mr-2.5 hidden select-none items-center gap-0.5 rounded-md border border-ink/10 bg-paper px-1.5 py-0.5 text-[10px] font-medium text-muted/60 lg:inline-flex">
-                <span className="text-xs">⌘</span>K
+                {isMac ? <span className="text-xs">⌘</span> : <span>Ctrl</span>}K
               </kbd>
             </div>
             <SearchDropdown
@@ -440,8 +473,10 @@ export function LearnerAppFrame({
               onSelect={setGlobalSearchQuery}
             />
           </form>
+          )}
 
           {/* Mobile search — remains visible so search is a first-class action on small screens */}
+          {onSearchPage ? null : (
           <form
             className="relative min-w-0 flex-1 md:hidden"
             role="search"
@@ -491,10 +526,11 @@ export function LearnerAppFrame({
               onSelect={setGlobalSearchQuery}
             />
           </form>
+          )}
 
           {/* Right actions */}
           <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-            {mounted && authLoading ? (
+            {mounted && authLoading && showSessionBadge ? (
               <Badge className="hidden sm:inline-flex" role="status">
                 {nav.sessionChecking}
               </Badge>
@@ -552,6 +588,24 @@ export function LearnerAppFrame({
                       {/* Quick links */}
                       <Link
                         className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                        href={`${base}/me?tab=progress`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <IconAnalytics aria-hidden size={16} />
+                        {nav.myProgress}
+                      </Link>
+                      <Link
+                        className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
+                        href={`${base}/settings/subscription`}
+                        role="menuitem"
+                        onClick={() => setUserMenuOpen(false)}
+                      >
+                        <IconSpark aria-hidden size={16} />
+                        {nav.myPlan}
+                      </Link>
+                      <Link
+                        className="flex min-h-10 items-center gap-2.5 rounded-xl px-3 text-sm font-semibold text-muted hover:bg-paper hover:text-ink dark:text-slate-300 dark:hover:bg-white/5 dark:hover:text-white"
                         href={`${base}/me?tab=settings`}
                         role="menuitem"
                         onClick={() => setUserMenuOpen(false)}
@@ -606,7 +660,9 @@ export function LearnerAppFrame({
 
         <AnnouncementStrip />
       </header>
+      )}
       <div className="flex-1">{children}</div>
+      {lessonFocus ? null : (
       <footer className="mt-14 border-t border-ink/10 py-8 pb-24 sm:py-10 lg:pb-10">
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,2fr)]">
           <div className="max-w-sm space-y-3">
@@ -642,10 +698,11 @@ export function LearnerAppFrame({
         </div>
         <div className="mt-8 flex flex-col gap-2 border-t border-ink/8 pt-4 text-xs text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>{nav.footerCopyright}</p>
-          <p>{nav.brand}</p>
         </div>
       </footer>
+      )}
       {/* Mobile / Tablet Bottom Navigation Bar */}
+      {lessonFocus ? null : (
       <nav
         aria-label={nav.ariaMain}
         className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 px-2 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
@@ -674,6 +731,7 @@ export function LearnerAppFrame({
           ))}
         </div>
       </nav>
+      )}
       {showCompanionMascot ? (
         <CompanionBot base={base} labels={companionLabels} locale={locale} />
       ) : null}

@@ -6,10 +6,21 @@ import { LevelDetailClient } from "./_components/level-detail-client";
 
 const messages: Record<string, typeof vi> = { ja, vi, en };
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ locale: string; level: string }>;
+}): Promise<Metadata> {
+  const { locale, level } = await params;
   const t = messages[locale] ?? messages.vi;
-  return { title: `${t.levels.title} — Kiokoto` };
+  let code = level;
+  try {
+    code = decodeURIComponent(level);
+  } catch {
+    // keep the raw segment
+  }
+  // Each level gets its own tab name instead of the levels list's (report #8).
+  return { title: `${code.toUpperCase()} — ${t.levels.title} — Kiokoto` };
 }
 
 export default async function LevelDetailPage({

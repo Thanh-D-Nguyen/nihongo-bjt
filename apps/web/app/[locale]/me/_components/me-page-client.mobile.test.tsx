@@ -78,6 +78,14 @@ describe("MePageClient mobile tabs", () => {
     const dueCardsLabel = [...container.querySelectorAll("p")].find((element) => element.textContent === messages.mePage.stats.dueCards);
     expect(dueCardsLabel?.parentElement?.textContent).toContain("2");
 
+    // Report #148: the quick stats fill the phone width instead of sitting in a padded column.
+    const statPill = dueCardsLabel!.parentElement as HTMLElement;
+    const statGrid = statPill.parentElement as HTMLElement;
+    expect(statGrid.className, "stats grid must span the full width").toContain("w-full");
+    expect(statPill.className, "each stat must be allowed to shrink and fill its cell").toContain("min-w-0");
+    const main = container.querySelector("main") as HTMLElement;
+    expect(main.className, "the page frame already pads the sides, so /me must not pad them again").not.toMatch(/(^|\s)px-4(\s|$)/);
+
     await act(async () => root.unmount());
     container.remove();
   });

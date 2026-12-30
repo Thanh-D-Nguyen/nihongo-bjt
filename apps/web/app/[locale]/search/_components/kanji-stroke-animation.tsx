@@ -447,6 +447,7 @@ export function KanjiStrokeAnimation({
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const fetchedSvgMarkupRef = useRef<string | null>(null);
+  const canAdvance = typeof onChainAdvance === "function";
   const onChainAdvanceRef = useRef(onChainAdvance);
   onChainAdvanceRef.current = onChainAdvance;
 
@@ -508,7 +509,7 @@ export function KanjiStrokeAnimation({
       const slot = chainSlot;
       const staticPlayback = reducedMotion || slot === "complete" || slot === "pending";
       const onSeq =
-        !staticPlayback && typeof onChainAdvance === "function"
+        !staticPlayback && canAdvance
           ? () => {
               onChainAdvanceRef.current?.();
             }
@@ -580,6 +581,7 @@ export function KanjiStrokeAnimation({
       clearHost();
     };
   }, [
+    canAdvance,
     chainSlot,
     inlineSvg,
     orchestratorReplay,

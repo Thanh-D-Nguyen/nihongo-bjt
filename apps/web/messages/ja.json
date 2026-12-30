@@ -131,6 +131,10 @@
     "levelsNav": "BJTロードマップ",
     "magazine": "マガジン",
     "sessionChecking": "セッション確認中…",
+    "authGateTitle": "無料アカウントが必要です",
+    "authGateBody": "このページを使い、学習の進み具合を保存するには、無料アカウントを作成してください。",
+    "authGateRegister": "無料アカウントを作成",
+    "authGateLogin": "ログイン",
     "settings": "設定",
     "profile": "プロフィール",
     "signOut": "ログアウト",
@@ -198,7 +202,9 @@
       "onboardingStep3Body": "いつでもクリックして話しかけてね。ドラッグで移動もできるよ！",
       "onboardingNext": "次へ",
       "onboardingSkip": "スキップ",
-      "onboardingFinish": "始める！"
+      "onboardingFinish": "始める！",
+      "hide": "コンパニオン Bot をしまう",
+      "show": "コンパニオン Bot を表示"
     },
     "localeSwitcher": "言語",
     "localeSwitcherAria": "表示言語を切り替える",
@@ -206,18 +212,21 @@
     "localeJa": "日本語",
     "localeEn": "English",
     "themeToggleToDark": "ダークテーマに切り替える",
-    "themeToggleToLight": "ライトテーマに切り替える"
+    "themeToggleToLight": "ライトテーマに切り替える",
+    "myProgress": "学習の進捗",
+    "myPlan": "マイプラン",
+    "pageLoading": "ページを開いています…"
   },
   "practiceModes": {
     "ariaLabel": "試験対策モード",
     "quizTab": "BJT模試・演習",
     "exercisesTab": "スキル別クイック練習",
-    "battleLink": "Botスピード対戦 →"
+    "battleLink": "BJT バトル →"
   },
   "studyTracks": {
     "ariaLabel": "学習トラック",
     "levelsTab": "BJT学習パス",
-    "scenariosTab": "職場シナリオ",
+    "scenariosTab": "会話シナリオ",
     "readingTab": "NHKニュース読解"
   },
   "home": {
@@ -274,12 +283,12 @@
       "reviewTitle": "{count}枚のカードを復習",
       "reviewEmptyTitle": "復習待ちはありません",
       "reviewSub": "現在、復習期限のカードはありません",
-      "reviewSubWithCount": "約8分・長期記憶を保つ",
+      "reviewSubWithCount": "今回 {session} 枚・約 {minutes} 分",
       "remediationTitle": "最近のミスを直す",
       "remediationSub": "間違いを練習問題に変える",
       "mistakeReviewTitle": "BJTのミス復習",
       "mistakeReviewSub": "間違えやすい問題形式を解き直して正答率を高める",
-      "scenariosTitle": "実践ビジネス場面",
+      "scenariosTitle": "実践会話シナリオ",
       "scenariosSub": "報連相・会議・社内外のやり取りを場面別に練習",
       "dailyPhraseLabel": "時間帯に合ったあいさつ",
       "dailyPhraseMeaning": "現在の時間帯に合った、職場で使える丁寧なあいさつです。",
@@ -302,7 +311,14 @@
       "weakAreasSubtitle": "改善が必要なスキル",
       "readinessTitle": "模擬試験準備",
       "readinessSubtitle": "最近の成績に基づく",
-      "readinessCta": "模擬試験を受ける"
+      "readinessCta": "模擬試験を受ける",
+      "readinessNoRecent": "直近7日間の解答はありません",
+      "dailyPhraseMeanings": {
+        "おはようございます": "朝のあいさつ。10〜11時ごろまで、社内でも社外でも使います。",
+        "こんにちは": "日中のあいさつ。社外の人に使い、社内では「お疲れさまです」が一般的です。",
+        "お疲れさまです": "終業時や社内で顔を合わせたときの同僚へのあいさつ。",
+        "こんばんは": "夜のあいさつ。勤務時間後に社外の人に使います。"
+      }
     },
     "readingStripTitle": "NHK Easy やさしい読解",
     "readingStripSub": "毎日最大3本の短いニュースで読解リズムを保ちましょう。",
@@ -443,6 +459,7 @@
       "vocab": "語彙",
       "kanji": "漢字",
       "grammar": "文法",
+      "lessonCount": "{count}レッスン",
       "error": "BJTロードマップを読み込めません。"
     },
     "tabs": {
@@ -567,7 +584,8 @@
           "desc": "BJT目標に向けて短期集中"
         }
       }
-    }
+    },
+    "pageHeading": "Kiokoto：ビジネス日本語とBJT対策"
   },
   "nhkDetail": {
     "backToHome": "← ホーム",
@@ -595,7 +613,7 @@
     "deckNameLabel": "デッキ名",
     "deckNamePlaceholder": "例: NHK - 記事の語彙",
     "deckCreated": "記事からデッキを作成しました",
-    "signInToAdd": "ログインしてカード作成",
+    "signInToAdd": "ログインしてカードを作成 →",
     "publishedAt": "{time}に公開",
     "addWordFlashcard": "この単語をカードに追加",
     "wordAdded": "追加済み",
@@ -608,7 +626,31 @@
     "furiganaOn": "ふりがな",
     "furiganaOff": "非表示",
     "cardsUnavailable": "この記事にはカードにできる抽出語彙がまだありません。",
-    "titleNormal": "NHKニュース"
+    "titleNormal": "NHKニュース",
+    "sourceArticle": "出典を見る →",
+    "levelTemplate": "JLPT {jlpt}（{bjt}相当）",
+    "posLabels": {
+      "n": "名詞",
+      "noun": "名詞",
+      "n-adv": "副詞的名詞",
+      "adv": "副詞",
+      "adj-no": "の形容詞",
+      "adj-na": "な形容詞",
+      "adj-i": "い形容詞",
+      "vs": "サ変名詞",
+      "exp": "表現",
+      "prt": "助詞",
+      "pn": "代名詞",
+      "ctr": "助数詞",
+      "conj": "接続詞",
+      "int": "感動詞",
+      "suf": "接尾辞",
+      "pref": "接頭辞",
+      "verb": "動詞",
+      "adjective": "形容詞",
+      "adverb": "副詞",
+      "other": "その他"
+    }
   },
   "dashboard": {
     "commandCenterDescription": "次の一歩がはっきりし、進捗が見えて、圧迫感のない画面にします。",
@@ -824,7 +866,8 @@
     "detailPitchVariantLabel": "型 {n}",
     "detailPitchLabel": "アクセント / 発音情報",
     "detailAudioUnavailable": "音声",
-    "detailRomajiSoon": "ライセンスと配信基盤が整い次第、音声を収録します。",
+    "detailAudioRecorded": "上のスピーカーを押すと、収録済みの音声を再生します。",
+    "detailAudioBrowserVoice": "この語には収録音声がまだないため、スピーカーはブラウザの音声で読み上げます。",
     "detailPreviewHint": "例文の検索結果です。意味と文脈は一覧をご確認ください。",
     "detailProductBadge": "学習者向け辞書",
     "detailMobileHint": "行をタップして選ぶか、行にフォーカスがあるときは矢印キーで移動し、下のバーから詳細を開けます。",
@@ -942,31 +985,31 @@
     "imageUploadLabel": "端末から画像を選ぶ",
     "imageUploading": "画像をアップロード中...",
     "inputLabel": "学習者コード",
-    "libraryCreateSet": "セットを作成",
-    "libraryDecksDescription": "自分のセットと公開セットを管理します。",
+    "libraryCreateSet": "デッキを作成",
+    "libraryDecksDescription": "自分のデッキと公開デッキを管理します。",
     "libraryDueMetric": "期限カード",
     "compactReviewEyebrow": "復習セッションの状態",
     "libraryHeroKicker": "マイ学習ハブ",
     "libraryHeroTitle": "学習ライブラリ",
     "libraryImportCta": "インポート",
     "libraryMobileNavAria": "学習ライブラリのナビゲーション",
-    "libraryNavCreate": "セット作成",
-    "libraryNavCreateDescription": "新しいセット作成フォームを開きます。",
-    "libraryNavDecks": "セット",
-    "libraryNavMySets": "マイセット",
-    "libraryNavMySetsDescription": "非公開の自分のセットと学習状況。",
-    "libraryNavPublicDescription": "公開されている他の学習者のセット。",
-    "libraryNavPublicSets": "公開セット",
+    "libraryNavCreate": "デッキ作成",
+    "libraryNavCreateDescription": "新しいデッキ作成フォームを開きます。",
+    "libraryNavDecks": "デッキ",
+    "libraryNavMySets": "マイデッキ",
+    "libraryNavMySetsDescription": "非公開の自分のデッキと学習状況。",
+    "libraryNavPublicDescription": "公開されている他の学習者のデッキ。",
+    "libraryNavPublicSets": "公開デッキ",
     "libraryNavRecent": "最近",
-    "libraryNavRecentDescription": "直近で更新・編集したセット。",
+    "libraryNavRecentDescription": "直近で更新・編集したデッキ。",
     "libraryNavReview": "復習",
     "libraryOfflineMetric": "同期",
     "libraryRecentTitle": "ライブラリ",
     "libraryReviewDescription": "SRS復習に入り、期限カードを処理します。",
-    "librarySearchPlaceholder": "セットやキーワードを検索...",
+    "librarySearchPlaceholder": "デッキやキーワードを検索...",
     "librarySidebarAria": "ライブラリのサイドナビゲーション",
     "libraryStudyGoal": "今日の目標",
-    "librarySubtitle": "セット、期限カード、復習進捗をひとつのライブラリで管理し、毎日すばやく学べます。",
+    "librarySubtitle": "デッキ、期限カード、復習進捗をひとつのライブラリで管理し、毎日すばやく学べます。",
     "load": "期限到来カードを読み込む",
     "loading": "読み込み中...",
     "offlineFlushFail": "同期が完了しませんでした。オンラインで再試行してください。",
@@ -1089,9 +1132,9 @@
     "deckDetailKicker": "デッキ詳細",
     "deckDetailSectionCards": "収録カード",
     "deckDetailStudyHint": "期限到来分の復習は「復習」タブから行います。このページでは全カードの表と裏を素早く確認できます。",
-    "deckStudyEyebrow": "セット内で学習",
+    "deckStudyEyebrow": "デッキ内で学習",
     "deckStudyProgressTpl": "カード {current} / {total}",
-    "deckStudyModeNote": "セット内の順番でプレビューします（SRSの記録はありません）。期限付きの復習は「復習」タブを使ってください。",
+    "deckStudyModeNote": "デッキ内の順番でプレビューします（SRSの記録はありません）。期限付きの復習は「復習」タブを使ってください。",
     "deckStudyFaceFront": "表面",
     "deckStudyFaceBack": "裏面",
     "deckStudyFlipPrompt": "問題・見出し",
@@ -1158,17 +1201,17 @@
     "statusActive": "利用中",
     "statusArchived": "アーカイブ",
     "recentSectionTitle": "最近更新",
-    "emptyMy": "まだマイセットがありません",
+    "emptyMy": "まだマイデッキがありません",
     "emptyMyHint": "新規作成するか、検索から語を保存して始めましょう。",
     "emptyPublic": "他の公開デッキはまだありません",
     "emptyRecent": "最近の更新はありません",
-    "emptySearch": "該当するセットがありません",
+    "emptySearch": "該当するデッキがありません",
     "emptySearchHint": "別のキーワードを試すか、検索をクリアしてください。",
     "gridAriaLabel": "デッキのグリッド表示",
     "listAriaLabel": "デッキのリスト表示",
     "viewGrid": "グリッド",
     "viewList": "リスト",
-    "composerHeadline": "セットを作成",
+    "composerHeadline": "デッキを作成",
     "composerCreate": "作成",
     "composerCreateAndPractice": "作成して復習へ",
     "composerCreating": "保存中…",
@@ -1211,9 +1254,9 @@
     "composerDeleteRowAria": "カードを削除",
     "composerShortcuts": "ショートカット",
     "composerShortcutsTitle": "ショートカット",
-    "composerShortcutsBody": "⌘ または Ctrl + Enter：セットを作成（保存）。\n\n左の「…」をドラッグして別のカードへドロップすると順序を変更。横の矢印でも上下に移動できます。",
+    "composerShortcutsBody": "⌘ または Ctrl + Enter：デッキを作成（保存）。\n\n左の「…」をドラッグして別のカードへドロップすると順序を変更。横の矢印でも上下に移動できます。",
     "composerCloseShortcuts": "閉じる",
-    "composerNeedTitle": "セット名を入力してください。",
+    "composerNeedTitle": "デッキ名を入力してください。",
     "composerNeedOneCard": "表と裏が揃ったカードを少なくとも1枚追加してください。",
     "composerCardLimit": "1回の作成は最大200枚までです。",
     "composerImageAttached": "画像を紐づけ済み",
@@ -1256,7 +1299,30 @@
     "deleteOwnedDeckCancel": "キャンセル",
     "deleteOwnedDeckDeleting": "処理中…",
     "deleteOwnedDeckError": "デッキを外せませんでした。時間をおいて再試行してください。",
-    "deckStudyRateEasy": "簡単"
+    "deckStudyRateEasy": "簡単",
+    "moreActions": "その他の操作",
+    "shareDeck": "共有",
+    "shareCreating": "リンクを作成中…",
+    "shareCopyLink": "リンクをコピー",
+    "shareCopied": "コピーしました",
+    "shareDisable": "共有を停止",
+    "libraryPageTitle": "デッキライブラリ",
+    "progressDue": "期限 {n} 枚",
+    "progressMastered": "習得 {pct}%",
+    "sharedBadge": "共有デッキ",
+    "sharedCardCount": "{count}枚",
+    "sharedCloneCount": "{count}人がライブラリに追加",
+    "sharedPreview": "プレビュー",
+    "sharedMoreCards": "…ほか{count}枚",
+    "sharedAddHint": "このデッキをライブラリに追加できます",
+    "sharedAddCta": "ライブラリに追加",
+    "sharedSignInHint": "追加するにはログインが必要です",
+    "sharedNotFoundTitle": "デッキが見つかりません",
+    "sharedNotFoundBody": "リンクの有効期限が切れたか、デッキが非公開になった可能性があります。",
+    "sharedBackToLibrary": "デッキ一覧へ戻る",
+    "sharedExplore": "Kiokotoを見てみる →",
+    "sharedMetaTitle": "共有デッキ",
+    "sharedMetaDescription": "Kiokotoの{count}枚のデッキ"
   },
   "battle": {
     "eyebrow": "BJT",
@@ -1315,7 +1381,7 @@
     "statsLoadError": "実績を読み込めませんでした。ページを更新してください。",
     "statsRefreshHint": "試合完了のたびに更新されます。",
     "leaderboardHeading": "バトルランキング",
-    "leaderboardSubtitle": "勝利数が多い順。同数なら平均スコアが高い順です。",
+    "leaderboardSubtitle": "勝利数が多い順。勝利数が同じ場合は1試合あたりの平均スコアが高い順です。",
     "leaderboardWindow30d": "30日",
     "leaderboardWindow90d": "90日",
     "leaderboardWindowAll": "全期間",
@@ -1429,7 +1495,13 @@
     "pvpSessionBadge": "学習者同士",
     "progressBarLabel": "ラウンドの進み",
     "timeBarLabel": "時間",
-    "shareResult": "結果を共有"
+    "shareResult": "結果を共有",
+    "difficultyExpert": "エキスパート",
+    "botCount": "ボット {count} 体",
+    "botAccuracyShort": "正答率 {pct}%",
+    "botAccuracyHint": "このボットが正解する割合",
+    "realtimeUnavailable": "対戦サーバーに接続できません。ネットワークを確認するか広告ブロッカーをオフにして、もう一度お試しください。",
+    "realtimeRetry": "再試行"
   },
   "quiz": {
     "eyebrow": "BJT",
@@ -1462,6 +1534,9 @@
     "officialTemplatesHeading": "模擬試験を選ぶ",
     "officialTemplatesDescription": "各試験は3パートを総合的に評価し、0〜800点の推定スコアを表示します。",
     "practiceModeCardTitle": "目標Jランク別練習",
+    "sharedPracticeTitle": "旧問題からの共通練習",
+    "sharedPracticeDescription": "この問題は全レベル共通です。レベル別に練習するには、目標レベルの全編を選んでください。",
+    "practiceAudioUnavailable": "この問題には音声がありません。文章を読んで解答できます。",
     "practiceModeCardDescription": "J5〜J1+を練習目標として選び、弱点を補強してから公式形式に進みます。",
     "practiceTargetHeading": "練習目標を選ぶ",
     "formatGuideSummary": "公式BJT構成を練習用に整理",
@@ -1527,7 +1602,7 @@
       "LC_STATEMENT": "発言把握（聴解）",
       "LC_INTEGRATED": "総合聴解",
       "LR_SITUATION": "場面把握（聴読解）",
-      "LR_DOCUMENT": "資料読解と音声",
+      "LR_DOCUMENT": "資料聴読解",
       "LR_INTEGRATED": "総合聴読解",
       "RC_VOCAB_GRAMMAR": "語彙・文法（読解）",
       "RC_EXPRESSION": "表現読解",
@@ -1605,6 +1680,7 @@
     "readingAssist": {
       "sectionTitle": "問題文の読みサポート",
       "annotated": {
+        "captureDeckTitle": "BJTで見つけた単語",
         "addCardAction": "フラッシュカードに追加",
         "addCardError": "カード追加に失敗しました。再試行してください。",
         "addCardNoDeck": "追加先の有効なデッキがありません。",
@@ -1621,6 +1697,22 @@
         "retryAction": "再試行",
         "serviceUnavailable": "読みサポートを一時的に利用できません。再試行してください。"
       }
+    },
+    "practiceAudioRecovery": {
+      "playbackError": "音声を再生できませんでした。再試行するか、台本がある場合は文字で練習できます。",
+      "retryAudio": "音声を再試行",
+      "switchToText": "文字での練習に切り替える",
+      "textPracticeNotice": "文字を使う練習は聴解力だけを測るものではありません。",
+      "resultNotice": "文字を使った解答も含む練習全体の正答率です。聴解スコアではありません。",
+      "creditLabel": "音声の出典",
+      "stopAudio": "音声を停止"
+    },
+    "video": {
+      "playbackLabel": "場面の動画",
+      "japaneseCaptions": "日本語",
+      "creditLabel": "動画の出典",
+      "playbackError": "動画または字幕を読み込めませんでした。解答は続けられます。",
+      "retryPlayback": "動画を再読み込み"
     },
     "audio": {
       "audioSection": "リスニング",
@@ -1656,7 +1748,7 @@
       "instructions": "注意事項",
       "chooseAnswer": "選択肢から最も適切な答えを選んでください。",
       "independentNotice": "Kiokoto独自の練習教材です。公式試験問題ではありません。",
-      "listeningNotice": "聴解問題は台本として印刷され、紙面では音声を再生できません。",
+      "listeningNotice": "聴解問題は選択肢のみを印刷し、スクリプトは巻末に掲載しています。",
       "answerSheet": "解答用紙",
       "answerSheetHint": "解答を選び、「解答を表示」を選ぶと正解を確認できます。",
       "scoreTitle": "BJTレベルの目安",
@@ -1681,9 +1773,15 @@
         "LC": "聴解",
         "LR": "聴読解",
         "RC": "読解"
-      }
+      },
+      "listeningScriptTitle": "聴解スクリプト",
+      "listeningPrompt": "音声を聞いて、最も適切な答えを選んでください。スクリプトは巻末にあります。"
     },
-    "focusMode": "集中"
+    "focusMode": "集中",
+    "officialModePaidBadge": "有料プラン",
+    "templateLengthShort": "短縮版",
+    "templateLengthFull": "フル版",
+    "historyTitle": "練習履歴"
   },
   "onboarding": {
     "eyebrow": "BJT",
@@ -1744,7 +1842,12 @@
     "delete": "アカウント削除を申請",
     "listTitle": "最近のリクエスト",
     "empty": "リクエストはまだありません。",
-    "load": "一覧を読み込む"
+    "load": "一覧を読み込む",
+    "publicProfileTitle": "公開プロフィール",
+    "publicProfileHint": "オンにすると、プロフィールのリンクを知っている人は誰でも名前、学習目的、連続日数、実績、バトル結果を見られます。オフにすると、本人と友達だけが見られます。",
+    "publicProfileToggle": "プロフィールを全員に公開する",
+    "publicProfileSave": "プロフィール設定を保存",
+    "publicProfileSaved": "プロフィール設定を保存しました。"
   },
   "profilePage": {
     "metaTitle": "プロフィール — Kiokoto",
@@ -1941,7 +2044,10 @@
     "heatmapLabel": "活動ヒートマップ",
     "shareProgress": "進捗をシェア",
     "viewAchievements": "実績を見る",
-    "trendVsPrevious": "前の{n}日間との比較"
+    "trendVsPrevious": "前の{n}日間との比較",
+    "activityCountShort": "学習回数",
+    "activityReviewsShort": "復習",
+    "activityQuizzesShort": "テスト"
   },
   "helpPage": {
     "metaTitle": "ヘルプ — Kiokoto",
@@ -1958,12 +2064,21 @@
     "faq4a": "はい。データは安全に保管されており、設定からいつでもエクスポートや削除を要求できます。",
     "contactTitle": "お問い合わせ",
     "contactDesc": "回答が見つからない場合は、フィードバックページからご連絡ください。",
-    "contactLink": "フィードバックを送る"
+    "contactLink": "フィードバックを送る",
+    "contactEmailLabel": "メールでのお問い合わせ:",
+    "faq5q": "J5〜J1+ とは何ですか？",
+    "faq5a": "BJT の結果は J5（最も低い）から J1+（最も高い）までの 6 段階で示されます。「BJTレベル」ページでは、この段階ごとにレッスンを分けているので、自分に合った段階から始められます。",
+    "faq6q": "「復習期限のカード」とは何ですか？",
+    "faq6a": "各カードは、どれだけ覚えているかに応じて次の復習日が決まります。復習日が来たカードが期限のカードで、ナビゲーションの「復習」から学習できます。",
+    "faq7q": "パスワードを忘れた場合は？",
+    "faq7a": "ログインページの「パスワードをお忘れですか？」を選び、アカウントのメールアドレスを入力してください。新しいパスワードを設定するためのリンクが届きます。",
+    "faq8q": "有料プランの違いは？",
+    "faq8a": "「料金プラン」ページで、各プランの内容と、より安いプランに追加される機能を確認できます。"
   },
   "termsPage": {
     "metaTitle": "利用規約 — Kiokoto",
     "title": "利用規約",
-    "subtitle": "最終更新: 2026年5月1日",
+    "subtitle": "最終更新: 2026年12月29日",
     "section1Title": "1. 規約の同意",
     "section1Body": "Kiokotoにアクセスし利用することで、本規約に同意したものとみなされます。",
     "section2Title": "2. ユーザーアカウント",
@@ -1973,7 +2088,11 @@
     "section4Title": "4. プライバシー",
     "section4Body": "プライバシーを尊重しています。詳細はプライバシーポリシーをご覧ください。",
     "section5Title": "5. 規約の変更",
-    "section5Body": "本規約は更新される場合があります。変更はプラットフォーム上で通知されます。"
+    "section5Body": "本規約は更新される場合があります。変更はプラットフォーム上で通知されます。",
+    "section6Title": "6. 自動更新サブスクリプション（Kiokoto Pro）",
+    "section6Body": "Kiokoto Proは、AppleのApp Store（または登録したプラットフォーム）で購入する自動更新の有料サブスクリプションです。価格と期間は購入確認前に表示され、支払いは確認時にApple Accountへ請求されます。現在の期間が終了する24時間前までに解約しない限り、サブスクリプションは自動更新され、更新料金は新しい期間開始前の24時間以内に、その時点の価格で請求されます。サブスクリプションの管理・解約はApp Storeのアカウント設定から行えます。アプリやKiokotoアカウントを削除してもサブスクリプションは解約されません。解約した場合も、支払い済み期間の終了までPro機能を利用できます。",
+    "section7Title": "7. 無料トライアル、解約、返金",
+    "section7Body": "サブスクリプションに無料トライアルが含まれる場合、トライアル期間は登録前に表示されます。請求を避けるには、無料トライアル終了の24時間前までに解約してください。サブスクリプションを購入すると、無料トライアルの未使用分は失効します。App Storeでの購入に関する返金は、Appleのポリシーと適用法令に基づきAppleが対応します。申請は https://reportaproblem.apple.com から行えます。当社がApp Storeの取引を直接返金することはできません。解約すると今後の自動更新が停止しますが、Appleまたは適用法令に別段の定めがある場合を除き、支払い済み期間分の返金は行われません。"
   },
   "privacyPolicyPage": {
     "metaTitle": "プライバシーポリシー — Kiokoto",
@@ -1989,8 +2108,14 @@
     "section4Body": "データは暗号化された接続で安全に保管されています。セッションは厳密に保護されています。",
     "section5Title": "5. あなたの権利",
     "section5Body": "設定 > プライバシーからいつでもデータのエクスポートやアカウント削除を要求できます。",
-    "section6Title": "6. お問い合わせ",
-    "section6Body": "プライバシーポリシーに関するご質問は、フィードバックページからお問い合わせください。",
+    "section6Title": "6. 広告とパートナー（Google AdMob）",
+    "section6Body": "iOSアプリは広告の表示にGoogle AdMobを利用します。Googleおよび広告パートナーは、IPアドレス、端末情報、許可された場合の端末識別子または広告識別子、IPアドレスから推定されるおおよその位置、表示された広告や広告への反応に関する情報、パフォーマンスや診断に関する情報を処理する場合があります。設定と利用者の選択に応じて、これらの情報は広告の配信・測定、表示頻度の制限、不正防止、サービスの改善、許可された場合の広告のパーソナライズに利用されることがあります。パーソナライズされていない広告でも、配信と測定のために情報の処理が必要な場合があります。Googleのプライバシーポリシー（https://policies.google.com/privacy）と、Googleのサービスを使用するアプリからの情報の利用方法（https://policies.google.com/technologies/partner-sites）をご覧ください。",
+    "section7Title": "7. 広告に関するプライバシーの選択（UMPとATT）",
+    "section7Body": "適用される地域では、広告がパーソナライズされる前に、データ処理の目的と広告パートナーに関する同意メッセージ（UMP — GoogleのUser Messaging Platform）が表示されます。利用可能な場合、アプリ内の「設定 > 広告のプライバシー設定」から選択を確認・変更できます。アプリがAppleのトラッキング許可（App Tracking Transparency）を求める場合は、その画面で拒否するか、後からiOSの「設定 > プライバシーとセキュリティ > トラッキング」で変更できます。トラッキングを拒否しても学習機能は利用でき、広告はパーソナライズされていない形式で表示される場合があります。",
+    "section8Title": "8. データの保持と提供先",
+    "section8Body": "アカウント情報と学習データは、アカウントが有効な間、およびサービスの提供に必要な期間保持します。「設定 > プライバシー」からアカウント削除を依頼した場合、アカウントに紐づく個人データは削除または匿名化されます。ただし、法令の遵守、不正防止、紛争解決のために保持が必要なデータは除きます。フィードバックやサポートメールは、サポートと関連する義務に必要な期間保持します。Google、Apple、および当社のサービス提供者（ホスティング、決済、広告）が処理するデータは、各提供者のポリシーに従って保持されます。当社は個人データを販売しません。",
+    "section9Title": "9. 運営者とお問い合わせ",
+    "section9Body": "KiokotoはNguyen Thanhが運営しています。プライバシーポリシーに関するご質問、データのエクスポートや削除のご依頼は、フィードバックページまたはメール（globalaccess.vn@gmail.com）からご連絡ください。本ポリシーを変更する場合は、このページと最終更新日を更新します。",
     "settingsPrivacyLink": "プライバシー設定を開く",
     "feedbackLink": "フィードバックを送る"
   },
@@ -2054,7 +2179,7 @@
     "nextQuestion": "次の問題",
     "completeSession": "完了",
     "correct": "正解！",
-    "incorrect": "不正解！",
+    "incorrect": "惜しい！正解を確認しましょう",
     "score": "スコア",
     "history": "練習履歴",
     "noExercises": "問題がありません。作成ボタンを押してください。",
@@ -2075,13 +2200,13 @@
       "N1": "N1"
     },
     "filterType": "問題タイプ",
-    "filterLevel": "レベル",
+    "filterLevel": "JLPTレベル",
     "questionOf": "{current} / {total} 問",
     "timeSpent": "所要時間",
     "error": "エラーが発生しました。もう一度お試しください。",
     "recommended": "あなたへのおすすめ",
     "recommendedEmpty": "パーソナライズされたおすすめはまだありません。練習セッションを完了すると、最適な提案が表示されます。",
-    "browseAll": "すべての練習を見る",
+    "browseAll": "練習タイプを選ぶ",
     "filters": {
       "all": "すべて",
       "recommended": "おすすめ",
@@ -2123,7 +2248,9 @@
       "dailyGoal": "今日の目標",
       "goalComplete": "目標達成！",
       "todayProgress": "今日 {completed}/{goal} 問"
-    }
+    },
+    "listen": "発音を聞く",
+    "leaveConfirm": "練習の途中です。ページを離れると進捗が失われます。移動しますか？"
   },
   "gamification": {
     "title": "実績",
@@ -2154,7 +2281,7 @@
     "categories": {
       "learning": "学習",
       "social": "ソーシャル",
-      "streak": "連続",
+      "streak": "連続学習",
       "mastery": "マスタリー",
       "battle": "バトル"
     },
@@ -2205,10 +2332,10 @@
       "achievement.battle_warrior.platinum": "無敗 — 500勝",
       "achievement.quiz_ace.name": "BJTエース",
       "achievement.quiz_ace.description": "BJT模擬テストを完了する",
-      "achievement.quiz_ace.bronze": "ウォームアップ — 5回合格",
-      "achievement.quiz_ace.silver": "安定 — 20回合格",
-      "achievement.quiz_ace.gold": "優秀 — 50回合格",
-      "achievement.quiz_ace.platinum": "BJT伝説 — 150回合格",
+      "achievement.quiz_ace.bronze": "ウォームアップ — 5回完了",
+      "achievement.quiz_ace.silver": "安定 — 20回完了",
+      "achievement.quiz_ace.gold": "優秀 — 50回完了",
+      "achievement.quiz_ace.platinum": "BJT伝説 — 150回完了",
       "achievement.review_diligent.name": "勤勉なレビュアー",
       "achievement.review_diligent.description": "SRSシステムで定期的に復習する",
       "achievement.review_diligent.bronze": "熱心 — 100回復習",
@@ -2221,7 +2348,8 @@
       "achievement.daily_explorer.silver": "良い習慣 — 30セッション",
       "achievement.daily_explorer.gold": "諦めない — 90セッション",
       "achievement.daily_explorer.platinum": "毎日一歩 — 365セッション"
-    }
+    },
+    "categoryFilterLabel": "カテゴリで実績を絞り込む"
   },
   "cardgen": {
     "title": "自動カード作成",
@@ -2522,10 +2650,11 @@
   "levels": {
     "title": "BJTレベル",
     "subtitle": "BJTレベルを選んで関連コンテンツを見る",
-    "scoreRange": "スコア",
+    "overline": "BJTロードマップ",
     "vocab": "語彙",
     "kanji": "漢字",
     "grammar": "文法",
+    "lessonCount": "{count}レッスン",
     "loading": "読み込み中...",
     "error": "データを読み込めませんでした。",
     "assessmentIntro": "BJT診断テストを受けて、現在のレベルと学習ロードマップを確認しましょう。",
@@ -2562,7 +2691,11 @@
     "reviewUnitLabel": "復習",
     "checkpointUnitLabel": "チェックポイント",
     "minutesLabel": "分",
-    "activitiesLabel": "練習"
+    "activitiesLabel": "練習",
+    "itemsLabel": "項目",
+    "startLesson": "第1課から始める →",
+    "continueLesson": "続きから：第{n}課 →",
+    "reviewFromStart": "第1課から復習 →"
   },
   "lessonDetail": {
     "pageTitle": "レッスン",
@@ -2580,7 +2713,7 @@
     "prevLesson": "前のレッスン",
     "practiceQuiz": "BJT練習テスト",
     "itemsInLesson": "項目",
-    "breadcrumbLevels": "レベル",
+    "breadcrumbLevels": "BJTレベル",
     "collapseSection": "折りたたむ",
     "expandSection": "展開する",
     "completed": "完了",
@@ -2609,6 +2742,7 @@
     "nuanceSection": "ニュアンスと上下関係",
     "commonMistakesSection": "ベトナム語話者が注意する点",
     "checkAnswer": "答えを確認",
+    "retryAnswer": "もう一度",
     "correctAnswer": "正解です",
     "incorrectAnswer": "最適な答えではありません",
     "chooseAnswer": "答えを選んでください",
@@ -2644,7 +2778,72 @@
     "audioGeneratedReady": "生成済み音声を利用できます",
     "playAudio": "音声を再生",
     "stopAudio": "停止",
-    "audioPlaybackError": "この端末では音声を再生できません。スクリプトは引き続き利用できます。"
+    "audioPlaybackError": "この端末では音声を再生できません。スクリプトは引き続き利用できます。",
+    "dialoguePlayer": {
+      "dialogueSection": "会話",
+      "japaneseText": "日本語の文字",
+      "playAll": "会話を再生",
+      "stop": "停止",
+      "shadowing": "シャドーイング",
+      "showText": "表示",
+      "hideText": "非表示",
+      "reading": "読み方",
+      "vietnamese": "ベトナム語",
+      "showVietnamese": "ベトナム語を表示",
+      "hideVietnamese": "ベトナム語を隠す",
+      "rolePlay": "ロールプレイ",
+      "rolePlayHint": "自分が話す役を選ぶ：",
+      "playRole": "役：{speaker}",
+      "repeatLine": "もう一度聞く {line}",
+      "speakerFallback": "話者{label}",
+      "listenFirst": "まず文字を見ずに聞いてみよう",
+      "listenRepeat": "文字を見ずに聞いて繰り返す",
+      "shadowPrompt": "続けて言ってみよう…",
+      "yourTurn": "あなたの番です — 台本を見て言いましょう",
+      "playbackError": "会話の音声を再生できませんでした。"
+    },
+    "pilot": {
+      "vietnamese": "ベトナム語",
+      "explanationVi": "ベトナム語の解説",
+      "contrast": "比較",
+      "commonMistake": "よくある間違い",
+      "productionSection": "場面で言ってみよう",
+      "yourAnswer": "あなたの答え",
+      "model": "模範解答",
+      "selfCheck": "自己評価",
+      "fitsSituation": "場面に合っている",
+      "usesPattern": "課の表現を使った",
+      "rightPoliteness": "丁寧さが適切"
+    },
+    "stages": {
+      "listen": "聞く",
+      "understand": "理解する",
+      "speak": "話す・練習",
+      "check": "確認する",
+      "wrap": "まとめ",
+      "position": "ステージ {current}/{total}",
+      "contents": "目次",
+      "about": "このレッスンについて",
+      "exit": "レッスンを終了",
+      "back": "戻る",
+      "next": "次へ",
+      "done": "完了",
+      "seen": "表示済み",
+      "goal": "目標",
+      "words": "単語 {count}",
+      "grammarPoints": "文法 {count}",
+      "speakAlong": "シャドーイングとロールプレイ",
+      "moreExamples": "例文と比較",
+      "practiceExamples": "例文で練習",
+      "usage": "連語と例文",
+      "writeSentences": "例文を作る",
+      "remember": "覚えておこう",
+      "result": "{total}問中{correct}問正解",
+      "previousItem": "前の項目",
+      "nextItem": "次の項目",
+      "reviewAll": "レッスン全体を復習",
+      "restart": "ステージごとに学び直す"
+    }
   },
   "reviewSession": {
     "entryTitle": "復習の準備はできましたか？",
@@ -2658,7 +2857,7 @@
     "emptyDueCtaSearch": "検索からカードを追加",
     "emptyDueCtaDecks": "デッキを見る",
     "flipPrompt": "タップしてカードを裏返す",
-    "typePrompt": "意味または読みを入力",
+    "typePrompt": "意味または読み（かな）を入力",
     "typePlaceholder": "回答を入力…",
     "typeSubmit": "確認",
     "matchPrompt": "正しい意味を選んでください",
@@ -2689,7 +2888,14 @@
     "reading": "読み方",
     "playAudio": "発音を再生",
     "examplesLabel": "例文",
-    "focusMode": "集中"
+    "focusMode": "集中",
+    "keyboardHintType": "Enter: 答え合わせ · 1/2/3/4: 評価 · Esc: 終了",
+    "keyboardHintMatch": "答えを選ぶ · 1/2/3/4: 評価 · Esc: 終了",
+    "undo": "元に戻す",
+    "showReading": "読みを表示",
+    "intervalDays": "{n}日",
+    "intervalMonths": "{n}か月",
+    "intervalYears": "{n}年"
   },
   "appearancePage": {
     "title": "外観",
@@ -2738,7 +2944,9 @@
     "checkoutPendingShort": "確認待ち",
     "retry": "再試行",
     "signInToUpgrade": "ログインしてアップグレード",
-    "startFree": "学習を始める"
+    "startFree": "学習を始める",
+    "everythingIn": "{plan}のすべてに加えて：",
+    "mostPopular": "いちばん人気"
   },
   "subscription": {
     "title": "サブスクリプション",
@@ -2981,21 +3189,22 @@
     "errorTitle": "エラーが発生しました",
     "errorDesc": "時間をおいてもう一度お試しください。",
     "privateProfile": "非公開プロフィール",
-    "privateProfileDesc": "このユーザーはプロフィールを非公開に設定しています。",
+    "privateProfileDesc": "このユーザーはプロフィールを公開していません。",
     "memberSince": "登録日",
     "targetBand": "BJT目標",
     "online": "オンライン",
     "offline": "オフライン",
     "lastSeen": "最終アクティブ",
     "stats": {
-      "streak": "ストリーク",
-      "longestStreak": "最長ストリーク",
+      "streak": "連続学習日数",
+      "longestStreak": "最長連続日数",
       "studyDays": "学習日数",
       "achievements": "実績",
       "battles": "バトル",
       "winRate": "勝率",
       "days": "日",
-      "wins": "勝"
+      "wins": "勝",
+      "battleWins": "戦 · {n}勝"
     },
     "achievements": {
       "title": "注目の実績",
@@ -3025,7 +3234,9 @@
     "relativeDaysAgo": "{count}日前",
     "selfPreview": "他のユーザーからの見え方",
     "copyUrl": "URLをコピー",
-    "editProfile": "編集"
+    "editProfile": "編集",
+    "hiddenFromOthers": "あなたのプロフィールは他の人には非公開です。",
+    "hiddenFromOthersCta": "プロフィールを公開する"
   },
   "scenarios": {
     "list": {
@@ -3073,7 +3284,16 @@
       "attemptsOne": "🎮 {count}回プレイ",
       "empty": "シナリオはまだありません。",
       "loadError": "シナリオを読み込めませんでした。",
-      "retry": "再試行"
+      "retry": "再試行",
+      "searchLabel": "シナリオを検索",
+      "searchPlaceholder": "名前で検索（例：メール、銀行）",
+      "groupLabel": "シナリオの種類",
+      "groupAll": "すべて",
+      "groupWork": "職場",
+      "groupLife": "生活",
+      "difficultyLabel": "レベル",
+      "difficultyAll": "すべてのレベル",
+      "noMatch": "条件に合うシナリオがありません。絞り込みを減らしてください。"
     },
     "play": {
       "loadError": "シナリオを読み込めませんでした。再読み込みしてください。",
@@ -3081,7 +3301,7 @@
       "completeError": "結果を保存できませんでした。もう一度お試しください。",
       "notFound": "シナリオが見つかりません。",
       "score": "{total}/{max} 点",
-      "replay": "もう一度プレイ",
+      "replay": "もう一度",
       "back": "戻る",
       "step": "ステップ {current}/{total}",
       "stepLabel": "ステップ {step}:",
@@ -3092,7 +3312,12 @@
       "showResult": "結果を見る",
       "continue": "続ける →",
       "retry": "再試行",
-      "focusMode": "集中"
+      "focusMode": "集中",
+      "allScenarios": "シナリオ一覧",
+      "bestChoice": "最適な選択",
+      "retryStep": "このステップをやり直す",
+      "modelAnswerTitle": "模範解答",
+      "modelAnswerHint": "各ステップの最適な選択をつなげたものです。"
     }
   },
   "systemPages": {
@@ -3104,5 +3329,9 @@
     "notFoundTitle": "ページが見つかりません",
     "notFoundDescription": "このページは利用できません。下のリンクから学習を続けられます。",
     "notFoundMetaTitle": "ページが見つかりません — Kiokoto"
+  },
+  "seo": {
+    "description": "ビジネス日本語を学び、BJTに備えましょう。J5〜J1のレベル別学習、単語カード、模擬試験、やさしいNHKニュース。",
+    "ogLocale": "ja_JP"
   }
 }

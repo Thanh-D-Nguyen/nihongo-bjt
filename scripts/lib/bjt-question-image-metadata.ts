@@ -72,7 +72,7 @@ export interface BjtQuestionImageBrief {
   accessibilityAlt: string;
   briefVersion: string;
   textPolicy?: BjtImageTextPolicy;
-  stimulusType?: string;
+  stimulusType?: string | null;
   renderStrategy?: "deterministic_schematic" | "ai_contextual" | "hybrid_composite";
 }
 

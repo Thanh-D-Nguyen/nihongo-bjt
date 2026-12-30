@@ -27,10 +27,13 @@ import { toIntlLocale } from "@/lib/locale-utils";
 export interface AnalyticsLabels {
   accuracy: string;
   activityColDateUtc: string;
+  activityCountShort: string;
   activityDescription: string;
   activityEmpty: string;
   activityLessonsShort: string;
   activityMinutesShort: string;
+  activityQuizzesShort: string;
+  activityReviewsShort: string;
   activityTableCaption: string;
   activityTitle: string;
   activityXpShort: string;
@@ -96,6 +99,8 @@ interface DailyActivityPoint {
   date: string;
   lessonsCount: number;
   minutes: number;
+  quizzes: number;
+  reviews: number;
   xpEarned: number;
 }
 
@@ -159,6 +164,11 @@ function normalizeLearnerAnalyticsPayload(raw: unknown, days: number): LearnerAn
   const prevRaw = r.previousTotals && typeof r.previousTotals === "object"
     ? (r.previousTotals as Record<string, unknown>)
     : null;
+  // Totals for the selected period, when the API sends them; the plain
+  // totals are all-time and only fill in the streak.
+  const rangeTotalsRaw = r.rangeTotals && typeof r.rangeTotals === "object"
+    ? (r.rangeTotals as Record<string, unknown>)
+    : null;
 
   const dailyStats = rawDailyStats.flatMap((value) => {
       if (!value || typeof value !== "object") return [];
@@ -168,6 +178,8 @@ function normalizeLearnerAnalyticsPayload(raw: unknown, days: number): LearnerAn
         date: point.date,
         lessonsCount: n(point.lessonsCount, 0),
         minutes: n(point.minutes, 0),
+        quizzes: n(point.quizzes, 0),
+        reviews: n(point.reviews, 0),
         xpEarned: n(point.xpEarned, 0)
       }];
     });
@@ -176,7 +188,7 @@ function normalizeLearnerAnalyticsPayload(raw: unknown, days: number): LearnerAn
   today.setUTCHours(0, 0, 0, 0);
   const completeDailyStats = Array.from({ length: days }, (_, index) => {
     const date = new Date(today.getTime() - (days - index - 1) * 86_400_000).toISOString().slice(0, 10);
-    return statsByDate.get(date) ?? { date, lessonsCount: 0, minutes: 0, xpEarned: 0 };
+    return statsByDate.get(date) ?? { date, lessonsCount: 0, minutes: 0, quizzes: 0, reviews: 0, xpEarned: 0 };
   });
   const completeDates = new Set(completeDailyStats.map((point) => point.date));
   for (const point of dailyStats) {
@@ -211,9 +223,9 @@ function normalizeLearnerAnalyticsPayload(raw: unknown, days: number): LearnerAn
       start: typeof rangeRaw.start === "string" ? rangeRaw.start : ""
     },
     totals: {
-      bjtAccuracyPct: n(totalsRaw.bjtAccuracyPct, 0),
-      completedBjtSessions: n(totalsRaw.completedBjtSessions, 0),
-      reviewCount: n(totalsRaw.reviewCount, 0),
+      bjtAccuracyPct: n((rangeTotalsRaw ?? totalsRaw).bjtAccuracyPct, 0),
+      completedBjtSessions: n((rangeTotalsRaw ?? totalsRaw).completedBjtSessions, 0),
+      reviewCount: n((rangeTotalsRaw ?? totalsRaw).reviewCount, 0),
       streakDays: n(totalsRaw.streakDays, 0)
     },
     weakSkills: weakSkills as LearnerAnalyticsPayload["weakSkills"]
@@ -221,6 +233,10 @@ function normalizeLearnerAnalyticsPayload(raw: unknown, days: number): LearnerAn
 }
 
 const PERIOD_OPTIONS = [7, 30, 90] as const;
+
+function hasActivity(point: DailyActivityPoint): boolean {
+  return point.minutes + point.xpEarned + point.lessonsCount + point.reviews + point.quizzes > 0;
+}
 
 function formatUtcRangeLabel(dateIso: string, locale: string): string {
   const raw = dateIso.includes("T") ? dateIso : `${dateIso}T00:00:00.000Z`;
@@ -263,9 +279,12 @@ function pickNudgeMessage(
 /* ─────────────────────────── Main Component ─────────────────────────── */
 
 export function LearnerAnalyticsClient({
+  embedded = false,
   labels,
   locale
 }: {
+  /** Rendered inside another page (the Me page): that page owns main and h1. */
+  embedded?: boolean;
   labels: AnalyticsLabels;
   locale: string;
 }) {
@@ -301,9 +320,7 @@ export function LearnerAnalyticsClient({
     ? analytics.hasRangeSummary &&
       (analytics.totals?.reviewCount ?? 0) + (analytics.totals?.completedBjtSessions ?? 0) > 0
     : false;
-  const hasData = Boolean(analytics && (hasSummaryData || analytics.dailyStats.some(
-    (point) => point.minutes > 0 || point.xpEarned > 0 || point.lessonsCount > 0
-  ) || analytics.hasWeakSkills && analytics.weakSkills.length > 0 ||
+  const hasData = Boolean(analytics && (hasSummaryData || analytics.dailyStats.some(hasActivity) || analytics.hasWeakSkills && analytics.weakSkills.length > 0 ||
     analytics.hasLearningPaths && analytics.learningPaths.length > 0 || analytics.hasInsight));
 
   const primaryKind = useMemo(() => {
@@ -345,11 +362,8 @@ export function LearnerAnalyticsClient({
           .replace("{end}", formatUtcRangeLabel(analytics.range.end, locale))
       : "";
 
-  return (
-    <main className="w-full space-y-6 pb-12">
-      {/* ─── Header ─── */}
-      <PageHeader
-        actions={
+  const Wrapper = embedded ? "div" : "main";
+  const periodControls = (
           <div className="flex flex-wrap items-center justify-end gap-2">
             <fieldset
               aria-label={labels.periodFilterAria}
@@ -380,11 +394,21 @@ export function LearnerAnalyticsClient({
               {loading ? labels.refreshing : labels.refresh}
             </button>
           </div>
-        }
-        description={labels.subtitle}
-        eyebrow={labels.eyebrow}
-        title={labels.title}
-      />
+  );
+
+  return (
+    <Wrapper className="w-full space-y-6 pb-12">
+      {/* ─── Header ─── */}
+      {embedded ? (
+        <div className="flex justify-end">{periodControls}</div>
+      ) : (
+        <PageHeader
+          actions={periodControls}
+          description={labels.subtitle}
+          eyebrow={labels.eyebrow}
+          title={labels.title}
+        />
+      )}
 
       {/* ─── Period hint ─── */}
       <p className="text-xs font-semibold text-muted">
@@ -528,7 +552,7 @@ export function LearnerAnalyticsClient({
                   <ActivityHeatmap
                     dailyStats={analytics.dailyStats}
                     label={labels.heatmapLabel}
-                    minuteLabel={labels.activityMinutesShort}
+                    minuteLabel={labels.activityCountShort}
                   />
                 </section>
 
@@ -536,17 +560,18 @@ export function LearnerAnalyticsClient({
                 <section className="rounded-2xl border border-ink/8 bg-paper/50 p-5 dark:border-ink/15 dark:bg-gray-800/30">
                   <SectionHeader heading="h3" title={labels.activityTitle} variant="overline" />
                   <p className="mb-5 text-xs text-muted">{labels.activityDescription}</p>
-                  {analytics.dailyStats.every(
-                    (p) => p.minutes + p.xpEarned + p.lessonsCount === 0
-                  ) ? (
+                  {!analytics.dailyStats.some(hasActivity) ? (
                     <p className="text-sm text-muted">{labels.activityEmpty}</p>
                   ) : (
                     <>
                       <ActivityBarChart
                         data={analytics.dailyStats}
                         labels={{
+                          activities: labels.activityCountShort,
                           lessons: labels.activityLessonsShort,
                           minutes: labels.activityMinutesShort,
+                          quizzes: labels.activityQuizzesShort,
+                          reviews: labels.activityReviewsShort,
                           xp: labels.activityXpShort
                         }}
                       />
@@ -572,6 +597,12 @@ export function LearnerAnalyticsClient({
                                 <th className="px-3 py-2 font-semibold text-ink" scope="col">
                                   {labels.activityLessonsShort}
                                 </th>
+                                <th className="px-3 py-2 font-semibold text-ink" scope="col">
+                                  {labels.activityReviewsShort}
+                                </th>
+                                <th className="px-3 py-2 font-semibold text-ink" scope="col">
+                                  {labels.activityQuizzesShort}
+                                </th>
                               </tr>
                             </thead>
                             <tbody>
@@ -581,6 +612,8 @@ export function LearnerAnalyticsClient({
                                   <td className="px-3 py-2 tabular-nums">{p.minutes}</td>
                                   <td className="px-3 py-2 tabular-nums">{p.xpEarned}</td>
                                   <td className="px-3 py-2 tabular-nums">{p.lessonsCount}</td>
+                                  <td className="px-3 py-2 tabular-nums">{p.reviews}</td>
+                                  <td className="px-3 py-2 tabular-nums">{p.quizzes}</td>
                                 </tr>
                               ))}
                             </tbody>
@@ -710,7 +743,7 @@ export function LearnerAnalyticsClient({
           </button>
         </div>
       )}
-    </main>
+    </Wrapper>
   );
 }
 

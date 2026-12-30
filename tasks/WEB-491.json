@@ -1,0 +1,167 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-491",
+  "title": "Own the grammar paging test and correct its comment",
+  "start_head": "1c22c227011efe5741d9ca029f197959a3326026",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "WEB-487 added grammar_list_paging_test.go before its task began, so the file was recorded as pre-existing and no closed task owns it; the lifecycle check on PR 36 fails as UNOWNED. Its comment also describes the web grammar browser, which now redirects to search.",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "grammar_list_paging_test.go is owned by a closed task and its comment describes the API contract it pins"
+      },
+      {
+        "id": "AC2",
+        "text": "Removing offset parsing from the grammar list handler makes the test fail"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert the comment change."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT"
+    ],
+    "change_kind": "characterization",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go",
+      "find": "\t\t\toffset = parsed\n\t\t}\n\t\tq := r.URL.Query().Get(\"q\")\n\t\tjlpt := r.URL.Query().Get(\"jlptLevel\")\n\n\t\ttype Grammar struct",
+      "replace": "\t\t\t_ = parsed\n\t\t}\n\t\tq := r.URL.Query().Get(\"q\")\n\t\tjlpt := r.URL.Query().Get(\"jlptLevel\")\n\n\t\ttype Grammar struct"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/httpserver",
+        "test": "TestGrammarListHonoursLimitAndOffset",
+        "expect": "second page"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-17T11:47:11.905Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-17T11:47:12.189Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2026-12-17T11:47:12.485Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-17T11:48:03.162Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-17T11:52:25.648Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-17T11:52:31.990Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-17T11:47:45.779Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/httpserver/handler_career_content_gamification_misc.go",
+        "find": "\t\t\toffset = parsed\n\t\t}\n\t\tq := r.URL.Query().Get(\"q\")\n\t\tjlpt := r.URL.Query().Get(\"jlptLevel\")\n\n\t\ttype Grammar struct",
+        "replace": "\t\t\t_ = parsed\n\t\t}\n\t\tq := r.URL.Query().Get(\"q\")\n\t\tjlpt := r.URL.Query().Get(\"jlptLevel\")\n\n\t\ttype Grammar struct"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarListHonoursLimitAndOffset)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGrammarListHonoursLimitAndOffset grammar_list_paging_test.go:58: second page = [5f5f005a-1768-4de1-9d7a-d75fb88cbbcf 84597d88-8b30-4249-9847-1d5d8ede9334], want [3b9552b4-2d3d-4b95-9922-90450a90b214] --- FAIL: TestGrammarListHonoursLimitAndOffset (0.02s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset": "second page"
+      },
+      "fingerprint": "67c13a4cb4e067eb6eedc5c76081d66670084a2dd6b271ad8ea76072eb01c26e"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-17T11:48:02.969Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGrammarListHonoursLimitAndOffset)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestGrammarListHonoursLimitAndOffset",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "67c13a4cb4e067eb6eedc5c76081d66670084a2dd6b271ad8ea76072eb01c26e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-17T11:52:25.465Z",
+      "head": "1c22c227011efe5741d9ca029f197959a3326026",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2793,
+        "executed": 2793,
+        "passed": 2793,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2793 passed, 0 allowed skip(s)",
+      "fingerprint": "67c13a4cb4e067eb6eedc5c76081d66670084a2dd6b271ad8ea76072eb01c26e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-17T11:52:31.984Z",
+    "head": "1c22c227011efe5741d9ca029f197959a3326026",
+    "fingerprint": "67c13a4cb4e067eb6eedc5c76081d66670084a2dd6b271ad8ea76072eb01c26e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "suite_go": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/grammar_list_paging_test.go": "cc48d054449e8774a41f36ec2f6ec93ef37caf7a"
+    }
+  }
+}

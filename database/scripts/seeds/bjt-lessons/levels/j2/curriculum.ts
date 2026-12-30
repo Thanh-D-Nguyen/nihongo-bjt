@@ -7,8 +7,11 @@ export const J2_BLUEPRINT: LevelBlueprint = {
   difficulty: "upper-intermediate",
   register: "kính ngữ chính xác, nói giảm nhẹ, quản lý giả định và ảnh hưởng liên phòng ban",
   speakerRoleJa: "プロジェクトリーダー",
+  speakerRoleVi: "Trưởng dự án",
   counterpartRoleJa: "部門長",
+  counterpartRoleVi: "Trưởng bộ phận",
   acknowledgementJa: "承知しました。影響範囲を確認したうえで対応方針をご連絡します。",
+  acknowledgementVi: "Tôi đã rõ. Sau khi xác định phạm vi ảnh hưởng, tôi sẽ báo hướng xử lý.",
   closingJa: "ご検討のうえ、ご判断いただけますと幸いです。",
   weeks: [
     defineWeek({

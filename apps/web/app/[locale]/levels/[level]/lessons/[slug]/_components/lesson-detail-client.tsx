@@ -1,6 +1,34 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  Listen,
+  claimPlayback,
+  local,
+  releasePlayback
+} from "../../../../../_components/study-media";
+import { Production, Recall, Shadowing, type Example, type Word } from "./lesson-practice";
+import {
+  LessonDialoguePlayer,
+  activityVietnamese,
+  showsVietnameseByDefault,
+  type DialoguePlayerLabels,
+  type DialogueTurn
+} from "./lesson-dialogue-player";
+import { localizeLessonTextVi } from "./lesson-content";
+import { useKept } from "./lesson-memory";
+import { useActivityResults } from "./lesson-stage-state";
+import { LessonStages, type Quiet, type StageLabels } from "./lesson-stages";
+import { VietnameseText, japaneseSizes } from "./lesson-japanese";
+import { TextSwitch } from "./lesson-text-switch";
+import {
+  GrammarEnrichment,
+  ProductionTasks,
+  WordEnrichment,
+  type GrammarPoint,
+  type PilotLabels,
+  type ProductionTask
+} from "./lesson-pilot";
 import Link from "next/link";
 
 import {
@@ -8,6 +36,7 @@ import {
   speakJapaneseWithBrowserTts
 } from "@/app/[locale]/quiz/_components/bjt-audio-player";
 import { learnerApiFetchOptional } from "../../../../../../../lib/learner-api";
+import { FuriganaText, type FuriganaSegment } from "../../../../../../../components/furigana-text";
 import {
   GrammarRichText,
   grammarTextPreview
@@ -21,13 +50,14 @@ interface LessonNav {
   sortOrder: number;
 }
 
-interface LessonData {
+export interface LessonData {
   id: string;
   slug: string;
   levelCode: string;
   sortOrder: number;
   titleVi: string;
   titleJa: string;
+  titleJaFurigana?: FuriganaSegment[];
   descriptionVi: string | null;
   descriptionJa: string | null;
   weekNumber: number;
@@ -59,18 +89,22 @@ interface ProductionLessonContent {
     relationship: string;
   };
   knowledgePoints: string[];
-  vocabulary: Array<{ japanese: string; reading: string; meaningVi: string }>;
-  grammar: Array<{ pattern: string; explanationVi: string }>;
+  vocabulary: Word[];
+  grammar: GrammarPoint[];
   businessUsageVi: string;
-  examples: Array<{ japanese: string; vietnamese: string; noteVi: string }>;
+  examples: Example[];
   nuanceNotesVi: string[];
   politenessHierarchyVi: string;
   vietnameseLearnerPitfalls: string[];
   activities: LessonActivity[];
   summaryVi: string[];
+  /** Pilot lessons (WEB-648) only. */
+  dialogue?: DialogueTurn[];
+  /** Pilot lessons (WEB-648) only. */
+  productionTasks?: ProductionTask[];
 }
 
-interface LessonActivity {
+export interface LessonActivity {
   id: string;
   questionType: string;
   stimulusType: string;
@@ -121,7 +155,7 @@ interface GrammarItem {
   details: Array<{ explanationVi: string | null }>;
 }
 
-interface Labels {
+export interface Labels {
   pageTitle: string;
   backToLevel: string;
   vocabSection: string;
@@ -163,6 +197,7 @@ interface Labels {
   nuanceSection: string;
   commonMistakesSection: string;
   checkAnswer: string;
+  retryAnswer: string;
   correctAnswer: string;
   incorrectAnswer: string;
   chooseAnswer: string;
@@ -178,7 +213,18 @@ interface Labels {
   loginToSave: string;
   savingProgress: string;
   progressError: string;
+  /** The player's copy plus the pilot dialogue section heading. */
+  dialoguePlayer: DialoguePlayerLabels & { dialogueSection: string };
+  pilot: PilotLabels;
+  /** Pilot lessons (WEB-651) only. */
+  stages: StageLabels;
 }
+
+/** Vietnamese lesson text; pilot lessons mark the Japanese it quotes, or hide it (`quiet`). */
+const inVietnamese = (pilot: boolean, text?: string | null, quiet = everything) =>
+  pilot && text ? <VietnameseText text={quiet(text)} /> : text;
+/** The filter of a page without hidden sentences. */
+const everything: Quiet = (text) => text;
 
 /* ── Main Component ────────────────────────── */
 
@@ -200,6 +246,8 @@ export function LessonDetailClient({
   const [selectedItem, setSelectedItem] = useState<{
     type: string;
     content: VocabItem | KanjiItem | GrammarItem;
+    /** What was hidden where the item was opened is hidden in its details. */
+    quiet: Quiet;
   } | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [canSaveProgress, setCanSaveProgress] = useState(false);
@@ -211,8 +259,10 @@ export function LessonDetailClient({
       try {
         const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}`);
         if (res.ok) {
-          const data: LessonData & { isCompleted: boolean; canSaveProgress: boolean } = await res.json();
+          const data: LessonData & { isCompleted: boolean; canSaveProgress: boolean } =
+            await res.json();
           setLesson(data);
+          savedCompleted.current = data.isCompleted;
           setIsCompleted(data.isCompleted);
           setCanSaveProgress(data.canSaveProgress);
         } else setError(true);
@@ -233,24 +283,54 @@ export function LessonDetailClient({
     });
   }, []);
 
-  const handleToggleComplete = useCallback(async () => {
-    setSavingProgress(true);
-    setProgressError(false);
-    try {
-      const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
-        method: "PUT",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ completed: !isCompleted })
-      });
-      if (!res.ok) throw new Error("lesson progress update failed");
-      const data: { isCompleted: boolean } = await res.json();
-      setIsCompleted(data.isCompleted);
-    } catch {
-      setProgressError(true);
-    } finally {
-      setSavingProgress(false);
-    }
-  }, [isCompleted, slug]);
+  // Every save, by button or by quiz, waits for the one before it. So the server
+  // gets them in the learner's order and an old answer cannot undo a newer choice.
+  const lastSave = useRef<Promise<boolean | null>>(Promise.resolve(null));
+  /** What the server holds; null when a failed save may or may not have reached it. */
+  const savedCompleted = useRef<boolean | null>(false);
+  /** Resolves to the saved state, or null when saving failed. */
+  const saveCompleted = useCallback(
+    (completed: boolean): Promise<boolean | null> => {
+      const put = async () => {
+        setProgressError(false);
+        try {
+          if (savedCompleted.current === completed) return completed;
+          const res = await learnerApiFetchOptional(`/api/levels/lessons/${slug}/progress`, {
+            method: "PUT",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ completed })
+          });
+          if (!res.ok) throw new Error("lesson progress update failed");
+          const data: { isCompleted?: unknown } = await res.json();
+          if (typeof data.isCompleted !== "boolean") throw new Error("lesson progress unknown");
+          savedCompleted.current = data.isCompleted;
+          setIsCompleted(data.isCompleted);
+          return data.isCompleted;
+        } catch {
+          // The server may have stored it before the answer was lost, so the next
+          // save is always sent, whatever it asks for.
+          savedCompleted.current = null;
+          setProgressError(true);
+          return null;
+        } finally {
+          if (lastSave.current === save) setSavingProgress(false);
+        }
+      };
+      setSavingProgress(true);
+      const save = lastSave.current.then(put);
+      lastSave.current = save;
+      return save;
+    },
+    [slug]
+  );
+  const handleToggleComplete = () => saveCompleted(!isCompleted);
+
+  // Finishing every practice question counts as finishing the lesson, so the
+  // level page shows it as learned without a separate tap.
+  const handleAllActivitiesChecked = useCallback(
+    async () => canSaveProgress && saveCompleted(true),
+    [canSaveProgress, saveCompleted]
+  );
 
   if (loading) {
     return (
@@ -280,6 +360,7 @@ export function LessonDetailClient({
     );
   }
 
+  const pilot = Boolean(lesson.lessonContent?.dialogue?.length);
   const vocabs = lesson.contents.filter((c) => c.contentType === "vocabulary");
   const kanjis = lesson.contents.filter((c) => c.contentType === "kanji");
   const grammars = lesson.contents.filter((c) => c.contentType === "grammar");
@@ -330,9 +411,186 @@ export function LessonDetailClient({
       items: grammars
     });
 
+  const contentGroups = (quiet: Quiet) =>
+    sections.map((section) => (
+      <section className={pilot ? undefined : "mt-6"} key={section.key}>
+        <button
+          className={
+            "flex w-full items-center gap-2 text-left text-sm font-semibold text-ink " +
+            (pilot ? "min-h-11" : "mb-3")
+          }
+          onClick={() => toggleSection(section.key)}
+          type="button"
+        >
+          <span
+            className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} ${pilot ? "text-lg" : "text-xs"}`}
+          >
+            {section.icon}
+          </span>
+          {section.label}
+          <span className="text-xs font-normal text-muted">{section.count}</span>
+          <span className="ml-auto text-[10px] font-normal text-muted">
+            {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
+          </span>
+          <svg
+            className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} />
+          </svg>
+        </button>
+
+        {!collapsedSections.has(section.key) ? (
+          section.key === "kanji" ? (
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {section.items.map((item) => {
+                const k = item.content as KanjiItem;
+                return (
+                  <button
+                    className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
+                    key={k.id}
+                    onClick={() => setSelectedItem({ type: "kanji", content: k, quiet })}
+                    type="button"
+                  >
+                    <span className="text-3xl font-bold text-ink" lang="ja">
+                      {k.character}
+                    </span>
+                    <span className="mt-1 text-xs text-muted">
+                      {inVietnamese(pilot, k.meaningVi, quiet)}
+                    </span>
+                    {k.onyomi ? (
+                      <span className="mt-0.5 text-[10px] text-muted" lang="ja">
+                        {k.onyomi}
+                      </span>
+                    ) : null}
+                  </button>
+                );
+              })}
+            </div>
+          ) : (
+            <ul className="space-y-2">
+              {section.items.map((item) => {
+                if (section.key === "vocabulary") {
+                  const v = item.content as VocabItem;
+                  return (
+                    <li key={v.id}>
+                      <button
+                        className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
+                        onClick={() => setSelectedItem({ type: "vocabulary", content: v, quiet })}
+                        type="button"
+                      >
+                        <div className="flex items-baseline gap-2">
+                          <span className="text-lg font-bold text-ink" lang="ja">
+                            {v.headword}
+                          </span>
+                          {v.reading ? (
+                            <span className="text-sm text-muted" lang="ja">
+                              {v.reading}
+                            </span>
+                          ) : null}
+                        </div>
+                        <p className="mt-1 text-sm text-muted">
+                          {inVietnamese(
+                            pilot,
+                            v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? "",
+                            quiet
+                          )}
+                        </p>
+                        {v.senses?.[0]?.pos ? (
+                          <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
+                            {v.senses[0].pos}
+                          </span>
+                        ) : null}
+                      </button>
+                    </li>
+                  );
+                }
+                const g = item.content as GrammarItem;
+                return (
+                  <li key={g.id}>
+                    <button
+                      className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
+                      onClick={() => setSelectedItem({ type: "grammar", content: g, quiet })}
+                      type="button"
+                    >
+                      <span className="text-base font-semibold text-ink" lang="ja">
+                        {g.pattern}
+                      </span>
+                      <p className="mt-1 text-sm text-muted">
+                        {inVietnamese(pilot, g.meaningVi, quiet)}
+                      </p>
+                      {g.details?.[0]?.explanationVi ? (
+                        <p className="mt-1 text-xs text-muted line-clamp-2">
+                          {inVietnamese(
+                            pilot,
+                            grammarTextPreview(quiet(g.details[0].explanationVi, "html"))
+                          )}
+                        </p>
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )
+        ) : null}
+      </section>
+    ));
+  const modal = selectedItem ? (
+    <ContentModal
+      item={selectedItem}
+      labels={labels}
+      locale={locale}
+      onClose={() => setSelectedItem(null)}
+      pilot={pilot}
+    />
+  ) : null;
+  // The lesson's own level decides how much Vietnamese is shown; the route
+  // segment is only a fallback (a J1 lesson opened under /J5/).
+  const lessonLevel = lesson.levelCode?.trim() || levelCode;
+
+  if (pilot)
+    return (
+      <>
+        <LessonStages
+          key={lesson.id}
+          lesson={lesson}
+          levelCode={lessonLevel}
+          levelHref={`/${locale}/levels/${levelCode}`}
+          labels={labels}
+          locale={locale}
+          contentGroups={contentGroups}
+          onTextSwitch={() => setSelectedItem(null)}
+          progress={{
+            canSave: canSaveProgress,
+            completed: isCompleted,
+            saving: savingProgress,
+            failed: progressError,
+            toggle: handleToggleComplete
+          }}
+          onAllActivitiesChecked={handleAllActivitiesChecked}
+          renderActivity={(activity, index, onChecked) => (
+            <ActivityCard
+              activity={activity}
+              index={index}
+              key={activity.id}
+              labels={labels}
+              levelCode={lessonLevel}
+              locale={locale}
+              onChecked={onChecked}
+              pilot
+            />
+          )}
+        />
+        {modal}
+      </>
+    );
+
   return (
     <>
-      <div className="mx-auto max-w-5xl px-4 pb-24 pt-6 sm:px-6">
+      <div className="mx-auto max-w-5xl px-4 pb-40 pt-6 sm:px-6 lg:pb-24">
         {/* ── Breadcrumb ── */}
         <nav className="flex items-center gap-1.5 text-xs text-muted">
           <Link className="hover:text-[#3B82F6]" href={`/${locale}/levels`}>
@@ -357,11 +615,9 @@ export function LessonDetailClient({
                 {lesson.sortOrder}
               </span>
               <div className="min-w-0 flex-1">
-                <h1 className="text-2xl font-black tracking-tight text-ink">
-                  {lesson.titleVi}
-                </h1>
-                <p className="mt-0.5 text-sm text-muted" lang="ja">
-                  {lesson.titleJa}
+                <h1 className="text-2xl font-black tracking-tight text-ink">{lesson.titleVi}</h1>
+                <p className="mt-0.5 text-sm leading-loose text-muted" lang="ja">
+                  <FuriganaText segments={lesson.titleJaFurigana} text={lesson.titleJa} />
                 </p>
                 {lesson.descriptionVi ? (
                   <p className="mt-3 text-sm leading-6 text-ink">{lesson.descriptionVi}</p>
@@ -383,43 +639,55 @@ export function LessonDetailClient({
                 <LessonMetric label={labels.kanjiSection} value={kanjis.length} />
                 <LessonMetric label={labels.grammarSection} value={grammarCount} />
               </div>
-              {canSaveProgress ? <button
-                className={`mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all disabled:cursor-wait disabled:opacity-60 ${
-                  isCompleted
-                    ? "bg-success-soft text-success"
-                    : "border border-border bg-surface text-muted hover:border-success hover:text-success"
-                }`}
-                onClick={handleToggleComplete}
-                disabled={savingProgress}
-                type="button"
-              >
-                {isCompleted ? (
-                  <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                ) : (
-                  <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <circle cx="12" cy="12" r="10" strokeWidth="2" />
-                    <path
-                      d="M9 12l2 2 4-4"
-                      strokeWidth="2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-                )}
-                {savingProgress ? labels.savingProgress : isCompleted ? labels.completed : labels.markComplete}
-              </button> : <Link
-                className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-center text-xs font-bold text-muted hover:border-success hover:text-success"
-                href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/levels/${levelCode}/lessons/${slug}`)}`}
-              >
-                {labels.loginToSave}
-              </Link>}
-              {progressError ? <p className="mt-2 text-xs text-rose-700" role="alert">{labels.progressError}</p> : null}
+              {canSaveProgress ? (
+                <button
+                  className={`mt-3 flex min-h-12 w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-all disabled:cursor-wait disabled:opacity-60 ${
+                    isCompleted
+                      ? "bg-success-soft text-success"
+                      : "border border-border bg-surface text-muted hover:border-success hover:text-success"
+                  }`}
+                  onClick={handleToggleComplete}
+                  disabled={savingProgress}
+                  type="button"
+                >
+                  {isCompleted ? (
+                    <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        fillRule="evenodd"
+                        d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                        clipRule="evenodd"
+                      />
+                    </svg>
+                  ) : (
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" strokeWidth="2" />
+                      <path
+                        d="M9 12l2 2 4-4"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                  )}
+                  {savingProgress
+                    ? labels.savingProgress
+                    : isCompleted
+                      ? labels.completed
+                      : labels.markComplete}
+                </button>
+              ) : (
+                <Link
+                  className="mt-3 flex min-h-12 w-full items-center justify-center rounded-lg border border-border bg-surface px-3 py-2 text-center text-xs font-bold text-muted hover:border-success hover:text-success"
+                  href={`/${locale}/login?returnTo=${encodeURIComponent(`/${locale}/levels/${levelCode}/lessons/${slug}`)}`}
+                >
+                  {labels.loginToSave}
+                </Link>
+              )}
+              {progressError ? (
+                <p className="mt-2 text-xs text-rose-700" role="alert">
+                  {labels.progressError}
+                </p>
+              ) : null}
               <div className="mt-3 flex items-center justify-between text-xs text-muted">
                 <span>
                   {totalItems + richActivityCount} {labels.itemsInLesson}
@@ -433,127 +701,17 @@ export function LessonDetailClient({
         </div>
 
         {lesson.lessonContent?.schemaVersion ? (
-          <RichLessonSections content={lesson.lessonContent} labels={labels} />
+          <RichLessonSections
+            key={lesson.id}
+            locale={locale}
+            levelCode={lessonLevel}
+            content={lesson.lessonContent}
+            labels={labels}
+            onAllActivitiesChecked={handleAllActivitiesChecked}
+          />
         ) : null}
 
-        {/* ── Collapsible Content Sections ── */}
-        {sections.map((section) => (
-          <section className="mt-6" key={section.key}>
-            <button
-              className="mb-3 flex w-full items-center gap-2 text-left text-sm font-semibold text-ink"
-              onClick={() => toggleSection(section.key)}
-              type="button"
-            >
-              <span
-                className={`flex h-6 w-6 items-center justify-center rounded-md ${section.iconBg} text-xs`}
-              >
-                {section.icon}
-              </span>
-              {section.label}
-              <span className="text-xs font-normal text-muted">{section.count}</span>
-              <span className="ml-auto text-[10px] font-normal text-muted">
-                {collapsedSections.has(section.key) ? labels.expandSection : labels.collapseSection}
-              </span>
-              <svg
-                className={`h-4 w-4 text-muted transition-transform ${collapsedSections.has(section.key) ? "" : "rotate-180"}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  d="M19 9l-7 7-7-7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                />
-              </svg>
-            </button>
-
-            {!collapsedSections.has(section.key) ? (
-              section.key === "kanji" ? (
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                  {section.items.map((item) => {
-                    const k = item.content as KanjiItem;
-                    return (
-                      <button
-                        className="flex flex-col items-center rounded-xl border border-border bg-surface p-4 transition-all hover:border-warning/30 hover:shadow-sm"
-                        key={k.id}
-                        onClick={() => setSelectedItem({ type: "kanji", content: k })}
-                        type="button"
-                      >
-                        <span className="text-3xl font-bold text-ink" lang="ja">
-                          {k.character}
-                        </span>
-                        <span className="mt-1 text-xs text-muted">{k.meaningVi}</span>
-                        {k.onyomi ? (
-                          <span className="mt-0.5 text-[10px] text-muted" lang="ja">
-                            {k.onyomi}
-                          </span>
-                        ) : null}
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <ul className="space-y-2">
-                  {section.items.map((item) => {
-                    if (section.key === "vocabulary") {
-                      const v = item.content as VocabItem;
-                      return (
-                        <li key={v.id}>
-                          <button
-                            className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#3B82F6]/30 hover:shadow-sm"
-                            onClick={() => setSelectedItem({ type: "vocabulary", content: v })}
-                            type="button"
-                          >
-                            <div className="flex items-baseline gap-2">
-                              <span className="text-lg font-bold text-ink" lang="ja">
-                                {v.headword}
-                              </span>
-                              {v.reading ? (
-                                <span className="text-sm text-muted" lang="ja">
-                                  {v.reading}
-                                </span>
-                              ) : null}
-                            </div>
-                            <p className="mt-1 text-sm text-muted">
-                              {v.senses?.[0]?.meaningVi ?? v.shortMeaningVi ?? ""}
-                            </p>
-                            {v.senses?.[0]?.pos ? (
-                              <span className="mt-1 inline-block rounded bg-paper px-1.5 py-0.5 text-[10px] text-muted">
-                                {v.senses[0].pos}
-                              </span>
-                            ) : null}
-                          </button>
-                        </li>
-                      );
-                    }
-                    const g = item.content as GrammarItem;
-                    return (
-                      <li key={g.id}>
-                        <button
-                          className="block w-full rounded-xl border border-border bg-surface p-4 text-left transition-all hover:border-[#8B5CF6]/30 hover:shadow-sm"
-                          onClick={() => setSelectedItem({ type: "grammar", content: g })}
-                          type="button"
-                        >
-                          <span className="text-base font-semibold text-ink" lang="ja">
-                            {g.pattern}
-                          </span>
-                          <p className="mt-1 text-sm text-muted">{g.meaningVi}</p>
-                          {g.details?.[0]?.explanationVi ? (
-                            <p className="mt-1 text-xs text-muted line-clamp-2">
-                              {grammarTextPreview(g.details[0].explanationVi)}
-                            </p>
-                          ) : null}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              )
-            ) : null}
-          </section>
-        ))}
+        {contentGroups(everything)}
 
         {/* ── Prev / Next lesson nav ── */}
         <div className="mt-8 grid grid-cols-2 gap-3 border-t border-border pt-6">
@@ -577,9 +735,7 @@ export function LessonDetailClient({
               </svg>
               <div className="min-w-0">
                 <p className="text-[10px] text-muted">{labels.prevLesson}</p>
-                <p className="truncate text-xs font-medium text-ink">
-                  {lesson.prevLesson.titleVi}
-                </p>
+                <p className="truncate text-xs font-medium text-ink">{lesson.prevLesson.titleVi}</p>
               </div>
             </Link>
           ) : (
@@ -592,9 +748,7 @@ export function LessonDetailClient({
             >
               <div className="min-w-0">
                 <p className="text-[10px] text-muted">{labels.nextLesson}</p>
-                <p className="truncate text-xs font-medium text-ink">
-                  {lesson.nextLesson.titleVi}
-                </p>
+                <p className="truncate text-xs font-medium text-ink">{lesson.nextLesson.titleVi}</p>
               </div>
               <svg
                 className="h-4 w-4 shrink-0 text-muted group-hover:text-[#3B82F6]"
@@ -617,16 +771,17 @@ export function LessonDetailClient({
       </div>
 
       {/* ── Sticky bottom bar ── */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 backdrop-blur-sm">
+      <div
+        className="fixed inset-x-0 bottom-[calc(57px_+_env(safe-area-inset-bottom))] z-30 border-t border-border bg-surface/95 backdrop-blur-sm lg:bottom-0"
+        data-testid="lesson-bottom-bar"
+      >
         <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
           <div className="flex items-center gap-2 text-xs text-muted">
             <span className="font-medium text-ink">
               {`${labels.pageTitle} ${lesson.sortOrder}`}
             </span>
             <span>·</span>
-            <span>
-              {`${totalItems + richActivityCount} ${labels.itemsInLesson}`}
-            </span>
+            <span>{`${totalItems + richActivityCount} ${labels.itemsInLesson}`}</span>
             {isCompleted ? (
               <span className="ml-1 inline-flex items-center gap-1 rounded-full bg-success-soft px-2 py-0.5 text-[10px] font-medium text-success">
                 <svg className="h-3 w-3" fill="currentColor" viewBox="0 0 20 20">
@@ -669,48 +824,28 @@ export function LessonDetailClient({
       </div>
 
       {/* ── Inline content modal ── */}
-      {selectedItem ? (
-        <ContentModal
-          item={selectedItem}
-          labels={labels}
-          locale={locale}
-          onClose={() => setSelectedItem(null)}
-        />
-      ) : null}
+      {modal}
     </>
   );
 }
 
-function localizeLessonTextVi(text: string): string {
-  if (!text) return text;
-  return text
-    .replace(/\bRegister mục tiêu\b/g, "Văn phong mục tiêu")
-    .replace(/\bdialogue\b/g, "hội thoại")
-    .replace(/\binternal_chat\b/g, "chat nội bộ")
-    .replace(/\bmemo\b/g, "biên bản nội bộ")
-    .replace(/\btelephone\b/g, "điện thoại")
-    .replace(/\bmeeting\b/g, "cuộc họp")
-    .replace(/\bannouncement\b/g, "thông báo nội bộ")
-    .replace(/\breport\b/g, "báo cáo công việc")
-    .replace(/\btable\b/g, "bảng số liệu")
-    .replace(/\bpolicy\b/g, "quy định nội bộ")
-    .replace(/\bproposal\b/g, "đề xuất")
-    .replace(/\bcomplaint\b/g, "phản hồi khách hàng")
-    .replace(/\bcolleague-colleague\b/g, "đồng nghiệp")
-    .replace(/\bsenior-junior\b/g, "tiền bối – hậu bối")
-    .replace(/\bmanager-staff\b/g, "quản lý – nhân viên")
-    .replace(/\bemployee-customer\b/g, "nhân viên – khách hàng")
-    .replace(/\bcompany-partner\b/g, "doanh nghiệp – đối tác")
-    .replace(/\bexecutive-stakeholder\b/g, "lãnh đạo – bên liên quan");
-}
-
 function RichLessonSections({
+  locale,
+  levelCode,
   content,
-  labels
+  labels,
+  onAllActivitiesChecked
 }: {
+  locale: string;
+  levelCode: string;
   content: ProductionLessonContent;
   labels: Labels;
+  onAllActivitiesChecked?: () => Promise<boolean | null>;
 }) {
+  const { onChecked: handleActivityChecked } = useActivityResults(
+    content.activities,
+    onAllActivitiesChecked
+  );
   return (
     <div className="mt-6 space-y-5">
       <section className="rounded-2xl border border-border bg-surface p-5">
@@ -735,7 +870,8 @@ function RichLessonSections({
             {localizeLessonTextVi(content.workplaceScenario.contextVi)}
           </p>
           <p className="mt-3 text-xs leading-5 text-muted">
-            {localizeLessonTextVi(content.workplaceScenario.problemVi)} {localizeLessonTextVi(content.workplaceScenario.desiredOutcomeVi)}
+            {localizeLessonTextVi(content.workplaceScenario.problemVi)}{" "}
+            {localizeLessonTextVi(content.workplaceScenario.desiredOutcomeVi)}
           </p>
         </div>
         <div className="rounded-2xl border border-border bg-surface p-5">
@@ -747,12 +883,17 @@ function RichLessonSections({
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm leading-6 text-muted">{localizeLessonTextVi(content.businessUsageVi)}</p>
+          <p className="mt-3 text-sm leading-6 text-muted">
+            {localizeLessonTextVi(content.businessUsageVi)}
+          </p>
         </div>
       </section>
 
       <section className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div
+          className="rounded-2xl border border-border bg-surface p-5"
+          data-testid="lesson-vocabulary"
+        >
           <h2 className="text-base font-bold text-ink">{labels.vocabularyFocusSection}</h2>
           <dl className="mt-3 divide-y divide-[#E2E8F0]">
             {content.vocabulary.map((item) => (
@@ -768,12 +909,24 @@ function RichLessonSections({
                     {item.reading}
                   </dd>
                 </div>
-                <dd className="text-right text-sm text-muted">{item.meaningVi}</dd>
+                <dd className="flex items-center gap-2 text-right text-sm text-muted">
+                  {item.meaningVi}
+                  <Listen
+                    fallback
+                    locale={locale}
+                    url={item.audioUrl}
+                    text={item.reading || item.japanese}
+                  />
+                </dd>
+                <WordEnrichment word={item} />
               </div>
             ))}
           </dl>
         </div>
-        <div className="rounded-2xl border border-border bg-surface p-5">
+        <div
+          className="rounded-2xl border border-border bg-surface p-5"
+          data-testid="lesson-grammar"
+        >
           <h2 className="text-base font-bold text-ink">{labels.grammarFocusSection}</h2>
           <div className="mt-3 space-y-3">
             {content.grammar.map((item) => (
@@ -782,6 +935,8 @@ function RichLessonSections({
                   {item.pattern}
                 </p>
                 <p className="mt-1 text-sm leading-6 text-muted">{item.explanationVi}</p>
+                <GrammarEnrichment item={item} levelCode={levelCode} labels={labels.pilot} />
+                <Production pattern={item.pattern} locale={locale} examples={content.examples} />
               </div>
             ))}
           </div>
@@ -790,16 +945,29 @@ function RichLessonSections({
 
       <section className="rounded-2xl border border-border bg-surface p-5">
         <h2 className="text-base font-bold text-ink">{labels.examplesSection}</h2>
+        {/* examples[0..1] are the dialogue; the rest compare forms and are never played with it. */}
         <div className="mt-3 space-y-3">
-          {content.examples.map((example) => (
-            <article className="rounded-xl border border-border p-4" key={example.japanese}>
-              <p className="whitespace-pre-line text-base leading-8 text-ink" lang="ja">
-                {example.japanese}
-              </p>
-              <p className="mt-1 text-sm text-muted">{example.vietnamese}</p>
-              <p className="mt-2 text-xs leading-5 text-muted">{example.noteVi}</p>
-            </article>
-          ))}
+          <LessonDialoguePlayer
+            examples={content.examples.slice(0, 2)}
+            levelCode={levelCode}
+            labels={labels.dialoguePlayer}
+          />
+          {content.examples.length > 2 && (
+            <div className="space-y-3" data-testid="lesson-comparisons">
+              <h3 className="text-sm font-bold text-ink">
+                {local(locale, "Câu so sánh", "Comparison sentences", "比較の例文")}
+              </h3>
+              {content.examples.slice(2).map((example, offset) => (
+                <Shadowing
+                  example={example}
+                  index={offset + 2}
+                  key={offset + 2}
+                  locale={locale}
+                  defaultShowVietnamese={showsVietnameseByDefault(levelCode)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -818,11 +986,27 @@ function RichLessonSections({
         </ul>
       </section>
 
+      <Recall words={content.vocabulary} locale={locale} />
+
+      <ProductionTasks
+        tasks={content.productionTasks ?? []}
+        levelCode={levelCode}
+        labels={labels.pilot}
+      />
+
       <section>
         <h2 className="text-lg font-bold text-ink">{labels.practiceSection}</h2>
         <div className="mt-3 space-y-4">
           {content.activities.map((activity, index) => (
-            <ActivityCard activity={activity} index={index} key={activity.id} labels={labels} />
+            <ActivityCard
+              activity={activity}
+              index={index}
+              key={activity.id}
+              labels={labels}
+              levelCode={levelCode}
+              locale={locale}
+              onChecked={handleActivityChecked}
+            />
           ))}
         </div>
       </section>
@@ -845,23 +1029,71 @@ function RichLessonSections({
 function ActivityCard({
   activity,
   index,
-  labels
+  labels,
+  levelCode,
+  locale,
+  onChecked,
+  pilot = false
 }: {
   activity: LessonActivity;
   index: number;
   labels: Labels;
+  levelCode: string;
+  locale: string;
+  /** `correct` null: the question is being tried again (pilot lessons only). */
+  onChecked?: (id: string, correct: boolean | null) => void;
+  /** Pilot lessons: noun-labelled switches, 18 px quotes and no audio provider details. */
+  pilot?: boolean;
 }) {
-  const [selected, setSelected] = useState<string | null>(null);
-  const [checked, setChecked] = useState(false);
+  const [selected, setSelected] = useKept<string | null>(`quiz:${activity.id}:selected`, null);
+  const [checked, setChecked] = useKept(`quiz:${activity.id}:checked`, false);
+  // Display only: higher levels keep the Vietnamese one tap away.
+  const vietnamese = activityVietnamese(levelCode);
+  const [showPromptVi, setShowPromptVi] = useKept(
+    `quiz:${activity.id}:prompt`,
+    vietnamese !== "hidden"
+  );
+  const [showExplanationVi, setShowExplanationVi] = useKept(
+    `quiz:${activity.id}:explanation`,
+    vietnamese === "full"
+  );
   const isCorrect = checked && selected === activity.answer;
+  const hidesPromptVi =
+    vietnamese === "hidden" && Boolean(activity.scenarioVi || activity.promptVi);
+  const hidesExplanationVi = vietnamese !== "full" && Boolean(activity.explanationVi);
   return (
-    <article className="rounded-2xl border border-border bg-surface p-5">
+    <article className={"rounded-2xl border border-border bg-surface " + (pilot ? "p-3" : "p-5")}>
       <div className="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-wide text-muted">
         <span>#{index + 1}</span>
         <span>{labels.activityTypes?.[activity.questionType]}</span>
-        {labels.stimulusTypes?.[activity.stimulusType] ? <span>· {labels.stimulusTypes[activity.stimulusType]}</span> : null}
+        {labels.stimulusTypes?.[activity.stimulusType] ? (
+          <span>· {labels.stimulusTypes[activity.stimulusType]}</span>
+        ) : null}
       </div>
-      <p className="mt-3 text-sm leading-6 text-muted">{activity.scenarioVi}</p>
+      {hidesPromptVi && pilot && (
+        <TextSwitch
+          label={labels.pilot.vietnamese}
+          checked={showPromptVi}
+          onChange={setShowPromptVi}
+        />
+      )}
+      {hidesPromptVi && !pilot && (
+        <button
+          className={toggleClass}
+          aria-expanded={showPromptVi}
+          onClick={() => setShowPromptVi(!showPromptVi)}
+          type="button"
+        >
+          {showPromptVi
+            ? local(locale, "Ẩn tiếng Việt", "Hide Vietnamese", "ベトナム語を隠す")
+            : local(locale, "Hiện tiếng Việt", "Show Vietnamese", "ベトナム語を表示")}
+        </button>
+      )}
+      {showPromptVi && (
+        <p className="mt-3 text-sm leading-6 text-muted">
+          {inVietnamese(pilot, activity.scenarioVi)}
+        </p>
+      )}
       <p
         className="mt-2 whitespace-pre-line rounded-xl bg-paper p-3 text-base leading-8 text-ink"
         lang="ja"
@@ -869,14 +1101,18 @@ function ActivityCard({
         {activity.stimulusText}
       </p>
       {activity.audioScript ? (
-        <ActivityAudioPlayer activity={activity} labels={labels} />
+        <ActivityAudioPlayer activity={activity} labels={labels} showSource={!pilot} />
       ) : activity.audioAssetStatus === "unavailable" ? (
         <p className="mt-2 text-xs text-muted">{labels.audioUnavailable}</p>
       ) : null}
       <p className="mt-4 text-base font-semibold leading-7 text-ink" lang="ja">
         {activity.prompt}
       </p>
-      <p className="mt-1 text-sm leading-6 text-muted">{localizeLessonTextVi(activity.promptVi)}</p>
+      {showPromptVi && (
+        <p className="mt-1 text-sm leading-6 text-muted">
+          {inVietnamese(pilot, localizeLessonTextVi(activity.promptVi))}
+        </p>
+      )}
       <div className="mt-3 grid gap-2">
         {activity.options.map((option) => {
           const selectedOption = selected === option.key;
@@ -899,7 +1135,9 @@ function ActivityCard({
               <span className="mr-2 font-bold">{option.key}.</span>
               <span lang="ja">{option.text}</span>
               {checked && (selectedOption || option.isCorrect) ? (
-                <span className="mt-1 block text-xs text-muted">{localizeLessonTextVi(option.rationaleVi)}</span>
+                <span className="mt-1 block text-xs text-muted">
+                  {inVietnamese(pilot, localizeLessonTextVi(option.rationaleVi))}
+                </span>
               ) : null}
             </button>
           );
@@ -908,11 +1146,28 @@ function ActivityCard({
       <button
         className="mt-4 min-h-12 rounded-xl bg-action px-5 py-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:bg-border disabled:text-muted"
         disabled={!selected || checked}
-        onClick={() => setChecked(true)}
+        onClick={() => {
+          setChecked(true);
+          onChecked?.(activity.id, selected === activity.answer);
+        }}
         type="button"
       >
         {selected ? labels.checkAnswer : labels.chooseAnswer}
       </button>
+      {checked ? (
+        <button
+          className="ml-2 mt-4 min-h-12 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-bold text-ink hover:border-[#94A3B8]"
+          onClick={() => {
+            setSelected(null);
+            setChecked(false);
+            // Regular lessons keep their rule: every question checked once is enough.
+            if (pilot) onChecked?.(activity.id, null);
+          }}
+          type="button"
+        >
+          {labels.retryAnswer}
+        </button>
+      ) : null}
       {checked ? (
         <div
           className={`mt-4 rounded-xl p-4 ${isCorrect ? "bg-success-soft text-success" : "bg-warning-soft text-warning"}`}
@@ -921,21 +1176,69 @@ function ActivityCard({
           <p className="mt-2 text-sm leading-6" lang="ja">
             {activity.explanationJa}
           </p>
-          <p className="mt-1 text-sm leading-6">
-            {labels.explanationLabel}: {activity.explanationVi}
-          </p>
+          {hidesExplanationVi && pilot && (
+            <TextSwitch
+              label={labels.pilot.explanationVi}
+              checked={showExplanationVi}
+              onChange={setShowExplanationVi}
+            />
+          )}
+          {hidesExplanationVi && !pilot && (
+            <button
+              className={toggleClass}
+              aria-expanded={showExplanationVi}
+              onClick={() => setShowExplanationVi(!showExplanationVi)}
+              type="button"
+            >
+              {showExplanationVi
+                ? local(
+                    locale,
+                    "Ẩn giải thích tiếng Việt",
+                    "Hide Vietnamese explanation",
+                    "ベトナム語の解説を隠す"
+                  )
+                : local(
+                    locale,
+                    "Hiện giải thích tiếng Việt",
+                    "Show Vietnamese explanation",
+                    "ベトナム語の解説を表示"
+                  )}
+            </button>
+          )}
+          {showExplanationVi && (
+            <p className="mt-1 text-sm leading-6">
+              {labels.explanationLabel}: {inVietnamese(pilot, activity.explanationVi)}
+            </p>
+          )}
         </div>
       ) : null}
     </article>
   );
 }
 
-function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; labels: Labels }) {
+const toggleClass =
+  "mt-2 block min-h-11 rounded-xl px-3 text-sm font-semibold underline-offset-2 hover:underline";
+
+function ActivityAudioPlayer({
+  activity,
+  labels,
+  showSource
+}: {
+  activity: LessonActivity;
+  labels: Labels;
+  /** Whether to say where the sound comes from (recording or browser speech). */
+  showSource: boolean;
+}) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasError, setHasError] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Each play() owns one session. stop() ends it before cancelling, so the
+  // "interrupted" error, AbortError or late onstart of a stopped or replaced
+  // playback is ignored instead of showing an error or a stale playing state.
+  const session = useRef(0);
 
   const stop = useCallback(() => {
+    session.current += 1;
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
@@ -943,6 +1246,7 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
     }
     cancelJapaneseSpeechSynthesis();
     setIsPlaying(false);
+    releasePlayback(stop);
   }, []);
 
   useEffect(() => stop, [stop]);
@@ -950,36 +1254,46 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
   const play = useCallback(() => {
     if (!activity.audioScript || isPlaying) return;
     setHasError(false);
-    if (activity.audioAssetStatus === "generated" && activity.audioUrl) {
+    // A press before the previous clip started: end that one first, since
+    // claimPlayback skips stopping its own owner.
+    if (audioRef.current) stop();
+    // Shares the page-wide "one clip at a time" slot with every Listen button.
+    claimPlayback(stop);
+    const id = ++session.current;
+    const current = () => session.current === id;
+    const finish = (failed: boolean) => {
+      if (!current()) return;
+      session.current += 1;
+      audioRef.current = null;
+      setIsPlaying(false);
+      if (failed) setHasError(true);
+      releasePlayback(stop);
+    };
+    if (activity.audioUrl) {
       const audio = new Audio(activity.audioUrl);
       audioRef.current = audio;
-      audio.onplay = () => setIsPlaying(true);
-      audio.onended = () => {
-        audioRef.current = null;
-        setIsPlaying(false);
+      audio.onplay = () => {
+        if (current()) setIsPlaying(true);
       };
-      audio.onerror = () => {
-        audioRef.current = null;
-        setIsPlaying(false);
-        setHasError(true);
-      };
-      void audio.play().catch(() => {
-        setIsPlaying(false);
-        setHasError(true);
+      audio.onended = () => finish(false);
+      audio.onerror = () => finish(true);
+      void audio.play().catch((error: unknown) => {
+        // AbortError: pause() or a new source interrupted play() on purpose.
+        if (error instanceof DOMException && error.name === "AbortError") return;
+        finish(true);
       });
       return;
     }
     speakJapaneseWithBrowserTts(activity.audioScript, {
-      onStart: () => setIsPlaying(true),
-      onEnd: () => setIsPlaying(false),
-      onError: () => {
-        setIsPlaying(false);
-        setHasError(true);
-      }
+      onStart: () => {
+        if (current()) setIsPlaying(true);
+      },
+      onEnd: () => finish(false),
+      onError: () => finish(true)
     });
-  }, [activity, isPlaying]);
+  }, [activity, isPlaying, stop]);
 
-  const generated = activity.audioAssetStatus === "generated" && Boolean(activity.audioUrl);
+  const generated = Boolean(activity.audioUrl);
   return (
     <div className="mt-3 rounded-xl border border-[#BFDBFE] bg-accent-soft p-3">
       <div className="flex flex-wrap items-center gap-3">
@@ -992,11 +1306,13 @@ function ActivityAudioPlayer({ activity, labels }: { activity: LessonActivity; l
           <span aria-hidden>{isPlaying ? "■" : "▶"}</span>
           {isPlaying ? labels.stopAudio : labels.playAudio}
         </button>
-        <div className="text-xs leading-5 text-[#1E3A8A]">
-          <p className="font-semibold">
-            {generated ? labels.audioGeneratedReady : labels.audioTtsReady}
-          </p>
-        </div>
+        {showSource && (
+          <div className="text-xs leading-5 text-[#1E3A8A]">
+            <p className="font-semibold">
+              {generated ? labels.audioGeneratedReady : labels.audioTtsReady}
+            </p>
+          </div>
+        )}
       </div>
       {hasError ? <p className="mt-2 text-xs text-[#B91C1C]">{labels.audioPlaybackError}</p> : null}
     </div>
@@ -1026,12 +1342,15 @@ function ContentModal({
   item,
   labels,
   locale,
-  onClose
+  onClose,
+  pilot
 }: {
-  item: { type: string; content: VocabItem | KanjiItem | GrammarItem };
+  item: { type: string; content: VocabItem | KanjiItem | GrammarItem; quiet: Quiet };
   labels: Labels;
   locale: string;
   onClose: () => void;
+  /** Pilot lessons: Japanese from 18 px and 44 px targets. */
+  pilot: boolean;
 }) {
   // Close on Escape
   useEffect(() => {
@@ -1052,9 +1371,19 @@ function ContentModal({
       <div className="absolute inset-0 bg-black/30 backdrop-blur-sm" onClick={onClose} />
 
       {/* Panel */}
-      <div className="relative w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:m-4 max-h-[85vh] overflow-y-auto">
+      <div
+        className={
+          "relative w-full max-w-lg rounded-t-2xl bg-white p-6 shadow-xl sm:rounded-2xl sm:m-4 max-h-[85vh] overflow-y-auto" +
+          (pilot
+            ? ` ${japaneseSizes} [&_.grammar-rich-text]:text-lg [&_.grammar-rich-text_*]:text-lg [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center`
+            : "")
+        }
+      >
         <button
-          className="absolute right-4 top-4 rounded-full p-1.5 text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827]"
+          className={
+            "absolute rounded-full text-[#9CA3AF] hover:bg-[#F3F4F6] hover:text-[#111827] " +
+            (pilot ? "right-2 top-2 inline-grid size-11 place-items-center" : "right-4 top-4 p-1.5")
+          }
           onClick={onClose}
           type="button"
           aria-label={labels.close}
@@ -1070,20 +1399,50 @@ function ContentModal({
         </button>
 
         {item.type === "vocabulary" ? (
-          <VocabDetail v={item.content as VocabItem} labels={labels} locale={locale} />
+          <VocabDetail
+            v={item.content as VocabItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+            quiet={item.quiet}
+          />
         ) : null}
         {item.type === "kanji" ? (
-          <KanjiDetail k={item.content as KanjiItem} labels={labels} locale={locale} />
+          <KanjiDetail
+            k={item.content as KanjiItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+            quiet={item.quiet}
+          />
         ) : null}
         {item.type === "grammar" ? (
-          <GrammarDetail g={item.content as GrammarItem} labels={labels} locale={locale} />
+          <GrammarDetail
+            g={item.content as GrammarItem}
+            labels={labels}
+            locale={locale}
+            pilot={pilot}
+            quiet={item.quiet}
+          />
         ) : null}
       </div>
     </div>
   );
 }
 
-function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; locale: string }) {
+function VocabDetail({
+  v,
+  labels,
+  locale,
+  pilot,
+  quiet
+}: {
+  v: VocabItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+  quiet: Quiet;
+}) {
   return (
     <div>
       <div className="flex items-baseline gap-3">
@@ -1101,7 +1460,9 @@ function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; loca
           <div className="rounded-xl bg-[#F9FAFB] p-3" key={i}>
             <p className="text-sm font-medium text-[#111827]">
               {labels.meaningLabel}:{" "}
-              <span className="font-normal text-[#4B5563]">{s.meaningVi}</span>
+              <span className="font-normal text-[#4B5563]">
+                {inVietnamese(pilot, s.meaningVi, quiet)}
+              </span>
             </p>
             {s.pos ? (
               <p className="mt-1 text-xs text-[#9CA3AF]">
@@ -1123,7 +1484,19 @@ function VocabDetail({ v, labels, locale }: { v: VocabItem; labels: Labels; loca
   );
 }
 
-function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; locale: string }) {
+function KanjiDetail({
+  k,
+  labels,
+  locale,
+  pilot,
+  quiet
+}: {
+  k: KanjiItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+  quiet: Quiet;
+}) {
   return (
     <div>
       <div className="flex items-center gap-4">
@@ -1135,7 +1508,10 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
         </span>
         <div>
           <p className="text-sm font-medium text-[#111827]">
-            {labels.meaningLabel}: <span className="font-normal text-[#4B5563]">{k.meaningVi}</span>
+            {labels.meaningLabel}:{" "}
+            <span className="font-normal text-[#4B5563]">
+              {inVietnamese(pilot, k.meaningVi, quiet)}
+            </span>
           </p>
           {k.onyomi ? (
             <p className="mt-1 text-xs text-[#6B7280]">
@@ -1164,7 +1540,9 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
                   </span>
                 ) : null}
                 {ex.meaningVi ? (
-                  <span className="ml-2 text-xs text-[#4B5563]">— {ex.meaningVi}</span>
+                  <span className="ml-2 text-xs text-[#4B5563]">
+                    — {inVietnamese(pilot, ex.meaningVi, quiet)}
+                  </span>
                 ) : null}
               </li>
             ))}
@@ -1183,13 +1561,25 @@ function KanjiDetail({ k, labels, locale }: { k: KanjiItem; labels: Labels; loca
   );
 }
 
-function GrammarDetail({ g, labels, locale }: { g: GrammarItem; labels: Labels; locale: string }) {
+function GrammarDetail({
+  g,
+  labels,
+  locale,
+  pilot,
+  quiet
+}: {
+  g: GrammarItem;
+  labels: Labels;
+  locale: string;
+  pilot: boolean;
+  quiet: Quiet;
+}) {
   return (
     <div>
       <h2 className="text-xl font-bold text-[#111827]" lang="ja">
         {g.pattern}
       </h2>
-      <p className="mt-2 text-sm text-[#4B5563]">{g.meaningVi}</p>
+      <p className="mt-2 text-sm text-[#4B5563]">{inVietnamese(pilot, g.meaningVi, quiet)}</p>
       {g.details?.length > 0 ? (
         <div className="mt-4 space-y-2">
           {g.details.map((d, i) =>
@@ -1198,7 +1588,7 @@ function GrammarDetail({ g, labels, locale }: { g: GrammarItem; labels: Labels; 
                 className="rounded-xl bg-[#F9FAFB] p-3 text-sm leading-relaxed text-[#4B5563]"
                 key={i}
               >
-                <GrammarRichText className="text-[#4B5563]" html={d.explanationVi} />
+                <GrammarRichText className="text-[#4B5563]" html={quiet(d.explanationVi, "html")} />
               </div>
             ) : null
           )}

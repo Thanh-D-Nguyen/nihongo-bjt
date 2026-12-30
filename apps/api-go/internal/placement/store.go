@@ -378,6 +378,6 @@ func ShuffleQuestionOptions(questions []Question, sessionID string) {
 		return
 	}
 	for i := range questions {
-		questions[i].Options = optionshuffle.Deterministic(questions[i].Options, sessionID, questions[i].ID)
+		questions[i].Options = optionshuffle.BJT(questions[i].Options, questions[i].ID)
 	}
 }

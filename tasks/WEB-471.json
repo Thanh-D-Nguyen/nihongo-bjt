@@ -1,0 +1,247 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "WEB-471",
+  "title": "Đấu với bot: sửa các lỗi trong báo cáo kiểm thử",
+  "start_head": "a667eaedc1744c786f56425b792c6df37cb6731d",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "Sảnh đấu với bot: số bot và tỉ lệ % không giải thích, thứ tự độ khó lộn xộn và dùng tên tiếng Anh, dòng chọn bot lặp, kết nối thời gian thực không bao giờ tới mà không báo, tên tính năng và chữ xếp hạng không thống nhất (#118-#125, #151).",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Test battle-lobby-client.report-fixes pass; test cũ đổi tên liên kết vẫn pass."
+      }
+    ],
+    "expected_behavior": "Ghi rõ số bot và 'đúng N%', sắp từ dễ đến chuyên gia bằng tiếng Việt, một dòng chọn bot, báo lỗi kết nối kèm nút Thử lại, một tên 'Đấu trí BJT' và chữ xếp hạng dễ hiểu.",
+    "observed_behavior": "Người kiểm thử thấy '%' không rõ nghĩa, độ khó Expert lẫn giữa, chữ 'Chọn bot' hiện hai lần, sảnh treo khi không kết nối được.",
+    "rollback_plan": "Revert commit WEB-471."
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx",
+      "test": "Battle lobby report fixes > #119 #151 names the bot count and says the percentage is correct answers",
+      "expect": "online"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx",
+      "test": "Battle lobby report fixes > #120 #121 lists bots from easy to expert with Vietnamese difficulty names",
+      "expect": "expert"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx",
+      "test": "Battle lobby report fixes > #122 shows the pick-a-bot line only once",
+      "expect": "expected 3 to be 2"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx",
+      "test": "Battle lobby report fixes > #118 explains a realtime connection that never comes and offers a retry",
+      "expect": "invalid for this assertion"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx",
+      "test": "Battle lobby report fixes > #123 #124 #125 keeps one feature name and plain ranking words",
+      "expect": "Bảng xếp hạng battle"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-16T12:56:57.017Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-16T12:56:57.217Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-16T12:56:57.408Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-16T12:57:13.055Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-16T12:57:17.054Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-16T13:00:06.559Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-16T13:00:19.116Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-16T12:57:12.611Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #119 #151 names the bot count and says the percentage is correct answers",
+          "outcome": "FAIL",
+          "excerpt": "expected 'BJTĐấu trí BJTChọn botĐã kết nốiChọn …' not to match /\\d+ online/",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #120 #121 lists bots from easy to expert with Vietnamese difficulty names",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bot J1 (boss)Từ vựng BJT nâng caoexpe…' not to contain 'expert'",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #122 shows the pick-a-bot line only once",
+          "outcome": "FAIL",
+          "excerpt": "expected 3 to be 2 // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #118 explains a realtime connection that never comes and offers a retry",
+          "outcome": "FAIL",
+          "excerpt": "the given combination of arguments (undefined and string) is invalid for this assertion. You can use an array, a map, an object, a set, a string, or a weakset instead of a string",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #123 #124 #125 keeps one feature name and plain ranking words",
+          "outcome": "FAIL",
+          "excerpt": "expected 'Bảng xếp hạng battle' to be 'Bảng xếp hạng đấu' // Object.is equality",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #119 #151 names the bot count and says the percentage is correct answers": "online",
+        "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #120 #121 lists bots from easy to expert with Vietnamese difficulty names": "expert",
+        "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #122 shows the pick-a-bot line only once": "expected 3 to be 2",
+        "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #118 explains a realtime connection that never comes and offers a retry": "invalid for this assertion",
+        "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #123 #124 #125 keeps one feature name and plain ranking words": "Bảng xếp hạng battle"
+      },
+      "fingerprint": "cf6e0db468e7690d0b1f307b8aa4fe1795a57d05df1bd70cea6dccd35e08453f"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-16T12:57:15.952Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #119 #151 names the bot count and says the percentage is correct answers",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #120 #121 lists bots from easy to expert with Vietnamese difficulty names",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #122 shows the pick-a-bot line only once",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #118 explains a realtime connection that never comes and offers a retry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx::Battle lobby report fixes > #123 #124 #125 keeps one feature name and plain ranking words",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e52346060debf74691b8a90a664ab0f7aab820fada1d3da8bd73dee6b35807cf"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-16T13:00:05.382Z",
+      "head": "a667eaedc1744c786f56425b792c6df37cb6731d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 890,
+        "executed": 890,
+        "passed": 890,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 961,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "e52346060debf74691b8a90a664ab0f7aab820fada1d3da8bd73dee6b35807cf"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-16T13:00:19.106Z",
+    "head": "a667eaedc1744c786f56425b792c6df37cb6731d",
+    "fingerprint": "e52346060debf74691b8a90a664ab0f7aab820fada1d3da8bd73dee6b35807cf",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/battle/_components/battle-lobby-client.report-fixes.test.tsx": "6b4da9359007902d5d1f415bd88cc27ff76f0145",
+      "apps/web/app/[locale]/battle/_components/battle-lobby-client.tsx": "059e8d84de01b8df47f2ed8a9b93f4331caccb6d",
+      "apps/web/app/[locale]/battle/_components/battle-types.ts": "e1426f231e38d3ada4b9ac980bfb5d593ad0d179",
+      "apps/web/app/[locale]/exercises/_components/exercises-page-client.test.tsx": "d2f8bda03a86643d82dbda7871fb670b1cee3a84",
+      "apps/web/app/[locale]/quiz/_components/practice-mode-tabs.tsx": "11267d4715a3253521a2bd8d4394a7b497992a52",
+      "apps/web/app/[locale]/quiz/_components/quiz-practice-modes.test.tsx": "d7b0731b5c5cad97d10233759c456be47cd8ef8e",
+      "apps/web/messages/en.json": "0aa13c50c4d4f56e12fc55bc278fe5651cb811a5",
+      "apps/web/messages/ja.json": "15a2740a081d3ae29866d10c0f4ad5d11d4f2121",
+      "apps/web/messages/vi.json": "d351d58984e4367ff4d53b23643392ccd6ff0799"
+    }
+  }
+}

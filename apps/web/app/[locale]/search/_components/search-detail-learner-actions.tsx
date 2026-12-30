@@ -1,7 +1,7 @@
 "use client";
 
 import type { BookmarkTargetType } from "@nihongo-bjt/shared";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { cancelJapaneseSpeechSynthesis, speakJapaneseWithBrowserTts } from "../../quiz/_components/bjt-audio-player";
 import { learnerApiFetch } from "../../../../lib/learner-api";
@@ -214,13 +214,19 @@ export function SearchBookmarkToggle({
   );
 }
 
+/** Stops whichever read-aloud button is playing, so two buttons never play at once. */
+let stopActiveReadAloud: (() => void) | null = null;
+
 export function SearchReadAloudButton({
+  audioUrl,
   className,
   compact,
   labels,
   showTtsNotice = true,
   text
 }: {
+  /** Recorded clip (hosted TTS) for this text; the browser voice is used when absent or unplayable. */
+  audioUrl?: string | null;
   className?: string;
   compact?: boolean;
   labels: SearchReadAloudLabels;
@@ -228,28 +234,83 @@ export function SearchReadAloudButton({
   text: string;
 }) {
   const [speaking, setSpeaking] = useState(false);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
   const trimmed = text.trim();
 
+  // This button's stop handle, created once; stopActiveReadAloud holds it while the button plays.
+  // It stops this button's clip only: the browser voice is shared, so callers cancel it separately.
+  const stopHandleRef = useRef<(() => void) | null>(null);
+  if (stopHandleRef.current === null) {
+    stopHandleRef.current = () => {
+      audioRef.current?.pause();
+      audioRef.current = null;
+      setSpeaking(false);
+    };
+  }
+  const releaseActive = () => {
+    if (stopActiveReadAloud === stopHandleRef.current) stopActiveReadAloud = null;
+  };
+
   useEffect(() => {
+    const handle = stopHandleRef.current;
     return () => {
-      cancelJapaneseSpeechSynthesis();
+      audioRef.current?.pause();
+      audioRef.current = null;
+      if (stopActiveReadAloud === handle) {
+        stopActiveReadAloud = null;
+        cancelJapaneseSpeechSynthesis();
+      }
     };
   }, []);
 
   if (!trimmed) return null;
 
-  const start = () => {
-    cancelJapaneseSpeechSynthesis();
+  const speakWithBrowserVoice = () => {
     speakJapaneseWithBrowserTts(trimmed, {
-      onEnd: () => setSpeaking(false),
+      onEnd: () => {
+        releaseActive();
+        setSpeaking(false);
+      },
       onError: () => setSpeaking(false),
       onStart: () => setSpeaking(true)
     });
   };
 
+  const start = () => {
+    if (stopActiveReadAloud && stopActiveReadAloud !== stopHandleRef.current) stopActiveReadAloud();
+    stopActiveReadAloud = stopHandleRef.current;
+    cancelJapaneseSpeechSynthesis();
+    audioRef.current?.pause();
+    audioRef.current = null;
+    if (!audioUrl) {
+      speakWithBrowserVoice();
+      return;
+    }
+    // Report #25: play the recorded clip; if it cannot play, read the text with the browser voice.
+    const audio = new Audio(audioUrl);
+    audioRef.current = audio;
+    const fallBack = () => {
+      if (audioRef.current !== audio) return;
+      audioRef.current = null;
+      speakWithBrowserVoice();
+    };
+    audio.onended = () => {
+      if (audioRef.current !== audio) return;
+      audioRef.current = null;
+      releaseActive();
+      setSpeaking(false);
+    };
+    audio.onerror = fallBack;
+    setSpeaking(true);
+    audio.play().catch(fallBack);
+  };
+
   const stop = () => {
+    audioRef.current?.pause();
+    audioRef.current = null;
     cancelJapaneseSpeechSynthesis();
     setSpeaking(false);
+    releaseActive();
   };
 
   const readLabel = compact ? labels.readSentence : labels.read;

@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/kiokoto/nihongo-bjt/api-go/cmd/asset-ingest/internal/bjtbundle"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/ttsaudio"
 )
 
@@ -52,8 +53,98 @@ func main() {
 	exampleIndex := flag.String("example-index", "", "active grammar source key and UUID TSV for example scenes (use - for stdin)")
 	exampleMissing := flag.String("example-missing", "", "comma-separated reviewed example source keys absent from the active index")
 	includeFlagged := flag.Bool("include-flagged", false, "include FLAGGED_REVIEW grammar and example scenes")
+	bjtStills := flag.String("bjt-stills", "", "explicit original J5 stills operation: check, apply, or undo")
+	bjtDocuments := flag.String("bjt-document-stills", "", "explicit original J5 document art for questions 37, 39 and 40: check, apply, or undo")
+	bjtScenes := flag.String("bjt-scene-stills", "", "explicit original J5 scene art for questions 2, 3 and 7: check, apply, or undo")
+	bjtVisuals := flag.String("bjt-visual-stills", "", "explicit original J5 visual art for questions 5, 9–12 and 31–35: check, apply, or undo")
+	bjtJ4Visuals := flag.String("bjt-j4-visual-stills", "", "explicit original J4 visual art: check, apply, or undo")
+	bjtJ3Visuals := flag.String("bjt-j3-visual-stills", "", "explicit original J3 visual art: check, apply, or undo")
+	bjtJ2Visuals := flag.String("bjt-j2-visual-stills", "", "explicit original J2 visual art: check, apply, or undo")
+	bjtPlan := flag.String("bjt-plan", "", "read-only J5 pilot preflight using a freshly captured printable JSON snapshot")
 	apply := flag.Bool("apply", false, "write validated files (default: dry-run)")
+	bundle := flag.String("bjt-bundle", "", "offline 2026-12-21 BJT package directory (read only)")
+	source := flag.String("bjt-source", "", "published BJT source export for -bjt-bundle")
+	pin := flag.String("bjt-source-sha", bjtbundle.PublishedSHA, "SHA-256 of the approved published export")
+	stage := flag.String("bjt-ingest", "", "dry-run, apply, undo, publish-dry-run, publish or publish-rollback")
+	backup := flag.String("bjt-backup", "", "absolute private receipt path (separate stage and publish receipts)")
 	flag.Parse()
+	bjtFlags, other := false, false
+	flag.Visit(func(f *flag.Flag) {
+		switch f.Name {
+		case "bjt-source-sha", "bjt-source", "bjt-bundle", "bjt-backup", "bjt-ingest":
+			bjtFlags = true
+		default:
+			other = true
+		}
+	})
+	if bjtFlags {
+		dry := *stage == "dry-run" || *stage == "publish-dry-run"
+		write := *stage != "" && !dry
+		restore := *stage == "undo" || *stage == "publish-rollback"
+		if other || !restore && (*bundle == "" || *stage != "" && *source == "") || flag.NArg() != 0 || (write && !filepath.IsAbs(*backup)) || (!write && *backup != "") {
+			fmt.Fprintln(os.Stderr, "expected isolated BJT bundle, source and absolute receipt for writes")
+			os.Exit(2)
+		}
+		if _, err := hex.DecodeString(*pin); len(*pin) != 64 || err != nil {
+			fmt.Fprintln(os.Stderr, "expected 64 hex digits for -bjt-source-sha")
+			os.Exit(2)
+		}
+		var err error
+		if *stage == "" {
+			err = bjtbundle.Validate(*bundle, *source, os.Stdout, *pin)
+		} else {
+			err = runBJTIngest(*bundle, *source, *stage, *backup, os.Stdout, *pin)
+		}
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if *bjtStills != "" || *bjtDocuments != "" || *bjtScenes != "" || *bjtVisuals != "" || *bjtJ4Visuals != "" || *bjtJ3Visuals != "" || *bjtJ2Visuals != "" {
+		// Standalone mode ensures none of the older bulk publishers can run.
+		if flag.NFlag() != 1 || flag.NArg() != 0 {
+			fmt.Fprintln(os.Stderr, "J5 stills operation cannot be combined with other arguments")
+			os.Exit(2)
+		}
+		mode, batch, items := *bjtStills, j5StillBatch, j5OriginalStills
+		target := j5StillTarget
+		if *bjtDocuments != "" {
+			mode, batch, items = *bjtDocuments, j5DocumentBatch, j5DocumentStills
+		}
+		if *bjtScenes != "" {
+			mode, batch, items = *bjtScenes, j5SceneBatch, j5SceneStills
+		}
+		if *bjtVisuals != "" {
+			mode, batch, items = *bjtVisuals, j5VisualBatch, j5VisualStills
+		}
+		if *bjtJ4Visuals != "" {
+			mode, batch, items, target = *bjtJ4Visuals, j4VisualBatch, j4VisualStills, j4VisualTarget
+		}
+		if *bjtJ3Visuals != "" {
+			mode, batch, items, target = *bjtJ3Visuals, j3VisualBatch, j3VisualStills, j3VisualTarget
+		}
+		if *bjtJ2Visuals != "" {
+			mode, batch, items, target = *bjtJ2Visuals, j2VisualBatch, j2VisualStills, j2VisualTarget
+		}
+		if err := runBJTStills(mode, batch, target, items, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
+	if *bjtPlan != "" {
+		if *archive == "" || *target != "" || *vocab != "" || *grammarIndex != "" || *grammarMissing != "" ||
+			*exampleIndex != "" || *exampleMissing != "" || *includeFlagged || *apply || flag.NArg() != 0 {
+			fmt.Fprintln(os.Stderr, "J5 preflight only accepts -zip and -bjt-plan; writes are disabled")
+			os.Exit(2)
+		}
+		if err := planBJTPilot(*archive, *bjtPlan, os.Stdout); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *archive == "" || *target == "" ||
 		(*grammarIndex != "" && (*exampleIndex != "" || *vocab != "")) ||
 		(*exampleIndex != "" && *vocab != "") ||
@@ -189,6 +280,11 @@ func decodeMedia(format string, data []byte) error {
 }
 
 func publish(target, name string, data []byte) error {
+	return linkBlob(target, name, data, false)
+}
+
+// Durable batches must flush file contents and directory entries before DB commit.
+func linkBlob(target, name string, data []byte, durable bool) error {
 	f, err := os.CreateTemp(target, ".ingest-")
 	if err != nil {
 		return err
@@ -196,6 +292,9 @@ func publish(target, name string, data []byte) error {
 	defer os.Remove(f.Name())
 	if err = f.Chmod(0644); err == nil {
 		_, err = f.Write(data)
+	}
+	if durable && err == nil {
+		err = f.Sync()
 	}
 	closeErr := f.Close()
 	if err != nil {
@@ -206,9 +305,15 @@ func publish(target, name string, data []byte) error {
 	}
 	dst := filepath.Join(target, name)
 	err = os.Link(f.Name(), dst)
+	if durable && err == nil {
+		return syncPath(target)
+	}
 	if errors.Is(err, os.ErrExist) {
 		if info, statErr := os.Lstat(dst); statErr == nil && info.Mode().IsRegular() && info.Size() == int64(len(data)) {
 			if existing, readErr := os.ReadFile(dst); readErr == nil && bytes.Equal(existing, data) {
+				if durable {
+					return errors.Join(syncPath(dst), syncPath(target))
+				}
 				return nil
 			}
 		}

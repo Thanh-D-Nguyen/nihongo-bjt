@@ -93,6 +93,7 @@ func (s *Store) GetDueExercises(ctx context.Context, userID string, limit int) (
 	FROM exercise.exercise_review_state ers
 	JOIN exercise.exercise e ON e.id = ers.exercise_id
 	WHERE ers.user_id = $1 AND ers.due_at <= NOW()
+		AND (e.generation_key IS NULL OR e.generation_key NOT LIKE '%:retired-%')
 	ORDER BY ers.due_at ASC
 	LIMIT $2`
 
@@ -155,9 +156,17 @@ func (s *Store) UpsertReviewState(ctx context.Context, rs ReviewState) error {
 	ctx, cancel := context.WithTimeout(ctx, 5*time.Second)
 	defer cancel()
 
+	// Retired exercises (generation_key suffix ':retired-...', e.g. migration
+	// 006) must never be scheduled again: a late rating submitted from a
+	// review loaded before retirement is accepted but creates/updates no
+	// scheduling state, so GetDueExercises cannot serve it again.
 	const q = `INSERT INTO exercise.exercise_review_state
 		(user_id, exercise_id, state, ease_factor, interval_days, repetitions, lapses, due_at, updated_at)
-	VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW())
+	SELECT $1, $2, $3, $4, $5, $6, $7, $8, NOW()
+	WHERE NOT EXISTS (
+		SELECT 1 FROM exercise.exercise
+		WHERE id = $2 AND generation_key LIKE '%:retired-%'
+	)
 	ON CONFLICT (user_id, exercise_id) DO UPDATE SET
 		state = EXCLUDED.state,
 		ease_factor = EXCLUDED.ease_factor,
