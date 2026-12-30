@@ -2056,7 +2056,7 @@
     "section2Title": "2. Use of data",
     "section2Body": "We use your data to personalize your learning experience, improve our platform, and send you notifications (if you consent).",
     "section3Title": "3. Optional anonymous analytics on iOS",
-    "section3Body": "The iOS app sends usage counts only when you enable “Share anonymous usage data” in Settings. This switch is off by default and you can turn it off at any time. We count app opens, completed lessons and review sessions, views of Pro plans, trial starts, purchases and attempts to restore purchases. These counts help us see where people stop when subscribing to Pro and improve the app. Events are not linked to an account or device ID. Server logs may contain your IP address.",
+    "section3Body": "The iOS app sends usage counts only when you enable “Share anonymous usage data” in Settings. Sharing is off by default. You can turn it off at any time. We count a session when the app first becomes active and each time it becomes active again after an interruption. We also count completed lessons and review sessions, views of Pro plans, introductory free trial starts, paid purchases and attempts to restore purchases. The app reports trial starts and the results of purchases and restore attempts immediately. Turning off sharing deletes pending data but cannot recall data already sent. These counts help us see where people stop when subscribing to Pro and improve the app. Events are not linked to an account or device ID. Server logs may contain your IP address.",
     "section4Title": "4. Security",
     "section4Body": "Your data is stored securely with an encrypted connection. Sessions are strictly protected.",
     "section5Title": "5. Your rights",

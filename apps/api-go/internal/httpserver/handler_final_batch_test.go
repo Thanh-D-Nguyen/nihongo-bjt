@@ -51,6 +51,33 @@ func TestPostAnalyticsEventsRejectsUnsafeIOSBatch(t *testing.T) {
 	}
 }
 
+func TestPostAnalyticsEventsRejectsAmbiguousIOSInput(t *testing.T) {
+	handler := postAnalyticsEventsHandler(closedAnalyticsPool(t), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	const web = `{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`
+	const purchase = `{"source":"ios-app","eventName":"ios_purchase_completed","payload":{"schemaVersion":"1","platform":"ios","appVersion":"1.0","plan":"monthly"}}`
+	for _, change := range [][2]string{
+		{"ios-app", " IOS-APP "}, {"ios-app", "iOS-App"}, {"ios-app", " ios-app "}, {"ios-app", `\tIOS-APP\u00a0`},
+		{`"plan":"monthly"`, `"plan":"person@example.org","plan":"monthly"`},
+		{`"plan":"monthly"`, `"plan":"monthly","plan":"person@example.org"`},
+		{`"plan":`, `"pl\u0061n":"yearly","plan":`},
+		{`"source":"ios-app"`, `"source":"ios-app","source":"learner_web"`},
+		{`"source":"ios-app"`, `"source":"learner_web","source":"ios-app"`},
+		{`"source":"ios-app"`, `"Source":" IOS-APP ","source":"learner_web"`},
+		{`"source":"ios-app"`, `"source":"ios-app","SOURCE":"ios-app"`},
+		{`"eventName":`, `"eventName":"ios_unknown","eventName":`},
+		{`"payload":`, `"payload":{},"payload":`},
+	} {
+		event := strings.Replace(purchase, change[0], change[1], 1)
+		for _, body := range []string{event, "[" + web + "," + event + "]"} {
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader(body)))
+			if res.Code != http.StatusBadRequest {
+				t.Errorf("ambiguous iOS event reached persistence for %q (batch=%t): got %d, want 400", change, body[0] == '[', res.Code)
+			}
+		}
+	}
+}
+
 func TestPostAnalyticsEventsValidatesIOSBatchAndWebSearchBeforePersistence(t *testing.T) {
 	const base = `"schemaVersion":"1","platform":"ios","appVersion":"1.0.3"`
 	events := []string{
@@ -63,8 +90,10 @@ func TestPostAnalyticsEventsValidatesIOSBatchAndWebSearchBeforePersistence(t *te
 		`{"eventName":"ios_restore_completed","source":"ios-app","payload":{` + base + `,"result":"empty"}}`,
 	}
 	handler := postAnalyticsEventsHandler(closedAnalyticsPool(t), slog.New(slog.NewTextHandler(io.Discard, nil)))
-	for _, body := range []string{"[" + strings.Join(events, ",") + "]",
-		`{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`} {
+	const web = `{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`
+	for _, body := range []string{"[" + strings.Join(events, ",") + "]", web, "[" + web + "," + events[0] + "]",
+		`{"source":"learner_web","eventName":"search","payload":{"query":"ios-app","query":"漢字"}}`,
+		`{"eventName":"audit","source":" local_audit ","payload":{"nested":[{"plan":"other"}]}}`} {
 		res := httptest.NewRecorder()
 		handler.ServeHTTP(res, httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader(body)))
 		// Only valid requests reach the deliberately unavailable persistence layer.
