@@ -56,6 +56,7 @@ func TestPostAnalyticsEventsRejectsAmbiguousIOSInput(t *testing.T) {
 	const web = `{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`
 	const purchase = `{"source":"ios-app","eventName":"ios_purchase_completed","payload":{"schemaVersion":"1","platform":"ios","appVersion":"1.0","plan":"monthly"}}`
 	for _, change := range [][2]string{
+		{`"source":`, `"email":"person@example.org","source":`},
 		{"ios-app", " IOS-APP "}, {"ios-app", "iOS-App"}, {"ios-app", " ios-app "}, {"ios-app", `\tIOS-APP\u00a0`},
 		{`"plan":"monthly"`, `"plan":"person@example.org","plan":"monthly"`},
 		{`"plan":"monthly"`, `"plan":"monthly","plan":"person@example.org"`},

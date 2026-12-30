@@ -8,7 +8,9 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
@@ -341,6 +343,70 @@ func TestSearchCanonicalPage(t *testing.T) {
 		})
 		if err != nil || len(page.Results) != tc.count || page.Results[0].ID != fmt.Sprint(tc.first) {
 			t.Fatalf("canonical page %+v: %+v err=%v", tc, page, err)
+		}
+	}
+}
+
+func TestVietnameseSearchHandler(t *testing.T) {
+	db := testPool(t)
+	ctx := context.Background()
+	prefix := newUUID(t)
+	query := prefix + " họp"
+	variantQuery := prefix + "v họp"
+	variantID := newUUID(t)
+	// All substring-only glosses sort before the longer whole-word hits.
+	_, err := db.Exec(ctx, `INSERT INTO content.lexeme
+ (id,headword,reading,short_meaning_vi,status,created_at,updated_at)
+ SELECT gen_random_uuid(),$1::text || i,'かな',$2::text || 'x','active',now(),now()
+ FROM generate_series(1,2000) i`, prefix, query)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := db.Exec(ctx, `DELETE FROM content.lexeme WHERE headword LIKE $1`, prefix+"%"); err != nil {
+			t.Error(err)
+		}
+	})
+	first, second := newUUID(t), newUUID(t)
+	for _, f := range []struct{ id, meaning string }{
+		{first, "cuộc " + query}, {newUUID(t), query + "; as an ai"}, {second, "một cuộc " + query + " dài"}, {variantID, prefix + "v hộp"},
+	} {
+		if _, err := db.Exec(ctx, `INSERT INTO content.lexeme
+ (id,headword,reading,short_meaning_vi,status,created_at,updated_at)
+ VALUES ($1,$2,'かな',$3,'active',now(),now())`, f.id, prefix+f.id, f.meaning); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var calls atomic.Int32
+	meili := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		var request struct{ Q string }
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || strings.Trim(request.Q, `"`) != variantQuery {
+			t.Errorf("unexpected folded query %q: %v", request.Q, err)
+		}
+		fmt.Fprintf(w, `{"estimatedTotalHits":1,"hits":[{"kind":"lexeme","id":"%s","title":"箱","description":"%sv hộp"}]}`, variantID, prefix)
+	}))
+	defer meili.Close()
+	handler := searchHandler(db, search.NewClient(meili.URL, ""), slog.Default())
+	for _, tc := range []struct {
+		q      string
+		offset int
+		want   string
+	}{
+		{query, 0, first}, {query, 1, second}, {variantQuery, 0, variantID},
+	} {
+		calls.Store(0)
+		w := httptest.NewRecorder()
+		handler.ServeHTTP(w, httptest.NewRequest(http.MethodGet, fmt.Sprintf("/api/search?scope=lexeme&q=%s&limit=1&offset=%d", url.QueryEscape(tc.q), tc.offset), nil))
+		var got []search.SearchResult
+		if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil || w.Code != 200 {
+			t.Fatalf("status %d: %s", w.Code, w.Body.String())
+		}
+		if len(got) != 1 || got[0].ID != tc.want {
+			t.Errorf("whole-word page mismatch at offset %d: got %v want %s", tc.offset, got, tc.want)
+		}
+		if (calls.Load() > 0) != (tc.q == variantQuery) {
+			t.Errorf("query %q folded calls=%d", tc.q, calls.Load())
 		}
 	}
 }

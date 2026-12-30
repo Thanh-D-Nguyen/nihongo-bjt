@@ -110,7 +110,8 @@ func validAnalyticsKeys(raw []byte, source string) bool {
 		}
 		seen[key] = true
 		if key != "PAYLOAD" {
-			return true
+			// Reject unknown envelope fields that struct decoding silently drops.
+			return key == "SOURCE" || key == "EVENTNAME"
 		}
 		payloadKeys := make(map[string]bool)
 		return checkAnalyticsFields(value, func(name string, _ json.RawMessage) bool {

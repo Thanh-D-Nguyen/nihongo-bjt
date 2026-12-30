@@ -19,8 +19,11 @@ import (
 // the folded search is the fallback when none match.
 
 const (
-	// vietnameseExactCandidateLimit bounds the rows read for one query.
-	vietnameseExactCandidateLimit = 2000
+	// Stream one ordered snapshot in batches. Allow ten times the old
+	// substring window for noisy queries, while bounding transfer and
+	// tokenization to 20k rows even for a single common accented letter.
+	vietnameseBatchSize  = 500
+	vietnameseScanBudget = 40 * vietnameseBatchSize
 	// vietnameseExactTimeout keeps a slow scan from delaying the folded search.
 	vietnameseExactTimeout = 2 * time.Second
 )
@@ -41,23 +44,37 @@ func searchExactVietnamese(ctx context.Context, db *pgxpool.Pool, query, scope s
 		WHERE ($2 = '' OR kind = $2)
 		  AND description ILIKE '%' || $1 || '%'
 		ORDER BY (lower(description) = $1) DESC, length(description), kind, title, id
-		LIMIT $3`, escapeLikePattern(needle), scope, vietnameseExactCandidateLimit)
+		LIMIT $3`, escapeLikePattern(needle), scope, vietnameseScanBudget)
 	if err != nil {
 		return nil, err
 	}
 	defer rows.Close()
-	docs := make([]search.SearchResult, 0)
+	batch := make([]search.SearchResult, 0, vietnameseBatchSize)
+	var matches []search.SearchResult
+	flush := func() {
+		matches = append(matches, vietnamese.RankExactMatches(query, batch)...)
+		batch = batch[:0]
+	}
 	for rows.Next() {
 		var doc search.SearchResult
 		if err := rows.Scan(&doc.ID, &doc.Kind, &doc.Title, &doc.Reading, &doc.Description); err != nil {
 			return nil, err
 		}
-		docs = append(docs, doc)
+		batch = append(batch, doc)
+		if len(batch) == vietnameseBatchSize {
+			flush()
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 	}
 	if err := rows.Err(); err != nil {
 		return nil, err
 	}
-	return vietnamese.RankExactMatches(query, docs), nil
+	flush()
+	// Stable ranking preserves SQL tie order within and across batches.
+	ranked := vietnamese.RankExactMatches(query, matches)
+	return ranked, ctx.Err()
 }
 
 func pageSearchResults(results []search.SearchResult, limit, offset int) []search.SearchResult {

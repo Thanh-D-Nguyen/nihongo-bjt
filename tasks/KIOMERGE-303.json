@@ -1,0 +1,288 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIOMERGE-303",
+  "title": "Preserve Vietnamese whole-word hits and normalize analytics batch parsing",
+  "start_head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+  "preexisting_changes": {
+    ".build/.buildSystem_debug": "c337257139e569398ce8bf081a54dbc7d1e0267d",
+    ".build/CACHEDIR.TAG": "b7ab0d883e974d20c05898291a6218954e18e5ef",
+    "lefthook.yml": "f6f019e5e6cb0732d645b08264f978e787404aa8"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Rank whole words beyond 2000 substrings, page after dedup and fall back only on misses"
+      },
+      {
+        "id": "AC2",
+        "text": "Reject extra ios-app envelope fields before persistence"
+      }
+    ],
+    "expected_behavior": "Bounded batched whole-word ranking and strict ios-app event envelope",
+    "observed_behavior": "Substring cap hides whole words and extra ios-app envelope fields are ignored",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "SEARCH",
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestVietnameseSearchHandler",
+      "expect": "whole-word page mismatch"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+      "expect": "ambiguous iOS event reached persistence"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-30T18:06:54.121Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-30T18:07:23.994Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T18:07:24.271Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T18:08:02.834Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T18:08:49.342Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-30T18:37:45.378Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-30T18:37:51.279Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T18:08:02.583Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnameseSearchHandler)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSearchHandler",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnameseSearchHandler handler_search_test.go:385: unexpected folded query \"52cbba36-9a8e-423f-870b-d3fe5a1f15e8 họp\": <nil> handler_search_test.go:385: unexpected folded query \"\\\"52cbba36-9a8e-423f-870b-d3fe5a1f15e8 họp\\\"\": <nil> handler_search_test.go:406: whole-word page mismatch at …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVietnameseSearchHandler": "whole-word page mismatch"
+      },
+      "fingerprint": "627aa9a98b69185dfcf13003e11a99e3477d4a4111471e35a721fe772db67c5d"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T18:08:04.754Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnameseSearchHandler|TestPostAnalyticsEventsRejectsAmbiguousIOSInput)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSearchHandler",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnameseSearchHandler handler_search_test.go:385: unexpected folded query \"2a8da934-1f12-4ae5-8b5a-1739530d68ba họp\": <nil> handler_search_test.go:385: unexpected folded query \"\\\"2a8da934-1f12-4ae5-8b5a-1739530d68ba họp\\\"\": <nil> handler_search_test.go:406: whole-word page mismatch at …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsAmbiguousIOSInput handler_final_batch_test.go:76: ambiguous iOS event reached persistence for [\"\\\"source\\\":\" \"\\\"email\\\":\\\"person@example.org\\\",\\\"source\\\":\"] (batch=false): got 500, want 400 handler_final_batch_test.go:76: ambiguous iOS event reached persistence …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVietnameseSearchHandler": "whole-word page mismatch",
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput": "ambiguous iOS event reached persistence"
+      },
+      "fingerprint": "627aa9a98b69185dfcf13003e11a99e3477d4a4111471e35a721fe772db67c5d"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T18:08:23.434Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnameseSearchHandler|TestPostAnalyticsEventsRejectsAmbiguousIOSInput)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSearchHandler",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnameseSearchHandler handler_search_test.go:385: unexpected folded query \"c73dc3f2-bfcf-4257-916f-e158875c8953 họp\": <nil> handler_search_test.go:385: unexpected folded query \"\\\"c73dc3f2-bfcf-4257-916f-e158875c8953 họp\\\"\": <nil> handler_search_test.go:406: whole-word page mismatch at …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsAmbiguousIOSInput handler_final_batch_test.go:76: ambiguous iOS event reached persistence for [\"\\\"source\\\":\" \"\\\"email\\\":\\\"person@example.org\\\",\\\"source\\\":\"] (batch=false): got 500, want 400 handler_final_batch_test.go:76: ambiguous iOS event reached persistence …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestVietnameseSearchHandler": "whole-word page mismatch",
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput": "ambiguous iOS event reached persistence"
+      },
+      "fingerprint": "239c3fc4a4dcbbfeb6fa5368e8a6f7edcc28283c979228122295d1e5b487079e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T18:08:48.972Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnameseSearchHandler|TestPostAnalyticsEventsRejectsAmbiguousIOSInput)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSearchHandler",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "41cea6eae72e7e4add02b1157fd3899c0b19472912497721ba77c1c684da020e"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-30T18:16:40.937Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2967,
+        "executed": 2967,
+        "passed": 2965,
+        "failed": 2,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 2 failing test(s), 2 failing package(s))",
+      "fingerprint": "41cea6eae72e7e4add02b1157fd3899c0b19472912497721ba77c1c684da020e"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-30T18:16:53.441Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -c cd apps/api-go && MEILI_URL=http://127.0.0.1:50289 go run ./internal/search/livecheck",
+      "exit_code": 0,
+      "fingerprint": "41cea6eae72e7e4add02b1157fd3899c0b19472912497721ba77c1c684da020e"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-30T18:37:44.981Z",
+      "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2967,
+        "executed": 2967,
+        "passed": 2967,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2967 passed, 0 allowed skip(s)",
+      "fingerprint": "41cea6eae72e7e4add02b1157fd3899c0b19472912497721ba77c1c684da020e"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-30T18:37:51.263Z",
+    "head": "da2fdd529b71c88bf6ea10740e6741f36e442410",
+    "fingerprint": "41cea6eae72e7e4add02b1157fd3899c0b19472912497721ba77c1c684da020e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "search_integration": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_final_batch.go": "6c152bae68559b2dc6011b055a7ecc95b83628ed",
+      "apps/api-go/internal/httpserver/handler_final_batch_test.go": "d269685e1e92503268115467e704ed064ba8fb14",
+      "apps/api-go/internal/httpserver/handler_search_test.go": "b13965d2a7caaba305a30fc4031784a4ac3a8acc",
+      "apps/api-go/internal/httpserver/search_vietnamese.go": "9b0fd3891a50d71dadeeaf89ee09b840da2c5bb0"
+    }
+  },
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
+}
