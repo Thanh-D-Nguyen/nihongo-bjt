@@ -19,6 +19,22 @@ const linkLabels = {
 };
 
 describe("Privacy policy links", () => {
+  it("discloses optional iOS analytics before security in every locale", async () => {
+    for (const [locale, date, consent] of [
+      ["vi", "30/12/2026", "Chia sẻ dữ liệu sử dụng ẩn danh"],
+      ["en", "December 30, 2026", "Share anonymous usage data"],
+      ["ja", "2026年12月30日", "匿名の利用データを共有"]
+    ] as const) {
+      const page = await PrivacyPolicyPage({ params: Promise.resolve({ locale }) });
+      const html = renderToStaticMarkup(page);
+      const sections = html.split("<section>");
+      expect(sections, "missing iOS disclosure").toHaveLength(7);
+      expect(sections[0]).toContain(date);
+      expect(sections[3]).toContain(consent);
+      expect(sections[3]).toContain("IP");
+    }
+  });
+
   it("directs data rights readers to privacy settings", async () => {
     for (const locale of ["vi", "en", "ja"] as const) {
       const page = await PrivacyPolicyPage({ params: Promise.resolve({ locale }) });

@@ -18,6 +18,8 @@ import (
 	"net/netip"
 	"net/url"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -34,6 +36,38 @@ import (
 )
 
 // ── Analytics ───────────────────────────────────────────────────────────────
+
+var iosAppVersion = regexp.MustCompile(`^[0-9]+(\.[0-9]+){0,2}$`)
+
+// Each event has three required string fields and at most one categorical field.
+// Checking the exact size also excludes arbitrary additional keys.
+func validIOSAnalytics(name string, payload map[string]any) bool {
+	version, ok := payload["appVersion"].(string)
+	if !ok || len(version) > 16 || !iosAppVersion.MatchString(version) ||
+		payload["platform"] != "ios" || payload["schemaVersion"] != "1" {
+		return false
+	}
+	category := func(key string, allowed ...string) bool {
+		value, ok := payload[key].(string)
+		return len(payload) == 4 && ok && slices.Contains(allowed, value)
+	}
+	switch name {
+	case "ios_session_started":
+		return len(payload) == 3
+	case "ios_lesson_completed":
+		return category("level", "J5", "J4", "J3", "J2", "J1")
+	case "ios_review_session_finished":
+		return category("ratedBucket", "0", "1-9", "10-49", "50+")
+	case "ios_paywall_opened":
+		return category("context", "settings", "lesson_level", "daily_tool_limit")
+	case "ios_trial_started", "ios_purchase_completed":
+		return category("plan", "monthly", "yearly")
+	case "ios_restore_completed":
+		return category("result", "succeeded", "empty", "failed")
+	default:
+		return false
+	}
+}
 
 // postAnalyticsEventsHandler implements POST /api/analytics/events.
 // Public route — ingests analytics events.
@@ -72,7 +106,8 @@ func postAnalyticsEventsHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			events = []event{single}
 		}
 		for _, evt := range events {
-			if strings.TrimSpace(evt.EventName) == "" || len(evt.EventName) > 120 || strings.TrimSpace(evt.Source) == "" || len(evt.Source) > 64 || evt.Payload == nil {
+			if strings.TrimSpace(evt.EventName) == "" || len(evt.EventName) > 120 || strings.TrimSpace(evt.Source) == "" || len(evt.Source) > 64 || evt.Payload == nil ||
+				(strings.TrimSpace(evt.Source) == "ios-app" && !validIOSAnalytics(evt.EventName, evt.Payload)) {
 				writeJSONError(w, "invalid event payload", http.StatusBadRequest)
 				return
 			}
