@@ -40,6 +40,7 @@ func searchExactVietnamese(ctx context.Context, db *pgxpool.Pool, query, scope s
 		FROM reporting.v_content_search_documents
 		WHERE ($2 = '' OR kind = $2)
 		  AND description ILIKE '%' || $1 || '%'
+		ORDER BY (lower(description) = $1) DESC, length(description), kind, title, id
 		LIMIT $3`, escapeLikePattern(needle), scope, vietnameseExactCandidateLimit)
 	if err != nil {
 		return nil, err

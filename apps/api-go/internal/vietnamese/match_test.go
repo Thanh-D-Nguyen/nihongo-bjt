@@ -34,7 +34,7 @@ func TestRankExactMatches(t *testing.T) {
 }
 
 func TestHasToneMarks(t *testing.T) {
-	for q, want := range map[string]bool{"họp": true, "đi": true, "Hộp": true, "hop": false, "meeting": false, "会議": false, "cafe": false} {
+	for q, want := range map[string]bool{"họp": true, "đi": true, "Hộp": true, "hop": false, "meeting": false, "会議": false, "食べる": false, "かいぎ": false, "べ": false, "cafe": false} {
 		if got := HasToneMarks(q); got != want {
 			t.Errorf("HasToneMarks(%q)=%v want %v", q, got, want)
 		}

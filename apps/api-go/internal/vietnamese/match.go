@@ -19,10 +19,20 @@ import (
 // HasToneMarks reports whether q has a Latin letter with a
 // diacritic (tone marks, ơ ư ă â ê ô, đ) that Meilisearch would fold away.
 func HasToneMarks(q string) bool {
+	latin := false
 	for _, r := range norm.NFD.String(q) {
-		if r == 'đ' || r == 'Đ' || unicode.Is(unicode.Mn, r) {
+		if r == 'đ' || r == 'Đ' {
 			return true
 		}
+		if unicode.Is(unicode.Mn, r) {
+			// Only marks on Latin letters are Vietnamese tone marks;
+			// Japanese dakuten (べ, ぎ) must not enter this path.
+			if latin {
+				return true
+			}
+			continue
+		}
+		latin = unicode.Is(unicode.Latin, r)
 	}
 	return false
 }

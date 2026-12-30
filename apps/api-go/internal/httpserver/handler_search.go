@@ -117,8 +117,18 @@ func searchHandlerWithConfig(
 			if exactErr != nil {
 				logger.Warn("search: exact Vietnamese lookup failed; using folded search", "error", exactErr)
 			} else if len(exact) > 0 {
-				resp = &search.SearchResponse{Query: query, Type: scope, Total: int64(len(exact)), Limit: limit, Offset: offset, Results: pageSearchResults(exact, limit, offset)}
-				err = seen.enrich(ctx, db, &resp.Results)
+				// Canonical filtering/dedup first, paginate after: paging raw
+				// candidates can leave an empty page of rejected glosses.
+				// An enrichment failure propagates; silently falling back to
+				// folded search would return wrong tone variants with 200.
+				if err = seen.enrich(ctx, db, &exact); err != nil {
+					logger.Error("search: exact Vietnamese enrichment failed", "error", err)
+					writeJSONError(w, "search failed", http.StatusInternalServerError)
+					return
+				}
+				if len(exact) > 0 {
+					resp = &search.SearchResponse{Query: query, Type: scope, Total: int64(len(exact)), Limit: limit, Offset: offset, Results: pageSearchResults(exact, limit, offset)}
+				}
 			}
 		}
 		if resp == nil {
