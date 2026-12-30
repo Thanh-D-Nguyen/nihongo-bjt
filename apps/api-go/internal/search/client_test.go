@@ -3,6 +3,7 @@ package search
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -253,7 +254,7 @@ func TestSearchReadsCanonicalContentSearchIndex(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decode request body: %v", err)
 		}
-		if body.Q != "会議" || body.Limit != 10 || body.Offset != 105 || body.MatchingStrategy != "last" || len(body.Filter) != 1 || body.Filter[0] != `kind = "lexeme"` {
+		if body.Q != "会議" || body.Limit != 100 || body.Offset != 0 || body.MatchingStrategy != "last" || len(body.Filter) != 1 || body.Filter[0] != `kind = "lexeme"` {
 			t.Errorf("unexpected Meilisearch query: %+v", body)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -261,7 +262,7 @@ func TestSearchReadsCanonicalContentSearchIndex(t *testing.T) {
 	}))
 	defer server.Close()
 
-	resp, err := NewClient(server.URL, "").Search(context.Background(), "会議", "lexeme", 10, 105)
+	resp, err := NewClient(server.URL, "").Search(context.Background(), "会議", "lexeme", 10, 0)
 	if err != nil {
 		t.Fatalf("Search() error = %v", err)
 	}
@@ -318,6 +319,10 @@ func TestEnqueueTaskAcceptsZeroAndRejectsMissingUID(t *testing.T) {
 	}
 }
 
+type queryTransport func(*http.Request) (*http.Response, error)
+
+func (f queryTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
+
 type dictionaryHits []SearchResult
 
 func (hits dictionaryHits) RoundTrip(r *http.Request) (*http.Response, error) {
@@ -340,10 +345,10 @@ func TestDictionaryExactMatches(t *testing.T) {
 	eat, eating, meeting, meaning := "たべる", "ăn", "かいぎ", "cuộc họp"
 	client := NewClient("https://search.invalid", "")
 	client.httpClient.Transport = dictionaryHits{
-		{Kind: "lexeme", Title: "いただきます"},
-		{Kind: "lexeme", Title: "会議室"},
-		{Kind: "lexeme", Title: "食べる", Reading: &eat, Description: &eating},
-		{Kind: "lexeme", Title: "会議", Reading: &meeting, Description: &meaning},
+		{ID: "0", Kind: "lexeme", Title: "いただきます"},
+		{ID: "1", Kind: "lexeme", Title: "会議室"},
+		{ID: "2", Kind: "lexeme", Title: "食べる", Reading: &eat, Description: &eating},
+		{ID: "3", Kind: "lexeme", Title: "会議", Reading: &meeting, Description: &meaning},
 	}
 	for _, tc := range []struct{ q, first string }{
 		{"食べる", "食べる"}, {"たべる", "食べる"}, {"会議", "会議"}, {"かいぎ", "会議"}, {"cuộc họp", "会議"}, {"ăn", "食べる"},
@@ -361,7 +366,7 @@ func TestDictionaryExactMatches(t *testing.T) {
 func TestDictionaryExactKanji(t *testing.T) {
 	// Characters from the iOS DictionaryEntryMapperTests and LevelAPITests fixtures.
 	client := NewClient("https://search.invalid", "")
-	client.httpClient.Transport = dictionaryHits{{Kind: "kanji", Title: "食"}, {Kind: "kanji", Title: "日"}}
+	client.httpClient.Transport = dictionaryHits{{ID: "4", Kind: "kanji", Title: "食"}, {ID: "5", Kind: "kanji", Title: "日"}}
 	page, err := client.Search(context.Background(), "日", "kanji", 1, 0)
 	if err != nil || len(page.Results) != 1 || page.Results[0].Title != "日" {
 		t.Fatalf("expected 日 first, got %+v, err=%v", page, err)
@@ -396,6 +401,95 @@ func TestDictionaryExactPaging(t *testing.T) {
 					t.Fatalf("offset %d index %d got %s want %d", offset, i, hit.ID, want)
 				}
 			}
+		}
+	}
+}
+
+func TestDictionaryExactCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	client := NewClient("https://search.invalid", "")
+	calls := 0
+	client.httpClient.Transport = queryTransport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls == 2 {
+			cancel()
+			return nil, r.Context().Err()
+		}
+		return dictionaryHits{{Kind: "kanji", ID: "1", Title: "食"}}.RoundTrip(r)
+	})
+	if _, err := client.Search(ctx, "日", "kanji", 1, 0); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled supplement: %v", err)
+	}
+}
+
+func TestDictionaryExactSupplement(t *testing.T) {
+	loose := SearchResult{ID: "a", Kind: "lexeme", Title: "いただきます"}
+	exact := SearchResult{ID: "b", Kind: "lexeme", Title: "食べる"}
+	q := exact.Title
+	reading := SearchResult{ID: "c", Kind: "lexeme", Reading: &q}
+	gloss := SearchResult{ID: "d", Kind: "lexeme", Description: &q}
+	for _, tc := range []struct {
+		query, scope         string
+		limit, offset, calls int
+		raw                  dictionaryHits
+		want                 string
+	}{
+		{q, "lexeme", 1, 0, 2, dictionaryHits{loose}, "b"},
+		{q, "lexeme", 30, 0, 2, dictionaryHits{loose}, "ba"},
+		{q, "lexeme", 30, 0, 1, dictionaryHits{loose, exact}, "ba"},
+		{" 食べる ", "lexeme", 30, 0, 2, dictionaryHits{loose, gloss, reading}, "bcda"},
+		{"\"食べる\"", "lexeme", 30, 0, 1, dictionaryHits{loose}, "a"},
+		{"食\\べる", "lexeme", 30, 0, 1, dictionaryHits{loose}, "a"},
+		{"timeout", "lexeme", 30, 0, 2, dictionaryHits{loose}, "a"},
+		{"test", "", 5, 10, 1, nil, ""},
+	} {
+		client := NewClient("https://search.invalid", "")
+		calls := 0
+		client.httpClient.Transport = queryTransport(func(r *http.Request) (*http.Response, error) {
+			calls++
+			var req struct {
+				Q             string
+				Limit, Offset int
+				Filter        []string
+			}
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+				return nil, err
+			}
+			wantQ, hits := strings.TrimSpace(tc.query), tc.raw
+			if calls == 2 {
+				wantQ = "\"" + wantQ + "\""
+				if tc.query == "timeout" {
+					return nil, context.DeadlineExceeded
+				}
+				hits = dictionaryHits{exact, {ID: "e", Kind: "lexeme", Title: "食べる必要がある"}, {ID: "f", Kind: "lexeme", Title: "一口食べる"}, {ID: "g", Kind: "kanji", Title: q}}
+				if len(tc.raw) > 1 {
+					hits = append(hits, reading, gloss)
+				}
+			}
+			if tc.scope == "" {
+				if req.Limit != 5 || req.Offset != 10 || len(req.Filter) != 0 {
+					t.Errorf("mixed pagination: %+v", req)
+				}
+			} else if req.Offset != 0 || (calls == 1 && req.Limit != 100) || (calls == 2 && req.Limit != 20) || len(req.Filter) != 1 || req.Filter[0] != "kind = \"lexeme\"" {
+				t.Errorf("window: %+v", req)
+			}
+			if req.Q != wantQ {
+				t.Errorf("q=%q want %q", req.Q, wantQ)
+			}
+			body, _ := json.Marshal(map[string]any{"hits": hits})
+			return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(body)))}, nil
+		})
+		page, err := client.Search(context.Background(), tc.query, tc.scope, tc.limit, tc.offset)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var ids string
+		for _, hit := range page.Results {
+			ids += hit.ID
+		}
+		if ids != tc.want || calls != tc.calls {
+			t.Errorf("missing exact supplement or wrong calls: %q got %q/%d want %q/%d", tc.query, ids, calls, tc.want, tc.calls)
 		}
 	}
 }

@@ -5,8 +5,11 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -103,20 +106,30 @@ func (c *Client) Ping(ctx context.Context) error {
 
 // Search executes a search query against the canonical content projection.
 func (c *Client) Search(ctx context.Context, query, scope string, limit, offset int) (*SearchResponse, error) {
-	// Rank a fixed prefix before slicing. Even limit=1 sees the same leader as the
-	// app's 30-row pages. Hits past the largest public page keep their positions.
-	const window = 100
-	if (scope != "lexeme" && scope != "kanji" && scope != "") || offset >= window || offset < 0 || limit <= 0 {
-		return c.searchIndex(ctx, query, scope, limit, offset)
+	return c.SearchFiltered(ctx, strings.TrimSpace(query), scope, limit, offset, func(*[]SearchResult) error { return nil })
+}
+
+// SearchFiltered counts public rows only after the caller validates each batch.
+// The caller supplies the trimmed, validated query. Total remains Meili's estimate for the unquoted query.
+func (c *Client) SearchFiltered(ctx context.Context, query, scope string, limit, offset int, filter func(*[]SearchResult) error) (*SearchResponse, error) {
+	if (scope != "lexeme" && scope != "kanji") || offset < 0 || limit <= 0 {
+		resp, err := c.searchIndex(ctx, query, scope, limit, offset)
+		if err != nil {
+			return nil, err
+		}
+		return resp, filter(&resp.Results)
 	}
-	end := offset + limit
-	resp, err := c.searchIndex(ctx, query, scope, max(window, end), 0)
+	const window = 100
+	ctx, cancel := context.WithTimeout(ctx, defaultTimeout)
+	defer cancel()
+	resp, err := c.searchIndex(ctx, query, scope, window, 0)
 	if err != nil {
 		return nil, err
 	}
-	prefix := resp.Results[:min(window, len(resp.Results))]
+	prefix := resp.Results
+	rawCount := len(prefix)
 	rank := func(hit SearchResult) int {
-		if hit.Kind == "lexeme" || hit.Kind == "kanji" {
+		if hit.Kind == scope {
 			if strings.TrimSpace(hit.Title) == query {
 				return 0
 			}
@@ -129,8 +142,56 @@ func (c *Client) Search(ctx context.Context, query, scope string, limit, offset 
 		}
 		return 3
 	}
+	if !strings.ContainsAny(query, "\"\\") && !slices.ContainsFunc(prefix, func(h SearchResult) bool { return rank(h) == 0 }) {
+		phrase, stop := context.WithTimeout(ctx, time.Second)
+		extra, err := c.searchIndex(phrase, "\""+query+"\"", scope, 20, 0)
+		stop()
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		if errors.Is(err, context.Canceled) {
+			return nil, err
+		}
+		if err != nil {
+			slog.Warn("search: phrase supplement unavailable", "scope", scope)
+		} else {
+			for _, h := range extra.Results {
+				if rank(h) < 3 {
+					prefix = append(prefix, h)
+				}
+			}
+		}
+	}
 	sort.SliceStable(prefix, func(i, j int) bool { return rank(prefix[i]) < rank(prefix[j]) })
-	resp.Results = resp.Results[min(offset, len(resp.Results)):min(end, len(resp.Results))]
+	seen := make(map[[2]string]bool)
+	var public []SearchResult
+	batch := prefix
+	// Bound deep requests to the first 1,000 raw rows. Always replay the same
+	// prefix so supplemental and rejected hits shift subsequent pages together.
+	for next := window; ; next += window {
+		unique := batch[:0]
+		for _, h := range batch {
+			key := [2]string{h.Kind, h.ID}
+			if h.Kind == scope && !seen[key] {
+				seen[key] = true
+				unique = append(unique, h)
+			}
+		}
+		if err := filter(&unique); err != nil {
+			return nil, err
+		}
+		public = append(public, unique...)
+		if len(public)-offset >= limit || rawCount < window || next >= 1000 {
+			break
+		}
+		tail, err := c.searchIndex(ctx, query, scope, window, next)
+		if err != nil {
+			return nil, err
+		}
+		batch, rawCount = tail.Results, len(tail.Results)
+	}
+	public = public[min(offset, len(public)):]
+	resp.Results = public[:min(limit, len(public))]
 	resp.Limit, resp.Offset = limit, offset
 	return resp, nil
 }
