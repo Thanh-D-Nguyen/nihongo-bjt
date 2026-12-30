@@ -27,6 +27,13 @@ func TestSearchRouteIsPublicWithoutSessionStore(t *testing.T) {
 		if r.Method != http.MethodPost || r.URL.Path != "/indexes/content_search/search" {
 			t.Errorf("request=%s %s, want canonical content search", r.Method, r.URL.Path)
 		}
+		var request struct{ Filter []string }
+		if err := json.NewDecoder(r.Body).Decode(&request); err != nil {
+			t.Errorf("decode Meilisearch request: %v", err)
+		}
+		if len(request.Filter) != 1 || request.Filter[0] != `kind = "grammar"` {
+			t.Errorf("filter=%v, want grammar scope", request.Filter)
+		}
 		w.Header().Set("Content-Type", "application/json")
 		_, _ = w.Write([]byte(`{"estimatedTotalHits":1,"hits":[{"id":"` + fixtureID + `","kind":"grammar","title":"ために","description":"vì, để","reading":"N4"}]}`))
 	}))
@@ -39,7 +46,7 @@ func TestSearchRouteIsPublicWithoutSessionStore(t *testing.T) {
 		SearchClient: search.NewClient(meili.URL, ""),
 	})
 	response := httptest.NewRecorder()
-	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/search?q=%E3%81%9F%E3%82%81%E3%81%AB&scope=lexeme", nil))
+	router.ServeHTTP(response, httptest.NewRequest(http.MethodGet, "/api/search?q=%E3%81%9F%E3%82%81%E3%81%AB&scope=grammar", nil))
 	if response.Code != http.StatusOK {
 		t.Fatalf("anonymous content search status=%d body=%s; want 200", response.Code, response.Body.String())
 	}

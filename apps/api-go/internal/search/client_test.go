@@ -10,6 +10,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestReindexReplacesProjectionAndRemovesStaleDocuments(t *testing.T) {
@@ -421,6 +422,10 @@ func TestDictionaryExactCancellation(t *testing.T) {
 	if _, err := client.Search(ctx, "日", "kanji", 1, 0); !errors.Is(err, context.Canceled) {
 		t.Fatalf("canceled supplement: %v", err)
 	}
+	// A caller cancellation must not cache an empty decision for the next caller.
+	if _, err := client.Search(context.Background(), "日", "kanji", 1, 0); err != nil || calls != 4 {
+		t.Fatalf("fresh caller after cancellation: calls=%d err=%v", calls, err)
+	}
 }
 
 func TestDictionaryExactSupplement(t *testing.T) {
@@ -442,6 +447,7 @@ func TestDictionaryExactSupplement(t *testing.T) {
 		{"\"食べる\"", "lexeme", 30, 0, 1, dictionaryHits{loose}, "a"},
 		{"食\\べる", "lexeme", 30, 0, 1, dictionaryHits{loose}, "a"},
 		{"timeout", "lexeme", 30, 0, 2, dictionaryHits{loose}, "a"},
+		{"canceled", "lexeme", 30, 0, 2, dictionaryHits{loose}, "a"},
 		{"test", "", 5, 10, 1, nil, ""},
 	} {
 		client := NewClient("https://search.invalid", "")
@@ -459,6 +465,9 @@ func TestDictionaryExactSupplement(t *testing.T) {
 			wantQ, hits := strings.TrimSpace(tc.query), tc.raw
 			if calls == 2 {
 				wantQ = "\"" + wantQ + "\""
+				if tc.query == "canceled" {
+					return nil, context.Canceled
+				}
 				if tc.query == "timeout" {
 					return nil, context.DeadlineExceeded
 				}
@@ -490,6 +499,106 @@ func TestDictionaryExactSupplement(t *testing.T) {
 		}
 		if ids != tc.want || calls != tc.calls {
 			t.Errorf("missing exact supplement or wrong calls: %q got %q/%d want %q/%d", tc.query, ids, calls, tc.want, tc.calls)
+		}
+	}
+}
+
+func TestDictionarySupplementBudget(t *testing.T) {
+	// Inject the remaining budget after a slow base query (10s - 9.25s).
+	ctx, cancel := context.WithTimeout(context.Background(), 750*time.Millisecond)
+	defer cancel()
+	client := NewClient("https://search.invalid", "")
+	calls := 0
+	client.httpClient.Transport = queryTransport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		if calls > 1 {
+			<-r.Context().Done()
+			return nil, r.Context().Err()
+		}
+		return dictionaryHits{{Kind: "kanji", ID: "base", Title: "食"}}.RoundTrip(r)
+	})
+	page, err := client.Search(ctx, "日", "kanji", 1, 0)
+	if err != nil || calls != 1 || len(page.Results) != 1 || page.Results[0].ID != "base" {
+		t.Fatalf("late supplement displaced base: page=%+v err=%v calls=%d", page, err, calls)
+	}
+}
+
+func TestDictionarySupplementPages(t *testing.T) {
+	base := make(dictionaryHits, 100)
+	for i := range base {
+		base[i] = SearchResult{Kind: "lexeme", ID: fmt.Sprint(i), Title: "会議室"}
+	}
+	for _, success := range []bool{true, false} {
+		t.Run(fmt.Sprintf("firstSuccess=%t", success), func(t *testing.T) {
+			client := NewClient("https://search.invalid", "")
+			phrases := 0
+			client.httpClient.Transport = queryTransport(func(r *http.Request) (*http.Response, error) {
+				body, err := r.GetBody()
+				if err != nil {
+					return nil, err
+				}
+				defer body.Close()
+				var req struct{ Q string }
+				if err := json.NewDecoder(body).Decode(&req); err != nil {
+					return nil, err
+				}
+				if req.Q != "\"会議\"" {
+					return base.RoundTrip(r)
+				}
+				phrases++
+				if (phrases == 1) != success {
+					<-r.Context().Done()
+					return nil, r.Context().Err()
+				}
+				return dictionaryHits{{Kind: "lexeme", ID: "X", Title: "会議"}}.RoundTrip(r)
+			})
+			for n, q := range []string{" 会議 ", "会議"} {
+				page, err := client.Search(context.Background(), q, "lexeme", 30, n*30)
+				if err != nil || len(page.Results) != 30 {
+					t.Fatalf("page %d: %+v err=%v", n, page, err)
+				}
+				for i, hit := range page.Results {
+					pos := n*30 + i
+					want := fmt.Sprint(pos)
+					if success && pos == 0 {
+						want = "X"
+					} else if success {
+						want = fmt.Sprint(pos - 1)
+					}
+					if hit.ID != want {
+						t.Fatalf("unstable supplement at %d: got %s want %s", pos, hit.ID, want)
+					}
+				}
+			}
+			if phrases != 1 {
+				t.Errorf("unstable supplement: %d phrase requests", phrases)
+			}
+		})
+	}
+}
+
+func TestDictionaryUnreachableOffset(t *testing.T) {
+	client := NewClient("https://search.invalid", "")
+	calls := 0
+	client.httpClient.Transport = queryTransport(func(r *http.Request) (*http.Response, error) {
+		calls++
+		var req struct {
+			Q             string
+			Limit, Offset int
+		}
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			return nil, err
+		}
+		if req.Q != "会議" || req.Limit != 1 || req.Offset != 0 {
+			t.Errorf("unreachable offset fetched %+v", req)
+		}
+		body := `{"estimatedTotalHits":1234,"hits":[{"kind":"lexeme","id":"a"}]}`
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(body))}, nil
+	})
+	for i, offset := range []int{1020, 1000000} {
+		page, err := client.Search(context.Background(), "会議", "lexeme", 30, offset)
+		if err != nil || calls != i+1 || page.Total != 1234 || page.Limit != 30 || page.Offset != offset || page.Results == nil || len(page.Results) != 0 {
+			t.Fatalf("unreachable offset %d: %+v err=%v calls=%d", offset, page, err, calls)
 		}
 	}
 }
