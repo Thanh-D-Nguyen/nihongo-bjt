@@ -348,17 +348,44 @@ func TestSearchCanonicalPage(t *testing.T) {
 }
 
 func TestVietnameseSearchHandler(t *testing.T) {
+	checkVietnamesePages(t, false, 2000)
+}
+
+func TestVietnamesePagingAfterFilter(t *testing.T) {
+	checkVietnamesePages(t, false, 0)
+}
+
+func TestVietnameseSingleWordSearch(t *testing.T) {
+	checkVietnamesePages(t, true, 5000)
+}
+
+func checkVietnamesePages(t *testing.T, single bool, embedded int) {
+	t.Helper()
 	db := testPool(t)
 	ctx := context.Background()
 	prefix := newUUID(t)
 	query := prefix + " họp"
-	variantQuery := prefix + "v họp"
+	variantQuery, folded := prefix+"v họp", prefix+"v hộp"
+	if single {
+		// Keep the fixture unique without introducing digits or separators.
+		letters := strings.Map(func(r rune) rune {
+			if r == '-' {
+				return -1
+			}
+			if r >= '0' && r <= '9' {
+				return 'g' + r - '0'
+			}
+			return r
+		}, prefix)
+		query, variantQuery, folded = "ăn"+letters, "đi"+letters, "di"+letters
+	}
 	variantID := newUUID(t)
 	// All substring-only glosses sort before the longer whole-word hits.
 	_, err := db.Exec(ctx, `INSERT INTO content.lexeme
  (id,headword,reading,short_meaning_vi,status,created_at,updated_at)
- SELECT gen_random_uuid(),$1::text || i,'かな',$2::text || 'x','active',now(),now()
- FROM generate_series(1,2000) i`, prefix, query)
+ SELECT gen_random_uuid(),$1::text || meaning || i,'かな',meaning || 'x','active',now(),now()
+ FROM generate_series(1,$3::int) i
+ CROSS JOIN unnest($2::text[]) meaning`, prefix, []string{query, variantQuery}, embedded)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -369,7 +396,7 @@ func TestVietnameseSearchHandler(t *testing.T) {
 	})
 	first, second := newUUID(t), newUUID(t)
 	for _, f := range []struct{ id, meaning string }{
-		{first, "cuộc " + query}, {newUUID(t), query + "; as an ai"}, {second, "một cuộc " + query + " dài"}, {variantID, prefix + "v hộp"},
+		{first, "cuộc " + query}, {newUUID(t), query + "; as an ai"}, {second, "một cuộc " + query + " dài"}, {variantID, folded},
 	} {
 		if _, err := db.Exec(ctx, `INSERT INTO content.lexeme
  (id,headword,reading,short_meaning_vi,status,created_at,updated_at)
@@ -384,7 +411,7 @@ func TestVietnameseSearchHandler(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&request); err != nil || strings.Trim(request.Q, `"`) != variantQuery {
 			t.Errorf("unexpected folded query %q: %v", request.Q, err)
 		}
-		fmt.Fprintf(w, `{"estimatedTotalHits":1,"hits":[{"kind":"lexeme","id":"%s","title":"箱","description":"%sv hộp"}]}`, variantID, prefix)
+		fmt.Fprintf(w, `{"estimatedTotalHits":1,"hits":[{"kind":"lexeme","id":"%s","title":"箱","description":"%s"}]}`, variantID, folded)
 	}))
 	defer meili.Close()
 	handler := searchHandler(db, search.NewClient(meili.URL, ""), slog.Default())

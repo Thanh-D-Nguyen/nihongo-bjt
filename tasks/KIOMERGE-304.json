@@ -1,0 +1,331 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIOMERGE-304",
+  "title": "Verify dakuten, exact paging and completed Vietnamese scans",
+  "start_head": "724b46ba793ceb86901f37afb6891e548062d18f",
+  "preexisting_changes": {
+    "apps/api-go/internal/httpserver/handler_final_batch.go": "6c152bae68559b2dc6011b055a7ecc95b83628ed",
+    "apps/api-go/internal/httpserver/handler_final_batch_test.go": "d269685e1e92503268115467e704ed064ba8fb14"
+  },
+  "spec": {
+    "problem": "Unowned search fixes and lost completed scans",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Exclude Japanese dakuten"
+      },
+      {
+        "id": "AC2",
+        "text": "Filter unusable glosses before paging"
+      },
+      {
+        "id": "AC3",
+        "text": "Keep completed rankings and test single-token embedded rows and fallback"
+      }
+    ],
+    "expected_behavior": "Only Latin marks trigger lookup and exact pages contain usable results",
+    "observed_behavior": "Dakuten triggers Vietnamese lookup and paging precedes filtering",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "SEARCH",
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/vietnamese",
+      "test": "TestHasToneMarks",
+      "expect": "HasToneMarks(\""
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestVietnamesePagingAfterFilter",
+      "expect": "whole-word page mismatch"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestVietnameseSingleWordSearch",
+      "expect": "whole-word page mismatch"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-30T18:54:25.111Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-30T18:54:25.377Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T18:54:25.630Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T18:54:27.815Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T18:55:56.611Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-30T19:16:01.290Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-30T19:16:08.999Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T18:54:27.564Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestHasToneMarks)$ ./internal/vietnamese"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/vietnamese:TestHasToneMarks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestHasToneMarks match_test.go:39: HasToneMarks(\"食べる\")=true want false match_test.go:39: HasToneMarks(\"かいぎ\")=true want false match_test.go:39: HasToneMarks(\"べ\")=true want false --- FAIL: TestHasToneMarks (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/vietnamese:TestHasToneMarks": "HasToneMarks(\""
+      },
+      "fingerprint": "86a74cf5b878d9eb2a15fcd87994db9cde0ae203c805390ad6e3dc828ad0ef5c"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T18:55:10.225Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestHasToneMarks)$ ./internal/vietnamese",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnamesePagingAfterFilter)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/vietnamese:TestHasToneMarks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestHasToneMarks match_test.go:39: HasToneMarks(\"食べる\")=true want false match_test.go:39: HasToneMarks(\"べ\")=true want false match_test.go:39: HasToneMarks(\"かいぎ\")=true want false --- FAIL: TestHasToneMarks (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnamesePagingAfterFilter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnamesePagingAfterFilter handler_search_test.go:355: whole-word page mismatch at offset 0: got [] want bea20997-f3cb-4aa0-9a5a-7df3b1558944 handler_search_test.go:355: whole-word page mismatch at offset 1: got [{0x56e8f0798350 bea20997-f3cb-4aa0-9a5a-7df3b1558944 <nil> lexeme 0x56e8f0…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/vietnamese:TestHasToneMarks": "HasToneMarks(\"",
+        "go:./internal/httpserver:TestVietnamesePagingAfterFilter": "whole-word page mismatch"
+      },
+      "fingerprint": "036ad59f805ddc7f7855ad46ccdebdbccb6450ead7aa34450fea46f49374dc1e"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T18:55:20.419Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestHasToneMarks)$ ./internal/vietnamese",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnamesePagingAfterFilter|TestVietnameseSingleWordSearch)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/vietnamese:TestHasToneMarks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestHasToneMarks match_test.go:39: HasToneMarks(\"食べる\")=true want false match_test.go:39: HasToneMarks(\"かいぎ\")=true want false match_test.go:39: HasToneMarks(\"べ\")=true want false --- FAIL: TestHasToneMarks (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnamesePagingAfterFilter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnamesePagingAfterFilter handler_search_test.go:355: whole-word page mismatch at offset 0: got [] want b16a128c-f127-4154-8c0e-3444b2af9e7d handler_search_test.go:355: whole-word page mismatch at offset 1: got [{0x78c0df004190 b16a128c-f127-4154-8c0e-3444b2af9e7d <nil> lexeme 0x78c0df…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSingleWordSearch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnameseSingleWordSearch handler_search_test.go:412: unexpected folded query \"ănbihfbdiepipekmlcbmgcmafpefgopeid\": <nil> handler_search_test.go:412: unexpected folded query \"\\\"ănbihfbdiepipekmlcbmgcmafpefgopeid\\\"\": <nil> handler_search_test.go:359: whole-word page mismatch at offset 0:…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/vietnamese:TestHasToneMarks": "HasToneMarks(\"",
+        "go:./internal/httpserver:TestVietnamesePagingAfterFilter": "whole-word page mismatch",
+        "go:./internal/httpserver:TestVietnameseSingleWordSearch": "whole-word page mismatch"
+      },
+      "fingerprint": "036ad59f805ddc7f7855ad46ccdebdbccb6450ead7aa34450fea46f49374dc1e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T18:55:45.451Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestHasToneMarks)$ ./internal/vietnamese",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnamesePagingAfterFilter|TestVietnameseSingleWordSearch)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/vietnamese:TestHasToneMarks",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestHasToneMarks match_test.go:39: HasToneMarks(\"かいぎ\")=true want false match_test.go:39: HasToneMarks(\"べ\")=true want false match_test.go:39: HasToneMarks(\"食べる\")=true want false --- FAIL: TestHasToneMarks (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnamesePagingAfterFilter",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnamesePagingAfterFilter handler_search_test.go:355: whole-word page mismatch at offset 0: got [] want 2a0a6a6d-360b-497b-92e4-ba372b24cbcb handler_search_test.go:355: whole-word page mismatch at offset 1: got [{0x246251b82330 2a0a6a6d-360b-497b-92e4-ba372b24cbcb <nil> lexeme 0x246251…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSingleWordSearch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestVietnameseSingleWordSearch handler_search_test.go:412: unexpected folded query \"ănpfiafhiadnfckohgoacbfloekejaiobp\": <nil> handler_search_test.go:412: unexpected folded query \"\\\"ănpfiafhiadnfckohgoacbfloekejaiobp\\\"\": <nil> handler_search_test.go:359: whole-word page mismatch at offset 0:…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/vietnamese:TestHasToneMarks": "HasToneMarks(\"",
+        "go:./internal/httpserver:TestVietnamesePagingAfterFilter": "whole-word page mismatch",
+        "go:./internal/httpserver:TestVietnameseSingleWordSearch": "whole-word page mismatch"
+      },
+      "fingerprint": "74e8cf22c1d6e79fd9ce9ca52f810c848a226c14548dab9e02eee7a6ee72707f"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-30T18:55:56.182Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestHasToneMarks)$ ./internal/vietnamese",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestVietnamesePagingAfterFilter|TestVietnameseSingleWordSearch)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/vietnamese:TestHasToneMarks",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnamesePagingAfterFilter",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestVietnameseSingleWordSearch",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5b80c2677f9bb14a37a8e2c95fb3fb86b8e2054529d7349a03a2ff40bca1a0ed"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-30T18:55:57.988Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -c cd apps/api-go && MEILI_URL=http://127.0.0.1:50289 go run ./internal/search/livecheck",
+      "exit_code": 0,
+      "fingerprint": "5b80c2677f9bb14a37a8e2c95fb3fb86b8e2054529d7349a03a2ff40bca1a0ed"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-30T19:16:00.856Z",
+      "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2969,
+        "executed": 2969,
+        "passed": 2969,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2969 passed, 0 allowed skip(s)",
+      "fingerprint": "5b80c2677f9bb14a37a8e2c95fb3fb86b8e2054529d7349a03a2ff40bca1a0ed"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-30T19:16:08.983Z",
+    "head": "724b46ba793ceb86901f37afb6891e548062d18f",
+    "fingerprint": "5b80c2677f9bb14a37a8e2c95fb3fb86b8e2054529d7349a03a2ff40bca1a0ed",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "search_integration": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_search.go": "cb23676a689379222bd11d0085c81166f3d1cba8",
+      "apps/api-go/internal/httpserver/handler_search_test.go": "c7213833382230fd41e9f3ae074713b9a4a4b641",
+      "apps/api-go/internal/httpserver/search_vietnamese.go": "d1e6e9d633f68889c825dfdc3cc0acdcd7527494",
+      "apps/api-go/internal/vietnamese/match.go": "3544935dfdf31158c23c89cec925fc1e813b8eba",
+      "apps/api-go/internal/vietnamese/match_test.go": "463cd4c503a23ba335fd2822e9569cbd7d22aaac"
+    }
+  }
+}

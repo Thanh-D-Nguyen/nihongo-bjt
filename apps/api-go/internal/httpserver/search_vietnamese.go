@@ -74,7 +74,9 @@ func searchExactVietnamese(ctx context.Context, db *pgxpool.Pool, query, scope s
 	flush()
 	// Stable ranking preserves SQL tie order within and across batches.
 	ranked := vietnamese.RankExactMatches(query, matches)
-	return ranked, ctx.Err()
+	// The scan completed successfully. A deadline during CPU-only ranking
+	// must not turn complete results into a folded-search fallback.
+	return ranked, nil
 }
 
 func pageSearchResults(results []search.SearchResult, limit, offset int) []search.SearchResult {
