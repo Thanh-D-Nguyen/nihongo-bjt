@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"sort"
+	"strings"
 	"time"
 )
 
@@ -102,6 +103,39 @@ func (c *Client) Ping(ctx context.Context) error {
 
 // Search executes a search query against the canonical content projection.
 func (c *Client) Search(ctx context.Context, query, scope string, limit, offset int) (*SearchResponse, error) {
+	// Rank a fixed prefix before slicing. Even limit=1 sees the same leader as the
+	// app's 30-row pages. Hits past the largest public page keep their positions.
+	const window = 100
+	if (scope != "lexeme" && scope != "kanji" && scope != "") || offset >= window || offset < 0 || limit <= 0 {
+		return c.searchIndex(ctx, query, scope, limit, offset)
+	}
+	end := offset + limit
+	resp, err := c.searchIndex(ctx, query, scope, max(window, end), 0)
+	if err != nil {
+		return nil, err
+	}
+	prefix := resp.Results[:min(window, len(resp.Results))]
+	rank := func(hit SearchResult) int {
+		if hit.Kind == "lexeme" || hit.Kind == "kanji" {
+			if strings.TrimSpace(hit.Title) == query {
+				return 0
+			}
+			if hit.Reading != nil && strings.TrimSpace(*hit.Reading) == query {
+				return 1
+			}
+			if hit.Description != nil && strings.EqualFold(strings.TrimSpace(*hit.Description), query) {
+				return 2
+			}
+		}
+		return 3
+	}
+	sort.SliceStable(prefix, func(i, j int) bool { return rank(prefix[i]) < rank(prefix[j]) })
+	resp.Results = resp.Results[min(offset, len(resp.Results)):min(end, len(resp.Results))]
+	resp.Limit, resp.Offset = limit, offset
+	return resp, nil
+}
+
+func (c *Client) searchIndex(ctx context.Context, query, scope string, limit, offset int) (*SearchResponse, error) {
 	if c == nil {
 		return nil, fmt.Errorf("search client not configured")
 	}

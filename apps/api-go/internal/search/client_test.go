@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 )
 
@@ -251,7 +253,7 @@ func TestSearchReadsCanonicalContentSearchIndex(t *testing.T) {
 		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
 			t.Errorf("decode request body: %v", err)
 		}
-		if body.Q != "会議" || body.Limit != 10 || body.Offset != 5 || body.MatchingStrategy != "last" || len(body.Filter) != 1 || body.Filter[0] != `kind = "lexeme"` {
+		if body.Q != "会議" || body.Limit != 10 || body.Offset != 105 || body.MatchingStrategy != "last" || len(body.Filter) != 1 || body.Filter[0] != `kind = "lexeme"` {
 			t.Errorf("unexpected Meilisearch query: %+v", body)
 		}
 		w.Header().Set("Content-Type", "application/json")
@@ -259,7 +261,7 @@ func TestSearchReadsCanonicalContentSearchIndex(t *testing.T) {
 	}))
 	defer server.Close()
 
-	resp, err := NewClient(server.URL, "").Search(context.Background(), "会議", "lexeme", 10, 5)
+	resp, err := NewClient(server.URL, "").Search(context.Background(), "会議", "lexeme", 10, 105)
 	if err != nil {
 		t.Fatalf("Search() error = %v", err)
 	}
@@ -313,5 +315,87 @@ func TestEnqueueTaskAcceptsZeroAndRejectsMissingUID(t *testing.T) {
 				t.Fatalf("enqueue task %s: uid=%d error=%v, wantErr=%t", tc.body, uid, err, tc.wantErr)
 			}
 		})
+	}
+}
+
+type dictionaryHits []SearchResult
+
+func (hits dictionaryHits) RoundTrip(r *http.Request) (*http.Response, error) {
+	var page struct{ Limit, Offset int }
+	if err := json.NewDecoder(r.Body).Decode(&page); err != nil {
+		return nil, err
+	}
+	body, err := json.Marshal(map[string]any{
+		"hits":               hits[min(page.Offset, len(hits)):min(page.Offset+page.Limit, len(hits))],
+		"estimatedTotalHits": len(hits),
+	})
+	if err != nil {
+		return nil, err
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(body)))}, nil
+}
+
+func TestDictionaryExactMatches(t *testing.T) {
+	// 食べる from handler_tts_audio_test, 会議 from livecheck. Put loose hits first as in the audit.
+	eat, eating, meeting, meaning := "たべる", "ăn", "かいぎ", "cuộc họp"
+	client := NewClient("https://search.invalid", "")
+	client.httpClient.Transport = dictionaryHits{
+		{Kind: "lexeme", Title: "いただきます"},
+		{Kind: "lexeme", Title: "会議室"},
+		{Kind: "lexeme", Title: "食べる", Reading: &eat, Description: &eating},
+		{Kind: "lexeme", Title: "会議", Reading: &meeting, Description: &meaning},
+	}
+	for _, tc := range []struct{ q, first string }{
+		{"食べる", "食べる"}, {"たべる", "食べる"}, {"会議", "会議"}, {"かいぎ", "会議"}, {"cuộc họp", "会議"}, {"ăn", "食べる"},
+	} {
+		resp, err := client.Search(context.Background(), tc.q, "lexeme", 30, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(resp.Results) != 4 || resp.Results[0].Title != tc.first || resp.Results[1].Title != "いただきます" || resp.Results[2].Title != "会議室" {
+			t.Errorf("exact match must lead for %q, preserving loose order: %+v", tc.q, resp.Results)
+		}
+	}
+}
+
+func TestDictionaryExactKanji(t *testing.T) {
+	// Characters from the iOS DictionaryEntryMapperTests and LevelAPITests fixtures.
+	client := NewClient("https://search.invalid", "")
+	client.httpClient.Transport = dictionaryHits{{Kind: "kanji", Title: "食"}, {Kind: "kanji", Title: "日"}}
+	page, err := client.Search(context.Background(), "日", "kanji", 1, 0)
+	if err != nil || len(page.Results) != 1 || page.Results[0].Title != "日" {
+		t.Fatalf("expected 日 first, got %+v, err=%v", page, err)
+	}
+}
+
+func TestDictionaryExactPaging(t *testing.T) {
+	client := NewClient("https://search.invalid", "")
+	hits := make(dictionaryHits, 105)
+	for i := range hits {
+		hits[i] = SearchResult{Kind: "lexeme", Title: "会議室", ID: fmt.Sprint(i)}
+	}
+	hits[42].Title = "会議"
+	client.httpClient.Transport = hits
+	for _, size := range []int{1, 30, 100} {
+		for offset := 0; offset < 120; offset += size {
+			page, err := client.Search(context.Background(), "会議", "lexeme", size, offset)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if page.Offset != offset || page.Limit != size || len(page.Results) != min(size, max(0, len(hits)-offset)) {
+				t.Fatalf("unexpected page %+v", page)
+			}
+			for i, hit := range page.Results {
+				want := offset + i
+				if want == 0 {
+					want = 42
+				} else if want <= 42 {
+					want--
+				}
+				if hit.ID != fmt.Sprint(want) {
+					t.Fatalf("offset %d index %d got %s want %d", offset, i, hit.ID, want)
+				}
+			}
+		}
 	}
 }
