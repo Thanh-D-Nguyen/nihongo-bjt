@@ -1,0 +1,199 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIOMERGE-305",
+  "title": "Verify merged privacy disclosures and locale parity",
+  "start_head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+  "preexisting_changes": {
+    "apps/api-go/internal/httpserver/handler_final_batch.go": "6c152bae68559b2dc6011b055a7ecc95b83628ed",
+    "apps/api-go/internal/httpserver/handler_final_batch_test.go": "d269685e1e92503268115467e704ed064ba8fb14",
+    "apps/api-go/internal/httpserver/handler_search.go": "cb23676a689379222bd11d0085c81166f3d1cba8",
+    "apps/api-go/internal/httpserver/handler_search_public_route_test.go": "8a48a9dfab9d3c16aa754c0bfbe413e604f20746",
+    "apps/api-go/internal/httpserver/handler_search_test.go": "b13965d2a7caaba305a30fc4031784a4ac3a8acc",
+    "apps/api-go/internal/httpserver/search_vietnamese.go": "9b0fd3891a50d71dadeeaf89ee09b840da2c5bb0",
+    "apps/api-go/internal/search/client.go": "05938debc3df4de2f23f89a51a804b6e91e2db3c",
+    "apps/api-go/internal/search/client_test.go": "bc96658bf390881b8fd8559d644384d99a6040aa",
+    "apps/api-go/internal/vietnamese/match.go": "3544935dfdf31158c23c89cec925fc1e813b8eba",
+    "apps/api-go/internal/vietnamese/match_test.go": "463cd4c503a23ba335fd2822e9569cbd7d22aaac"
+  },
+  "spec": {
+    "problem": "Stale privacy evidence after merge",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Render the merged disclosures and links across en ja vi"
+      }
+    ],
+    "expected_behavior": "All locales disclose optional analytics before security",
+    "observed_behavior": "Base lacks optional analytics disclosure",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/privacy/page.test.tsx",
+      "test": "Privacy policy links > discloses optional iOS analytics before security in every locale",
+      "expect": "missing iOS disclosure"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-30T18:54:27.878Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-30T18:54:28.136Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T18:54:28.397Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T18:54:30.187Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T18:54:31.554Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-30T18:56:33.582Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-30T19:38:23.988Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-30T19:38:32.339Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T18:54:29.990Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "FAIL",
+          "excerpt": "missing iOS disclosure: expected [ …(9) ] to have a length of 10 but got 9",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale": "missing iOS disclosure"
+      },
+      "fingerprint": "800f30da58de74a32803ea89e385d7bc019488a267c70cffea5a4787b150f731"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T18:54:31.133Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "04aa3c3dd0b67739b7a09200408dda963d094686539c2f8ae488e2e375f3edb5"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T18:56:33.184Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1478,
+        "executed": 1478,
+        "passed": 1478,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1022,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "04aa3c3dd0b67739b7a09200408dda963d094686539c2f8ae488e2e375f3edb5"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T19:38:23.593Z",
+      "head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "agy-gemini-4-carbon-high-fresh-session",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "68c5267201c7c57ca31e99a4c272d8409dca850d2df728a4d6a0ff0f4328e6bf",
+      "attested": true,
+      "fingerprint": "04aa3c3dd0b67739b7a09200408dda963d094686539c2f8ae488e2e375f3edb5"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-30T19:38:32.324Z",
+    "head": "51a3ae581469810e3f32c2e54e3552062ed40fda",
+    "fingerprint": "04aa3c3dd0b67739b7a09200408dda963d094686539c2f8ae488e2e375f3edb5",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/web/app/[locale]/privacy/page.test.tsx": "b64aa01baefeabbe32e278f1c81739b2759a7995",
+      "apps/web/app/[locale]/privacy/page.tsx": "a2b7862d339566258ea81389535f8f27d99785a1",
+      "apps/web/messages/en.json": "009fcd11ace143b31fbfde91300c4384ade5c166",
+      "apps/web/messages/ja.json": "327037cd9d2c2db3d4ad58725969d05dd1acf11a",
+      "apps/web/messages/vi.json": "8bf0d05e522887fecca7152db65437f53e1cdcd8"
+    }
+  }
+}
