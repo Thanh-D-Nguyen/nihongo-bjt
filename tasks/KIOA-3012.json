@@ -53,7 +53,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -99,6 +99,16 @@
       "state": "VERIFYING",
       "at": "2026-12-30T14:48:22.839Z",
       "head": "f8c35baefb5660f679391806339e799cc4fb456f"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-30T15:35:53.085Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-30T15:35:59.011Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5"
     }
   ],
   "evidence": [
@@ -445,7 +455,102 @@
       "command": "python3 scripts/release/search-check.py",
       "exit_code": 1,
       "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 17,
+      "at": "2026-12-30T15:20:32.267Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 1490,
+        "executed": 1490,
+        "passed": 731,
+        "failed": 759,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 759 failing test(s), 23 failing package(s))",
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 18,
+      "at": "2026-12-30T15:22:27.976Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2779,
+        "executed": 2779,
+        "passed": 2778,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 19,
+      "at": "2026-12-30T15:32:42.975Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2779,
+        "executed": 2779,
+        "passed": 2779,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2779 passed, 0 allowed skip(s)",
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 20,
+      "at": "2026-12-30T15:35:52.654Z",
+      "head": "1688162978739aa38d062a1237c9cbe601796bf5",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "bash -c cd apps/api-go && MEILI_URL=http://127.0.0.1:50289 go run ./internal/search/livecheck",
+      "exit_code": 0,
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2026-12-30T15:35:58.994Z",
+    "head": "1688162978739aa38d062a1237c9cbe601796bf5",
+    "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "search_integration": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_search.go": "403279a904fc107687cfd4cc3b740cad83b1b7e4",
+      "apps/api-go/internal/httpserver/handler_search_public_route_test.go": "8a48a9dfab9d3c16aa754c0bfbe413e604f20746",
+      "apps/api-go/internal/httpserver/handler_search_test.go": "ec7958ed9d6fee7b914b4445df7ca3213a06e423",
+      "apps/api-go/internal/search/client.go": "05938debc3df4de2f23f89a51a804b6e91e2db3c",
+      "apps/api-go/internal/search/client_test.go": "bc96658bf390881b8fd8559d644384d99a6040aa"
+    }
+  }
 }

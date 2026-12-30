@@ -1,0 +1,440 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIOC-301",
+  "title": "Restrict iOS analytics and disclose opt-in counts",
+  "start_head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Reject any invalid ios-app event before Begin, accept 7 bounded events and preserve web search."
+      },
+      {
+        "id": "AC2",
+        "text": "Render the iOS opt-in disclosure and revised date in vi/en/ja while retaining privacy and support links."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "DOMAIN_LOGIC",
+      "API_CONTRACT",
+      "UI_ONLY",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+      "expect": "unsafe iOS batch reached persistence"
+    },
+    {
+      "runner": "vitest",
+      "file": "apps/web/app/[locale]/privacy/page.test.tsx",
+      "test": "Privacy policy links > discloses optional iOS analytics before security in every locale",
+      "expect": "missing iOS disclosure"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+      "expect": "ambiguous iOS event reached persistence"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-30T13:53:48.501Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-30T13:53:52.407Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T13:53:55.666Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T14:01:23.364Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T14:02:05.442Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T14:33:00.937Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T14:34:48.865Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T14:40:12.591Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2026-12-30T15:54:04.851Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2026-12-30T16:02:39.245Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2026-12-30T16:03:06.949Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T14:01:22.789Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsUnsafeIOSBatch handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"ios_purchase_completed\" \"ios_unknown\"]: got 500, want 400 handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"monthly\" \"com.example.pro.monthly\"]: go…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch": "unsafe iOS batch reached persistence"
+      },
+      "fingerprint": "95aafe9cc23c314365a4a8303a6690b8d8fafc161064353d30d06f19b81693f2"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T14:01:33.940Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsUnsafeIOSBatch handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"ios_purchase_completed\" \"ios_unknown\"]: got 500, want 400 handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"monthly\" \"com.example.pro.monthly\"]: go…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "FAIL",
+          "excerpt": "missing iOS disclosure: expected [ …(6) ] to have a length of 7 but got 6",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch": "unsafe iOS batch reached persistence",
+        "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale": "missing iOS disclosure"
+      },
+      "fingerprint": "95aafe9cc23c314365a4a8303a6690b8d8fafc161064353d30d06f19b81693f2"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T14:02:04.059Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "bb8716f0afa32f552582783a9a128373edc731c4c70007c1729a848b8e4a3d9e"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T14:07:06.657Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5734cdaaa17107eeea9a63e6a2868d66dbb73bf6df76ca56db5a331dc79f380c"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-30T14:32:59.667Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274",
+      "kind": "red",
+      "outcome": "TOOL_FAILURE",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "message": "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=/var/folders/zn/qn8sqwzn18g34ddftsxgyz6r0000gn/T/quality-wt-i6xtdi/tree/scripts/quality/vitest-debt-reporter.mjs could not run: spawnSync pnpm ENOENT",
+      "expects": {
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch": "unsafe iOS batch reached persistence",
+        "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale": "missing iOS disclosure",
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput": "ambiguous iOS event reached persistence"
+      },
+      "fingerprint": "2c036b3fc674bf5a7bd36939e8a64041c61a7cde1c1d4a30c60908b8471e3318"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-30T14:34:46.049Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 5,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch|TestPostAnalyticsEventsRejectsAmbiguousIOSInput)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsUnsafeIOSBatch handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"ios_purchase_completed\" \"ios_unknown\"]: got 500, want 400 handler_final_batch_test.go:49: unsafe iOS batch reached persistence for [\"monthly\" \"com.example.pro.monthly\"]: go…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "FAIL",
+          "excerpt": "missing iOS disclosure: expected [ …(6) ] to have a length of 7 but got 6",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPostAnalyticsEventsRejectsAmbiguousIOSInput handler_final_batch_test.go:74: ambiguous iOS event reached persistence for [\"ios-app\" \" IOS-APP \"] (batch=false): got 500, want 400 handler_final_batch_test.go:74: ambiguous iOS event reached persistence for [\"ios-app\" \" IOS-APP \"] (batch=true…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch": "unsafe iOS batch reached persistence",
+        "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale": "missing iOS disclosure",
+        "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput": "ambiguous iOS event reached persistence"
+      },
+      "fingerprint": "2c036b3fc674bf5a7bd36939e8a64041c61a7cde1c1d4a30c60908b8471e3318"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-30T14:40:12.042Z",
+      "head": "08feb90888f380702052f3695ea4b0c23e881274",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPostAnalyticsEventsRejectsUnsafeIOSBatch|TestPostAnalyticsEventsRejectsAmbiguousIOSInput)$ ./internal/httpserver",
+        "pnpm exec vitest run apps/web/app/[locale]/privacy/page.test.tsx --config vitest.config.ts --reporter=scripts/quality/vitest-debt-reporter.mjs"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsUnsafeIOSBatch",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "vitest:apps/web/app/[locale]/privacy/page.test.tsx::Privacy policy links > discloses optional iOS analytics before security in every locale",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestPostAnalyticsEventsRejectsAmbiguousIOSInput",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-30T15:45:32.104Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2771,
+        "executed": 2771,
+        "passed": 2771,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2771 passed, 0 allowed skip(s)",
+      "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-30T15:49:52.728Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 811,
+        "executed": 811,
+        "passed": 810,
+        "failed": 1,
+        "failed_new": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 1
+      },
+      "message": "RATCHET_VIOLATION: 1 new debt item(s), 0 floor drop(s)",
+      "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-30T15:54:04.250Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 811,
+        "executed": 811,
+        "passed": 811,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 946,
+        "lint_errors": 63,
+        "lint_warnings": 22,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-30T16:02:38.662Z",
+      "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "claude -p --model opus --effort max --permission-mode plan --setting-sources user,project --no-session-persistence --output-format text",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/httpserver/handler_final_batch_test.go",
+          "summary": "Only 6 of the 17 allowed category values (J4, 50+, lesson_level, monthly, yearly, empty) are tested as accepted, so a typo in the other 11 would pass while the iOS client drops rejected batches withou…"
+        },
+        {
+          "severity": "minor",
+          "file": "docs/openapi.json",
+          "summary": "POST /api/analytics/events gains a strict ios-app request contract, but the OpenAPI entry still has no request schema or 400 response, contrary to step 2 of 'Validation when changing a contract' in do…"
+        },
+        {
+          "severity": "minor",
+          "file": "apps/web/messages/en.json",
+          "summary": "The iOS disclosure (en, ja and vi) lists the counted events but omits attributes sent with them: app version, lesson level, review-size range, monthly/yearly plan, and where the Pro screen was opened."
+        }
+      ],
+      "package_sha256": "1b7ab56ac7e48196ae95d8774a74be1445f3d01ff2c12fab5606d62ec0efd113",
+      "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff"
+    }
+  ],
+  "closed": {
+    "at": "2026-12-30T16:03:06.930Z",
+    "head": "7916fdf55a2ab65c5a3243aedacf2a49ebbd8a76",
+    "fingerprint": "92301803059ec72bb2b34729e2fff6cd8fcc9118a698d2c7801f75c436c7d0ff",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_final_batch.go": "e47c933518829e5d1921a0da0e696cd27b0ba8d6",
+      "apps/api-go/internal/httpserver/handler_final_batch_test.go": "d0a168184d73a564fb3586e466fa5b7107d5f39d",
+      "apps/web/app/[locale]/privacy/page.test.tsx": "7fd4e3dbb33cc55a6c09e4fe2d9d1c79621b3a22",
+      "apps/web/app/[locale]/privacy/page.tsx": "54966a1482537789b88a9c34c119cf3b0c7f3307",
+      "apps/web/messages/en.json": "6fec2dd52016e9b3ac57c61182bd72a16f685f76",
+      "apps/web/messages/ja.json": "7aa0a28a4ef1b6d5383b89ee7c776980c27f6bf1",
+      "apps/web/messages/vi.json": "ceaf863da2228a3d2a9c85c20cc84197f29d8975"
+    }
+  }
+}
