@@ -6,8 +6,12 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"log/slog"
 	"net/http"
+	"slices"
 	"sort"
+	"strings"
+	"sync"
 	"time"
 )
 
@@ -16,7 +20,10 @@ const (
 	IndexContent = "content_search"
 
 	// defaultTimeout bounds Meilisearch HTTP requests.
-	defaultTimeout = 10 * time.Second
+	defaultTimeout  = 10 * time.Second
+	rawLimit        = 1000
+	phraseLimit     = 20
+	phraseCacheSize = 256
 )
 
 // SearchResult represents a single search hit from Meilisearch.
@@ -59,11 +66,20 @@ type ReindexResult struct {
 	TaskUIDs      []int64 `json:"taskUids"`
 }
 
+type phraseKey struct{ scope, query string }
+
+type phraseEntry struct {
+	hits    []SearchResult
+	expires time.Time
+}
+
 // Client wraps Meilisearch HTTP interactions with connection pooling and error normalization.
 type Client struct {
 	baseURL    string
 	apiKey     string
 	httpClient *http.Client
+	phraseMu   sync.Mutex
+	phrases    map[phraseKey]phraseEntry
 }
 
 // NewClient creates a Meilisearch client. Returns nil if baseURL is empty (search disabled).
@@ -72,6 +88,7 @@ func NewClient(baseURL, apiKey string) *Client {
 		return nil
 	}
 	return &Client{
+		phrases: make(map[phraseKey]phraseEntry),
 		baseURL: baseURL,
 		apiKey:  apiKey,
 		httpClient: &http.Client{
@@ -102,6 +119,157 @@ func (c *Client) Ping(ctx context.Context) error {
 
 // Search executes a search query against the canonical content projection.
 func (c *Client) Search(ctx context.Context, query, scope string, limit, offset int) (*SearchResponse, error) {
+	return c.SearchFiltered(ctx, query, scope, limit, offset, func(*[]SearchResult) error { return nil })
+}
+
+// SearchFiltered counts public rows only after the caller validates each batch.
+// The caller validates the query. Total remains Meili's estimate for the unquoted query.
+func (c *Client) SearchFiltered(caller context.Context, query, scope string, limit, offset int, filter func(*[]SearchResult) error) (*SearchResponse, error) {
+	query = strings.TrimSpace(query)
+	if (scope != "lexeme" && scope != "kanji") || offset < 0 || limit <= 0 {
+		resp, err := c.searchIndex(caller, query, scope, limit, offset)
+		if err != nil {
+			return nil, err
+		}
+		return resp, filter(&resp.Results)
+	}
+	const window = 100
+	ctx, cancel := context.WithTimeout(caller, defaultTimeout)
+	defer cancel()
+	if offset >= rawLimit+phraseLimit {
+		// Keep the unquoted estimate without replaying or enriching an unreachable prefix.
+		resp, err := c.searchIndex(ctx, query, scope, 1, 0)
+		if err != nil {
+			return nil, err
+		}
+		resp.Results, resp.Limit, resp.Offset = []SearchResult{}, limit, offset
+		return resp, nil
+	}
+	resp, err := c.searchIndex(ctx, query, scope, window, 0)
+	if err != nil {
+		return nil, err
+	}
+	prefix := resp.Results
+	rawCount := len(prefix)
+	rank := func(hit SearchResult) int {
+		if hit.Kind == scope {
+			if strings.TrimSpace(hit.Title) == query {
+				return 0
+			}
+			if hit.Reading != nil && strings.TrimSpace(*hit.Reading) == query {
+				return 1
+			}
+			if hit.Description != nil && strings.EqualFold(strings.TrimSpace(*hit.Description), query) {
+				return 2
+			}
+		}
+		return 3
+	}
+	if !strings.ContainsAny(query, "\"\\") && !slices.ContainsFunc(prefix, func(h SearchResult) bool { return rank(h) == 0 }) {
+		for _, hit := range c.phraseHits(caller, ctx, phraseKey{scope, query}) {
+			if rank(hit) < 3 {
+				// Callers can mutate results, including the optional fields.
+				hit.Description = copyText(hit.Description)
+				hit.Reading = copyText(hit.Reading)
+				hit.JLPTLevel = copyText(hit.JLPTLevel)
+				prefix = append(prefix, hit)
+			}
+		}
+	}
+	if err := caller.Err(); err != nil {
+		return nil, err
+	}
+	sort.SliceStable(prefix, func(i, j int) bool { return rank(prefix[i]) < rank(prefix[j]) })
+	seen := make(map[[2]string]bool)
+	var public []SearchResult
+	batch := prefix
+	// Bound deep requests to the first 1,000 raw rows. Always replay the same
+	// prefix so supplemental and rejected hits shift subsequent pages together.
+	for next := window; ; next += window {
+		unique := batch[:0]
+		for _, h := range batch {
+			key := [2]string{h.Kind, h.ID}
+			if h.Kind == scope && !seen[key] {
+				seen[key] = true
+				unique = append(unique, h)
+			}
+		}
+		if err := filter(&unique); err != nil {
+			return nil, err
+		}
+		public = append(public, unique...)
+		if len(public)-offset >= limit || rawCount < window || next >= rawLimit {
+			break
+		}
+		tail, err := c.searchIndex(ctx, query, scope, window, next)
+		if err != nil {
+			return nil, err
+		}
+		batch, rawCount = tail.Results, len(tail.Results)
+	}
+	public = public[min(offset, len(public)):]
+	resp.Results = public[:min(limit, len(public))]
+	resp.Limit, resp.Offset = limit, offset
+	return resp, nil
+}
+
+func copyText(s *string) *string {
+	if s == nil {
+		return nil
+	}
+	v := *s
+	return &v
+}
+
+// Cache only projection hits. Canonical checks still run for each page.
+// An empty decision also pins the order when a phrase times out or is skipped.
+func (c *Client) phraseHits(caller, ctx context.Context, key phraseKey) []SearchResult {
+	c.phraseMu.Lock()
+	entry := c.phrases[key]
+	c.phraseMu.Unlock()
+	if time.Now().Before(entry.expires) {
+		return entry.hits
+	}
+
+	var hits []SearchResult
+	// Leave at least one second for filtering and paging after the optional request.
+	deadline, _ := ctx.Deadline()
+	if time.Until(deadline) > 2*time.Second {
+		phrase, stop := context.WithTimeout(ctx, time.Second)
+		extra, err := c.searchIndex(phrase, `"`+key.query+`"`, key.scope, phraseLimit, 0)
+		stop()
+		if err == nil {
+			hits = extra.Results
+		} else if caller.Err() == nil {
+			slog.Warn("search: phrase supplement unavailable", "scope", key.scope)
+		}
+	}
+	if caller.Err() != nil {
+		return nil
+	}
+
+	// Concurrent misses may race over HTTP. Use the first decision published.
+	c.phraseMu.Lock()
+	defer c.phraseMu.Unlock()
+	now := time.Now()
+	if current := c.phrases[key]; now.Before(current.expires) {
+		return current.hits
+	}
+	if _, replacing := c.phrases[key]; !replacing && len(c.phrases) >= phraseCacheSize {
+		var oldest phraseKey
+		var expiry time.Time
+		for k, v := range c.phrases {
+			if expiry.IsZero() || v.expires.Before(expiry) {
+				oldest, expiry = k, v.expires
+			}
+		}
+		delete(c.phrases, oldest)
+	}
+	c.phrases[key] = phraseEntry{hits: hits, expires: now.Add(time.Minute)}
+	return hits
+}
+
+func (c *Client) searchIndex(ctx context.Context, query, scope string, limit, offset int) (*SearchResponse, error) {
 	if c == nil {
 		return nil, fmt.Errorf("search client not configured")
 	}

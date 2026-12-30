@@ -3,9 +3,12 @@ package httpserver
 import (
 	"context"
 	"encoding/json"
+	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/config"
@@ -301,5 +304,43 @@ func TestReindex_AdminOnly(t *testing.T) {
 	// Without any session, expect 401.
 	if resp.StatusCode != http.StatusUnauthorized {
 		t.Errorf("expected 401 without admin session, got %d", resp.StatusCode)
+	}
+}
+
+func TestSearchCanonicalPage(t *testing.T) {
+	original := http.DefaultTransport
+	defer func() { http.DefaultTransport = original }()
+	rows := make([]search.SearchResult, 135)
+	levels := map[contentKey]*string{}
+	for i := range rows {
+		id := fmt.Sprint(i)
+		rows[i] = search.SearchResult{Kind: "lexeme", ID: id, Title: id}
+		levels[contentKey{id, "lexeme"}] = nil
+	}
+	rows[42].Title = "会議"
+	delete(levels, contentKey{"42", "lexeme"})
+	rows[2].Title, rows[100].Title = "1", "1"
+	rows[101] = rows[99]
+	http.DefaultTransport = selectionTransport(func(r *http.Request) (*http.Response, error) {
+		var req struct{ Limit, Offset int }
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			return nil, err
+		}
+		hits := rows[min(req.Offset, len(rows)):min(req.Offset+req.Limit, len(rows))]
+		body, _ := json.Marshal(map[string]any{"hits": hits})
+		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(string(body)))}, nil
+	})
+	client := search.NewClient("https://search.invalid", "")
+	for _, tc := range []struct{ offset, limit, count, first int }{
+		{0, 1, 1, 0}, {0, 30, 30, 0}, {90, 30, 30, 92}, {99, 1, 1, 103}, {100, 30, 30, 104}, {105, 30, 26, 109},
+	} {
+		seen := make(seenLexemes)
+		page, err := client.SearchFiltered(context.Background(), "会議", "lexeme", tc.limit, tc.offset, func(results *[]search.SearchResult) error {
+			seen.filter(results, levels)
+			return nil
+		})
+		if err != nil || len(page.Results) != tc.count || page.Results[0].ID != fmt.Sprint(tc.first) {
+			t.Fatalf("canonical page %+v: %+v err=%v", tc, page, err)
+		}
 	}
 }

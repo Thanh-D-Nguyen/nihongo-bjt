@@ -1,0 +1,451 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIOA-3012",
+  "title": "Prioritize exact dictionary matches in public search",
+  "start_head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Exact title then reading then exact Vietnamese gloss precede partial lexeme hits, preserving ties and paging."
+      }
+    ],
+    "expected_behavior": "Return exact dictionary titles and readings before loose matches.",
+    "observed_behavior": "Search forwards a partial or gloss hit such as いただきます before 食べる.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "SEARCH"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/search",
+      "test": "TestDictionaryExactMatches",
+      "expect": "exact match must lead"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/search",
+      "test": "TestDictionaryExactSupplement",
+      "expect": "missing exact supplement"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/search",
+      "test": "TestDictionarySupplementPages",
+      "expect": "unstable supplement"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/search",
+      "test": "TestDictionaryUnreachableOffset",
+      "expect": "unreachable offset fetched"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2026-12-30T13:51:13.939Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2026-12-30T13:51:27.783Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2026-12-30T13:51:28.554Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T13:53:10.875Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T13:53:52.116Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T14:17:25.269Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T14:24:19.496Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2026-12-30T14:39:32.922Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2026-12-30T14:48:22.839Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2026-12-30T13:53:10.357Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactMatches client_test.go:356: exact match must lead for \"食べる\", preserving loose order: [{Description:<nil> ID: JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:いただきます AudioURL:<nil>} {Description:<nil> ID: JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:会議室 AudioURL:<nil>} {D…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/search:TestDictionaryExactMatches": "exact match must lead"
+      },
+      "fingerprint": "7bfc60bf579fc7fb7ba1af4eee4f4a4541c98d916d7e1bc74d5876f27356b688"
+    },
+    {
+      "seq": 2,
+      "at": "2026-12-30T13:53:51.454Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "aef6590190a0e10bed972d0aa8d992e676e20787b259f9261698931014f6fcf0"
+    },
+    {
+      "seq": 3,
+      "at": "2026-12-30T13:54:36.254Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "aef6590190a0e10bed972d0aa8d992e676e20787b259f9261698931014f6fcf0"
+    },
+    {
+      "seq": 4,
+      "at": "2026-12-30T13:55:06.876Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "python3 scripts/release/search-check.py",
+      "exit_code": 1,
+      "fingerprint": "aef6590190a0e10bed972d0aa8d992e676e20787b259f9261698931014f6fcf0"
+    },
+    {
+      "seq": 5,
+      "at": "2026-12-30T14:00:28.126Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "558985d84d597a884463670bda1063ffdea652ce35e08f3f368d2c214cf8ca00"
+    },
+    {
+      "seq": 6,
+      "at": "2026-12-30T14:00:41.823Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "558985d84d597a884463670bda1063ffdea652ce35e08f3f368d2c214cf8ca00"
+    },
+    {
+      "seq": 7,
+      "at": "2026-12-30T14:00:47.766Z",
+      "head": "c9264921f32e5ecc6e0f5e2aa53ff4879f59f0d0",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "python3 scripts/release/search-check.py",
+      "exit_code": 1,
+      "fingerprint": "558985d84d597a884463670bda1063ffdea652ce35e08f3f368d2c214cf8ca00"
+    },
+    {
+      "seq": 8,
+      "at": "2026-12-30T14:17:25.038Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 1,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches|TestDictionaryExactSupplement)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactMatches client_test.go:360: exact match must lead for \"食べる\", preserving loose order: [{Description:<nil> ID: JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:いただきます AudioURL:<nil>} {Description:<nil> ID: JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:会議室 AudioURL:<nil>} {D…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryExactSupplement",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactSupplement client_test.go:456: window: {Q:食べる Limit:1 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:473: missing exact supplement or wrong calls: \"食べる\" got \"a\"/1 want \"b\"/2 client_test.go:456: window: {Q:食べる Limit:30 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:47…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/search:TestDictionaryExactMatches": "exact match must lead",
+        "go:./internal/search:TestDictionaryExactSupplement": "missing exact supplement"
+      },
+      "fingerprint": "4dda928ad0f086756b0745b2417c8aadaaab52b3bd848da0ab1b14f29fc690ea"
+    },
+    {
+      "seq": 9,
+      "at": "2026-12-30T14:24:18.909Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches|TestDictionaryExactSupplement)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryExactSupplement",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5ff540b9352dbf5f607ce2e1b3dfac09bc2f3e3df01f86a6f94534b78115944b"
+    },
+    {
+      "seq": 10,
+      "at": "2026-12-30T14:24:20.227Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "5ff540b9352dbf5f607ce2e1b3dfac09bc2f3e3df01f86a6f94534b78115944b"
+    },
+    {
+      "seq": 11,
+      "at": "2026-12-30T14:24:25.788Z",
+      "head": "210e13967f0ae094d210490af02c302467eca00e",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "python3 scripts/release/search-check.py",
+      "exit_code": 1,
+      "fingerprint": "5ff540b9352dbf5f607ce2e1b3dfac09bc2f3e3df01f86a6f94534b78115944b"
+    },
+    {
+      "seq": 12,
+      "at": "2026-12-30T14:39:31.439Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 2,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches|TestDictionaryExactSupplement|TestDictionarySupplementPages|TestDictionaryUnreachableOffset)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactMatches client_test.go:362: exact match must lead for \"食べる\", preserving loose order: [{Description:<nil> ID:0 JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:いただきます AudioURL:<nil>} {Description:<nil> ID:1 JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:会議室 AudioURL:<nil>} …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryExactSupplement",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactSupplement client_test.go:476: window: {Q:食べる Limit:1 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:493: missing exact supplement or wrong calls: \"食べる\" got \"a\"/1 want \"b\"/2 client_test.go:476: window: {Q:食べる Limit:30 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:49…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionarySupplementPages",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionarySupplementPages === RUN TestDictionarySupplementPages/firstSuccess=true client_test.go:560: unstable supplement at 0: got 0 want X --- FAIL: TestDictionarySupplementPages/firstSuccess=true (0.00s) === RUN TestDictionarySupplementPages/firstSuccess=false client_test.go:565: unst…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryUnreachableOffset",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryUnreachableOffset client_test.go:584: unreachable offset fetched {Q:会議 Limit:30 Offset:1020} client_test.go:592: unreachable offset 1020: &{Query:会議 Type:lexeme Total:1234 Limit:30 Offset:1020 Results:[{Description:<nil> ID:a JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title: Aud…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/search:TestDictionaryExactMatches": "exact match must lead",
+        "go:./internal/search:TestDictionaryExactSupplement": "missing exact supplement",
+        "go:./internal/search:TestDictionarySupplementPages": "unstable supplement",
+        "go:./internal/search:TestDictionaryUnreachableOffset": "unreachable offset fetched"
+      },
+      "fingerprint": "00ae2e6fd24c3f99a965349dcc4309abe7616ded746fecaab01e2bbb17393e71"
+    },
+    {
+      "seq": 13,
+      "at": "2026-12-30T14:48:19.906Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 2,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches|TestDictionaryExactSupplement|TestDictionarySupplementPages|TestDictionaryUnreachableOffset)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactMatches client_test.go:362: exact match must lead for \"食べる\", preserving loose order: [{Description:<nil> ID:0 JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:いただきます AudioURL:<nil>} {Description:<nil> ID:1 JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title:会議室 AudioURL:<nil>} …",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryExactSupplement",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryExactSupplement client_test.go:484: window: {Q:食べる Limit:1 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:501: missing exact supplement or wrong calls: \"食べる\" got \"a\"/1 want \"b\"/2 client_test.go:484: window: {Q:食べる Limit:30 Offset:0 Filter:[kind = \"lexeme\"]} client_test.go:50…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionarySupplementPages",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionarySupplementPages === RUN TestDictionarySupplementPages/firstSuccess=true client_test.go:569: unstable supplement at 0: got 0 want X --- FAIL: TestDictionarySupplementPages/firstSuccess=true (0.00s) === RUN TestDictionarySupplementPages/firstSuccess=false client_test.go:574: unst…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryUnreachableOffset",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestDictionaryUnreachableOffset client_test.go:593: unreachable offset fetched {Q:会議 Limit:30 Offset:1020} client_test.go:601: unreachable offset 1020: &{Query:会議 Type:lexeme Total:1234 Limit:30 Offset:1020 Results:[{Description:<nil> ID:a JLPTLevel:<nil> Kind:lexeme Reading:<nil> Title: Aud…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/search:TestDictionaryExactMatches": "exact match must lead",
+        "go:./internal/search:TestDictionaryExactSupplement": "missing exact supplement",
+        "go:./internal/search:TestDictionarySupplementPages": "unstable supplement",
+        "go:./internal/search:TestDictionaryUnreachableOffset": "unreachable offset fetched"
+      },
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 14,
+      "at": "2026-12-30T14:48:22.369Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestDictionaryExactMatches|TestDictionaryExactSupplement|TestDictionarySupplementPages|TestDictionaryUnreachableOffset)$ ./internal/search"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/search:TestDictionaryExactMatches",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryExactSupplement",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/search:TestDictionarySupplementPages",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/search:TestDictionaryUnreachableOffset",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 15,
+      "at": "2026-12-30T14:48:30.378Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/with-test-db.sh bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": null,
+      "message": "suite produced no execution accounting",
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    },
+    {
+      "seq": 16,
+      "at": "2026-12-30T14:48:33.031Z",
+      "head": "f8c35baefb5660f679391806339e799cc4fb456f",
+      "kind": "command",
+      "gate": "search_integration",
+      "command": "python3 scripts/release/search-check.py",
+      "exit_code": 1,
+      "fingerprint": "013f8443dfdb43f897ea0a6bba968968f311ba6232a68975d9e8e1d136350bad"
+    }
+  ],
+  "closed": null
+}

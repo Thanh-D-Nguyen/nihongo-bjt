@@ -102,19 +102,17 @@ func searchHandlerWithConfig(
 			}
 		}
 
-		ctx := r.Context()
-		resp, err := searchClient.Search(ctx, query, scope, limit, offset)
-		if err != nil {
-			logger.Error("search: query failed", "error", err)
-			writeJSONError(w, "search failed", http.StatusInternalServerError)
-			return
-		}
 		if db == nil {
 			writeJSONError(w, "search service unavailable", http.StatusServiceUnavailable)
 			return
 		}
-		if err := enrichSearchResultLevels(r.Context(), db, &resp.Results); err != nil {
-			logger.Error("search: validate canonical content and enrich JLPT levels", "error", err)
+		ctx := r.Context()
+		seen := make(seenLexemes)
+		resp, err := searchClient.SearchFiltered(ctx, query, scope, limit, offset, func(results *[]search.SearchResult) error {
+			return seen.enrich(ctx, db, results)
+		})
+		if err != nil {
+			logger.Error("search: query or enrichment failed", "error", err)
 			writeJSONError(w, "search failed", http.StatusInternalServerError)
 			return
 		}
@@ -143,7 +141,15 @@ func withExampleSearchImages(cfg *config.Config, results []search.SearchResult) 
 	return public
 }
 
+type contentKey struct{ id, kind string }
+type lexemeKey struct{ title, reading string }
+type seenLexemes map[lexemeKey]struct{}
+
 func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]search.SearchResult) error {
+	return make(seenLexemes).enrich(ctx, db, results)
+}
+
+func (seen seenLexemes) enrich(ctx context.Context, db *pgxpool.Pool, results *[]search.SearchResult) error {
 	ids := make([]string, 0, len(*results))
 	for _, result := range *results {
 		if result.Kind == "lexeme" || result.Kind == "kanji" || result.Kind == "grammar" || result.Kind == "example" || result.Kind == "lesson" {
@@ -177,7 +183,6 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 		return fmt.Errorf("query canonical search levels: %w", err)
 	}
 	defer rows.Close()
-	type contentKey struct{ id, kind string }
 	levels := make(map[contentKey]*string, len(ids))
 	for rows.Next() {
 		var id string
@@ -191,9 +196,12 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("iterate canonical search levels: %w", err)
 	}
+	seen.filter(results, levels)
+	return nil
+}
+
+func (seen seenLexemes) filter(results *[]search.SearchResult, levels map[contentKey]*string) {
 	active := make([]search.SearchResult, 0, len(*results))
-	type lexemeKey struct{ title, reading string }
-	seenLexemes := make(map[lexemeKey]struct{})
 	for _, result := range *results {
 		if result.Kind == "grammar" {
 			// The existing Meilisearch projection puts grammar JLPT level in its reading slot.
@@ -208,17 +216,16 @@ func enrichSearchResultLevels(ctx context.Context, db *pgxpool.Pool, results *[]
 				if result.Reading != nil {
 					key.reading = strings.TrimSpace(*result.Reading)
 				}
-				if _, exists := seenLexemes[key]; exists {
+				if _, exists := seen[key]; exists {
 					continue
 				}
-				seenLexemes[key] = struct{}{}
+				seen[key] = struct{}{}
 			}
 			result.JLPTLevel = level
 			active = append(active, result)
 		}
 	}
 	*results = active
-	return nil
 }
 
 // reindexHandler implements POST /api/search/index.
