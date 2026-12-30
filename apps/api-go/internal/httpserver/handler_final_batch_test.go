@@ -8,8 +8,108 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
+
+	"github.com/jackc/pgx/v5/pgxpool"
 )
+
+// A closed pool returns 500 if validation reaches Begin. No database is needed.
+func closedAnalyticsPool(t *testing.T) *pgxpool.Pool {
+	t.Helper()
+	db, err := pgxpool.New(context.Background(), "postgres://localhost/unused?pool_min_conns=0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	return db
+}
+
+func TestPostAnalyticsEventsRejectsUnsafeIOSBatch(t *testing.T) {
+	handler := postAnalyticsEventsHandler(closedAnalyticsPool(t), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	const session = `{"source":"ios-app","eventName":"ios_session_started","payload":{"platform":"ios","schemaVersion":"1","appVersion":"1.2"}}`
+	const purchase = `{"source":"ios-app","eventName":"ios_purchase_completed","payload":{"platform":"ios","schemaVersion":"1","appVersion":"1.2","plan":"monthly"}}`
+	for _, change := range [][2]string{
+		{"ios_purchase_completed", "ios_unknown"}, {"monthly", "com.example.pro.monthly"},
+		{"monthly", "person@example.org"}, {"monthly", "yearly "}, {`"monthly"`, `["monthly"]`},
+		{"plan", "email"}, {`,"plan":"monthly"`, ""}, {`"plan":`, `"email":"person@example.org","plan":`},
+		{"ios_purchase_completed", "ios_session_started"}, {"ios_purchase_completed", "ios_trial_started_extra"},
+		{`"plan":"monthly"`, `"plan":null`}, {`"1"`, "1"}, {"1.2", "person@example.org"}, {"1.2", "1..2"},
+		{"1.2", "1.0.2.4"}, {"1.2", "12345678901234567"}, {`"ios"`, `"android"`}, {`"1"`, `"2"`},
+		{`"platform":"ios",`, ""}, {"ios-app", " ios-app "},
+	} {
+		invalid := strings.Replace(purchase, change[0], change[1], 1)
+		if change[0] == "ios-app" {
+			invalid = strings.Replace(invalid, "monthly", "other", 1)
+		}
+		req := httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader("["+session+","+invalid+"]"))
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, req)
+		if res.Code != http.StatusBadRequest {
+			t.Errorf("unsafe iOS batch reached persistence for %q: got %d, want 400", change, res.Code)
+		}
+	}
+}
+
+func TestPostAnalyticsEventsRejectsAmbiguousIOSInput(t *testing.T) {
+	handler := postAnalyticsEventsHandler(closedAnalyticsPool(t), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	const web = `{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`
+	const purchase = `{"source":"ios-app","eventName":"ios_purchase_completed","payload":{"schemaVersion":"1","platform":"ios","appVersion":"1.0","plan":"monthly"}}`
+	for _, change := range [][2]string{
+		{"ios-app", " IOS-APP "}, {"ios-app", "iOS-App"}, {"ios-app", " ios-app "}, {"ios-app", `\tIOS-APP\u00a0`},
+		{`"plan":"monthly"`, `"plan":"person@example.org","plan":"monthly"`},
+		{`"plan":"monthly"`, `"plan":"monthly","plan":"person@example.org"`},
+		{`"plan":`, `"pl\u0061n":"yearly","plan":`},
+		{`"source":"ios-app"`, `"source":"ios-app","source":"learner_web"`},
+		{`"source":"ios-app"`, `"source":"learner_web","source":"ios-app"`},
+		{`"source":"ios-app"`, `"Source":" IOS-APP ","source":"learner_web"`},
+		{`"source":"ios-app"`, `"source":"ios-app","SOURCE":"ios-app"`},
+		{`"eventName":`, `"eventName":"ios_unknown","eventName":`},
+		{`"payload":`, `"payload":{},"payload":`},
+	} {
+		event := strings.Replace(purchase, change[0], change[1], 1)
+		for _, body := range []string{event, "[" + web + "," + event + "]"} {
+			res := httptest.NewRecorder()
+			handler.ServeHTTP(res, httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader(body)))
+			if res.Code != http.StatusBadRequest {
+				t.Errorf("ambiguous iOS event reached persistence for %q (batch=%t): got %d, want 400", change, body[0] == '[', res.Code)
+			}
+		}
+	}
+}
+
+func TestPostAnalyticsEventsValidatesIOSBatchAndWebSearchBeforePersistence(t *testing.T) {
+	const base = `"schemaVersion":"1","platform":"ios","appVersion":"1.0.3"`
+	events := []string{
+		`{"eventName":"ios_session_started","source":"ios-app","payload":{` + base + `}}`,
+		`{"eventName":"ios_lesson_completed","source":"ios-app","payload":{` + base + `,"level":"J4"}}`,
+		`{"eventName":"ios_review_session_finished","source":"ios-app","payload":{` + base + `,"ratedBucket":"50+"}}`,
+		`{"eventName":"ios_paywall_opened","source":"ios-app","payload":{` + base + `,"context":"lesson_level"}}`,
+		`{"eventName":"ios_trial_started","source":"ios-app","payload":{` + base + `,"plan":"monthly"}}`,
+		`{"eventName":"ios_purchase_completed","source":"ios-app","payload":{` + base + `,"plan":"yearly"}}`,
+		`{"eventName":"ios_restore_completed","source":"ios-app","payload":{` + base + `,"result":"empty"}}`,
+	}
+	handler := postAnalyticsEventsHandler(closedAnalyticsPool(t), slog.New(slog.NewTextHandler(io.Discard, nil)))
+	const web = `{"eventName":"content_search_submitted","source":"learner_web","payload":{"query":"漢字","resultCount":3}}`
+	for _, body := range []string{"[" + strings.Join(events, ",") + "]", web, "[" + web + "," + events[0] + "]",
+		`{"source":"learner_web","eventName":"search","payload":{"query":"ios-app","query":"漢字"}}`,
+		`{"eventName":"audit","source":" local_audit ","payload":{"nested":[{"plan":"other"}]}}`} {
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader(body)))
+		// Only valid requests reach the deliberately unavailable persistence layer.
+		if res.Code != http.StatusInternalServerError {
+			t.Fatalf("valid event rejected before persistence: %d %s", res.Code, res.Body)
+		}
+	}
+	for _, change := range [][2]string{{"J4", "J6"}, {"50+", "100"}, {"lesson_level", "private-slug"}, {"monthly", "trial"}, {"empty", "error"}} {
+		body := strings.Replace(strings.Join(events, ","), change[0], change[1], 1)
+		res := httptest.NewRecorder()
+		handler.ServeHTTP(res, httptest.NewRequest(http.MethodPost, "/api/analytics/events", strings.NewReader("["+body+"]")))
+		if res.Code != http.StatusBadRequest {
+			t.Errorf("invalid %v: status=%d", change, res.Code)
+		}
+	}
+}
 
 func TestPostAnalyticsEventsPersistsSingleAndBatchPayloads(t *testing.T) {
 	db := testPool(t)
@@ -72,7 +172,7 @@ func TestPostAnalyticsEventsPersistsSingleAndBatchPayloads(t *testing.T) {
 }
 
 func TestPostAnalyticsEventsRejectsInvalidEvent(t *testing.T) {
-	db := testPool(t)
+	db := closedAnalyticsPool(t)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	for _, body := range []string{`{`, `{"eventName":"","payload":{},"source":"learner_web"}`, `{"eventName":"event","payload":[],"source":"learner_web"}`} {
 		req := httptest.NewRequest(http.MethodPost, "/api/analytics/events", bytes.NewBufferString(body))
@@ -85,8 +185,7 @@ func TestPostAnalyticsEventsRejectsInvalidEvent(t *testing.T) {
 }
 
 func TestPostAnalyticsEventsReturnsServerErrorWhenPersistenceFails(t *testing.T) {
-	db := testPool(t)
-	db.Close()
+	db := closedAnalyticsPool(t)
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	req := httptest.NewRequest(http.MethodPost, "/api/analytics/events", bytes.NewBufferString(`{"eventName":"event","payload":{},"source":"learner_web"}`))
 	res := httptest.NewRecorder()

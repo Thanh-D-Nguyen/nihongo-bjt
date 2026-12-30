@@ -1,6 +1,7 @@
 package httpserver
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/sha256"
@@ -18,6 +19,8 @@ import (
 	"net/netip"
 	"net/url"
 	"path/filepath"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -34,6 +37,91 @@ import (
 )
 
 // ── Analytics ───────────────────────────────────────────────────────────────
+
+var iosAppVersion = regexp.MustCompile(`^[0-9]+(\.[0-9]+){0,2}$`)
+
+// Each event has three required string fields and at most one categorical field.
+// Checking the exact size also excludes arbitrary additional keys.
+func validIOSAnalytics(name string, payload map[string]any) bool {
+	version, ok := payload["appVersion"].(string)
+	if !ok || len(version) > 16 || !iosAppVersion.MatchString(version) ||
+		payload["platform"] != "ios" || payload["schemaVersion"] != "1" {
+		return false
+	}
+	category := func(key string, allowed ...string) bool {
+		value, ok := payload[key].(string)
+		return len(payload) == 4 && ok && slices.Contains(allowed, value)
+	}
+	switch name {
+	case "ios_session_started":
+		return len(payload) == 3
+	case "ios_lesson_completed":
+		return category("level", "J5", "J4", "J3", "J2", "J1")
+	case "ios_review_session_finished":
+		return category("ratedBucket", "0", "1-9", "10-49", "50+")
+	case "ios_paywall_opened":
+		return category("context", "settings", "lesson_level", "daily_tool_limit")
+	case "ios_trial_started", "ios_purchase_completed":
+		return category("plan", "monthly", "yearly")
+	case "ios_restore_completed":
+		return category("result", "succeeded", "empty", "failed")
+	default:
+		return false
+	}
+}
+
+// Visit each occurrence, including keys that encoding/json would overwrite.
+// The enclosing event has already passed JSON syntax and type checks.
+func checkAnalyticsFields(raw []byte, check func(string, json.RawMessage) bool) bool {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if token, err := dec.Token(); err != nil || token != json.Delim('{') {
+		return false
+	}
+	for dec.More() {
+		token, err := dec.Token()
+		key, ok := token.(string)
+		var value json.RawMessage
+		if err != nil || !ok || dec.Decode(&value) != nil || !check(key, value) {
+			return false
+		}
+	}
+	return true
+}
+
+func validAnalyticsKeys(raw []byte, source string) bool {
+	if source != "ios-app" {
+		// Reserve every spelling of ios-app, even if a later source hides it.
+		// Leave other sources' payloads and duplicate-key behavior alone.
+		return checkAnalyticsFields(raw, func(key string, value json.RawMessage) bool {
+			if !strings.EqualFold(key, "source") {
+				return true
+			}
+			var declared string
+			return json.Unmarshal(value, &declared) == nil && !strings.EqualFold(strings.TrimSpace(declared), "ios-app")
+		})
+	}
+
+	seen := make(map[string]bool)
+	return checkAnalyticsFields(raw, func(key string, value json.RawMessage) bool {
+		// encoding/json matches struct fields case-insensitively.
+		key = strings.ToUpper(key)
+		if seen[key] {
+			return false
+		}
+		seen[key] = true
+		if key != "PAYLOAD" {
+			return true
+		}
+		payloadKeys := make(map[string]bool)
+		return checkAnalyticsFields(value, func(name string, _ json.RawMessage) bool {
+			if payloadKeys[name] {
+				return false
+			}
+			payloadKeys[name] = true
+			return true
+		})
+	})
+}
 
 // postAnalyticsEventsHandler implements POST /api/analytics/events.
 // Public route — ingests analytics events.
@@ -57,22 +145,21 @@ func postAnalyticsEventsHandler(db *pgxpool.Pool, logger *slog.Logger) http.Hand
 			return
 		}
 
-		var events []event
+		var items []json.RawMessage
 		if len(body) > 0 && body[0] == '[' {
-			if err := json.Unmarshal(body, &events); err != nil || len(events) == 0 || len(events) > 100 {
+			if err := json.Unmarshal(body, &items); err != nil || len(items) == 0 || len(items) > 100 {
 				writeJSONError(w, "invalid event payload", http.StatusBadRequest)
 				return
 			}
 		} else {
-			var single event
-			if err := json.Unmarshal(body, &single); err != nil {
-				writeJSONError(w, "invalid event payload", http.StatusBadRequest)
-				return
-			}
-			events = []event{single}
+			items = []json.RawMessage{body}
 		}
-		for _, evt := range events {
-			if strings.TrimSpace(evt.EventName) == "" || len(evt.EventName) > 120 || strings.TrimSpace(evt.Source) == "" || len(evt.Source) > 64 || evt.Payload == nil {
+		events := make([]event, len(items))
+		for i, raw := range items {
+			evt := &events[i]
+			if err := json.Unmarshal(raw, evt); err != nil || strings.TrimSpace(evt.EventName) == "" || len(evt.EventName) > 120 ||
+				strings.TrimSpace(evt.Source) == "" || len(evt.Source) > 64 || evt.Payload == nil ||
+				(evt.Source == "ios-app" && !validIOSAnalytics(evt.EventName, evt.Payload)) || !validAnalyticsKeys(raw, evt.Source) {
 				writeJSONError(w, "invalid event payload", http.StatusBadRequest)
 				return
 			}
