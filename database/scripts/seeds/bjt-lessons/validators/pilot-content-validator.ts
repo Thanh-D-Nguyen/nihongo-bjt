@@ -655,6 +655,7 @@ function prepareReadings(
 // more than validating a lesson, and the shipped readings never change, so
 // prepare them once. Caller-supplied readings are always prepared fresh.
 let shippedReadings: PreparedReadings | undefined;
+let sharedKana: ToKana | undefined;
 
 export function validatePilotContent(
   units: ProductionLessonUnit[],
@@ -665,7 +666,7 @@ export function validatePilotContent(
       ? (shippedReadings ??= prepareReadings(levelReadings))
       : prepareReadings(levelReadings);
   const issues: ValidationIssue[] = prepared.issues.map((issue) => ({ ...issue }));
-  const shared = kanaWith([]);
+  const shared = (sharedKana ??= kanaWith([]));
   const kana = prepared.kana;
   for (const unit of units) {
     const error: ReportError = (code, message) =>
