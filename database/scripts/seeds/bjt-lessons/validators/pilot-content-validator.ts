@@ -627,12 +627,12 @@ function checkDialogue(rows: unknown, toKana: ToKana, error: ReportError) {
     error("PILOT_DIALOGUE_VOICES", "Pilot dialogue needs one female and one male voice.");
 }
 
-export function validatePilotContent(
-  units: ProductionLessonUnit[],
-  levelReadings = EXPANSION_READINGS
-): ValidationIssue[] {
+type PreparedReadings = { issues: ValidationIssue[]; kana: Map<string, ToKana> };
+
+function prepareReadings(
+  levelReadings: Readonly<Record<string, Readonly<Record<string, string>>>>
+): PreparedReadings {
   const issues: ValidationIssue[] = [];
-  const shared = kanaWith([]);
   const kana = new Map<string, ToKana>();
   for (const [level, readings] of Object.entries(levelReadings)) {
     const usable = Object.entries(readings).filter(([word, reading]) => {
@@ -648,6 +648,25 @@ export function validatePilotContent(
     });
     kana.set(level, kanaWith(usable));
   }
+  return { issues, kana };
+}
+
+// Checking every expansion reading against every shared compound costs far
+// more than validating a lesson, and the shipped readings never change, so
+// prepare them once. Caller-supplied readings are always prepared fresh.
+let shippedReadings: PreparedReadings | undefined;
+
+export function validatePilotContent(
+  units: ProductionLessonUnit[],
+  levelReadings = EXPANSION_READINGS
+): ValidationIssue[] {
+  const prepared =
+    levelReadings === EXPANSION_READINGS
+      ? (shippedReadings ??= prepareReadings(levelReadings))
+      : prepareReadings(levelReadings);
+  const issues: ValidationIssue[] = prepared.issues.map((issue) => ({ ...issue }));
+  const shared = kanaWith([]);
+  const kana = prepared.kana;
   for (const unit of units) {
     const error: ReportError = (code, message) =>
       issues.push({
