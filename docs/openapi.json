@@ -1310,6 +1310,150 @@
         ],
         "type": "object"
       },
+      "NewsItem": {
+        "properties": {
+          "category": {
+            "enum": [
+              "zairyu",
+              "work",
+              "tax",
+              "disaster",
+              "life"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "properties": {
+                "exampleJa": {
+                  "type": "string"
+                },
+                "meaningVi": {
+                  "type": "string"
+                },
+                "reading": {
+                  "type": "string"
+                },
+                "word": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "word",
+                "reading",
+                "meaningVi",
+                "exampleJa"
+              ],
+              "type": "object"
+            },
+            "maxItems": 3,
+            "minItems": 3,
+            "type": "array"
+          },
+          "publishedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "qc": {
+            "properties": {
+              "officialSource": {
+                "type": "boolean"
+              },
+              "sourceCount": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "sourceCount",
+              "officialSource"
+            ],
+            "type": "object"
+          },
+          "segments": {
+            "items": {
+              "properties": {
+                "reading": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          },
+          "sources": {
+            "items": {
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "official": {
+                  "type": "boolean"
+                },
+                "publishedAt": {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                "url": {
+                  "format": "uri",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "url",
+                "publishedAt",
+                "official"
+              ],
+              "type": "object"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "summaryJa": {
+            "type": "string"
+          },
+          "summaryVi": {
+            "type": "string"
+          },
+          "synthesis": {
+            "enum": [
+              "ai",
+              "template"
+            ],
+            "type": "string"
+          },
+          "titleJa": {
+            "type": "string"
+          },
+          "titleVi": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "titleJa",
+          "titleVi",
+          "summaryJa",
+          "summaryVi",
+          "segments",
+          "keywords",
+          "sources",
+          "publishedAt",
+          "synthesis",
+          "qc"
+        ],
+        "type": "object"
+      },
       "OkResponse": {
         "additionalProperties": false,
         "properties": {
@@ -22787,6 +22931,122 @@
           "runtimeConditions": [
             "deps.MediaStore != nil && deps.MediaBucket != nil"
           ]
+        }
+      }
+    },
+    "/api/news/today": {
+      "get": {
+        "operationId": "getApiNewsToday",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "default": 10,
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "generatedAt": {
+                      "format": "date-time",
+                      "type": "string"
+                    },
+                    "items": {
+                      "items": {
+                        "$ref": "#/components/schemas/NewsItem"
+                      },
+                      "type": "array"
+                    }
+                  },
+                  "required": [
+                    "generatedAt",
+                    "items"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Current news"
+          },
+          "429": {
+            "description": "Read limit exceeded"
+          },
+          "503": {
+            "description": "News store unavailable"
+          }
+        },
+        "security": [],
+        "summary": "List news published in the last 14 days, newest first",
+        "tags": [
+          "news"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "levelReadRateLimit(deps.PublicReadRateLimiter, \"news\", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read))",
+          "runtimeConditions": null
+        }
+      }
+    },
+    "/api/news/{id}": {
+      "get": {
+        "operationId": "getApiNewsbyId",
+        "parameters": [
+          {
+            "description": "Path token; application-level format and validation are unverified.",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsItem"
+                }
+              }
+            },
+            "description": "Current news"
+          },
+          "404": {
+            "description": "Unknown or expired news item"
+          },
+          "429": {
+            "description": "Read limit exceeded"
+          },
+          "503": {
+            "description": "News store unavailable"
+          }
+        },
+        "security": [],
+        "summary": "Read a current news item",
+        "tags": [
+          "news"
+        ],
+        "x-contract-verification": {
+          "scope": "route/method/handler coverage only; request and response schemas are unverified",
+          "status": "unverified"
+        },
+        "x-route-source": {
+          "guards": null,
+          "handler": "levelReadRateLimit(deps.PublicReadRateLimiter, \"news\", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read))",
+          "runtimeConditions": null
         }
       }
     },

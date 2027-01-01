@@ -7,6 +7,11 @@ import "fmt"
 // the cron infrastructure, keeping schedule definitions co-located
 // with their migration metadata.
 func RegisterAll(s *Scheduler, h *Handlers) error {
+	if h.NewsSyncFunc != nil {
+		if err := s.RegisterWithTimezone("news_sync", "30 6,17 * * *", "Asia/Tokyo", h.NewsSyncFunc); err != nil {
+			return fmt.Errorf("register news_sync: %w", err)
+		}
+	}
 	// --- Asia/Ho_Chi_Minh (ICT, UTC+7) jobs ---
 	if err := s.Register("privacy_export_artifact_cleanup", "0 0 * * * *", h.PrivacyExportArtifactCleanup); err != nil {
 		return fmt.Errorf("register privacy_export_artifact_cleanup: %w", err)

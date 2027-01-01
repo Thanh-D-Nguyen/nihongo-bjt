@@ -3941,3 +3941,13 @@ model BattlePartySession {
   @@map("battle_party_session")
   @@schema("learning")
 }
+
+model NewsItem {
+  id          String   @id
+  publishedAt DateTime @map("published_at") @db.Timestamptz(6)
+  payload     Json     @db.JsonB
+
+  @@index([publishedAt(sort: Desc), id], map: "news_item_latest")
+  @@map("news_item")
+  @@schema("content")
+}

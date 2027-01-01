@@ -12,6 +12,7 @@ type Handlers struct {
 	db              *pgxpool.Pool
 	logger          *slog.Logger
 	cfg             Config
+	NewsSyncFunc    JobFunc
 	NHKNewsSyncFunc JobFunc
 	// LotoAutopilotFunc runs one idempotent loto autopilot tick for a game
 	// ("loto6" or "loto7") and returns the number of reference sets published.

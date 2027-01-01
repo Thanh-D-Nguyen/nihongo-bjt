@@ -31,6 +31,7 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/grammarart"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/loto"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/newsfeed"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/notification"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/onboarding"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/placement"
@@ -444,6 +445,8 @@ func NewRouter(deps Dependencies) http.Handler {
 		})
 	}
 	// Public, rate limited Today life content; no precise location or learner session.
+	r.Method(http.MethodGet, "/api/news/today", levelReadRateLimit(deps.PublicReadRateLimiter, "news", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read)))
+	r.Method(http.MethodGet, "/api/news/{id}", levelReadRateLimit(deps.PublicReadRateLimiter, "news", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read)))
 	r.Method(http.MethodGet, "/api/life/feed", levelReadRateLimit(deps.PublicReadRateLimiter, "life-feed", deps.Logger, trustedProxies, lifeFeedHandler(deps.DBPool, deps.Logger, time.Now)))
 	r.Get("/api/daily-radar/home", dailyRadarHomeHandler(deps.DBPool, deps.Logger))
 	dailyHome := http.Handler(dailyHomeHandler(deps.DBPool, deps.Logger))
@@ -1995,7 +1998,7 @@ func NewRouter(deps Dependencies) http.Handler {
 		// server-side config only; when SHIBA_LLM_BASE_URL is unset the
 		// handler answers 503 and the web companion uses its rule-based
 		// replies instead.
-		shibaSvc := shiballm.NewService(shibaLLMConfig(deps.Config))
+		shibaSvc := shiballm.NewService(ShibaLLMConfig(deps.Config))
 		r.Group(func(lr chi.Router) {
 			lr.Use(learnerGuard)
 			lr.Use(authn.CSRFGuard(csrfCfg))

@@ -15,9 +15,8 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/shiballm"
 )
 
-// shibaLLMConfig maps application config to the shiballm client
-// config. A nil config yields a disabled (unconfigured) service.
-func shibaLLMConfig(cfg *config.Config) shiballm.Config {
+// ShibaLLMConfig shares the configured provider with background jobs.
+func ShibaLLMConfig(cfg *config.Config) shiballm.Config {
 	if cfg == nil {
 		return shiballm.Config{}
 	}

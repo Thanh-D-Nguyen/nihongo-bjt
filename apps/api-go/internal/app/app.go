@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -29,6 +30,7 @@ import (
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/jobs"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/loto"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/media"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/newsfeed"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/notification"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/onboarding"
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/placement"
@@ -202,6 +204,11 @@ func New(version string) (*App, error) {
 	jobsCfg := jobs.LoadConfig()
 	scheduler := jobs.NewScheduler(dbPool, logger, jobsCfg)
 	handlers := jobs.NewHandlers(dbPool, logger, jobsCfg)
+	if !strings.EqualFold(strings.TrimSpace(os.Getenv("NEWS_SYNC_ENABLED")), "false") {
+		handlers.NewsSyncFunc = func(ctx context.Context) (int, error) {
+			return newsfeed.Sync(ctx, dbPool, logger, httpserver.ShibaLLMConfig(cfg))
+		}
+	}
 	handlers.NHKNewsSyncFunc = func(ctx context.Context) (int, error) {
 		return httpserver.SyncNHKNewsFeeds(ctx, dbPool, logger)
 	}
@@ -219,6 +226,18 @@ func New(version string) (*App, error) {
 		return nil, fmt.Errorf("app: jobs registration: %w", err)
 	}
 	scheduler.Start()
+	if jobsCfg.Enabled && handlers.NewsSyncFunc != nil {
+		go func() {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+			defer cancel()
+			count, err := handlers.NewsSyncFunc(ctx)
+			if err != nil {
+				logger.Warn("startup news_sync incomplete", "error", err, "processed", count)
+				return
+			}
+			logger.Info("startup news_sync completed", "processed", count)
+		}()
+	}
 	if jobsCfg.Enabled && jobsCfg.LotoAutopilotEnabled {
 		// Reconcile after every deploy: import results, publish the next reference
 		// set and top up the backtest history.

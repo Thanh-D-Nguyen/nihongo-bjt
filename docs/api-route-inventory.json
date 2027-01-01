@@ -1,11 +1,11 @@
 {
   "scope": "Static /api inventory of direct NewRouter registrations (excludes /health and /ws). Conditions do not prove runtime availability.",
-  "sourceRegisteredOperations": 669,
-  "openAPIOperations": 669,
+  "sourceRegisteredOperations": 671,
+  "openAPIOperations": 671,
   "verifiedContracts": 0,
   "testEvidencedContracts": 14,
-  "sourceOnlyContracts": 655,
-  "unverifiedContracts": 669,
+  "sourceOnlyContracts": 657,
+  "unverifiedContracts": 671,
   "runtimeVerifiedOperations": 0,
   "families": {
     "Admin / actors": {
@@ -315,6 +315,11 @@
     },
     "magazine": {
       "routes": 7,
+      "verifiedContracts": 0,
+      "testEvidencedContracts": 0
+    },
+    "news": {
+      "routes": 2,
       "verifiedContracts": 0,
       "testEvidencedContracts": 0
     },
@@ -33011,6 +33016,92 @@
         "sourceConditions": [
           "deps.MediaStore != nil && deps.MediaBucket != nil"
         ],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/news/today",
+      "handler": "levelReadRateLimit(deps.PublicReadRateLimiter, \"news\", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read))",
+      "family": "news",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/news/today",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
+        "status": "not-runtime-verified"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/news/{id}",
+      "handler": "levelReadRateLimit(deps.PublicReadRateLimiter, \"news\", deps.Logger, trustedProxies, newsHandler(deps.DBPool, deps.Logger, newsfeed.Read))",
+      "family": "news",
+      "guards": null,
+      "runtimeConditions": null,
+      "sourceRegistrationCount": 1,
+      "authentication": {
+        "guards": [],
+        "status": "source-inferred"
+      },
+      "authorization": {
+        "rbacGuards": [],
+        "status": "source-inferred"
+      },
+      "request": {
+        "status": "unverified",
+        "subject": "request DTO and headers"
+      },
+      "response": {
+        "status": "unverified",
+        "subject": "response DTO and status codes"
+      },
+      "validation": {
+        "status": "unverified",
+        "subject": "handler validation"
+      },
+      "tests": {
+        "evidence": [],
+        "status": "unverified",
+        "subject": "handler integration tests"
+      },
+      "contract": {
+        "method": "get",
+        "openAPIPath": "/api/news/{id}",
+        "status": "unverified"
+      },
+      "runtimeAvailability": {
+        "sourceConditions": [],
         "status": "not-runtime-verified"
       }
     },

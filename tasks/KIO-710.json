@@ -1,0 +1,211 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-710",
+  "title": "News Today backend",
+  "start_head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Public news today and detail return fresh sourced original bilingual items with three keywords and furigana. Reject NHK alone. Idempotent daily Tokyo sync with AI fallback."
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Disable NEWS_SYNC_ENABLED and roll back the API. Retain additive table and index for compatible redeployment."
+  },
+  "classification": {
+    "classes": [
+      "API_CONTRACT",
+      "DATABASE"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": {
+    "category": "new_component",
+    "reason": "Newsfeed package and handlers do not exist on base",
+    "declared_before_red": true
+  },
+  "red_targets": [],
+  "sensitivity": {
+    "mutation": {
+      "file": "apps/api-go/internal/newsfeed/store.go",
+      "find": "q.Count >= 2",
+      "replace": "q.Count >= 1"
+    },
+    "targets": [
+      {
+        "runner": "go",
+        "package": "./internal/newsfeed",
+        "test": "TestNewsQC",
+        "expect": "NHK alone accepted"
+      }
+    ]
+  },
+  "deletion": null,
+  "risk_acknowledgements": [
+    {
+      "finding": "test_skip_added:apps/api-go/internal/newsfeed/news_test.go",
+      "reason": "PostgreSQL test requires TEST_DATABASE_URL. Executed against an isolated local database with the migration applied."
+    }
+  ],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T14:32:27.812Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T14:32:38.336Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2027-01-01T14:33:00.450Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T14:40:49.902Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2027-01-01T14:44:17.362Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T14:44:29.413Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T14:38:27.210Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/newsfeed/store.go",
+        "find": "q.Count >= 2",
+        "replace": "q.Count >= 1"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNewsQC news_test.go:50: NHK alone accepted --- FAIL: TestNewsQC (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/newsfeed:TestNewsQC": "NHK alone accepted"
+      },
+      "fingerprint": "1895a799de575437b09e5146e7b9305921a461ae5a184f6497a5a962e73d79e8"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T14:40:36.839Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/newsfeed/store.go",
+        "find": "q.Count >= 2",
+        "replace": "q.Count >= 1"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNewsQC news_test.go:53: NHK alone accepted --- FAIL: TestNewsQC (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/newsfeed:TestNewsQC": "NHK alone accepted"
+      },
+      "fingerprint": "25ba9ccc97a771e72a0af001ef496ae5cb67d8e354e650465bd2e1084ac55aa0"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T14:40:46.585Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "25ba9ccc97a771e72a0af001ef496ae5cb67d8e354e650465bd2e1084ac55aa0"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T14:44:08.403Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/newsfeed/store.go",
+        "find": "q.Count >= 2",
+        "replace": "q.Count >= 1"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNewsQC news_test.go:53: NHK alone accepted --- FAIL: TestNewsQC (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/newsfeed:TestNewsQC": "NHK alone accepted"
+      },
+      "fingerprint": "9934987f2eedff103e14a6f3b868c46c7500e911d555e372243959d9f938ac17"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T14:44:23.521Z",
+      "head": "5eb6afa500f8ef715b90ecea8d8543af019668fe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "9934987f2eedff103e14a6f3b868c46c7500e911d555e372243959d9f938ac17"
+    }
+  ],
+  "closed": null
+}
