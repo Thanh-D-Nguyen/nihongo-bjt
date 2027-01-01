@@ -1,0 +1,39 @@
+package partyprofiles
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+func TestPartyProfiles(t *testing.T) {
+	ps := Leaderboard()
+	if len(ps) != 30 {
+		t.Fatal(len(ps))
+	}
+	names, avatars := map[string]bool{}, map[int]bool{}
+	byID := map[string]Profile{}
+	for i, p := range ps {
+		if p.ID != fmt.Sprintf("bot-%02d", p.AvatarID+1) || !p.IsBot || p.DisplayName == "" || names[p.DisplayName] || avatars[p.AvatarID] || p.AvatarID < 0 || p.AvatarID >= 30 || p.Rating < 900 || p.Rating > 2100 || i > 0 && ps[i-1].Rating < p.Rating || p.Wins < 0 || p.Wins > p.Matches || p.Accuracy < 45 || p.Accuracy > 88 || p.ReactionMinMs < 900 || p.ReactionMaxMs > 4500 || p.ReactionMinMs > p.ReactionMaxMs || len(p.Level) != 2 || !strings.Contains("N1 N2 N3 N4 N5", p.Level) || !strings.Contains("steady fast streaky cautious comeback", p.style) {
+			t.Fatalf("invalid profile %+v", p)
+		}
+		names[p.DisplayName], avatars[p.AvatarID], byID[p.ID] = true, true, p
+	}
+	a, b := Online(time.Unix(0, 0)), Online(time.Unix(60, 0))
+	if len(a) == 0 || len(a) >= 30 || a[0].ID == b[0].ID || !a[0].IsBot || a[0].Rating != byID[a[0].ID].Rating {
+		t.Fatal(a, b)
+	}
+
+	p := ps[10]
+	rating := Record(p.ID, 1)
+	for _, q := range Leaderboard() {
+		if q.ID == p.ID {
+			if q.Matches != p.Matches+1 || q.Wins != p.Wins+1 || q.Rating != rating || rating != p.Rating+12 {
+				t.Fatal(q)
+			}
+			return
+		}
+	}
+	t.Fatal("missing winner")
+}

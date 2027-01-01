@@ -2,6 +2,7 @@ package httpserver
 
 import (
 	"database/sql"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime/partyprofiles"
 	"log/slog"
 	"net/http"
 	"time"
@@ -147,7 +148,8 @@ func getBattleLeaderboardHandler(db *pgxpool.Pool, logger *slog.Logger) http.Han
 		rows.Close()
 
 		writeJSON(w, http.StatusOK, map[string]any{
-			"items": items, "page": page, "pageSize": pageSize, "total": total,
+			"profiles": partyprofiles.Leaderboard(),
+			"items":    items, "page": page, "pageSize": pageSize, "total": total,
 			"summary":    map[string]any{"completedMatches": completedMatches, "since": since, "totalParticipants": totalParticipants, "window": window},
 			"viewerRank": viewerRank,
 		})

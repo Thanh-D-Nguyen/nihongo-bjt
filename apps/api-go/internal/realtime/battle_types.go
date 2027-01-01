@@ -184,6 +184,10 @@ type PendingChallenge struct {
 
 // LobbyUser represents a user present in the battle lobby.
 type LobbyUser struct {
+	AvatarID    int    `json:"avatarId"`
+	Level       string `json:"level"`
+	Rating      int    `json:"rating"`
+	IsBot       bool   `json:"isBot"`
 	UserID      string `json:"userId"`
 	DisplayName string `json:"displayName,omitempty"`
 	JoinedAt    string `json:"joinedAt"`

@@ -1,0 +1,455 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-704",
+  "title": "Party opponent profiles and leaderboard",
+  "start_head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "30 distinct seeded opponents, profile-driven party play, live history, rotating presence and sorted public profiles on battle bots route"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DOMAIN_LOGIC",
+      "API_CONTRACT"
+    ],
+    "change_kind": "modify",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyBotFillAndPersistence",
+      "expect": "expected party profile"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "WAITING_FOR_DECISION",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T07:44:19.705Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T07:44:24.909Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T07:44:38.704Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T07:45:38.390Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T07:46:37.700Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T07:48:53.977Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "WAITING_FOR_DECISION",
+      "at": "2027-01-01T07:49:02.176Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T07:49:25.349Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-01T08:43:43.029Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "WAITING_FOR_DECISION",
+      "at": "2027-01-01T08:43:54.019Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T07:45:38.135Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyBotFillAndPersistence battle_party_test.go:107: expected party profile &{Seat:1 UserID:bot:Hana DisplayName:Bot • Hana IsBot:true Connected:true Score:0 conn:<nil> accuracy:64 correctCount:0 suspicious:false option:<nil> elapsed:<nil> ids:map[]} --- FAIL: TestPartyBotFillAndPersiste…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyBotFillAndPersistence": "expected party profile"
+      },
+      "fingerprint": "c3ec69e139a3c6e399e9ea3e49f9626a8ad682668cbeffe4394b6b36d8fb78ad"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T07:46:35.966Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4c665f8d47e0552a2a59f6b0b2aae80343b55421eb789b19d2b2b0241cd9f114"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T07:47:01.986Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "117c24a9954c9ba568a2ab19e233663233cec95d6e2fa3a775391dd788a9304d"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T07:47:53.143Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4333a20ce76af20a7e4c73d76a68d9e63f58ac5c3b34b79eef630abb9b3596b1"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T07:48:53.295Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 12,
+        "executed": 12,
+        "passed": 11,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "4333a20ce76af20a7e4c73d76a68d9e63f58ac5c3b34b79eef630abb9b3596b1"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T07:49:01.340Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f0e9023f0e9f1cf86c2475f8891bd588f079359e8c7195cbe9d2c189c620435a"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T07:51:04.122Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "b0476b34689c14bc73bd1a463ecf2a6378b9c720ceec555d0e3e281b515a6f88"
+    },
+    {
+      "seq": 8,
+      "at": "2027-01-01T08:18:06.751Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "FAIL",
+      "accounting": {
+        "discovered": 2992,
+        "executed": 2992,
+        "passed": 2992,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "a later step of bash scripts/quality/verify-go.sh failed (exit 1)",
+      "fingerprint": "b0476b34689c14bc73bd1a463ecf2a6378b9c720ceec555d0e3e281b515a6f88"
+    },
+    {
+      "seq": 9,
+      "at": "2027-01-01T08:25:50.737Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2992,
+        "executed": 2992,
+        "passed": 2991,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "b0476b34689c14bc73bd1a463ecf2a6378b9c720ceec555d0e3e281b515a6f88"
+    },
+    {
+      "seq": 10,
+      "at": "2027-01-01T08:43:42.441Z",
+      "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2992,
+        "executed": 2992,
+        "passed": 2992,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2992 passed, 0 allowed skip(s)",
+      "fingerprint": "b0476b34689c14bc73bd1a463ecf2a6378b9c720ceec555d0e3e281b515a6f88"
+    }
+  ],
+  "closed": null,
+  "execution": {
+    "status": "WAITING_FOR_DECISION",
+    "decisions": [
+      {
+        "id": "df7c6589-2daa-4f7d-8cd8-7c69a4375596",
+        "task": "KIO-704",
+        "action": {
+          "kind": "attest_review",
+          "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
+          "target": {
+            "id": "KIO-704-review",
+            "type": "path",
+            "path": "scripts/quality/harness/lib/review.mjs",
+            "environment": "local",
+            "identity": {
+              "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
+              "device": 16777231,
+              "inode": 525004135,
+              "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
+            },
+            "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
+          }
+        },
+        "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
+        "target": {
+          "id": "KIO-704-review",
+          "type": "path",
+          "path": "scripts/quality/harness/lib/review.mjs",
+          "environment": "local",
+          "identity": {
+            "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
+            "device": 16777231,
+            "inode": 525004135,
+            "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
+          },
+          "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
+        },
+        "digest": "8ee8e6b4c9188a7fc7e462c37352b464e1b2a450dcf471757f8366b5998b674e",
+        "continuation": {
+          "step": "independent-review",
+          "argv": [
+            "env",
+            "QUALITY_REVIEW_CMD=codex exec --ephemeral --sandbox read-only -",
+            "pnpm",
+            "quality",
+            "review",
+            "run"
+          ]
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": "cancel",
+        "scope": "ONCE",
+        "status": "COMPLETED",
+        "at": "2027-01-01T07:48:57.604Z",
+        "answered_at": "2027-01-01T07:49:24.713Z",
+        "execution": "alternative"
+      },
+      {
+        "id": "da863cab-fe7f-4f8a-8621-58339ca14e89",
+        "task": "KIO-704",
+        "action": {
+          "kind": "attest_review",
+          "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
+          "target": {
+            "id": "KIO-704-review",
+            "type": "path",
+            "path": "scripts/quality/harness/lib/review.mjs",
+            "environment": "local",
+            "identity": {
+              "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
+              "device": 16777231,
+              "inode": 525004135,
+              "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
+            },
+            "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
+          }
+        },
+        "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
+        "target": {
+          "id": "KIO-704-review",
+          "type": "path",
+          "path": "scripts/quality/harness/lib/review.mjs",
+          "environment": "local",
+          "identity": {
+            "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
+            "device": 16777231,
+            "inode": 525004135,
+            "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
+          },
+          "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
+        },
+        "digest": "8ee8e6b4c9188a7fc7e462c37352b464e1b2a450dcf471757f8366b5998b674e",
+        "continuation": {
+          "step": "independent-review",
+          "argv": [
+            "env",
+            "QUALITY_REVIEW_CMD=codex exec --ephemeral --sandbox read-only -",
+            "pnpm",
+            "quality",
+            "review",
+            "run"
+          ]
+        },
+        "recommended": "alternative",
+        "choices": [
+          {
+            "id": "alternative",
+            "label": "Use the safer alternative (Recommended)",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_once",
+            "label": "Approve once",
+            "scope": "ONCE"
+          },
+          {
+            "id": "approve_task",
+            "label": "Approve this exact action for this task",
+            "scope": "TASK"
+          },
+          {
+            "id": "cancel",
+            "label": "Cancel this operation; continue other work",
+            "scope": "ONCE"
+          }
+        ],
+        "selected": null,
+        "scope": null,
+        "status": "WAITING_FOR_DECISION",
+        "at": "2027-01-01T08:43:53.434Z"
+      }
+    ]
+  }
+}

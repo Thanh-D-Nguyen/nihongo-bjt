@@ -540,6 +540,7 @@ func (h *BattleHandler) broadcastLobbyPresence() {
 	for _, user := range users {
 		userList = append(userList, user)
 	}
+	userList = append(userList, onlineProfiles(time.Now())...)
 	data, err := Encode("battle:lobby_presence", LobbyPresencePayload{Users: userList})
 	if err != nil {
 		h.logger.Error("encode battle lobby presence", "error", err)

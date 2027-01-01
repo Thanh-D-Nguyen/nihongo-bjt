@@ -351,7 +351,7 @@ func TestBattleHandlerLobbyPresenceIncludesOnlyAuthenticatedLobbyUsers(t *testin
 			if err := json.Unmarshal(msg.Data, &payload); err != nil {
 				t.Fatalf("decode lobby presence: %v", err)
 			}
-			if len(payload.Users) != 2 || payload.Users[0].UserID == "spoofed" || payload.Users[1].UserID == "spoofed" {
+			if len(payload.Users) != 8 || !strings.HasPrefix(payload.Users[2].UserID, "bot-") || payload.Users[0].UserID == "spoofed" || payload.Users[1].UserID == "spoofed" {
 				t.Fatalf("presence must contain the two authenticated users: %+v", payload.Users)
 			}
 		case <-time.After(time.Second):
@@ -367,7 +367,7 @@ func TestBattleHandlerLobbyPresenceIncludesOnlyAuthenticatedLobbyUsers(t *testin
 			t.Fatalf("expected updated lobby presence after disconnect, got %s (%v)", raw, err)
 		}
 		var payload LobbyPresencePayload
-		if err := json.Unmarshal(msg.Data, &payload); err != nil || len(payload.Users) != 1 || payload.Users[0].UserID != "server-second" {
+		if err := json.Unmarshal(msg.Data, &payload); err != nil || len(payload.Users) != 7 || payload.Users[0].UserID != "server-second" {
 			t.Fatalf("unexpected lobby presence after disconnect: %+v (%v)", payload, err)
 		}
 	case <-time.After(time.Second):
