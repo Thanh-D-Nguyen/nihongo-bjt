@@ -3,6 +3,7 @@ package newsfeed
 import (
 	"context"
 	"encoding/json"
+	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -16,11 +17,13 @@ import (
 )
 
 // Reduced from public feed responses retrieved 2027-01-01 JST. NHK metadata only.
+const taxPageFixture = `<table><tr><th scope="row">令和8年12月25日</th><td><a href="/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm">「消費税率引下げ特設サイト」の更新</a></td></tr></table>`
+
 func TestNewsParsers(t *testing.T) {
 	fs := feeds(time.Date(2027, 1, 1, 0, 0, 0, 0, tokyo))
 	for i, s := range []string{
 		`<rdf:RDF><item><title><![CDATA[労働基準関係法令違反に係る公表事案]]></title><link>https://www.mhlw.go.jp/kinkyu/151106.html</link><dc:date>2026-12-28T15:00:00+09:00</dc:date></item></rdf:RDF>`,
-		`<table><tr><th scope="row">令和8年12月25日</th><td><a href="/taxes/shiraberu/zeimokubetsu/shohi/keigenzeiritsu/zeiritsuhikisage.htm">「消費税率引下げ特設サイト」の更新</a></td></tr></table>`,
+		taxPageFixture,
 		`[{"reportDatetime":"2027-01-01T22:00:00+09:00","timeSeries":[{"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`,
 		`{"reportDatetime":"2026-05-28T10:16:00+09:00","headlineText":"伊豆諸島南部では、強風や高波に注意してください。"}`,
 		`<rss><channel><item><title>台風13号</title><link>http://www3.nhk.or.jp/news/html/20260808/k10015199841000.html</link><pubDate>Sat, 08 Aug 2026 21:54:30 +0900</pubDate></item></channel></rss>`,
@@ -42,7 +45,7 @@ func TestNewsParsers(t *testing.T) {
 		}
 	}
 	// ISA 2026 press archive retrieved with the feed User-Agent.
-	v, err := fs[5].parse([]byte(`<div class="date">2026年10月16日</div><div class="txt"><a href="/isa/publications/press/13_00071.html">本邦における不法残留者数について（令和８年７月１日現在）</a></div>`))
+	v, err := fs[5].parse([]byte(`<div class="date">2026年10月16日</div><div class="txt"><a href="/isa/publications/press/13_00071.html">本邦における不法残留者数について（令和８年７月１日現在）</a></div><div><a href="/archive">在留手続き</a></div>`))
 	if err != nil || len(v) != 1 || v[0].PublishedAt.Month() != 10 {
 		t.Fatal(v, err)
 	}
@@ -52,8 +55,8 @@ func TestNewsQC(t *testing.T) {
 	if _, ok := quality([]Source{signal, signal}); ok {
 		t.Fatal("NHK alone accepted")
 	}
-	gov := entry{Source{Name: tax, Official: true, URL: "https://www.nta.go.jp/"}, "消費税"}
-	refs := sources(gov, *classify(gov.headline), []entry{{signal, "消費税"}})
+	gov := entry{Source{Name: ministry, Official: true, URL: "https://www.mhlw.go.jp/"}, "東京都の最低賃金を改定"}
+	refs := sources(gov, []entry{{signal, gov.headline}})
 	if q, ok := quality(refs); !ok || !q.Official || q.Count != 2 || refs[1].Official {
 		t.Fatal(q)
 	}
@@ -70,7 +73,8 @@ func TestNewsQC(t *testing.T) {
 func TestNewsTemplate(t *testing.T) {
 	words := map[string]bool{}
 	for _, topic := range topics {
-		v := topic.template(entry{Source: Source{PublishedAt: time.Now()}})
+		labels := strings.Split(topic.match, "|")
+		v := topic.template(entry{Source: Source{PublishedAt: time.Now()}, headline: labels[len(labels)-1]})
 		for _, w := range v.Keywords {
 			words[w.Word] = true
 		}
@@ -124,19 +128,144 @@ func TestNewsPostgres(t *testing.T) {
 			t.Fatal(offset, results, err)
 		}
 	}
+	// Exercise the agency's actual page-update format through publication.
+	today := time.Date(2027, 1, 1, 0, 0, 0, 0, tokyo)
+	rows, err := feeds(today)[1].parse([]byte(taxPageFixture))
+	if err != nil || len(rows) != 1 {
+		t.Fatal(rows, err)
+	}
+	page := rows[0]
+	page.URL = "https://example.org/page-" + id
+	pageID := entryID(page)
+	defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", pageID)
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, err := json.Marshal(studyParaphrase(page))
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		if err = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": shiballm.Message{Role: "assistant", Content: string(raw)}}}}); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer provider.Close()
+	client := shiballm.NewClient(shiballm.Config{BaseURL: provider.URL, Model: "test"})
+	if err = save(ctx, db, slog.Default(), client, page, *classify(page.headline), []Source{page.Source}, QC{1, true}); err != nil {
+		t.Fatal(err)
+	}
+	published, err := Read(ctx, db, today, pageID, 1)
+	if err != nil || len(published) != 1 || published[0].Synthesis != "ai" || !strings.Contains(published[0].TitleJa, "さげる") || !strings.Contains(published[0].SummaryJa, "こうしん") || !strings.Contains(published[0].TitleVi, "giảm thuế") || !strings.Contains(published[0].SummaryVi, "cập nhật") {
+		t.Fatal(published, err)
+	}
+	e := entry{Source{Name: tax, URL: "https://example.org/" + id, PublishedAt: now, Official: true}, "消費税"}
+	key := entryID(e)
+	defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key)
+	write := func() Item {
+		t.Helper()
+		if err := save(ctx, db, slog.Default(), nil, e, *classify(e.headline), []Source{e.Source}, QC{1, true}); err != nil {
+			t.Fatal(err)
+		}
+		rows, err := Read(ctx, db, now, key, 1)
+		if err != nil || len(rows) != 1 {
+			t.Fatal(rows, err)
+		}
+		return rows[0]
+	}
+	// Both writers see a miss. The successful writer commits while the other awaits its provider.
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writeAI := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			raw, _ := json.Marshal(studyParaphrase(e))
+			json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": shiballm.Message{Role: "assistant", Content: string(raw)}}}})
+		}))
+		defer writeAI.Close()
+		if err := save(ctx, db, slog.Default(), shiballm.NewClient(shiballm.Config{BaseURL: writeAI.URL, Model: "test"}), e, *classify(e.headline), []Source{e.Source}, QC{1, true}); err != nil {
+			t.Error(err)
+		}
+		w.Write([]byte("{}"))
+	}))
+	defer srv.Close()
+	if err := save(ctx, db, slog.Default(), shiballm.NewClient(shiballm.Config{BaseURL: srv.URL, Model: "test"}), e, *classify(e.headline), []Source{e.Source}, QC{1, true}); err != nil {
+		t.Fatal(err)
+	}
+	old := write()
+	if old.Synthesis != "ai" {
+		t.Error("AI overwritten")
+	}
+	e.headline = "雇用"
+	next := write()
+	if next.ID != old.ID || next.Category != "work" || next.Keywords[0].Word != "雇用" {
+		t.Error("stale copy", next.TitleJa)
+	}
+
+}
+
+func studyParaphrase(e entry) Copy {
+	v := classify(e.headline).template(e)
+	ja, vi := subjects(v)
+	v.SummaryJa = ja + "がおしらせのテーマです。まず「" + v.Keywords[0].Word + "」のよみかたをれんしゅうしましょう。つぎに「" + v.Keywords[1].Word + "」のいみをしらべましょう。"
+	v.SummaryVi = "Chủ đề của thông báo là " + vi + ". Hãy tập đọc hai từ " + v.Keywords[0].Word + " và " + v.Keywords[1].Word + "."
+	v.Segments = readingSegments(v.SummaryJa, v.Keywords)
+	return v
 }
 
 func TestNewsAI(t *testing.T) {
-	e := entry{Source: Source{Name: tax, PublishedAt: time.Now()}, headline: "消費税"}
-	topic := classify(e.headline)
-	v := topic.template(e)
-	for _, expected := range []string{"ai", "template"} {
-		if expected == "template" {
+	for _, test := range []string{"ai", "wage", "echo", "masked", "ja", "vi", "nul", "keywords", "opposite", "freeze", "wrongcards", "claim", "reading", "conjunction", "unchanged"} {
+		e := entry{Source: Source{Name: tax, PublishedAt: time.Now()}, headline: "消費税"}
+		if test == "claim" || test == "freeze" || test == "unchanged" {
+			e.headline = "消費税率を据え置く"
+		}
+		if test == "opposite" || test == "wage" {
+			e.headline = "東京都の最低賃金を引き上げ"
+		}
+		topic := classify(e.headline)
+		v := studyParaphrase(e)
+		expected := "template"
+		switch test {
+		case "wage":
+			expected = "ai"
+		case "ai", "unchanged":
+			v.Keywords = append([]Keyword(nil), v.Keywords...)
+			v.Keywords[0].Example = "「消費税」の意味を調べます。"
+			expected = "ai"
+		case "echo":
+			v = topic.template(e)
+		case "conjunction":
+			v.SummaryVi = "Chủ đề của thông báo là thuế khi mua hàng. Và."
+		case "reading":
+			v.Segments = []Segment{{Text: v.SummaryJa, Reading: "あ"}}
+		case "wrongcards":
+			v.Keywords = classify("天気").words
+		case "claim":
+			v.Keywords = append([]Keyword(nil), v.Keywords...)
+			v.Keywords[0].Example = "消費税が下がります。"
+		case "freeze", "opposite", "masked":
+			other := e
+			other.headline = map[string]string{"freeze": "消費税率を引き下げる", "opposite": "東京都の最低賃金を引き下げ", "masked": "天気"}[test]
+			wrong := classify(other.headline).template(other)
+			ja, vi := subjects(v)
+			wrongJA, wrongVI := subjects(wrong)
+			v.SummaryJa = strings.Replace(v.SummaryJa, ja, wrongJA, 1)
+			v.SummaryVi = strings.Replace(v.SummaryVi, vi, wrongVI, 1)
+			v.Segments = readingSegments(v.SummaryJa, v.Keywords)
+		case "ja":
+			v.SummaryJa = "あ。。。"
+			v.Segments = []Segment{{Text: v.SummaryJa}}
+		case "vi":
+			v.SummaryVi = "A. ."
+		case "nul":
+			v.TitleVi += "\x00"
+		}
+		if test == "keywords" {
 			v.Keywords = v.Keywords[:2]
 		}
 		raw, err := json.Marshal(v)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if test == "ja" || test == "vi" {
+			if _, err := validate(string(raw), e.headline); err == nil {
+				t.Fatal(test, "punctuation accepted")
+			}
 		}
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			if err := json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": shiballm.Message{Role: "assistant", Content: string(raw)}}}}); err != nil {
@@ -146,8 +275,151 @@ func TestNewsAI(t *testing.T) {
 		client := shiballm.NewClient(shiballm.Config{BaseURL: srv.URL, Model: "test"})
 		got, mode, err := topic.synthesize(context.Background(), client, e)
 		srv.Close()
+		if mode == "ai" && (got.SummaryJa != v.SummaryJa || got.SummaryVi != v.SummaryVi) {
+			t.Error("lost paraphrase")
+		}
+		if mode == "ai" && got.Keywords[0].Example != v.Keywords[0].Example {
+			t.Error("lost generated example")
+		}
 		if mode != expected || len(got.Keywords) != 3 || (err != nil) != (expected == "template") {
-			t.Fatal(mode, err)
+			t.Error(test, mode, err)
+		}
+	}
+}
+
+func TestNewsNeutral(t *testing.T) {
+	var first Copy
+	for _, h := range []string{"労災保険率", "労災保険率について", "労災保険率のページを更新しました"} {
+		v, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
+		if err != nil || mode != "template" {
+			t.Fatal(h, mode, err)
+		}
+		if first.TitleJa == "" {
+			first = v
+		}
+		if v.SummaryJa != first.SummaryJa || v.SummaryVi != first.SummaryVi || !strings.HasPrefix(v.SummaryJa, "1がつ1にちに、「しごとのけがにそなえる保険料」についてのおしらせがでました。") || !strings.Contains(v.SummaryVi, "về chủ đề mức đóng bảo hiểm tai nạn lao động. Hãy xem nguồn") {
+			t.Error(v)
+		}
+		if !strings.Contains(v.TitleJa, "保険料") || !strings.Contains(v.SummaryJa, "保険料") || !strings.HasPrefix(v.TitleVi, "Mức đóng") || !strings.Contains(v.SummaryVi, "mức đóng") || strings.Contains(v.SummaryJa, "かわります") {
+			t.Error(h, v.TitleJa, v.TitleVi)
+		}
+	}
+}
+func TestNewsOverlap(t *testing.T) {
+	collision := entry{headline: "労働基準関係法令違反"}
+	copied := *classify(collision.headline)
+	copied.words = append([]Keyword(nil), copied.words...)
+	copied.words[0].Example = "労働基準関係法令の違反を防ぎます。"
+	raw, _ := json.Marshal(copied.template(collision))
+	if _, err := validate(string(raw), "別の見出し"); err != nil {
+		t.Fatal(err)
+	}
+	if _, mode, err := copied.synthesize(context.Background(), nil, collision); mode != "" || err == nil {
+		t.Fatal("template overlap not rejected")
+	}
+
+	e := entry{headline: "税金についてのお知らせ"}
+	v, mode, err := classify(e.headline).synthesize(context.Background(), nil, e)
+	if err != nil || mode != "template" {
+		t.Fatal(mode, err)
+	}
+	if strings.Contains(v.TitleJa, "税金についてのお") {
+		t.Error(v.TitleJa)
+	}
+}
+func TestNewsUnrelated(t *testing.T) {
+	e := entry{headline: "東京都の最低賃金を改定"}
+	if len(sources(e, []entry{{Source{Name: nhk}, "大阪府で賃金未払い"}})) != 1 {
+		t.Error("unrelated NHK")
+	}
+}
+
+func TestNewsEarthquake(t *testing.T) {
+	e := entry{headline: "熊本地震について"}
+	v, _, err := classify(e.headline).synthesize(context.Background(), nil, e)
+	if err != nil || strings.Contains(v.TitleJa, "税") || strings.Contains(strings.ToLower(v.TitleVi), "thuế") || !strings.Contains(v.SummaryJa, "くまもと") {
+		t.Error(v.TitleJa, v.TitleVi, err)
+	}
+}
+
+func TestNewsDetails(t *testing.T) {
+	for _, tc := range []struct{ h, ja, vi string }{
+		{"東京都の最低賃金を50円引き上げました", "50えんあげた", "đã tăng mức lương tối thiểu tại 東京都 thêm 50 yên"}, {"東京都の最低賃金を50円引き下げました", "50えんさげた", "đã giảm mức lương tối thiểu tại 東京都 đi 50 yên"}, {"消費税率を引き上げました", "あげた", "đã tăng"}, {"消費税率を引き下げました", "さげた", "đã giảm"}, {"消費税率を据え置いた", "かえなかった", "đã giữ nguyên"}, {"東京都の最低賃金を引き上げた", "あげた", "đã tăng"}, {"消費税率を据え置く", "かえない", "giữ nguyên"}, {"消費税率を引き上げる", "あげる", "tăng"}, {"消費税率を引き下げる", "さげる", "giảm"}, {"雇用動向調査", "やめた", "nghỉ việc"}, {"労働組合", "くみあい", "công đoàn"}, {"労働経済動向調査", "ひとで", "doanh nghiệp"}, {"障害者雇用", "しょうがい", "khuyết tật"}, {"高年齢者雇用", "とし", "cao tuổi"}, {"税制改正", "ぜいきんのきまりのかいせい", "sửa đổi quy định thuế"}, {"税制改正のお知らせ", "かいせい", "sửa đổi"}, {"消費税率引下げ特設サイト", "さげる", "giảm thuế"}, {"労働と石綿", "アスベスト", "amiăng"}, {"雇用の許可", "きょか", "giấy phép"}, {"雇用の許可のページを更新しました", "きょか", "giấy phép"},
+		{"本邦における不法残留者数について", "きかん", "quá hạn"}, {"東京都の最低賃金を引き上げ", "あげる", "tăng"}, {"東京都の最低賃金を引き下げ", "さげる", "giảm"},
+	} {
+		v, mode, err := classify(tc.h).synthesize(context.Background(), nil, entry{headline: tc.h})
+		if mode != "template" || err != nil || !strings.Contains(v.SummaryJa, tc.ja) || !strings.Contains(strings.ToLower(v.SummaryVi), tc.vi) {
+			t.Error(tc.h, err, v.SummaryJa, v.SummaryVi)
+		}
+	}
+}
+func TestNewsEscapedCopy(t *testing.T) {
+	h := "消費税のQ&Aを更新"
+	v := classify(h).template(entry{headline: h})
+	v.TitleJa = h + "しました"
+	raw, _ := json.Marshal(v)
+	if _, err := validate(string(raw), h); err == nil {
+		t.Fatal("escaped overlap accepted")
+	}
+}
+
+func TestNewsConditions(t *testing.T) {
+	for _, tc := range []struct{ h, ja, vi string }{
+		{"東京地方の天気 雨", "あめ", "mưa"}, {"東京地方の天気 雪", "ゆき", "tuyết"},
+		{"東京の警報・注意報 伊豆諸島南部では、強風や高波に注意してください。", "いずしょとうのなんぶ", "phía nam quần đảo Izu"},
+	} {
+		e := entry{Source: Source{Name: weather}, headline: tc.h}
+		v, _, err := classify(tc.h).synthesize(context.Background(), nil, e)
+		if err != nil || !strings.Contains(v.SummaryJa, tc.ja) || !strings.Contains(v.SummaryVi, tc.vi) {
+			t.Error(tc.h, err)
+		}
+		if strings.Contains(tc.h, "高波") && (!strings.Contains(v.SummaryJa, "たかいなみ") || !strings.Contains(v.SummaryVi, "gió mạnh và sóng cao")) {
+			t.Error(v)
+		}
+	}
+}
+
+func TestNewsUndatedTax(t *testing.T) {
+	f := feeds(time.Now())[1]
+	data := `<div>2027年1月1日更新</div><div><a href="/archive">税制改正</a></div>`
+	if rows, err := f.parse([]byte(data)); err == nil || len(rows) != 0 {
+		t.Fatal(rows, err)
+	}
+}
+
+func TestNewsTaxDecision(t *testing.T) {
+	for _, h := range []string{"消費税率の引き上げを決定", "消費税率の引き下げを決定"} {
+		if _, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h}); mode != "" || err == nil {
+			t.Error("unsupported decision published", h)
+		}
+	}
+}
+
+func TestNewsUnsupportedActions(t *testing.T) {
+	for _, h := range []string{"雇用保険料率を引き上げました", "雇用保険料率を引き下げました"} {
+		if _, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h}); mode != "" || err == nil {
+			t.Error(h)
+		}
+	}
+	for _, h := range []string{"労働基準関係法令違反について", "労働基準関係法令違反の防止"} {
+		v, _, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
+		if err != nil || !strings.HasPrefix(v.TitleJa, "しごとのルール") || v.TitleVi != "Quy định lao động" || strings.Contains(v.SummaryJa, "まもらなかった") || strings.Contains(v.SummaryVi, "trường hợp vi phạm") {
+			t.Error(h, v.TitleJa, v.TitleVi, err)
+		}
+	}
+}
+
+func TestNewsRejectUnparsedEvents(t *testing.T) {
+	headlines := []string{"雇用の許可を更新しました", "消費税とくわしいことは、もとのページ", "労災保険率は変更しません", "労災保険率の変更を予定", "労災保険率の改定を公布しました", "雇用の許可を取り消す", "労働基準関係法令違反は確認されませんでした", "消費税率引下げ特設サイトを廃止", "年金の支給を停止するページを更新しました"}
+	for _, subject := range []string{"雇用保険料率", "年金", "健康保険"} {
+		for _, predicate := range []string{"を引き上げました", "を引き下げました", "を増額", "を減額", "の対象を拡大", "の対象を縮小", "を開始", "を終了", "を廃止しない", "の見直しを決定", "を実施する予定", "の変更について"} {
+			headlines = append(headlines, subject+predicate)
+		}
+	}
+	for _, h := range headlines {
+		v, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
+		if err == nil || mode != "" || v.TitleJa != "" || v.TitleVi != "" || v.SummaryJa != "" || v.SummaryVi != "" {
+			t.Errorf("published unsupported event %s: %+v", h, v)
 		}
 	}
 }

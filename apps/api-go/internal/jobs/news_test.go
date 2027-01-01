@@ -15,13 +15,24 @@ func TestNewsSchedule(t *testing.T) {
 	if err := RegisterAll(s, h); err != nil {
 		t.Fatal(err)
 	}
-	jst := time.FixedZone("JST", 9*3600)
-	start := time.Date(2027, 1, 1, 0, 0, 0, 0, jst)
-	for _, e := range s.cron.Entries() {
-		first := e.Schedule.Next(start)
-		if first.Equal(start.Add(390*time.Minute)) && e.Schedule.Next(first).Equal(first.Add(11*time.Hour)) {
-			return
-		}
+	// Identify the extra job by comparing with registration without News.
+	baseline := NewScheduler(nil, slog.Default(), cfg)
+	h.NewsSyncFunc = nil
+	if err := RegisterAll(baseline, h); err != nil {
+		t.Fatal(err)
 	}
-	t.Fatal("missing Tokyo news schedule")
+	start := time.Date(2027, 1, 1, 0, 0, 0, 0, s.cron.Location())
+	times := func(s *Scheduler) map[[3]time.Time]int {
+		runs := map[[3]time.Time]int{}
+		for _, entry := range s.cron.Entries() {
+			first := entry.Schedule.Next(start)
+			second := entry.Schedule.Next(first)
+			runs[[3]time.Time{first.UTC(), second.UTC(), entry.Schedule.Next(second).UTC()}]++
+		}
+		return runs
+	}
+	want := [3]time.Time{start.Add(270 * time.Minute).UTC(), start.Add(930 * time.Minute).UTC(), start.Add(1710 * time.Minute).UTC()}
+	if times(s)[want]-times(baseline)[want] != 1 {
+		t.Fatalf("missing 06:30, 17:30 and next 06:30 JST from %v", start)
+	}
 }

@@ -6,8 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"regexp"
+	"slices"
 	"sort"
-	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -44,14 +45,15 @@ func quality(s []Source) (QC, bool) {
 	q.Count = len(seen)
 	return q, q.Official || q.Count >= 2
 }
-func sources(e entry, t topic, signals []entry) []Source {
+
+// Only attach signals with the same explicit jurisdiction, subject and action.
+var wageEvent = regexp.MustCompile(`^(東京都|北海道|大阪府|京都府|[一-龯]{2,3}県)の最低賃金を(改定|引き上げ|引き下げ)$`)
+
+func sources(e entry, signals []entry) []Source {
 	list := []Source{e.Source}
-	for _, s := range signals {
-		if s.Name != nhk || s.PublishedAt.Sub(e.PublishedAt).Abs() > 24*time.Hour {
-			continue
-		}
-		for _, k := range strings.Split(t.match, "|") {
-			if k != "税" && strings.Contains(e.headline, k) && strings.Contains(s.headline, k) {
+	if wageEvent.MatchString(e.headline) {
+		for _, s := range signals {
+			if s.Name == nhk && s.PublishedAt.Sub(e.PublishedAt).Abs() <= 24*time.Hour && s.headline == e.headline {
 				return append(list, s.Source)
 			}
 		}
@@ -73,6 +75,18 @@ func Sync(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.
 			if e.PublishedAt.Before(now.Add(-window)) || e.PublishedAt.After(now) {
 				continue
 			}
+			if _, supported := translateWeather(e.headline); e.Name == weather && !supported {
+				// Preserve the version so delayed active bulletins cannot resurrect a cleared or superseded bulletin.
+				_, err := db.Exec(ctx, `INSERT INTO content.news_item(id,published_at,payload)
+VALUES($1,$2,jsonb_build_object('cleared',true,'retrievedAt',now()))
+ON CONFLICT(id) DO UPDATE SET published_at=excluded.published_at,payload=excluded.payload
+WHERE news_item.published_at < excluded.published_at OR
+ (news_item.published_at = excluded.published_at AND NOT (news_item.payload ? 'cleared'))`, entryID(e), e.PublishedAt)
+				if err != nil {
+					return 0, err
+				}
+				continue
+			}
 			if e.Name == nhk {
 				signals = append(signals, e)
 			} else {
@@ -88,40 +102,31 @@ func Sync(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.
 	seen := map[string]bool{}
 	count := 0
 	for _, e := range entries {
-		t := classify(e.headline)
-		if t == nil {
-			continue
-		}
-		id := fmt.Sprintf("%x", sha256.Sum256([]byte(e.Name+"\n"+e.URL)))
+		id := entryID(e)
 		if seen[id] {
 			continue
 		}
 		seen[id] = true
-		refs := sources(e, *t, signals)
+		t := classify(e.headline)
+		if t == nil {
+			if err := retract(ctx, db, e); err != nil {
+				return count, err
+			}
+			continue
+		}
+		refs := sources(e, signals)
 		q, ok := quality(refs)
 		if !ok {
 			continue
 		}
-		var item Item
-		err := db.QueryRow(ctx, "SELECT payload FROM content.news_item WHERE id=$1 AND published_at=$2", id, e.PublishedAt).Scan(&item)
-		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
-			return count, err
-		}
-		if item.ID == "" || (client != nil && item.Synthesis != "ai") {
-			item.Copy, item.Synthesis, err = t.synthesize(ctx, client, e)
-			if err != nil {
-				log.Warn("news template fallback", "id", id, "error", err)
+		if err := save(ctx, db, log, client, e, *t, refs, q); err != nil {
+			if errors.Is(err, errRejected) {
+				if err := retract(ctx, db, e); err != nil {
+					return count, err
+				}
+				log.Warn("news item rejected", "id", id, "error", err)
+				continue
 			}
-		}
-		item.ID = id
-		item.Category = t.category
-		item.PublishedAt = e.PublishedAt
-		item.Sources = refs
-		item.QC = q
-		_, err = db.Exec(ctx, `INSERT INTO content.news_item (id,published_at,payload) VALUES ($1,$2,$3)
- ON CONFLICT (id) DO UPDATE SET published_at=excluded.published_at,payload=excluded.payload
- WHERE news_item.published_at<=excluded.published_at AND news_item.payload IS DISTINCT FROM excluded.payload`, id, e.PublishedAt, item)
-		if err != nil {
 			return count, err
 		}
 		count++
@@ -129,11 +134,99 @@ func Sync(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.
 	return count, errors.Join(errs...)
 }
 
+// Only an observed correction may retract a listing. Missing feeds never
+// reach this path. Retain its timestamp to reject out-of-order older copies.
+func retract(ctx context.Context, db *pgxpool.Pool, e entry) error {
+	rejected := metadataID(e)
+	_, err := db.Exec(ctx, `INSERT INTO content.news_item(id,published_at,payload)
+VALUES($1,$2,jsonb_build_object('withdrawn',true,'retrievedAt',now(),'superseded',jsonb_build_array($3::text)))
+ON CONFLICT(id) DO UPDATE SET published_at=excluded.published_at,
+payload=CASE WHEN news_item.published_at < excluded.published_at THEN excluded.payload
+ELSE excluded.payload || jsonb_build_object('superseded',
+ coalesce(news_item.payload->'superseded','[]'::jsonb) ||
+ jsonb_build_array($3::text) ||
+ CASE WHEN news_item.payload ? 'inputFingerprint'
+ THEN jsonb_build_array(news_item.payload->>'inputFingerprint') ELSE '[]'::jsonb END)
+END
+WHERE news_item.published_at < excluded.published_at OR
+(news_item.published_at = excluded.published_at AND NOT (news_item.payload ? 'cleared')
+ AND NOT (coalesce(news_item.payload->'superseded','[]'::jsonb) ? $3::text))`, entryID(e), e.PublishedAt, rejected)
+	return err
+}
+
+func metadataID(e entry) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(e.headline))) }
+
+func entryID(e entry) string {
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(e.Name+"\n"+e.URL)))
+}
+
+var errRejected = errors.New("news copy rejected")
+
+type storedItem struct {
+	Item
+	RetrievedAt time.Time `json:"retrievedAt"`
+	Superseded  []string  `json:"superseded,omitempty"`
+	Fingerprint string    `json:"inputFingerprint"`
+}
+
+func save(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, client *shiballm.Client, e entry, t topic, refs []Source, q QC) error {
+	id := entryID(e)
+	// Agency and URL identify the row, publication time and metadata identify its version.
+	fingerprint := metadataID(e)
+	var item storedItem
+	err := db.QueryRow(ctx, "SELECT payload FROM content.news_item WHERE id=$1 AND published_at=$2", id, e.PublishedAt).Scan(&item)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return err
+	}
+	// A date-only listing can change several times in one day. Remember
+	// replaced versions until a newer publication timestamp resets the history.
+	if slices.Contains(item.Superseded, fingerprint) {
+		return nil
+	}
+	if item.Fingerprint != "" && item.Fingerprint != fingerprint {
+		item.Superseded = append(item.Superseded, item.Fingerprint)
+	}
+	// Apply current headline rules even to cached provider output.
+	if item.ID != "" && item.Fingerprint == fingerprint && t.template(e).TitleJa == "" {
+		return errRejected
+	}
+	if item.ID == "" || item.Category != t.category || item.Fingerprint != fingerprint || (client != nil && item.Synthesis != "ai") {
+		item.Copy, item.Synthesis, err = t.synthesize(ctx, client, e)
+		if item.Synthesis == "" {
+			return errors.Join(errRejected, err)
+		}
+		if err != nil {
+			log.Warn("news template fallback", "id", id, "error", err)
+		}
+	}
+	if item.Fingerprint != fingerprint || item.RetrievedAt.IsZero() {
+		item.RetrievedAt = time.Now().UTC()
+	}
+	item.Fingerprint = fingerprint
+	item.ID = id
+	item.Category = t.category
+	item.PublishedAt = e.PublishedAt
+	item.Sources = refs
+	item.QC = q
+	_, err = db.Exec(ctx, `INSERT INTO content.news_item (id,published_at,payload) VALUES ($1,$2,$3)
+ ON CONFLICT (id) DO UPDATE SET published_at=excluded.published_at,payload=excluded.payload
+ WHERE news_item.payload IS DISTINCT FROM excluded.payload AND (
+ news_item.published_at < excluded.published_at OR
+ (news_item.published_at = excluded.published_at AND NOT (news_item.payload ? 'cleared')
+ AND NOT (coalesce(news_item.payload->'superseded','[]'::jsonb) ? (excluded.payload->>'inputFingerprint')) AND (
+ news_item.payload->>'inputFingerprint' IS DISTINCT FROM excluded.payload->>'inputFingerprint'
+ OR news_item.payload->>'synthesis' IS DISTINCT FROM 'ai'
+ OR excluded.payload->>'synthesis' = 'ai')))`, id, e.PublishedAt, item)
+	if err != nil {
+		return err
+	}
+	return nil
+}
 func Read(ctx context.Context, db *pgxpool.Pool, now time.Time, id string, limit int) ([]Item, error) {
 	if db == nil {
 		return nil, errors.New("news database unavailable")
 	}
-	rows, err := db.Query(ctx, `SELECT payload FROM content.news_item WHERE published_at BETWEEN $1 AND $2 AND ($3::text='' OR id=$3) ORDER BY published_at DESC,id LIMIT $4`, now.Add(-window), now, id, limit)
+	rows, err := db.Query(ctx, `SELECT payload FROM content.news_item WHERE NOT (payload ? 'cleared' OR payload ? 'withdrawn') AND published_at BETWEEN $1 AND $2 AND ($3::text='' OR id=$3) ORDER BY published_at DESC,id LIMIT $4`, now.Add(-window), now, id, limit)
 	if err != nil {
 		return nil, err
 	}

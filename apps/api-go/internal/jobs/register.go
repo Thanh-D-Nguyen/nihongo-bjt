@@ -1,6 +1,10 @@
 package jobs
 
-import "fmt"
+import (
+	"context"
+	"fmt"
+	"time"
+)
 
 // RegisterAll registers every migrated cron job on the scheduler.
 // It is the single wiring point between handler implementations and
@@ -8,7 +12,7 @@ import "fmt"
 // with their migration metadata.
 func RegisterAll(s *Scheduler, h *Handlers) error {
 	if h.NewsSyncFunc != nil {
-		if err := s.RegisterWithTimezone("news_sync", "30 6,17 * * *", "Asia/Tokyo", h.NewsSyncFunc); err != nil {
+		if err := s.RegisterWithTimezone(newsJob, "30 6,17 * * *", "Asia/Tokyo", h.NewsSyncFunc); err != nil {
 			return fmt.Errorf("register news_sync: %w", err)
 		}
 	}
@@ -64,4 +68,15 @@ func RegisterAll(s *Scheduler, h *Handlers) error {
 	}
 
 	return nil
+}
+
+const newsJob = "news_sync"
+
+// RunNewsStartup shares the scheduler's per-job advisory lock with cron.
+func (s *Scheduler) RunNewsStartup(fn JobFunc) {
+	s.wrapJob(newsJob, func(ctx context.Context) (int, error) {
+		ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+		defer cancel()
+		return fn(ctx)
+	})()
 }

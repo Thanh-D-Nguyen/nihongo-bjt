@@ -227,16 +227,7 @@ func New(version string) (*App, error) {
 	}
 	scheduler.Start()
 	if jobsCfg.Enabled && handlers.NewsSyncFunc != nil {
-		go func() {
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
-			defer cancel()
-			count, err := handlers.NewsSyncFunc(ctx)
-			if err != nil {
-				logger.Warn("startup news_sync incomplete", "error", err, "processed", count)
-				return
-			}
-			logger.Info("startup news_sync completed", "processed", count)
-		}()
+		go scheduler.RunNewsStartup(handlers.NewsSyncFunc)
 	}
 	if jobsCfg.Enabled && jobsCfg.LotoAutopilotEnabled {
 		// Reconcile after every deploy: import results, publish the next reference

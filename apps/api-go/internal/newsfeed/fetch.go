@@ -139,13 +139,17 @@ func (f feed) parse(data []byte) ([]entry, error) {
 		if strings.Contains(f.endpoint, "/warning/") {
 			var w struct {
 				ReportDatetime time.Time
-				HeadlineText   string
+				HeadlineText   *string
 			}
 			if err := json.Unmarshal(data, &w); err != nil {
 				return nil, err
 			}
-			if w.HeadlineText != "" {
-				add("東京の警報・注意報 "+w.HeadlineText, f.endpoint, w.ReportDatetime)
+			if w.HeadlineText != nil && !w.ReportDatetime.IsZero() {
+				if strings.TrimSpace(*w.HeadlineText) == "" {
+					// An explicitly empty, dated bulletin clears this rolling warning.
+					return []entry{{Source: Source{weather, f.endpoint, w.ReportDatetime, true}}}, nil
+				}
+				add("東京の警報・注意報 "+*w.HeadlineText, f.endpoint, w.ReportDatetime)
 			}
 		} else {
 			var reports []struct {
@@ -179,38 +183,23 @@ func (f feed) parse(data []byte) ([]entry, error) {
 		if e != nil {
 			return nil, e
 		}
-		var day time.Time
+		// Pair only adjacent cells from the same listing, never a page-wide date.
 		var walk func(*html.Node)
 		walk = func(n *html.Node) {
-			if n.Type == html.ElementNode {
-				switch n.Data {
-				case "tr", "dt", "li":
-					day = time.Time{}
-				case "script", "style":
-					return
-				case "a":
-					for _, attr := range n.Attr {
-						if attr.Key == "href" {
-							add(nodeText(n), attr.Val, day)
-						}
-					}
-					return
-				}
+			if n.Type == html.ElementNode && (n.Data == "script" || n.Data == "style") {
+				return
 			}
-			if n.Type == html.TextNode {
-				if parts := jpDate.FindStringSubmatch(width.Fold.String(n.Data)); parts != nil {
-					y, _ := strconv.Atoi(parts[2])
-					if parts[1] != "" {
-						y += 2018
+			if n.Type == html.ElementNode && n.Data == "a" {
+				date := listingDate(f.name, n)
+				for _, attr := range n.Attr {
+					if attr.Key == "href" {
+						add(nodeText(n), attr.Val, date)
 					}
-					day, _ = time.ParseInLocation("2006-1-2", fmt.Sprintf("%d-%s-%s", y, parts[3], parts[4]), tokyo)
 				}
+				return
 			}
 			for c := n.FirstChild; c != nil; c = c.NextSibling {
 				walk(c)
-			}
-			if n.Data == "tr" || n.Data == "dd" || n.Data == "li" {
-				day = time.Time{}
 			}
 		}
 		walk(root)
@@ -232,4 +221,47 @@ func nodeText(n *html.Node) string {
 		b.WriteString(nodeText(c))
 	}
 	return b.String()
+}
+
+func listingDate(agency string, link *html.Node) time.Time {
+	cell := link.Parent
+	for cell != nil && cell.Data != "td" && cell.Data != "div" {
+		cell = cell.Parent
+	}
+	if cell == nil {
+		return time.Time{}
+	}
+	prev := cell.PrevSibling
+	for prev != nil && (prev.Type == html.CommentNode || prev.Type == html.TextNode && strings.TrimSpace(prev.Data) == "") {
+		prev = prev.PrevSibling
+	}
+	if prev == nil || prev.Type != html.ElementNode {
+		return time.Time{}
+	}
+	if agency == tax {
+		if cell.Data != "td" || cell.Parent.Data != "tr" || prev.Data != "th" {
+			return time.Time{}
+		}
+	} else if !divClass(cell, "txt") || !divClass(prev, "date") {
+		return time.Time{}
+	}
+	parts := jpDate.FindStringSubmatch(width.Fold.String(nodeText(prev)))
+	if parts == nil {
+		return time.Time{}
+	}
+	y, _ := strconv.Atoi(parts[2])
+	if parts[1] != "" {
+		y += 2018
+	}
+	day, _ := time.ParseInLocation("2006-1-2", fmt.Sprintf("%d-%s-%s", y, parts[3], parts[4]), tokyo)
+	return day
+}
+
+func divClass(n *html.Node, want string) bool {
+	for _, attr := range n.Attr {
+		if n.Data == "div" && attr.Key == "class" && attr.Val == want {
+			return true
+		}
+	}
+	return false
 }
