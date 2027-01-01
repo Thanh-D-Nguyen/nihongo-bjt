@@ -411,12 +411,18 @@ func (h *BattleHandler) partySettle(r *PartyRoomState) {
 }
 
 type partyFinishSnapshot struct {
-	id      string
-	seats   json.RawMessage
-	payload map[string]any
+	// Non-nil during the first save. True requests a full replay on reconnect.
+	recipients map[*Conn]bool
+	id         string
+	seats      json.RawMessage
+	payload    map[string]any
 }
 
 func (f *partyFinishSnapshot) replay(c *Conn, now time.Time) {
+	if f.recipients != nil {
+		f.recipients[c] = true
+		return
+	}
 	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": f.id, "phase": "finished", "round": 8, "totalRounds": 8, "question": nil, "answeredUserIds": []string{}, "seats": f.seats, "serverNowMs": now.UnixMilli()})
 	sendConnEvent(c, "battle:party_finished", f.payload)
 }
@@ -434,7 +440,7 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 	if err != nil {
 		h.logger.Error("encode finished seats", "error", err)
 	}
-	final := &partyFinishSnapshot{id: r.id, seats: seats}
+	final := &partyFinishSnapshot{id: r.id, seats: seats, recipients: make(map[*Conn]bool)}
 	var members []string
 	var standings, private []map[string]any
 	for i, s := range sorted {
@@ -442,6 +448,9 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 			delete(h.parties, s.UserID)
 			h.finishedParties[s.UserID] = final
 			members = append(members, s.UserID)
+			if s.conn != nil {
+				final.recipients[s.conn] = false
+			}
 		}
 		standings = append(standings, s.standing(i+1, s.correctCount))
 		row := maps.Clone(standings[i])
@@ -454,14 +463,29 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 		h.logger.Error("encode party standings", "roomId", r.id, "error", err)
 	} else {
 		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		// The detached room and serialized standings are immutable. Only the
+		// snapshot's recipients may change under h.mu while storage is busy.
+		h.mu.Unlock()
 		err = r.store.SaveParty(ctx, r.id, data)
+		h.mu.Lock()
 		cancel()
 		if err != nil {
 			h.logger.Error("persist party standings", "roomId", r.id, "error", err)
 			h.pendingParties[r.id] = data
 		}
 	}
-	r.emit("finished", final.payload)
+	recipients := final.recipients
+	final.recipients = nil
+	for c, replay := range recipients {
+		if h.finishedParties[c.UserID] != final {
+			continue
+		}
+		if replay {
+			final.replay(c, h.partyNow())
+		} else {
+			sendConnEvent(c, "battle:party_finished", final.payload)
+		}
+	}
 
 	// Both callbacks run under h.mu. Release replay only after both the
 	// reconnect window and persistence have completed.

@@ -1,0 +1,286 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-707",
+  "title": "Isolate party persistence and stabilize ratings and lobby rotation",
+  "start_head": "b1234838ff813a12738eac02cfca461969b58041",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Blocked saves allow independent joins, ratings commute at bounds and occupied lobbies rotate each minute"
+      }
+    ],
+    "expected_behavior": "Other rooms progress while finish waits for save, rank deltas commute, and occupied lobbies rotate each minute.",
+    "observed_behavior": "Initial party saves serialize joins, rating clamps discard overflow, and stable lobbies retain stale profiles.",
+    "rollback_plan": "Revert KIO-707 and restart the Go API after draining pending party saves. No schema changes."
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartySaveIsolation",
+      "expect": "blocked unrelated join"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestLobbyMinuteRefresh",
+      "expect": "expected one lobby refresh"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime/partyprofiles",
+      "test": "TestPartyRatingOrder",
+      "expect": "rating order changed result"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T13:28:05.548Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T13:28:10.203Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T13:28:14.192Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:28:48.201Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:29:40.566Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T13:28:37.563Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/realtime [github.com/kiokoto/nihongo-bjt/api-go/internal/realtime.test] internal/realtime/battle_party_test.go:672:6: blockedPartyStore redeclared in this block internal/realtime/battle_party_integration_test.go:213:6: other declaration of blockedPart…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartySaveIsolation": "blocked unrelated join"
+      },
+      "fingerprint": "c8d53c4a0e84d499e5618100a043fc2d1c558cedae31bdea86d986ea491771eb"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T13:28:38.388Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/realtime [github.com/kiokoto/nihongo-bjt/api-go/internal/realtime.test] internal/realtime/battle_party_test.go:672:6: blockedPartyStore redeclared in this block internal/realtime/battle_party_integration_test.go:213:6: other declaration of blockedPart…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/realtime [github.com/kiokoto/nihongo-bjt/api-go/internal/realtime.test] internal/realtime/battle_party_test.go:672:6: blockedPartyStore redeclared in this block internal/realtime/battle_party_integration_test.go:213:6: other declaration of blockedPart…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartySaveIsolation": "blocked unrelated join",
+        "go:./internal/realtime:TestLobbyMinuteRefresh": "expected one lobby refresh"
+      },
+      "fingerprint": "c8d53c4a0e84d499e5618100a043fc2d1c558cedae31bdea86d986ea491771eb"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T13:28:40.012Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/realtime [github.com/kiokoto/nihongo-bjt/api-go/internal/realtime.test] internal/realtime/battle_party_test.go:672:6: blockedPartyStore redeclared in this block internal/realtime/battle_party_integration_test.go:213:6: other declaration of blockedPart…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "BUILD_FAIL",
+          "excerpt": "# github.com/kiokoto/nihongo-bjt/api-go/internal/realtime [github.com/kiokoto/nihongo-bjt/api-go/internal/realtime.test] internal/realtime/battle_party_test.go:672:6: blockedPartyStore redeclared in this block internal/realtime/battle_party_integration_test.go:213:6: other declaration of blockedPart…",
+          "valid": false,
+          "reason": "compile/import failure is not a valid RED (use red_exception new_component + sensitivity for brand-new code)"
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRatingOrder registry_test.go:61: rating order changed result at 2099: {ID:bot-01 DisplayName:Minh Anh AvatarID:0 Level:N5 Rating:2088 Matches:30 Wins:6 IsBot:true Accuracy:49 ReactionMinMs:1800 ReactionMaxMs:3000 style:steady} registry_test.go:61: rating order changed result at 901:…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartySaveIsolation": "blocked unrelated join",
+        "go:./internal/realtime:TestLobbyMinuteRefresh": "expected one lobby refresh",
+        "go:./internal/realtime/partyprofiles:TestPartyRatingOrder": "rating order changed result"
+      },
+      "fingerprint": "c8d53c4a0e84d499e5618100a043fc2d1c558cedae31bdea86d986ea491771eb"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T13:28:47.975Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartySaveIsolation battle_party_test.go:719: blocked unrelated join 2027/01/01 22:28:47 INFO battle connected conn_id=new user_id=0 battle_party_test.go:727: stale finish after rejoin --- FAIL: TestPartySaveIsolation (1.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestLobbyMinuteRefresh battle_party_test.go:742: expected one lobby refresh, got 0 --- FAIL: TestLobbyMinuteRefresh (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRatingOrder registry_test.go:61: rating order changed result at 2099: {ID:bot-01 DisplayName:Minh Anh AvatarID:0 Level:N5 Rating:2088 Matches:30 Wins:6 IsBot:true Accuracy:49 ReactionMinMs:1800 ReactionMaxMs:3000 style:steady} registry_test.go:61: rating order changed result at 901:…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartySaveIsolation": "blocked unrelated join",
+        "go:./internal/realtime:TestLobbyMinuteRefresh": "expected one lobby refresh",
+        "go:./internal/realtime/partyprofiles:TestPartyRatingOrder": "rating order changed result"
+      },
+      "fingerprint": "c4281214524ddd301fde361be0dbe85273f597b530800af1acb02d474486bcd3"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T13:29:39.981Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d891e2651f6984cca01cc05a0d2761d14ac265f61fc0af6054379fd081dd9bba"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T13:30:37.883Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e"
+    }
+  ],
+  "closed": null
+}

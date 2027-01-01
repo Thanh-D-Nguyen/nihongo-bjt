@@ -62,6 +62,9 @@ type BattleHandler struct {
 	pendingParties      map[string]json.RawMessage
 	finishedParties     map[string]*partyFinishSnapshot
 	parties             map[string]*PartyRoomState
+	lobbyRefresh        *time.Timer
+	lobbyGeneration     uint64
+	lobbyScheduled      bool
 	partyNow            func() time.Time
 	partyAfter          func(time.Duration, func()) *time.Timer
 	hub                 *Hub
@@ -441,6 +444,9 @@ func (h *BattleHandler) handleLobbyMessage(c *Conn, msg *Message) {
 func (h *BattleHandler) OnDisconnect(c *Conn) {
 	h.mu.Lock()
 	h.partyDepart(c, false)
+	if final := h.finishedParties[c.UserID]; final != nil {
+		delete(final.recipients, c)
+	}
 	_, joined := h.lobby[c.ID]
 	delete(h.lobby, c.ID)
 
@@ -530,7 +536,7 @@ func (h *BattleHandler) OnDisconnect(c *Conn) {
 }
 
 func (h *BattleHandler) broadcastLobbyPresence() {
-	h.mu.RLock()
+	h.mu.Lock()
 	connections := make([]*Conn, 0, len(h.lobby))
 	users := make(map[string]LobbyUser, len(h.lobby))
 	for connID, user := range h.lobby {
@@ -541,13 +547,39 @@ func (h *BattleHandler) broadcastLobbyPresence() {
 			}
 		}
 	}
-	h.mu.RUnlock()
+	now := h.partyNow()
+	if len(connections) == 0 {
+		if h.lobbyRefresh != nil {
+			h.lobbyRefresh.Stop()
+		}
+		h.lobbyRefresh = nil
+		h.lobbyScheduled = false
+		h.lobbyGeneration++
+		h.mu.Unlock()
+		return
+	}
+	if !h.lobbyScheduled {
+		h.lobbyScheduled = true
+		generation := h.lobbyGeneration
+		h.lobbyRefresh = h.partyAfter(now.Truncate(time.Minute).Add(time.Minute).Sub(now), func() {
+			h.mu.Lock()
+			if generation != h.lobbyGeneration {
+				h.mu.Unlock()
+				return
+			}
+			h.lobbyScheduled = false
+			h.lobbyRefresh = nil
+			h.mu.Unlock()
+			h.broadcastLobbyPresence()
+		})
+	}
+	h.mu.Unlock()
 
 	userList := make([]LobbyUser, 0, len(users))
 	for _, user := range users {
 		userList = append(userList, user)
 	}
-	userList = append(userList, onlineProfiles(time.Now())...)
+	userList = append(userList, onlineProfiles(now)...)
 	data, err := Encode("battle:lobby_presence", LobbyPresencePayload{Users: userList})
 	if err != nil {
 		h.logger.Error("encode battle lobby presence", "error", err)

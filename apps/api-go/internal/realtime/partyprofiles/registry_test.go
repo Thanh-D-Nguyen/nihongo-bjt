@@ -40,3 +40,26 @@ func TestPartyProfiles(t *testing.T) {
 	}
 	t.Fatal("missing winner")
 }
+
+func TestPartyRatingOrder(t *testing.T) {
+	original := partyProfiles[0]
+	defer func() { partyProfiles[0] = original }()
+	for _, start := range []int{2099, 901} {
+		for _, first := range []int{1, 4} {
+			partyProfiles[0] = original
+			partyProfiles[0].Rating = start
+			for _, rank := range []int{first, 5 - first} {
+				room := fmt.Sprintf("boundary-%d-%d-%d", start, first, rank)
+				defer delete(recorded, struct{ room, bot string }{room, original.ID})
+				got := Record(room, original.ID, rank)
+				if got < 900 || got > 2100 || Snapshot()[0].Rating != got {
+					t.Fatal(got)
+				}
+			}
+			p := Snapshot()[0]
+			if p.Rating != start || p.Matches != original.Matches+2 || p.Wins != original.Wins+1 {
+				t.Errorf("rating order changed result at %d: %+v", start, p)
+			}
+		}
+	}
+}

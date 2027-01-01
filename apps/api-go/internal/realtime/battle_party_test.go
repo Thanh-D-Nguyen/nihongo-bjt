@@ -554,15 +554,40 @@ func TestPartyProfileWire(t *testing.T) {
 		}
 		seen[s.UserID] = s
 	}
+	before := map[string]partyprofiles.Profile{}
+	for _, p := range partyprofiles.Snapshot() {
+		before[p.ID] = p
+	}
 	f.advance(100000)
 	var end struct{ Standings []seat }
 	if json.Unmarshal(partyEvent(t, f.players[0], "finished"), &end) != nil || len(end.Standings) != 4 {
 		t.Fatal(end)
 	}
 
-	for _, s := range end.Standings {
+	after := map[string]partyprofiles.Profile{}
+	for _, p := range partyprofiles.Snapshot() {
+		after[p.ID] = p
+	}
+	for i, s := range end.Standings {
 		if initial, ok := seen[s.UserID]; ok {
-			if !s.IsBot || s.Level != initial.Level || s.AvatarID == nil || *s.AvatarID != *initial.AvatarID || s.Rating == initial.Rating || s.Rating < 900 {
+			prev, next := before[s.UserID], after[s.UserID]
+			wins := prev.Wins
+			if i == 0 {
+				wins++
+			}
+			if prev.Rating != initial.Rating || next.Matches != prev.Matches+1 || next.Wins != wins || s.Rating != next.Rating {
+				t.Fatalf("wire and profile disagree: %+v -> %+v, seat %+v", prev, next, s)
+			}
+			expected := min(2100, max(900, initial.Rating+[]int{12, 4, -4, -12}[i]))
+			// At a visible limit, hidden overflow can absorb part or all of
+			// an inward delta. The registry still determines the exact wire value.
+			if initial.Rating == 2100 {
+				expected = max(expected, min(2100, next.Rating))
+			}
+			if initial.Rating == 900 {
+				expected = min(expected, max(900, next.Rating))
+			}
+			if !s.IsBot || s.Level != initial.Level || s.AvatarID == nil || *s.AvatarID != *initial.AvatarID || s.Rating != expected {
 				t.Fatal(s)
 			}
 			delete(seen, s.UserID)
@@ -666,5 +691,92 @@ func TestPartyReplayFromStore(t *testing.T) {
 				t.Fatal(got)
 			}
 		}
+	}
+}
+
+type isolatedSaveStore struct {
+	*fakeBattleStore
+	entered, resume chan struct{}
+}
+
+func (s isolatedSaveStore) SaveParty(context.Context, string, json.RawMessage) error {
+	close(s.entered)
+	<-s.resume
+	return nil
+}
+
+func TestPartySaveIsolation(t *testing.T) {
+	f := newParty(t, 4)
+	s := isolatedSaveStore{newFakeBattleStore(), make(chan struct{}), make(chan struct{})}
+	f.room.store = s
+	done := make(chan struct{})
+	go func() {
+		f.h.mu.Lock()
+		f.h.partyFinish(f.room)
+		f.h.mu.Unlock()
+		close(done)
+	}()
+	<-s.entered
+	other := &Conn{ID: "other", UserID: "other", Send: make(chan []byte, 8)}
+	reconnect := &Conn{ID: "new", UserID: "0", Send: make(chan []byte, 8)}
+	joined := make(chan struct{})
+	go func() {
+		f.h.HandleMessage(other, &Message{Event: "battle:party_join", Data: json.RawMessage("{}")})
+		f.h.OnDisconnect(f.players[0])
+		f.h.OnConnect(reconnect)
+		f.h.HandleMessage(f.players[1], &Message{Event: "battle:party_join", Data: json.RawMessage("{}")})
+		close(joined)
+	}()
+	select {
+	case <-joined:
+		if len(other.Send) == 0 || len(reconnect.Send) != 0 {
+			t.Error("join missing or premature replay")
+		}
+		for _, c := range f.players {
+			for len(c.Send) > 0 {
+				m, _ := Decode(<-c.Send)
+				if m.Event == "battle:party_finished" {
+					t.Error("early finished")
+				}
+			}
+		}
+	case <-time.After(time.Second):
+		t.Error("blocked unrelated join")
+	}
+	close(s.resume)
+	<-done
+	<-joined
+	partyEvent(t, reconnect, "finished")
+	partyEvent(t, f.players[2], "finished")
+	if len(f.players[1].Send) != 0 {
+		t.Error("stale finish after rejoin")
+	}
+}
+
+func TestLobbyMinuteRefresh(t *testing.T) {
+	f := newParty(t, 1)
+	f.timers = nil
+	c := f.players[0]
+	f.h.hub.Register(c)
+	f.h.ensureLobbyMember(c)
+	f.h.broadcastLobbyPresence()
+	for len(c.Send) > 0 {
+		<-c.Send
+	}
+	if len(f.timers) != 1 {
+		t.Fatalf("expected one lobby refresh, got %d", len(f.timers))
+	}
+	f.advance(20000)
+	if len(c.Send) != 1 || len(f.timers) != 1 {
+		t.Fatal("missing recurring presence")
+	}
+	m, err := Decode(<-c.Send)
+	if err != nil || m.Event != "battle:lobby_presence" || !strings.Contains(string(m.Data), partyprofiles.Online(f.now)[0].DisplayName) || strings.Contains(string(m.Data), partyprofiles.Online(f.now.Add(-time.Minute))[0].DisplayName) {
+		t.Fatal("wrong rotation")
+	}
+	f.h.OnDisconnect(c)
+	f.advance(60000)
+	if len(f.timers) != 0 {
+		t.Fatal("empty lobby kept scheduling")
 	}
 }
