@@ -258,13 +258,22 @@ func (t topic) template(e entry) Copy {
 			return Copy{}
 		}
 		t.ja, t.vi = condition.ja, condition.vi
-		a = date + "の東京の天気のはなしです。"
-		b = "予報では、" + condition.ja + "です。"
 		if t.category == "disaster" {
 			a = date + "の、とうきょうのけいほう・ちゅういほうのおしらせです。"
 			b = condition.ja + "に注意しましょう。"
+			vi = "Bản tin ngày " + e.PublishedAt.In(tokyo).Format("02/01") + " cho biết " + condition.vi
+		} else {
+			if e.forecastAt.IsZero() {
+				return Copy{}
+			}
+			day := e.forecastAt.In(tokyo)
+			date = day.Format("1がつ2にち")
+			a = date + "の東京の天気のはなしです。"
+			b = "予報では、" + condition.ja + "です。"
+			t.vi += " (" + day.Format("02/01") + ")"
+			vi = "Dự báo ngày " + day.Format("02/01") + ", " + condition.vi
 		}
-		vi = "Bản tin ngày " + e.PublishedAt.In(tokyo).Format("02/01") + " cho biết " + condition.vi + ". Hãy kiểm tra bản tin mới nhất trước khi ra ngoài."
+		vi += ". Hãy kiểm tra bản tin mới nhất trước khi ra ngoài."
 	}
 	copy := Copy{TitleJa: t.ja + "（" + date + "）", TitleVi: t.vi, Keywords: w, SummaryJa: a + b + c, SummaryVi: vi}
 	copy.Segments = readingSegments(copy.SummaryJa, w)

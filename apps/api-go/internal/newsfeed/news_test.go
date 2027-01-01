@@ -24,7 +24,7 @@ func TestNewsParsers(t *testing.T) {
 	for i, s := range []string{
 		`<rdf:RDF><item><title><![CDATA[労働基準関係法令違反に係る公表事案]]></title><link>https://www.mhlw.go.jp/kinkyu/151106.html</link><dc:date>2026-12-28T15:00:00+09:00</dc:date></item></rdf:RDF>`,
 		taxPageFixture,
-		`[{"reportDatetime":"2027-01-01T22:00:00+09:00","timeSeries":[{"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`,
+		`[{"reportDatetime":"2027-01-01T22:00:00+09:00","timeSeries":[{"timeDefines":["2027-01-01T15:00:00Z"],"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`,
 		`{"reportDatetime":"2026-05-28T10:16:00+09:00","headlineText":"伊豆諸島南部では、強風や高波に注意してください。"}`,
 		`<rss><channel><item><title>台風13号</title><link>http://www3.nhk.or.jp/news/html/20260808/k10015199841000.html</link><pubDate>Sat, 08 Aug 2026 21:54:30 +0900</pubDate></item></channel></rss>`,
 	} {
@@ -39,6 +39,15 @@ func TestNewsParsers(t *testing.T) {
 		v, err := fs[i].parse(data)
 		if err != nil || len(v) != 1 || v[0].Official == (i == 4) || !strings.HasPrefix(v[0].URL, "https://") || classify(v[0].headline) == nil {
 			t.Fatal(i, v, err)
+		}
+		if i == 2 {
+			e := v[0]
+			copy, _, err := classify(e.headline).synthesize(context.Background(), nil, e)
+			if err != nil || !e.PublishedAt.Equal(time.Date(2027, 1, 1, 22, 0, 0, 0, tokyo)) ||
+				!strings.Contains(copy.TitleJa, "1がつ2にち") || !strings.Contains(copy.SummaryJa, "1がつ2にち") ||
+				!strings.Contains(copy.TitleVi, "02/01") || !strings.Contains(copy.SummaryVi, "02/01") {
+				t.Fatalf("wrong Tokyo forecast date: %v %+v %v", e.PublishedAt, copy, err)
+			}
 		}
 		if i == 1 && v[0].PublishedAt.Format("2006-01-02") != "2026-12-25" {
 			t.Fatal(v)
@@ -55,8 +64,8 @@ func TestNewsQC(t *testing.T) {
 	if _, ok := quality([]Source{signal, signal}); ok {
 		t.Fatal("NHK alone accepted")
 	}
-	gov := entry{Source{Name: ministry, Official: true, URL: "https://www.mhlw.go.jp/"}, "東京都の最低賃金を改定"}
-	refs := sources(gov, []entry{{signal, gov.headline}})
+	gov := entry{Source: Source{Name: ministry, Official: true, URL: "https://www.mhlw.go.jp/"}, headline: "東京都の最低賃金を改定"}
+	refs := sources(gov, []entry{{Source: signal, headline: gov.headline}})
 	if q, ok := quality(refs); !ok || !q.Official || q.Count != 2 || refs[1].Official {
 		t.Fatal(q)
 	}
@@ -157,7 +166,7 @@ func TestNewsPostgres(t *testing.T) {
 	if err != nil || len(published) != 1 || published[0].Synthesis != "ai" || !strings.Contains(published[0].TitleJa, "さげる") || !strings.Contains(published[0].SummaryJa, "こうしん") || !strings.Contains(published[0].TitleVi, "giảm thuế suất") || !strings.Contains(published[0].SummaryVi, "cập nhật") {
 		t.Fatal(published, err)
 	}
-	e := entry{Source{Name: tax, URL: "https://example.org/" + id, PublishedAt: now, Official: true}, "消費税"}
+	e := entry{Source: Source{Name: tax, URL: "https://example.org/" + id, PublishedAt: now, Official: true}, headline: "消費税"}
 	key := entryID(e)
 	defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key)
 	write := func() Item {
@@ -329,7 +338,7 @@ func TestNewsOverlap(t *testing.T) {
 }
 func TestNewsUnrelated(t *testing.T) {
 	e := entry{headline: "東京都の最低賃金を改定"}
-	if len(sources(e, []entry{{Source{Name: nhk}, "大阪府で賃金未払い"}})) != 1 {
+	if len(sources(e, []entry{{Source: Source{Name: nhk}, headline: "大阪府で賃金未払い"}})) != 1 {
 		t.Error("unrelated NHK")
 	}
 }
@@ -368,7 +377,7 @@ func TestNewsConditions(t *testing.T) {
 		{"東京地方の天気 雨", "あめ", "mưa"}, {"東京地方の天気 雪", "ゆき", "tuyết"},
 		{"東京の警報・注意報 伊豆諸島南部では、強風や高波に注意してください。", "いずしょとうのなんぶ", "phía nam quần đảo Izu"},
 	} {
-		e := entry{Source: Source{Name: weather}, headline: tc.h}
+		e := entry{Source: Source{Name: weather}, forecastAt: time.Now(), headline: tc.h}
 		v, _, err := classify(tc.h).synthesize(context.Background(), nil, e)
 		if err != nil || !strings.Contains(v.SummaryJa, tc.ja) || !strings.Contains(v.SummaryVi, tc.vi) {
 			t.Error(tc.h, err)

@@ -55,7 +55,8 @@ type Source struct {
 }
 type entry struct {
 	Source
-	headline string
+	headline   string
+	forecastAt time.Time
 }
 
 func (f feed) fetch(ctx context.Context) ([]entry, error) {
@@ -117,7 +118,7 @@ func (f feed) parse(data []byte) ([]entry, error) {
 		if u.Scheme != "https" {
 			return
 		}
-		out = append(out, entry{Source{f.name, u.String(), date, f.name != nhk}, strings.TrimSpace(title)})
+		out = append(out, entry{Source: Source{f.name, u.String(), date, f.name != nhk}, headline: strings.TrimSpace(title)})
 	}
 	switch f.name {
 	case ministry, nhk:
@@ -155,7 +156,8 @@ func (f feed) parse(data []byte) ([]entry, error) {
 			var reports []struct {
 				ReportDatetime time.Time
 				TimeSeries     []struct {
-					Areas []struct {
+					TimeDefines []time.Time
+					Areas       []struct {
 						Area     struct{ Name string }
 						Weathers []string
 					}
@@ -165,9 +167,17 @@ func (f feed) parse(data []byte) ([]entry, error) {
 				return nil, err
 			}
 			if len(reports) > 0 && len(reports[0].TimeSeries) > 0 {
-				for _, a := range reports[0].TimeSeries[0].Areas {
+				series := reports[0].TimeSeries[0]
+				if len(series.TimeDefines) == 0 || series.TimeDefines[0].IsZero() || reports[0].ReportDatetime.IsZero() {
+					return nil, fmt.Errorf("missing JMA forecast or report date")
+				}
+				for _, a := range series.Areas {
 					if a.Area.Name == "東京地方" && len(a.Weathers) > 0 {
-						add("東京地方の天気 "+a.Weathers[0], f.endpoint, reports[0].ReportDatetime)
+						return []entry{{
+							Source:     Source{weather, f.endpoint, reports[0].ReportDatetime, true},
+							headline:   "東京地方の天気 " + strings.TrimSpace(a.Weathers[0]),
+							forecastAt: series.TimeDefines[0],
+						}}, nil
 					}
 				}
 			}

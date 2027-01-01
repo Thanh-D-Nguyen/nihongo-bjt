@@ -114,7 +114,7 @@ func TestNewsSyncRoutes(t *testing.T) {
 		case "www.jma.go.jp":
 			body = warning
 			if strings.Contains(r.URL.Path, "/forecast/") {
-				body = `[{"reportDatetime":"` + old.Format(time.RFC3339) + `","timeSeries":[{"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`
+				body = `[{"reportDatetime":"` + old.Format(time.RFC3339) + `","timeSeries":[{"timeDefines":["` + old.Format(time.RFC3339) + `"],"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`
 			}
 		default:
 			date := old.Format("2006年1月2日")
