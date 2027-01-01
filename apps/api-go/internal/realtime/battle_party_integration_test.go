@@ -115,6 +115,18 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	loaded, err := store.LoadParty(ctx, id)
+	if err != nil || loaded == nil {
+		t.Fatalf("load standings: %s %v", loaded, err)
+	}
+	found := false
+	if err := store.ListPartyStandings(ctx, func(room string, data json.RawMessage) {
+		if room == id && string(data) == string(loaded) {
+			found = true
+		}
+	}); err != nil || !found {
+		t.Fatalf("scan standings: found=%v err=%v", found, err)
+	}
 	var flagged bool
 	if err := db.QueryRow(ctx, "SELECT (standings->0->>'suspicious')::boolean FROM learning.battle_party_session WHERE room_id=$1", id).Scan(&flagged); err != nil || !flagged {
 		t.Fatalf("stored flag %v, %v", flagged, err)

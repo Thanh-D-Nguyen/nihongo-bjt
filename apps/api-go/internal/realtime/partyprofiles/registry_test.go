@@ -26,7 +26,10 @@ func TestPartyProfiles(t *testing.T) {
 	}
 
 	p := ps[10]
-	rating := Record(p.ID, 1)
+	rating := Record(t.Name(), p.ID, 1)
+	Record(t.Name(), p.ID, 1)
+	Record("invalid", p.ID, 0)
+	Record("invalid", p.ID, 5)
 	for _, q := range Leaderboard() {
 		if q.ID == p.ID {
 			if q.Matches != p.Matches+1 || q.Wins != p.Wins+1 || q.Rating != rating || rating != p.Rating+12 {

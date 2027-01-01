@@ -1,0 +1,327 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-705",
+  "title": "Party persistence and learner ranking regressions",
+  "start_head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+  "preexisting_changes": {
+    "apps/api-go/internal/httpserver/handler_battle_leaderboard_test.go": "4f72037f52edea4772a48c507a5107f39c05cd72",
+    "apps/api-go/internal/realtime/battle_party_test.go": "2230f180ce06ea496e341faf7810ca5c34ee4d7e"
+  },
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Restore profiles once per room, attempt save before finish, replay only to members and count human results against every other seat"
+      }
+    ],
+    "expected_behavior": "Durable party history drives replay, profiles and rankings",
+    "observed_behavior": "Finish precedes persistence and persisted standings are ignored",
+    "rollback_plan": "Revert the Go changes and redeploy the previous API. Keep existing standings intact. Drain pending writes before restart."
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING",
+      "API_CONTRACT"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartySaveOrder",
+      "expect": "finish preceded save"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyRestoreProfiles",
+      "expect": "history not restored"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyReplayFromStore",
+      "expect": "missing resync"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/httpserver",
+      "test": "TestGetBattleLeaderboardLearnerContract",
+      "expect": "party leaderboard missing"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T12:09:06.193Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T12:09:06.415Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T12:09:06.629Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T12:09:11.501Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T12:11:05.979Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T12:44:42.823Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T12:44:58.266Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T12:09:11.353Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartySaveOrder battle_party_test.go:623: finish preceded save --- FAIL: TestPartySaveOrder (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRestoreProfiles battle_party_test.go:643: history not restored --- FAIL: TestPartyRestoreProfiles (2.01s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyReplayFromStore battle_party_test.go:658: missing resync --- FAIL: TestPartyReplayFromStore (0.01s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestGetBattleLeaderboardLearnerContract handler_battle_leaderboard_test.go:122: party leaderboard missing: {\"items\":[],\"page\":1,\"pageSize\":15,\"profiles\":[{\"id\":\"bot-30\",\"displayName\":\"Thiên Ân\",\"avatarId\":29,\"level\":\"N1\",\"rating\":2069,\"matches\":252,\"wins\":123,\"isBot\":true},{\"id\":\"bot-29\",\"di…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartySaveOrder": "finish preceded save",
+        "go:./internal/realtime:TestPartyRestoreProfiles": "history not restored",
+        "go:./internal/realtime:TestPartyReplayFromStore": "missing resync",
+        "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract": "party leaderboard missing"
+      },
+      "fingerprint": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T12:11:05.432Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "6e7352abfd93445398a63b8d83c142f9cc2cd5763efd47eb5daaeeeae7b708d2"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T12:13:08.375Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ade41b50be8998e4ab696c7e9dc148681bca665a83d8e66b1051cce9c4e7e51a"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T12:20:55.168Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2957,
+        "executed": 2957,
+        "passed": 2951,
+        "failed": 6,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 6 failing test(s), 2 failing package(s))",
+      "fingerprint": "ade41b50be8998e4ab696c7e9dc148681bca665a83d8e66b1051cce9c4e7e51a"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T12:29:02.915Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2962,
+        "executed": 2962,
+        "passed": 2961,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 1 failing test(s), 1 failing package(s))",
+      "fingerprint": "ade41b50be8998e4ab696c7e9dc148681bca665a83d8e66b1051cce9c4e7e51a"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T12:44:41.116Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "VIOLATION",
+      "accounting": {
+        "discovered": 2936,
+        "executed": 2936,
+        "passed": 2933,
+        "failed": 3,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "go test failed (exit 1; 3 failing test(s), 2 failing package(s))",
+      "fingerprint": "90c29919ac02e0765d62af824626b5e7b81558eaa424932da8ffa404f32003af"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T12:44:56.431Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "90c29919ac02e0765d62af824626b5e7b81558eaa424932da8ffa404f32003af"
+    }
+  ],
+  "closed": null,
+  "claimed": [
+    "apps/api-go/internal/realtime/battle_party_test.go",
+    "apps/api-go/internal/httpserver/handler_battle_leaderboard_test.go"
+  ]
+}

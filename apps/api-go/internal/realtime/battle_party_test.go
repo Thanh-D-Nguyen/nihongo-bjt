@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime/partyprofiles"
 )
 
 type partyRecorder struct {
@@ -490,7 +492,7 @@ func TestPartyFinishRetry(t *testing.T) {
 	for _, failures := range []int{1, 4} {
 		t.Run(fmt.Sprint(failures), func(t *testing.T) {
 			f := newParty(t, 4)
-			s := &partyRetryStore{newFakeBattleStore(), failures, make(chan string)}
+			s := &partyRetryStore{newFakeBattleStore(), failures, make(chan string, 1)}
 			f.room.store = s
 			f.advance(75000)
 			partyEvent(t, f.players[0], "finished")
@@ -576,5 +578,93 @@ func TestPartyProfileChallenge(t *testing.T) {
 	f.h.HandleMessage(c, &Message{Event: "battle:challenge_user", Data: json.RawMessage(`{"targetUserId":"bot-01"}`)})
 	if e := waitForEvent(t, c, "battle:lobby_error", time.Second); !strings.Contains(string(e.Data), "invalid_payload") {
 		t.Fatal(string(e.Data))
+	}
+}
+
+type historyFixture struct {
+	*fakeBattleStore
+	room     string
+	data     json.RawMessage
+	events   chan []byte
+	attempts int
+	restored chan struct{}
+}
+
+func (s *historyFixture) SaveParty(context.Context, string, json.RawMessage) error {
+	s.events <- []byte("save")
+	return nil
+}
+func (s *historyFixture) ListPartyStandings(_ context.Context, visit func(string, json.RawMessage)) error {
+	visit(s.room, s.data)
+	s.attempts++
+	if s.restored == nil {
+		return nil
+	}
+	if s.attempts == 1 {
+		return fmt.Errorf("interrupted scan")
+	}
+	visit(s.room, s.data)
+	close(s.restored)
+	return nil
+}
+func (s *historyFixture) LoadParty(_ context.Context, id string) (json.RawMessage, error) {
+	if id != s.room {
+		return nil, nil
+	}
+	return s.data, nil
+}
+func TestPartySaveOrder(t *testing.T) {
+	f := newParty(t, 4)
+	c := f.players[0]
+	f.room.store = &historyFixture{fakeBattleStore: newFakeBattleStore(), events: c.Send}
+	f.advance(75000)
+	saved := false
+	for len(c.Send) > 0 {
+		e := string(<-c.Send)
+		if e == "save" {
+			saved = true
+		}
+		if strings.Contains(e, "battle:party_finished") {
+			if !saved {
+				t.Fatal("finish preceded save")
+			}
+			return
+		}
+	}
+	t.Fatal("missing finish")
+}
+func TestPartyRestoreProfiles(t *testing.T) {
+	h := NewBattleHandler(NewHub(), nil)
+	p := partyprofiles.Snapshot()[0]
+	s := &historyFixture{fakeBattleStore: newFakeBattleStore(), restored: make(chan struct{}), room: fmt.Sprint(time.Now().UnixNano()), data: json.RawMessage(`[{"userId":"bot-01","isBot":true,"rank":1},{"userId":"bot-02","isBot":true,"rank":5}]`)}
+	h.SetStore(s)
+	select {
+	case <-s.restored:
+		q := partyprofiles.Snapshot()[0]
+		if q.Matches != p.Matches+1 || q.Wins != p.Wins+1 || q.Rating != min(2100, p.Rating+12) {
+			t.Fatal("duplicate or missing result", p, q)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("history not restored")
+	}
+}
+func TestPartyReplayFromStore(t *testing.T) {
+	f := newParty(t, 4)
+	f.advance(75000)
+	h := NewBattleHandler(NewHub(), nil)
+	h.SetStore(&historyFixture{fakeBattleStore: newFakeBattleStore(), room: f.room.id, data: <-f.saved})
+	for _, user := range []string{"0", "outsider"} {
+		c := &Conn{UserID: user, Send: make(chan []byte, 8)}
+		h.HandleMessage(c, &Message{Event: "battle:party_resync", Data: json.RawMessage(fmt.Sprintf(`{"roomId":%q}`, f.room.id))})
+		if user != "0" {
+			partyEvent(t, c, "error")
+			continue
+		}
+		for _, name := range []string{"resync", "finished"} {
+			got := string(partyEvent(t, c, name))
+			if strings.Contains(got, "suspicious") || !strings.Contains(got, f.room.id) {
+				t.Fatal(got)
+			}
+		}
 	}
 }

@@ -25,7 +25,8 @@
       "REALTIME",
       "DOMAIN_LOGIC",
       "DATABASE",
-      "CROSS_CUTTING"
+      "CROSS_CUTTING",
+      "API_CONTRACT"
     ],
     "change_kind": "add",
     "rationale": ""
@@ -450,6 +451,60 @@
         }
       ],
       "fingerprint": "c9e5d9ffc34d8caa4cade8002322bbdfe7a75f79284a35be94c6cb59624df57c"
+    },
+    {
+      "seq": 17,
+      "at": "2027-01-01T12:11:07.079Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "3ab758d198a441bc0cf263a59164ee341e62d014fca13babcbdaa807ef872354"
+    },
+    {
+      "seq": 18,
+      "at": "2027-01-01T12:13:10.509Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "ce16ec1222ff6791607874f513d0a810f50fc07e16e2431ddef2ec5894416b4e"
+    },
+    {
+      "seq": 19,
+      "at": "2027-01-01T12:29:54.984Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "465c4056496bf6a5384e0d98d3bd118cf72b0881bb090a068d684d8fa0b37755"
     }
   ],
   "closed": null,

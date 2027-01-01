@@ -21,7 +21,8 @@
       "REALTIME",
       "DOMAIN_LOGIC",
       "DATABASE",
-      "CROSS_CUTTING"
+      "CROSS_CUTTING",
+      "API_CONTRACT"
     ],
     "change_kind": "bugfix",
     "rationale": ""
@@ -232,6 +233,60 @@
         }
       ],
       "fingerprint": "09ad3c9fb1cc0aa56015a8f5a31b64daa30f0c6619348ff2cbf3c319adad1b5d"
+    },
+    {
+      "seq": 8,
+      "at": "2027-01-01T12:11:09.053Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "f70ed810dbe07a599f506391f6a240a1df7ba097a849511154bf9e4530649f7a"
+    },
+    {
+      "seq": 9,
+      "at": "2027-01-01T12:13:12.626Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "5b91b38ae55e8740a2fbc7ddbbb9a7030fbd7bbd696fc8bde2bf481889a8f5b4"
+    },
+    {
+      "seq": 10,
+      "at": "2027-01-01T12:29:58.581Z",
+      "head": "d35cdd59771f7b6d5877fce4db5f1933ad69c20a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "a1ce74bf722a49974a44d28a9a5d4cd6d74ff9763bde866417001049bafee490"
     }
   ],
   "closed": null,

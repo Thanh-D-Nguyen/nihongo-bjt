@@ -2,7 +2,6 @@ package httpserver
 
 import (
 	"database/sql"
-	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime/partyprofiles"
 	"log/slog"
 	"net/http"
 	"time"
@@ -10,7 +9,18 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/authn"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime/partyprofiles"
 )
+
+const partyParticipantsSQL = `UNION ALL
+			SELECT p.room_id, (mine.row_data->>'userId')::uuid, (mine.row_data->>'score')::int,
+			(SELECT MAX((other.row_data->>'score')::int)
+			FROM jsonb_array_elements(p.standings) WITH ORDINALITY other(row_data, pos)
+			WHERE other.pos <> mine.pos), p.finished_at
+			FROM learning.battle_party_session p
+			CROSS JOIN LATERAL jsonb_array_elements(p.standings) WITH ORDINALITY mine(row_data, pos)
+			WHERE mine.row_data->'isBot' = 'false'::jsonb
+			AND mine.row_data->>'userId' ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$'`
 
 type battleLeaderboardRow struct {
 	AvgScore     float64 `json:"avgScore"`
@@ -70,6 +80,7 @@ func getBattleLeaderboardHandler(db *pgxpool.Pool, logger *slog.Logger) http.Han
 			SELECT bs.id, bs.opponent_user_id, bs.opponent_score, bs.user_score, bs.started_at
 			FROM learning.battle_session bs
 			WHERE bs.status = 'completed' AND bs.mode = 'pvp' AND bs.opponent_user_id IS NOT NULL
+` + partyParticipantsSQL + `
 			), filtered AS (
 				SELECT * FROM participants
 				WHERE ($1::int IS NULL OR started_at >= NOW() - ($1::int * INTERVAL '1 day'))

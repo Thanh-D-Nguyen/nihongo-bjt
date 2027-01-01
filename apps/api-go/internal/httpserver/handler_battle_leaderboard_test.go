@@ -107,4 +107,26 @@ func TestGetBattleLeaderboardLearnerContract(t *testing.T) {
 	if !strings.Contains(empty.Body.String(), `"items":[]`) || !strings.Contains(empty.Body.String(), `"viewerRank":null`) {
 		t.Fatalf("empty window did not return an empty contract: %s", empty.Body.String())
 	}
+	id := newUUID(t)
+	data := fmt.Sprintf(`[{"userId":"%s","isBot":false,"score":9},{"userId":"%s","isBot":false,"score":7},{"userId":"bot","isBot":true,"score":8},{"userId":"invalid","isBot":false,"score":1}]`, winnerID, loserID)
+	if _, err := db.Exec(context.Background(), `INSERT INTO learning.battle_party_session(room_id,standings) VALUES($1,$2)`, id, data); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if _, err := db.Exec(context.Background(), `DELETE FROM learning.battle_party_session WHERE room_id=$1`, id); err != nil {
+			t.Error(err)
+		}
+	})
+	party := request("/api/battle/leaderboard?window=90d", true)
+	if err := json.Unmarshal(party.Body.Bytes(), &body); err != nil || len(body.Items) != 2 || body.Summary.CompletedMatches != 1 || body.Items[0].Wins != 1 || body.Items[0].AvgScore != 9 || body.Items[1].Losses != 1 {
+		t.Fatalf("party leaderboard missing: %s", party.Body)
+	}
+}
+
+func TestPartyLeaderboardQuery(t *testing.T) {
+	for _, part := range []string{"UNION ALL", "learning.battle_party_session", "p.room_id", "p.finished_at", "mine.row_data->'isBot' = 'false'::jsonb", "mine.row_data->>'userId' ~*", "MAX((other.row_data->>'score')::int)", "other.pos <> mine.pos"} {
+		if !strings.Contains(partyParticipantsSQL, part) {
+			t.Errorf("missing party participant clause %q", part)
+		}
+	}
 }

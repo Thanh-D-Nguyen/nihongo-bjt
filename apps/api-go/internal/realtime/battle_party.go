@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math/rand/v2"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -147,6 +148,20 @@ func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
 			final.replay(c, now)
 			return
 		}
+		if history, ok := h.store.(partyHistory); ok && in.RoomID != "" {
+			h.mu.Unlock()
+			final, err := loadPartyReplay(history, in.RoomID, c.UserID)
+			h.mu.Lock()
+			if err != nil {
+				h.logger.Error("load party replay", "error", err)
+				partyError(c, "unavailable")
+				return
+			}
+			if final != nil && h.parties[c.UserID] == nil {
+				final.replay(c, h.partyNow())
+				return
+			}
+		}
 	}
 	if r == nil || in.RoomID != r.id && !(msg.Event == "battle:party_resync" && in.RoomID == "") {
 		partyError(c, "room")
@@ -196,7 +211,11 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 			h.partyStart(r)
 		})
 	}
-	player := &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: c.DisplayName, Connected: true, conn: c, ids: map[string]bool{}}
+	name := strings.TrimSpace(c.DisplayName)
+	if name == "" {
+		name = "P" + strconv.Itoa(len(r.seats)+1)
+	}
+	player := &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: name, Connected: true, conn: c, ids: map[string]bool{}}
 	if len(r.seats) < 4 {
 		r.seats = append(r.seats, player)
 	} else {
@@ -402,11 +421,15 @@ func (f *partyFinishSnapshot) replay(c *Conn, now time.Time) {
 	sendConnEvent(c, "battle:party_finished", f.payload)
 }
 
+func (s *partySeat) standing(rank, correct int) map[string]any {
+	return map[string]any{"avatarId": s.AvatarID, "level": s.Level, "rating": s.Rating, "rank": rank, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": correct}
+}
+
 func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 	r.phase = "finished"
 	sorted := append([]*partySeat(nil), r.seats...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Score > sorted[j].Score })
-	updatePartyProfiles(sorted)
+	updatePartyProfiles(r.id, sorted)
 	seats, err := json.Marshal(r.seats)
 	if err != nil {
 		h.logger.Error("encode finished seats", "error", err)
@@ -420,7 +443,7 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 			h.finishedParties[s.UserID] = final
 			members = append(members, s.UserID)
 		}
-		standings = append(standings, map[string]any{"avatarId": s.AvatarID, "level": s.Level, "rating": s.Rating, "rank": i + 1, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": s.correctCount})
+		standings = append(standings, s.standing(i+1, s.correctCount))
 		row := maps.Clone(standings[i])
 		row["suspicious"] = s.suspicious
 		private = append(private, row)
@@ -429,9 +452,15 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 	data, err := json.Marshal(private)
 	if err != nil {
 		h.logger.Error("encode party standings", "roomId", r.id, "error", err)
-		return
+	} else {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		err = r.store.SaveParty(ctx, r.id, data)
+		cancel()
+		if err != nil {
+			h.logger.Error("persist party standings", "roomId", r.id, "error", err)
+			h.pendingParties[r.id] = data
+		}
 	}
-	h.pendingParties[r.id] = data
 	r.emit("finished", final.payload)
 
 	// Both callbacks run under h.mu. Release replay only after both the
@@ -453,7 +482,9 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 		expired = true
 		release()
 	})
-	go h.saveParty(r.store, r.id, data, release)
+	if h.pendingParties[r.id] != nil {
+		go h.saveParty(r.store, r.id, data, release)
+	}
 }
 
 // SaveParty ignores duplicate room IDs, including retries after an ambiguous commit.

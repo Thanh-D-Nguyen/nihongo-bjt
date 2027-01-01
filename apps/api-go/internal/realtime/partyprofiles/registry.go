@@ -79,8 +79,11 @@ func Online(now time.Time) []Profile {
 	return users
 }
 
+// Each room has up to four distinct bots. Live and historical results can overlap.
+var recorded = make(map[struct{ room, bot string }]bool)
+
 // Record applies the result for a one-based finishing rank.
-func Record(id string, rank int) int {
+func Record(room, id string, rank int) int {
 	profileMu.Lock()
 	defer profileMu.Unlock()
 	for j := range partyProfiles {
@@ -88,6 +91,11 @@ func Record(id string, rank int) int {
 		if p.ID != id {
 			continue
 		}
+		key := struct{ room, bot string }{room, id}
+		if rank < 1 || rank > 4 || recorded[key] {
+			return p.Rating
+		}
+		recorded[key] = true
 		p.Matches++
 		if rank == 1 {
 			p.Wins++

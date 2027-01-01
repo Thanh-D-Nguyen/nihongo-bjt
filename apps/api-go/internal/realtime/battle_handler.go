@@ -111,6 +111,9 @@ func (h *BattleHandler) SetStore(store BattleStore) {
 	h.mu.Lock()
 	defer h.mu.Unlock()
 	h.store = store
+	if history, ok := store.(partyHistory); ok {
+		go h.restorePartyProfiles(history)
+	}
 }
 
 // recordAnalytics writes a best-effort analytics event; failures are logged, never fatal.

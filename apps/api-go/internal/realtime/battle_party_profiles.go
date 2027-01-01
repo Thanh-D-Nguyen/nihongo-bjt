@@ -35,10 +35,10 @@ func (r *PartyRoomState) fillProfiles() {
 	}
 }
 
-func updatePartyProfiles(sorted []*partySeat) {
+func updatePartyProfiles(room string, sorted []*partySeat) {
 	for i, s := range sorted {
 		if s.IsBot {
-			s.Rating = partyprofiles.Record(s.UserID, i+1)
+			s.Rating = partyprofiles.Record(room, s.UserID, i+1)
 		}
 	}
 }
