@@ -5,9 +5,13 @@ import (
 	"encoding/json"
 	"math/rand/v2"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"time"
+	"unicode"
+
+	"golang.org/x/text/unicode/norm"
 )
 
 func (s *PostgresBattleStore) PartyVocabulary(ctx context.Context) ([][3]string, error) {
@@ -34,10 +38,47 @@ func (s *PostgresBattleStore) SaveParty(ctx context.Context, id string, data jso
 	return err
 }
 
-type partyWord struct{ word, meaning, level string }
+type partyWord struct {
+	word, meaning, level string
+	stem                 string
+	tokens               []string
+}
+
+// Compare entire Vietnamese tokens so partial syllables do not match.
+// Folding accents deliberately favors excluding a questionable distractor.
+func (w *partyWord) index() {
+	w.stem = strings.TrimRightFunc(w.word, func(r rune) bool { return unicode.Is(unicode.Hiragana, r) })
+	if !strings.ContainsFunc(w.stem, func(r rune) bool { return unicode.Is(unicode.Han, r) }) {
+		w.stem = ""
+	}
+	folded := strings.Map(func(r rune) rune {
+		switch {
+		case unicode.Is(unicode.Mn, r):
+			return -1
+		case r == 'đ':
+			return 'd'
+		default:
+			return r
+		}
+	}, norm.NFD.String(strings.ToLower(w.meaning)))
+	w.tokens = strings.FieldsFunc(folded, func(r rune) bool { return !unicode.IsLetter(r) })
+}
+
+func (w partyWord) conflicts(other partyWord) bool {
+	if w.word == other.word || (w.stem != "" && w.stem == other.stem) {
+		return true
+	}
+	for _, token := range w.tokens {
+		if slices.Contains(other.tokens, token) {
+			return true
+		}
+	}
+	return false
+}
+
 type partyPool struct {
 	words  []partyWord
-	levels map[string][]string
+	levels map[string][]partyWord
 }
 
 var partyJapanese = regexp.MustCompile(`^[ぁ-ヿ一-鿿々]{1,4}$`)
@@ -48,7 +89,7 @@ func filterParty(rows [][3]string) partyPool {
 	words, meanings := map[string]int{}, map[string]int{}
 	var candidates []partyWord
 	for _, r := range rows {
-		w := partyWord{r[0], strings.TrimSpace(r[1]), r[2]}
+		w := partyWord{word: r[0], meaning: strings.TrimSpace(r[1]), level: r[2]}
 		if !partyJapanese.MatchString(w.word) || !partyLevel.MatchString(w.level) {
 			continue
 		}
@@ -61,17 +102,26 @@ func filterParty(rows [][3]string) partyPool {
 			candidates = append(candidates, w)
 		}
 	}
-	p := partyPool{levels: map[string][]string{}}
+	p := partyPool{levels: map[string][]partyWord{}}
 	var unique []partyWord
 	for _, w := range candidates {
 		if words[w.word] == 1 && meanings[strings.ToLower(w.meaning)] == 1 {
+			w.index()
 			unique = append(unique, w)
-			p.levels[w.level] = append(p.levels[w.level], w.word)
+			p.levels[w.level] = append(p.levels[w.level], w)
 		}
 	}
 	for _, w := range unique {
-		if len(p.levels[w.level]) >= 4 {
-			p.words = append(p.words, w)
+		// Keep sparse-level words as distractors even if they cannot lead a card.
+		safe := 0
+		for _, other := range p.levels[w.level] {
+			if !w.conflicts(other) {
+				safe++
+			}
+			if safe == 3 {
+				p.words = append(p.words, w)
+				break
+			}
 		}
 	}
 	return p
@@ -151,7 +201,7 @@ func (p partyPool) deck() (cards [8]partyCard) {
 		choices := p.levels[w.level]
 		j := 0
 		for _, k := range rand.Perm(len(choices)) {
-			if choices[k] == w.word {
+			if w.conflicts(choices[k]) {
 				continue
 			}
 			if j == card.correct {
@@ -160,7 +210,7 @@ func (p partyPool) deck() (cards [8]partyCard) {
 			if j == 4 {
 				break
 			}
-			card.options[j] = choices[k]
+			card.options[j] = choices[k].word
 			j++
 		}
 		card.options[card.correct] = w.word

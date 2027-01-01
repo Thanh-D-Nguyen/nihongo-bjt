@@ -265,7 +265,8 @@ func TestPartyPool(t *testing.T) {
 	if p := filterParty(rows); len(p.words) != 5 {
 		t.Fatalf("%v", p.words)
 	}
-	rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"冬", "mùa đông", "N4"})
+	// Accent folding matches mưa with mùa, so include a fifth N4 choice.
+	rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"冬", "mùa đông", "N4"}, [3]string{"雪", "tuyết", "N4"})
 	p := filterParty(rows)
 	for _, card := range p.deck() {
 		seen := map[string]bool{}
@@ -345,5 +346,36 @@ func TestPartyBotRoomGrace(t *testing.T) {
 	f.advance(20000)
 	if f.room.round != 2 || len(f.h.parties) != 0 || len(f.saved) != 0 {
 		t.Fatal("unattended bot room not retired")
+	}
+}
+
+func TestPartyAmbiguousDistractors(t *testing.T) {
+	for _, pair := range [][2][3]string{
+		{{"赤", "màu đỏ", "N5"}, {"赤い", "đỏ", "N5"}},
+		{{"道", "con ĐƯỜNG dài", "N5"}, {"路", "duong", "N5"}},
+		{{"走る", "chạy", "N5"}, {"走り", "cuộc đua", "N5"}},
+	} {
+		a, b := pair[0], pair[1]
+		rows := [][3]string{a, b, {"犬", "chó", "N5"}, {"猫", "mèo", "N5"}, {"魚", "cá", "N5"}}
+		// With only two safe alternatives neither member can be a prompt.
+		if got := len(filterParty(rows[:4]).words); got != 2 {
+			t.Errorf("filterParty(%v) = %d playable prompts, want 2", pair, got)
+		}
+		// Five entries force both prompts to use all three safe alternatives.
+		rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"雪", "tuyết", "N4"}, [3]string{"山", "núi", "N4"})
+		p := filterParty(rows)
+		if len(p.words) != 9 {
+			t.Fatalf("filterParty(%v) = %d playable prompts, want 9", pair, len(p.words))
+		}
+		for _, card := range p.deck() {
+			if card.prompt != a[1] && card.prompt != b[1] {
+				continue
+			}
+			for i, opt := range card.options {
+				if opt == "" || (i != card.correct && (opt == a[0] || opt == b[0])) {
+					t.Errorf("deck(%v) = %+v, want only safe alternatives", pair, card)
+				}
+			}
+		}
 	}
 }

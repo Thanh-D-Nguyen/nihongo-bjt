@@ -1,0 +1,114 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-702",
+  "title": "Exclude ambiguous party distractors",
+  "start_head": "878af31cb15044d81408b4d27f8d2bc7189f706a",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Party questions exclude overlapping Vietnamese glosses and shared kanji stems while preserving four same-level options and eight distinct prompts."
+      }
+    ],
+    "expected_behavior": "Exclude competing glosses and kanji stems per prompt.",
+    "observed_behavior": "赤 and 赤い can appear together for đỏ.",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyAmbiguousDistractors",
+      "expect": "playable prompts, want 2"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T06:52:06.006Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T06:52:10.468Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T06:52:14.667Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T06:52:42.774Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T06:54:37.581Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T06:52:42.485Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyAmbiguousDistractors battle_party_test.go:361: filterParty([[赤 màu đỏ N5] [赤い đỏ N5]]) = 4 playable prompts, want 2 battle_party_test.go:375: deck([[赤 màu đỏ N5] [赤い đỏ N5]]) = {prompt:màu đỏ options:[赤 魚 犬 赤い] correct:0}, want only safe alternatives battle_party_test.go:375: deck([…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyAmbiguousDistractors": "playable prompts, want 2"
+      },
+      "fingerprint": "dc949bc195f8bd3684be09e3c87c4e28f45b84ef0fe457746af0ca818982365d"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T06:54:37.060Z",
+      "head": "878af31cb15044d81408b4d27f8d2bc7189f706a",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c58877e145265b50df68ceeccf6893b6ce54653a5cde20e4c8ba5e16d5d63abf"
+    }
+  ],
+  "closed": null
+}
