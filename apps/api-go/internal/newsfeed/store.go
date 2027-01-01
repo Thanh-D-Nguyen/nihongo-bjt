@@ -62,11 +62,14 @@ func sources(e entry, signals []entry) []Source {
 }
 
 func Sync(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.Config) (int, error) {
-	now := time.Now()
+	return syncFeeds(ctx, db, log, cfg, time.Now(), feed.fetch)
+}
+
+func syncFeeds(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.Config, now time.Time, fetch func(feed, context.Context) ([]entry, error)) (int, error) {
 	var entries, signals []entry
 	var errs []error
 	for _, f := range feeds(now) {
-		rows, err := f.fetch(ctx)
+		rows, err := fetch(f, ctx)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%s: %w", f.endpoint, err))
 			continue
@@ -76,7 +79,14 @@ func Sync(ctx context.Context, db *pgxpool.Pool, log *slog.Logger, cfg shiballm.
 				continue
 			}
 			if _, supported := translateWeather(e.headline); e.Name == weather && !supported {
-				// Preserve the version so delayed active bulletins cannot resurrect a cleared or superseded bulletin.
+				// Only an explicitly empty warning clears the entire report version.
+				// Unsupported text may be corrected at the same report time.
+				if e.headline != "" {
+					if err := retract(ctx, db, e); err != nil {
+						return 0, err
+					}
+					continue
+				}
 				_, err := db.Exec(ctx, `INSERT INTO content.news_item(id,published_at,payload)
 VALUES($1,$2,jsonb_build_object('cleared',true,'retrievedAt',now()))
 ON CONFLICT(id) DO UPDATE SET published_at=excluded.published_at,payload=excluded.payload

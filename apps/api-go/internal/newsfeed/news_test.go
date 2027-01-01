@@ -3,6 +3,7 @@ package newsfeed
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -125,6 +126,49 @@ func TestNewsPostgres(t *testing.T) {
 	}
 	now := time.Now().Truncate(time.Second)
 	id := "test-news-" + now.String()
+	t.Run("JMA corrections and clearance", func(t *testing.T) {
+		stamp := now.Format(time.RFC3339)
+		forecast := func(condition string) string {
+			return fmt.Sprintf(`[{"reportDatetime":%q,"timeSeries":[{"timeDefines":[%q],"areas":[{"area":{"name":"東京地方"},"weathers":[%q]}]}]}]`, stamp, stamp, condition)
+		}
+		warning := func(text string) string {
+			return fmt.Sprintf(`{"reportDatetime":%q,"headlineText":%q}`, stamp, text)
+		}
+		check := func(path, body string, want int) {
+			t.Helper()
+			var key string
+			_, err := syncFeeds(ctx, db, slog.Default(), shiballm.Config{}, now, func(f feed, _ context.Context) ([]entry, error) {
+				if f.name != weather || !strings.Contains(f.endpoint, path) {
+					return nil, nil
+				}
+				f.endpoint += "?test=" + fmt.Sprint(now.UnixNano())
+				rows, err := f.parse([]byte(body))
+				if err != nil || len(rows) != 1 {
+					t.Fatalf("parse %s: %v %v", body, rows, err)
+				}
+				key = entryID(rows[0])
+				t.Cleanup(func() {
+					if _, err := db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key); err != nil {
+						t.Error(err)
+					}
+				})
+				return rows, nil
+			})
+			if err != nil || key == "" {
+				t.Fatalf("sync %s: %v", body, err)
+			}
+			items, err := Read(ctx, db, now, key, 1)
+			if err != nil || len(items) != want {
+				t.Errorf("after %s got %d items, want %d: %v", body, len(items), want, err)
+			}
+		}
+		check("/forecast/", forecast("晴れのち雨"), 0)
+		check("/forecast/", forecast("晴れ"), 1)
+		active := warning("東京地方では、強風に注意してください。")
+		check("/warning/", active, 1)
+		check("/warning/", warning(""), 0)
+		check("/warning/", active, 0)
+	})
 	for _, offset := range []time.Duration{-window - time.Second, -window, time.Hour} {
 		if _, err = db.Exec(ctx, "INSERT INTO content.news_item(id,published_at,payload) VALUES($1,$2,$3)", id, now.Add(offset), Item{ID: id}); err != nil {
 			t.Fatal(err)
