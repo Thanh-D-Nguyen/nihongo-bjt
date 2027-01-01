@@ -211,7 +211,14 @@ type imageSearchTestTransport func(*http.Request) (*http.Response, error)
 func (f imageSearchTestTransport) RoundTrip(r *http.Request) (*http.Response, error) { return f(r) }
 
 func TestImageSelectionRouteRequiresAuthentication(t *testing.T) {
-	router := NewRouter(Dependencies{Config: &config.Config{}, Logger: testLogger(), DBPool: &pgxpool.Pool{}, SessionStore: &session.Store{}})
+	// Router startup restores party history. A closed pool keeps routes enabled
+	// without making this authentication test depend on a running database.
+	db, err := pgxpool.New(context.Background(), "postgres://localhost/test?pool_min_conns=0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.Close()
+	router := NewRouter(Dependencies{Config: &config.Config{}, Logger: testLogger(), DBPool: db, SessionStore: &session.Store{}})
 	req := httptest.NewRequest(http.MethodPost, "/api/media/image-selections", strings.NewReader(`{}`))
 	w := httptest.NewRecorder()
 	router.ServeHTTP(w, req)

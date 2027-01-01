@@ -11,10 +11,14 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/jackc/puddle/v2"
 	"golang.org/x/text/unicode/norm"
 )
 
 func (s *PostgresBattleStore) PartyVocabulary(ctx context.Context) ([][3]string, error) {
+	if s == nil || s.db == nil {
+		return nil, puddle.ErrClosedPool
+	}
 	rows, err := s.db.Query(ctx, `SELECT headword, short_meaning_vi, jlpt_level FROM content.lexeme
  WHERE status='active' AND jlpt_level ~ '^N[1-5]$' AND short_meaning_vi IS NOT NULL`)
 	if err != nil {
@@ -33,6 +37,9 @@ func (s *PostgresBattleStore) PartyVocabulary(ctx context.Context) ([][3]string,
 }
 
 func (s *PostgresBattleStore) SaveParty(ctx context.Context, id string, data json.RawMessage) error {
+	if s == nil || s.db == nil {
+		return puddle.ErrClosedPool
+	}
 	_, err := s.db.Exec(ctx, `INSERT INTO learning.battle_party_session(room_id,standings)
  VALUES($1,$2) ON CONFLICT(room_id) DO NOTHING`, id, data)
 	return err

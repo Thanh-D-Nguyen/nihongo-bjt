@@ -1,0 +1,137 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-706",
+  "title": "Guard party storage without a pool",
+  "start_head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+  "preexisting_changes": {
+    "apps/api-go/internal/realtime/battle_party_nil_test.go": "a5185d2972e73df17c2220fdd8047170693fe015"
+  },
+  "spec": {
+    "problem": "Party store requires a pool even during handler setup",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Absent pool or receiver terminates party restore and returns errors for load, save and vocabulary without panicking"
+      }
+    ],
+    "expected_behavior": "Return closed pool errors and exit restore",
+    "observed_behavior": "ListPartyStandings panics on a nil pool after SetStore",
+    "rollback_plan": "Revert guards and ensure all handlers receive initialized pools before deployment. No schema changes."
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DATABASE"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyWithoutPool",
+      "expect": "party storage panicked without a pool"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T12:58:15.875Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T12:58:16.401Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T12:58:16.658Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T12:58:30.147Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T12:58:48.063Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T12:58:29.983Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyWithoutPool)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyWithoutPool",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyWithoutPool battle_party_nil_test.go:14: party storage panicked without a pool (runtime error: invalid memory address or nil pointer dereference) --- FAIL: TestPartyWithoutPool (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyWithoutPool": "party storage panicked without a pool"
+      },
+      "fingerprint": "4233ed022768f753d0db20ed047c8867be6beed40ff3c0582fb5412d91e9a3ba"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T12:58:47.671Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyWithoutPool)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyWithoutPool",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "845a646a7c2efb7376587705cb49e7a9ddabfc423c1fe7787e23dff4b2eddf38"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T12:59:35.049Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyWithoutPool)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyWithoutPool",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "dc2521f4ff49d91439bc8c1829c86c613cfa03f754d06fb5fe9c8acaa39ef8e0"
+    }
+  ],
+  "closed": null,
+  "claimed": [
+    "apps/api-go/internal/realtime/battle_party_nil_test.go"
+  ]
+}

@@ -368,6 +368,42 @@
         }
       ],
       "fingerprint": "a1ce74bf722a49974a44d28a9a5d4cd6d74ff9763bde866417001049bafee490"
+    },
+    {
+      "seq": 15,
+      "at": "2027-01-01T12:58:47.627Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "91ba92e7b5afc53f0000e5b35d083225c6a358a4770fcfde20ce157d86e0cc80"
+    },
+    {
+      "seq": 16,
+      "at": "2027-01-01T12:59:35.099Z",
+      "head": "538ba7be049e53f97720aa10a934dfc48c05712f",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
     }
   ],
   "closed": null,

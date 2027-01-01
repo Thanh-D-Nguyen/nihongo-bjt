@@ -19,6 +19,9 @@ type partyHistory interface {
 }
 
 func (s *PostgresBattleStore) ListPartyStandings(ctx context.Context, visit func(string, json.RawMessage)) error {
+	if s == nil || s.db == nil {
+		return puddle.ErrClosedPool
+	}
 	rows, err := s.db.Query(ctx, `SELECT room_id::text, standings FROM learning.battle_party_session ORDER BY finished_at, room_id`)
 	if err != nil {
 		return err
@@ -35,6 +38,9 @@ func (s *PostgresBattleStore) ListPartyStandings(ctx context.Context, visit func
 	return rows.Err()
 }
 func (s *PostgresBattleStore) LoadParty(ctx context.Context, id string) (json.RawMessage, error) {
+	if s == nil || s.db == nil {
+		return nil, puddle.ErrClosedPool
+	}
 	if uuid.Validate(id) != nil {
 		return nil, nil
 	}
