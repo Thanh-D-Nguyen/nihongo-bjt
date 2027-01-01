@@ -64,8 +64,17 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	db := realtimeTestPool(t)
 	ctx := context.Background()
 	store := NewPostgresBattleStore(db)
-	if _, err := store.PartyVocabulary(ctx); err != nil {
-		t.Fatal(err)
+	answers := map[string]string{"chó": "犬", "mèo": "猫", "cá": "魚", "chim": "鳥", "bò": "牛", "ngựa": "馬", "khỉ": "猿", "lợn": "豚"}
+	for meaning, word := range answers {
+		key := uuid.NewString()
+		if _, err := db.Exec(ctx, "INSERT INTO content.lexeme(id,headword,short_meaning_vi,jlpt_level,status,updated_at) VALUES($1,$2,$3,'N5','active',now())", key, word, meaning); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() {
+			if _, err := db.Exec(ctx, "DELETE FROM content.lexeme WHERE id=$1", key); err != nil {
+				t.Error(err)
+			}
+		})
 	}
 	id := uuid.NewString()
 	t.Cleanup(func() {
@@ -84,7 +93,7 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	}
 	sessions := session.NewStore(db)
 	f := newUpgradeFixture(t, sessions)
-	f.srv.SetBattleStore(newFakeBattleStore())
+	f.srv.SetBattleStore(store)
 	user, raw := seedLearnerSession(t, db, sessions)
 	header := cookieHeader("bjt_web_session", raw, trustedTestOrigin)
 	c, resp, err := f.dial(t, "/ws/battle", header)
@@ -97,6 +106,23 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	}
 	if err := json.Unmarshal(lobby.Data, &before); err != nil {
 		t.Fatal(err)
+	}
+	h := f.srv.BattleHandler()
+	h.mu.Lock()
+	cards := h.parties[user].cards
+	h.mu.Unlock()
+	requirePartyPrompts(t, cards)
+	for _, card := range cards {
+		if answers[card.prompt] != card.options[card.correct] {
+			t.Fatalf("wrong answer %+v", card)
+		}
+		seen := map[string]bool{}
+		for _, opt := range card.options {
+			if opt == "" || seen[opt] {
+				t.Fatalf("invalid options %+v", card)
+			}
+			seen[opt] = true
+		}
 	}
 	if err := c.CloseNow(); err != nil {
 		t.Fatal(err)
@@ -140,5 +166,57 @@ func TestPartyRepeatJoinDuringVocabularyOutage(t *testing.T) {
 	}
 	if calls := store.calls.Load(); calls != 0 {
 		t.Fatalf("repeat join loaded vocabulary %d times", calls)
+	}
+}
+
+type blockedPartyStore struct {
+	*fakeBattleStore
+	entered, release chan struct{}
+}
+
+func (s *blockedPartyStore) PartyVocabulary(ctx context.Context) ([][3]string, error) {
+	close(s.entered)
+	select {
+	case <-s.release:
+		return nil, errors.New("injected outage")
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+func TestPartyMembershipDuringFailedLoad(t *testing.T) {
+	f := newParty(t, 1)
+	s := &blockedPartyStore{newFakeBattleStore(), make(chan struct{}), make(chan struct{})}
+	f.h.SetStore(s)
+	pool := f.h.partyCache.pool
+	f.h.partyCache.expires = time.Time{}
+	pending := &Conn{UserID: "second", ID: "pending", Send: make(chan []byte, 8)}
+	done := make(chan struct{})
+	go func() { defer close(done); f.h.HandleMessage(pending, &Message{Event: "battle:party_join"}) }()
+	select {
+	case <-s.entered:
+	case <-time.After(time.Second):
+		t.Fatal("load did not start")
+	}
+	// Simulate a connection that already obtained its pool before cache expiry.
+	other := &Conn{UserID: pending.UserID, ID: "other", Send: make(chan []byte, 8)}
+	f.h.mu.Lock()
+	f.h.partyJoin(other, pool, f.now)
+	f.h.mu.Unlock()
+	close(s.release)
+	select {
+	case <-done:
+	case <-time.After(time.Second):
+		t.Fatal("join did not return")
+	}
+	if len(pending.Send) != 1 {
+		t.Fatalf("expected only resync, got %d events", len(pending.Send))
+	}
+	var state struct{ RoomID string }
+	if err := json.Unmarshal(partyEvent(t, pending, "resync"), &state); err != nil || state.RoomID != f.room.id {
+		t.Fatalf("resync %+v %v", state, err)
+	}
+	if f.h.parties[pending.UserID] != f.room || len(f.room.seats) != 2 || f.room.seat(pending.UserID).conn != pending {
+		t.Fatal("membership duplicated or lost")
 	}
 }

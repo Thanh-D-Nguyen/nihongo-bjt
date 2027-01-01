@@ -3,7 +3,7 @@ package realtime
 import (
 	"context"
 	"encoding/json"
-
+	"maps"
 	"math/rand/v2"
 	"sort"
 	"strings"
@@ -35,6 +35,7 @@ type PartyRoomState struct {
 	seats           []*partySeat
 	cards           [8]partyCard
 	round           int
+	reveal          map[string]any
 	question        map[string]any
 	store           BattleStore
 }
@@ -66,6 +67,9 @@ func (h *BattleHandler) partyBind(r *PartyRoomState, c *Conn, now time.Time) {
 		}
 	}
 	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": r.id, "phase": r.phase, "seats": r.seats, "round": r.round, "totalRounds": 8, "question": r.question, "answeredUserIds": ids, "serverNowMs": now.UnixMilli()})
+	if r.reveal != nil {
+		sendConnEvent(c, "battle:party_round_result", r.reveal)
+	}
 	if r.paused {
 		r.paused = false
 		h.partyRound(r)
@@ -134,6 +138,12 @@ func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
 		h.partyJoin(c, pool, now)
 		return
 	}
+	if r == nil && msg.Event == "battle:party_resync" {
+		if final := h.finishedParties[c.UserID]; final != nil && (in.RoomID == "" || in.RoomID == final.id) {
+			final.replay(c, now)
+			return
+		}
+	}
 	if r == nil || in.RoomID != r.id && !(msg.Event == "battle:party_resync" && in.RoomID == "") {
 		partyError(c, "room")
 		return
@@ -200,6 +210,7 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 			}
 		}
 	}
+	delete(h.finishedParties, c.UserID)
 	h.parties[c.UserID] = r
 	if r.ready() {
 		h.partyStart(r)
@@ -294,6 +305,7 @@ func (h *BattleHandler) partyResume(r *PartyRoomState) {
 }
 
 func (h *BattleHandler) partyRound(r *PartyRoomState) {
+	r.reveal = nil
 	r.round++
 	n := r.round
 	card := r.cards[n-1]
@@ -365,7 +377,8 @@ func (h *BattleHandler) partySettle(r *PartyRoomState) {
 		}
 		results = append(results, map[string]any{"userId": s.UserID, "seat": s.Seat, "isBot": s.IsBot, "optionIndex": s.option, "correct": correct, "points": points, "elapsedMs": s.elapsed, "score": s.Score, "suspicious": suspicious})
 	}
-	r.emit("round_result", map[string]any{"roomId": r.id, "round": r.round, "correctIndex": card.correct, "correctText": card.options[card.correct], "results": results})
+	r.reveal = map[string]any{"roomId": r.id, "round": r.round, "correctIndex": card.correct, "correctText": card.options[card.correct], "results": results}
+	r.emit("round_result", r.reveal)
 	h.partyAfter(1800*time.Millisecond, func() {
 		h.mu.Lock()
 		defer h.mu.Unlock()
@@ -377,30 +390,68 @@ func (h *BattleHandler) partySettle(r *PartyRoomState) {
 	})
 }
 
+type partyFinishSnapshot struct {
+	id      string
+	seats   json.RawMessage
+	payload map[string]any
+}
+
+func (f *partyFinishSnapshot) replay(c *Conn, now time.Time) {
+	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": f.id, "phase": "finished", "round": 8, "totalRounds": 8, "question": nil, "answeredUserIds": []string{}, "seats": f.seats, "serverNowMs": now.UnixMilli()})
+	sendConnEvent(c, "battle:party_finished", f.payload)
+}
+
 func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 	r.phase = "finished"
 	sorted := append([]*partySeat(nil), r.seats...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Score > sorted[j].Score })
-	var standings []map[string]any
+	seats, err := json.Marshal(r.seats)
+	if err != nil {
+		h.logger.Error("encode finished seats", "error", err)
+	}
+	final := &partyFinishSnapshot{id: r.id, seats: seats}
+	var members []string
+	var standings, private []map[string]any
 	for i, s := range sorted {
 		if h.parties[s.UserID] == r {
 			delete(h.parties, s.UserID)
+			h.finishedParties[s.UserID] = final
+			members = append(members, s.UserID)
 		}
 		standings = append(standings, map[string]any{"rank": i + 1, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": s.correctCount})
+		row := maps.Clone(standings[i])
+		row["suspicious"] = s.suspicious
+		private = append(private, row)
 	}
-	r.emit("finished", map[string]any{"roomId": r.id, "standings": standings})
-	go func() {
-		for i, s := range sorted {
-			standings[i]["suspicious"] = s.suspicious
+	final.payload = map[string]any{"roomId": r.id, "standings": standings}
+	r.emit("finished", final.payload)
+	h.partyAfter(10*time.Second, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		for _, id := range members {
+			if h.finishedParties[id] == final {
+				delete(h.finishedParties, id)
+			}
 		}
-		data, err := json.Marshal(standings)
-		if err == nil {
+	})
+	go h.saveParty(r.store, r.id, private)
+}
+
+// SaveParty ignores duplicate room IDs, including retries after an ambiguous commit.
+func (h *BattleHandler) saveParty(store BattleStore, id string, rows []map[string]any) {
+	data, err := json.Marshal(rows)
+	if err == nil {
+		for attempt := 0; attempt < 3; attempt++ {
+			if attempt > 0 {
+				time.Sleep(100 * time.Millisecond << (attempt - 1))
+			}
 			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			defer cancel()
-			err = r.store.SaveParty(ctx, r.id, data)
+			err = store.SaveParty(ctx, id, data)
+			cancel()
+			if err == nil {
+				return
+			}
 		}
-		if err != nil {
-			h.logger.Error("save party standings", "roomId", r.id, "error", err)
-		}
-	}()
+	}
+	h.logger.Error("save party standings", "roomId", id, "error", err)
 }

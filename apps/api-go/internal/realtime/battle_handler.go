@@ -59,6 +59,7 @@ func defaultBattleTimings() BattleTimings {
 type BattleHandler struct {
 	partyCache          partyCache
 	waiting             *PartyRoomState
+	finishedParties     map[string]*partyFinishSnapshot
 	parties             map[string]*PartyRoomState
 	partyNow            func() time.Time
 	partyAfter          func(time.Duration, func()) *time.Timer
@@ -85,7 +86,8 @@ func NewBattleHandler(hub *Hub, logger *slog.Logger) *BattleHandler {
 		logger = slog.Default()
 	}
 	return &BattleHandler{
-		parties: make(map[string]*PartyRoomState), partyNow: time.Now, partyAfter: time.AfterFunc,
+		finishedParties: make(map[string]*partyFinishSnapshot),
+		parties:         make(map[string]*PartyRoomState), partyNow: time.Now, partyAfter: time.AfterFunc,
 		hub:                 hub,
 		logger:              logger,
 		timings:             defaultBattleTimings(),
@@ -142,6 +144,8 @@ func (h *BattleHandler) OnConnect(c *Conn) {
 	h.mu.Lock()
 	if r := h.parties[c.UserID]; r != nil {
 		h.partyBind(r, c, h.partyNow())
+	} else if final := h.finishedParties[c.UserID]; final != nil {
+		final.replay(c, h.partyNow())
 	}
 	h.mu.Unlock()
 	h.logger.Info("battle connected", "conn_id", c.ID, "user_id", c.UserID)

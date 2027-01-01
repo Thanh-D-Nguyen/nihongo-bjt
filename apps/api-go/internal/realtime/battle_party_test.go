@@ -268,7 +268,9 @@ func TestPartyPool(t *testing.T) {
 	// Accent folding matches mưa with mùa, so include a fifth N4 choice.
 	rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"冬", "mùa đông", "N4"}, [3]string{"雪", "tuyết", "N4"})
 	p := filterParty(rows)
-	for _, card := range p.deck() {
+	cards := p.deck()
+	requirePartyPrompts(t, cards)
+	for _, card := range cards {
 		seen := map[string]bool{}
 		for _, w := range p.words {
 			if w.meaning != card.prompt {
@@ -361,13 +363,18 @@ func TestPartyAmbiguousDistractors(t *testing.T) {
 		if got := len(filterParty(rows[:4]).words); got != 2 {
 			t.Errorf("filterParty(%v) = %d playable prompts, want 2", pair, got)
 		}
-		// Five entries force both prompts to use all three safe alternatives.
-		rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"雪", "tuyết", "N4"}, [3]string{"山", "núi", "N4"})
+		// Exactly eight playable words force both conflicting prompts into every deck.
+		rows = append(rows, [3]string{"火", "lửa", "N5"}, [3]string{"雨", "mưa", "N5"}, [3]string{"雪", "tuyết", "N5"})
 		p := filterParty(rows)
-		if len(p.words) != 9 {
-			t.Fatalf("filterParty(%v) = %d playable prompts, want 9", pair, len(p.words))
+		if len(p.words) != 8 {
+			t.Fatalf("filterParty(%v) = %d playable prompts, want 8", pair, len(p.words))
 		}
-		for _, card := range p.deck() {
+		cards := p.deck()
+		prompts := requirePartyPrompts(t, cards)
+		if !prompts[a[1]] || !prompts[b[1]] {
+			t.Fatal("missing conflicting prompt")
+		}
+		for _, card := range cards {
 			if card.prompt != a[1] && card.prompt != b[1] {
 				continue
 			}
@@ -377,5 +384,102 @@ func TestPartyAmbiguousDistractors(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+func requirePartyPrompts(t *testing.T, cards [8]partyCard) map[string]bool {
+	t.Helper()
+	seen := map[string]bool{}
+	for _, card := range cards {
+		if card.prompt == "" || seen[card.prompt] {
+			t.Fatalf("empty or repeated prompt %q", card.prompt)
+		}
+		seen[card.prompt] = true
+	}
+	return seen
+}
+
+func TestPartyRevealReconnect(t *testing.T) {
+	f := newParty(t, 4)
+	f.advance(7501)
+	result := partyEvent(t, f.players[1], "round_result")
+	f.h.OnDisconnect(f.players[0])
+	c := &Conn{UserID: "0", Send: make(chan []byte, 16)}
+	f.h.OnConnect(c)
+	for i := 0; i < 2; i++ {
+		partyEvent(t, c, "resync")
+		if got := partyEvent(t, c, "round_result"); string(got) != string(result) {
+			t.Fatal(string(got))
+		}
+		if i == 0 {
+			f.h.HandleMessage(c, &Message{Event: "battle:party_resync"})
+		}
+	}
+	f.advance(1800)
+	next := &Conn{UserID: "0", Send: make(chan []byte, 16)}
+	f.h.OnConnect(next)
+	partyEvent(t, next, "resync")
+	if len(next.Send) != 0 {
+		t.Fatal("stale reveal")
+	}
+}
+
+func TestPartyFinishedReconnect(t *testing.T) {
+	f := newParty(t, 4)
+	f.advance(75000)
+	final := partyEvent(t, f.players[0], "finished")
+	c := &Conn{UserID: "0", Send: make(chan []byte, 16)}
+	f.h.OnConnect(c)
+	partyEvent(t, c, "resync")
+	if got := partyEvent(t, c, "finished"); string(got) != string(final) {
+		t.Fatal(string(got))
+	}
+	f.h.HandleMessage(c, &Message{Event: "battle:party_join"})
+	partyEvent(t, c, "lobby")
+}
+
+type partyRetryStore struct {
+	*fakeBattleStore
+	failures int
+	calls    chan string
+}
+
+func (s *partyRetryStore) SaveParty(_ context.Context, id string, data json.RawMessage) error {
+	s.calls <- id + string(data)
+	if s.failures > 0 {
+		s.failures--
+		return context.DeadlineExceeded
+	}
+	return nil
+}
+
+func TestPartyFinishRetry(t *testing.T) {
+	for _, failures := range []int{1, 5} {
+		t.Run(fmt.Sprint(failures), func(t *testing.T) {
+			f := newParty(t, 4)
+			s := &partyRetryStore{newFakeBattleStore(), failures, make(chan string, 8)}
+			f.room.store = s
+			f.advance(75000)
+			partyEvent(t, f.players[0], "finished")
+			var first string
+			for i := 0; i < min(failures+1, 3); i++ {
+				select {
+				case got := <-s.calls:
+					if i == 0 {
+						first = got
+					}
+					if got != first || !strings.HasPrefix(got, f.room.id+"[") {
+						t.Fatal("changed retry payload")
+					}
+				case <-time.After(2 * time.Second):
+					t.Fatalf("missing attempt %d", i+1)
+				}
+			}
+			select {
+			case <-s.calls:
+				t.Fatal("unexpected retry")
+			case <-time.After(500 * time.Millisecond):
+			}
+		})
 	}
 }

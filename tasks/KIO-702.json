@@ -36,7 +36,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -72,6 +72,11 @@
       "state": "REVIEW_REQUIRED",
       "at": "2027-01-01T07:20:57.508Z",
       "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T07:30:58.033Z",
+      "head": "544ad8eb9b87042465171077a8a8cb232e414499"
     }
   ],
   "evidence": [
@@ -179,6 +184,24 @@
       "output_sha256": "8d1e936fd212baa6e9452f846149d61e480c77e41c1ad18fff375db3c0e13eea",
       "attested": true,
       "fingerprint": "f8da38c63c72300b141a71b809fac9df38aaba266e6dee15c2ab55d60ddd773b"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T07:30:57.516Z",
+      "head": "544ad8eb9b87042465171077a8a8cb232e414499",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "163e74ef56dbd4cbcc8846f4444be20ba86f94f79cf041ebfbb4e75222ad9e70"
     }
   ],
   "closed": null

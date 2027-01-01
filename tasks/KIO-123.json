@@ -38,7 +38,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "REVIEW_REQUIRED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -114,6 +114,11 @@
       "state": "REVIEW_REQUIRED",
       "at": "2027-01-01T07:24:27.252Z",
       "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T07:30:54.994Z",
+      "head": "544ad8eb9b87042465171077a8a8cb232e414499"
     }
   ],
   "evidence": [
@@ -395,6 +400,24 @@
       "output_sha256": "74805fe83dbee0bb58dcb5dd2e0c42a78794ecc6b67012311d30b14b969bf971",
       "attested": true,
       "fingerprint": "979cd780c6b59f509b6217a787b27d5ed9b81a8d119d6b313d52bb8756aaf1fe"
+    },
+    {
+      "seq": 15,
+      "at": "2027-01-01T07:30:52.546Z",
+      "head": "544ad8eb9b87042465171077a8a8cb232e414499",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "cd2b048606d27b278c3331af0d16fc5c529bd91669a53730f31291885f99e96e"
     }
   ],
   "closed": null
