@@ -1,0 +1,325 @@
+package realtime
+
+import (
+	"context"
+	"encoding/json"
+
+	"math/rand/v2"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/google/uuid"
+)
+
+type partySeat struct {
+	Seat                   int    `json:"seat"`
+	UserID                 string `json:"userId"`
+	DisplayName            string `json:"displayName"`
+	IsBot                  bool   `json:"isBot"`
+	Connected              bool   `json:"connected"`
+	Score                  int    `json:"score"`
+	conn                   *Conn
+	accuracy, correctCount int
+	suspicious             bool
+	option                 *int
+	elapsed                *int64
+	ids                    map[string]bool
+}
+
+// PartyRoomState is accessed only under BattleHandler.mu, including timer callbacks.
+type PartyRoomState struct {
+	id, phase       string
+	deadline, start time.Time
+	seats           []*partySeat
+	cards           [8]partyCard
+	round           int
+	question        map[string]any
+	store           BattleStore
+}
+
+func (r *PartyRoomState) seat(id string) *partySeat {
+	for _, s := range r.seats {
+		if s.UserID == id {
+			return s
+		}
+	}
+	return nil
+}
+func (r *PartyRoomState) emit(event string, data any) {
+	for _, s := range r.seats {
+		sendConnEvent(s.conn, "battle:party_"+event, data)
+	}
+}
+func (r *PartyRoomState) lobby() {
+	r.emit("lobby", map[string]any{"roomId": r.id, "phase": r.phase, "queueDeadlineMs": r.deadline.UnixMilli(), "seats": r.seats})
+}
+func (r *PartyRoomState) bind(c *Conn, now time.Time) {
+	s := r.seat(c.UserID)
+	changed := !s.Connected
+	s.conn, s.Connected = c, true
+	ids := []string{}
+	for _, p := range r.seats {
+		if p.option != nil {
+			ids = append(ids, p.UserID)
+		}
+	}
+	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": r.id, "phase": r.phase, "seats": r.seats, "round": r.round, "totalRounds": 8, "question": r.question, "answeredUserIds": ids, "serverNowMs": now.UnixMilli()})
+	if changed {
+		r.lobby()
+	}
+}
+
+func partyError(c *Conn, code string) {
+	sendConnEvent(c, "battle:party_error", ErrorPayload{Code: code, Message: "battle.party.errors." + code})
+}
+func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
+	var in struct {
+		RoomID         string
+		Round          int
+		OptionIndex    *int
+		ClientAnswerID string
+		TS             json.RawMessage
+	}
+	if len(msg.Data) > 0 && json.Unmarshal(msg.Data, &in) != nil {
+		partyError(c, "invalid")
+		return
+	}
+	if msg.Event == "battle:ping" {
+		sendConnEvent(c, "battle:pong", map[string]any{"ts": in.TS, "serverNowMs": h.partyNow().UnixMilli()})
+		return
+	}
+	if c.UserID == "" {
+		partyError(c, "unauthorized")
+		return
+	}
+	var pool partyPool
+	if msg.Event == "battle:party_join" {
+		h.mu.RLock()
+		store := h.store
+		h.mu.RUnlock()
+		var err error
+		pool, err = h.partyCache.load(store)
+		if err != nil {
+			h.logger.Error("party vocabulary unavailable", "error", err)
+			partyError(c, "unavailable")
+			return
+		}
+	}
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	select {
+	case <-c.done:
+		return
+	default:
+	}
+	r := h.parties[c.UserID]
+	now := h.partyNow()
+	if msg.Event == "battle:party_join" {
+		if r != nil {
+			r.bind(c, now)
+			return
+		}
+		h.partyJoin(c, pool, now)
+		return
+	}
+	if r == nil || in.RoomID != r.id && !(msg.Event == "battle:party_resync" && in.RoomID == "") {
+		partyError(c, "room")
+		return
+	}
+	if msg.Event == "battle:party_resync" {
+		r.bind(c, now)
+		return
+	}
+	s := r.seat(c.UserID)
+	if s.conn != c {
+		partyError(c, "seat")
+		return
+	}
+	if msg.Event == "battle:party_leave" {
+		h.partyDepart(c, true)
+		return
+	}
+	if s.ids[in.ClientAnswerID] || in.Round == r.round && s.option != nil {
+		return
+	}
+	if in.OptionIndex == nil || *in.OptionIndex < 0 || *in.OptionIndex > 3 || strings.TrimSpace(in.ClientAnswerID) == "" || len(in.ClientAnswerID) > maxClientMessageIDLen || in.Round != r.round || r.question == nil || now.Before(r.start) || now.Sub(r.start) >= 7*time.Second {
+		partyError(c, "invalid")
+		return
+	}
+	s.ids[in.ClientAnswerID] = true
+	h.partyAnswer(r, s, *in.OptionIndex, now)
+}
+
+func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
+	r := h.waiting
+	if r == nil {
+		r = &PartyRoomState{id: uuid.NewString(), phase: "waiting", deadline: now.Add(10 * time.Second), cards: p.deck(), store: h.store}
+		h.waiting = r
+		h.partyAfter(10*time.Second, func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			if h.waiting != r {
+				return
+			}
+			for len(r.seats) < 4 {
+				i := len(r.seats)
+				name := []string{"Aki", "Hana", "Ren", "Sora"}[i]
+				r.seats = append(r.seats, &partySeat{Seat: i, UserID: "bot:" + name, DisplayName: "Bot • " + name, IsBot: true, Connected: true, accuracy: 55 + rand.IntN(26)})
+			}
+			h.partyStart(r)
+		})
+	}
+	r.seats = append(r.seats, &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: c.DisplayName, Connected: true, conn: c, ids: map[string]bool{}})
+	h.parties[c.UserID] = r
+	if len(r.seats) == 4 {
+		h.partyStart(r)
+	} else {
+		r.lobby()
+	}
+}
+
+func (h *BattleHandler) partyDepart(c *Conn, leave bool) {
+	r := h.parties[c.UserID]
+	if r == nil {
+		return
+	}
+	s := r.seat(c.UserID)
+	if s.conn != c {
+		return
+	}
+	s.Connected, s.conn = false, nil
+	if leave {
+		delete(h.parties, c.UserID)
+		if r.phase == "waiting" {
+			r.seats = append(r.seats[:s.Seat], r.seats[s.Seat+1:]...)
+			for i, p := range r.seats {
+				p.Seat = i
+			}
+			if len(r.seats) == 0 {
+				h.waiting = nil
+				return
+			}
+		}
+	}
+	r.lobby()
+	h.partyCheck(r)
+}
+
+func (h *BattleHandler) partyStart(r *PartyRoomState) {
+	h.waiting = nil
+	r.phase = "countdown"
+	r.lobby()
+	h.partyRound(r)
+}
+func (h *BattleHandler) partyRound(r *PartyRoomState) {
+	r.round++
+	n := r.round
+	card := r.cards[n-1]
+	r.start = h.partyNow().Add(500 * time.Millisecond).Truncate(time.Millisecond)
+	r.phase = "playing"
+	r.question = map[string]any{"roomId": r.id, "round": n, "totalRounds": 8, "promptVi": card.prompt, "options": card.options, "startsAtMs": r.start.UnixMilli(), "durationMs": 7000, "seed": rand.IntN(1 << 30)}
+	r.lobby()
+	r.emit("question", r.question)
+	schedule := func(delay time.Duration, fn func()) {
+		h.partyAfter(r.start.Add(delay).Sub(h.partyNow()), func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			if r.round == n && r.question != nil {
+				fn()
+			}
+		})
+	}
+	schedule(7*time.Second, func() { h.partySettle(r) })
+	for _, s := range r.seats {
+		s.option, s.elapsed = nil, nil
+		if !s.IsBot {
+			continue
+		}
+		schedule(time.Duration(1200+rand.IntN(2801))*time.Millisecond, func() {
+			now := h.partyNow()
+			if now.Sub(r.start) >= 7*time.Second {
+				return
+			}
+			option := card.correct
+			if rand.IntN(100) >= s.accuracy {
+				option = (option + 1 + rand.IntN(3)) % 4
+			}
+			h.partyAnswer(r, s, option, now)
+		})
+	}
+}
+func (h *BattleHandler) partyAnswer(r *PartyRoomState, s *partySeat, option int, now time.Time) {
+	ms := now.Sub(r.start).Milliseconds()
+	s.option, s.elapsed = &option, &ms
+	r.emit("answered", map[string]any{"roomId": r.id, "round": r.round, "userId": s.UserID})
+	h.partyCheck(r)
+}
+func (h *BattleHandler) partyCheck(r *PartyRoomState) {
+	if r.question == nil {
+		return
+	}
+	for _, s := range r.seats {
+		if s.Connected && s.option == nil {
+			return
+		}
+	}
+	h.partySettle(r)
+}
+func partyPoints(ms int64) int { return 100 + int((max(0, 7000-ms)+70)/140) }
+
+func (h *BattleHandler) partySettle(r *PartyRoomState) {
+	r.question = nil
+	card := r.cards[r.round-1]
+	var results []map[string]any
+	for _, s := range r.seats {
+		correct := s.option != nil && *s.option == card.correct
+		suspicious := s.elapsed != nil && *s.elapsed < 600
+		s.suspicious = s.suspicious || suspicious
+		points := 0
+		if correct {
+			points = partyPoints(*s.elapsed)
+			s.Score += points
+			s.correctCount++
+		}
+		results = append(results, map[string]any{"userId": s.UserID, "seat": s.Seat, "isBot": s.IsBot, "optionIndex": s.option, "correct": correct, "points": points, "elapsedMs": s.elapsed, "score": s.Score, "suspicious": suspicious})
+	}
+	r.emit("round_result", map[string]any{"roomId": r.id, "round": r.round, "correctIndex": card.correct, "correctText": card.options[card.correct], "results": results})
+	h.partyAfter(1800*time.Millisecond, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if r.round < 8 {
+			h.partyRound(r)
+			return
+		}
+		h.partyFinish(r)
+	})
+}
+
+func (h *BattleHandler) partyFinish(r *PartyRoomState) {
+	r.phase = "finished"
+	sorted := append([]*partySeat(nil), r.seats...)
+	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Score > sorted[j].Score })
+	var standings []map[string]any
+	for i, s := range sorted {
+		if h.parties[s.UserID] == r {
+			delete(h.parties, s.UserID)
+		}
+		standings = append(standings, map[string]any{"rank": i + 1, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": s.correctCount})
+	}
+	r.emit("finished", map[string]any{"roomId": r.id, "standings": standings})
+	go func() {
+		for i, s := range sorted {
+			standings[i]["suspicious"] = s.suspicious
+		}
+		data, err := json.Marshal(standings)
+		if err == nil {
+			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			err = r.store.SaveParty(ctx, r.id, data)
+		}
+		if err != nil {
+			h.logger.Error("save party standings", "roomId", r.id, "error", err)
+		}
+	}()
+}

@@ -258,6 +258,8 @@ type PvpRoundUpdate struct {
 
 // BattleStore abstracts persistence for the battle realtime orchestrator.
 type BattleStore interface {
+	PartyVocabulary(context.Context) ([][3]string, error)
+	SaveParty(context.Context, string, json.RawMessage) error
 	GetPlayableBot(ctx context.Context, botKey string) (*PlayableBattleBot, error)
 	GetPublishedConfig(ctx context.Context, configID string) (*BattleConfigParams, error)
 	AbandonInProgressForUser(ctx context.Context, userID, reason string) error
