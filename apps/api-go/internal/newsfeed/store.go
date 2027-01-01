@@ -154,7 +154,13 @@ WHERE news_item.published_at < excluded.published_at OR
 	return err
 }
 
-func metadataID(e entry) string { return fmt.Sprintf("%x", sha256.Sum256([]byte(e.headline))) }
+func metadataID(e entry) string {
+	metadata := e.headline
+	if !e.forecastAt.IsZero() {
+		metadata += "\n" + e.forecastAt.In(tokyo).Format(time.DateOnly)
+	}
+	return fmt.Sprintf("%x", sha256.Sum256([]byte(metadata)))
+}
 
 func entryID(e entry) string {
 	return fmt.Sprintf("%x", sha256.Sum256([]byte(e.Name+"\n"+e.URL)))

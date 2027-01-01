@@ -206,6 +206,23 @@ func TestNewsPostgres(t *testing.T) {
 		t.Error("stale copy", next.TitleJa)
 	}
 
+	e = entry{Source: Source{Name: weather, URL: "https://example.org/forecast/" + id, PublishedAt: now, Official: true}, headline: "東京地方の天気 晴れ"}
+	key = entryID(e)
+	defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key)
+	for _, tc := range []struct {
+		hour   int
+		ja, vi string
+	}{
+		{14, "1がつ1にち", "01/01"},
+		{15, "1がつ2にち", "02/01"},
+	} {
+		e.forecastAt = time.Date(2027, 1, 1, tc.hour, 0, 0, 0, time.UTC)
+		got := write()
+		if !strings.Contains(got.TitleJa, tc.ja) || !strings.Contains(got.SummaryJa, tc.ja) ||
+			!strings.Contains(got.TitleVi, tc.vi) || !strings.Contains(got.SummaryVi, tc.vi) {
+			t.Fatalf("Read forecast at %v = %+v, want %s and %s in titles and summaries", e.forecastAt, got.Copy, tc.ja, tc.vi)
+		}
+	}
 }
 
 func studyParaphrase(e entry) Copy {
