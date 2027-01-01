@@ -14,6 +14,7 @@ import (
 	"os"
 	"reflect"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -89,7 +90,19 @@ func TestNewsSyncRoutes(t *testing.T) {
 	active := warning
 	transport := http.DefaultTransport
 	defer func() { http.DefaultTransport = transport }()
+	var calls atomic.Int32
+	var answer atomic.Value
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		calls.Add(1)
+		if err := json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": shiballm.Message{Role: "assistant", Content: answer.Load().(string)}}}}); err != nil {
+			t.Error(err)
+		}
+	}))
+	defer provider.Close()
 	http.DefaultTransport = newsTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Scheme == "http" && "http://"+r.URL.Host == provider.URL {
+			return transport.RoundTrip(r)
+		}
 		var body string
 		switch r.URL.Host {
 		case "www.mhlw.go.jp":
@@ -132,7 +145,17 @@ func TestNewsSyncRoutes(t *testing.T) {
 	}
 	var warningID, workID string
 	for i := 0; i < 2; i++ {
-		n, err := newsfeed.Sync(ctx, db, testLogger(), shiballm.Config{})
+		var providerConfig shiballm.Config
+		if i == 1 {
+			if _, err := db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", workID); err != nil {
+				t.Fatal(err)
+			}
+			providerConfig = shiballm.Config{BaseURL: provider.URL, Model: "test"}
+		}
+		n, err := newsfeed.Sync(ctx, db, testLogger(), providerConfig)
+		if i == 1 && calls.Load() == 0 {
+			t.Fatal("Sync did not call enabled provider")
+		}
 		if err != nil || n != 2 {
 			t.Fatal(n, err)
 		}
@@ -144,7 +167,28 @@ func TestNewsSyncRoutes(t *testing.T) {
 			t.Fatal("expected newest first")
 		}
 		for _, item := range feed.Items {
-			if item.Synthesis != "template" || item.QC.Count != 1 || !item.QC.Official {
+			wantMode := "template"
+			if item.Category == "work" {
+				if i == 0 {
+					v := item.Copy
+					subject, _, _ := strings.Cut(v.TitleJa, "（")
+					prefix := subject + "がおしらせのテーマです。まず「"
+					middle := "」のよみかたをれんしゅうしましょう。つぎに「"
+					end := "」のいみをしらべましょう。"
+					a, b := v.Keywords[0], v.Keywords[1]
+					v.SummaryJa = prefix + a.Word + middle + b.Word + end
+					v.SummaryVi = "Chủ đề của thông báo là " + strings.ToLower(v.TitleVi) + ". Hãy tập đọc hai từ " + a.Word + " và " + b.Word + "."
+					v.Segments = []newsfeed.Segment{{Text: prefix}, {Text: a.Word, Reading: a.Reading}, {Text: middle}, {Text: b.Word, Reading: b.Reading}, {Text: end}}
+					raw, err := json.Marshal(v)
+					if err != nil {
+						t.Fatal(err)
+					}
+					answer.Store(string(raw))
+				} else {
+					wantMode = "ai"
+				}
+			}
+			if item.Synthesis != wantMode || item.QC.Count != 1 || !item.QC.Official {
 				t.Fatal(item)
 			}
 			name, url := "厚生労働省", "https://www.mhlw.go.jp/fixture-news"

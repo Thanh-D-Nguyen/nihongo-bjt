@@ -401,16 +401,16 @@ func TestNewsUnsupportedActions(t *testing.T) {
 			t.Error(h)
 		}
 	}
-	for _, h := range []string{"労働基準関係法令違反について", "労働基準関係法令違反の防止"} {
+	for _, h := range []string{"労働基準関係法令違反について", "労働基準関係法令違反"} {
 		v, _, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
-		if err != nil || !strings.HasPrefix(v.TitleJa, "しごとのルール") || v.TitleVi != "Quy định lao động" || strings.Contains(v.SummaryJa, "まもらなかった") || strings.Contains(v.SummaryVi, "trường hợp vi phạm") {
+		if err != nil || !strings.HasPrefix(v.TitleJa, "はたらくときのきまりにそむくこと") || v.TitleVi != "Vi phạm quy định về tiêu chuẩn lao động" || !strings.Contains(v.SummaryJa, "そむくこと") || !strings.Contains(v.SummaryVi, "vi phạm quy định về tiêu chuẩn lao động") {
 			t.Error(h, v.TitleJa, v.TitleVi, err)
 		}
 	}
 }
 
 func TestNewsRejectUnparsedEvents(t *testing.T) {
-	headlines := []string{"雇用の許可を更新しました", "消費税とくわしいことは、もとのページ", "労災保険率は変更しません", "労災保険率の変更を予定", "労災保険率の改定を公布しました", "雇用の許可を取り消す", "労働基準関係法令違反は確認されませんでした", "消費税率引下げ特設サイトを廃止", "年金の支給を停止するページを更新しました"}
+	headlines := []string{"扶養について", "労働基準関係法令違反の防止", "労働災害の防止について", "雇用対策", "雇用の推進", "労働基準関係法令違反の防止の強化", "雇用の許可を更新しました", "消費税とくわしいことは、もとのページ", "労災保険率は変更しません", "労災保険率の変更を予定", "労災保険率の改定を公布しました", "雇用の許可を取り消す", "労働基準関係法令違反は確認されませんでした", "消費税率引下げ特設サイトを廃止", "年金の支給を停止するページを更新しました"}
 	for _, subject := range []string{"雇用保険料率", "年金", "健康保険"} {
 		for _, predicate := range []string{"を引き上げました", "を引き下げました", "を増額", "を減額", "の対象を拡大", "の対象を縮小", "を開始", "を終了", "を廃止しない", "の見直しを決定", "を実施する予定", "の変更について"} {
 			headlines = append(headlines, subject+predicate)

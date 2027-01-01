@@ -151,30 +151,48 @@ var rateAction = regexp.MustCompile(`^(消費税率|(?:(?:東京都|北海道|�
 
 // Recognize complete topic labels and page notices only. Unknown predicates
 // must never inherit generic copy, even if a known topic occurs inside them.
-var topicNotice = regexp.MustCompile(`^(?:在留|不法残留|(?:本邦における)?不法残留者数|入管|技能実習|育成就労|賃金|労働災害|労災|労災保険率|年金|健康保険|労働基準関係法令違反(?:の防止)?|労働|雇用|雇用の許可|雇用動向調査|労働組合|労働経済動向調査|障害者雇用|高年齢者雇用|労働と石綿|消費税|消費税率引下げ特設サイト|確定申告|年末調整|扶養|税金?|税制改正|警報|注意報|地震|熊本地震|台風|天気)(?:について(?:のお知らせ)?|のお知らせ|(?:のページ|のQ&A)を更新(?:しました)?)?。?$`)
+var noticeSuffix = regexp.MustCompile(`(?:について(?:のお知らせ)?|のお知らせ|(?:のページ|のQ&A)を更新(?:しました)?)$`)
+
+var noticeSubjects = map[string]struct{ ja, vi string }{
+	"不法残留者数":       {"きかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
+	"不法残留":         {"きかんをすぎてにほんにいること", "Lưu trú quá hạn ở Nhật"},
+	"労災保険率":        {"しごとのけがにそなえる保険料", "Mức đóng bảo hiểm tai nạn lao động"},
+	"雇用動向調査":       {"しごとをはじめた人とやめた人の調べ", "Khảo sát về người vào và nghỉ việc"},
+	"労働組合":         {"はたらく人の組合", "Công đoàn của người lao động"},
+	"労働経済動向調査":     {"会社のしごとと人手の調べ", "Khảo sát lao động tại doanh nghiệp"},
+	"障害者雇用":        {"しょうがいのある人のしごと", "Việc làm của người khuyết tật"},
+	"高年齢者雇用":       {"年をとってからのしごと", "Việc làm của người cao tuổi"},
+	"税制改正":         {"税金のきまりのかいせい", "Sửa đổi quy định thuế"},
+	"消費税率引下げ特設サイト": {"消費税をさげる話のページ", "Trang chuyên đề về giảm thuế tiêu dùng"},
+	"熊本地震":         {"くまもとのじしん", "Động đất ở Kumamoto"},
+	"雇用の許可":        {"はたらく許可のはなし", "Thông tin về giấy phép làm việc"},
+	"本邦における不法残留者数": {"きかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
+	"労働と石綿":        {"しごととアスベスト", "Lao động và amiăng"},
+	"労働基準関係法令違反":   {"はたらくときのきまりにそむくこと", "Vi phạm quy định về tiêu chuẩn lao động"},
+	"税":            {"税金のはなし", "Thông báo về thuế"},
+	"税金":           {"税金のはなし", "Thông báo về thuế"},
+	"消費税":          {"買いもののときの税金", "Thuế tiêu dùng"},
+	"年金":           {"ねんきん", "Lương hưu"},
+	"健康保険":         {"けんこうほけん", "Bảo hiểm y tế"},
+	"労災":           {"しごと中のけがやびょうき", "Tai nạn lao động và bệnh nghề nghiệp"},
+	"労働災害":         {"しごと中のけがやびょうき", "Tai nạn lao động và bệnh nghề nghiệp"},
+	"労働":           {"はたらくこと", "Lao động"},
+	"雇用":           {"ひとをやとうこと", "Việc làm"},
+	"在留":           {"にほんでのざいりゅう", "Cư trú ở Nhật"},
+	"賃金":           {"はたらいてもらうお金", "Tiền lương"},
+	"確定申告":         {"ぜいきんのかくていしんこく", "Kê khai quyết toán thuế"},
+	"年末調整":         {"ねんまつのぜいきんのちょうせい", "Điều chỉnh thuế cuối năm"},
+	"技能実習":         {"ぎのうじっしゅう", "Thực tập kỹ năng"},
+	"育成就労":         {"いくせいしゅうろう", "Việc làm để phát triển kỹ năng"},
+	"入管":           {"にゅうこくかんり", "Quản lý xuất nhập cảnh"},
+	"警報":           {"けいほう", "Cảnh báo"},
+	"注意報":          {"ちゅういほう", "Khuyến cáo"},
+	"地震":           {"じしん", "Động đất"},
+	"台風":           {"たいふう", "Bão"},
+	"天気":           {"てんき", "Thời tiết"},
+}
 
 func (t topic) template(e entry) Copy {
-	// Use only details explicitly signalled by the official listing.
-	for _, detail := range []struct{ key, ja, vi string }{
-		{"不法残留者数", "きかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
-		{"不法残留", "きかんをすぎてにほんにいること", "Lưu trú quá hạn ở Nhật"},
-		{"労災保険率", "しごとのけがにそなえる保険料", "Mức đóng bảo hiểm tai nạn lao động"},
-		{"雇用動向調査", "しごとをはじめた人とやめた人の調べ", "Khảo sát về người vào và nghỉ việc"},
-		{"労働組合", "はたらく人の組合", "Công đoàn của người lao động"},
-		{"労働経済動向調査", "会社のしごとと人手の調べ", "Khảo sát lao động tại doanh nghiệp"},
-		{"障害者雇用", "しょうがいのある人のしごと", "Việc làm của người khuyết tật"},
-		{"高年齢者雇用", "年をとってからのしごと", "Việc làm của người cao tuổi"},
-		{"税制改正", "税金のきまりのかいせい", "Sửa đổi quy định thuế"},
-		{"消費税率引下げ特設サイト", "消費税をさげる話のページ", "Trang chuyên đề về giảm thuế tiêu dùng"},
-		{"石綿", "アスベスト", "Amiăng"},
-		{"熊本地震", "くまもとのじしん", "Động đất ở Kumamoto"},
-		{"雇用の許可", "はたらく許可のはなし", "Thông tin về giấy phép làm việc"},
-	} {
-		if strings.Contains(e.headline, detail.key) {
-			t.ja, t.vi = detail.ja, detail.vi
-			break
-		}
-	}
 	if event := rateAction.FindStringSubmatch(strings.TrimSuffix(e.headline, "。")); event != nil {
 		subject, object := "しょうひぜいのわりあい", "thuế suất tiêu dùng"
 		if event[1] != "消費税率" {
@@ -220,8 +238,13 @@ func (t topic) template(e entry) Copy {
 	} else if e.headline == "「消費税率引下げ特設サイト」の更新" {
 		t.ja = "消費税をさげる話のページのこうしん"
 		t.vi = "Cập nhật trang chuyên đề về giảm thuế tiêu dùng"
-	} else if e.Name != weather && !topicNotice.MatchString(e.headline) {
-		return Copy{}
+	} else if e.Name != weather {
+		label := noticeSuffix.ReplaceAllString(strings.TrimSuffix(e.headline, "。"), "")
+		subject, ok := noticeSubjects[label]
+		if !ok {
+			return Copy{}
+		}
+		t.ja, t.vi = subject.ja, subject.vi
 	}
 	w := t.words
 	date := e.PublishedAt.In(tokyo).Format("1がつ2にち")
