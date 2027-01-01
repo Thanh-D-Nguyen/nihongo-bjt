@@ -16,19 +16,19 @@ import (
 type partyPoolStore struct {
 	*fakeBattleStore
 	calls atomic.Int32
-	fail  bool
+	fail  error
 }
 
 func (s *partyPoolStore) PartyVocabulary(ctx context.Context) ([][3]string, error) {
 	s.calls.Add(1)
-	if s.fail {
-		return nil, context.DeadlineExceeded
+	if s.fail != nil {
+		return nil, s.fail
 	}
 	return s.fakeBattleStore.PartyVocabulary(ctx)
 }
 
 func TestPartyCache(t *testing.T) {
-	s := &partyPoolStore{fakeBattleStore: newFakeBattleStore(), fail: true}
+	s := &partyPoolStore{fakeBattleStore: newFakeBattleStore(), fail: context.DeadlineExceeded}
 	var c partyCache
 	var wg sync.WaitGroup
 	for i := 0; i < 20; i++ {
@@ -44,7 +44,7 @@ func TestPartyCache(t *testing.T) {
 	if s.calls.Load() != 1 {
 		t.Fatalf("outage caused %d queries", s.calls.Load())
 	}
-	s.fail = false
+	s.fail = nil
 	c.expires = time.Time{}
 	for i := 0; i < 2; i++ {
 		if _, err := c.load(s); err != nil {
@@ -109,5 +109,36 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	}
 	if before.RoomID == "" || before.RoomID != after.RoomID || len(after.Seats) != 1 || after.Seats[0].UserID != user || !after.Seats[0].Connected {
 		t.Fatal(string(msg.Data))
+	}
+}
+
+func TestPartyRepeatJoinDuringVocabularyOutage(t *testing.T) {
+	f := newParty(t, 4)
+	c := f.players[0]
+	store := &partyPoolStore{fakeBattleStore: newFakeBattleStore(), fail: errors.New("injected vocabulary outage")}
+	f.h.SetStore(store)
+	f.h.partyCache.expires = time.Time{}
+	for len(c.Send) > 0 {
+		<-c.Send
+	}
+
+	f.h.HandleMessage(c, &Message{Event: "battle:party_join"})
+	if len(c.Send) != 1 {
+		t.Fatalf("expected only a resync, got %d events", len(c.Send))
+	}
+	raw := <-c.Send
+	msg, err := Decode(raw)
+	if err != nil || msg.Event != "battle:party_resync" {
+		t.Fatalf("expected repeat join resync, got %s (%v)", raw, err)
+	}
+	var state struct {
+		RoomID string
+		Round  int
+	}
+	if err := json.Unmarshal(msg.Data, &state); err != nil || state.RoomID != f.room.id || state.Round != 1 {
+		t.Fatalf("expected original room in round 1, got %s (%v)", msg.Data, err)
+	}
+	if calls := store.calls.Load(); calls != 0 {
+		t.Fatalf("repeat join loaded vocabulary %d times", calls)
 	}
 }

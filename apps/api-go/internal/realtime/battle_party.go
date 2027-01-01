@@ -104,30 +104,31 @@ func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
 		return
 	}
 	var pool partyPool
-	if msg.Event == "battle:party_join" {
-		h.mu.RLock()
-		store := h.store
-		h.mu.RUnlock()
-		var err error
-		pool, err = h.partyCache.load(store)
-		if err != nil {
-			h.logger.Error("party vocabulary unavailable", "error", err)
-			partyError(c, "unavailable")
-			return
-		}
-	}
+	var loadErr error
 	h.mu.Lock()
+	if msg.Event == "battle:party_join" && h.parties[c.UserID] == nil {
+		store := h.store
+		h.mu.Unlock()
+		pool, loadErr = h.partyCache.load(store)
+		h.mu.Lock()
+	}
 	defer h.mu.Unlock()
 	select {
 	case <-c.done:
 		return
 	default:
 	}
+	// Another connection may have joined while vocabulary was loading.
 	r := h.parties[c.UserID]
 	now := h.partyNow()
 	if msg.Event == "battle:party_join" {
 		if r != nil {
 			h.partyBind(r, c, now)
+			return
+		}
+		if loadErr != nil {
+			h.logger.Error("party vocabulary unavailable", "error", loadErr)
+			partyError(c, "unavailable")
 			return
 		}
 		h.partyJoin(c, pool, now)

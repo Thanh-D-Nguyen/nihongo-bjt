@@ -1,0 +1,144 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-703",
+  "title": "Resync existing party members before vocabulary refresh",
+  "start_head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Repeat join in round 1 resyncs without refreshing expired vocabulary or emitting party_error, including membership recheck after load"
+      },
+      {
+        "id": "AC2",
+        "text": "Repeat join resyncs round 1 without refresh or party_error and membership is rechecked after load"
+      }
+    ],
+    "expected_behavior": "Bound members resync from room state",
+    "observed_behavior": "Expired vocabulary blocks repeat join",
+    "rollback_plan": ""
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DOMAIN_LOGIC"
+    ],
+    "change_kind": "bugfix",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyRepeatJoinDuringVocabularyOutage",
+      "expect": "expected repeat join resync"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "VERIFYING",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T06:58:26.333Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T06:58:30.378Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T06:58:45.495Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T06:59:25.045Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T06:59:45.381Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T06:59:13.136Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRepeatJoinDuringVocabularyOutage 2027/01/01 15:59:13 ERROR party vocabulary unavailable error=\"context deadline exceeded\" battle_party_integration_test.go:132: expected repeat join resync, got {\"event\":\"battle:party_error\",\"data\":{\"code\":\"unavailable\",\"message\":\"battle.party.errors.…",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"context deadline exceeded\")"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage": "expected repeat join resync"
+      },
+      "fingerprint": "a2a355185ba0ac81ebbfd514b36ea6e4a1e9d9bcf8eb494dbff2c001845a3fef"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T06:59:24.666Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRepeatJoinDuringVocabularyOutage 2027/01/01 15:59:24 ERROR party vocabulary unavailable error=\"injected vocabulary outage\" battle_party_integration_test.go:132: expected repeat join resync, got {\"event\":\"battle:party_error\",\"data\":{\"code\":\"unavailable\",\"message\":\"battle.party.errors…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage": "expected repeat join resync"
+      },
+      "fingerprint": "121219cb3ce5f098f21aa2cf49422b2a151a75f4124c718bef83785e6ebde911"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T06:59:44.697Z",
+      "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4749e0a2c5fc96bda19213e683f863e0f75792ffbc500d4f3302f102a2432f78"
+    }
+  ],
+  "closed": null
+}
