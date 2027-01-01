@@ -1,0 +1,285 @@
+package realtime
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+)
+
+type partyRecorder struct {
+	*fakeBattleStore
+	saved chan json.RawMessage
+}
+
+func (s partyRecorder) SaveParty(_ context.Context, _ string, b json.RawMessage) error {
+	s.saved <- b
+	return nil
+}
+
+type partyTimer struct {
+	at  time.Time
+	run func()
+}
+type partyFixture struct {
+	h       *BattleHandler
+	now     time.Time
+	timers  []partyTimer
+	players []*Conn
+	room    *PartyRoomState
+	saved   chan json.RawMessage
+}
+
+func (f *partyFixture) advance(ms int) {
+	end := f.now.Add(time.Duration(ms) * time.Millisecond)
+	for {
+		next := -1
+		for i, timer := range f.timers {
+			if !timer.at.After(end) && (next < 0 || timer.at.Before(f.timers[next].at)) {
+				next = i
+			}
+		}
+		if next < 0 {
+			f.now = end
+			return
+		}
+		timer := f.timers[next]
+		f.timers = append(f.timers[:next], f.timers[next+1:]...)
+		f.now = timer.at
+		timer.run()
+	}
+}
+func newParty(t *testing.T, n int) *partyFixture {
+	h := NewBattleHandler(NewHub(), nil)
+	f := &partyFixture{h: h, now: time.Unix(100, 0), saved: make(chan json.RawMessage, 1)}
+	h.SetStore(partyRecorder{newFakeBattleStore(), f.saved})
+	h.partyNow = func() time.Time { return f.now }
+	h.partyAfter = func(d time.Duration, run func()) *time.Timer {
+		f.timers = append(f.timers, partyTimer{f.now.Add(d), run})
+		return nil
+	}
+	for i := 0; i < n; i++ {
+		id := fmt.Sprint(i)
+		c := &Conn{ID: id, UserID: id, Send: make(chan []byte, 160)}
+		f.players = append(f.players, c)
+		h.HandleMessage(c, &Message{Event: "battle:party_join", Data: json.RawMessage("{}")})
+	}
+	f.room = h.parties["0"]
+	if f.room == nil {
+		t.Fatal("no party")
+	}
+	return f
+}
+func (f *partyFixture) answer(c *Conn, n, opt int, id string) {
+	data := fmt.Sprintf(`{"roomId":%q,"round":%d,"optionIndex":%d,"clientAnswerId":%q}`, f.room.id, n, opt, id)
+	f.h.HandleMessage(c, &Message{Event: "battle:party_answer", Data: json.RawMessage(data)})
+}
+func partyEvent(t *testing.T, c *Conn, name string) json.RawMessage {
+	t.Helper()
+	for len(c.Send) > 0 {
+		m, err := Decode(<-c.Send)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.Event == "battle:party_"+name {
+			return m.Data
+		}
+	}
+	t.Fatalf("missing %s", name)
+	return nil
+}
+
+func TestPartyBotFillAndPersistence(t *testing.T) {
+	f := newParty(t, 1)
+	r, c := f.room, f.players[0]
+	f.advance(9999)
+	if len(r.seats) != 1 {
+		t.Fatal("early fill")
+	}
+	f.advance(1)
+	if len(r.seats) != 4 || r.round != 1 {
+		t.Fatal("queue deadline")
+	}
+	for _, s := range r.seats[1:] {
+		if !s.IsBot || !strings.HasPrefix(s.DisplayName, "Bot • ") || s.accuracy < 55 || s.accuracy > 80 {
+			t.Fatalf("bot %+v", s)
+		}
+	}
+	q := partyEvent(t, c, "question")
+	if strings.Contains(string(q), "correct") || strings.Contains(string(q), "answer") {
+		t.Fatal(string(q))
+	}
+	f.advance(500)
+	f.answer(c, 1, r.cards[0].correct, "first")
+	a := partyEvent(t, c, "answered")
+	var fields map[string]any
+	if json.Unmarshal(a, &fields) != nil || len(fields) != 3 || fields["userId"] != "0" || fields["roomId"] != r.id || fields["round"] != float64(1) {
+		t.Fatal(string(a))
+	}
+	f.advance(1199)
+	for _, s := range r.seats[1:] {
+		if s.option != nil {
+			t.Fatal("early bot")
+		}
+	}
+	f.advance(2801)
+	if r.question != nil || r.seats[0].Score != 150 {
+		t.Fatal("early settlement missing")
+	}
+	for _, s := range r.seats[1:] {
+		if s.elapsed == nil || *s.elapsed < 1200 || *s.elapsed > 4000 {
+			t.Fatal("bot delay")
+		}
+	}
+	f.advance(80000)
+	if r.round != 8 || r.phase != "finished" || len(f.h.parties) != 0 {
+		t.Fatal("finish")
+	}
+	if strings.Contains(string(partyEvent(t, c, "finished")), "suspicious") {
+		t.Fatal("private flag in standings")
+	}
+	select {
+	case data := <-f.saved:
+		var rows []struct {
+			UserID      string
+			Score, Rank int
+			Suspicious  bool
+		}
+		if json.Unmarshal(data, &rows) != nil || len(rows) != 4 {
+			t.Fatal(string(data))
+		}
+		found := false
+		for i, row := range rows {
+			if row.Rank != i+1 || i > 0 && rows[i-1].Score < row.Score {
+				t.Fatal("ranking")
+			}
+			if row.UserID == "0" && row.Suspicious && row.Score == 150 {
+				found = true
+			}
+		}
+		if !found {
+			t.Fatal(string(data))
+		}
+	case <-time.After(time.Second):
+		t.Fatal("missing persistence")
+	}
+}
+
+func TestPartyValidationAndTimeout(t *testing.T) {
+	f := newParty(t, 4)
+	r, c := f.room, f.players[0]
+	if r.round != 1 {
+		t.Fatal("four humans should start immediately")
+	}
+	f.answer(c, 1, 0, "early")
+	f.advance(1100)
+	f.answer(c, 2, 0, "wrong")
+	f.answer(c, 1, -1, "negative")
+	f.answer(c, 1, 4, "high")
+	f.answer(c, 1, 0, "")
+	f.answer(&Conn{UserID: "outsider"}, 1, 0, "other")
+	f.answer(&Conn{UserID: c.UserID}, 1, 0, "stale")
+	if r.seats[0].option != nil {
+		t.Fatal("invalid accepted")
+	}
+	correct := r.cards[0].correct
+	f.answer(c, 1, correct, "once")
+	f.answer(c, 1, (correct+1)%4, "twice")
+	f.advance(6399)
+	if r.question == nil {
+		t.Fatal("early timeout")
+	}
+	f.advance(1)
+	if r.question != nil || r.seats[0].Score != 146 || r.seats[0].suspicious {
+		t.Fatal("timeout scoring")
+	}
+	if !strings.Contains(string(partyEvent(t, c, "round_result")), `"optionIndex":null`) {
+		t.Fatal("missing unanswered")
+	}
+	f.advance(1799)
+	if r.round != 1 {
+		t.Fatal("short reveal")
+	}
+	f.advance(1)
+	if r.round != 2 || !r.start.After(f.now) {
+		t.Fatal("next start")
+	}
+	f.advance(500)
+	f.answer(c, 2, 0, "once")
+	if r.seats[0].option != nil {
+		t.Fatal("reused answer ID")
+	}
+}
+
+func TestPartyReconnectAndLeave(t *testing.T) {
+	f := newParty(t, 4)
+	f.advance(900)
+	r := f.room
+	f.answer(f.players[0], 1, 0, "a")
+	f.h.OnDisconnect(f.players[0])
+	next := &Conn{ID: "new", UserID: "0", Send: make(chan []byte, 30)}
+	f.h.OnConnect(next)
+	data := string(partyEvent(t, next, "resync"))
+	if !strings.Contains(data, `"answeredUserIds":["0"]`) || strings.Contains(data, "correct") || !strings.Contains(data, `"question":{`) {
+		t.Fatal(data)
+	}
+	f.h.OnDisconnect(f.players[0])
+	if r.seats[0].conn != next {
+		t.Fatal("stale disconnect")
+	}
+	f.h.OnDisconnect(f.players[1])
+	f.answer(f.players[2], 1, 0, "b")
+	f.h.HandleMessage(f.players[3], &Message{Event: "battle:party_leave", Data: json.RawMessage(fmt.Sprintf(`{"roomId":%q}`, r.id))})
+	if r.question != nil || f.h.parties["3"] != nil {
+		t.Fatal("departure blocked settlement")
+	}
+	partyEvent(t, next, "round_result")
+}
+
+func TestPartyPoints(t *testing.T) {
+	for ms, want := range map[int64]int{0: 150, 70: 150, 71: 149, 3500: 125, 6999: 100, 7000: 100, 8000: 100} {
+		if got := partyPoints(ms); got != want {
+			t.Errorf("%d: %d", ms, got)
+		}
+	}
+}
+
+func TestPartyPool(t *testing.T) {
+	rows, err := newFakeBattleStore().PartyVocabulary(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows = append(rows, [3]string{"空", "Mèo", "N5"}, [3]string{"山", "núi", "N4"}, [3]string{"水", "", "N5"}, [3]string{"青い青い青", "xanh", "N5"}, [3]string{"犬", "cún", "N5"}, [3]string{"川", "sông; cá", "N5"})
+	if p := filterParty(rows); len(p.words) != 5 {
+		t.Fatalf("%v", p.words)
+	}
+	rows = append(rows, [3]string{"火", "lửa", "N4"}, [3]string{"雨", "mưa", "N4"}, [3]string{"冬", "mùa đông", "N4"})
+	p := filterParty(rows)
+	for _, card := range p.deck() {
+		seen := map[string]bool{}
+		for _, w := range p.words {
+			if w.meaning != card.prompt {
+				continue
+			}
+			if card.options[card.correct] != w.word {
+				t.Fatal("wrong answer")
+			}
+			for _, opt := range card.options {
+				if seen[opt] || opt == "" {
+					t.Fatal("invalid option")
+				}
+				seen[opt] = true
+				for _, v := range p.words {
+					if v.word == opt && v.level != w.level {
+						t.Fatal("mixed level")
+					}
+				}
+			}
+		}
+		if len(seen) != 4 {
+			t.Fatal("missing prompt")
+		}
+	}
+}
