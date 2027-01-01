@@ -97,7 +97,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -158,6 +158,11 @@
       "state": "VALID_RED",
       "at": "2027-01-01T13:18:35.236Z",
       "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:34:10.544Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3"
     }
   ],
   "evidence": [
@@ -796,6 +801,49 @@
       "output_sha256": "aa73b4169320e5d898103c6ec531c080ea40981288ca0618004a8410a02b6a6b",
       "attested": true,
       "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 19,
+      "at": "2027-01-01T13:34:09.474Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage|TestPartyMembershipDuringFailedLoad|TestPartyRevealReconnect|TestPartyFinishedReconnect|TestPartyFinishRetry|TestPartyConcurrentConnections)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyMembershipDuringFailedLoad",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRevealReconnect",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishedReconnect",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishRetry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyConcurrentConnections",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e5160ac7b0d85ef5e93d2f835ac35f7c5591522cec6adcdc63ce4ba213f86e95"
     }
   ],
   "closed": null,

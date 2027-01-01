@@ -39,7 +39,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -100,6 +100,11 @@
       "state": "VALID_RED",
       "at": "2027-01-01T13:27:24.772Z",
       "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:34:12.611Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3"
     }
   ],
   "evidence": [
@@ -446,6 +451,24 @@
       "output_sha256": "562108f2d55b1c098914b39ac27bbed9a45f4041c82734bd90d48d698d76384d",
       "attested": true,
       "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 19,
+      "at": "2027-01-01T13:34:11.635Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "e5160ac7b0d85ef5e93d2f835ac35f7c5591522cec6adcdc63ce4ba213f86e95"
     }
   ],
   "closed": null,

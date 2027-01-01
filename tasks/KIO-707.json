@@ -280,7 +280,40 @@
         }
       ],
       "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T13:34:26.328Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "36f8964491886746d979764ecd9fcba7f43de44a27150721d32ecf1875a62121"
     }
   ],
-  "closed": null
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

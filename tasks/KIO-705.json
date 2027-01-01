@@ -60,7 +60,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -121,6 +121,11 @@
       "state": "VALID_RED",
       "at": "2027-01-01T13:27:26.091Z",
       "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:34:23.053Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3"
     }
   ],
   "evidence": [
@@ -494,6 +499,40 @@
       "output_sha256": "37be7776d1164125ba7b333028f9f994b4d0202d95911aedc8e6d2db2bc74c29",
       "attested": true,
       "fingerprint": "f19a6a63bb65737c96660268178023c80e41f7260bd9bd988eba274bb40e35a5"
+    },
+    {
+      "seq": 13,
+      "at": "2027-01-01T13:34:22.392Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "84fe5898632932c4a4d7dc1642ff241984ea5852c37fa0d08415b16ef6ee0138"
     }
   ],
   "closed": null,

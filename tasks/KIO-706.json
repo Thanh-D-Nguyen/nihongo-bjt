@@ -38,7 +38,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VALID_RED",
+  "state": "VERIFYING",
   "history": [
     {
       "state": "CREATED",
@@ -69,6 +69,11 @@
       "state": "VALID_RED",
       "at": "2027-01-01T13:27:26.629Z",
       "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:34:24.679Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3"
     }
   ],
   "evidence": [
@@ -165,6 +170,24 @@
       "output_sha256": "1032418f78238b56a2561e99df36e65c780892439a97a511cadd4329669cd70d",
       "attested": true,
       "fingerprint": "dc2521f4ff49d91439bc8c1829c86c613cfa03f754d06fb5fe9c8acaa39ef8e0"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T13:34:24.137Z",
+      "head": "6c26eb2d9944d5a426bcc0ef63979a67079e54d3",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyWithoutPool)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyWithoutPool",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d98f609ac291ad908c753c86e6a5b395128a3a5791c806f9a5dfdaf3a9779cf3"
     }
   ],
   "closed": null,
