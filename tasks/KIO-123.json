@@ -38,7 +38,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "CLOSED",
+  "state": "REVIEW_REQUIRED",
   "history": [
     {
       "state": "CREATED",
@@ -109,6 +109,11 @@
       "state": "CLOSED",
       "at": "2027-01-01T05:54:36.725Z",
       "head": "646714bfc472165ed246deba48503085134c8258"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-01T07:24:27.252Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe"
     }
   ],
   "evidence": [
@@ -329,30 +334,68 @@
       "output_sha256": "c1a6a42cbb5594687813c6977279432df25c47049ec0e7ddcaabfe2bd4fe8a2c",
       "attested": true,
       "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68"
+    },
+    {
+      "seq": 12,
+      "at": "2027-01-01T07:23:24.279Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "979cd780c6b59f509b6217a787b27d5ed9b81a8d119d6b313d52bb8756aaf1fe"
+    },
+    {
+      "seq": 13,
+      "at": "2027-01-01T07:23:33.426Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 53104480173,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53104480173",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 164444485136,
+      "job_head_sha": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2027-01-01T07:16:51Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53104480173/job/164444485136",
+      "commit": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "observation_sha256": "8c350cbbce56f420da70d5cf96605cd510a19208c5e93c9afbf6dc17757e5312",
+      "fingerprint": "979cd780c6b59f509b6217a787b27d5ed9b81a8d119d6b313d52bb8756aaf1fe"
+    },
+    {
+      "seq": 14,
+      "at": "2027-01-01T07:24:33.149Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz4-01a2d022-37ab-75f3-b56b-34d989654655",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "notes": "",
+      "output_sha256": "74805fe83dbee0bb58dcb5dd2e0c42a78794ecc6b67012311d30b14b969bf971",
+      "attested": true,
+      "fingerprint": "979cd780c6b59f509b6217a787b27d5ed9b81a8d119d6b313d52bb8756aaf1fe"
     }
   ],
-  "closed": {
-    "at": "2027-01-01T05:54:36.708Z",
-    "head": "646714bfc472165ed246deba48503085134c8258",
-    "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68",
-    "status": "VERIFIED",
-    "gates": {
-      "acceptance": "PASS",
-      "red": "PASS",
-      "green": "PASS",
-      "rollback_analysis": "PASS",
-      "suite_go": "PASS",
-      "review": "PASS"
-    },
-    "files": {
-      "apps/api-go/internal/postgres/migrations/007_battle_party_session.sql": "6227b0495f9f1c9140af2d89e203e00806d33d5a",
-      "apps/api-go/internal/realtime/battle_handler.go": "a35454aca79c84dc57c6d384f1f4963df66bf512",
-      "apps/api-go/internal/realtime/battle_party.go": "38f3d9ed88caa5f5e9211873dc0cf3112cbe3fdf",
-      "apps/api-go/internal/realtime/battle_party_pool.go": "2d518471b5c78adad88ed218e1157b479381f5ca",
-      "apps/api-go/internal/realtime/battle_party_test.go": "e7a4ef1bc6498f8ef53d195d779dd96c7278c820",
-      "apps/api-go/internal/realtime/battle_party_wire_test.go": "1e48162590f5ab2b4ef04949cc11aa6701119dc0",
-      "apps/api-go/internal/realtime/battle_store.go": "5436335e531f388a71d14ad4d6e49db5d42059c6",
-      "apps/api-go/internal/realtime/server.go": "f1c25ec120665e8f284da9bd33405b5d158f09bf"
-    }
-  }
+  "closed": null
 }

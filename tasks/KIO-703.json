@@ -40,7 +40,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "REVIEW_REQUIRED",
   "history": [
     {
       "state": "CREATED",
@@ -66,6 +66,11 @@
       "state": "VERIFYING",
       "at": "2027-01-01T06:59:45.381Z",
       "head": "9be993d7ca993b86fd65f0d53d5c0518afd67b17"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-01T07:20:36.480Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe"
     }
   ],
   "evidence": [
@@ -137,6 +142,49 @@
           "valid": true
         }
       ],
+      "fingerprint": "4749e0a2c5fc96bda19213e683f863e0f75792ffbc500d4f3302f102a2432f78"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T07:20:36.222Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 53104480173,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53104480173",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 164444485136,
+      "job_head_sha": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2027-01-01T07:16:51Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53104480173/job/164444485136",
+      "commit": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "observation_sha256": "8c350cbbce56f420da70d5cf96605cd510a19208c5e93c9afbf6dc17757e5312",
+      "fingerprint": "4749e0a2c5fc96bda19213e683f863e0f75792ffbc500d4f3302f102a2432f78"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T07:24:02.558Z",
+      "head": "168464cf1424b2d5d1b20cc8eef4216b990f1ebe",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz4-01a2d021-fe01-7a02-9cc3-192cb5bb3e2c",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "notes": "",
+      "output_sha256": "a4e353b2aba9f6c130be4e3e212c300cb1a577c2180aa64335b0bfea58011a97",
+      "attested": true,
       "fingerprint": "4749e0a2c5fc96bda19213e683f863e0f75792ffbc500d4f3302f102a2432f78"
     }
   ],
