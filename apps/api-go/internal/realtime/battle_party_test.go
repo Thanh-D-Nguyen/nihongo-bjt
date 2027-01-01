@@ -338,13 +338,12 @@ func TestPartyBotRoomGrace(t *testing.T) {
 	next := &Conn{ID: "again", UserID: "0", Send: make(chan []byte, 32)}
 	f.h.OnConnect(next)
 	partyEvent(t, next, "resync")
-	f.advance(10000)
 	if f.room.round != 2 || f.room.question == nil {
 		t.Fatal("did not resume")
 	}
 	f.h.OnDisconnect(next)
 	f.advance(20000)
-	if len(f.h.parties) != 0 || len(f.saved) != 0 {
+	if f.room.round != 2 || len(f.h.parties) != 0 || len(f.saved) != 0 {
 		t.Fatal("unattended bot room not retired")
 	}
 }

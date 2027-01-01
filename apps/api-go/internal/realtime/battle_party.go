@@ -29,6 +29,7 @@ type partySeat struct {
 
 // PartyRoomState is accessed only under BattleHandler.mu, including timer callbacks.
 type PartyRoomState struct {
+	paused          bool
 	id, phase       string
 	deadline, start time.Time
 	seats           []*partySeat
@@ -65,6 +66,11 @@ func (h *BattleHandler) partyBind(r *PartyRoomState, c *Conn, now time.Time) {
 		}
 	}
 	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": r.id, "phase": r.phase, "seats": r.seats, "round": r.round, "totalRounds": 8, "question": r.question, "answeredUserIds": ids, "serverNowMs": now.UnixMilli()})
+	if r.paused {
+		r.paused = false
+		h.partyRound(r)
+		return
+	}
 	if changed && r.phase == "waiting" && r.ready() {
 		h.partyStart(r)
 		return
@@ -263,26 +269,27 @@ func (h *BattleHandler) partyStart(r *PartyRoomState) {
 
 // Give an empty room one reconnect window between rounds. Never play a
 // sequence of unattended rounds or persist a partial match as completed.
-func (h *BattleHandler) partyResume(r *PartyRoomState, grace bool) {
+func (h *BattleHandler) partyResume(r *PartyRoomState) {
 	for _, s := range r.seats {
 		if s.conn != nil {
 			h.partyRound(r)
 			return
 		}
 	}
-	if grace {
-		h.partyAfter(10*time.Second, func() {
-			h.mu.Lock()
-			defer h.mu.Unlock()
-			h.partyResume(r, false)
-		})
-		return
-	}
-	for _, s := range r.seats {
-		if h.parties[s.UserID] == r {
-			delete(h.parties, s.UserID)
+	r.paused = true
+	round := r.round
+	h.partyAfter(10*time.Second, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		if !r.paused || r.round != round {
+			return
 		}
-	}
+		for _, s := range r.seats {
+			if h.parties[s.UserID] == r {
+				delete(h.parties, s.UserID)
+			}
+		}
+	})
 }
 
 func (h *BattleHandler) partyRound(r *PartyRoomState) {
@@ -362,7 +369,7 @@ func (h *BattleHandler) partySettle(r *PartyRoomState) {
 		h.mu.Lock()
 		defer h.mu.Unlock()
 		if r.round < 8 {
-			h.partyResume(r, true)
+			h.partyResume(r)
 			return
 		}
 		h.partyFinish(r)
