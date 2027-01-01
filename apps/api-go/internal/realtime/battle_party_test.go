@@ -125,11 +125,21 @@ func TestPartyBotFillAndPersistence(t *testing.T) {
 		}
 	}
 	f.advance(2801)
-	if r.question != nil || r.seats[0].Score != 150 {
+	var result struct {
+		Round   int
+		Results []struct {
+			ElapsedMs *int
+			Score     int
+		}
+	}
+	if err := json.Unmarshal(partyEvent(t, c, "round_result"), &result); err != nil {
+		t.Fatal(err)
+	}
+	if result.Round != 1 || len(result.Results) != 4 || result.Results[0].Score != 150 {
 		t.Fatal("early settlement missing")
 	}
-	for _, s := range r.seats[1:] {
-		if s.elapsed == nil || *s.elapsed < 1200 || *s.elapsed > 4000 {
+	for _, bot := range result.Results[1:] {
+		if bot.ElapsedMs == nil || *bot.ElapsedMs < 1200 || *bot.ElapsedMs > 4000 {
 			t.Fatal("bot delay")
 		}
 	}
@@ -281,5 +291,22 @@ func TestPartyPool(t *testing.T) {
 		if len(seen) != 4 {
 			t.Fatal("missing prompt")
 		}
+	}
+}
+
+func TestPartyEmptyRooms(t *testing.T) {
+	f := newParty(t, 1)
+	f.h.OnDisconnect(f.players[0])
+	f.advance(10000)
+	if f.h.waiting != nil || len(f.h.parties) != 0 || f.room.round != 0 {
+		t.Fatal("empty queue started")
+	}
+	f = newParty(t, 4)
+	for _, c := range f.players {
+		f.h.OnDisconnect(c)
+	}
+	f.advance(20000)
+	if len(f.h.parties) != 0 || f.room.round != 1 || len(f.saved) != 0 {
+		t.Fatal("empty match continued")
 	}
 }

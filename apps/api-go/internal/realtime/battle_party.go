@@ -162,6 +162,11 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 			if h.waiting != r {
 				return
 			}
+			h.prunePartyQueue(r)
+			if len(r.seats) == 0 {
+				h.waiting = nil
+				return
+			}
 			for len(r.seats) < 4 {
 				i := len(r.seats)
 				name := []string{"Aki", "Hana", "Ren", "Sora"}[i]
@@ -173,10 +178,27 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 	r.seats = append(r.seats, &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: c.DisplayName, Connected: true, conn: c, ids: map[string]bool{}})
 	h.parties[c.UserID] = r
 	if len(r.seats) == 4 {
+		h.prunePartyQueue(r)
+	}
+	if len(r.seats) == 4 {
 		h.partyStart(r)
 	} else {
 		r.lobby()
 	}
+}
+
+// Retain disconnected seats for reconnect until matchmaking needs the slot.
+func (h *BattleHandler) prunePartyQueue(r *PartyRoomState) {
+	active := r.seats[:0]
+	for _, s := range r.seats {
+		if !s.Connected {
+			delete(h.parties, s.UserID)
+			continue
+		}
+		s.Seat = len(active)
+		active = append(active, s)
+	}
+	r.seats = active
 }
 
 func (h *BattleHandler) partyDepart(c *Conn, leave bool) {
@@ -212,6 +234,31 @@ func (h *BattleHandler) partyStart(r *PartyRoomState) {
 	r.lobby()
 	h.partyRound(r)
 }
+
+// Give an empty room one reconnect window between rounds. Never play a
+// sequence of unattended rounds or persist a partial match as completed.
+func (h *BattleHandler) partyResume(r *PartyRoomState, grace bool) {
+	for _, s := range r.seats {
+		if s.conn != nil {
+			h.partyRound(r)
+			return
+		}
+	}
+	if grace {
+		h.partyAfter(10*time.Second, func() {
+			h.mu.Lock()
+			defer h.mu.Unlock()
+			h.partyResume(r, false)
+		})
+		return
+	}
+	for _, s := range r.seats {
+		if h.parties[s.UserID] == r {
+			delete(h.parties, s.UserID)
+		}
+	}
+}
+
 func (h *BattleHandler) partyRound(r *PartyRoomState) {
 	r.round++
 	n := r.round
@@ -289,7 +336,7 @@ func (h *BattleHandler) partySettle(r *PartyRoomState) {
 		h.mu.Lock()
 		defer h.mu.Unlock()
 		if r.round < 8 {
-			h.partyRound(r)
+			h.partyResume(r, true)
 			return
 		}
 		h.partyFinish(r)
