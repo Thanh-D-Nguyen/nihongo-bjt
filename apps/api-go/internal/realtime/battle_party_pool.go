@@ -80,21 +80,52 @@ func filterParty(rows [][3]string) partyPool {
 // Cache immutable snapshots independently of the battle lock.
 type partyCache struct {
 	sync.Mutex
-	pool    partyPool
-	expires time.Time
+	pool       partyPool
+	expires    time.Time
+	err        error
+	refreshing chan struct{}
 }
 
 func (c *partyCache) load(store BattleStore) (partyPool, error) {
-	c.Lock()
-	defer c.Unlock()
-	if time.Now().Before(c.expires) {
-		return c.pool, nil
-	}
 	if store == nil {
 		return partyPool{}, ErrBattleNoQuestions
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
 	defer cancel()
+	c.Lock()
+	if time.Now().Before(c.expires) {
+		p, err := c.pool, c.err
+		c.Unlock()
+		return p, err
+	}
+	if pending := c.refreshing; pending != nil {
+		c.Unlock()
+		select {
+		case <-ctx.Done():
+			return partyPool{}, ctx.Err()
+		case <-pending:
+			c.Lock()
+			defer c.Unlock()
+			return c.pool, c.err
+		}
+	}
+	c.refreshing = make(chan struct{})
+	c.Unlock()
+
+	p, err := loadPartyPool(ctx, store)
+	ttl := 10 * time.Minute
+	if err != nil {
+		ttl = time.Second
+	} // suppress retry storms during a database outage
+	c.Lock()
+	c.pool, c.err, c.expires = p, err, time.Now().Add(ttl)
+	close(c.refreshing)
+	c.refreshing = nil
+	c.Unlock()
+	return p, err
+}
+
+func loadPartyPool(ctx context.Context, store BattleStore) (partyPool, error) {
 	rows, err := store.PartyVocabulary(ctx)
 	if err != nil {
 		return partyPool{}, err
@@ -103,7 +134,7 @@ func (c *partyCache) load(store BattleStore) (partyPool, error) {
 	if len(p.words) < 8 {
 		return partyPool{}, ErrBattleNoQuestions
 	}
-	c.pool, c.expires = p, time.Now().Add(10*time.Minute)
+
 	return p, nil
 }
 
