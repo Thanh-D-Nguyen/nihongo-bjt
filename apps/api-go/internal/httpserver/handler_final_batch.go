@@ -10,6 +10,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"github.com/kiokoto/nihongo-bjt/api-go/internal/realtime/partyprofiles"
 	"io"
 	"log/slog"
 	"math"
@@ -632,6 +633,10 @@ func postAuthLinkExchangeHandler(db *pgxpool.Pool, logger *slog.Logger) http.Han
 // Public route — returns available battle bots.
 func getBattleBotsHandler(db *pgxpool.Pool, logger *slog.Logger) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("view") == "leaderboard" {
+			writeJSON(w, http.StatusOK, map[string]any{"profiles": partyprofiles.Leaderboard()})
+			return
+		}
 		const q = `SELECT bot_key, name, avatar_fallback, difficulty, persona,
 			accuracy_pct, min_delay_ms, max_delay_ms, vocabulary_level,
 			style_token, rive_src, rive_artboard, rive_state_machine

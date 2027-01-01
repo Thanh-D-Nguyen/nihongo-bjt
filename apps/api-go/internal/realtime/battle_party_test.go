@@ -103,8 +103,8 @@ func TestPartyBotFillAndPersistence(t *testing.T) {
 		t.Fatal("queue deadline")
 	}
 	for _, s := range r.seats[1:] {
-		if !s.IsBot || !strings.HasPrefix(s.DisplayName, "Bot • ") || s.accuracy < 55 || s.accuracy > 80 {
-			t.Fatalf("bot %+v", s)
+		if !s.IsBot || strings.HasPrefix(s.DisplayName, "Bot • ") || s.accuracy < 45 || s.accuracy > 88 {
+			t.Fatalf("expected party profile %+v", s)
 		}
 	}
 	q := partyEvent(t, c, "question")
@@ -118,13 +118,13 @@ func TestPartyBotFillAndPersistence(t *testing.T) {
 	if json.Unmarshal(a, &fields) != nil || len(fields) != 3 || fields["userId"] != "0" || fields["roomId"] != r.id || fields["round"] != float64(1) {
 		t.Fatal(string(a))
 	}
-	f.advance(1199)
+	f.advance(899)
 	for _, s := range r.seats[1:] {
 		if s.option != nil {
 			t.Fatal("early bot")
 		}
 	}
-	f.advance(2801)
+	f.advance(3601)
 	var result struct {
 		Round   int
 		Results []struct {
@@ -139,7 +139,7 @@ func TestPartyBotFillAndPersistence(t *testing.T) {
 		t.Fatal("early settlement missing")
 	}
 	for _, bot := range result.Results[1:] {
-		if bot.ElapsedMs == nil || *bot.ElapsedMs < 1200 || *bot.ElapsedMs > 4000 {
+		if bot.ElapsedMs == nil || *bot.ElapsedMs < 900 || *bot.ElapsedMs > 4500 {
 			t.Fatal("bot delay")
 		}
 	}
@@ -481,5 +481,55 @@ func TestPartyFinishRetry(t *testing.T) {
 			case <-time.After(500 * time.Millisecond):
 			}
 		})
+	}
+}
+
+func TestPartyProfileWire(t *testing.T) {
+	type seat struct {
+		UserID, Level, DisplayName string
+		AvatarID                   *int
+		Rating                     int
+		IsBot                      bool
+	}
+	f := newParty(t, 1)
+	f.advance(10000)
+	var lobby struct{ Seats []seat }
+	for len(lobby.Seats) < 4 {
+		if err := json.Unmarshal(partyEvent(t, f.players[0], "lobby"), &lobby); err != nil {
+			t.Fatal(err)
+		}
+	}
+	seen := map[string]seat{}
+	for _, s := range lobby.Seats[1:] {
+		_, duplicate := seen[s.UserID]
+		if !s.IsBot || duplicate || s.Level == "" || s.AvatarID == nil || s.Rating < 900 || s.DisplayName == "" {
+			t.Fatal(s)
+		}
+		seen[s.UserID] = s
+	}
+	f.advance(100000)
+	var end struct{ Standings []seat }
+	if json.Unmarshal(partyEvent(t, f.players[0], "finished"), &end) != nil || len(end.Standings) != 4 {
+		t.Fatal(end)
+	}
+
+	for _, s := range end.Standings {
+		if initial, ok := seen[s.UserID]; ok {
+			if !s.IsBot || s.Level != initial.Level || s.AvatarID == nil || *s.AvatarID != *initial.AvatarID || s.Rating == initial.Rating || s.Rating < 900 {
+				t.Fatal(s)
+			}
+			delete(seen, s.UserID)
+		}
+	}
+	if len(seen) != 0 {
+		t.Fatal(seen)
+	}
+}
+func TestPartyProfileChallenge(t *testing.T) {
+	f := newParty(t, 1)
+	c := f.players[0]
+	f.h.HandleMessage(c, &Message{Event: "battle:challenge_user", Data: json.RawMessage(`{"targetUserId":"bot-01"}`)})
+	if e := waitForEvent(t, c, "battle:lobby_error", time.Second); !strings.Contains(string(e.Data), "invalid_payload") {
+		t.Fatal(string(e.Data))
 	}
 }

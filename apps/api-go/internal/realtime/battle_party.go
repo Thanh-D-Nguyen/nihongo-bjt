@@ -13,18 +13,22 @@ import (
 )
 
 type partySeat struct {
-	Seat                   int    `json:"seat"`
-	UserID                 string `json:"userId"`
-	DisplayName            string `json:"displayName"`
-	IsBot                  bool   `json:"isBot"`
-	Connected              bool   `json:"connected"`
-	Score                  int    `json:"score"`
-	conn                   *Conn
-	accuracy, correctCount int
-	suspicious             bool
-	option                 *int
-	elapsed                *int64
-	ids                    map[string]bool
+	Seat                         int    `json:"seat"`
+	UserID                       string `json:"userId"`
+	DisplayName                  string `json:"displayName"`
+	IsBot                        bool   `json:"isBot"`
+	Connected                    bool   `json:"connected"`
+	Score                        int    `json:"score"`
+	AvatarID                     int    `json:"avatarId"`
+	Level                        string `json:"level"`
+	Rating                       int    `json:"rating"`
+	reactionMinMs, reactionMaxMs int
+	conn                         *Conn
+	accuracy, correctCount       int
+	suspicious                   bool
+	option                       *int
+	elapsed                      *int64
+	ids                          map[string]bool
 }
 
 // PartyRoomState is accessed only under BattleHandler.mu, including timer callbacks.
@@ -188,11 +192,7 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 				h.waiting = nil
 				return
 			}
-			for len(r.seats) < 4 {
-				i := len(r.seats)
-				name := []string{"Aki", "Hana", "Ren", "Sora"}[i]
-				r.seats = append(r.seats, &partySeat{Seat: i, UserID: "bot:" + name, DisplayName: "Bot • " + name, IsBot: true, Connected: true, accuracy: 55 + rand.IntN(26)})
-			}
+			r.fillProfiles()
 			h.partyStart(r)
 		})
 	}
@@ -329,7 +329,8 @@ func (h *BattleHandler) partyRound(r *PartyRoomState) {
 		if !s.IsBot {
 			continue
 		}
-		schedule(time.Duration(1200+rand.IntN(2801))*time.Millisecond, func() {
+		delay := s.reactionMinMs + rand.IntN(1+s.reactionMaxMs-s.reactionMinMs)
+		schedule(time.Duration(min(4500, max(900, delay)))*time.Millisecond, func() {
 			now := h.partyNow()
 			if now.Sub(r.start) >= 7*time.Second {
 				return
@@ -405,6 +406,7 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 	r.phase = "finished"
 	sorted := append([]*partySeat(nil), r.seats...)
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Score > sorted[j].Score })
+	updatePartyProfiles(sorted)
 	seats, err := json.Marshal(r.seats)
 	if err != nil {
 		h.logger.Error("encode finished seats", "error", err)
@@ -418,7 +420,7 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 			h.finishedParties[s.UserID] = final
 			members = append(members, s.UserID)
 		}
-		standings = append(standings, map[string]any{"rank": i + 1, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": s.correctCount})
+		standings = append(standings, map[string]any{"avatarId": s.AvatarID, "level": s.Level, "rating": s.Rating, "rank": i + 1, "userId": s.UserID, "seat": s.Seat, "displayName": s.DisplayName, "isBot": s.IsBot, "score": s.Score, "correctCount": s.correctCount})
 		row := maps.Clone(standings[i])
 		row["suspicious"] = s.suspicious
 		private = append(private, row)

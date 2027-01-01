@@ -88,6 +88,9 @@ func TestBattleLobbyCanonicalContracts(t *testing.T) {
 		return w
 	}
 
+	if res := request("/api/battle/leaderboard", true); res.Code != 200 || !strings.Contains(res.Body.String(), `"profiles"`) {
+		t.Fatal(res.Code, res.Body.String())
+	}
 	botResponse := request("/api/battle/bots", false)
 	if botResponse.Code != http.StatusOK {
 		t.Fatalf("bots status=%d body=%s", botResponse.Code, botResponse.Body.String())
@@ -275,5 +278,24 @@ func TestBattleLobbyCanonicalContracts(t *testing.T) {
 	}
 	if stats.CompletedMatches != 2 || stats.Wins != 1 || stats.Losses != 1 || stats.Draws != 0 || stats.WinRatePct != 50 {
 		t.Fatalf("unexpected player-stats payload: %+v", stats)
+	}
+}
+
+func TestPartyLeaderboard(t *testing.T) {
+	const url = "/api/battle/bots?view=leaderboard"
+	w := httptest.NewRecorder()
+	getBattleBotsHandler(nil, testLogger())(w, httptest.NewRequest("GET", url, nil))
+	var body struct {
+		Profiles []map[string]any `json:"profiles"`
+	}
+	if w.Code != 200 || json.Unmarshal(w.Body.Bytes(), &body) != nil || len(body.Profiles) != 30 {
+		t.Fatal(w.Body.String())
+	}
+	last := float64(2101)
+	for _, p := range body.Profiles {
+		if len(p) != 8 || p["isBot"] != true || p["avatarId"] == nil || p["level"] == nil || p["matches"] == nil || p["wins"] == nil || p["displayName"] == nil || p["id"] == nil || p["rating"].(float64) > last {
+			t.Fatal(p)
+		}
+		last = p["rating"].(float64)
 	}
 }
