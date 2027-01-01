@@ -58,8 +58,15 @@ var partyProfiles = []Profile{
 func Snapshot() []Profile {
 	profileMu.RLock()
 	defer profileMu.RUnlock()
-	return append([]Profile(nil), partyProfiles...)
+	// Preserve the raw sum internally so restore and live results commute.
+	ps := append([]Profile(nil), partyProfiles...)
+	for i := range ps {
+		ps[i].Rating = visibleRating(ps[i].Rating)
+	}
+	return ps
 }
+
+func visibleRating(r int) int { return min(2100, max(900, r)) }
 
 // Leaderboard returns a detached snapshot of process-local standings.
 func Leaderboard() []Profile {
@@ -93,15 +100,15 @@ func Record(room, id string, rank int) int {
 		}
 		key := struct{ room, bot string }{room, id}
 		if rank < 1 || rank > 4 || recorded[key] {
-			return p.Rating
+			return visibleRating(p.Rating)
 		}
 		recorded[key] = true
 		p.Matches++
 		if rank == 1 {
 			p.Wins++
 		}
-		p.Rating = min(2100, max(900, p.Rating+[]int{12, 4, -4, -12}[rank-1]))
-		return p.Rating
+		p.Rating += []int{12, 4, -4, -12}[rank-1]
+		return visibleRating(p.Rating)
 	}
 	return 0
 }

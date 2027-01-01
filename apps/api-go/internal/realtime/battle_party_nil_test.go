@@ -23,11 +23,11 @@ func TestPartyWithoutPool(t *testing.T) {
 		if _, err := store.LoadParty(ctx, room); !errors.Is(err, puddle.ErrClosedPool) {
 			t.Errorf("LoadParty returned %v, want unavailable pool", err)
 		}
-		if err := store.SaveParty(ctx, room, nil); err == nil {
-			t.Error("SaveParty reported success without a pool")
+		if err := store.SaveParty(ctx, room, nil); !errors.Is(err, puddle.ErrClosedPool) {
+			t.Errorf("SaveParty returned %v, want closed pool", err)
 		}
-		if _, err := store.PartyVocabulary(ctx); err == nil {
-			t.Error("PartyVocabulary reported success without a pool")
+		if _, err := store.PartyVocabulary(ctx); !errors.Is(err, puddle.ErrClosedPool) {
+			t.Errorf("PartyVocabulary returned %v, want closed pool", err)
 		}
 		h := &BattleHandler{}
 		h.SetStore(store)

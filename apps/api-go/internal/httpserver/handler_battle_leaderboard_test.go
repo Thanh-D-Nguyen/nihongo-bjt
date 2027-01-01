@@ -121,6 +121,15 @@ func TestGetBattleLeaderboardLearnerContract(t *testing.T) {
 	if err := json.Unmarshal(party.Body.Bytes(), &body); err != nil || len(body.Items) != 2 || body.Summary.CompletedMatches != 1 || body.Items[0].Wins != 1 || body.Items[0].AvgScore != 9 || body.Items[1].Losses != 1 {
 		t.Fatalf("party leaderboard missing: %s", party.Body)
 	}
+	data = strings.Replace(data, `"score":8`, `"score":10`, 1)
+	if _, err := db.Exec(context.Background(), `UPDATE learning.battle_party_session SET standings=$2 WHERE room_id=$1`, id, data); err != nil {
+		t.Fatal(err)
+	}
+	party = request("/api/battle/leaderboard?window=90d", true)
+	body.Items = nil
+	if err := json.Unmarshal(party.Body.Bytes(), &body); err != nil || len(body.Items) != 2 || body.Items[0].Losses != 1 || body.Items[1].Losses != 1 || body.Items[0].Wins+body.Items[1].Wins != 0 {
+		t.Fatalf("expected both humans to lose to bot: %s", party.Body)
+	}
 }
 
 func TestPartyLeaderboardQuery(t *testing.T) {
