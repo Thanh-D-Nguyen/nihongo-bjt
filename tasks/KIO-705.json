@@ -60,7 +60,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -106,6 +106,21 @@
       "state": "VERIFYING",
       "at": "2027-01-01T12:59:38.669Z",
       "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:16:47.808Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:17:38.280Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:27:26.091Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
     }
   ],
   "evidence": [
@@ -396,11 +411,98 @@
         }
       ],
       "fingerprint": "f19a6a63bb65737c96660268178023c80e41f7260bd9bd988eba274bb40e35a5"
+    },
+    {
+      "seq": 10,
+      "at": "2027-01-01T13:16:47.198Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "NOT_GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "SKIP",
+          "valid": false,
+          "excerpt": "=== RUN TestGetBattleLeaderboardLearnerContract handler_battle_leaderboard_test.go:17: TEST_DATABASE_URL not set; skipping integration test --- SKIP: TestGetBattleLeaderboardLearnerContract (0.00s)"
+        }
+      ],
+      "fingerprint": "eaa587fbb72f73932903a1bdad7de677ebfe4fe47f618b2d7e0dce182a564d18"
+    },
+    {
+      "seq": 11,
+      "at": "2027-01-01T13:17:37.593Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveOrder|TestPartyRestoreProfiles|TestPartyReplayFromStore)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestGetBattleLeaderboardLearnerContract)$ ./internal/httpserver"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveOrder",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRestoreProfiles",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyReplayFromStore",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/httpserver:TestGetBattleLeaderboardLearnerContract",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "eaa587fbb72f73932903a1bdad7de677ebfe4fe47f618b2d7e0dce182a564d18"
+    },
+    {
+      "seq": 12,
+      "at": "2027-01-01T13:27:25.473Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz3-gpt-6.3-astra",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 2,
+      "notes": "",
+      "output_sha256": "37be7776d1164125ba7b333028f9f994b4d0202d95911aedc8e6d2db2bc74c29",
+      "attested": true,
+      "fingerprint": "f19a6a63bb65737c96660268178023c80e41f7260bd9bd988eba274bb40e35a5"
     }
   ],
   "closed": null,
   "claimed": [
     "apps/api-go/internal/realtime/battle_party_test.go",
     "apps/api-go/internal/httpserver/handler_battle_leaderboard_test.go"
-  ]
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

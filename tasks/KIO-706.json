@@ -38,7 +38,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -64,6 +64,11 @@
       "state": "VERIFYING",
       "at": "2027-01-01T12:58:48.063Z",
       "head": "538ba7be049e53f97720aa10a934dfc48c05712f"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:27:26.629Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
     }
   ],
   "evidence": [
@@ -128,10 +133,46 @@
         }
       ],
       "fingerprint": "dc2521f4ff49d91439bc8c1829c86c613cfa03f754d06fb5fe9c8acaa39ef8e0"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T13:16:48.941Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyWithoutPool)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyWithoutPool",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "81ff7a50b6ef7db5e8ff4601062673014f30ff68ce273a1038ebf523d16b9a07"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T13:27:26.396Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz3-gpt-6.3-astra",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "1032418f78238b56a2561e99df36e65c780892439a97a511cadd4329669cd70d",
+      "attested": true,
+      "fingerprint": "dc2521f4ff49d91439bc8c1829c86c613cfa03f754d06fb5fe9c8acaa39ef8e0"
     }
   ],
   "closed": null,
   "claimed": [
     "apps/api-go/internal/realtime/battle_party_nil_test.go"
-  ]
+  ],
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

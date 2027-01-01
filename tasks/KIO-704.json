@@ -39,7 +39,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "WAITING_FOR_DECISION",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -90,6 +90,16 @@
       "state": "WAITING_FOR_DECISION",
       "at": "2027-01-01T08:43:54.019Z",
       "head": "f837f70ab20f92b178c2a81cd2cb92c0c4a2c629"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T13:17:55.268Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:27:24.772Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
     }
   ],
   "evidence": [
@@ -404,162 +414,43 @@
         }
       ],
       "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 17,
+      "at": "2027-01-01T13:17:39.354Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "16ccad78f7d7a0041cac0b122686e7ea07b9f53d283b7f8bbd7b9d7d4ef7f3c0"
+    },
+    {
+      "seq": 18,
+      "at": "2027-01-01T13:27:23.883Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz3-gpt-6.3-astra",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "notes": "",
+      "output_sha256": "562108f2d55b1c098914b39ac27bbed9a45f4041c82734bd90d48d698d76384d",
+      "attested": true,
+      "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
     }
   ],
   "closed": null,
   "execution": {
-    "status": "WAITING_FOR_DECISION",
-    "decisions": [
-      {
-        "id": "df7c6589-2daa-4f7d-8cd8-7c69a4375596",
-        "task": "KIO-704",
-        "action": {
-          "kind": "attest_review",
-          "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
-          "target": {
-            "id": "KIO-704-review",
-            "type": "path",
-            "path": "scripts/quality/harness/lib/review.mjs",
-            "environment": "local",
-            "identity": {
-              "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
-              "device": 16777231,
-              "inode": 525004135,
-              "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
-            },
-            "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
-          }
-        },
-        "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
-        "target": {
-          "id": "KIO-704-review",
-          "type": "path",
-          "path": "scripts/quality/harness/lib/review.mjs",
-          "environment": "local",
-          "identity": {
-            "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
-            "device": 16777231,
-            "inode": 525004135,
-            "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
-          },
-          "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
-        },
-        "digest": "8ee8e6b4c9188a7fc7e462c37352b464e1b2a450dcf471757f8366b5998b674e",
-        "continuation": {
-          "step": "independent-review",
-          "argv": [
-            "env",
-            "QUALITY_REVIEW_CMD=codex exec --ephemeral --sandbox read-only -",
-            "pnpm",
-            "quality",
-            "review",
-            "run"
-          ]
-        },
-        "recommended": "alternative",
-        "choices": [
-          {
-            "id": "alternative",
-            "label": "Use the safer alternative (Recommended)",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_once",
-            "label": "Approve once",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_task",
-            "label": "Approve this exact action for this task",
-            "scope": "TASK"
-          },
-          {
-            "id": "cancel",
-            "label": "Cancel this operation; continue other work",
-            "scope": "ONCE"
-          }
-        ],
-        "selected": "cancel",
-        "scope": "ONCE",
-        "status": "COMPLETED",
-        "at": "2027-01-01T07:48:57.604Z",
-        "answered_at": "2027-01-01T07:49:24.713Z",
-        "execution": "alternative"
-      },
-      {
-        "id": "da863cab-fe7f-4f8a-8621-58339ca14e89",
-        "task": "KIO-704",
-        "action": {
-          "kind": "attest_review",
-          "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
-          "target": {
-            "id": "KIO-704-review",
-            "type": "path",
-            "path": "scripts/quality/harness/lib/review.mjs",
-            "environment": "local",
-            "identity": {
-              "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
-              "device": 16777231,
-              "inode": 525004135,
-              "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
-            },
-            "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
-          }
-        },
-        "impact": "Use a separate read-only Codex process for independent KIO-704 review because Claude is logged out",
-        "target": {
-          "id": "KIO-704-review",
-          "type": "path",
-          "path": "scripts/quality/harness/lib/review.mjs",
-          "environment": "local",
-          "identity": {
-            "path": "/Users/thanhnguyen/orca/workspaces/nihongo-bjt/kio-party-profiles-be/scripts/quality/harness/lib/review.mjs",
-            "device": 16777231,
-            "inode": 525004135,
-            "content": "f02558e75cd3efa425c0ba6c02cee2681a84ae5bb6e474378a1ff51aab395f7a"
-          },
-          "fingerprint": "82617634413b9b71a6328744b7cf94d5c0cfbee9b413c1fc906420e350257832"
-        },
-        "digest": "8ee8e6b4c9188a7fc7e462c37352b464e1b2a450dcf471757f8366b5998b674e",
-        "continuation": {
-          "step": "independent-review",
-          "argv": [
-            "env",
-            "QUALITY_REVIEW_CMD=codex exec --ephemeral --sandbox read-only -",
-            "pnpm",
-            "quality",
-            "review",
-            "run"
-          ]
-        },
-        "recommended": "alternative",
-        "choices": [
-          {
-            "id": "alternative",
-            "label": "Use the safer alternative (Recommended)",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_once",
-            "label": "Approve once",
-            "scope": "ONCE"
-          },
-          {
-            "id": "approve_task",
-            "label": "Approve this exact action for this task",
-            "scope": "TASK"
-          },
-          {
-            "id": "cancel",
-            "label": "Cancel this operation; continue other work",
-            "scope": "ONCE"
-          }
-        ],
-        "selected": null,
-        "scope": null,
-        "status": "WAITING_FOR_DECISION",
-        "at": "2027-01-01T08:43:53.434Z"
-      }
-    ]
+    "status": "RUNNING",
+    "decisions": []
   }
 }

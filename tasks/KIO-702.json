@@ -39,7 +39,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "VALID_RED",
   "history": [
     {
       "state": "CREATED",
@@ -90,6 +90,11 @@
       "state": "VERIFYING",
       "at": "2027-01-01T08:50:55.084Z",
       "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:18:32.689Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041"
     }
   ],
   "evidence": [
@@ -322,6 +327,96 @@
           "valid": true
         }
       ],
+      "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 13,
+      "at": "2027-01-01T13:16:34.205Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "16ccad78f7d7a0041cac0b122686e7ea07b9f53d283b7f8bbd7b9d7d4ef7f3c0"
+    },
+    {
+      "seq": 14,
+      "at": "2027-01-01T13:18:31.513Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 53142184237,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "b1234838ff813a12738eac02cfca461969b58041",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53142184237",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 164562226094,
+      "job_head_sha": "b1234838ff813a12738eac02cfca461969b58041",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2027-01-01T13:15:42Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53142184237/job/164562226094",
+      "commit": "b1234838ff813a12738eac02cfca461969b58041",
+      "observation_sha256": "43e2ec86035811aef1bbc491c4190224272da1963e59894434519f5ca8167284",
+      "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 15,
+      "at": "2027-01-01T13:18:31.954Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "ci_gate",
+      "gate": "suite_frontend",
+      "run_id": 53142184237,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "b1234838ff813a12738eac02cfca461969b58041",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53142184237",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "checks",
+      "job_found": true,
+      "job_id": 164562226471,
+      "job_head_sha": "b1234838ff813a12738eac02cfca461969b58041",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2027-01-01T13:06:58Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53142184237/job/164562226471",
+      "commit": "b1234838ff813a12738eac02cfca461969b58041",
+      "observation_sha256": "b445807121abe8bb033e0e80fe8ad0414ef587fe41516ecf55062474450dab92",
+      "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
+    },
+    {
+      "seq": 16,
+      "at": "2027-01-01T13:27:20.443Z",
+      "head": "b1234838ff813a12738eac02cfca461969b58041",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz3-gpt-6.3-astra",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 3,
+      "notes": "",
+      "output_sha256": "08f97b387341c9172ff4e9fed15de47580ccbbe833b0a27a3c5025a35b6b5314",
+      "attested": true,
       "fingerprint": "233813e6da868fa33940d4fab4da28aa9d3102da00c320b97169e3190b841f95"
     }
   ],
