@@ -59,6 +59,7 @@ func defaultBattleTimings() BattleTimings {
 type BattleHandler struct {
 	partyCache          partyCache
 	waiting             *PartyRoomState
+	pendingParties      map[string]json.RawMessage
 	finishedParties     map[string]*partyFinishSnapshot
 	parties             map[string]*PartyRoomState
 	partyNow            func() time.Time
@@ -86,6 +87,7 @@ func NewBattleHandler(hub *Hub, logger *slog.Logger) *BattleHandler {
 		logger = slog.Default()
 	}
 	return &BattleHandler{
+		pendingParties:  make(map[string]json.RawMessage),
 		finishedParties: make(map[string]*partyFinishSnapshot),
 		parties:         make(map[string]*PartyRoomState), partyNow: time.Now, partyAfter: time.AfterFunc,
 		hub:                 hub,
@@ -143,7 +145,9 @@ func (h *BattleHandler) getRandom() func() float64 {
 func (h *BattleHandler) OnConnect(c *Conn) {
 	h.mu.Lock()
 	if r := h.parties[c.UserID]; r != nil {
-		h.partyBind(r, c, h.partyNow())
+		if r.seat(c.UserID).conn == nil {
+			h.partyBind(r, c, h.partyNow())
+		}
 	} else if final := h.finishedParties[c.UserID]; final != nil {
 		final.replay(c, h.partyNow())
 	}

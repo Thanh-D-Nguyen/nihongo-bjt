@@ -426,34 +426,51 @@ func (h *BattleHandler) partyFinish(r *PartyRoomState) {
 		private = append(private, row)
 	}
 	final.payload = map[string]any{"roomId": r.id, "standings": standings}
+	data, err := json.Marshal(private)
+	if err != nil {
+		h.logger.Error("encode party standings", "roomId", r.id, "error", err)
+		return
+	}
+	h.pendingParties[r.id] = data
 	r.emit("finished", final.payload)
-	h.partyAfter(10*time.Second, func() {
-		h.mu.Lock()
-		defer h.mu.Unlock()
+
+	// Both callbacks run under h.mu. Release replay only after both the
+	// reconnect window and persistence have completed.
+	expired := false
+	release := func() {
+		if !expired || h.pendingParties[final.id] != nil {
+			return
+		}
 		for _, id := range members {
 			if h.finishedParties[id] == final {
 				delete(h.finishedParties, id)
 			}
 		}
+	}
+	h.partyAfter(10*time.Second, func() {
+		h.mu.Lock()
+		defer h.mu.Unlock()
+		expired = true
+		release()
 	})
-	go h.saveParty(r.store, r.id, private)
+	go h.saveParty(r.store, r.id, data, release)
 }
 
 // SaveParty ignores duplicate room IDs, including retries after an ambiguous commit.
-func (h *BattleHandler) saveParty(store BattleStore, id string, rows []map[string]any) {
-	data, err := json.Marshal(rows)
-	if err == nil {
-		for attempt := 0; attempt < 3; attempt++ {
-			if attempt > 0 {
-				time.Sleep(100 * time.Millisecond << (attempt - 1))
-			}
-			ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-			err = store.SaveParty(ctx, id, data)
-			cancel()
-			if err == nil {
-				return
-			}
+// Pending writes live for the lifetime of this process during a database outage.
+func (h *BattleHandler) saveParty(store BattleStore, id string, data json.RawMessage, release func()) {
+	for delay := 100 * time.Millisecond; ; delay = min(2*delay, 30*time.Second) {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		err := store.SaveParty(ctx, id, data)
+		cancel()
+		if err == nil {
+			h.mu.Lock()
+			delete(h.pendingParties, id)
+			release()
+			h.mu.Unlock()
+			return
 		}
+		h.logger.Error("retry party standings", "roomId", id, "error", err, "delay", delay)
+		time.Sleep(delay)
 	}
-	h.logger.Error("save party standings", "roomId", id, "error", err)
 }

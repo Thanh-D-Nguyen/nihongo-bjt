@@ -60,11 +60,39 @@ func TestPartyCache(t *testing.T) {
 	}
 }
 
+// Restrict the real query result to this run's glosses, even on a populated DB.
+type partyFixtureStore struct {
+	*PostgresBattleStore
+	answers map[string]string
+}
+
+func (s partyFixtureStore) PartyVocabulary(ctx context.Context) ([][3]string, error) {
+	rows, err := s.PostgresBattleStore.PartyVocabulary(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var fixture [][3]string
+	for _, row := range rows {
+		if word, ok := s.answers[row[1]]; ok && word == row[0] {
+			fixture = append(fixture, row)
+		}
+	}
+	return fixture, nil
+}
+
 func TestPartyStoreAndUpgrade(t *testing.T) {
 	db := realtimeTestPool(t)
 	ctx := context.Background()
 	store := NewPostgresBattleStore(db)
-	answers := map[string]string{"chó": "犬", "mèo": "猫", "cá": "魚", "chim": "鳥", "bò": "牛", "ngựa": "馬", "khỉ": "猿", "lợn": "豚"}
+	answers := map[string]string{}
+	for meaning, word := range map[string]string{"sương": "霧", "sấm": "雷", "sóng": "波", "cát": "砂", "đá": "岩", "rừng": "森", "đảo": "島", "trăng": "月"} {
+		// A distinct Latin suffix per gloss avoids both collisions and shared tokens.
+		suffix := uuid.New()
+		for i, b := range suffix {
+			suffix[i] = 'a' + b%26
+		}
+		answers[meaning+" "+string(suffix[:])] = word
+	}
 	for meaning, word := range answers {
 		key := uuid.NewString()
 		if _, err := db.Exec(ctx, "INSERT INTO content.lexeme(id,headword,short_meaning_vi,jlpt_level,status,updated_at) VALUES($1,$2,$3,'N5','active',now())", key, word, meaning); err != nil {
@@ -93,7 +121,7 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	}
 	sessions := session.NewStore(db)
 	f := newUpgradeFixture(t, sessions)
-	f.srv.SetBattleStore(store)
+	f.srv.SetBattleStore(partyFixtureStore{store, answers})
 	user, raw := seedLearnerSession(t, db, sessions)
 	header := cookieHeader("bjt_web_session", raw, trustedTestOrigin)
 	c, resp, err := f.dial(t, "/ws/battle", header)
@@ -129,6 +157,7 @@ func TestPartyStoreAndUpgrade(t *testing.T) {
 	}
 	next, resp, err := f.dial(t, "/ws/battle", header)
 	requireUpgraded(t, resp, err)
+	writeEvent(t, next, `{"event":"battle:party_resync","data":{}}`)
 	msg, _ := readUntilEvent(t, next, "battle:party_resync")
 	if err := json.Unmarshal(msg.Data, &after); err != nil {
 		t.Fatal(err)

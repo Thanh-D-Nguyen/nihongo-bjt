@@ -9,21 +9,39 @@
     "acceptance": [
       {
         "id": "AC1",
-        "text": "Repeat join in round 1 resyncs without refreshing expired vocabulary or emitting party_error, including membership recheck after load"
+        "text": "Repeat join in round 1 resyncs without refreshing expired vocabulary or emitting party_error"
       },
       {
         "id": "AC2",
-        "text": "Repeat join resyncs round 1 without refresh or party_error and membership is rechecked after load"
+        "text": "Membership acquired during a failing load resyncs to the original seat without errors or duplication."
+      },
+      {
+        "id": "AC3",
+        "text": "Reconnect and explicit resync replay the current reveal only until the next question."
+      },
+      {
+        "id": "AC4",
+        "text": "Replay finished standings for ten seconds and while persistence is pending unless the user joins again."
+      },
+      {
+        "id": "AC5",
+        "text": "Retry identical standings by room with capped backoff until success while the process lives."
+      },
+      {
+        "id": "AC6",
+        "text": "A second connection preserves active ownership until explicit join or resync, or disconnect."
       }
     ],
     "expected_behavior": "Bound members resync from room state",
     "observed_behavior": "Expired vocabulary blocks repeat join",
-    "rollback_plan": ""
+    "rollback_plan": "Roll back runtime first and retain additive standings table and data."
   },
   "classification": {
     "classes": [
       "REALTIME",
-      "DOMAIN_LOGIC"
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING"
     ],
     "change_kind": "bugfix",
     "rationale": ""
@@ -35,6 +53,36 @@
       "package": "./internal/realtime",
       "test": "TestPartyRepeatJoinDuringVocabularyOutage",
       "expect": "expected repeat join resync"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyMembershipDuringFailedLoad",
+      "expect": "missing resync"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyRevealReconnect",
+      "expect": "missing round_result"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyFinishedReconnect",
+      "expect": "missing resync"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyFinishRetry",
+      "expect": "missing attempt"
+    },
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyConcurrentConnections",
+      "expect": "stole seat"
     }
   ],
   "sensitivity": null,
@@ -76,6 +124,26 @@
       "state": "VERIFYING",
       "at": "2027-01-01T07:31:02.760Z",
       "head": "544ad8eb9b87042465171077a8a8cb232e414499"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T08:48:37.900Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T08:49:10.616Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T08:49:31.454Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T08:50:59.737Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
     }
   ],
   "evidence": [
@@ -209,7 +277,186 @@
         }
       ],
       "fingerprint": "347d8123f7a45d7a24051d11fbf4126360de773354b4ce2138640322bf361e17"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T08:49:09.808Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "red",
+      "outcome": "INVALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 7,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage|TestPartyMembershipDuringFailedLoad|TestPartyRevealReconnect|TestPartyFinishedReconnect|TestPartyFinishRetry|TestPartyConcurrentConnections)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRepeatJoinDuringVocabularyOutage 2027/01/01 17:49:04 ERROR party vocabulary unavailable error=\"injected vocabulary outage\" battle_party_integration_test.go:158: expected repeat join resync, got {\"event\":\"battle:party_error\",\"data\":{\"code\":\"unavailable\",\"message\":\"battle.party.errors…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyMembershipDuringFailedLoad",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyMembershipDuringFailedLoad 2027/01/01 17:49:04 ERROR party vocabulary unavailable error=\"injected outage\" battle_party_integration_test.go:216: missing resync --- FAIL: TestPartyMembershipDuringFailedLoad (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRevealReconnect",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRevealReconnect 2027/01/01 17:49:04 INFO battle connected conn_id=\"\" user_id=0 battle_party_test.go:430: missing round_result --- FAIL: TestPartyRevealReconnect (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishedReconnect",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyFinishedReconnect 2027/01/01 17:49:04 INFO battle connected conn_id=\"\" user_id=0 battle_party_test.go:453: missing resync --- FAIL: TestPartyFinishedReconnect (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishRetry",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyFinishRetry === RUN TestPartyFinishRetry/1 2027/01/01 17:49:04 ERROR save party standings roomId=80b0ea8c-901b-413a-b144-41b62e8ccbe1 error=\"context deadline exceeded\" battle_party_test.go:495: missing attempt 2 --- FAIL: TestPartyFinishRetry/1 (2.00s) === RUN TestPartyFinishRetry/4…",
+          "valid": false,
+          "reason": "failure shows an infrastructure/tooling signature (\"context deadline exceeded\")"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyConcurrentConnections",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyConcurrentConnections 2027/01/01 17:49:04 INFO battle connected conn_id=other user_id=0 battle_party_test.go:409: unrelated socket stole seat --- FAIL: TestPartyConcurrentConnections (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage": "expected repeat join resync",
+        "go:./internal/realtime:TestPartyMembershipDuringFailedLoad": "missing resync",
+        "go:./internal/realtime:TestPartyRevealReconnect": "missing round_result",
+        "go:./internal/realtime:TestPartyFinishedReconnect": "missing resync",
+        "go:./internal/realtime:TestPartyFinishRetry": "missing attempt",
+        "go:./internal/realtime:TestPartyConcurrentConnections": "stole seat"
+      },
+      "fingerprint": "2e965b86477de0e3a66a88900bfebeb4082e932797af7784217c081bbb1db693"
+    },
+    {
+      "seq": 8,
+      "at": "2027-01-01T08:49:30.668Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "replay_worktree",
+      "production_at_base": true,
+      "reverted_files": 7,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage|TestPartyMembershipDuringFailedLoad|TestPartyRevealReconnect|TestPartyFinishedReconnect|TestPartyFinishRetry|TestPartyConcurrentConnections)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRepeatJoinDuringVocabularyOutage 2027/01/01 17:49:25 ERROR party vocabulary unavailable error=\"injected vocabulary outage\" battle_party_integration_test.go:158: expected repeat join resync, got {\"event\":\"battle:party_error\",\"data\":{\"code\":\"unavailable\",\"message\":\"battle.party.errors…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyMembershipDuringFailedLoad",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyMembershipDuringFailedLoad 2027/01/01 17:49:25 ERROR party vocabulary unavailable error=\"injected outage\" battle_party_integration_test.go:216: missing resync --- FAIL: TestPartyMembershipDuringFailedLoad (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRevealReconnect",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyRevealReconnect 2027/01/01 17:49:25 INFO battle connected conn_id=\"\" user_id=0 battle_party_test.go:430: missing round_result --- FAIL: TestPartyRevealReconnect (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishedReconnect",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyFinishedReconnect 2027/01/01 17:49:25 INFO battle connected conn_id=\"\" user_id=0 battle_party_test.go:453: missing resync --- FAIL: TestPartyFinishedReconnect (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishRetry",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyFinishRetry === RUN TestPartyFinishRetry/1 2027/01/01 17:49:25 ERROR save party standings roomId=89a5e7a3-58a9-40ec-9582-6d5f306774b0 error=\"injected write failure\" battle_party_test.go:501: missing attempt 2 --- FAIL: TestPartyFinishRetry/1 (2.00s) === RUN TestPartyFinishRetry/4 20…",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyConcurrentConnections",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyConcurrentConnections 2027/01/01 17:49:25 INFO battle connected conn_id=other user_id=0 battle_party_test.go:409: unrelated socket stole seat --- FAIL: TestPartyConcurrentConnections (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage": "expected repeat join resync",
+        "go:./internal/realtime:TestPartyMembershipDuringFailedLoad": "missing resync",
+        "go:./internal/realtime:TestPartyRevealReconnect": "missing round_result",
+        "go:./internal/realtime:TestPartyFinishedReconnect": "missing resync",
+        "go:./internal/realtime:TestPartyFinishRetry": "missing attempt",
+        "go:./internal/realtime:TestPartyConcurrentConnections": "stole seat"
+      },
+      "fingerprint": "55d109718375c816df4fd7c864b3c7fd582ef8a5bdc813801ad7ed29660580bd"
+    },
+    {
+      "seq": 9,
+      "at": "2027-01-01T08:50:58.923Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRepeatJoinDuringVocabularyOutage|TestPartyMembershipDuringFailedLoad|TestPartyRevealReconnect|TestPartyFinishedReconnect|TestPartyFinishRetry|TestPartyConcurrentConnections)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyRepeatJoinDuringVocabularyOutage",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyMembershipDuringFailedLoad",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyRevealReconnect",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishedReconnect",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyFinishRetry",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestPartyConcurrentConnections",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09ad3c9fb1cc0aa56015a8f5a31b64daa30f0c6619348ff2cbf3c319adad1b5d"
     }
   ],
-  "closed": null
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }
