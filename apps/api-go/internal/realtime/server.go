@@ -242,8 +242,8 @@ func (s *Server) closeConn(c *Conn, ws *websocket.Conn) {
 			defer s.lockPresence(c.UserID)()
 		}
 		userID, _ := s.hub.Unregister(c.ID)
-		s.battle.OnDisconnect(c)
 		close(c.done)
+		s.battle.OnDisconnect(c)
 		_ = ws.Close(websocket.StatusNormalClosure, "")
 
 		// Keep a reconnect from being overwritten by this last disconnect.

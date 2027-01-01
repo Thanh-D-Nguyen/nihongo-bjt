@@ -57,6 +57,11 @@ func defaultBattleTimings() BattleTimings {
 
 // BattleHandler manages battle namespace WebSocket messages and active match rooms.
 type BattleHandler struct {
+	partyCache          partyCache
+	waiting             *PartyRoomState
+	parties             map[string]*PartyRoomState
+	partyNow            func() time.Time
+	partyAfter          func(time.Duration, func()) *time.Timer
 	hub                 *Hub
 	store               BattleStore
 	logger              *slog.Logger
@@ -80,6 +85,7 @@ func NewBattleHandler(hub *Hub, logger *slog.Logger) *BattleHandler {
 		logger = slog.Default()
 	}
 	return &BattleHandler{
+		parties: make(map[string]*PartyRoomState), partyNow: time.Now, partyAfter: time.AfterFunc,
 		hub:                 hub,
 		logger:              logger,
 		timings:             defaultBattleTimings(),
@@ -133,12 +139,19 @@ func (h *BattleHandler) getRandom() func() float64 {
 
 // OnConnect is called when a new battle connection is established.
 func (h *BattleHandler) OnConnect(c *Conn) {
+	h.mu.Lock()
+	if r := h.parties[c.UserID]; r != nil {
+		h.partyBind(r, c, h.partyNow())
+	}
+	h.mu.Unlock()
 	h.logger.Info("battle connected", "conn_id", c.ID, "user_id", c.UserID)
 }
 
 // HandleMessage dispatches incoming battle messages by event type.
 func (h *BattleHandler) HandleMessage(c *Conn, msg *Message) {
 	switch msg.Event {
+	case "battle:party_join", "battle:party_leave", "battle:party_answer", "battle:party_resync", "battle:ping":
+		h.handleParty(c, msg)
 	case "battle:lobby_join":
 		h.handleLobbyJoin(c)
 	case "battle:lobby_message":
@@ -416,6 +429,7 @@ func (h *BattleHandler) handleLobbyMessage(c *Conn, msg *Message) {
 // OnDisconnect cleans up lobby presence and active bot/PvP room state when a connection closes.
 func (h *BattleHandler) OnDisconnect(c *Conn) {
 	h.mu.Lock()
+	h.partyDepart(c, false)
 	_, joined := h.lobby[c.ID]
 	delete(h.lobby, c.ID)
 
