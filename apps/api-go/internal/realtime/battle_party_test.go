@@ -310,3 +310,41 @@ func TestPartyEmptyRooms(t *testing.T) {
 		t.Fatal("empty match continued")
 	}
 }
+
+func TestPartyQueueReservation(t *testing.T) {
+	f := newParty(t, 3)
+	f.h.OnDisconnect(f.players[0])
+	fourth := &Conn{ID: "fourth", UserID: "fourth", Send: make(chan []byte, 32)}
+	f.h.HandleMessage(fourth, &Message{Event: "battle:party_join"})
+	if f.h.parties["0"] != f.room || f.room.round != 0 {
+		t.Fatal("lost waiting reservation")
+	}
+	next := &Conn{ID: "again", UserID: "0", Send: make(chan []byte, 32)}
+	f.h.OnConnect(next)
+	partyEvent(t, next, "resync")
+	if f.room.round != 1 || len(f.room.seats) != 4 {
+		t.Fatal("four active seats did not start")
+	}
+}
+
+func TestPartyBotRoomGrace(t *testing.T) {
+	f := newParty(t, 1)
+	f.advance(10000)
+	f.h.OnDisconnect(f.players[0])
+	f.advance(7000)
+	if f.room.round != 1 || f.room.question != nil {
+		t.Fatal("unattended bot room advanced")
+	}
+	next := &Conn{ID: "again", UserID: "0", Send: make(chan []byte, 32)}
+	f.h.OnConnect(next)
+	partyEvent(t, next, "resync")
+	f.advance(10000)
+	if f.room.round != 2 || f.room.question == nil {
+		t.Fatal("did not resume")
+	}
+	f.h.OnDisconnect(next)
+	f.advance(20000)
+	if len(f.h.parties) != 0 || len(f.saved) != 0 {
+		t.Fatal("unattended bot room not retired")
+	}
+}

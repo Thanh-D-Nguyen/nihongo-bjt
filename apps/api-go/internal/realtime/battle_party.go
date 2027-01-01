@@ -54,7 +54,7 @@ func (r *PartyRoomState) emit(event string, data any) {
 func (r *PartyRoomState) lobby() {
 	r.emit("lobby", map[string]any{"roomId": r.id, "phase": r.phase, "queueDeadlineMs": r.deadline.UnixMilli(), "seats": r.seats})
 }
-func (r *PartyRoomState) bind(c *Conn, now time.Time) {
+func (h *BattleHandler) partyBind(r *PartyRoomState, c *Conn, now time.Time) {
 	s := r.seat(c.UserID)
 	changed := !s.Connected
 	s.conn, s.Connected = c, true
@@ -65,6 +65,10 @@ func (r *PartyRoomState) bind(c *Conn, now time.Time) {
 		}
 	}
 	sendConnEvent(c, "battle:party_resync", map[string]any{"roomId": r.id, "phase": r.phase, "seats": r.seats, "round": r.round, "totalRounds": 8, "question": r.question, "answeredUserIds": ids, "serverNowMs": now.UnixMilli()})
+	if changed && r.phase == "waiting" && r.ready() {
+		h.partyStart(r)
+		return
+	}
 	if changed {
 		r.lobby()
 	}
@@ -117,7 +121,7 @@ func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
 	now := h.partyNow()
 	if msg.Event == "battle:party_join" {
 		if r != nil {
-			r.bind(c, now)
+			h.partyBind(r, c, now)
 			return
 		}
 		h.partyJoin(c, pool, now)
@@ -128,7 +132,7 @@ func (h *BattleHandler) handleParty(c *Conn, msg *Message) {
 		return
 	}
 	if msg.Event == "battle:party_resync" {
-		r.bind(c, now)
+		h.partyBind(r, c, now)
 		return
 	}
 	s := r.seat(c.UserID)
@@ -175,16 +179,38 @@ func (h *BattleHandler) partyJoin(c *Conn, p partyPool, now time.Time) {
 			h.partyStart(r)
 		})
 	}
-	r.seats = append(r.seats, &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: c.DisplayName, Connected: true, conn: c, ids: map[string]bool{}})
-	h.parties[c.UserID] = r
-	if len(r.seats) == 4 {
-		h.prunePartyQueue(r)
+	player := &partySeat{Seat: len(r.seats), UserID: c.UserID, DisplayName: c.DisplayName, Connected: true, conn: c, ids: map[string]bool{}}
+	if len(r.seats) < 4 {
+		r.seats = append(r.seats, player)
+	} else {
+		// A full waiting queue has at least one disconnected reservation.
+		for i, s := range r.seats {
+			if !s.Connected {
+				delete(h.parties, s.UserID)
+				player.Seat = i
+				r.seats[i] = player
+				break
+			}
+		}
 	}
-	if len(r.seats) == 4 {
+	h.parties[c.UserID] = r
+	if r.ready() {
 		h.partyStart(r)
 	} else {
 		r.lobby()
 	}
+}
+
+func (r *PartyRoomState) ready() bool {
+	if len(r.seats) != 4 {
+		return false
+	}
+	for _, s := range r.seats {
+		if !s.Connected {
+			return false
+		}
+	}
+	return true
 }
 
 // Retain disconnected seats for reconnect until matchmaking needs the slot.

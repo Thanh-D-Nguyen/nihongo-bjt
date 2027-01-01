@@ -141,7 +141,7 @@ func (h *BattleHandler) getRandom() func() float64 {
 func (h *BattleHandler) OnConnect(c *Conn) {
 	h.mu.Lock()
 	if r := h.parties[c.UserID]; r != nil {
-		r.bind(c, h.partyNow())
+		h.partyBind(r, c, h.partyNow())
 	}
 	h.mu.Unlock()
 	h.logger.Info("battle connected", "conn_id", c.ID, "user_id", c.UserID)
