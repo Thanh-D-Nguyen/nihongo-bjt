@@ -23,7 +23,7 @@ const taxPageFixture = `<table><tr><th scope="row">令和8年12月25日</th><td>
 func TestNewsParsers(t *testing.T) {
 	fs := feeds(time.Date(2027, 1, 1, 0, 0, 0, 0, tokyo))
 	for i, s := range []string{
-		`<rdf:RDF><item><title><![CDATA[労働基準関係法令違反に係る公表事案]]></title><link>https://www.mhlw.go.jp/kinkyu/151106.html</link><dc:date>2026-12-28T15:00:00+09:00</dc:date></item></rdf:RDF>`,
+		laborFixture,
 		taxPageFixture,
 		`[{"reportDatetime":"2027-01-01T22:00:00+09:00","timeSeries":[{"timeDefines":["2027-01-01T15:00:00Z"],"areas":[{"area":{"name":"東京地方"},"weathers":["晴れ"]}]}]}]`,
 		`{"reportDatetime":"2026-05-28T10:16:00+09:00","headlineText":"伊豆諸島南部では、強風や高波に注意してください。"}`,
@@ -55,7 +55,7 @@ func TestNewsParsers(t *testing.T) {
 		}
 	}
 	// ISA 2026 press archive retrieved with the feed User-Agent.
-	v, err := fs[5].parse([]byte(`<div class="date">2026年10月16日</div><div class="txt"><a href="/isa/publications/press/13_00071.html">本邦における不法残留者数について（令和８年７月１日現在）</a></div><div><a href="/archive">在留手続き</a></div>`))
+	v, err := fs[5].parse([]byte(isaFixture))
 	if err != nil || len(v) != 1 || v[0].PublishedAt.Month() != 10 {
 		t.Fatal(v, err)
 	}
@@ -179,6 +179,55 @@ func TestNewsPostgres(t *testing.T) {
 		}
 		if err != nil || (len(results) == 1) != (offset == -window) {
 			t.Fatal(offset, results, err)
+		}
+	}
+	for _, tc := range []struct {
+		idx          int
+		body, ja, vi string
+	}{
+		{0, laborFixture, "こうひょう", "công bố"},
+		{5, isaFixture, "2026ねん7がつ1にち", "01/07/2026"},
+	} {
+		for _, mode := range []string{"template", "ai"} {
+			t.Run(fmt.Sprint(tc.idx, mode), func(t *testing.T) {
+				f := feeds(time.Date(2026, 12, 29, 0, 0, 0, 0, tokyo))[tc.idx]
+				rows, err := f.parse([]byte(tc.body))
+				if err != nil || len(rows) != 1 {
+					t.Fatal(rows, err)
+				}
+				e := rows[0]
+				e.URL += "?test=" + fmt.Sprint(now.UnixNano(), mode)
+				key := entryID(e)
+				defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key)
+				cfg := shiballm.Config{}
+				if mode == "ai" {
+					srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+						raw, err := json.Marshal(studyParaphrase(e))
+						if err != nil {
+							t.Error(err)
+							return
+						}
+						if err = json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": shiballm.Message{Role: "assistant", Content: string(raw)}}}}); err != nil {
+							t.Error(err)
+						}
+					}))
+					defer srv.Close()
+					cfg = shiballm.Config{BaseURL: srv.URL, Model: "test"}
+				}
+				n, err := syncFeeds(ctx, db, slog.Default(), cfg, e.PublishedAt, func(feed feed, _ context.Context) ([]entry, error) {
+					if feed.name == f.name {
+						return []entry{e}, nil
+					}
+					return nil, nil
+				})
+				if n != 1 || err != nil {
+					t.Fatalf("syncFeeds(%s) got %d %v want 1", e.headline, n, err)
+				}
+				items, err := Read(ctx, db, e.PublishedAt, key, 1)
+				if err != nil || len(items) != 1 || items[0].Synthesis != mode || !strings.Contains(items[0].SummaryJa, tc.ja) || !strings.Contains(items[0].SummaryVi, tc.vi) {
+					t.Fatalf("Read want %s %s %s got %+v %v", mode, tc.ja, tc.vi, items, err)
+				}
+			})
 		}
 	}
 	// Exercise the agency's actual page-update format through publication.
@@ -490,6 +539,34 @@ func TestNewsRejectUnparsedEvents(t *testing.T) {
 		v, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
 		if err == nil || mode != "" || v.TitleJa != "" || v.TitleVi != "" || v.SummaryJa != "" || v.SummaryVi != "" {
 			t.Errorf("published unsupported event %s: %+v", h, v)
+		}
+	}
+}
+
+const laborFixture = `<rdf:RDF><item><title><![CDATA[労働基準関係法令違反に係る公表事案]]></title><link>https://www.mhlw.go.jp/kinkyu/151106.html</link><dc:date>2026-12-28T15:00:00+09:00</dc:date></item></rdf:RDF>`
+
+const isaFixture = `<div class="date">2026年10月16日</div><div class="txt"><a href="/isa/publications/press/13_00071.html">本邦における不法残留者数について（令和８年７月１日現在）</a></div><div><a href="/archive">在留手続き</a></div>`
+
+func TestNewsSignals(t *testing.T) {
+	for _, tc := range []struct {
+		official, signal string
+		want             int
+	}{
+		{"消費税率を引き下げました", "消費税率を引下げた", 2},
+		{"消費税率を引き下げました", "消費税率を引き上げた", 1},
+		{"消費税率を据え置きました", "消費税率を据え置いた", 2},
+		{"消費税率を据え置きました", "消費税率を引下げた", 1},
+		{"本邦における不法残留者数について（令和８年７月１日現在）", "本邦における不法残留者数について（令和8年7月1日現在）", 2},
+		{"税制改正について", "税制改正のお知らせ", 2},
+		{"在留手続きについて", "在留手続きのお知らせ", 2},
+		{"在留手続きについて", "技能実習のお知らせ", 1},
+		{"東京都の最低賃金を50円引き上げました", "東京都の最低賃金を50円引上げた", 2},
+		{"東京都の最低賃金を50円引き上げました", "東京都の最低賃金を60円引上げた", 1},
+		{"労働基準関係法令違反に係る公表事案", "労働基準関係法令違反に係る公表事案", 2},
+		{"本邦における不法残留者数について（令和８年７月１日現在）", "本邦における不法残留者数について（令和8年7月2日現在）", 1},
+	} {
+		if got := len(sources(entry{headline: tc.official}, []entry{{Source: Source{Name: nhk}, headline: tc.signal}})); got != tc.want {
+			t.Errorf("sources(%s,%s) got %d want %d", tc.official, tc.signal, got, tc.want)
 		}
 	}
 }

@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"regexp"
 	"slices"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -46,14 +46,45 @@ func quality(s []Source) (QC, bool) {
 	return q, q.Official || q.Count >= 2
 }
 
-// Only attach signals with the same explicit jurisdiction, subject and action.
-var wageEvent = regexp.MustCompile(`^(東京都|北海道|大阪府|京都府|[一-龯]{2,3}県)の最低賃金を(改定|引き上げ|引き下げ)$`)
+// Compare only recognized events. Keep scope, amount, tense and reporting
+// date distinct even when two notices share all their topic keywords.
+type newsEvent struct{ subject, action, detail string }
+
+var plainAction = strings.NewReplacer(
+	"引き", "引", "据え置きました", "据え置いた", "据え置きます", "据え置く",
+	"しました", "した", "します", "する", "ました", "た", "ます", "る",
+)
+
+func eventFor(h string) newsEvent {
+	h = strings.TrimSuffix(h, "。")
+	if m := rateAction.FindStringSubmatch(h); m != nil {
+		return newsEvent{m[1], plainAction.Replace(m[3]), m[2]}
+	}
+	if d, ok := reportDate(h); ok {
+		return newsEvent{"本邦における不法残留者数", "現在", d.Format(time.DateOnly)}
+	}
+	if h == "「消費税率引下げ特設サイト」の更新" {
+		return newsEvent{"消費税率引下げ特設サイト", "ページ更新", ""}
+	}
+	label := noticeSuffix.ReplaceAllString(h, "")
+	if _, ok := noticeSubjects[label]; !ok {
+		return newsEvent{}
+	}
+	action := "お知らせ"
+	switch {
+	case strings.HasPrefix(h[len(label):], "のページ"):
+		action = "ページ更新"
+	case strings.HasPrefix(h[len(label):], "のQ&A"):
+		action = "Q&A更新"
+	}
+	return newsEvent{label, action, ""}
+}
 
 func sources(e entry, signals []entry) []Source {
 	list := []Source{e.Source}
-	if wageEvent.MatchString(e.headline) {
+	if event := eventFor(e.headline); event != (newsEvent{}) && e.Name != weather {
 		for _, s := range signals {
-			if s.Name == nhk && s.PublishedAt.Sub(e.PublishedAt).Abs() <= 24*time.Hour && s.headline == e.headline {
+			if s.Name == nhk && s.PublishedAt.Sub(e.PublishedAt).Abs() <= 24*time.Hour && eventFor(s.headline) == event {
 				return append(list, s.Source)
 			}
 		}

@@ -7,12 +7,14 @@ import (
 	"io"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/kiokoto/nihongo-bjt/api-go/internal/shiballm"
+	"golang.org/x/text/width"
 )
 
 type Keyword struct {
@@ -153,7 +155,21 @@ var rateAction = regexp.MustCompile(`^(消費税率|(?:(?:東京都|北海道|�
 // must never inherit generic copy, even if a known topic occurs inside them.
 var noticeSuffix = regexp.MustCompile(`(?:について(?:のお知らせ)?|のお知らせ|(?:のページ|のQ&A)を更新(?:しました)?)$`)
 
+var overstayReport = regexp.MustCompile(`^本邦における不法残留者数について[(]令和([1-9][0-9]?)年([0-9]{1,2})月([0-9]{1,2})日現在[)]$`)
+
+func reportDate(h string) (time.Time, bool) {
+	m := overstayReport.FindStringSubmatch(width.Narrow.String(h))
+	if m == nil {
+		return time.Time{}, false
+	}
+	year, _ := strconv.Atoi(m[1])
+	d, err := time.Parse("2006年1月2日", strconv.Itoa(2018+year)+"年"+m[2]+"月"+m[3]+"日")
+	return d, err == nil && !d.Before(time.Date(2019, 5, 1, 0, 0, 0, 0, time.UTC))
+}
+
 var noticeSubjects = map[string]struct{ ja, vi string }{
+	"在留手続き": {"ざいりゅうのてつづき", "Thủ tục cư trú"},
+	"労働基準関係法令違反に係る公表事案": {"ろうどうきじゅんにかんするほうれいいはんでこうひょうされたじれい", "Các vụ vi phạm quy định về tiêu chuẩn lao động đã được công bố"},
 	"不法残留者数":       {"ざいりゅうきかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
 	"不法残留":         {"ざいりゅうきかんをすぎてにほんにいること", "Lưu trú quá hạn ở Nhật"},
 	"労災保険率":        {"労災保険率のはなし", "Tỷ lệ bảo hiểm tai nạn lao động"},
@@ -237,6 +253,10 @@ func (t topic) template(e entry) Copy {
 	} else if e.headline == "「消費税率引下げ特設サイト」の更新" {
 		t.ja = "しょうひぜいりつをさげることのとくせつページのこうしん"
 		t.vi = "Cập nhật trang chuyên đề về giảm thuế suất tiêu dùng"
+	} else if d, ok := reportDate(e.headline); ok {
+		subject := noticeSubjects["本邦における不法残留者数"]
+		t.ja = d.Format("2006ねん1がつ2にち") + "げんざいの" + subject.ja
+		t.vi = subject.vi + " tính đến ngày " + d.Format("02/01/2006")
 	} else if e.Name != weather {
 		label := noticeSuffix.ReplaceAllString(strings.TrimSuffix(e.headline, "。"), "")
 		subject, ok := noticeSubjects[label]
@@ -379,7 +399,7 @@ func validate(raw, h string) (Copy, error) {
 	return v, nil
 }
 func (t topic) synthesize(ctx context.Context, client *shiballm.Client, e entry) (Copy, string, error) {
-	// Any attached NHK signal has this exact headline.
+	// Only official metadata participates in synthesis.
 	reference := t.template(e)
 	rawReference, _ := json.Marshal(reference)
 	fallback, invalid := validate(string(rawReference), e.headline)
