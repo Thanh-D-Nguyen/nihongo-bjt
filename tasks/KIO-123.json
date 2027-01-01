@@ -1,0 +1,358 @@
+{
+  "schema": "nihongo-task/1",
+  "id": "KIO-123",
+  "title": "Mưa Chữ Party backend",
+  "start_head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163",
+  "preexisting_changes": {},
+  "spec": {
+    "problem": "",
+    "acceptance": [
+      {
+        "id": "AC1",
+        "text": "Authenticated party matchmaking, timed rounds, private answers, reconnect, real Vietnamese vocabulary and persisted standings per frozen contract"
+      }
+    ],
+    "expected_behavior": "",
+    "observed_behavior": "",
+    "rollback_plan": "Revert party handler and store together. Retain additive learning.battle_party_session for historical data."
+  },
+  "classification": {
+    "classes": [
+      "REALTIME",
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING"
+    ],
+    "change_kind": "add",
+    "rationale": ""
+  },
+  "red_exception": null,
+  "red_targets": [
+    {
+      "runner": "go",
+      "package": "./internal/realtime",
+      "test": "TestPartyProtocol",
+      "expect": "missing party response"
+    }
+  ],
+  "sensitivity": null,
+  "deletion": null,
+  "risk_acknowledgements": [],
+  "state": "CLOSED",
+  "history": [
+    {
+      "state": "CREATED",
+      "at": "2027-01-01T05:24:46.677Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163"
+    },
+    {
+      "state": "SPECIFIED",
+      "at": "2027-01-01T05:25:00.809Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163"
+    },
+    {
+      "state": "RED_REQUIRED",
+      "at": "2027-01-01T05:25:24.487Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T05:26:15.159Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T05:27:53.289Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T05:31:47.557Z",
+      "head": "bff3577bb0555b6e4e07dd5861b4df36422207dc"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T05:31:57.155Z",
+      "head": "bff3577bb0555b6e4e07dd5861b4df36422207dc"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T05:33:13.009Z",
+      "head": "7d8e8166faaa0f24431c23296ec3ca7d96004c9b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T05:33:25.089Z",
+      "head": "7d8e8166faaa0f24431c23296ec3ca7d96004c9b"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T05:34:00.841Z",
+      "head": "7d8e8166faaa0f24431c23296ec3ca7d96004c9b"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T05:34:07.816Z",
+      "head": "646714bfc472165ed246deba48503085134c8258"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-01T05:54:29.894Z",
+      "head": "646714bfc472165ed246deba48503085134c8258"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2027-01-01T05:54:35.413Z",
+      "head": "646714bfc472165ed246deba48503085134c8258"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2027-01-01T05:54:36.725Z",
+      "head": "646714bfc472165ed246deba48503085134c8258"
+    }
+  ],
+  "evidence": [
+    {
+      "seq": 1,
+      "at": "2027-01-01T05:26:14.782Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163",
+      "kind": "red",
+      "outcome": "VALID_RED",
+      "mode": "in_place",
+      "production_at_base": true,
+      "reverted_files": 0,
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestPartyProtocol battle_party_wire_test.go:45: missing party response for party_join --- FAIL: TestPartyProtocol (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/realtime:TestPartyProtocol": "missing party response"
+      },
+      "fingerprint": "9cbe22566b9500620cb1b8c5b7ea24739c127181d0f190851f860f8b1c061d84"
+    },
+    {
+      "seq": 2,
+      "at": "2027-01-01T05:27:52.784Z",
+      "head": "7c95c66a7a7b5ec0486cc6658b1d61c9f54cf163",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "57a3542484108da53d3d6890e3eb87bc990c673d23582371ee48548eaa8de5bd"
+    },
+    {
+      "seq": 3,
+      "at": "2027-01-01T05:29:06.232Z",
+      "head": "5355546d24b56b47105a393ecee8270ebd401ae4",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "60ae804d85997afbf5b0e86a39b80408c292bfd4bc095ee621b4953dee705ea8"
+    },
+    {
+      "seq": 4,
+      "at": "2027-01-01T05:31:46.829Z",
+      "head": "bff3577bb0555b6e4e07dd5861b4df36422207dc",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 20,
+        "executed": 20,
+        "passed": 19,
+        "failed": 1,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "60ae804d85997afbf5b0e86a39b80408c292bfd4bc095ee621b4953dee705ea8"
+    },
+    {
+      "seq": 5,
+      "at": "2027-01-01T05:31:56.630Z",
+      "head": "bff3577bb0555b6e4e07dd5861b4df36422207dc",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "4e87e85d5513a78f28593e2e25c1e6f6f488bb1a9d79fe1168d96bd58015d0b2"
+    },
+    {
+      "seq": 6,
+      "at": "2027-01-01T05:33:12.447Z",
+      "head": "5599bdc17a30f47c1cc97c799463f636a2c7a9c0",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 12,
+        "executed": 12,
+        "passed": 12,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "4e87e85d5513a78f28593e2e25c1e6f6f488bb1a9d79fe1168d96bd58015d0b2"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T05:33:24.186Z",
+      "head": "7d8e8166faaa0f24431c23296ec3ca7d96004c9b",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "d4ba996293ed0759bee31b6dfccec94663ee89f3ae327843f5beceb763740725"
+    },
+    {
+      "seq": 8,
+      "at": "2027-01-01T05:33:59.653Z",
+      "head": "7d8e8166faaa0f24431c23296ec3ca7d96004c9b",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 1,
+      "result": "TOOL_FAILURE",
+      "accounting": {
+        "discovered": 5,
+        "executed": 5,
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "task files changed while the suite ran — evidence would not describe one state",
+      "fingerprint": "d4ba996293ed0759bee31b6dfccec94663ee89f3ae327843f5beceb763740725"
+    },
+    {
+      "seq": 9,
+      "at": "2027-01-01T05:34:07.292Z",
+      "head": "646714bfc472165ed246deba48503085134c8258",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68"
+    },
+    {
+      "seq": 10,
+      "at": "2027-01-01T05:54:29.455Z",
+      "head": "646714bfc472165ed246deba48503085134c8258",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 2978,
+        "executed": 2978,
+        "passed": 2978,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "2978 passed, 0 allowed skip(s)",
+      "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68"
+    },
+    {
+      "seq": 11,
+      "at": "2027-01-01T05:54:34.949Z",
+      "head": "646714bfc472165ed246deba48503085134c8258",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-independent-readonly-4",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "c1a6a42cbb5594687813c6977279432df25c47049ec0e7ddcaabfe2bd4fe8a2c",
+      "attested": true,
+      "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68"
+    }
+  ],
+  "closed": {
+    "at": "2027-01-01T05:54:36.708Z",
+    "head": "646714bfc472165ed246deba48503085134c8258",
+    "fingerprint": "1846a5427d6ba821aa0f0d7db8f6b52a24d7905744b4263f2384adf4b4c6ed68",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/postgres/migrations/007_battle_party_session.sql": "6227b0495f9f1c9140af2d89e203e00806d33d5a",
+      "apps/api-go/internal/realtime/battle_handler.go": "a35454aca79c84dc57c6d384f1f4963df66bf512",
+      "apps/api-go/internal/realtime/battle_party.go": "38f3d9ed88caa5f5e9211873dc0cf3112cbe3fdf",
+      "apps/api-go/internal/realtime/battle_party_pool.go": "2d518471b5c78adad88ed218e1157b479381f5ca",
+      "apps/api-go/internal/realtime/battle_party_test.go": "e7a4ef1bc6498f8ef53d195d779dd96c7278c820",
+      "apps/api-go/internal/realtime/battle_party_wire_test.go": "1e48162590f5ab2b4ef04949cc11aa6701119dc0",
+      "apps/api-go/internal/realtime/battle_store.go": "5436335e531f388a71d14ad4d6e49db5d42059c6",
+      "apps/api-go/internal/realtime/server.go": "f1c25ec120665e8f284da9bd33405b5d158f09bf"
+    }
+  }
+}
