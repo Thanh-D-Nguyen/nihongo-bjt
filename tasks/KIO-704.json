@@ -14,12 +14,14 @@
     ],
     "expected_behavior": "",
     "observed_behavior": "",
-    "rollback_plan": ""
+    "rollback_plan": "Roll back runtime first and retain additive standings table and data."
   },
   "classification": {
     "classes": [
       "REALTIME",
       "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING",
       "API_CONTRACT"
     ],
     "change_kind": "modify",
@@ -294,6 +296,24 @@
       },
       "message": "2992 passed, 0 allowed skip(s)",
       "fingerprint": "b0476b34689c14bc73bd1a463ecf2a6378b9c720ceec555d0e3e281b515a6f88"
+    },
+    {
+      "seq": 11,
+      "at": "2027-01-01T08:51:00.983Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyBotFillAndPersistence)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyBotFillAndPersistence",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09ad3c9fb1cc0aa56015a8f5a31b64daa30f0c6619348ff2cbf3c319adad1b5d"
     }
   ],
   "closed": null,

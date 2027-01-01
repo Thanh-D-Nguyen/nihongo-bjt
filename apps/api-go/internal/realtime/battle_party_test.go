@@ -369,7 +369,21 @@ func TestPartyAmbiguousDistractors(t *testing.T) {
 		if len(p.words) != 8 {
 			t.Fatalf("filterParty(%v) = %d playable prompts, want 8", pair, len(p.words))
 		}
-		cards := p.deck()
+		// Keep the test compilable on the pre-task implementation for RED replay.
+		ordered, ok := any(p).(interface {
+			deckWithOrder(func(int) []int) [8]partyCard
+		})
+		if !ok {
+			t.Fatal("missing deterministic deck selection")
+		}
+		// Both members of the pair precede every safe candidate.
+		cards := ordered.deckWithOrder(func(n int) []int {
+			indices := make([]int, n)
+			for i := range indices {
+				indices[i] = i
+			}
+			return indices
+		})
 		prompts := requirePartyPrompts(t, cards)
 		if !prompts[a[1]] || !prompts[b[1]] {
 			t.Fatal("missing conflicting prompt")
@@ -399,6 +413,25 @@ func requirePartyPrompts(t *testing.T, cards [8]partyCard) map[string]bool {
 	return seen
 }
 
+func TestPartyConcurrentConnections(t *testing.T) {
+	for _, event := range []string{"battle:party_join", "battle:party_resync"} {
+		f := newParty(t, 4)
+		owner := f.players[0]
+		other := &Conn{UserID: owner.UserID, ID: "other", Send: make(chan []byte, 16)}
+		f.h.OnConnect(other)
+		if f.room.seat(owner.UserID).conn != owner || len(other.Send) != 0 {
+			t.Fatal("unrelated socket stole seat")
+		}
+		f.answer(owner, 1, 0, "original")
+		f.h.HandleMessage(other, &Message{Event: event})
+		partyEvent(t, other, "resync")
+		f.h.OnDisconnect(owner)
+		if f.room.seat(owner.UserID).conn != other {
+			t.Fatal("lost explicit takeover")
+		}
+	}
+}
+
 func TestPartyRevealReconnect(t *testing.T) {
 	f := newParty(t, 4)
 	f.advance(7501)
@@ -417,7 +450,7 @@ func TestPartyRevealReconnect(t *testing.T) {
 	}
 	f.advance(1800)
 	next := &Conn{UserID: "0", Send: make(chan []byte, 16)}
-	f.h.OnConnect(next)
+	f.h.HandleMessage(next, &Message{Event: "battle:party_resync"})
 	partyEvent(t, next, "resync")
 	if len(next.Send) != 0 {
 		t.Fatal("stale reveal")
@@ -448,23 +481,29 @@ func (s *partyRetryStore) SaveParty(_ context.Context, id string, data json.RawM
 	s.calls <- id + string(data)
 	if s.failures > 0 {
 		s.failures--
-		return context.DeadlineExceeded
+		return fmt.Errorf("injected write failure")
 	}
 	return nil
 }
 
 func TestPartyFinishRetry(t *testing.T) {
-	for _, failures := range []int{1, 5} {
+	for _, failures := range []int{1, 4} {
 		t.Run(fmt.Sprint(failures), func(t *testing.T) {
 			f := newParty(t, 4)
-			s := &partyRetryStore{newFakeBattleStore(), failures, make(chan string, 8)}
+			s := &partyRetryStore{newFakeBattleStore(), failures, make(chan string)}
 			f.room.store = s
 			f.advance(75000)
 			partyEvent(t, f.players[0], "finished")
 			var first string
-			for i := 0; i < min(failures+1, 3); i++ {
+			for i := 0; i < failures+1; i++ {
 				select {
 				case got := <-s.calls:
+					if i == 3 {
+						f.advance(15000)
+						c := &Conn{UserID: "0", Send: make(chan []byte, 8)}
+						f.h.OnConnect(c)
+						partyEvent(t, c, "finished")
+					}
 					if i == 0 {
 						first = got
 					}
@@ -479,6 +518,12 @@ func TestPartyFinishRetry(t *testing.T) {
 			case <-s.calls:
 				t.Fatal("unexpected retry")
 			case <-time.After(500 * time.Millisecond):
+			}
+			f.advance(15000)
+			c := &Conn{UserID: "0", Send: make(chan []byte, 8)}
+			f.h.OnConnect(c)
+			if len(c.Send) != 0 {
+				t.Fatal("finished replay retained after recovery and expiry")
 			}
 		})
 	}

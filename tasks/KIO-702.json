@@ -14,12 +14,14 @@
     ],
     "expected_behavior": "Exclude competing glosses and kanji stems per prompt.",
     "observed_behavior": "赤 and 赤い can appear together for đỏ.",
-    "rollback_plan": ""
+    "rollback_plan": "Roll back runtime first and retain additive standings table and data."
   },
   "classification": {
     "classes": [
       "REALTIME",
-      "DOMAIN_LOGIC"
+      "DOMAIN_LOGIC",
+      "DATABASE",
+      "CROSS_CUTTING"
     ],
     "change_kind": "bugfix",
     "rationale": ""
@@ -77,6 +79,16 @@
       "state": "VERIFYING",
       "at": "2027-01-01T07:30:58.033Z",
       "head": "544ad8eb9b87042465171077a8a8cb232e414499"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T08:48:39.803Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T08:50:55.084Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
     }
   ],
   "evidence": [
@@ -202,7 +214,29 @@
         }
       ],
       "fingerprint": "163e74ef56dbd4cbcc8846f4444be20ba86f94f79cf041ebfbb4e75222ad9e70"
+    },
+    {
+      "seq": 7,
+      "at": "2027-01-01T08:50:54.264Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyAmbiguousDistractors)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyAmbiguousDistractors",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "09ad3c9fb1cc0aa56015a8f5a31b64daa30f0c6619348ff2cbf3c319adad1b5d"
     }
   ],
-  "closed": null
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

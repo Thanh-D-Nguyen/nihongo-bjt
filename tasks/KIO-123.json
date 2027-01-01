@@ -10,11 +10,15 @@
       {
         "id": "AC1",
         "text": "Authenticated party matchmaking, timed rounds, private answers, reconnect, real Vietnamese vocabulary and persisted standings per frozen contract"
+      },
+      {
+        "id": "AC2",
+        "text": "Prisma deploy and Go 007 create the same idempotent standings table."
       }
     ],
     "expected_behavior": "",
     "observed_behavior": "",
-    "rollback_plan": "Revert party handler and store together. Retain additive learning.battle_party_session for historical data."
+    "rollback_plan": "Roll back runtime first. Preserve the additive table and existing standings."
   },
   "classification": {
     "classes": [
@@ -119,6 +123,16 @@
       "state": "VERIFYING",
       "at": "2027-01-01T07:30:54.994Z",
       "head": "544ad8eb9b87042465171077a8a8cb232e414499"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T08:48:38.901Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T08:50:53.082Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66"
     }
   ],
   "evidence": [
@@ -418,7 +432,29 @@
         }
       ],
       "fingerprint": "cd2b048606d27b278c3331af0d16fc5c529bd91669a53730f31291885f99e96e"
+    },
+    {
+      "seq": 16,
+      "at": "2027-01-01T08:50:52.108Z",
+      "head": "ab7dd89b365b1d8df530c35ffd513e0a71e0dd66",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyProtocol)$ ./internal/realtime"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartyProtocol",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "c9e5d9ffc34d8caa4cade8002322bbdfe7a75f79284a35be94c6cb59624df57c"
     }
   ],
-  "closed": null
+  "closed": null,
+  "execution": {
+    "status": "RUNNING",
+    "decisions": []
+  }
 }

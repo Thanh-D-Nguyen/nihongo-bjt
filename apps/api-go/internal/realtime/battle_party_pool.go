@@ -194,13 +194,17 @@ type partyCard struct {
 	correct int
 }
 
-func (p partyPool) deck() (cards [8]partyCard) {
+func (p partyPool) deck() [8]partyCard {
+	return p.deckWithOrder(rand.Perm)
+}
+
+func (p partyPool) deckWithOrder(order func(int) []int) (cards [8]partyCard) {
 	for i, n := range rand.Perm(len(p.words))[:8] {
 		w := p.words[n]
 		card := partyCard{prompt: w.meaning, correct: rand.IntN(4)}
 		choices := p.levels[w.level]
 		j := 0
-		for _, k := range rand.Perm(len(choices)) {
+		for _, k := range order(len(choices)) {
 			if w.conflicts(choices[k]) {
 				continue
 			}
