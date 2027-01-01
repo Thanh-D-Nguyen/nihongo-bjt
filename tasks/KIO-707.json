@@ -48,7 +48,7 @@
   "sensitivity": null,
   "deletion": null,
   "risk_acknowledgements": [],
-  "state": "VERIFYING",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -74,6 +74,21 @@
       "state": "VERIFYING",
       "at": "2027-01-01T13:29:40.566Z",
       "head": "b1234838ff813a12738eac02cfca461969b58041"
+    },
+    {
+      "state": "VALID_RED",
+      "at": "2027-01-01T13:41:40.613Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493"
+    },
+    {
+      "state": "READY_TO_CLOSE",
+      "at": "2027-01-01T13:57:04.395Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2027-01-01T13:57:24.656Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493"
     }
   ],
   "evidence": [
@@ -309,9 +324,103 @@
         }
       ],
       "fingerprint": "36f8964491886746d979764ecd9fcba7f43de44a27150721d32ecf1875a62121"
+    },
+    {
+      "seq": 8,
+      "at": "2027-01-01T13:41:40.256Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "codex-biz3-gpt-6.3-astra",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "notes": "",
+      "output_sha256": "cdf46e53a5b7678d2011b4bf82d68a3cfd98b4f4fa33b093f58273beb3ec0830",
+      "attested": true,
+      "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e"
+    },
+    {
+      "seq": 9,
+      "at": "2027-01-01T13:56:22.767Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "kind": "ci_gate",
+      "gate": "suite_go",
+      "run_id": 53145793932,
+      "run_attempt": 1,
+      "workflow_path": ".github/workflows/ci.yml",
+      "repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "head_repository": "Thanh-D-Nguyen/nihongo-bjt",
+      "event": "push",
+      "head_sha": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "pr_base_sha": null,
+      "run_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53145793932",
+      "run_status": "completed",
+      "run_conclusion": "failure",
+      "job_name": "go-checks",
+      "job_found": true,
+      "job_id": 164573567562,
+      "job_head_sha": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "job_status": "completed",
+      "job_conclusion": "success",
+      "job_completed_at": "2027-01-01T13:47:49Z",
+      "job_url": "https://github.com/Thanh-D-Nguyen/nihongo-bjt/actions/runs/53145793932/job/164573567562",
+      "commit": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "observation_sha256": "bebc3a6064b3ea2785de39a83d39134efa437d5f20239b983dfa64f586c11fa4",
+      "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e"
+    },
+    {
+      "seq": 10,
+      "at": "2027-01-01T13:57:03.962Z",
+      "head": "dc10a481636af14c8c9f780c04510da3c8f96493",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartySaveIsolation|TestLobbyMinuteRefresh)$ ./internal/realtime",
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestPartyRatingOrder)$ ./internal/realtime/partyprofiles"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/realtime:TestPartySaveIsolation",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime:TestLobbyMinuteRefresh",
+          "outcome": "PASS",
+          "valid": true
+        },
+        {
+          "id": "go:./internal/realtime/partyprofiles:TestPartyRatingOrder",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e"
     }
   ],
-  "closed": null,
+  "closed": {
+    "at": "2027-01-01T13:57:24.642Z",
+    "head": "dc10a481636af14c8c9f780c04510da3c8f96493",
+    "fingerprint": "daaee4be391ab33f188035bbd16c00c1133d2fe8614b4ff7f9f38a7b64ae1b3e",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "red": "PASS",
+      "green": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/httpserver/handler_battle_leaderboard_test.go": "5f5a20cb0a8f1d45a9a3e2b7a87aeea525771d2e",
+      "apps/api-go/internal/realtime/battle_handler.go": "2073fca25235d8ee864e1686080847391fad4c4e",
+      "apps/api-go/internal/realtime/battle_party.go": "661960fb88ccb6b4d24d9047a4c788cc22215874",
+      "apps/api-go/internal/realtime/battle_party_nil_test.go": "4d9296860d27c04a77310c3bb7b22dad2da3e2fc",
+      "apps/api-go/internal/realtime/battle_party_test.go": "8c10f727c45bd825df4b9fa384c79caa326bf6d8",
+      "apps/api-go/internal/realtime/partyprofiles/registry.go": "01ef4e656768a0989d485b294255faa752753af8",
+      "apps/api-go/internal/realtime/partyprofiles/registry_test.go": "16802199acb9d7b932f061588e3f657155138bd8"
+    }
+  },
   "execution": {
     "status": "RUNNING",
     "decisions": []
