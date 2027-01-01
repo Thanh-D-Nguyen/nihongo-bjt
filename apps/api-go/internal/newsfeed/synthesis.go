@@ -77,7 +77,7 @@ func classify(h string) *topic {
 	return nil
 }
 
-// Keep the subject readable when it appears in the summary. 保険料 has its own segment.
+// Keep the subject readable when it appears in the summary. 労災保険率 has its own segment.
 var topicReading = strings.NewReplacer(
 	"日本", "にほん", "手続き", "てつづき", "お金", "おかね", "しごと中", "しごとちゅう",
 	"人手", "ひとで", "人", "ひと", "守", "まも", "例", "れい", "情報", "じょうほう",
@@ -154,32 +154,31 @@ var rateAction = regexp.MustCompile(`^(消費税率|(?:(?:東京都|北海道|�
 var noticeSuffix = regexp.MustCompile(`(?:について(?:のお知らせ)?|のお知らせ|(?:のページ|のQ&A)を更新(?:しました)?)$`)
 
 var noticeSubjects = map[string]struct{ ja, vi string }{
-	"不法残留者数":       {"きかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
-	"不法残留":         {"きかんをすぎてにほんにいること", "Lưu trú quá hạn ở Nhật"},
-	"労災保険率":        {"しごとのけがにそなえる保険料", "Mức đóng bảo hiểm tai nạn lao động"},
-	"雇用動向調査":       {"しごとをはじめた人とやめた人の調べ", "Khảo sát về người vào và nghỉ việc"},
+	"不法残留者数":       {"ざいりゅうきかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
+	"不法残留":         {"ざいりゅうきかんをすぎてにほんにいること", "Lưu trú quá hạn ở Nhật"},
+	"労災保険率":        {"労災保険率のはなし", "Tỷ lệ bảo hiểm tai nạn lao động"},
+	"雇用動向調査":       {"こようどうこうちょうさ", "Khảo sát về xu hướng việc làm"},
 	"労働組合":         {"はたらく人の組合", "Công đoàn của người lao động"},
-	"労働経済動向調査":     {"会社のしごとと人手の調べ", "Khảo sát lao động tại doanh nghiệp"},
-	"障害者雇用":        {"しょうがいのある人のしごと", "Việc làm của người khuyết tật"},
-	"高年齢者雇用":       {"年をとってからのしごと", "Việc làm của người cao tuổi"},
+	"労働経済動向調査":     {"ろうどうけいざいどうこうちょうさ", "Khảo sát xu hướng kinh tế lao động"},
+	"障害者雇用":        {"しょうがいのある人のこよう", "Việc làm của người khuyết tật"},
+	"高年齢者雇用":       {"こうねんれいしゃのこよう", "Việc làm của người cao tuổi"},
 	"税制改正":         {"税金のきまりのかいせい", "Sửa đổi quy định thuế"},
-	"消費税率引下げ特設サイト": {"消費税をさげる話のページ", "Trang chuyên đề về giảm thuế tiêu dùng"},
+	"消費税率引下げ特設サイト": {"しょうひぜいりつをさげることのとくせつページ", "Trang chuyên đề về giảm thuế suất tiêu dùng"},
 	"熊本地震":         {"くまもとのじしん", "Động đất ở Kumamoto"},
-	"雇用の許可":        {"はたらく許可のはなし", "Thông tin về giấy phép làm việc"},
-	"本邦における不法残留者数": {"きかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
+	"本邦における不法残留者数": {"ざいりゅうきかんをすぎてにほんにいるひとのかず", "Số người ở Nhật quá hạn cư trú"},
 	"労働と石綿":        {"しごととアスベスト", "Lao động và amiăng"},
-	"労働基準関係法令違反":   {"はたらくときのきまりにそむくこと", "Vi phạm quy định về tiêu chuẩn lao động"},
+	"労働基準関係法令違反":   {"ろうどうきじゅんにかんするほうれいいはん", "Vi phạm quy định về tiêu chuẩn lao động"},
 	"税":            {"税金のはなし", "Thông báo về thuế"},
 	"税金":           {"税金のはなし", "Thông báo về thuế"},
-	"消費税":          {"買いもののときの税金", "Thuế tiêu dùng"},
+	"消費税":          {"しょうひぜい", "Thuế tiêu dùng"},
 	"年金":           {"ねんきん", "Lương hưu"},
 	"健康保険":         {"けんこうほけん", "Bảo hiểm y tế"},
-	"労災":           {"しごと中のけがやびょうき", "Tai nạn lao động và bệnh nghề nghiệp"},
-	"労働災害":         {"しごと中のけがやびょうき", "Tai nạn lao động và bệnh nghề nghiệp"},
+	"労災":           {"ろうどうさいがい", "Tai nạn lao động"},
+	"労働災害":         {"ろうどうさいがい", "Tai nạn lao động"},
 	"労働":           {"はたらくこと", "Lao động"},
-	"雇用":           {"ひとをやとうこと", "Việc làm"},
+	"雇用":           {"こよう", "Việc làm"},
 	"在留":           {"にほんでのざいりゅう", "Cư trú ở Nhật"},
-	"賃金":           {"はたらいてもらうお金", "Tiền lương"},
+	"賃金":           {"ちんぎん", "Tiền lương"},
 	"確定申告":         {"ぜいきんのかくていしんこく", "Kê khai quyết toán thuế"},
 	"年末調整":         {"ねんまつのぜいきんのちょうせい", "Điều chỉnh thuế cuối năm"},
 	"技能実習":         {"ぎのうじっしゅう", "Thực tập kỹ năng"},
@@ -236,8 +235,8 @@ func (t topic) template(e entry) Copy {
 		t.ja = subject + "を" + amount + verb + "こと"
 		t.vi = string(unicode.ToUpper([]rune(vi)[0])) + string([]rune(vi)[1:]) + " " + object
 	} else if e.headline == "「消費税率引下げ特設サイト」の更新" {
-		t.ja = "消費税をさげる話のページのこうしん"
-		t.vi = "Cập nhật trang chuyên đề về giảm thuế tiêu dùng"
+		t.ja = "しょうひぜいりつをさげることのとくせつページのこうしん"
+		t.vi = "Cập nhật trang chuyên đề về giảm thuế suất tiêu dùng"
 	} else if e.Name != weather {
 		label := noticeSuffix.ReplaceAllString(strings.TrimSuffix(e.headline, "。"), "")
 		subject, ok := noticeSubjects[label]
@@ -274,7 +273,7 @@ func (t topic) template(e entry) Copy {
 
 func readingSegments(s string, w []Keyword) []Segment {
 	var segments []Segment
-	for _, k := range append([]Keyword{{Word: "東京", Reading: "とうきょう"}, {Word: "保険料", Reading: "ほけんりょう"}}, w...) {
+	for _, k := range append([]Keyword{{Word: "東京", Reading: "とうきょう"}, {Word: "労災保険率", Reading: "ろうさいほけんりつ"}}, w...) {
 		if before, after, ok := strings.Cut(s, k.Word); ok {
 			if before != "" {
 				segments = append(segments, Segment{Text: before})
@@ -379,6 +378,7 @@ func (t topic) synthesize(ctx context.Context, client *shiballm.Client, e entry)
 		return Copy{}, "", invalid
 	}
 	var err error
+	// The News Today contract requires template-only JMA forecasts and warnings.
 	if client != nil && e.Name != weather {
 		ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
 		defer cancel()

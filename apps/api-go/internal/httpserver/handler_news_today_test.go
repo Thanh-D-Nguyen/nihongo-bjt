@@ -167,6 +167,7 @@ func TestNewsSyncRoutes(t *testing.T) {
 			t.Fatal("expected newest first")
 		}
 		for _, item := range feed.Items {
+			// JMA forecasts and warnings stay template-only even with a healthy provider.
 			wantMode := "template"
 			if item.Category == "work" {
 				if i == 0 {

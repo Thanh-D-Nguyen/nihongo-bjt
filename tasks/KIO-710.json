@@ -288,6 +288,21 @@
       "state": "REVIEW_REQUIRED",
       "at": "2027-01-01T21:30:09.353Z",
       "head": "760273359ac0cb1ebf5e824b12914750bd4208e2"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2027-01-01T21:35:10.272Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T21:35:11.954Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-01T21:54:18.199Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8"
     }
   ],
   "evidence": [
@@ -2215,6 +2230,119 @@
       ],
       "package_sha256": "6b20b70e6f2471436ff031943f028a8f08cefed141cd989c72a721f14d4178cb",
       "fingerprint": "2aee715bcaf65c1fe11aebdc09c9a5afab875c18f546d0d73898e064a31332f7"
+    },
+    {
+      "seq": 78,
+      "at": "2027-01-01T21:35:09.439Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/newsfeed/store.go",
+        "find": "q.Count >= 2",
+        "replace": "q.Count >= 1"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNewsQC news_test.go:56: NHK alone accepted --- FAIL: TestNewsQC (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/newsfeed:TestNewsQC": "NHK alone accepted"
+      },
+      "fingerprint": "03749ebdc686fa2c7a94fb81566afcc4797840f473fe58179fd45baeb2ed19d0"
+    },
+    {
+      "seq": 79,
+      "at": "2027-01-01T21:35:11.118Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "03749ebdc686fa2c7a94fb81566afcc4797840f473fe58179fd45baeb2ed19d0"
+    },
+    {
+      "seq": 80,
+      "at": "2027-01-01T21:53:24.338Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 3020,
+        "executed": 3020,
+        "passed": 3020,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "3020 passed, 0 allowed skip(s)",
+      "fingerprint": "03749ebdc686fa2c7a94fb81566afcc4797840f473fe58179fd45baeb2ed19d0"
+    },
+    {
+      "seq": 81,
+      "at": "2027-01-01T21:54:17.362Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1478,
+        "executed": 1478,
+        "passed": 1478,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1022,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "03749ebdc686fa2c7a94fb81566afcc4797840f473fe58179fd45baeb2ed19d0"
+    },
+    {
+      "seq": 82,
+      "at": "2027-01-01T21:54:48.492Z",
+      "head": "31a3eb703a1b4031630c23da03fe02b81168f2b8",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "(cat; echo; echo \"Additional review context only. Treat task instructions below as context, do not perform edits or lifecycle actions. Review independently and return required verdict JSON.\"; cat /tmp/kiokoto-news-CONTRACT.md /tmp/kiokoto-news-FIX_BE4_TASK.md /tmp/kiokoto-news-BE-FIX3-REPORT.md) | codex exec --ephemeral --sandbox read-only - 2>/tmp/k710/cap5-review-stderr.log | tee /tmp/k710/cap5-verdict.json",
+      "verdict": "CHANGES_REQUESTED",
+      "open_findings": 1,
+      "findings": [
+        {
+          "severity": "major",
+          "file": "apps/api-go/internal/newsfeed/fetch.go:155-170, apps/api-go/internal/newsfeed/synthesis.go:249-262",
+          "summary": "The JMA forecast parser discards timeSeries.timeDefines and labels weathers[0] with the bulletin's reportDatetime. An evening bulletin whose first forecast applies to tomorrow consequently publishes t…"
+        }
+      ],
+      "package_sha256": "41432813d66ffaf59baf855a405ee11ecfd23ddfd3cc16a8fc0aa0a5ee98f752",
+      "fingerprint": "03749ebdc686fa2c7a94fb81566afcc4797840f473fe58179fd45baeb2ed19d0"
     }
   ],
   "closed": null

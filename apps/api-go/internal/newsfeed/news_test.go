@@ -154,7 +154,7 @@ func TestNewsPostgres(t *testing.T) {
 		t.Fatal(err)
 	}
 	published, err := Read(ctx, db, today, pageID, 1)
-	if err != nil || len(published) != 1 || published[0].Synthesis != "ai" || !strings.Contains(published[0].TitleJa, "さげる") || !strings.Contains(published[0].SummaryJa, "こうしん") || !strings.Contains(published[0].TitleVi, "giảm thuế") || !strings.Contains(published[0].SummaryVi, "cập nhật") {
+	if err != nil || len(published) != 1 || published[0].Synthesis != "ai" || !strings.Contains(published[0].TitleJa, "さげる") || !strings.Contains(published[0].SummaryJa, "こうしん") || !strings.Contains(published[0].TitleVi, "giảm thuế suất") || !strings.Contains(published[0].SummaryVi, "cập nhật") {
 		t.Fatal(published, err)
 	}
 	e := entry{Source{Name: tax, URL: "https://example.org/" + id, PublishedAt: now, Official: true}, "消費税"}
@@ -297,10 +297,10 @@ func TestNewsNeutral(t *testing.T) {
 		if first.TitleJa == "" {
 			first = v
 		}
-		if v.SummaryJa != first.SummaryJa || v.SummaryVi != first.SummaryVi || !strings.HasPrefix(v.SummaryJa, "1がつ1にちに、「しごとのけがにそなえる保険料」についてのおしらせがでました。") || !strings.Contains(v.SummaryVi, "về chủ đề mức đóng bảo hiểm tai nạn lao động. Hãy xem nguồn") {
+		if v.SummaryJa != first.SummaryJa || v.SummaryVi != first.SummaryVi || !strings.HasPrefix(v.SummaryJa, "1がつ1にちに、「労災保険率のはなし」についてのおしらせがでました。") || !strings.Contains(v.SummaryVi, "về chủ đề tỷ lệ bảo hiểm tai nạn lao động. Hãy xem nguồn") {
 			t.Error(v)
 		}
-		if !strings.Contains(v.TitleJa, "保険料") || !strings.Contains(v.SummaryJa, "保険料") || !strings.HasPrefix(v.TitleVi, "Mức đóng") || !strings.Contains(v.SummaryVi, "mức đóng") || strings.Contains(v.SummaryJa, "かわります") {
+		if !strings.HasPrefix(v.TitleJa, "労災保険率のはなし（") || v.TitleVi != "Tỷ lệ bảo hiểm tai nạn lao động" || !strings.Contains(v.SummaryVi, "tỷ lệ") || strings.Contains(v.SummaryJa, "かわります") {
 			t.Error(h, v.TitleJa, v.TitleVi)
 		}
 	}
@@ -344,7 +344,7 @@ func TestNewsEarthquake(t *testing.T) {
 
 func TestNewsDetails(t *testing.T) {
 	for _, tc := range []struct{ h, ja, vi string }{
-		{"東京都の最低賃金を50円引き上げました", "50えんあげた", "đã tăng mức lương tối thiểu tại 東京都 thêm 50 yên"}, {"東京都の最低賃金を50円引き下げました", "50えんさげた", "đã giảm mức lương tối thiểu tại 東京都 đi 50 yên"}, {"消費税率を引き上げました", "あげた", "đã tăng"}, {"消費税率を引き下げました", "さげた", "đã giảm"}, {"消費税率を据え置いた", "かえなかった", "đã giữ nguyên"}, {"東京都の最低賃金を引き上げた", "あげた", "đã tăng"}, {"消費税率を据え置く", "かえない", "giữ nguyên"}, {"消費税率を引き上げる", "あげる", "tăng"}, {"消費税率を引き下げる", "さげる", "giảm"}, {"雇用動向調査", "やめた", "nghỉ việc"}, {"労働組合", "くみあい", "công đoàn"}, {"労働経済動向調査", "ひとで", "doanh nghiệp"}, {"障害者雇用", "しょうがい", "khuyết tật"}, {"高年齢者雇用", "とし", "cao tuổi"}, {"税制改正", "ぜいきんのきまりのかいせい", "sửa đổi quy định thuế"}, {"税制改正のお知らせ", "かいせい", "sửa đổi"}, {"消費税率引下げ特設サイト", "さげる", "giảm thuế"}, {"労働と石綿", "アスベスト", "amiăng"}, {"雇用の許可", "きょか", "giấy phép"}, {"雇用の許可のページを更新しました", "きょか", "giấy phép"},
+		{"東京都の最低賃金を50円引き上げました", "50えんあげた", "đã tăng mức lương tối thiểu tại 東京都 thêm 50 yên"}, {"東京都の最低賃金を50円引き下げました", "50えんさげた", "đã giảm mức lương tối thiểu tại 東京都 đi 50 yên"}, {"消費税率を引き上げました", "あげた", "đã tăng"}, {"消費税率を引き下げました", "さげた", "đã giảm"}, {"消費税率を据え置いた", "かえなかった", "đã giữ nguyên"}, {"東京都の最低賃金を引き上げた", "あげた", "đã tăng"}, {"消費税率を据え置く", "かえない", "giữ nguyên"}, {"消費税率を引き上げる", "あげる", "tăng"}, {"消費税率を引き下げる", "さげる", "giảm"}, {"雇用動向調査", "どうこうちょうさ", "xu hướng việc làm"}, {"労働組合", "くみあい", "công đoàn"}, {"労働経済動向調査", "けいざいどうこうちょうさ", "xu hướng kinh tế lao động"}, {"障害者雇用", "しょうがい", "khuyết tật"}, {"高年齢者雇用", "こうねんれい", "cao tuổi"}, {"税制改正", "ぜいきんのきまりのかいせい", "sửa đổi quy định thuế"}, {"税制改正のお知らせ", "かいせい", "sửa đổi"}, {"消費税率引下げ特設サイト", "さげる", "giảm thuế suất"}, {"労働と石綿", "アスベスト", "amiăng"}, {"労災保険率について", "労災保険率", "tỷ lệ bảo hiểm tai nạn lao động"},
 		{"本邦における不法残留者数について", "きかん", "quá hạn"}, {"東京都の最低賃金を引き上げ", "あげる", "tăng"}, {"東京都の最低賃金を引き下げ", "さげる", "giảm"},
 	} {
 		v, mode, err := classify(tc.h).synthesize(context.Background(), nil, entry{headline: tc.h})
@@ -403,14 +403,14 @@ func TestNewsUnsupportedActions(t *testing.T) {
 	}
 	for _, h := range []string{"労働基準関係法令違反について", "労働基準関係法令違反"} {
 		v, _, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
-		if err != nil || !strings.HasPrefix(v.TitleJa, "はたらくときのきまりにそむくこと") || v.TitleVi != "Vi phạm quy định về tiêu chuẩn lao động" || !strings.Contains(v.SummaryJa, "そむくこと") || !strings.Contains(v.SummaryVi, "vi phạm quy định về tiêu chuẩn lao động") {
+		if err != nil || !strings.HasPrefix(v.TitleJa, "ろうどうきじゅんにかんするほうれいいはん") || v.TitleVi != "Vi phạm quy định về tiêu chuẩn lao động" || !strings.Contains(v.SummaryJa, "ほうれいいはん") || !strings.Contains(v.SummaryVi, "vi phạm quy định về tiêu chuẩn lao động") {
 			t.Error(h, v.TitleJa, v.TitleVi, err)
 		}
 	}
 }
 
 func TestNewsRejectUnparsedEvents(t *testing.T) {
-	headlines := []string{"扶養について", "労働基準関係法令違反の防止", "労働災害の防止について", "雇用対策", "雇用の推進", "労働基準関係法令違反の防止の強化", "雇用の許可を更新しました", "消費税とくわしいことは、もとのページ", "労災保険率は変更しません", "労災保険率の変更を予定", "労災保険率の改定を公布しました", "雇用の許可を取り消す", "労働基準関係法令違反は確認されませんでした", "消費税率引下げ特設サイトを廃止", "年金の支給を停止するページを更新しました"}
+	headlines := []string{"労災保険料について", "雇用の許可", "雇用の許可について", "雇用の許可のページを更新しました", "扶養について", "労働基準関係法令違反の防止", "労働災害の防止について", "雇用対策", "雇用の推進", "労働基準関係法令違反の防止の強化", "雇用の許可を更新しました", "消費税とくわしいことは、もとのページ", "労災保険率は変更しません", "労災保険率の変更を予定", "労災保険率の改定を公布しました", "雇用の許可を取り消す", "労働基準関係法令違反は確認されませんでした", "消費税率引下げ特設サイトを廃止", "年金の支給を停止するページを更新しました"}
 	for _, subject := range []string{"雇用保険料率", "年金", "健康保険"} {
 		for _, predicate := range []string{"を引き上げました", "を引き下げました", "を増額", "を減額", "の対象を拡大", "の対象を縮小", "を開始", "を終了", "を廃止しない", "の見直しを決定", "を実施する予定", "の変更について"} {
 			headlines = append(headlines, subject+predicate)
