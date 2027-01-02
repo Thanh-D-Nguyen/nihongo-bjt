@@ -52,7 +52,7 @@
       "reason": "PostgreSQL test requires TEST_DATABASE_URL. Executed against an isolated local database with the migration applied."
     }
   ],
-  "state": "REVIEW_REQUIRED",
+  "state": "CLOSED",
   "history": [
     {
       "state": "CREATED",
@@ -363,6 +363,31 @@
       "state": "REVIEW_REQUIRED",
       "at": "2027-01-01T23:38:27.043Z",
       "head": "d56169970bfd0124c44535d7acda45875c0b83fc"
+    },
+    {
+      "state": "IMPLEMENTING",
+      "at": "2027-01-01T23:42:44.756Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d"
+    },
+    {
+      "state": "VERIFYING",
+      "at": "2027-01-01T23:42:46.775Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d"
+    },
+    {
+      "state": "REVIEW_REQUIRED",
+      "at": "2027-01-02T00:01:53.836Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d"
+    },
+    {
+      "state": "EXCEPTION_APPROVED",
+      "at": "2027-01-02T00:02:48.837Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d"
+    },
+    {
+      "state": "CLOSED",
+      "at": "2027-01-02T00:02:56.668Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d"
     }
   ],
   "evidence": [
@@ -2882,7 +2907,153 @@
       ],
       "package_sha256": "b4883c065d01fb2f6fb601bf2c13ce3c97e4a71b0693c073945f6fc231c24dae",
       "fingerprint": "1e598ee175fda186e2c0cf260d57a8ee6ace4f45c33669041ea7b7a86bbf1bbc"
+    },
+    {
+      "seq": 104,
+      "at": "2027-01-01T23:42:43.906Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+      "kind": "sensitivity",
+      "outcome": "SENSITIVE",
+      "mutation": {
+        "file": "apps/api-go/internal/newsfeed/store.go",
+        "find": "q.Count >= 2",
+        "replace": "q.Count >= 1"
+      },
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "FAIL",
+          "excerpt": "=== RUN TestNewsQC news_test.go:66: NHK alone accepted --- FAIL: TestNewsQC (0.00s)",
+          "valid": true,
+          "reason": "failed for the declared reason"
+        }
+      ],
+      "expects": {
+        "go:./internal/newsfeed:TestNewsQC": "NHK alone accepted"
+      },
+      "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7"
+    },
+    {
+      "seq": 105,
+      "at": "2027-01-01T23:42:45.941Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+      "kind": "green",
+      "outcome": "GREEN",
+      "commands": [
+        "cd apps/api-go && go test -json -count=1 -p 1 -run ^(?:TestNewsQC)$ ./internal/newsfeed"
+      ],
+      "targets": [
+        {
+          "id": "go:./internal/newsfeed:TestNewsQC",
+          "outcome": "PASS",
+          "valid": true
+        }
+      ],
+      "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7"
+    },
+    {
+      "seq": 106,
+      "at": "2027-01-02T00:01:01.853Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+      "kind": "suite",
+      "gate": "suite_go",
+      "command": "bash scripts/quality/verify-go.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 3032,
+        "executed": 3032,
+        "passed": 3032,
+        "failed": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "min_passed_tests": 1444
+      },
+      "message": "3032 passed, 0 allowed skip(s)",
+      "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7"
+    },
+    {
+      "seq": 107,
+      "at": "2027-01-02T00:01:53.013Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+      "kind": "suite",
+      "gate": "suite_frontend",
+      "command": "bash scripts/quality/verify-frontend.sh",
+      "exit_code": 0,
+      "result": "PASS",
+      "accounting": {
+        "discovered": 1478,
+        "executed": 1478,
+        "passed": 1478,
+        "failed": 0,
+        "failed_new": 0,
+        "skipped": 0,
+        "expected_skips": 0,
+        "unexpected_skips": 0,
+        "lint_files": 1022,
+        "lint_errors": 0,
+        "lint_warnings": 0,
+        "new_debt": 0
+      },
+      "message": "no debt beyond the committed baseline",
+      "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7"
+    },
+    {
+      "seq": 108,
+      "at": "2027-01-02T00:02:48.036Z",
+      "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+      "kind": "review",
+      "mode": "fresh_session",
+      "reviewer": "bash /tmp/k710/cap10-review.sh",
+      "verdict": "APPROVE",
+      "open_findings": 0,
+      "findings": [
+        {
+          "severity": "minor",
+          "file": "apps/api-go/internal/newsfeed/store.go:235-240",
+          "summary": "Cached copy is reused when the headline fingerprint and category match, even if synthesis rules have changed. Previously persisted page or Q&A updates can retain the old generic wording until expiry. …"
+        }
+      ],
+      "package_sha256": "502963bbce8138bc6d6c000fb375ba1433d42c0bb14d976ab71b88f32102af9f",
+      "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7"
     }
   ],
-  "closed": null
+  "closed": {
+    "at": "2027-01-02T00:02:56.652Z",
+    "head": "337f38ff5dc6cffcf4b0a778ecd8e37c877ca24d",
+    "fingerprint": "7cf30cf0072d2d46ce62da361c0ba99ef9e1c5a4068f0a80ff3efe436a590fc7",
+    "status": "VERIFIED",
+    "gates": {
+      "acceptance": "PASS",
+      "green": "PASS",
+      "sensitivity": "PASS",
+      "rollback_analysis": "PASS",
+      "suite_go": "PASS",
+      "suite_frontend": "PASS",
+      "review": "PASS"
+    },
+    "files": {
+      "apps/api-go/internal/app/app.go": "8c6c82886285a6ce161c9578806e40d67a64e470",
+      "apps/api-go/internal/httpserver/handler_companion_chat.go": "84ddee3dc0d2d683891d9b4be1319e08848fac7f",
+      "apps/api-go/internal/httpserver/handler_news_today.go": "3c1a66dcdd5caeb9bba0802338bc66c124da13f8",
+      "apps/api-go/internal/httpserver/handler_news_today_test.go": "6ca99d8b885c4cea368727482a294b6489672b37",
+      "apps/api-go/internal/httpserver/server.go": "810c4064eff58587929ed7bd368a109322265db4",
+      "apps/api-go/internal/jobs/handlers.go": "1cbe20138eaa3144ea666fa27bbd552c033efac2",
+      "apps/api-go/internal/jobs/news_test.go": "5678999a2cc19d7767ac556a1f86b5950ca59fcf",
+      "apps/api-go/internal/jobs/register.go": "d4383fcd72fb463d32dcd220d9965076dcd7cedc",
+      "apps/api-go/internal/newsfeed/fetch.go": "3b0f74cdad11aa93e9acc6a893558c18c3771fb3",
+      "apps/api-go/internal/newsfeed/news_test.go": "5cb6225f5e26d48d3f5f6d9af0c9dda6ddad4812",
+      "apps/api-go/internal/newsfeed/store.go": "d52bbf2b911b3a1caf65b73e3eb891aff5f33708",
+      "apps/api-go/internal/newsfeed/synthesis.go": "6e9219fcb547dbde753f87e2b4958da3f61af8f6",
+      "apps/api-go/internal/postgres/migrations/008_news_item.sql": "1c122e1abdd33541347f19e2afeb55e1ca710420",
+      "docs/api-route-inventory.json": "61e1f95f2307ae880ba487f0f10be95d9952ac13",
+      "docs/openapi.json": "0d0b681c8197b8fecc30310d5aa62fb99f8f6c90",
+      "packages/database/prisma/migrations/20270102063000_news_item/migration.sql": "1c122e1abdd33541347f19e2afeb55e1ca710420",
+      "packages/database/prisma/schema.prisma": "2768ec20c6602b83ec164ca33aaf4ed2028b0cac"
+    }
+  }
 }

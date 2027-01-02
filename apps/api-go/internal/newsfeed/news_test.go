@@ -181,22 +181,28 @@ func TestNewsPostgres(t *testing.T) {
 			t.Fatal(offset, results, err)
 		}
 	}
-	for _, tc := range []struct {
+	taxNotice := func(headline string) string {
+		return strings.Replace(taxPageFixture, "「消費税率引下げ特設サイト」の更新", headline, 1)
+	}
+	for caseID, tc := range []struct {
 		idx          int
 		body, ja, vi string
 	}{
+		{1, taxNotice("消費税"), "しょうひぜい", "thuế tiêu dùng"},
+		{1, taxNotice("消費税のQ&amp;Aを更新"), "しょうひぜいのしつもんとこたえのこうしん", "cập nhật mục hỏi đáp về thuế tiêu dùng"},
+		{1, taxNotice("消費税のページを更新"), "しょうひぜいにかんするページのこうしん", "cập nhật trang về thuế tiêu dùng"},
 		{0, laborFixture, "こうひょう", "công bố"},
 		{5, isaFixture, "2026ねん7がつ1にち", "01/07/2026"},
 	} {
 		for _, mode := range []string{"template", "ai"} {
-			t.Run(fmt.Sprint(tc.idx, mode), func(t *testing.T) {
+			t.Run(fmt.Sprint(caseID, mode), func(t *testing.T) {
 				f := feeds(time.Date(2026, 12, 29, 0, 0, 0, 0, tokyo))[tc.idx]
 				rows, err := f.parse([]byte(tc.body))
 				if err != nil || len(rows) != 1 {
 					t.Fatal(rows, err)
 				}
 				e := rows[0]
-				e.URL += "?test=" + fmt.Sprint(now.UnixNano(), mode)
+				e.URL += "?test=" + fmt.Sprint(now.UnixNano(), mode, caseID)
 				key := entryID(e)
 				defer db.Exec(ctx, "DELETE FROM content.news_item WHERE id=$1", key)
 				cfg := shiballm.Config{}
@@ -226,6 +232,9 @@ func TestNewsPostgres(t *testing.T) {
 				items, err := Read(ctx, db, e.PublishedAt, key, 1)
 				if err != nil || len(items) != 1 || items[0].Synthesis != mode || !strings.Contains(items[0].SummaryJa, tc.ja) || !strings.Contains(items[0].SummaryVi, tc.vi) {
 					t.Fatalf("Read want %s %s %s got %+v %v", mode, tc.ja, tc.vi, items, err)
+				}
+				if tc.idx == 1 && (!strings.EqualFold(items[0].TitleVi, tc.vi) || !strings.HasPrefix(items[0].TitleJa, tc.ja+"（")) {
+					t.Errorf("Read(%s) titles = %s / %s, want %s / %s", e.headline, items[0].TitleJa, items[0].TitleVi, tc.ja, tc.vi)
 				}
 			})
 		}
@@ -407,8 +416,13 @@ func TestNewsAI(t *testing.T) {
 }
 
 func TestNewsNeutral(t *testing.T) {
+	const update = "労災保険率のページを更新しました"
+	v, _, err := classify(update).synthesize(context.Background(), nil, entry{headline: update})
+	if err != nil || !strings.Contains(v.SummaryJa, "労災保険率にかんするページのこうしん") || !strings.Contains(v.SummaryVi, "cập nhật trang về tỷ lệ bảo hiểm tai nạn lao động") {
+		t.Errorf("synthesize(%s) lost page update: %+v %v", update, v, err)
+	}
 	var first Copy
-	for _, h := range []string{"労災保険率", "労災保険率について", "労災保険率のページを更新しました"} {
+	for _, h := range []string{"労災保険率", "労災保険率について"} {
 		v, mode, err := classify(h).synthesize(context.Background(), nil, entry{headline: h})
 		if err != nil || mode != "template" {
 			t.Fatal(h, mode, err)

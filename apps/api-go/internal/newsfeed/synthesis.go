@@ -258,12 +258,20 @@ func (t topic) template(e entry) Copy {
 		t.ja = d.Format("2006ねん1がつ2にち") + "げんざいの" + subject.ja
 		t.vi = subject.vi + " tính đến ngày " + d.Format("02/01/2006")
 	} else if e.Name != weather {
-		label := noticeSuffix.ReplaceAllString(strings.TrimSuffix(e.headline, "。"), "")
-		subject, ok := noticeSubjects[label]
+		event := eventFor(e.headline)
+		subject, ok := noticeSubjects[event.subject]
 		if !ok {
 			return Copy{}
 		}
 		t.ja, t.vi = subject.ja, subject.vi
+		switch event.action {
+		case "ページ更新":
+			t.ja = strings.TrimSuffix(t.ja, "のはなし") + "にかんするページのこうしん"
+			t.vi = "Cập nhật trang về " + strings.ToLower(t.vi)
+		case "Q&A更新":
+			t.ja = strings.TrimSuffix(t.ja, "のはなし") + "のしつもんとこたえのこうしん"
+			t.vi = "Cập nhật mục hỏi đáp về " + strings.ToLower(t.vi)
+		}
 	}
 	w := t.words
 	date := e.PublishedAt.In(tokyo).Format("1がつ2にち")
